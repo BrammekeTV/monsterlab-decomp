@@ -781,3 +781,40 @@ const char* GestureTest_DirectionName(u8* p, f32* v) {
 extern "C" f32 GestureTest_GetMeter(void) {
     return lbl_805FE5B8;
 }
+
+#include "system/sys.h"
+
+extern "C" {
+// 0x801F6B78
+// Normalizes v; if it is (nearly) perpendicular to the axis at +0x90, stores it at +0xA8 and stores the
+// cross product (axis x v) at +0xB4.
+void fn_801F6B78(u8* p, f32* v) {
+    f32 x = v[0], y = v[1], z = v[2];
+    f32 sq = (z * z) + ((x * x) + (y * y));
+    f32 nx, ny, nz;
+    if (sq == 0.0f) {
+        nx = ny = nz = 0.0f;
+    } else {
+        f32 r = 1.0f / sqrtf(sq);
+        nx = x * r;
+        ny = y * r;
+        nz = z * r;
+    }
+    f32 ax = *(f32*)(p + 0x90), ay = *(f32*)(p + 0x94), az = *(f32*)(p + 0x98);
+    f32 dot = (az * nz) + ((ax * nx) + (ay * ny));
+    if (dot > -0.0001f && dot < 0.0001f) {
+        *(f32*)(p + 0xA8) = nx;
+        *(f32*)(p + 0xAC) = ny;
+        *(f32*)(p + 0xB0) = nz;
+        *(f32*)(p + 0xB4) = ny * az - nz * ay;
+        *(f32*)(p + 0xB8) = nz * ax - nx * az;
+        *(f32*)(p + 0xBC) = nx * ay - ny * ax;
+    }
+}
+}
+
+// 0x801F9164
+// Stores f1 at +0x3F4.
+extern "C" void fn_801F9164(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x3F4) = f1;
+}

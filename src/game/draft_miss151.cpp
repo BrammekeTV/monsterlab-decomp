@@ -1,26 +1,15 @@
 #include "types.h"
 #include "game/node_ref.h"
 
-extern "C++" s32 gZoneResourceSize;   // defined in game_flow.cpp
-
 extern "C" {
 void* ObjAlloc(u32 size);                                       // 0x801D4414
-u32   StringHash(const char* s);                                // 0x801EB704
 
-void  SegmentPath_Build(u8* p, u8* item);                             // 0x8010B2D8
 void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
-s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
-void* memset(void* p, int c, unsigned long n);
-extern u8        gWorldState[];
 
 extern void*     lbl_805FB6A0;
-extern u8        lbl_805FB6B0;
-extern s32       lbl_805FB6B8;
-extern u32       lbl_806010F8;
-extern const char lbl_80383E20[];
 
-extern f32       lbl_805FFB68;
-extern f32       lbl_805FFB6C;
+extern s32       lbl_805FB6B8;
+
 }
 
 extern "C" {
@@ -49,58 +38,6 @@ f32 fn_801D8AD4(u8* p) {
 // 0x80058BE8
 s32 fn_80058BE8(f32* a, f32* b) {
     return *a > *b;
-}
-
-// 0x80075E8C
-void fn_80075E8C(u8* obj) {
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    u8* entry = *(u8**)(zone + 0xA0);
-    s32 i = 0;
-
-    while (i < (s32)*(u8*)(zone + 0xA4)) {
-        u32 id = *(u32*)(entry + 0x2C);
-        switch (id) {
-        case 0x68702C6Cu:
-            SegmentPath_Build(obj + 0x224, entry);
-            break;
-        case 0xA255EB5Bu:
-            SegmentPath_Build(obj + 0x230, entry);
-            break;
-        case 0x27D89125u:
-            SegmentPath_Build(obj + 0x20C, entry);
-            break;
-        case 0xEDFD5612u:
-            SegmentPath_Build(obj + 0x218, entry);
-            break;
-        }
-        i += 1;
-        *(s32*)(entry + 0x30) = *(s32*)(entry + 0x30) & ~1;
-        entry += 0x4C;
-    }
-}
-
-// 0x800C6C88
-void fn_800C6C88(u8* obj) {
-    *(s32*)(obj + 0x0) = 0;
-    *(s32*)(obj + 0x4) = 0;
-    *(s32*)(obj + 0x8) = 0;
-    *(s32*)(obj + 0xC) = 0;
-    *(s32*)(obj + 0x10) = 0;
-}
-
-// 0x800C82BC
-void fn_800C82BC(void) {
-}
-
-// 0x8018C4D8
-void UpperBodyAnims_ClearSlot(u8* obj) {
-    u8* p = *(u8**)(obj + 0x4);
-    if (p != NULL) {
-        u8* q = *(u8**)(p + 0x14);
-        *(s32*)(q + 0x1C) = 0;
-    }
-    *(s32*)(obj + 0x20) = -1;
-    *(s32*)(obj + 0x14) = *(s32*)(obj + 0x14) | 0x20000;
 }
 
 // 0x801B5510
@@ -164,36 +101,6 @@ void fn_801B7524(void* p) {
     *(void**)(*(u8**)(obj + 0x4) + 0xB4) = NULL;
     *(void**)(obj + 0x0) = NULL;
     *(void**)(obj + 0x4) = NULL;
-}
-
-// 0x801B7B60
-void fn_801B7B60(void* anim, s32 mode, f32 rate) {
-    u8* obj = (u8*)anim;
-    f32 scaled;
-
-    *(u16*)(obj + 0x78) = 0xFFFF;
-    *(u16*)(obj + 0x7A) = 0xFFFF;
-    *(u16*)(obj + 0x7C) = 0xFFFF;
-    memset(obj, 0, 0x64);
-    scaled = rate * lbl_805FFB6C;
-    *(void**)(obj + 0x6C) = NULL;
-    *(s32*)(obj + 0x64) = 0;
-    *(s32*)(obj + 0x68) = 0;
-    *(f32*)(obj + 0x70) = lbl_805FFB68;
-    *(u16*)(obj + 0x78) = 0xFFFF;
-    *(u16*)(obj + 0x7A) = 0xFFFF;
-    *(u16*)(obj + 0x7C) = 0xFFFF;
-    *(s32*)(obj + 0x74) = 0;
-    *(u8*)(obj + 0x7E) = 0;
-    *(u8*)(obj + 0x7F) = 0;
-    *(void**)(obj + 0x6C) = (void*)BounceOverlayAlphaTask_UpdateThunk;
-    *(f32*)(obj + 0x0) = scaled;
-    *(s32*)(obj + 0x10) = mode;
-    if (lbl_805FB6B0 == 0) {
-        lbl_806010F8 = StringHash(lbl_80383E20);
-        lbl_805FB6B0 = 1;
-    }
-    *(u32*)(obj + 0x64) = lbl_806010F8;
 }
 
 }  // extern "C"

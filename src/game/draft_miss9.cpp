@@ -108,42 +108,4 @@ void fn_8018DEF4(u8* arg0) {
     }
 }
 
-// 0x801B94F8
-// Input-bit mask for button id (0..22): ids 1..16 give the same mask as fn_80122E88; ids 17..22
-// pick a record index (0, 8, 4, 0xC, 0x14, 0x10 for ids 17..22; word at obj + idx * 12 + 0x1C) whose
-// value is OR-ed in. Other ids give 0.
-u32 InputButtonMask(void* obj, u32 flags) {
-    u32 mask = 0;
-    s32 rec = 0x41;
-    switch (flags) {
-    case 1:  mask |= 0x40; break;
-    case 2:  mask |= 0x80; break;
-    case 3:  mask |= 0x100; break;
-    case 4:  mask |= 0x200; break;
-    case 5:  mask |= 0x1; break;
-    case 6:  mask |= 0x2; break;
-    case 7:  mask |= 0x4; break;
-    case 8:  mask |= 0x8; break;
-    case 9:  mask |= 0x20; break;
-    case 10: mask |= 0x10; break;
-    case 11: mask |= 0x800; break;
-    case 12: mask |= 0x400; break;
-    case 13: mask |= 0x3C0; break;
-    case 14: mask |= 0xF; break;
-    case 15: mask |= 0x30; break;
-    case 16: mask |= 0xFFF; break;
-    case 17: rec = 0; break;
-    case 18: rec = 8; break;
-    case 19: rec = 4; break;
-    case 20: rec = 0xC; break;
-    case 21: rec = 0x14; break;
-    case 22: rec = 0x10; break;
-    default: break;
-    }
-    if (rec != 0x41) {
-        mask |= *(u32*)((u8*)obj + rec * 12 + 0x1C);
-    }
-    return mask;
-}
-
 }  // extern "C"

@@ -4,72 +4,14 @@
 // are restored here.
 #include "types.h"
 
-extern "C" s32  UIScreen_FixupNode(s32, u8*);                    // 0x8019914C
 extern "C" s32  UIList_Realloc(u8*, void*, s32);                 // 0x80195608
-extern "C" void CharacterSetLimbPart(u8*, s32, void*);           // 0x8004CAB4
 
-extern "C" u8*  Character_Delete(u8*, s32);                      // 0x8004B754
-extern "C" void AiCharacter_Update(u8*, f32);                    // 0x8005DC04
-
-extern "C" void Challenge_PlayChatter0(void);                    // 0x80022E10
-extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
-
-extern "C" void World_InitZoneSlot(u8*, s32, s32);
-
-extern "C" u8*  fn_8022E3DC(u8*);
 extern "C" u8*  TimeStamp_SetNow(void*);
 
-extern u8* gSaveSystem;
 extern u8 gStatsTimer[];
-
-extern f32 lbl_805FFD54;
-extern u8* lbl_805FAFB0;
-
-// 0x8004B5EC
-extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is fn_8004CAB4 in the asm
-
-// 0x8004E58C
-extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
-
-// 0x80199534
-extern "C" s32 fn_80199534(u8* a3) { return UIScreen_FixupNode(*(s32*)a3, a3); }  // lint:ok UIScreen_FixupNode is fn_8019914C in the asm
 
 // 0x80195564
 extern "C" s32 fn_80195564(u8* a3, u8* a4) { return UIList_Realloc(a3, a4, *(s32*)a3 - 1); }  // lint:ok UIList_Realloc is fn_80195608 in the asm
 
-// 0x8004B56C
-extern "C" void fn_8004B56C(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // lint:ok AiCharacter_Update is fn_8005DC04 in the asm
-
-// 0x80131A18
-extern "C" void fn_80131A18(u8* a3, s32 a4, s32 a5) { World_InitZoneSlot(a3, a4, a5); }
-
-// 0x80051EFC
-extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
-
 // 0x8016E2FC
 extern "C" u8* fn_8016E2FC(void) { return TimeStamp_SetNow(gStatsTimer); }
-
-// The next two start a chatter line when a count of the challenge object is even and above 1.
-// 0x800258C0
-extern "C" void GraveDigging_PlayChatter0(void) {
-    s32 n = *(s32*)(lbl_805FAFB0 + 0xC4);
-    if (n % 2 != 0) return;
-    if (n <= 1) return;
-    Challenge_PlayChatter0();
-}  // lint:ok Challenge_PlayChatter0 is fn_80022E10 in the asm
-
-// 0x800258EC
-extern "C" void GraveDigging_PlayChatter1(void) {
-    s32 n = *(s32*)(lbl_805FAFB0 + 0xAF0);
-    if (n % 2 != 0) return;
-    if (n <= 1) return;
-    Challenge_PlayChatter1();
-}  // lint:ok Challenge_PlayChatter1 is fn_80022F28 in the asm
-
-// 0x801C9148
-extern "C" void fn_801C9148(u8* a3, u8* a4, f32 f1) {
-    f32 d = *(f32*)(a3 + 12) - *(f32*)(a3 + 8);
-    *(f32*)a4 = d;
-    f32 r = lbl_805FFD54 - *(f32*)a3;
-    *(f32*)a4 = d * (lbl_805FFD54 / (f1 * r));
-}

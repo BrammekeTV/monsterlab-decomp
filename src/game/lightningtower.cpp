@@ -2123,3 +2123,52 @@ void LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot) {
     *(s32*)(sl + 0x19C) = *(s32*)(sl + 0x198);
 }
 }
+
+extern "C" {
+BOOL  MonsterHasPart(u8* m, const PartInstance* p);
+
+u32    fn_8021EE94(u8* p);                               // 0x8021EE94
+}
+
+extern "C" {
+// 0x8001D104
+// Returns 0 when the currently selected part (from the list at +0x8+idx*0x1A4, index into the
+// save block's part table +0xA58) is already equipped in one of the slots +0x944/+0x948/
+// +0x94C/+0x950/+0x954 (compared by id at +0xC); returns 1 when the owning monster already has
+// it, else whether fn_8021EE94 says the part is not usable (== 0).
+s32 fn_8001D104(u8* g) {
+    u8* list = g + *(s32*)(g + 0xA80) * 0x1A4 + 0x8;
+    s32 count = *(s32*)(list + 0x198);
+    s32 sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
+    if (sel < 0) return 1;
+    sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
+    u8* save = gSaveSystem;
+    u8* part = *(u8**)(save + sel * 4 + 0xA58);
+    u32 id = *(u32*)(part + 0xC);
+    u8* slot;
+    slot = *(u8**)(g + 0x944);
+    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
+    slot = *(u8**)(g + 0x948);
+    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
+    slot = *(u8**)(g + 0x94C);
+    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
+    slot = *(u8**)(g + 0x950);
+    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
+    slot = *(u8**)(g + 0x954);
+    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
+    s32 cur = *(s32*)(lbl_805FAF78 + 0xAD8);
+    if (cur != -1) {
+        u8* mon = *(u8**)(save + cur * 4 + 0xA30);
+        if (mon != NULL && MonsterHasPart(mon, (const PartInstance*)part)) return 1;
+    }
+    return fn_8021EE94(part) == 0;
+}
+}
+
+// 0x8006CB54
+extern "C" void fn_8006CB54(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x210);
+    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x214);
+    *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x218);
+    *(f32*)(a3 + 0xC) = *(f32*)(a4 + 0x21C);
+}

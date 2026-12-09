@@ -9,18 +9,6 @@ extern "C" s32 fn_801AA794(u8* a3) {
     return *(s32*)(a3 + 0x10);
 }
 
-// 0x801AB818
-// Returns the float at +0x28.
-extern "C" f32 fn_801AB818(u8* a3) {
-    return *(f32*)(a3 + 0x28);
-}
-
-// 0x801ADF5C
-// Returns the address of the block at +0x3C.
-extern "C" u8* fn_801ADF5C(u8* a3) {
-    return a3 + 0x3C;
-}
-
 // 0x801B3938
 // Returns the word at +0x64.
 extern "C" u8* fn_801B3938(u8* a3) {

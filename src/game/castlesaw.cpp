@@ -2655,3 +2655,74 @@ void CastleSaw_ResetGame(u8* p) {
     ExperimentHudSetCountdown(p, (s32)t, 0);
 }
 }
+
+#include "revolution.h"
+
+extern "C" {
+void  fn_800A63B4(u8* p);                       // 0x800A63B4 (small_800A.cpp)
+}
+
+extern f32 lbl_805FDE98;          // 0x805FDE98 (float constant)
+
+extern "C" {
+extern f32 lbl_805FDEB8;
+}
+
+extern "C" void SoundVoiceHandle_SetCallback(s32, u8*);
+
+extern "C" {
+s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out);  // 0x800A7960
+}
+
+extern "C" {
+// 0x800A4320
+// Checks the current entry in the list at +0x338 against the value at arg1; when the
+// test passes it calls fn_800A63B4 on that entry and advances the index at +0x360.
+s32 fn_800A4320(u8* arg0, f32* arg1) {
+    s32 idx = *(s32*)(arg0 + 0x360);
+
+    if (idx < *(s32*)(arg0 + 0x26C)) {
+        u8* elem = *(u8**)(arg0 + 0x338 + idx * 4);
+        u8* rec = *(u8**)(elem + 0x4);
+
+        if ((*arg1 - lbl_805FDE98) > *(f32*)(rec + 0x0)) {
+            fn_800A63B4(elem);
+            *(s32*)(arg0 + 0x360) = *(s32*)(arg0 + 0x360) + 1;
+        }
+    }
+    return 0;
+}
+}
+
+// 0x800A43A8
+// Word at +0x2E8 of entry a5 in the row a4 of the table at a3 (40-byte rows).
+extern "C" u8* fn_800A43A8(u8* a3, s32 a4, s32 a5) {
+    u8* entry = a3 + (u32)a4 * 0x28 + ((u32)a5 << 2);
+    return *(u8**)(entry + 0x2E8);
+}
+
+// 0x800A4EBC
+extern "C" void fn_800A4EBC(u8* a3, s32 a4, u8* a5) {
+    u8* n = a3 + 4;
+    *(s32*)a3 = a4;
+    *(s32*)(a3 + 4) = 0;
+    *(s32*)(n + 4) = 0;
+    *(u8**)(n + 8) = n + 4;
+    CastleSaw_PropMap_Assign(n, a5);
+}
+
+// 0x800A660C
+extern "C" void fn_800A660C(u8* a3) {
+    *(s32*)(a3 + 0x28C) = -1;
+    *(u32*)(a3 + 0x15C) |= 0x600000;
+    SoundVoiceHandle_SetCallback(-1, (u8*)fn_800A7960);
+}
+
+extern "C" {
+// 0x800A7960
+// Writes lbl_805FDEB4 + lbl_805FDEB8 * lbl_805FB168 to the float at the fourth argument.
+s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
+    *out = lbl_805FDEB4 + lbl_805FDEB8 * lbl_805FB168;
+    return 0;
+}
+}

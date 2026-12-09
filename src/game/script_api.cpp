@@ -107,9 +107,9 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 
 struct ScopedLock { u8 pad[4]; };
 
-void  ScopedLockCtor(ScopedLock* l);                                  // 0x801F5384
+void ScopedLockCtor(void*);  // 0x801F5384
 
-void  ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
+void ScopedLockDtor(void*, s32);  // 0x801F53B0
 
 void  CharacterSetMoveInNIS(u8* ent, s32 on);                                      // 0x8005353C
 
@@ -6356,5 +6356,727 @@ void SpawnPooledEntityAt(u32 a0, u32 a1) {
         *(u32*)(ev + 0x8) = a0;
         *(u32*)(ev + 0x4) = *(u32*)(uintptr_t)a1;
     }
+}
+}
+
+extern "C" {
+void* fn_800D59A4(u8* ref, s32 i);
+}
+
+typedef s32 (*VFn1)(void* self, s32 a);
+
+typedef s32 (*FnObjS32)(u8* obj);
+
+extern "C" {
+u32      Crc32_Buffer(u8* data, s32 len);                     // CRC-32
+
+extern s32  lbl_805FB970;
+
+extern s32  lbl_805FB974;
+
+extern void* lbl_805FB964;
+
+extern s32  lbl_805F9688;
+
+u32   AlertGetLastError(void);                                  // 0x801D3F3C
+
+void  OSLockMutex(u8* p);                                       // 0x8023A5B0
+
+void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
+
+void  DWC_CloseAllConnectionsHard(s32 counter);                                 // 0x802E9CBC
+
+extern u8    gConnectionLock[];      // 0x80556AB0
+
+extern s32   gInvitedFriendCodeHi;        // 0x805FB388
+
+extern s32   gInvitedFriendCodeLo;        // 0x805FB38C
+
+extern s32   gConnectionNesting;        // 0x805FBB48
+}
+
+extern "C++" u32 Net_IsUiScreenPushed(void);    // 0x80141C38 (C++ linkage, small_8014.cpp)
+
+typedef void (*VFnThisDel)(void*, s32);
+
+extern "C" {
+u8*   fn_801B3308(void);                                          // 0x801B3308
+
+void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
+
+extern u8* gEventTargetList;          // 0x805FB2E8 (list of event targets, count at +0x114)
+
+void* MemAllocSmall(u32 size);                                  // 0x801D41CC
+
+s32   fn_801F5E3C(void);               // 0x801F5E3C
+
+void  fn_801F5E44(void);                                        // 0x801F5E44
+
+void  fn_801F5E48(void* a, s32 b);                              // 0x801F5E48
+
+void  fn_801F5E4C(void* a, s32 b);                              // 0x801F5E4C
+
+void* WiiDriver_Construct(void* self);                                  // 0x802080B8 (constructor, returns this)
+
+extern const char lbl_805F9828[];   // 0x805F9828 ("Receive")
+
+extern const char gStrCreatedGameTrackerSema[];   // 0x80385FC0 ("CreatedGameTrackerSema")
+
+extern const char gStrNetErrorManager[];   // 0x80385FD8 ("NetErrorManager")
+
+extern u8   lbl_804DD140[];         // 0x804DD140 (network manager block)
+
+extern u8   gMoviePacketRing[];         // 0x804EC590 (movie packet ring)
+
+extern s32  lbl_805F97F8;           // 0x805F97F8
+
+extern s32  lbl_805F97FC;           // 0x805F97FC
+
+extern f32  gEventMgrTimeStep;           // 0x805FB91C
+
+extern s32  gEventQueueCount;           // 0x805FB950
+
+extern s32  lbl_805FB954;           // 0x805FB954
+
+extern s32  lbl_805FB958;           // 0x805FB958
+
+extern u8*  lbl_805FB95C;           // 0x805FB95C
+
+extern void* gMovieCurrentTarget;          // 0x805FB968
+
+extern u32  lbl_805FB96C;           // 0x805FB96C
+
+extern s32  lbl_805FB980;           // 0x805FB980
+
+extern s32  lbl_805FB984;           // 0x805FB984
+
+extern s32  lbl_805FB988;           // 0x805FB988
+
+extern s32  lbl_805FB98C;           // 0x805FB98C
+
+extern s32  lbl_805FB990;           // 0x805FB990
+
+extern s32  lbl_805FB994;           // 0x805FB994
+
+extern s32  lbl_805FB9A8;           // 0x805FB9A8
+
+extern s32  lbl_805FB9AC;           // 0x805FB9AC
+
+extern u32  gEventPostCurrentSize;           // 0x805FB9B0
+
+extern u32  lbl_805FB9B4;           // 0x805FB9B4
+
+extern s32  gEventPostTotalSize;           // 0x805FB9B8
+
+extern u32  lbl_805FB9BC;           // 0x805FB9BC
+
+extern u32  gEventPostPeakSize;           // 0x805FB9C0
+
+extern u32  lbl_805FB9C4;           // 0x805FB9C4
+
+extern u32  lbl_805FB9C8;           // 0x805FB9C8
+
+extern u32  lbl_805FB9CC;           // 0x805FB9CC
+
+extern s32  lbl_805FB9D4;           // 0x805FB9D4
+
+extern s32  gLockDepth;           // 0x805FB9D8
+
+extern u32  lbl_805FB9DC;           // 0x805FB9DC
+
+extern u8   lbl_805FB9E0[];         // 0x805FB9E0 (byte flag)
+
+extern u32  lbl_805FB9E4;           // 0x805FB9E4
+
+extern s32  lbl_805FB9E8;           // 0x805FB9E8
+
+extern s32  lbl_805FB9F4;           // 0x805FB9F4
+
+extern u8*  lbl_805FB9F8;           // 0x805FB9F8
+
+void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
+
+s32 Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
+
+extern Vec3 lbl_803E6A28;                 // 0x803E6A28
+
+extern Vec3 lbl_803E6A38;                 // 0x803E6A38
+
+extern Vec3 lbl_803E6AB8;                 // 0x803E6AB8
+
+extern Vec3 lbl_803E6AC8;                 // 0x803E6AC8
+
+extern f32 lbl_805FEC00;                  // 0x805FEC00 (float constant)
+
+extern f32 lbl_805FEC04;                  // 0x805FEC04 (float constant)
+
+extern f32 lbl_805FEC08;                  // 0x805FEC08 (float constant)
+
+extern f32 lbl_805FEC0C;                  // 0x805FEC0C (float constant)
+
+extern f32 lbl_805FECA8;                  // 0x805FECA8 (float constant)
+
+extern f32 lbl_805FECAC;                  // 0x805FECAC (float constant)
+
+extern f32 lbl_805FECB0;                  // 0x805FECB0 (float constant)
+
+extern f32 lbl_805FECB4;                  // 0x805FECB4 (float constant)
+}
+
+extern "C++" f32 lbl_805FEB50;             // float constant
+
+extern "C++" f32 lbl_805FEBAC;             // float constant
+
+extern "C++" f32 lbl_805FEBB0;             // float constant
+
+extern "C++" f32 lbl_805FEBB4;             // float constant
+
+extern "C++" s32 lbl_8036CA10[];           // event id table
+
+extern "C" {
+f64     fn_8033E8EC(f64 x);                                                       // 0x8033E8EC
+}
+
+extern f32 lbl_805FB424;
+
+extern u8  lbl_805FEFEC[];
+
+extern s32 lbl_805FB97C;
+
+extern s32 gEventFallbackScriptIndex;
+
+extern s32 lbl_805F9804;
+
+extern s32 lbl_805F9808;
+
+extern u8  lbl_805F980C[];
+
+extern u8  lbl_805F9810[];
+
+extern u8  lbl_805F9814[];
+
+extern u8  lbl_805F9818[];
+
+extern u8  lbl_805F981C[];
+
+extern "C" void* NodePool_AllocItem(void*);
+
+extern "C" s32 fn_80220A2C(void);  // 0x80220A2C
+
+extern "C" {
+// 0x8004CE44
+// Releases the two control locks (slots at +0xC64): unregisters each with the input manager and
+// destroys it through its vtable.
+void ControlsUnlock(void* player) {
+    u8* p = (u8*)player;
+    for (s32 i = 0; i < 2; i++) {
+        u8* lock = *(u8**)(p + 0xC64 + i * 4);
+        if (lock != NULL) {
+            PtrArray_Remove(fn_801B3308(), lock);
+            u8* obj = *(u8**)(p + 0xC64 + i * 4);
+            if (obj != NULL) (*(VFnThisDel*)(*(u8**)obj + 0x8))(obj, 1);
+            *(u8**)(p + 0xC64 + i * 4) = NULL;
+        }
+    }
+}
+}
+
+// 0x80062C38
+extern "C" s32 fn_80062C38(u8* a3) {
+    return *(s32*)(a3 + 0xC3C);
+}
+
+extern "C" {
+// 0x8006E99C
+s32 fn_8006E99C(u8* arg0, s32 arg1, s32 hash) {
+    // arg1 (r4) is not read. Hashes 0x7B196480 and 0x16D9A0E9 select bit 5 of +0x1B0.
+    s32 var = 0;
+    if (hash == 0x7B196480 || hash == 0x16D9A0E9) {
+        var = (*(u32*)(arg0 + 0x1B0) >> 5) & 1;
+    }
+    return var;
+}
+
+// 0x8006EC6C
+void fn_8006EC6C(u8* arg0, s32 hash) {
+    s32 val = 0;
+    switch ((u32)hash) {
+    case 0x76AB8424u:
+        val = *(s32*)(arg0 + 0x168);
+        break;
+    case 0xD80BD679u:
+        val = *(s32*)(arg0 + 0x16C);
+        break;
+    case 0xCCFAC817u:
+        val = *(s32*)(arg0 + 0x168);
+        break;
+    }
+    if (val == 0) {
+        return;
+    }
+    for (s32 i = 0; i < 4; i++) {
+        u32 ev = *(u32*)(arg0 + 0x184 + i * 4);
+        if (ev != 0) {
+            if (ev + 0x69820000u == 0x2DB3u) {
+                Zones_SendEventFiltered(gWorldState, (u32)val, 0, 0, 0, 0);
+            } else {
+                EventSendTo(gEventMgr, ev, arg0, (u32)val, 0, 0);
+            }
+        }
+    }
+}
+
+// 0x800D816C
+void fn_800D816C(u8* arg0, s32 arg1) {
+    u8* hud = *(u8**)(arg0 + 0x44);
+
+    if (*(s32*)(hud + 0x42C) == 0 && *(s32*)((u8*)(*(void**)&gSaveSystem) + 0xA1C) == 0 &&
+        *(s32*)(arg0 + 0x28) != 4) {
+        HudShowConversation(hud, arg1);
+        return;
+    }
+    *(s32*)(arg0 + 0x38) = arg1;
+}
+}
+
+// 0x800E567C
+extern "C" f32 fn_800E567C(void) {
+    return lbl_805FEA88;
+}
+
+extern "C" {
+// 0x800F058C
+// For each of the junction's 3 occupants: arg1 set -> clear the 0x80 flag (enable via vtable +0x14
+// under a scoped lock if flag 0x200000 is set, else set 0x800); arg1 clear -> disable via vtable +0x18
+// under a scoped lock, then set 0x80.
+void fn_800F058C(s32 arg0, s32 arg1) {
+    if (gObjDb != NULL) {
+        ObjRefBuf ref = *(ObjRefBuf*)ObjDbLookup(gObjDb, arg0);
+        for (u8 i = 0; i < 3; i++) {
+            s32 id = (s32)(intptr_t)fn_800D59A4((u8*)&ref, i);
+            if (id == 0) continue;
+            u8* c = (u8*)CharacterFind(id);
+            if (arg1 != 0) {
+                if (c != NULL) {
+                    u8* def = *(u8**)(c + 4);
+                    u32 flags = *(u32*)(def + 0x20);
+                    if (flags & 0x200000) {
+                        u8 lock[4];
+                        ScopedLockCtor(lock);
+                        (*(VFn1*)(*(u8**)c + 0x14))(c, 1);
+                        ScopedLockDtor(lock, -1);
+                    } else {
+                        *(u32*)(def + 0x20) = flags | 0x800;
+                    }
+                    def = *(u8**)(c + 4);
+                    *(u32*)(def + 0x20) &= 0xFFFFFF7F;
+                }
+            } else {
+                if (c != NULL) {
+                    u8 lock[4];
+                    ScopedLockCtor(lock);
+                    (*(VFn1*)(*(u8**)c + 0x18))(c, 0);
+                    ScopedLockDtor(lock, -1);
+                    u8* def = *(u8**)(c + 4);
+                    *(u32*)(def + 0x20) |= 0x80;
+                }
+            }
+        }
+        ObjRefDtor((u8*)&ref, -1);
+    }
+}
+
+// 0x800FB5B8
+// Angle-like helper: y = f1, x = f2. Returns a value in a fixed set of constants or
+// a value derived from fn_8033E8EC(y / x) when both magnitudes are large.
+f32 fn_800FB5B8(f32 y, f32 x) {
+    f32 r;
+    if (fabsf(x) >= lbl_805FEBAC) {
+        if (fabsf(y) >= lbl_805FEBAC) {
+            f32 q = (f32)fn_8033E8EC((f64)(y / x));
+            if (y > lbl_805FEB0C) {
+                r = -q;
+            } else {
+                r = lbl_805FEBB0 - q;
+            }
+        } else {
+            r = (x > lbl_805FEB0C) ? lbl_805FEBB4 : lbl_805FEB50;
+        }
+    } else {
+        r = (y > lbl_805FEB0C) ? lbl_805FEB0C : lbl_805FEBB0;
+    }
+    return r;
+}
+
+// 0x8010720C
+// Returns the word at +4 of level `arg0`'s 0x20-byte level record, or 0 for ids >= 0x43.
+u32 fn_8010720C(u32 arg0) {
+    if (arg0 < 0x43u) {
+        return *(u32*)(gLevelFlags + ((arg0 & 0xFF) << 5) + 0x4);
+    }
+    return 0;
+}
+
+// 0x8010A49C
+// Tests the record at p against kind (0x32..0x35) and, if it matches, runs Crc32_Buffer over it.
+s32 fn_8010A49C(u8* p, s32 kind) {
+    s32 match = 0;
+    u32 want;
+    s32 saved;
+    s32 result;
+
+    if (*(s32*)(p + 0x4) == fn_80220A2C()) {
+        match = 1;
+    }
+    switch (kind) {
+    case 0x32: want = 0x170; break;
+    case 0x33:
+    case 0x34: want = 0x30; break;
+    case 0x35: want = 0x28; break;
+    default: return 0;
+    }
+    result = 0;
+    if (match != 0 && *(u32*)(p + 0xC) == want) {
+        result = 1;
+    }
+    saved = *(s32*)(p + 0x14);
+    *(s32*)(p + 0x14) = 0;
+    Crc32_Buffer(p, (s32)want);
+    *(s32*)(p + 0x14) = saved;
+    return result;
+}
+
+// 0x8010A578
+// Posts event lbl_8036CA10[idx]; returns the payload + 4 when idx is 0..3 and the event
+// returned a payload, else NULL.
+void* fn_8010A578(s32 arg0) {
+    u8* e = (u8*)EventPost(lbl_8036CA10[arg0], 0);
+    if (e == 0) {
+        return 0;
+    }
+    if (arg0 >= 0 && arg0 <= 3) {
+        return e + 4;
+    }
+    return 0;
+}
+
+// 0x8010A614
+void fn_8010A614(void) {
+    lbl_803E6A28.x = lbl_805FEC00;
+    lbl_803E6A28.y = lbl_805FEC04;
+    lbl_803E6A28.z = lbl_805FEC00;
+}
+
+// 0x8010A658
+void fn_8010A658(void) {
+    lbl_803E6A38.x = lbl_805FEC08;
+    lbl_803E6A38.y = lbl_805FEC0C;
+    lbl_803E6A38.z = lbl_805FEC08;
+}
+
+// 0x8010FCF4
+void fn_8010FCF4(void) {
+    lbl_803E6AB8.x = lbl_805FECA8;
+    lbl_803E6AB8.y = lbl_805FECAC;
+    lbl_803E6AB8.z = lbl_805FECA8;
+}
+
+// 0x8010FD84
+void fn_8010FD84(void) {
+    lbl_803E6AC8.x = lbl_805FECB0;
+    lbl_803E6AC8.y = lbl_805FECB4;
+    lbl_803E6AC8.z = lbl_805FECB0;
+}
+
+// 0x8012636C
+// Appends an entry to the event-target list (gEventTargetList, count at +0x114, 8 bytes per entry at
+// +0x118): looks up the two locators by hash; the entry is kept (count++) only if both exist.
+s32 EventTargetList_Add(u32 hashA, u32 hashB) {
+    s32 ok = 0;
+    u8* t = gEventTargetList;
+    void* a = (Locator*)WorldFindLocator((u8*)gWorldState, hashA);
+    *(void**)(t + *(s32*)(t + 0x114) * 8 + 0x118) = a;
+    t = gEventTargetList;
+    void* b = (Locator*)WorldFindLocator((u8*)gWorldState, hashB);
+    *(void**)(t + *(s32*)(t + 0x114) * 8 + 0x11c) = b;
+    u8* list = gEventTargetList;
+    s32 n = *(s32*)(list + 0x114);
+    u8* entry = list + n * 8;
+    if (*(u8**)(entry + 0x118) != NULL && *(u8**)(entry + 0x11c) != NULL) {
+        ok = 1;
+        *(s32*)(list + 0x114) = n + 1;
+    }
+    return ok;
+}
+
+// 0x8012649C
+// Camera/pose helper: takes the two vectors of the current slot (gEventTargetList +0x118/+0x11C entries,
+// +8..+0x10), lets the entity from World_FindEntityType16 offset the second by its virtual +0xC vector, then
+// hands the pair to the gScriptCtx object (virtual +0x2C, +0xC(6), +0x30(1.5)) and sets flag +0x10C.
+void fn_8012649C(void) {
+    u8* g = gEventTargetList;
+    f32 a[3], b[3];
+    u8* e0 = *(u8**)(g + *(s32*)(g + 0x110) * 8 + 0x118);
+    a[0] = *(f32*)(e0 + 0x8);
+    a[1] = *(f32*)(e0 + 0xc);
+    a[2] = *(f32*)(e0 + 0x10);
+    u8* e1 = *(u8**)(g + *(s32*)(g + 0x110) * 8 + 0x11c);
+    b[0] = *(f32*)(e1 + 0x8);
+    b[1] = *(f32*)(e1 + 0xc);
+    b[2] = *(f32*)(e1 + 0x10);
+    u8* o = (u8*)World_FindEntityType16();
+    if (o != NULL) {
+        u8 saved = *(u8*)(o + 0x54);
+        f32 off[3];
+        *(u8*)(o + 0x54) = 1;
+        (*(void (**)(u8*, f32*, f32*, f32))(*(u8**)o + 0xc))(o, a, off, 0.0f);
+        b[0] = a[0] + off[0];
+        b[1] = a[1] + off[1];
+        b[2] = a[2] + off[2];
+        *(u8*)(o + 0x54) = saved;
+    }
+    u8* q = *(u8**)(gScriptCtx + 4);
+    (*(void (**)(u8*, f32*, f32*))(*(u8**)q + 0x2c))(q, a, b);
+    q = *(u8**)(gScriptCtx + 4);
+    (*(void (**)(u8*, s32))(*(u8**)q + 0xc))(q, 6);
+    q = *(u8**)(gScriptCtx + 4);
+    (*(void (**)(u8*, f32))(*(u8**)q + 0x30))(q, 1.5f);
+    *(u8*)(gEventTargetList + 0x10c) = 1;
+}
+
+// 0x8013A4A0
+// Handles a 64-bit session id (hi, lo): if it is already in the 64-entry id table the alert
+// error state decides between a retry prompt and an error event; otherwise the id is processed
+// under the busy counter.
+void fn_8013A4A0(s32 hi, s32 lo) {
+    BOOL found = FALSE;
+    u8* e = gNetPlayerData + 0x350;
+    s32 i;
+    for (i = 0; i < 64; i++, e += 0x20) {
+        u32 eh = *(u32*)e;
+        u32 el = *(u32*)(e + 4);
+        if ((el | eh) != 0 && ((el ^ (u32)lo) | (eh ^ (u32)hi)) == 0) {
+            found = TRUE;
+            break;
+        }
+    }
+    if (found) {
+        if ((AlertGetLastError() + 0x0A100000u == 0x817Au ||
+             AlertGetLastError() + 0x76320000u == 0x136Au) &&
+            Net_IsUiScreenPushed() == 0) {
+            if (*(s32*)(gSaveSystem + 0x10E8) == 0) {
+                fn_801F5814(1);
+                StatusFlags_Set(0x400);
+                EventPost(0x4B, NULL);
+                return;
+            }
+            StatusFlags_Set(0x800);
+            gInvitedFriendCodeLo = lo;
+            gInvitedFriendCodeHi = hi;
+            return;
+        }
+        EventPost(0x4F, NULL);
+        fn_80140B30();
+        return;
+    }
+    OSLockMutex(gConnectionLock);
+    s32 counter = gConnectionNesting;
+    gConnectionNesting = counter + 1;
+    DWC_CloseAllConnectionsHard(counter);
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting = gConnectionNesting - 1;
+}
+}
+
+// 0x80140B30
+extern "C" void fn_80140B30(void) { lbl_805FB424 = *(f32*)lbl_805FEFEC; }
+
+// 0x801DB194
+extern "C" void* fn_801DB194(u8* a3) {
+    u8* p = *(u8**)(a3 + 4);
+    if (p == 0) return 0;
+    return NodePool_AllocItem(p);
+}
+
+// 0x801DFAC0
+// Stores a4 at +0x0, a5 at +0x4, +0x8, +0xC and +0x10, and 0 at +0x14.
+extern "C" void fn_801DFAC0(u8* a3, s32 a4, s32 a5) {
+    *(s32*)(a3 + 0x0) = a4;
+    *(s32*)(a3 + 0x4) = a5;
+    *(s32*)(a3 + 0x8) = a5;
+    *(s32*)(a3 + 0xC) = a5;
+    *(s32*)(a3 + 0x10) = a5;
+    *(s32*)(a3 + 0x14) = 0;
+}
+
+extern "C" {
+// 0x801DFAE0
+// Returns lbl_805F9688 while the movie player is active and its virtual 0x34 reports ready.
+s32 fn_801DFAE0(void) {
+    s32 active = 0;
+    u8* obj;
+
+    if (lbl_805FB970 != 0 && lbl_805FB974 != 0) {
+        obj = (u8*)lbl_805FB964;
+        if (obj != NULL && (*(FnObjS32*)(*(u8**)obj + 0x34))(obj) != 0) {
+            active = 1;
+        }
+    }
+    if (active != 0) {
+        return lbl_805F9688;
+    }
+    return 0;
+}
+
+// 0x801F2EE4
+// Network manager reset: allocates the receive buffer and the movie player once, sets up the
+// semaphores and clears every queue counter.
+void fn_801F2EE4(void) {
+    u8* net = lbl_804DD140;
+    u8* sema = net + 0x40;
+    u8* base = net + 0x20000;
+
+    if (lbl_805FB9F8 == NULL) {
+        lbl_805FB9F4 = 0x20000;
+        lbl_805FB9F8 = (u8*)MemAllocSmall(0x20000U);
+    }
+    lbl_805FB9E0[0] = 0;
+    if (lbl_805FB964 == NULL) {
+        void* player = MemAllocCounted(0xC4);
+        if (player != NULL) {
+            player = WiiDriver_Construct(player);
+        }
+        lbl_805FB964 = player;
+        (*(VFn*)(*(u8**)player + 0xC))(player);
+    }
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(base - 0x1B60, lbl_805F9828, 1);
+    gLockDepth = 0;
+    fn_801F5E44();
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(net + 0x28, gStrNetErrorManager, 1);
+    gEventQueueCount = 0;
+    lbl_805FB954 = 0;
+    lbl_805FB958 = 0;
+    lbl_805FB980 = 0;
+    lbl_805FB984 = 0;
+    lbl_805FB988 = 0;
+    lbl_805FB98C = 0;
+    lbl_805FB970 = 1;
+    lbl_805FB990 = 0;
+    lbl_805FB95C = NULL;
+    lbl_805F97F8 = 1;
+    lbl_805F97FC = 1;
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(sema + 0x3C4, gStrCreatedGameTrackerSema, 1);
+    *(s32*)(sema + 0x3C0) = 0;
+    fn_801F5E4C(sema + 0x3C4, 0);
+    // Two groups of three slots (stride 0xA0 inside a 0x1E0 block): clear the in-use bytes and
+    // keep the live-slot counter at +0x3C0 from going negative.
+    u8* blk = sema;
+    for (s32 i = 0; i < 2; i++) {
+        if (*(u8*)(blk + 0x94) != 0) {
+            *(u8*)(blk + 0x94) = 0;
+            s32 n = *(s32*)(sema + 0x3C0) - 1;
+            *(s32*)(sema + 0x3C0) = n;
+            if (n < 0) *(s32*)(sema + 0x3C0) = 0;
+        }
+        if (*(u8*)(blk + 0x134) != 0) {
+            *(u8*)(blk + 0x134) = 0;
+            s32 n = *(s32*)(sema + 0x3C0) - 1;
+            *(s32*)(sema + 0x3C0) = n;
+            if (n < 0) *(s32*)(sema + 0x3C0) = 0;
+        }
+        if (*(u8*)(blk + 0x1D4) != 0) {
+            *(u8*)(blk + 0x1D4) = 0;
+            s32 n = *(s32*)(sema + 0x3C0) - 1;
+            *(s32*)(sema + 0x3C0) = n;
+            if (n < 0) *(s32*)(sema + 0x3C0) = 0;
+        }
+        blk += 0x1E0;
+    }
+    fn_801F5E48(net + 0x40 + 0x3C4, 0);
+    u8* peer = net + 0x428;
+    *(s32*)(peer + 0xC) = -1;
+    *(s32*)(peer + 0x8) = -1;
+    *(s32*)(gMoviePacketRing + 0xC) = -1;
+    *(s32*)(gMoviePacketRing + 0x8) = -1;
+    lbl_805FB9A8 = 0;
+    if (lbl_805FB970 != 0) {
+        if (gLockDepth == 0) {
+            fn_801F5E4C(base - 0x1B60, 6);
+        }
+        gMovieCurrentTarget = NULL;
+        if (gLockDepth == 0) {
+            fn_801F5E48(base - 0x1B60, 6);
+        }
+    }
+    lbl_805FB9AC = 0;
+    lbl_805FB96C = 0;
+    lbl_805FB9D4 = 0;
+    gEventPostCurrentSize = 0;
+    lbl_805FB9B4 = 0;
+    gEventPostTotalSize = 0;
+    lbl_805FB9BC = 0;
+    gEventPostPeakSize = 0;
+    lbl_805FB9C4 = 0;
+    lbl_805FB9C8 = 0;
+    lbl_805FB9CC = 0;
+    u8* ringB = base - 0x1B7C;
+    u8* ringA = base - 0x1B98;
+    u8* misc = base - 0x1B48;
+    *(s32*)ringB = 0;
+    *(s32*)(ringB + 0xC) = 0;
+    *(s32*)(ringB + 0x8) = 0;
+    *(s32*)(ringB + 0x10) = 0;
+    *(s32*)ringA = 0;
+    *(s32*)(ringA + 0xC) = 0;
+    *(s32*)(ringA + 0x8) = 0;
+    *(s32*)(ringA + 0x10) = 0;
+    lbl_805FB994 = 0;
+    lbl_805FB9DC = 0;
+    lbl_805FB9E4 = 0;
+    lbl_805FB9E8 = (s32)gEventMgrTimeStep;
+    *(u8*)misc = 0;
+    *(u8*)(misc + 0x80) = 0;
+    *(s32*)(misc + 0x98) = 0;
+}
+}
+
+// Stores its eight arguments into eight consecutive cells.
+// 0x801F5270
+extern "C" void fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
+    gEventFallbackScriptIndex = a3;
+    lbl_805F9804 = a4;
+    lbl_805F9808 = a5;
+    *(s32*)lbl_805F980C = a6;
+    *(s32*)lbl_805F9810 = a7;
+    *(s32*)lbl_805F9814 = a8;
+    *(s32*)lbl_805F9818 = a9;
+    *(s32*)lbl_805F981C = a10;
+}
+
+// 0x801F57A4
+extern "C" void fn_801F57A4(s32 a3) { lbl_805FB97C = a3; }
+
+// 0x80220A2C
+extern "C" s32 fn_80220A2C(void) {
+    return 0;
+}
+
+extern "C" {
+// 0x80220A8C
+// Seeds a 624-word Mersenne-twister-style state at p (seed stored at +0x9C4 if nonzero, index 0x270 at +0x9C0).
+void RngSeed(u8* p, s32 seed) {
+    u32 s;
+    s32 i;
+    if (seed != 0) *(s32*)(p + 0x9C4) = seed;
+    s = *(u32*)(p + 0x9C4);
+    for (i = 0; i < 0x270; i++) {
+        u32 w = s & 0xFFFF0000u;
+        s = s * 0x10DCDu + 1;
+        w |= s >> 16;
+        *(u32*)(p + i * 4) = w;
+        s = s * 0x10DCDu + 1;
+    }
+    *(s32*)(p + 0x9C0) = 0x270;
+    *(u32*)(p + 0x9C4) = s + 1;
 }
 }

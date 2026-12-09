@@ -3,27 +3,6 @@
 // pointers are 32-bit). Callers pass the object first, then the value(s).
 #include "types.h"
 
-// 0x8001AFB4
-extern "C" void fn_8001AFB4(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x24) = a4;
-    *(s32*)(a3 + 0x0) = 0;
-    *(s32*)(a3 + 0x42C) = 0;
-    *(u8*)(a3 + 0x430) = 0;
-}
-
-// 0x8001B09C
-extern "C" void fn_8001B09C(u8* a3, s32 a4) {
-    u8* p = *(u8**)(a3 + 0x24);
-    u8* q = *(u8**)p;
-    *(u32*)(q + 0x28) |= 0x200u;
-    *(s32*)(a3 + 0x42C) = a4;
-}
-
-// 0x8002A178
-extern "C" void fn_8002A178(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x11C) = a4;
-}
-
 // 0x800359F4
 extern "C" void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3) {
     *(f32*)(a3 + 0x0) = f1;
@@ -40,23 +19,6 @@ extern "C" void fn_800428B8(u8* a3, s32 a4) {
 extern "C" void NoChargeCallback_Reset(u8* a3) {
     *(u8*)(a3 + 0x44) = 0;
     *(u8*)(a3 + 0x47) = 0;
-}
-
-// 0x80052504
-extern "C" void fn_80052504(u8* a3) {
-    *(s32*)(a3 + 0x0) = 0;
-    *(s32*)(a3 + 0x4) = 0;
-    *(s32*)(a3 + 0x8) = 0;
-    *(s32*)(a3 + 0xC) = 0;
-    *(s32*)(a3 + 0x10) = 0;
-    *(s32*)(a3 + 0x14) = 0;
-    *(u8*)(a3 + 0x18) = 1;
-    *(u8*)(a3 + 0x19) = 0;
-}
-
-// 0x8006D248
-extern "C" void fn_8006D248(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x268) = a4;
 }
 
 // 0x8006FA44
@@ -84,26 +46,8 @@ extern "C" void fn_800676D4(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x0);
 }
 
-// 0x8006CB54
-extern "C" void fn_8006CB54(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x210);
-    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x214);
-    *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x218);
-    *(f32*)(a3 + 0xC) = *(f32*)(a4 + 0x21C);
-}
-
 // 0x8007A42C
 extern "C" void fn_8007A42C(u8* a3, u8* a4, u8* a5) {
     *(f32*)(a4 + 0x0) = *(f32*)(a3 + 0x28);
     *(f32*)(a5 + 0x0) = *(f32*)(a3 + 0x24);
-}
-
-// 0x80066960
-extern "C" void fn_80066960(u8* a3) {
-    u8* p = *(u8**)(a3 + 0x0);
-    if (p == 0) {
-        return;
-    }
-    *(u32*)(p + 0x0) = 0;
-    *(u32*)(a3 + 0x0) = 0;
 }

@@ -8,9 +8,6 @@ extern u8 lbl_805FB098;
 extern u8 lbl_805FB0A8;
 extern u8 lbl_805FB0AA;
 
-extern f32 lbl_805FD318;
-extern f32 lbl_805FD300;
-
 extern s32 lbl_805FB1A8;
 
 // HUD, conversation and experiment flags.
@@ -25,19 +22,3 @@ void SetInTargetedPartTutorial(void) { lbl_805FB0AA = 1; }
 
 // 0x800DD1E4
 void ForceCameraRotateMode(u32 a3) { lbl_805FB1A8 = a3; }
-
-// Character physics tuning.
-// 0x8005C3F0
-void SetGroundFriction(u32 a3, f32 f1) { *(f32*)(a3 + 0x860) = f1; }
-
-// 0x8005C3F8
-void SetGroundFrictionToDefault(u32 a3) { *(f32*)(a3 + 0x860) = lbl_805FD318; }
-
-// 0x8005C404
-void SetAirFriction(u32 a3, f32 f1) { *(f32*)(a3 + 0x85C) = f1; }
-
-// 0x8005C40C
-void SetAirFrictionToDefault(u32 a3) { *(f32*)(a3 + 0x85C) = lbl_805FD300; }
-
-// 0x8005C478
-s32 ChooseFlailingLand(u32 a3, s32 a4) { return 0; }

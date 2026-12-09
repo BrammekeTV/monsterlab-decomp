@@ -25,22 +25,4 @@ void XSpiritDrumSongReader_SelectRow(u8* arg0, u32 arg1) {
     }
 }
 
-// 0x80220A8C
-// Seeds a 624-word Mersenne-twister-style state at p (seed stored at +0x9C4 if nonzero, index 0x270 at +0x9C0).
-void RngSeed(u8* p, s32 seed) {
-    u32 s;
-    s32 i;
-    if (seed != 0) *(s32*)(p + 0x9C4) = seed;
-    s = *(u32*)(p + 0x9C4);
-    for (i = 0; i < 0x270; i++) {
-        u32 w = s & 0xFFFF0000u;
-        s = s * 0x10DCDu + 1;
-        w |= s >> 16;
-        *(u32*)(p + i * 4) = w;
-        s = s * 0x10DCDu + 1;
-    }
-    *(s32*)(p + 0x9C0) = 0x270;
-    *(u32*)(p + 0x9C4) = s + 1;
-}
-
 }  // extern "C"

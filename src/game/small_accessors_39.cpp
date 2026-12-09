@@ -7,9 +7,6 @@ extern "C" void fn_801EF980(s32);
 extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
 extern "C" s32  NodePool_ForEachUsed(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
-extern "C" void SoundVoiceHandle_SetCallback(s32, u8*);
-extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
-extern "C" void RendQueue_WaitIdle(void);
 
 extern OSSemaphore gVideoDrawDone;
 extern "C" MEMAllocator gSysMEM2Allocator;
@@ -17,15 +14,6 @@ extern u8 lbl_80412BC0[];
 
 extern char gLocalMonsterName[];
 extern char gMonsterNameText[];
-extern u8 gUIRenderMatrix[];
-extern u8 gCameraMatrixCopy[];
-
-// 0x800A660C
-extern "C" void fn_800A660C(u8* a3) {
-    *(s32*)(a3 + 0x28C) = -1;
-    *(u32*)(a3 + 0x15C) |= 0x600000;
-    SoundVoiceHandle_SetCallback(-1, (u8*)fn_800A7960);
-}
 
 // 0x801210E4
 extern "C" void fn_801210E4(u8* a3) {
@@ -44,9 +32,6 @@ extern "C" s32 fn_801BA4A0(u8* a3) {
     return NodePool_ForEachUsed(o, (void*)fn_801BA470, o);
 }
 
-// 0x80151244
-extern "C" void fn_80151244(void) { RendQueue_WaitIdle(); }
-
 // 0x8015D2E0
 extern "C" s32 fn_8015D2E0(void) { return OSSignalSemaphore(&gVideoDrawDone); }
 
@@ -61,9 +46,3 @@ extern "C" u8* fn_8013E3F0(void) { return ((u8*)gLocalMonsterName); }
 
 // 0x8013E774
 extern "C" u8* fn_8013E774(void) { return ((u8*)gMonsterNameText); }
-
-// 0x801D6790
-extern "C" u8* fn_801D6790(u8* cam) { return gUIRenderMatrix; }
-
-// 0x801D6808
-extern "C" u8* fn_801D6808(u8* cam) { return gCameraMatrixCopy; }

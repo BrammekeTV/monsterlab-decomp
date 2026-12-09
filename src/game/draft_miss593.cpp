@@ -17,27 +17,10 @@ void*      fn_80330F50(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s
 
 extern "C" {
 
-// 0x801ED34C
-// Writes the 4-bit value arg1 into the high nibble of the byte at arg0, unless bit 0x80 of that byte is set.
-void fn_801ED34C(u8* arg0, s32 arg1) {
-    // The reference word is read and written as a whole so the code does not depend on byte order.
-    u8 temp_r5 = NodeRefByte0(NodeRefWord(arg0));
-    if (!((temp_r5 >> 4U) & 8)) {
-        NodeRefSetByte0(arg0, temp_r5 | ((arg1 * 0x10) & 0xF0));
-    }
-}
-
 // 0x801E73C8
 // Registers the global object gSirLoader with its destructor fn_801E73E4 (tail call).
 void IdPool_StaticInit(void) {
     __register_global_object(gSirLoader, (void (*)(void*))fn_801E73E4, gSirLoaderThreadBlock);
-}
-
-// 0x801ACF80
-// Vtable thunk: calls slot 0x10 of the object's vtable with all arguments passed on (tail jump).
-u8* fn_801ACF80(u8* obj, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    typedef u8* (*Fn)(u8*, s32, s32, s32, s32, s32, s32, s32);
-    return (*(Fn*)(*(u8**)obj + 0x10))(obj, a1, a2, a3, a4, a5, a6, a7);
 }
 
 // 0x801EE140

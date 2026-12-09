@@ -3,26 +3,11 @@
 // Win32 build's pointers are 32-bit). Constant returns give the value the PowerPC code loads into r3.
 #include "types.h"
 
-// 0x8016EB20
-// Returns its argument unchanged (the original leaves it in r3).
-extern "C" u8* fn_8016EB20(u8* a3) {
-    return a3;
-}
-
 // 0x8015EC9C
 extern "C" u8* fn_8015EC9C(u8* a3, f32 a, f32 b) {
     (void)a;
     (void)b;
     return a3;
-}
-
-// 0x80196D04
-// Returns no object: the original leaves 0 in r3. The arguments are unused here.
-extern "C" u8* fn_80196D04(void* obj, const char* name, const char* arg) {
-    (void)obj;
-    (void)name;
-    (void)arg;
-    return 0;
 }
 
 // 0x8019B880

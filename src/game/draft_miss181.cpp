@@ -5,7 +5,6 @@
 
 extern "C" {
 
-u32   fn_8016A768(u8* a3);                              // 0x8016A768
 s32   fn_8019555C(u8* a3);                              // 0x8019555C
 
 void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
@@ -18,51 +17,11 @@ u8*   fn_801D6808(u8* cam);                             // 0x801D6808
 void  Camera_BuildMatrix(u8* cam, f32* m, u8* extra);          // 0x801D6E4C
 }
 
-extern u8 lbl_80348F38[];
-
 extern u8 gCamera[];
 extern u8 gEffectTable[];
 extern "C" u8* gMainView;
 
 extern "C" {
-
-// 0x8016A324
-// Byte size of a record: string at +0x34 plus a kind-dependent header, rounded to 16 bytes, plus
-// count * 8 entries, and the product of the fields at +0x28 and +0x1C.
-s32 fn_8016A324(u8* p) {
-    s32 kind = *(s32*)(p + 0x14);
-    s32 len = (s32)strlen((const char*)(p + 0x34));
-    s32 a = (len + 0x38) & ~3;
-    s32 k1 = (kind == 1) ? 4 : ((kind == 0) ? 0x18 : 0);
-    s32 b = (a + k1 + 3) & ~3;
-    s32 m = (kind == 1) ? 8 : ((kind == 0) ? 4 : 0);
-    s32 count = *(s32*)(p + 0x18);
-    s32 c = (b + count * m + 3) & ~3;
-    s32 d = c + count * 8;
-    s32 f = (d + 0xF) & ~0xF;
-    return f + *(s32*)(p + 0x28) * *(s32*)(p + 0x1C);
-}
-
-// 0x80175088
-// Total size: name at +0x80, eight optional slots at +0x3C/+0x5C, the slot at +0x7C, plus a
-// dispatch through the overlay table lbl_80348F38 indexed by the byte at +0xC.
-s32 fn_80175088(u8* p) {
-    typedef s32 (*SizeFn)(u8*);
-    s32 acc = (s32)strlen((const char*)(p + 0x80)) + 0x84;
-    s32 i;
-    for (i = 0; i < 8; i++) {
-        u8* sub;
-        if (*(s32*)(p + 0x3C + i * 4) != 0) acc += 0x30;
-        sub = *(u8**)(p + 0x5C + i * 4);
-        if (sub != NULL) acc += (s32)fn_8016A768(sub);
-    }
-    if (*(u8**)(p + 0x7C) != NULL) acc += (s32)fn_8016A768(*(u8**)(p + 0x7C));
-    {
-        u8 idx = *(u8*)(p + 0xC);
-        SizeFn fn = (SizeFn)*(void**)(lbl_80348F38 + (idx << 2) + 0x6C);
-        return acc + fn(*(u8**)(p + 0x8));
-    }
-}
 
 // 0x801BC4C4
 // Membership test on the id list at +0x1C (count at +0x20; bit 0 of +0x18 selects the sense):
@@ -88,19 +47,6 @@ s32 FSMTransition_AllowsState(u8* p, s32 id) {
         if (id == *(s32*)(arr + i * 4)) return 1;
     }
     return 0;
-}
-
-// 0x801C79A4
-// Records how many of the two slots at +0x28/+0x2C are in use (0..2), flags that slot, and stores the count at +0x24.
-s32 fn_801C79A4(u8* p) {
-    s32 n = 0;
-    if (*(s32*)(p + 0x28) != -1) {
-        n = 1;
-        if (*(s32*)(p + 0x2C) != -1) n = 2;
-    }
-    *(s32*)(p + n * 4 + 0x28) = 1;
-    *(s32*)(p + 0x24) = n;
-    return n;
 }
 
 // 0x801D0B48

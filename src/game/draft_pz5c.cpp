@@ -16,13 +16,6 @@ void   fn_801DFAC0(u8* a3, s32 a4, s32 a5);                               // 0x8
 void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x801DFB58
 void   fn_801DFE7C(s32 a);                                                // 0x801DFE7C (tail-jumps through a hook pointer)
 
-void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
-void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
-void   AnimTrack_Advance(u8* p, f32 dt);                                        // 0x8016A64C
-void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
-s32    AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls AnimPose_Blend)
-void   Skeleton_BuildBoneMatrices(u8* obj);                                              // 0x80173944
-
 extern u8   lbl_804FB5A8[];          // 0x804FB5A8
 extern u8   lbl_804FB5C4[];          // 0x804FB5C4
 
@@ -164,102 +157,6 @@ void fn_801F4E8C(u8* p) {
         break;
     }
     }
-}
-
-// 0x8018C508
-// Per-frame update of a fading sound/effect object: advances its animation (owner +4), restarts
-// it when the object enters its fade phase (+8 = remaining fade time, +0xC fade-out time,
-// +0x10 fade-in time) and blends the owner's animation weights with a cosine curve.
-// Flag bits at +0x14: 0x10 started, 0x400 anim restarted, 0x20000 finished, 0x40000 fading out.
-void fn_8018C508(u8* o, f32 dt) {
-    u32 flags = *(u32*)(o + 0x14);
-    if (flags & 0x20000) return;
-    if (dt != 0.0f) *(u32*)(o + 0x14) = flags & ~0x10u;
-    if (!(*(u32*)(o + 0x14) & 0x400)) {
-        u8* anim = *(u8**)(*(u8**)(o + 0x4) + 0x14);
-        if (anim != NULL) {
-            f32 step = dt * *(f32*)(o + 0x1c);
-            if (step > 0.0f) {
-                AnimTrack_Advance(anim, step);
-                anim = *(u8**)(*(u8**)(o + 0x4) + 0x14);
-                if (*(s32*)(anim + 0x1c) != 0) {
-                    s32 idx = *(s32*)(o + 0x20);
-                    if (idx != -1) {
-                        ((ScriptCbV)gScriptFuncs[idx].fn)(anim);
-                        if (*(u8**)(o + 0x4) == NULL) return;
-                    }
-                    u32 fl = *(u32*)(o + 0x14) | 0x10;
-                    *(u32*)(o + 0x14) = fl;
-                    if (fl & 0x8) {
-                        if (!(fl & 0x80000)) {
-                            f32 fade = *(f32*)(o + 0xc);
-                            *(s32*)(o + 0x20) = -1;
-                            if (fade > -0.0001f && fade < 0.0001f) {
-                                u8* owner = *(u8**)(o + 0x4);
-                                if (owner != NULL) *(s32*)(*(u8**)(owner + 0x14) + 0x1c) = 0;
-                                *(s32*)(o + 0x20) = -1;
-                                *(u32*)(o + 0x14) |= 0x20000;
-                            } else {
-                                *(u32*)(o + 0x14) |= 0x40000;
-                                *(f32*)(o + 0x8) = *(f32*)(o + 0xc);
-                            }
-                        }
-                        *(u32*)(o + 0x14) |= 0x400;
-                        u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
-                        f32 prev = *(f32*)(a + 0x24);
-                        f32 t = *(f32*)(*(u8**)(a + 0x14) + 0x20);
-                        if (t < 0.0f) {
-                            u8* q = *(u8**)(a + 0x14);
-                            while (t < 0.0f) t += *(f32*)(q + 0x20);
-                        }
-                        u8* q = *(u8**)(a + 0x14);
-                        while (t > *(f32*)(q + 0x20)) t -= *(f32*)(q + 0x20);
-                        *(f32*)(a + 0x24) = t;
-                        *(s32*)(a + 0x1c) = 0;
-                        if (t < prev) AnimTrack_ResolveKeyPointers(a);
-                        AnimTrack_SeekKeys(a);
-                        AnimTrack_Sample(a);
-                    }
-                    *(u32*)(o + 0x14) |= 0x10;
-                    *(s32*)(*(u8**)(*(u8**)(o + 0x4) + 0x14) + 0x1c) = 0;
-                }
-            }
-        }
-    }
-    if (*(f32*)(o + 0x8) > 0.0f) {
-        f32 w;
-        if (*(u32*)(o + 0x14) & 0x40000) {
-            f32 d = *(f32*)(o + 0xc);
-            if (d > -0.0001f && d < 0.0001f) {
-                w = 0.0f;
-            } else {
-                f32 s = *(f32*)(o + 0x8) / d;
-                f32 e = 0.5f * (1.0f + (f32)cosf(1.5707964f * (2.0f * s)));
-                w = 1.0f * (1.0f - e) + 0.0f * e;
-            }
-        } else {
-            f32 d = *(f32*)(o + 0x10);
-            if (d > -0.0001f && d < 0.0001f) {
-                w = 1.0f;
-            } else {
-                f32 s = *(f32*)(o + 0x8) / d;
-                f32 e = 0.5f * (1.0f + (f32)cosf(1.5707964f * (2.0f * s)));
-                w = 0.0f * (1.0f - e) + 1.0f * e;
-            }
-        }
-        u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
-        AnimPose_BlendAll(a, *(u8**)(o + 0x18), a, w);
-        *(f32*)(o + 0x8) = *(f32*)(o + 0x8) - dt;
-    } else if (*(u32*)(o + 0x14) & 0x40000) {
-        u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
-        AnimPose_BlendAll(a, *(u8**)(o + 0x18), a, 0.0f);
-        *(u32*)(o + 0x14) &= ~0x40000u;
-        u8* owner = *(u8**)(o + 0x4);
-        if (owner != NULL) *(s32*)(*(u8**)(owner + 0x14) + 0x1c) = 0;
-        *(s32*)(o + 0x20) = -1;
-        *(u32*)(o + 0x14) |= 0x20000;
-    }
-    Skeleton_BuildBoneMatrices(*(u8**)(o + 0x4));
 }
 
 }

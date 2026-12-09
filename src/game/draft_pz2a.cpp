@@ -2,8 +2,6 @@
 // stream/buffer cursor helpers and object reset/free helpers.
 #include "types.h"
 
-extern void* lbl_805FBA18;          // 0x805FBA18 (callback pointer)
-
 extern "C" {
 
 void    fn_801C9260(u8* node, u8* owner, f32 dt);               // 0x801C9260
@@ -12,24 +10,7 @@ void    BufferFree(void* p);                                    // 0x801D4980
 
 }
 
-typedef void (*VoidFn)(void);
-
 extern "C" {
-
-// 0x801AA85C
-// Stores the track's value and source pointer; when the flag byte at +0x1C is set, copies
-// four floats from the source into +0x20..+0x2C.
-s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
-    *(s32*)(arg0 + 0x14) = arg2;
-    *(void**)(arg0 + 0x18) = arg1;
-    if (*(u8*)(arg0 + 0x1C) != 0) {
-        *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x0);
-        *(f32*)(arg0 + 0x24) = *(f32*)(arg1 + 0x4);
-        *(f32*)(arg0 + 0x28) = *(f32*)(arg1 + 0x8);
-        *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0xC);
-    }
-    return 0;
-}
 
 // 0x801C9B60
 // Walks the linked list of entries of arg0's owner (head at owner+0x14, next link stored
@@ -70,14 +51,6 @@ void ReadCursor_Free(u8* arg0) {
     if (buf != NULL) {
         BufferFree(buf);
         *(s32*)(arg0 + 0x4) = 0;
-    }
-}
-
-// 0x801FB0D8
-// Calls the optional callback in lbl_805FBA18 when it is set.
-void fn_801FB0D8(void) {
-    if (lbl_805FBA18 != NULL) {
-        ((VoidFn)lbl_805FBA18)();
     }
 }
 

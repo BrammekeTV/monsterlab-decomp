@@ -6519,3 +6519,594 @@ void CharacterUpdateTargetRange(u8* p) {
     *(f32*)(*(u8**)(p + 0xA0) + 0xE8) = scale;
 }
 }
+
+#include "game/clip_ring.h"
+#include "system/sys.h"
+
+extern "C" {
+void fn_8017493C(void* p);
+
+void* EventPost(s32 id, void* sender);
+
+u8*   Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                           // 0x8005CA88
+
+extern u8   lbl_80359ED8[];                // 0x80359ED8 (vtable)
+
+extern const char lbl_80359ECC[];          // 0x80359ECC ("projectile")
+
+s32   WaypointRef_IsValid(u8* key);
+
+extern u8     gDefaultNodeRef[];
+
+void  AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);  // 0x8018B2CC
+
+extern f32 lbl_805FFAA8;  // 0x805FFAA8
+
+u8*     AnimActor_FindSlotByKey(u8* base, u32 key);                         // 0x8018C48C
+
+extern u8 lbl_803C53A8[];  // 0x803C53A8 (3-float record)
+
+extern u8 lbl_803C53B8[];  // 0x803C53B8 (3-float record)
+
+extern f32 lbl_805FD238;  // 0x805FD238
+
+extern f32 lbl_805FD23C;  // 0x805FD23C
+
+void QuatGetAxisXY(Quat* q, Vec3* out);                       // 0x801453BC
+
+void*  AnimActor_PlaySlotClip(u8* b, u8* entry, s32 a, f32 x, f32 y, s32 c, s32 d);  // 0x8018B78C
+}
+
+extern "C" s32 fn_8004CB10(u8*);
+
+extern "C" u8* Entity_CompositeCharacterEnemy_Delete(u8*, s32);
+
+extern "C" void CharacterSetLimbPart(u8*, s32, void*);           // 0x8004CAB4
+
+extern "C" u8*  Character_Delete(u8*, s32);                      // 0x8004B754
+
+extern "C" void AiCharacter_Update(u8*, f32);                    // 0x8005DC04
+
+// out = L * P for 4x3 row-vector matrices (3 rotation rows then translation). Operands are
+// loaded first, so out may alias L or P.
+static void Mat43Mul(f32* out, const f32* L, const f32* P) {
+    f32 l[12], p[12];
+    for (int i = 0; i < 12; i++) { l[i] = L[i]; p[i] = P[i]; }
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 3; c++) {
+            out[r * 3 + c] = p[6 + c] * l[r * 3 + 2] + (p[c] * l[r * 3] + p[3 + c] * l[r * 3 + 1]);
+        }
+    }
+    for (int c = 0; c < 3; c++) {
+        out[9 + c] = p[9 + c] + (p[6 + c] * l[11] + (p[c] * l[9] + p[3 + c] * l[10]));
+    }
+}
+
+// Local matrix of a bone: rotation from the quaternion at n+0xC, translation from n+0x0.
+static void BoneLocalMatrix(f32* L, const f32* n) {
+    f32 q0 = n[3], q1 = n[4], q2 = n[5], q3 = n[6];
+    f32 a = 2.0f * q0, b = 2.0f * q1, c = 2.0f * q2;
+    f32 b11 = b * q1, c22 = c * q2, c3 = c * q3, b0 = b * q0, b3 = b * q3;
+    f32 c0 = c * q0, a00 = a * q0, a3 = a * q3, c1 = c * q1;
+    L[0] = 1.0f - (b11 + c22);
+    L[1] = b0 + c3;
+    L[2] = c0 - b3;
+    L[3] = b0 - c3;
+    L[4] = 1.0f - (a00 + c22);
+    L[5] = c1 + a3;
+    L[6] = c0 + b3;
+    L[7] = c1 - a3;
+    L[8] = 1.0f - (a00 + b11);
+    L[9] = n[0];
+    L[10] = n[1];
+    L[11] = n[2];
+}
+
+static inline f32 Rsqrt(f32 v) { return 1.0f / sqrtf(v); }
+
+// 0x8001AFB4
+extern "C" void fn_8001AFB4(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x24) = a4;
+    *(s32*)(a3 + 0x0) = 0;
+    *(s32*)(a3 + 0x42C) = 0;
+    *(u8*)(a3 + 0x430) = 0;
+}
+
+// 0x8004B56C
+extern "C" void fn_8004B56C(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // lint:ok AiCharacter_Update is fn_8005DC04 in the asm
+
+// 0x8004B570
+extern "C" void fn_8004B570(void) {}
+
+// 0x8004B574
+extern "C" s32 fn_8004B574(void) {
+    return 0;
+}
+
+// 0x8004B57C
+extern "C" s32 fn_8004B57C(void) {
+    return 0;
+}
+
+// 0x8004B584
+extern "C" u8* fn_8004B584(u8* a3) {
+    return a3 + 0x6D8;
+}
+
+extern "C" {
+// 0x8004B5AC
+// Returns 1 when the float at +0x24 of the sub-record at +4 is <= lbl_805FD238, else 0.
+s32 fn_8004B5AC(u8* p) {
+    f32 v = *(f32*)(*(u8**)(p + 0x4) + 0x24);
+    return v <= lbl_805FD238 ? 1 : 0;
+}
+
+// 0x8004B5CC
+// Sets the record {a, b, a} from two constants.
+void fn_8004B5CC(void) {
+    f32 a = lbl_805FD238;
+    f32 b = lbl_805FD23C;
+    *(f32*)(lbl_803C53A8 + 0x0) = a;
+    *(f32*)(lbl_803C53A8 + 0x4) = b;
+    *(f32*)(lbl_803C53A8 + 0x8) = a;
+}
+}
+
+// 0x8004B5EC
+extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is fn_8004CAB4 in the asm
+
+// 0x8004B5F4
+extern "C" s32 fn_8004B5F4(u8* a3) {
+    u8* t0 = a3 + -3144;
+    return (s32)(fn_8004CB10(t0));
+}
+
+// 0x8004B5FC
+extern "C" u8* fn_8004B5FC(u8* a3, s32 a4) {
+    u8* t0 = a3 + -3144;
+    return Entity_CompositeCharacterEnemy_Delete(t0, a4);
+}
+
+extern "C" {
+// 0x8004E56C
+// Sets the record {a, b, a} from two constants.
+void fn_8004E56C(void) {
+    f32 a = lbl_805FD240;
+    f32 b = lbl_805FD244;
+    *(f32*)(lbl_803C53B8 + 0x0) = a;
+    *(f32*)(lbl_803C53B8 + 0x4) = b;
+    *(f32*)(lbl_803C53B8 + 0x8) = a;
+}
+}
+
+// 0x8004E58C
+extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
+
+// 0x800549F4
+extern "C" f32 fn_800549F4(u8* a3) {
+    return *(f32*)(a3 + 0x24);
+}
+
+// 0x80054A30
+extern "C" u32 fn_80054A30(u8* a3) {
+    return *(u32*)(a3 + 0x838) & 0x08000000u;
+}
+
+// 0x80054A68
+extern "C" u32 fn_80054A68(u8* a3) {
+    return *(u32*)(a3 + 0x838) & 0x02000000u;
+}
+
+// 0x80054A74
+extern "C" u32 fn_80054A74(u8* a3) {
+    return *(u32*)(a3 + 0x42C) != 0;
+}
+
+// 0x80054A88
+extern "C" u32 fn_80054A88(u8* a3) {
+    return *(u8*)(a3 + 0x430);
+}
+
+extern "C" {
+// 0x80054B38
+// Clears the bits in arg1 from the word at arg0.
+void fn_80054B38(u8* arg0, s32 arg1) {
+    *(s32*)arg0 &= ~arg1;
+}
+}
+
+// Character physics tuning.
+// 0x8005C3F0
+void SetGroundFriction(u32 a3, f32 f1) { *(f32*)(a3 + 0x860) = f1; }
+
+// 0x8005C3F8
+void SetGroundFrictionToDefault(u32 a3) { *(f32*)(a3 + 0x860) = lbl_805FD318; }
+
+// 0x8005C404
+void SetAirFriction(u32 a3, f32 f1) { *(f32*)(a3 + 0x85C) = f1; }
+
+// 0x8005C40C
+void SetAirFrictionToDefault(u32 a3) { *(f32*)(a3 + 0x85C) = lbl_805FD300; }
+
+// Collision and prop flags.
+// 0x8005C418
+void SetPropCollision(u32 a3, s32 a4) {
+    u8* o = *(u8**)(a3 + 4);
+    if (a4 == 0) {
+        *(u32*)(o + 0x20) |= 0x2000000u;
+        return;
+    }
+    *(u32*)(o + 0x20) &= 0xFDFFFFFFu;
+}
+
+// 0x8005C448
+void SetCharCollision(u32 a3, s32 a4) {
+    u8* o = *(u8**)(a3 + 4);
+    if (a4 == 0) {
+        *(u32*)(o + 0x20) |= 0x40000000u;
+        return;
+    }
+    *(u32*)(o + 0x20) &= 0xBFFFFFFFu;
+}
+
+// 0x8005C478
+s32 ChooseFlailingLand(u32 a3, s32 a4) { return 0; }
+
+extern "C" {
+// 0x80068EE8
+// Script callback (type 0x7): constructs a projectile entity (base ctor, vtable lbl_80359ED8, child
+// flags |= 0x80 and state 7), sets bits 3 of +0xB8 and names it "projectile". Always returns true.
+u32 /*0x06*/ CreateProjectileEntityCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
+    u8* obj = (u8*)(uintptr_t)a0;
+    if (obj != NULL) {
+        Entity_Dynamic_Construct(obj, 7, NULL, 0);
+        u8* child = *(u8**)(obj + 0x4);
+        *(void**)obj = lbl_80359ED8;
+        if (child != NULL) {
+            *(u32*)(child + 0x1C) |= 0x80;
+            *(u8*)(*(u8**)(obj + 0x4) + 0x34) = 7;
+        }
+    }
+    *(u32*)(obj + 0xB8) |= 3;
+    strcpy((char*)(obj + 0x108), lbl_80359ECC);
+    return 1;
+}
+
+// 0x800D8114
+void fn_800D8114(u8* arg0) {
+    u8* temp = *(u8**)(arg0 + 0x44);
+    if (temp != NULL) {
+        fn_8001AFB4(temp, 0);
+        temp = *(u8**)(arg0 + 0x44);
+        if (*(s32*)(temp + 0x434) != 0) {
+            *(s32*)(temp + 0x434) = 0;
+        }
+    }
+}
+
+// 0x80121EC0
+// Rotates the vector arg2 by the orientation that maps the camera's forward direction
+// (horizontal component of the direction from arg0's position to arg1's) onto +Z (q * v * conj(q)).
+void fn_80121EC0(u8* arg0, u8* arg1, f32* arg2) {
+    Vec3 dir;       // sp98
+    f32 q[4];       // sp88
+    f32 n[3];       // sp6C
+    f32 up[3];      // sp60
+
+    QuatGetAxisXY((Quat*)(*(u8**)(arg0 + 0x4) + 0xC), &dir);
+    u8* pb = *(u8**)(arg1 + 0x4);
+    u8* pa = *(u8**)(arg0 + 0x4);
+    f32 d0 = *(f32*)(pb + 0x0) - *(f32*)(pa + 0x0);
+    f32 d1 = *(f32*)(pb + 0x4) - *(f32*)(pa + 0x4);
+    f32 d2 = *(f32*)(pb + 0x8) - *(f32*)(pa + 0x8);
+    if (((dir.z * d2) + ((dir.x * d0) + (dir.y * d1))) < 0.0f) {
+        dir.x = d0;
+        dir.y = d1;
+        dir.z = d2;
+    }
+    f32 dx = dir.x;
+    dir.z = 0.0f;
+    f32 len2 = (0.0f * 0.0f) + ((dx * dx) + (dir.y * dir.y));
+    if (len2 == 0.0f) {
+        n[2] = 0.0f;
+        n[1] = 0.0f;
+        n[0] = 0.0f;
+    } else {
+        f32 r = Rsqrt(len2);
+        n[0] = dx * r;
+        n[1] = dir.y * r;
+        n[2] = 0.0f * r;
+    }
+    dir.x = n[0];
+    dir.y = n[1];
+    dir.z = n[2];
+    up[1] = 0.0f;
+    up[0] = 0.0f;
+    up[2] = 1.0f;
+    fn_801458B0(q, &dir.x, up);
+
+    f32 x = q[0], y = q[1], z = q[2], w = q[3];
+    f32 vx = arg2[0], vz = arg2[2], vy = arg2[1];
+    f32 cx = -x, cz = -z, cy = -y;
+    // t = q * v (v as a pure quaternion)
+    f32 X1 = ((y * vz) + ((w * vx) + (x * 0.0f))) - (z * vy);
+    f32 W1 = (((w * 0.0f) - (x * vx)) - (y * vy)) - (z * vz);
+    f32 Y1 = (z * vx) + ((y * 0.0f) + ((w * vy) - (x * vz)));
+    f32 Z1 = (z * 0.0f) + (((w * vz) + (x * vy)) - (y * vx));
+    // result = t * conj(q)
+    f32 Rx = ((Y1 * cz) + ((W1 * cx) + (X1 * w))) - (Z1 * cy);
+    f32 Ry = (Z1 * cx) + ((Y1 * w) + ((W1 * cy) - (X1 * cz)));
+    f32 Rz = (Z1 * w) + (((W1 * cz) + (X1 * cy)) - (Y1 * cx));
+    arg2[0] = Rx;
+    arg2[1] = Ry;
+    arg2[2] = Rz;
+}
+
+// 0x80173EB0
+// Same bone walk as Skeleton_BuildBoneMatrices, but bone arg1 uses the supplied matrix arg2 as its local
+// matrix, and only bones from arg1 on are written. Stops early after bone arg1 unless its op
+// has bit 0 set, or when a pop would go below the mark set at bone arg1.
+void Skeleton_BuildBoneMatricesFrom(u8* arg0, s32 arg1, u8* arg2) {
+    f32 root[12];
+    f32* stack[65];
+    f32** stk;
+    f32** mark = NULL;
+    f32* parent;
+    s32 n;
+    if (*(u8**)(arg0 + 0x1C) != NULL) {
+        const f32* s = *(f32**)(arg0 + 0x1C);
+        for (int i = 0; i < 12; i++) root[i] = s[i];
+    } else {
+        for (int i = 0; i < 12; i++) root[i] = 0.0f;
+        root[0] = root[4] = root[8] = 1.0f;
+    }
+    parent = root;
+    stack[0] = parent;
+    stk = stack + 1;
+    n = *(s32*)(arg0 + 0x8);
+    for (s32 i = 0; i < n; i++) {
+        f32 L[12];
+        f32* out = (f32*)(*(u8**)(arg0 + 0x4) + i * 0x30);
+        s32 op = *(s32*)(*(u8**)(arg0 + 0xC) + i * 8 + 4);
+        if (i == arg1) {
+            for (int k = 0; k < 12; k++) L[k] = ((const f32*)arg2)[k];
+        } else {
+            u8* anim = *(u8**)(arg0 + 0x14);
+            u8* node = anim + *(s32*)(anim + 0x8) + i * *(s32*)(anim + 0x18);
+            BoneLocalMatrix(L, (const f32*)node);
+        }
+        if (i >= arg1) {
+            Mat43Mul(out, L, parent);
+            if (i == arg1) {
+                if (!(op & 1)) return;
+                mark = stk;
+            }
+        }
+        switch (op) {
+        case 1:
+            *stk++ = parent;
+            parent = out;
+            break;
+        case 2:
+            if (stk == mark) return;
+            parent = *--stk;
+            break;
+        case 3:
+            parent = out;
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+// 0x8018C4D8
+void UpperBodyAnims_ClearSlot(u8* obj) {
+    u8* p = *(u8**)(obj + 0x4);
+    if (p != NULL) {
+        u8* q = *(u8**)(p + 0x14);
+        *(s32*)(q + 0x1C) = 0;
+    }
+    *(s32*)(obj + 0x20) = -1;
+    *(s32*)(obj + 0x14) = *(s32*)(obj + 0x14) | 0x20000;
+}
+
+// 0x801AC6B4
+// Looks up an entry through the two-slot id table at +0x34 of the attached def and applies it
+// to the object; returns 1 on success and links the def into the state at +0x84.
+s32 fn_801AC6B4(u8* arg0, u8* arg1, u8* arg2) {
+    u8* def = *(u8**)(arg0 + 0xC);
+    u8* tbl = *(u8**)(def + 0x34);
+    u16 id = *(u16*)(*(u8**)(arg2 + 0x4) + 0x32);
+
+    s32 first = 0;
+    for (s32 i = 0; i < 2; i++) {
+        if ((s32)id == (s32)*(u16*)(tbl + 0x18 + i * 2)) {
+            first = *(s32*)(tbl + 0x10 + i * 4);
+            break;
+        }
+    }
+    if (first == 0) id = 0;
+
+    s32 idx = *(s32*)(def + 0x38);
+    u8** list = NULL;
+    for (s32 i = 0; i < 2; i++) {
+        if ((s32)id == (s32)*(u16*)(tbl + 0x18 + i * 2)) {
+            list = *(u8***)(tbl + 0x10 + i * 4);
+            break;
+        }
+    }
+    u8* entry = NULL;
+    if (list != NULL && idx < *(s32*)(tbl + 0x1C) && idx >= 0) entry = list[idx];
+
+    if (entry != NULL) {
+        AnimActor_PlayClip(arg1, entry, 0x10000, *(s32*)(def + 0x2C), lbl_805FFAA8, lbl_805FFAA8);
+        *(f32*)(arg1 + 0xB0) = lbl_805FFAA8;
+        *(f32*)(arg1 + 0xE8) = lbl_805FFAA8;
+        *(u8**)(arg2 + 0x84) = def;
+        return 1;
+    }
+    return 0;
+}
+
+// 0x801AC7F0
+// Clears up to three 0x24-byte slots at arg0+4 (freeing their payload) and posts event 0x7C to arg1 unless its flag 0x04000000 is set.
+void UpperBodyAnims_ClearAll(u8* arg0, u8* arg1) {
+    s32 n = 0;
+    u8* slot = arg0 + 0x4;
+    while (n < 3 && ((u32)*(s32*)slot + 0x10000u) != 0xFFFFu) {
+        u8* payload = *(u8**)(slot + 0x4);
+        if (payload != NULL) {
+            fn_8017493C(payload);
+        }
+        *(void**)(slot + 0x4) = NULL;
+        *(s32*)(slot + 0x0) = -1;
+        UpperBodyAnims_ClearSlot(slot);
+        slot += 0x24;
+        n++;
+    }
+    if (!(*(s32*)(*(u8**)(arg1 + 0x4) + 0x20) & 0x04000000)) {
+        u8* ev = (u8*)EventPost(0x7C, arg1);
+        if (ev != NULL) {
+            *(s32*)(ev + 0x4) = -2;
+        }
+    }
+}
+
+// 0x801AC8A0
+// Releases the entry for key arg1 in the table at arg0 (frees its +0x4 object, marks the slot -1),
+// then posts event 0x7C to arg2 unless the flag 0x04000000 is set in arg2's +0x4 object.
+void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
+    u8* slot = AnimActor_FindSlotByKey(arg0, (u32)arg1);
+    if (slot != NULL) {
+        u8* sub = *(u8**)(slot + 0x4);
+        if (sub != NULL) {
+            fn_8017493C(sub);
+        }
+        *(void**)(slot + 0x4) = NULL;
+        *(s32*)(slot + 0x0) = -1;
+        UpperBodyAnims_ClearSlot(slot);
+    }
+    if (!(*(s32*)(*(u8**)(arg2 + 0x4) + 0x20) & 0x04000000)) {
+        u8* ev = (u8*)EventPost(0x7C, arg2);
+        if (ev != NULL) {
+            *(s32*)(ev + 0x4) = -1;
+            *(s32*)(ev + 0x8) = arg1;
+        }
+    }
+}
+
+// 0x801AC944
+// Starts (clip != NULL) or clears an anim clip slot: looks up the clip's track table entry for the
+// obj's key (u16 at obj->+4->+0x32) and index clip+0x38, starts it with AnimActor_PlaySlotClip on b and stores
+// the clip's +0 as the started object's +0x1C; or (clip == NULL) frees b's entry via AnimActor_FindSlotByKey.
+// Posts event 0x7C (unless obj->+4->+0x20 bit 0x04000000 is set) carrying the clip id (+0x3C, or -1) and a.
+// Returns 1 if a clip was started.
+s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
+    s32 started = 0;
+    if (clip != NULL) {
+        u16 key = *(u16*)(*(u8**)(obj + 4) + 0x32);
+        u8* tbl = *(u8**)(clip + 0x34);
+        u8* ent = NULL;
+        for (s32 k = 0; k < 2; k++) {
+            if ((s32)key == (s32)*(u16*)(tbl + 0x18 + k * 2)) { ent = *(u8**)(tbl + 0x10 + k * 4); break; }
+        }
+        if (ent == NULL) key = 0;
+        s32 idx = *(s32*)(clip + 0x38);
+        ent = NULL;
+        for (s32 k = 0; k < 2; k++) {
+            if ((s32)key == (s32)*(u16*)(tbl + 0x18 + k * 2)) { ent = *(u8**)(tbl + 0x10 + k * 4); break; }
+        }
+        if (ent != NULL && idx < *(s32*)(tbl + 0x1c) && idx >= 0) ent = *(u8**)(ent + idx * 4);
+        else ent = NULL;
+        if (ent != NULL) {
+            u8* r = (u8*)AnimActor_PlaySlotClip(b, ent, *(s32*)(clip + 0xc), *(f32*)(clip + 0x1c), *(f32*)(clip + 0x20), a, c);
+            if (r != NULL) {
+                started = 1;
+                *(f32*)(r + 0x1c) = *(f32*)clip;
+            }
+        }
+        if ((*(u32*)(*(u8**)(obj + 4) + 0x20) & 0x04000000) == 0) {
+            u8* ev = (u8*)EventPost(0x7c, obj);
+            if (ev != NULL) {
+                *(s32*)(ev + 4) = *(s32*)(clip + 0x3c);
+                *(s32*)(ev + 8) = a;
+            }
+        }
+    } else {
+        u8* e = AnimActor_FindSlotByKey(b, (u32)a);  // r4 is still this function's own a
+        if (e != NULL) {
+            void* payload = *(void**)(e + 4);
+            if (payload != NULL) fn_8017493C(payload);
+            *(void**)(e + 4) = NULL;
+            *(s32*)(e + 0) = -1;
+            UpperBodyAnims_ClearSlot(e);
+        }
+        if ((*(u32*)(*(u8**)(obj + 4) + 0x20) & 0x04000000) == 0) {
+            u8* ev = (u8*)EventPost(0x7c, obj);
+            if (ev != NULL) {
+                *(s32*)(ev + 4) = -1;
+                *(s32*)(ev + 8) = a;
+            }
+        }
+    }
+    return started;
+}
+
+// 0x801ED554
+// Builds a 4-byte key from the default record (gDefaultNodeRef) or from arg1 (mode 2), looks it up,
+// and copies the found or default record into arg0.
+void fn_801ED554(u8* arg0, u8* arg1) {
+    u8 key[4];
+    u32 mode;
+    u32 w;
+
+    key[0] = gDefaultNodeRef[0];
+    key[1] = gDefaultNodeRef[1];
+    *(u16*)(key + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
+
+    // The reference word is read as a whole so the code does not depend on byte order.
+    w = NodeRefWord(arg1);
+    mode = NodeRefKind(w);
+    if (mode == 2) {
+        key[1] = NodeRefByte1(w);
+        key[0] = (u8)NodeRefNibble(w);
+        *(u16*)(key + 0x2) = NodeRefHalf2(w);
+    }
+    if (WaypointRef_IsValid(key) != 0) {
+        *(u16*)(arg0 + 0x2) = *(u16*)(key + 0x2);
+        arg0[1] = key[1];
+        arg0[0] = key[0];
+        return;
+    }
+    *(u16*)(arg0 + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
+    arg0[1] = gDefaultNodeRef[1];
+    arg0[0] = gDefaultNodeRef[0];
+}
+
+// 0x801ED624
+// Decodes a packed 4-byte record at q into the 4-byte record at p (type 3 only).
+void fn_801ED624(u8* p, u8* q) {
+    *(u8*)(p + 0x0) = 0xFF;
+    *(u8*)(p + 0x1) = 0;
+    *(u16*)(p + 0x2) = 0;
+    // The reference word is read as a whole so the code does not depend on byte order.
+    u32 w = NodeRefWord(q);
+    if (NodeRefKind(w) != 3) {
+        return;
+    }
+    *(u8*)(p + 0x0) = (u8)NodeRefHalf2(w);
+    *(u8*)(p + 0x1) = NodeRefByte1(w);
+    *(u16*)(p + 0x2) = (u16)NodeRefNibble(w);
+}
+}
+
+// 0x8021D310
+extern "C" u32 fn_8021D310(u8* a3) {
+    return *(u8*)(a3 + 0x49);
+}
+
+// 0x8021D318
+extern "C" u32 fn_8021D318(u8* a3) {
+    return *(u8*)(a3 + 0x48);
+}

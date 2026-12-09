@@ -16,7 +16,7 @@ extern "C" {
 void  GameSetNextMode(s32 mode);
 
 void  fn_801B4160(u8* p);  // 0x801B4160
-s32   WaypointRef_IsValid(u8* key);
+
 void* MemAllocCounted(s32 n);
 
 extern s32    lbl_80375900;
@@ -25,8 +25,6 @@ extern u8     gScriptCtx[];
 extern u8     gInputLock[];
 extern "C" u32    gGameMode;
 extern "C++" u8     lbl_805FAECA;
-
-extern u8     gDefaultNodeRef[];
 
 extern f32    lbl_805FED5C;
 }
@@ -75,37 +73,6 @@ void fn_801DFEA8(u8* arg0, s32 arg1, s32 arg2) {
         return;
     }
     *(s32*)(p + 0x4) = *(s32*)(p + 0x4) & (s32)~((u32)1 << bit);
-}
-
-// 0x801ED554
-// Builds a 4-byte key from the default record (gDefaultNodeRef) or from arg1 (mode 2), looks it up,
-// and copies the found or default record into arg0.
-void fn_801ED554(u8* arg0, u8* arg1) {
-    u8 key[4];
-    u32 mode;
-    u32 w;
-
-    key[0] = gDefaultNodeRef[0];
-    key[1] = gDefaultNodeRef[1];
-    *(u16*)(key + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
-
-    // The reference word is read as a whole so the code does not depend on byte order.
-    w = NodeRefWord(arg1);
-    mode = NodeRefKind(w);
-    if (mode == 2) {
-        key[1] = NodeRefByte1(w);
-        key[0] = (u8)NodeRefNibble(w);
-        *(u16*)(key + 0x2) = NodeRefHalf2(w);
-    }
-    if (WaypointRef_IsValid(key) != 0) {
-        *(u16*)(arg0 + 0x2) = *(u16*)(key + 0x2);
-        arg0[1] = key[1];
-        arg0[0] = key[0];
-        return;
-    }
-    *(u16*)(arg0 + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
-    arg0[1] = gDefaultNodeRef[1];
-    arg0[0] = gDefaultNodeRef[0];
 }
 
 // 0x80120FD8

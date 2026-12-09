@@ -24,7 +24,6 @@ s32  IdNameRecord_Reset(void* h);
 u8*  TextureLoadShared(const char* name);
 u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);
 s32  fn_80222994(u8* s);
-u8*  fn_801483BC(s32 idx);
 
 void fn_801F59A4(u8* a3);
 u8*  fn_801F59B0(u8* p, s32 del);
@@ -36,8 +35,6 @@ extern u8* gSaveSystem;
 extern const char* gQuestIconPrefix;
 extern s32 lbl_805FB960;
 
-extern f32 lbl_80600188;
-extern f32 lbl_8060018C;
 }
 
 extern "C" {
@@ -191,54 +188,6 @@ void fn_801F5830(void) {
     lbl_805FB960 = -1;
     *(u8*)(b + 0x1E4B8 + 0x94) = 0;
     *(s32*)(b + 0x1E4B8 + 0x98) = 0;
-}
-
-// 0x801F72F0
-// Walks the segment list of the object at +0x4 (count at +0x14), sums the offsets of entries
-// (ring buffer starting at +0x10) into arg1, averages them, and flags arg2 when the sum or any
-// entry's weight exceeds 0.5. Returns 1 when there are segments.
-s32 fn_801F72F0(u8* arg0, f32* arg1, s8* arg2) {
-    u8* obj = fn_801483BC(*(s32*)(arg0 + 0x4));
-    *arg2 = 0;
-    s32 cnt = *(s32*)(obj + 0x14);
-    if (cnt <= 0) {
-        return 0;
-    }
-    for (s32 k = cnt - 1; k >= 0; k--) {
-        u8* base = *(u8**)(obj + 0x4);
-        s32 idx = (*(s32*)(obj + 0x10) + k) % *(s32*)(obj + 0xC);
-        u8* e = base + idx * 0x84;
-        f32 ax;
-        f32 ay;
-        f32 az;
-        f32 wt;
-        if (*(s32*)(arg0 + 0x9C) == 0) {
-            ax = *(f32*)(e + 0xC);
-            ay = *(f32*)(e + 0x10);
-            az = *(f32*)(e + 0x14);
-            wt = *(f32*)(e + 0x1C);
-        } else {
-            ax = *(f32*)(e + 0x68);
-            ay = *(f32*)(e + 0x6C);
-            az = *(f32*)(e + 0x70);
-            wt = *(f32*)(e + 0x78);
-        }
-        if (wt > lbl_80600188) {
-            *arg2 = 1;
-        }
-        arg1[0] = arg1[0] + ax;
-        arg1[1] = arg1[1] + ay;
-        arg1[2] = arg1[2] + az;
-    }
-    f32 fc = (f32)cnt;
-    arg1[0] = arg1[0] / fc;
-    arg1[1] = arg1[1] / fc;
-    arg1[2] = arg1[2] / fc;
-    f32 l2 = (arg1[0] * arg1[0]) + ((arg1[1] * arg1[1]) + (arg1[2] * arg1[2]));
-    if (l2 > lbl_8060018C) {
-        *arg2 = 1;
-    }
-    return 1;
 }
 
 }  // extern "C"

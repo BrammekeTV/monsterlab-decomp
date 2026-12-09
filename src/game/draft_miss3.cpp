@@ -7,8 +7,6 @@
 
 typedef s32 (*VFnThisS32)(void*);
 
-typedef void (*VFnThisDel)(void*, s32);
-
 extern "C" {
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -21,8 +19,6 @@ s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 s32   Conversation_IsActive(void);                                          // 0x800517C0
 
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
-u8*   fn_801B3308(void);                                          // 0x801B3308
-void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 
 void  EffectItem_Detach(u8* item, u8* mgr);                             // 0x801C7E9C
 
@@ -93,22 +89,6 @@ static inline void* PoolAlloc(u8* pool, u32 size) {
 }
 
 extern "C" {
-
-// 0x8004CE44
-// Releases the two control locks (slots at +0xC64): unregisters each with the input manager and
-// destroys it through its vtable.
-void ControlsUnlock(void* player) {
-    u8* p = (u8*)player;
-    for (s32 i = 0; i < 2; i++) {
-        u8* lock = *(u8**)(p + 0xC64 + i * 4);
-        if (lock != NULL) {
-            PtrArray_Remove(fn_801B3308(), lock);
-            u8* obj = *(u8**)(p + 0xC64 + i * 4);
-            if (obj != NULL) (*(VFnThisDel*)(*(u8**)obj + 0x8))(obj, 1);
-            *(u8**)(p + 0xC64 + i * 4) = NULL;
-        }
-    }
-}
 
 // 0x800D675C
 // Takes exit `exit` (clamped to 0..3) of the junction the follower stands at, if that exit exists and

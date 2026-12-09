@@ -2138,3 +2138,32 @@ u8* UIGridHighlight_Delete(u8* arg0, s32 arg1) {
     return arg0;
 }
 }
+
+extern "C" {
+// 0x801A72EC
+s32 fn_801A72EC(u8* grid) {
+    for (s32 row = 0; row < *(s32*)(grid + 0x13C); row++) {
+        s32 height = *(s32*)(grid + 0x140);
+        for (s32 col = 0; col < height; col++) {
+            s32 edge = 1;
+            s32 mappedRow = row + *(s32*)(grid + 0x15C);
+            s32 mappedCol = col + *(s32*)(grid + 0x160);
+            if (mappedRow >= *(s32*)(grid + 0x13C)) mappedRow -= *(s32*)(grid + 0x13C);
+            if (mappedCol >= height) mappedCol -= height;
+            if (row >= *(s32*)(grid + 0x144) || col >= *(s32*)(grid + 0x148)) edge = 0;
+            if (*(u32*)(grid + 0x64) & 0x800000) {
+                if (row == *(s32*)(grid + 0x144) || row == *(s32*)(grid + 0x13C) - 1) edge = 1;
+                if (col == *(s32*)(grid + 0x148) || col == height - 1) edge = 1;
+            }
+            u8* cell = UIGridCell(grid, mappedCol + mappedRow * height);
+            if (cell != NULL) {
+                if (*(s32*)(grid + 0x164) == 0 && edge && !(*(u32*)(cell + 0x64) & 1)) edge = 0;
+                if (edge) (*(VFnI*)(*(u8**)(cell + 0x138) + 0x2C))(cell, 2);
+                else (*(VFnI*)(*(u8**)(cell + 0x138) + 0x30))(cell, 2);
+            }
+        }
+    }
+    *(u8*)(grid + 0x17C) = 1;
+    return 0;
+}
+}

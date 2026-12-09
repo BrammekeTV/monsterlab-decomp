@@ -592,3 +592,79 @@ s32 UIImage_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     return opaque != 0;
 }
 }
+
+extern "C" {
+// 0x80149828
+void fn_80149828(u8* arg0, u32* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
+    s32 kind = *(u8*)(arg0 + 0x9);
+    s32 sub;
+    u8* base;
+
+    if (kind == 4 || kind == 11 || kind == 5) {
+        sub = *(u8*)(arg0 + 0xC);
+        base = *(u8**)(arg0 + 0x1C);
+        if (sub == 6) {
+            u32 v = *(u16*)(base + *arg1 * 2);
+            *arg1 = v;
+            if (((v >> 15) & 1) == 0) {
+                *arg2 = (u8)((v >> 12) & 7);
+                *arg3 = (u8)((v >> 8) & 0xF);
+                *arg5 = (u8)(v & 0xF);
+                *arg4 = (u8)((v >> 4) & 0xF);
+                return;
+            }
+            *arg2 = 0xF;
+            *arg3 = (u8)((v >> 10) & 0x1F);
+            *arg5 = (u8)(v & 0x1F);
+            *arg4 = (u8)((v >> 5) & 0x1F);
+            return;
+        }
+        if (sub == 3) {
+            u32 v = *(u32*)(base + *arg1 * 4);
+            *arg1 = v;
+            *arg2 = (u8)(v >> 24);
+            *arg3 = (u8)v;
+            *arg5 = (u8)(v >> 16);
+            *arg4 = (u8)(v >> 8);
+            return;
+        }
+        if (sub == 5) {
+            u32 v = *(u16*)(base + *arg1 * 2);
+            *arg1 = v;
+            *arg2 = 0xF;
+            *arg3 = (u8)((v >> 11) & 0x1F);
+            *arg5 = (u8)(v & 0x1F);
+            *arg4 = (u8)((v >> 5) & 0x3F);
+            return;
+        }
+        if (sub == 4) {
+            u32 v = *(u16*)(base + *arg1 * 2);
+            *arg1 = v;
+            *arg2 = (u8)(v >> 8);
+            *arg3 = (u8)v;
+            *arg5 = (u8)v;
+            *arg4 = (u8)v;
+            return;
+        }
+        *arg2 = 0xF;
+        return;
+    }
+    if (kind == 22) {
+        u32 v = *arg1;
+        *arg2 = (u8)(v >> 24);
+        *arg3 = (u8)(v >> 16);
+        *arg5 = (u8)v;
+        *arg4 = (u8)(v >> 8);
+        return;
+    }
+    if (kind == 3) {
+        u32 v = *arg1;
+        *arg2 = (u8)(v >> 24);
+        *arg3 = (u8)v;
+        *arg5 = (u8)(v >> 16);
+        *arg4 = (u8)(v >> 8);
+        return;
+    }
+    *arg2 = 0xF;
+}
+}

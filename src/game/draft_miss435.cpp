@@ -2,10 +2,7 @@
 #include "types.h"
 #include "revolution.h"
 
-extern u8 gAudio[];          // audio manager
-
 extern "C" {
-void Audio_ReleaseZoneSounds(u8* audio, s32 zone);                      // 0x801FF590
 
 void fn_80235110(void* a, s32 b);                           // 0x80235110 (library)
 
@@ -16,8 +13,4 @@ void fn_802062F0(u8* p) {
     fn_80235110(*(void**)(p + idx * 0x30 + 0x11C), *(s32*)(p + 0x17C));
 }
 
-// 0x8020A68C
-void fn_8020A68C(s32 zone) {
-    Audio_ReleaseZoneSounds(gAudio, zone);
-}
 }

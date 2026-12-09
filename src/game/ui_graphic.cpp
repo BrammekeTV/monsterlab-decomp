@@ -95,3 +95,17 @@ u8* UIGraphic_Create(s32 type) {
     return g;
 }
 }
+
+extern "C" {
+// 0x8019CE58
+// Calls the function pointer at +0x2C of the object stored at p+0x138 with the value *arg.
+// Returns -2 when p is null, otherwise 0.
+s32 fn_8019CE58(u8* p, void* arg) {
+    if (p == NULL) {
+        return -2;
+    }
+    void* fn = *(void**)(*(u8**)(p + 0x138) + 0x2C);
+    ((void (*)(u8*, s32))fn)(p, *(s32*)arg);
+    return 0;
+}
+}

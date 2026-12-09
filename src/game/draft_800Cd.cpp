@@ -7,10 +7,6 @@ extern "C" {
 
 void   operator_delete(void* p);                                      // 0x801D426C
 
-// 0x801BFE38: ray/ray closest-approach style test; r3/r5/r6 are pointers, r4 a float vector,
-// r7/r8 receive the two parameters, returns the squared distance in f1.
-f32    SegmentSegmentDistSq(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);
-
 }
 
 extern "C" {
@@ -42,57 +38,6 @@ u8* fn_800C0BA4(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x800C10D0
-// Ray/sphere style test between two points: true if the closest-approach squared distance is within
-// (farg2 + lerp(farg0, farg1, t))^2. arg2/arg3 are the caller's leftover r5/r6, forwarded to SegmentSegmentDistSq.
-s32 fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2) {
-    f32 t1 = 0.0f;
-    f32 t0 = 0.0f;
-    f32 d[3];
-    d[0] = *(f32*)(arg1 + 0x0) - *(f32*)(arg0 + 0x0);
-    d[1] = *(f32*)(arg1 + 0x4) - *(f32*)(arg0 + 0x4);
-    d[2] = *(f32*)(arg1 + 0x8) - *(f32*)(arg0 + 0x8);
-    f32 dist2 = SegmentSegmentDistSq(arg0, d, arg2, arg3, &t1, &t0);
-    f32 r = farg2 + ((1.0f - t1) * farg0 + t1 * farg1);
-    return dist2 <= r * r;
-}
-
-// 0x800C124C
-// Ray vs sphere: points arg0/arg1 give the sphere offset, arg2/arg3 the ray direction, radius
-// farg0 + farg1. Writes the first hit parameter to *arg4; returns 1 on hit (or already inside), else 0.
-s32 fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1) {
-    f32 rad = farg1 + farg0;
-    f32 cx = *(f32*)(arg1 + 0x0) - *(f32*)(arg0 + 0x0);
-    f32 cy = *(f32*)(arg1 + 0x4) - *(f32*)(arg0 + 0x4);
-    f32 cz = *(f32*)(arg1 + 0x8) - *(f32*)(arg0 + 0x8);
-    f32 dx = *(f32*)(arg3 + 0x0) - *(f32*)(arg2 + 0x0);
-    f32 dy = *(f32*)(arg3 + 0x4) - *(f32*)(arg2 + 0x4);
-    f32 dz = *(f32*)(arg3 + 0x8) - *(f32*)(arg2 + 0x8);
-    f32 c = (cz * cz + (cx * cx + cy * cy)) - rad * rad;
-    if (c < 0.0f) {
-        *arg4 = 0.0f;
-        return 1;
-    }
-    f32 a = dz * dz + (dx * dx + dy * dy);
-    if (a < 0.0001f) {
-        return 0;
-    }
-    f32 b = dz * cz + (dx * cx + dy * cy);
-    if (b >= 0.0f) {
-        return 0;
-    }
-    f32 disc = b * b - a * c;
-    if (disc < 0.0f) {
-        return 0;
-    }
-    f32 root = 0.0f;
-    if (disc > 0.0f) {
-        root = sqrtf(disc);  // original: frsqrte with two Newton steps
-    }
-    *arg4 = (-b - root) / a;
-    return 1;
 }
 
 }  // extern "C"

@@ -2,14 +2,7 @@
 // small wrappers. The globals keep their lbl_ names.
 #include "types.h"
 
-extern "C" void CastleSaw_PropMap_Assign(u8*, u8*);
-
 extern "C" void* VideoGetFrameBuffer(u8*, int);
-extern "C" void ScriptCtx_RequestPause(u8*, s32, s32);
-extern "C" void FrameCallbacks_Remove(u8*);
-extern "C" void PadReg_SwapTables(void);
-
-extern u8 gScriptCtx[];
 
 extern u8 gFrameFx[];
 extern u8 lbl_804CD0C8[];
@@ -18,16 +11,6 @@ extern s32 lbl_805FB8D0;
 
 extern u8 gVideo[];
 extern "C" s32 lbl_805FB518;
-
-// 0x800A4EBC
-extern "C" void fn_800A4EBC(u8* a3, s32 a4, u8* a5) {
-    u8* n = a3 + 4;
-    *(s32*)a3 = a4;
-    *(s32*)(a3 + 4) = 0;
-    *(s32*)(n + 4) = 0;
-    *(u8**)(n + 8) = n + 4;
-    CastleSaw_PropMap_Assign(n, a5);
-}
 
 // 0x80162D20
 extern "C" u8* fn_80162D20(void) { return gFrameFx + 0xD8; }
@@ -50,9 +33,3 @@ extern "C" u8* fn_801E6570(s32 a3, s32 a4, s32 a5) {
 
 // 0x80150DD4
 extern "C" void* fn_80150DD4(void) { return VideoGetFrameBuffer(gVideo, (lbl_805FB518 & 1) == 0); }
-
-// 0x8004947C
-extern "C" void fn_8004947C(void) { ScriptCtx_RequestPause(gScriptCtx, 16, 0x20CE505D); }
-
-// 0x80148308
-extern "C" void fn_80148308(void) { FrameCallbacks_Remove((u8*)PadReg_SwapTables); }

@@ -3,59 +3,9 @@
 // Win32 build's pointers are 32-bit). Callers pass the object first, then the value.
 #include "types.h"
 
-// 0x801CE2BC
-extern "C" void fn_801CE2BC(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x8) = f1;
-}
-
-// 0x801CE2C4
-extern "C" f32 fn_801CE2C4(u8* a3) {
-    return *(f32*)(a3 + 0x8);
-}
-
-// 0x801CE2CC
-extern "C" f32 fn_801CE2CC(u8* a3) {
-    return *(f32*)(a3 + 0x184);
-}
-
-// 0x801CE308
-extern "C" void fn_801CE308(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x4) = f1;
-}
-
-// 0x801CE310
-extern "C" f32 fn_801CE310(u8* a3) {
-    return *(f32*)(a3 + 0x4);
-}
-
-// 0x801CE398
-extern "C" f32 fn_801CE398(u8* a3) {
-    return *(f32*)(a3 + 0x0);
-}
-
-// 0x801CE478
-extern "C" f32 fn_801CE478(u8* a3) {
-    return *(f32*)(a3 + 0x0);
-}
-
-// 0x801CE6D0
-extern "C" f32 fn_801CE6D0(u8* a3) {
-    return *(f32*)(a3 + 0x190);
-}
-
-// 0x801CE718
-extern "C" u8* fn_801CE718(u8* a3) {
-    return a3 + 0x1C;
-}
-
 // 0x801EE38C
 extern "C" s32 fn_801EE38C(u8* a3) {
     return *(s32*)(a3 + 0x8);
-}
-
-// 0x801EE4FC
-extern "C" s32 fn_801EE4FC(u8* a3) {
-    return *(s32*)(a3 + 0x4);
 }
 
 // 0x801EE504

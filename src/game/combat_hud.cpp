@@ -1742,3 +1742,205 @@ void CombatOMatic_ToggleSideOwner(u8* arg0) {
     }
 }
 }
+
+#include <stdio.h>
+
+extern "C" {
+char* StrCopy(char* dst, const char* src);
+
+u8* DebugActionMenu_Init(u8* p);              // 0x8003FB24
+
+u8* SelectionCallback_Init(u8* p, u8* arg1);     // 0x8020F3D4
+
+extern u8 lbl_803584D4[];   // 0x803584D4 (vtable)
+
+extern const char lbl_803584C0[];  // 0x803584C0 (string)
+
+void  MultidirectionalSpikeRecognizer_Construct(u8* p, s32 a4);               // 0x801F8238 (small_801F.cpp)
+
+void  fn_801F8F34(u8* p, f32 v);                // 0x801F8F34 (small_801F.cpp)
+
+void  fn_801F8FA0(u8* p, f32 v);                // 0x801F8FA0 (small_801F.cpp)
+
+void  MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);     // 0x801F8628
+}
+
+extern u8 lbl_80358920[];         // 0x80358920 (vtable)
+
+extern u8 gScriptCtx[];         // 0x803C4298 (level info block)
+
+extern f32 lbl_805FD190;          // 0x805FD190 (float constant)
+
+extern f32 lbl_805FD194;          // 0x805FD194 (float constant)
+
+extern f32 lbl_805FD198;          // 0x805FD198 (float constant)
+
+extern f32 lbl_805FD19C;          // 0x805FD19C (float constant)
+
+extern f32 lbl_805FD1A0;          // 0x805FD1A0 (float constant)
+
+extern void* gStringTable2;               // 0x805FB90C
+
+extern "C" {
+char* strcpy(char* d, const char* s);
+
+extern const char gEmptyString[];  // 0x805F8200 (empty string)
+
+extern const char gStrNotFound[];  // 0x80354800 ("Not found")
+
+extern const char gStrNotFoundUpper[];  // 0x8035480C ("NOT FOUND")
+}
+
+extern const char gDebugMenuLabelFormat[];        // 0x805F9558 ("%s: %s")
+
+extern "C" {
+extern u8 lbl_803C51F0[];  // 0x803C51F0 (3-float record)
+
+extern f32 lbl_805FD188;  // 0x805FD188
+
+extern f32 lbl_805FD18C;  // 0x805FD18C
+}
+
+// String-table lookup by text id: -1 gives the not-found text, the high bit selects the second table.
+static const char* LookupText(s32 id) {
+    if (id == -1) return gStrNotFound;
+    if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
+        u8* t = (u8*)gStringTable2;
+        const char** arr = *(const char***)(t + 0x0);
+        u32 idx = (u32)id & 0x7FFFFFFFu;
+        if (arr != NULL && idx < *(u32*)(t + 0xC)) return arr[idx];
+        return gEmptyString;
+    }
+    u8* t = (u8*)gStringTable;
+    const char** arr = *(const char***)(t + 0x0);
+    if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return arr[id];
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
+}
+
+extern "C" {
+// Debug menu callback: initialises the object, allocates a 0x9C-byte helper
+// and stores it at +0x4C. Returns arg0.
+// 0x8003F91C
+u8* DebugMenuSelection_Init(u8* arg0, u8* arg1) {
+    u8* var_r3;
+    SelectionCallback_Init(arg0, arg1);
+    *(void**)(arg0 + 0x4C) = NULL;
+    *(void**)arg0 = lbl_803584D4;
+    *(u8*)(arg0 + 0x50) = 0;
+    var_r3 = (u8*)MemAllocCounted(0x9C);
+    if (var_r3 != NULL) {
+        var_r3 = DebugActionMenu_Init(var_r3);  // constructs in the new allocation
+    }
+    *(u8**)(arg0 + 0x4C) = var_r3;
+    *(u8*)(arg0 + 0x5) = 1;
+    StrCopy((char*)(arg0 + 0xC), lbl_803584C0);
+    return arg0;
+}
+
+// 0x80043964
+// Battle callback: shows the name of the selected entry. The record (+0xD4) holds the kind at +0x18
+// (1 = part action table +0x3610, -1 = table +0x31E8, 0 = none) and the indices at +0x10/+0x14;
+// when the object at +0 is not the current one the selection is refreshed from the fighter status
+// (+0x28 -> +0x20/+0x24). Formats " %s" with the name ("None" when nothing selected).
+void CombatOMatic_ModItemText(u8* arg0) {
+    char name[0x34];
+    char text[0x90];
+    s32 sel = -1;
+    u8* rec = *(u8**)(arg0 + 0xD4);
+    switch (*(s32*)(rec + 0x18)) {
+    case -1:
+        sel = *(s32*)(rec + 0x14);
+        break;
+    case 0:
+        sel = -1;
+        break;
+    case 1:
+        sel = *(s32*)(rec + 0x10);
+        break;
+    }
+    if (fn_801B3938(*(u8**)(*(u8**)(rec + 0x0) + 0x260)) != arg0) {
+        u8* fighter = *(u8**)(*(u8**)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA00) + *(s32*)(rec + 0x8) * 4);
+        if (fighter != NULL) {
+            u8* status = *(u8**)(fighter + 0x28);
+            sel = *(s32*)(status + 0x20);
+            s32 other = *(s32*)(status + 0x24);
+            if (sel != -1) {
+                *(s32*)(rec + 0x10) = sel;
+                *(s32*)(rec + 0x14) = -1;
+                *(s32*)(rec + 0x18) = 1;
+            } else if (other != -1) {
+                sel = other;
+                *(s32*)(rec + 0x10) = -1;
+                *(s32*)(rec + 0x14) = other;
+                *(s32*)(rec + 0x18) = -1;
+            } else {
+                *(s32*)(rec + 0x10) = -1;
+                sel = -1;
+                *(s32*)(rec + 0x14) = -1;
+                *(s32*)(rec + 0x18) = 0;
+            }
+        }
+    }
+    name[0] = 0;
+    if (sel > -1) {
+        s32 kind = *(s32*)(rec + 0x18);
+        if (kind == 1) {
+            u8* e = *(u8**)(gGameDb->data + 0x3610) + sel * 0x24;
+            SysSprintf(name, "%s", LookupText(TextIdFromHash(*(u32*)(e + 0x4))));
+        } else if (kind == -1) {
+            u8* e = *(u8**)(gGameDb->data + 0x31E8) + (sel << 5);
+            SysSprintf(name, "%s", LookupText(TextIdFromHash(*(u32*)(e + 0x4))));
+        }
+    } else {
+        strcpy(name, "None");
+    }
+    SysSprintf(text, " %s", name);
+    DebugMenu_FormatLabel(arg0, text);
+}
+
+// 0x800441FC
+// Sets the record {a, b, a} from two constants.
+void fn_800441FC(void) {
+    f32 a = lbl_805FD188;
+    f32 b = lbl_805FD18C;
+    *(f32*)(lbl_803C51F0 + 0x0) = a;
+    *(f32*)(lbl_803C51F0 + 0x4) = b;
+    *(f32*)(lbl_803C51F0 + 0x8) = a;
+}
+
+// 0x8004421C
+// Resets the controller sub-object at +0x48: sets the vtable, the two timers at +0x4CC/+0x4D0,
+// the control bytes {-1, 0, 0}, a zero at +0xE0 and the float at +0xDC. Returns the record.
+u8* PlayerChargeCallback_Init(u8* arg0, s32 arg1) {
+    s8 ctl[3];
+
+    ChargeCallback_Init(arg0, arg1);
+    *(void**)arg0 = (void*)lbl_80358920;
+    MultidirectionalSpikeRecognizer_Construct(arg0 + 0x48, *(s32*)(gScriptCtx + 0x38));
+    *(f32*)(arg0 + 0x4CC) = lbl_805FD190;
+    *(f32*)(arg0 + 0x4D0) = lbl_805FD194;
+    ctl[0] = -1;
+    ctl[1] = 0;
+    ctl[2] = 0;
+    fn_801F8F34(arg0 + 0x48, lbl_805FD198);
+    fn_801F8FA0(arg0 + 0x48, lbl_805FD19C);
+    *(s32*)(arg0 + 0xE0) = 0;
+    MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x48, ctl, 1);
+    *(f32*)(arg0 + 0xDC) = lbl_805FD1A0;
+    return arg0;
+}
+
+// 0x800477D0
+// Script callback ActionSelectable: per-action flag byte table lookup.
+u32 /*0x06*/ ActionSelectable(s32 a0) {
+    return sCombatHudActionReady[a0];
+}
+
+// 0x801B4308
+// Formats "%s: %s" (buffer, text) into the buffer's tail at +0x60 (0x5F bytes) and terminates it.
+void DebugMenu_FormatLabel(u8* arg0, const char* arg1) {
+    *(u8*)(arg0 + 0xBF) = 0;
+    snprintf((char*)(arg0 + 0x60), 0x5F, gDebugMenuLabelFormat, (char*)arg0, arg1);
+}
+}

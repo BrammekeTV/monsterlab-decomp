@@ -11,8 +11,6 @@ extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 
 extern "C" s32 VideoIsPal50(u8*);
 
-extern "C" void Fader_Start(u8, f32);
-
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
 extern "C" void SetMasterVolumeFractionClamped(f32);
@@ -52,11 +50,6 @@ void BroadcastToDstGroup(void* a3, u32 a4) {
 // 0x800E75D8
 BOOL IsVideoModePAL(void) {
     return VideoIsPal50(gVideo);
-}
-
-// 0x801D663C
-void InitFader(s32 a3, f32 f1) {
-    Fader_Start(a3 != 0, f1);
 }
 
 // 0x801DC19C
