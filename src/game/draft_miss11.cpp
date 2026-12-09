@@ -23,8 +23,6 @@ extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
 extern "C" {
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
-s32    fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
-
 }
 
 extern "C" {
@@ -70,12 +68,6 @@ u8* fn_8019BF64(u8* widget, u32 hash) {
         if (r != NULL) return r;
     }
     return NULL;
-}
-
-// 0x80221288
-// Tail call to the MSL strncmp (fn_80338A2C).
-s32 fn_80221288(const char* a, const char* b, u32 n) {
-    return fn_80338A2C(a, b, n);
 }
 
 }  // extern "C"

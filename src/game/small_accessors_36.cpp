@@ -4,8 +4,6 @@
 // numbers until they are named.
 #include "types.h"
 
-extern "C" void MidiEventList_Append(void*, u8*);
-
 extern "C" void SegmentRing_AdvanceTime(u8*, f32);
 extern "C" void SegmentRing_GetPosition(u8*, u8*);
 extern "C" void SegmentRing_PopFront(u8*, s32);
@@ -22,9 +20,6 @@ extern "C" void* NodePool_AllocItem(void*);
 extern u8 gScriptCtx[];
 
 extern u8 gFlag805FB948;
-
-// 0x80077210
-extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
 
 // Clears a field and a byte of the second object of the table at gScriptCtx, returning that object.
 // 0x8009EC0C

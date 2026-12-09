@@ -1,18 +1,15 @@
 #include "types.h"
 #include "game/node_ref.h"
 
-extern "C++" s32 gZoneResourceSize;   // defined in game_flow.cpp
-
 extern "C" {
 void* ObjAlloc(u32 size);                                       // 0x801D4414
 u32   StringHash(const char* s);                                // 0x801EB704
 void* fn_80070400(u8* obj);                                     // 0x80070400
 s32   WeldingPlate_ClassifyTexture(u8* p);                  // 0x80079440
-void  SegmentPath_Build(u8* p, u8* item);                             // 0x8010B2D8
+
 void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
 s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
 void* memset(void* p, int c, unsigned long n);
-extern u8        gWorldState[];
 
 extern void*     lbl_805FB6A0;
 extern u8        lbl_805FB6B0;
@@ -51,34 +48,6 @@ f32 fn_801D8AD4(u8* p) {
 // 0x80058BE8
 s32 fn_80058BE8(f32* a, f32* b) {
     return *a > *b;
-}
-
-// 0x80075E8C
-void fn_80075E8C(u8* obj) {
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    u8* entry = *(u8**)(zone + 0xA0);
-    s32 i = 0;
-
-    while (i < (s32)*(u8*)(zone + 0xA4)) {
-        u32 id = *(u32*)(entry + 0x2C);
-        switch (id) {
-        case 0x68702C6Cu:
-            SegmentPath_Build(obj + 0x224, entry);
-            break;
-        case 0xA255EB5Bu:
-            SegmentPath_Build(obj + 0x230, entry);
-            break;
-        case 0x27D89125u:
-            SegmentPath_Build(obj + 0x20C, entry);
-            break;
-        case 0xEDFD5612u:
-            SegmentPath_Build(obj + 0x218, entry);
-            break;
-        }
-        i += 1;
-        *(s32*)(entry + 0x30) = *(s32*)(entry + 0x30) & ~1;
-        entry += 0x4C;
-    }
 }
 
 // 0x8007A4B4

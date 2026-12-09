@@ -2,13 +2,6 @@
 
 extern "C" {
 
-u8*   fn_8006FBDC(void);
-s32   fn_8006FBFC(u8* obj);
-u8*   XSpiritDrumSongReader_GetRowEvents(u8* list, s32 idx);                           // leaf file declares u32 return; asm returns a pointer
-u8*   MidiEventList_Get(u8* p, s32 idx);
-void  fn_80076584(u8* mgr, s32 idx, u8* item);                  // 0x80076584
-void  fn_800765D0(u8* mgr, s32 idx);                            // 0x800765D0
-
 extern f32 lbl_805FB168;
 extern f32 lbl_805FDEB4;
 extern f32 lbl_805FDEB8;
@@ -16,38 +9,6 @@ extern f32 lbl_805FDEB8;
 }
 
 extern "C" {
-
-// 0x80077948
-// For each of the 4 groups under p+0x1C, pushes every entry through fn_80076584 when the manager is ready.
-void fn_80077948(u8* p) {
-    u8* mgr = fn_8006FBDC();
-    if (mgr == NULL || fn_8006FBFC(mgr) != 1) {
-        return;
-    }
-    for (u32 i = 0; i < 4U; i++) {
-        u8* list = XSpiritDrumSongReader_GetRowEvents(*(u8**)(p + 0x1C), (s32)i);
-        s32 n = *(s32*)(list + 0x1000);
-        for (u32 j = 0; j < (u32)n; j++) {
-            fn_80076584(mgr, (s32)i, MidiEventList_Get(list, (s32)j));
-        }
-    }
-}
-
-// 0x800779F4
-// Same walk as fn_80077948 over the group list at p+0x20, calling fn_800765D0 per entry.
-void fn_800779F4(u8* p) {
-    u8* mgr = fn_8006FBDC();
-    if (mgr == NULL || fn_8006FBFC(mgr) != 1) {
-        return;
-    }
-    for (u32 i = 0; i < 4U; i++) {
-        u8* list = XSpiritDrumSongReader_GetRowEvents(*(u8**)(p + 0x20), (s32)i);
-        s32 n = *(s32*)(list + 0x1000);
-        for (u32 j = 0; j < (u32)n; j++) {
-            fn_800765D0(mgr, (s32)i);
-        }
-    }
-}
 
 // 0x800A7960
 // Writes lbl_805FDEB4 + lbl_805FDEB8 * lbl_805FB168 to the float at the fourth argument.
