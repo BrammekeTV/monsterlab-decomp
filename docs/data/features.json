@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "17:41",
+   "text": "Our automated story run gets past the treasure hunt again: its walks were re-timed for the new 1:1 weld aim, so the whole run passes once more (#626)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "17:09",
    "text": "Fixed a problem in our own port from the latest file tidy-up: the mayor's conversation in the intro never started, so the story could not get past him. Three of the game's entity functions went back to where they worked (#625)."
   },
