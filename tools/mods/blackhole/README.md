@@ -115,19 +115,27 @@ deals the damage:
   the beam fires, shakes while it holds, and eases back. Bone 2 of the head's skeleton is the skull (bone 1 the
   neck; +Z is up, +Y the front).
 - **its effect** (kind 3: `make_beam.py` makes the mesh and picture, `blackhole.json` has the timeline,
-  `build_mod.py` writes it), counted here from its start, which is set so the impact (frame 16) lands on the game's:
+  `build_mod.py` writes it) and **the effect's animation** (kind 5, `attack_effects[0].groups` and `.screen`):
+  each of its 17 groups has its own frames, fades, size, spin and pulse, and four are particles. Counted from the
+  effect's start, which is set so the impact (frame 62) lands on the game's:
 
 | frames (60/s) | what |
 |---|---|
-| 0-12 | wind-up: the disc and halo scroll from 0.04 to 0.15 turns/s, eased in |
-| 12-16 | the beam grows out of the core's centre to the opponent |
-| 16-60 | fire: the impact (an implosion vortex and a shockwave ring, facing the camera) shows on the opponent |
-| 60-75 | recover: the beam fades out and the scroll eases back to 0.04 |
+| 0-56 | charge: a glow swells in the core, a thin lensing ring contracts round it, sparks spiral in; the head's disc and halo scroll up to 0.32 turns/s |
+| 54-62 | release: a flash at the head, the beam grows from the core to the opponent |
+| 56-148 | the beam: a black thread drawn over a white-hot rim, an amber fire sheath and a violet halo, fire ribbons twisting round it, sparks racing along it |
+| 60-104 | impact: a flash, a shockwave and a burst of sparks on the opponent, a small screen flash and a shake (62-96) |
+| 62-150 | a vortex swirls over the opponent inside an accretion ring, pulling sparks in |
+| 126-150 | wind-down: the vortex winds into a point and goes out, the beam fades, the scroll eases back |
 
-The beam starts at the core's centre and its +z is turned at the middle of the box around all the opponent's parts
-and stretched to reach it (their parts' draws in the scene tell the port where they are), so it hits wherever the
-animation turns the head. The vortex and shockwave sit on that middle and are scaled up to cover the whole opponent.
-The dark core is drawn solid; sheath, ribbons, vortex and shockwave are added to the picture as the head's own light.
+The beam starts at the core's centre and is turned at the opponent's chest (the box round their parts' draws in
+the scene) and stretched to reach it, so it hits wherever the animation turns the head. The groups on the opponent
+are scaled to cover them, but kept below about a sixth of their distance from the camera. The black thread is
+drawn solid after the light (`"solid_over_light"`); everything else is added to the picture.
+
+The picture (256x256, `make_beam.py`): columns 0-64 sheath, 64-96 ribbons, 96-104 rim, 104-112 core, 112-128 halo
+(each wraps along the beam and scrolls); sprites swirl (128,0, 128 wide), glow (128,128), ring (192,128), spark
+(128,192) and shock (192,192), 64 wide. Colours come from two ramps, `HOT` (ember to white) and `VIOLET`.
 
 Checked as a player: the head equipped from the inventory (no `PORT_MODPART_EQUIP`), Singularity Beam picked in
 the patrol battle after the first lab visit, in 16:9 and 4:3. The log says "impact in 94 frames, 5 of the
@@ -138,7 +146,7 @@ beam picked every round. Paced, the frames of the attack take the same time as t
 
 `blackhole.json` holds everything about the part that is a choice rather than a model: what the game calls it,
 how strong it is, its attacks, and how the Singularity Beam is timed and moves the head. `build_mod.py` reads it
-(through `make_beam.DATA`) and writes `patches/head.json` and the `.part` file's blocks of kind 3 and 4 from it.
+(through `make_beam.DATA`) and writes `patches/head.json` and the `.part` file's blocks of kind 3, 4 and 5 from it.
 Frames are at 60 per second throughout.
 
 ```
@@ -170,6 +178,24 @@ Frames are at 60 per second throughout.
       },
       "head_light_scroll": [u, v],              the scroll (turns per second) the head's disc and halo reach at
                                                 windup_end, eased there from their own and back over the recover
+      "solid_over_light": true,                 kind 5's flag 1: the solid groups are drawn after the light
+      "groups": {                               kind 5: one entry per group of the effect, by its name in make_beam.py
+        "beam_rim": {
+          "anchor": "beam",                       "beam", "core" (the effect's start) or "opponent"
+          "show": [56, 148], "fade": [3, 30],     frames it is drawn; frames to fade in and out
+          "scale": [1.3, 0.5],                    size at the start and end of show
+          "spin": 0.5,                            turns per second (optional)
+          "pulse": [9, 0.25],                     brightness wave: per second, depth (optional)
+          "bright": 1.2,                          factor on its colours (optional, 1)
+          "particles": {                          optional: draw the group's quad this many times
+            "count": 48, "motion": "along the beam",   or "spiral in", "burst out"
+            "life": 16, "radius": [0.02, 0.12], "size": [0.06, 0.03], "turns": 1.0, "seed": 23},
+          "note": string}                         for people
+      },
+      "screen": {                               kind 5's head
+        "shake": {"frames": [62, 96], "strength": 0.012, "per_second": 20},
+        "flash": {"frames": [rise, peak, end], "colour": [r, g, b]}   added over the picture; keep it near 0.1
+      },
       "animation": {                            kind 4
         "flags": 1,                               1: the limb keeps the pose it had when the attack started, so only
                                                   these keys move it; 0: the keys add to the game's clip
@@ -193,6 +219,7 @@ Frames are at 60 per second throughout.
 Between keys the port eases (smoothstep); before the first key and after the last the limb is as the game has
 it. The beam's mesh and picture are made in code by `make_beam.py` (only slot 1 has one); its groups' flags and
 scrolls come with the mesh. The port scales the impact up to cover the opponent, whatever its size here.
+`python build_mod.py --data other.json` builds from another copy of the data (for trying values).
 `build_mod.py` checks that keys and timeline are in order; moving the data out of the scripts left the built
 `.part` and `head.json` byte for byte the same.
 

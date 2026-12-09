@@ -594,13 +594,17 @@ void BuildPart(Doc* d, int root) {
     for (u32 i = 0; i < count; i++) {
         if (o + 12 > n) { d->error = "the blocks run past the end of the file"; return; }
         Blk k = {Le32(f + o), Le32(f + o + 4), Le32(f + o + 8), o + 12};
-        if (k.at + k.size > n || k.kind > 4) { d->error = "a block runs past the end of the file, or has an unknown kind"; return; }
+        if (k.at + k.size > n || k.kind > 5) { d->error = "a block runs past the end of the file, or has an unknown kind"; return; }
         if (k.kind == 3 && k.size >= 16) {                  // an attack's effect: the port draws it in a fight (port_mod_parts.cpp)
             snprintf(b, sizeof(b), "attack %u's effect: %u vertices in %u strips, %u groups", k.off, Le32(f + k.at) / 24, Le32(f + k.at + 4),
                      Le32(f + k.at + 8));
             Add(d, bn, K_PBLOCK, b, o, 12 + k.size, (int)blocks.size());
         } else if (k.kind == 4 && k.size >= 16) {           // an attack's animation: the port plays it on the limb's bones
             snprintf(b, sizeof(b), "attack %u's animation: %u bone track(s), %u keys", k.off, Le32(f + k.at), Le32(f + k.at + 4));
+            Add(d, bn, K_PBLOCK, b, o, 12 + k.size, (int)blocks.size());
+        } else if (k.kind == 5 && k.size >= 48) {           // an attack effect's animation: groups' timing, particles, shake, flash
+            snprintf(b, sizeof(b), "attack %u's effect animation: %u group(s)%s", k.off, Le32(f + k.at),
+                     (Le32(f + k.at + 4) & 1) ? ", solid over the light" : "");
             Add(d, bn, K_PBLOCK, b, o, 12 + k.size, (int)blocks.size());
         } else if (k.kind == 2 && k.size == 56) {
             const u8* l = f + k.at;

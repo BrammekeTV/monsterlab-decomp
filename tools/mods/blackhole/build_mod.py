@@ -165,7 +165,14 @@ def main():
     ap.add_argument("--assets", help="keep the pictures and the model in this folder (default: a temporary one)")
     ap.add_argument("--out", default=os.path.join(root, "build", "pc", "mods"))
     ap.add_argument("--reset-patch", action="store_true", help="write patches/head.json even if the mod tool has edited it")
+    ap.add_argument("--data", help="the mod's data from this file instead of blackhole.json (a variant to try)")
     a = ap.parse_args()
+    if a.data:
+        global DATA, NAMES, STATS, ATTACKS, DESCRIPTION
+        with open(a.data, encoding="utf-8") as f:
+            DATA = make_beam.DATA = json.load(f)
+        NAMES, STATS = tuple(DATA["part"]["names"]), DATA["part"]["stats"]
+        ATTACKS, DESCRIPTION = DATA["part"]["attacks"], DATA["part"]["description"]
     with tempfile.TemporaryDirectory() as temp:
         a.assets = a.assets or temp
         make_assets.write(a.assets)
@@ -202,10 +209,12 @@ def effect_block(assets, slot, origin):
     centre = np.array(m["centre"])
     pos = (np.array(m["positions"]) - centre) * SCALE
     billboard = {g for light in m["light"] if light["billboard"] for g in light["groups"]}
+    raw = {g for light in m["light"] if light.get("raw") for g in light["groups"]}   # made in the port's units: as they are
+    impact = {g for light in m["light"] if light.get("impact") for g in light["groups"]}
     groups = [(g, 0, [0.0, 0.0, 0.0], s["scroll"]) for s in m["solid"] for g in s["groups"]]
     for light in m["light"]:
         c = (np.array(light.get("centre", centre)) - centre) * SCALE
-        groups += [(g, 1, list(c), light["scroll"]) for g in light["groups"]]
+        groups += [(g, 1, [0.0, 0.0, 0.0] if g in raw else list(c), light["scroll"]) for g in light["groups"]]
     verts, strips, grp = bytearray(), bytearray(), bytearray()
     nstrips = 0
     for name, mode, c, scroll in groups:
@@ -215,11 +224,17 @@ def effect_block(assets, slot, origin):
             for i in s:
                 col = m["colours"][i]
                 level = 128 if col is None else min(255, int(round(col / 2 * 255)))   # the port draws x 2
-                p = pos[i] if name not in billboard else np.array(m["positions"][i]) * SCALE   # a billboard's: offsets
+                if name in raw:
+                    p = np.array(m["positions"][i])
+                elif name in billboard:
+                    p = np.array(m["positions"][i]) * SCALE                # a billboard's: offsets
+                else:
+                    p = pos[i]
                 verts += struct.pack(">3f4B2f", *p, level, level, level, 255, *m["uvs"][i])
             nstrips += 1
-        flags = (1 | 2) if name in billboard else 0                    # the impact's rings face the camera
+        flags = (1 if name in billboard else 0) | (2 if name in impact else 0)
         grp += struct.pack("<II2f3fII", mode, flags, *scroll, *c, first, nstrips - first)
+    order = [g[0] for g in groups]
     with Image.open(os.path.join(assets, "effects", "bho_fx_01.png")) as img:
         tex = cmpr_chain(img)
     assert len(tex) == TEX_BYTES
@@ -228,7 +243,32 @@ def effect_block(assets, slot, origin):
     length = (m["tip"] - centre[2]) * SCALE                          # the tip from the core's centre
     head = struct.pack("<4I6f2f3ff", len(verts), nstrips, len(groups), len(tex), *timeline,
                        *fx["head_light_scroll"], *origin, length)
-    return block(3, slot, head + bytes(grp) + bytes(strips) + bytes(verts) + tex)
+    return block(3, slot, head + bytes(grp) + bytes(strips) + bytes(verts) + tex), order
+
+
+ANCHORS = {"beam": 0, "core": 1, "opponent": 2}
+MOTIONS = {"spiral in": 0, "along the beam": 1, "burst out": 2}
+
+
+def fx_anim_block(slot, order):
+    """Attack `slot`'s effect animation (blackhole.json, attack_effects[].groups and .screen) as a block of kind 5;
+    `order` is the effect's groups as the block of kind 3 has them."""
+    fx = attack_effect(slot)
+    entries = bytearray()
+    for name, g in fx["groups"].items():
+        assert name in order, "blackhole.json names a group the effect does not have: " + name
+        p = g.get("particles", {})
+        show, fade = g["show"], g.get("fade", [0, 0])
+        assert show[1] > show[0], "group %s: show must end after it starts" % name
+        entries += struct.pack("<4I2f2f2ff2fff2f2ffI", order.index(name), ANCHORS[g.get("anchor", "beam")], p.get("count", 0),
+                               MOTIONS[p.get("motion", "spiral in")], *show, *fade, *g.get("scale", [1, 1]), g.get("spin", 0),
+                               *g.get("pulse", [0, 0]), g.get("bright", 1), p.get("life", 0), *p.get("radius", [0, 0]),
+                               *p.get("size", [0, 0]), p.get("turns", 0), p.get("seed", 0))
+    sc = fx.get("screen", {})
+    shake, flash = sc.get("shake", {}), sc.get("flash", {})
+    head = struct.pack("<II4f6f", len(fx["groups"]), 1 if fx.get("solid_over_light") else 0, *shake.get("frames", [0, 0]), shake.get("strength", 0),
+                       shake.get("per_second", 0), *flash.get("frames", [0, 0, 0]), *flash.get("colour", [0, 0, 0]))
+    return block(5, slot, head + bytes(entries))
 
 
 def build(a):
@@ -303,7 +343,10 @@ def build(a):
     blocks = [block(0, POS, pos_b), block(0, NRM, nrm_b), block(0, COLOUR + 2, col_b), block(0, UV, uv_b), block(0, LIST, bytes(setup)),
               block(0, LIST_DRAWS, bytes(draws)), block(0, TEX_COLOUR, colour), block(0, TEX_GLOSS, gloss),
               block(1, 0, b"".join(struct.pack("<II", w, t) for w, t in fix))] + [block(2, 0, l) for l in lights]
-    blocks.append(effect_block(a.assets, 1, to_bone(np.array(make_beam.CENTRE) * SCALE + np.array(OFFSET))))   # Singularity Beam
+    fx, order = effect_block(a.assets, 1, to_bone(np.array(make_beam.CENTRE) * SCALE + np.array(OFFSET)))   # Singularity Beam
+    blocks.append(fx)
+    if attack_effect(1).get("groups"):
+        blocks.append(fx_anim_block(1, order))                          # how its groups move and when they show
     blocks.append(anim_block(1))                                        # and the head's own motion for it
     head = b"MLP1" + struct.pack("<I", 2) + KEY.encode().ljust(32, b"\0")
     head += struct.pack("<III", TEMPLATE_ROW, MODEL_NUMBER, string_hash(TEMPLATE_KEY + "_geoA"))
