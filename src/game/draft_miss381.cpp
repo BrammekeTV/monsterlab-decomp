@@ -2,78 +2,15 @@
 #include "revolution.h"
 
 extern "C" {
-void fn_80152620(s32 prim, s32 count, u8* verts);  // 0x80152620
-void fn_8014E3EC(s32 n);                           // 0x8014E3EC
-
-extern s32 lbl_80404040[];   // 0x80404040 (per-index flag words)
-
-extern s32 sRendDLCapacity;     // 0x805FB4C4
-extern s32 sRendDLBytesLeft;     // 0x805FB4CC
-extern u8* sRendDLCursor;     // 0x805FB4D0 (base of the open display list)
-extern f32 lbl_805FF47C;     // 0x805FF47C (float constant)
-extern f32 lbl_805FF488;     // 0x805FF488 (float constant)
-extern f32 lbl_805FF458;     // 0x805FF458 (float constant)
-extern f32 lbl_805FF48C;     // 0x805FF48C (float constant)
 
 }
 
 extern "C" {
 
-// 0x80156F40
-// Sets the flag word lbl_80404040[index] to 1.
-void fn_80156F40(s32 index) {
-    lbl_80404040[index] = 1;
-}
-
-// 0x80156F58
-// Clears the flag word lbl_80404040[index].
-void fn_80156F58(s32 index) {
-    lbl_80404040[index] = 0;
-}
-
 // 0x8016F6FC
 // Returns 1 when *arg0 <= *arg1 (ordered compare).
 s32 fn_8016F6FC(f32* arg0, f32* arg1) {
     return *arg0 <= *arg1;
-}
-
-// 0x80165EF0
-// Emits a GX command pair and, when the record at arg1 is visible and its +0x20 value lies in
-// (-1, 1), appends one 0xA8-vertex primitive to the open display list.
-void fn_80165EF0(u8* arg0, u8* arg1) {
-    if (*(f32*)(arg1 + 0x10) > lbl_805FF47C) {
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = 0xFE000FE0;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = 0x41000420;
-
-        f32 a = *(f32*)(arg1 + 0x20);
-        if (a > lbl_805FF488 && a < lbl_805FF458) {
-            s32 alpha = (s32)(lbl_805FF48C * *(f32*)(arg1 + 0x4) * *(f32*)(arg1 + 0x24));
-            if (sRendDLBytesLeft < 0x20) {
-                fn_8014E3EC(0x20);
-            }
-            s32 base = sRendDLCapacity;
-            s32 color = (s32)(0xFFFFFF00u | ((u32)alpha & 0xFFu));
-            sRendDLCapacity = base + 0x20;
-            u8* v = sRendDLCursor + base;
-            sRendDLBytesLeft -= 0x20;
-            *(f32*)(v + 0x4) = a;
-            *(f32*)(v + 0x8) = lbl_805FF458;
-            *(f32*)(v + 0xC) = lbl_805FF488;
-            *(s32*)(v + 0x0) = color;
-            *(f32*)(v + 0x14) = *(f32*)(arg1 + 0x20);
-            *(f32*)(v + 0x18) = lbl_805FF488;
-            *(f32*)(v + 0x1C) = lbl_805FF488;
-            *(s32*)(v + 0x10) = color;
-            fn_80152620(0xA8, 2, v);
-        }
-
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = 0xFE000FE0;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = 0x410004A0;
-    }
 }
 
 }  // extern "C"

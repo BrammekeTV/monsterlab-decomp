@@ -11,70 +11,17 @@ extern "C" {
 
 void*  EventPost(s32 id, void* sender);                           // 0x801F3918
 
-u8*    Rend_AllocDLBytes(s32 n);                                        // 0x80044634
-void   fn_800446BC(void* cam, s32 v);                             // 0x800446BC
-void   GX_DisableCopyFilter(void);                                         // 0x8010AB3C
-void   fn_80121434(u8* v, f32 a, f32 b);                          // 0x80121434
-void   fn_8012145C(u8* v, f32 x, f32 y, f32 z);                   // 0x8012145C
-
-void    fn_80151644(s32 a, s32 b, u8* quad);                       // 0x80151644
-void    fn_80152620(s32 a, s32 b, u8* quad);                       // 0x80152620
-
 void   fn_8017493C(void* p);                                      // 0x8017493C
-void   fn_80174A24(u8* p, u32 color);                             // 0x80174A24
-void   fn_80174A70(u8* p, f32 x, f32 y, f32 z);                   // 0x80174A70
+
 void*  AnimActor_PlaySlotClip(u8* b, u8* entry, s32 a, f32 x, f32 y, s32 c, s32 d);  // 0x8018B78C
 
 u8* AnimActor_FindSlotByKey(u8* base, u32 key);                                        // 0x8018C48C
 
 void   UpperBodyAnims_ClearSlot(u8* p);                                        // 0x8018C4D8
 
-void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
-void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
-
-extern u8   gCamera[];     // 0x8047C640 (camera)
-
 }
 
 extern "C" {
-
-// 0x801C5B0C
-// Draws the 4-vertex quad of a node (stride 0x18 per vertex at +8: u, v, color, x, y, z). The flag at
-// +4 bit 0 enables it; the textured path (byte at +6 of node->+0x6C) builds 0x18-byte vertices, the
-// plain path 0x10-byte ones.
-void fn_801C5B0C(u8* node) {
-    if ((*(u32*)(node + 4) & 1) == 0) return;
-    u8* def = *(u8**)node;
-    fn_801CA7B0(*(u32*)(def + 0x74));
-    GX_DisableCopyFilter();
-    def = *(u8**)node;
-    u8* tex = *(u8**)(def + 0x6c);
-    s32 camArg = *(s32*)(def + 0x70);
-    if (*(u8*)(tex + 6) != 0) {
-        fn_800446BC(gCamera, camArg);
-        u8* quad = Rend_AllocDLBytes(0x60);
-        u8* v = quad;
-        for (u32 i = 0; i < 4; i++) {
-            fn_80121434(v, *(f32*)(node + 0x8), *(f32*)(node + 0xc));
-            fn_801BB338(v, *(u32*)(node + 0x10));
-            fn_8012145C(v, *(f32*)(node + 0x14), *(f32*)(node + 0x18), *(f32*)(node + 0x1c));
-            node += 0x18;
-            v += 0x18;
-        }
-        fn_80151644(0x98, 4, quad);
-    } else {
-        fn_800446BC(gCamera, 0);
-        u8* quad = Rend_AllocDLBytes(0x40);
-        u8* v = quad;
-        for (u32 i = 0; i < 4; i++) {
-            fn_80174A24(v, *(u32*)(node + 0x10));
-            fn_80174A70(v, *(f32*)(node + 0x14), *(f32*)(node + 0x18), *(f32*)(node + 0x1c));
-            node += 0x18;
-            v += 0x10;
-        }
-        fn_80152620(0x98, 4, quad);
-    }
-}
 
 // 0x801B82A8
 // Sets the target's position (a4->+4 transform at +0/+4/+8) from the anim state: while the timer at

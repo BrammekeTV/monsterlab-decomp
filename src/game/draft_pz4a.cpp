@@ -37,14 +37,6 @@ void fn_80174A24(u8* p, u32 v) {
     *(u32*)(p + 0x0) = s;
 }
 
-// 0x801BB338
-// Same as fn_80174A24 but at offset +8.
-void fn_801BB338(u8* p, u32 v) {
-    u32 s = (v << 24) | ((v & 0xFF00u) << 8) | ((v >> 8) & 0xFF00u) | (v >> 24);
-    *(u32*)(p + 0x8) = v;
-    *(u32*)(p + 0x8) = s;
-}
-
 // 0x801ACBEC
 // If the HUD has a screens object (+0): run InputBlockUpdate on +4 when set, then update the screens.
 void fn_801ACBEC(u8* hud, f32 dt) {

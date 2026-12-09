@@ -5,13 +5,11 @@
 
 extern "C" {
 void fn_8014E3EC(s32 n);                  // 0x8014E3EC
-f32  cosf(f32 x);                         // 0x8033EC98 (MSL)
-f32  sinf(f32 x);                         // 0x8033F0A4 (MSL)
+
 extern s32 sRendDLCapacity;                  // 0x805FB4C4 (temp buffer offset of the free area)
 extern s32 sRendDLBytesLeft;                  // 0x805FB4CC (temp buffer bytes left)
 extern u8* sRendDLCursor;                  // 0x805FB4D0 (temp buffer base)
 
-extern f32 lbl_805FFDE8;                  // 0x805FFDE8 (angle scale constant)
 }
 
 extern "C" {
@@ -42,15 +40,6 @@ void fn_801BB374(s32 size) {
     }
     sRendDLBytesLeft -= n;
     sRendDLCapacity += n;
-}
-
-// Cosine and sine of angle * scale (scale constant at lbl_805FFDE8).
-// 0x801CD6A8
-void fn_801CD6A8(f32* angle, f32* cosOut, f32* sinOut) {
-    f32 a = lbl_805FFDE8 * *angle;
-
-    *cosOut = cosf(a);
-    *sinOut = sinf(a);
 }
 
 // Float to its 32-bit pattern (no conversion).

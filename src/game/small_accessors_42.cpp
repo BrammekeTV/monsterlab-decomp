@@ -2,8 +2,6 @@
 // small wrappers. The globals keep their lbl_ names.
 #include "types.h"
 
-extern "C" void fn_8010FA48(void);
-
 extern "C" void CastleSaw_PropMap_Assign(u8*, u8*);
 
 extern "C" void* VideoGetFrameBuffer(u8*, int);
@@ -16,7 +14,7 @@ extern f32 lbl_80600488;
 extern f32 lbl_8060048C;
 
 extern u8 gScriptCtx[];
-extern u8 lbl_805FB2F3;
+
 extern u8 gFrameFx[];
 extern u8 lbl_804CD0C8[];
 extern u8* lbl_805FB8CC;
@@ -48,13 +46,6 @@ extern "C" void fn_800A4EBC(u8* a3, s32 a4, u8* a5) {
     *(s32*)(n + 4) = 0;
     *(u8**)(n + 8) = n + 4;
     CastleSaw_PropMap_Assign(n, a5);
-}
-
-// 0x8012AAD8
-extern "C" void fn_8012AAD8(void*) {
-    if (lbl_805FB2F3 != 0) return;
-    lbl_805FB2F3 = 1;
-    fn_8010FA48();
 }
 
 // 0x80162D20

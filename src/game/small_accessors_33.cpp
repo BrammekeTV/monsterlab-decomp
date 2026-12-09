@@ -9,8 +9,7 @@ extern u8   lbl_805F8C88[];
 extern u8   gFriendCodeVerified;
 extern u8   lbl_805FB9E0[];
 extern u8   gFaderInitialized;
-extern u8*  lbl_805FB728;
-extern u8*  lbl_805FB72C;
+
 extern u8*  gEventTargetList;
 extern u8   lbl_805FB1A0;
 extern u8   lbl_805FB1A1;
@@ -65,12 +64,6 @@ extern "C" u32 fn_801F581C(void) { return lbl_805FB9E0[0] == 1; }
 extern "C" void fn_801D659C(void) {
     if (gFaderInitialized == 0) return;
     gFaderInitialized = 0;
-}
-
-// 0x801CAD70
-extern "C" void fn_801CAD70(void) {
-    *(s32*)&lbl_805FB728 = 0;
-    *(s32*)&lbl_805FB72C = 0;
 }
 
 // The next three read or clear fields of the object behind gEventTargetList (the first two allow a null cell).

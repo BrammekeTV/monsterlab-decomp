@@ -7,25 +7,16 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// C++ linkage, defined in small_8015.cpp / small_8019.cpp.
-void ShadowDepthWrite_Disable(void);                                           // 0x80154358
-
 void*  UIRfFont_Init(void* p, const char* name);                                      // 0x801970D4
 
 extern "C" {
 
 u32    StringHash(const char* s);                                   // 0x801EB704
 
-void   ShadowDepthWrite_Enable(void);                                           // 0x80154318
-
 void   UILogDebugf(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
 void   UIFree(void* p);                                        // 0x8018D4CC (free)
 u8*    fn_80196E98(void* obj, const char* name, void* tag);         // 0x80196E98
-
-void   fn_801C4338(u8* node);                                       // 0x801C4338
-void   fn_801C5B0C(u8* node);                                       // 0x801C5B0C
-u8*    VerletSystem_Relax(u8* p, f64 dt);                                          // 0x801D0DDC
 
 void   Movie_Shutdown(void);                                           // 0x801F31A8
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
@@ -35,11 +26,8 @@ extern const char lbl_803820A8[];   // 0x803820A8 (file name string, then log fo
 
 extern u8 lbl_804DD180[];           // 0x804DD180
 
-extern u8 gGXCopyFilter;             // 0x805F9212 (copy filter value)
 extern s32 lbl_805F9398;            // 0x805F9398
 extern s32 lbl_805F939C;            // 0x805F939C
-
-extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 
 extern void* lbl_805FB964;          // 0x805FB964
 extern s32 lbl_805FB970;            // 0x805FB970
@@ -136,99 +124,6 @@ void fn_801F33C8(f32 a0, f32 a1) {
         rec += 0x1E0;
     }
     fn_801F5E48(lbl_804DD180 + 0x3C4, 0);
-}
-
-// 0x801C3A64
-// Draws the scene's two display-list groups (entries of 0x80 bytes at +0x1C, count +0x18) with
-// GX BP register writes around them: entries with +0x4C == 0 walk their +0x78 list through
-// fn_801C4338, the others their +0x7C list through fn_801C5B0C.
-void fn_801C3A64(u8* arg0) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE00000Fu;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0x80000001u;
-    ShadowDepthWrite_Disable();
-    u8* ent = *(u8**)(arg0 + 0x1C);
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x18); i++) {
-        if (*(s32*)(ent + 0x4C) == 0) {
-            u8* head = *(u8**)(*(u8**)(ent + 0x78) + 0x14);
-            u8* node = head != NULL ? head + 8 : NULL;
-            while (node != NULL) {
-                fn_801C4338(node);
-                u8* next = *(u8**)(node - 4);
-                node = next != NULL ? next + 8 : NULL;
-            }
-        }
-        ent += 0x80;
-    }
-    ent = *(u8**)(arg0 + 0x1C);
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x18); i++) {
-        if (*(s32*)(ent + 0x4C) != 0) {
-            u8* head = *(u8**)(*(u8**)(ent + 0x7C) + 0x14);
-            u8* node = head != NULL ? head + 8 : NULL;
-            while (node != NULL) {
-                fn_801C5B0C(node);
-                u8* next = *(u8**)(node - 4);
-                node = next != NULL ? next + 8 : NULL;
-            }
-        }
-        ent += 0x80;
-    }
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE000FE0u;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0x410004A0u;
-    gGXShadowFlags |= 8;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE00C000u;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE00000Fu;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0x80000005u;
-    ShadowDepthWrite_Enable();
-}
-
-// 0x801D0C04
-// Verlet step for every particle (0x28 bytes, count at +4, array at +0): with acceleration
-// (particle +0x18..0x20 plus global +0x14..0x1C), pos += (pos - prev) + accel * dt^2, then the
-// accumulated accel is cleared. Ends with VerletSystem_Relax.
-s32 VerletSystem_Step(u8* arg0, f64 dt64) {
-    for (s32 i = 0, off = 0; i < *(s32*)(arg0 + 0x4); i++, off += 0x28) {
-        u8* p = *(u8**)arg0 + off;
-        if (*(u8*)(p + 0x24) != 0) {
-            continue;
-        }
-        f32 dt = (f32)dt64;
-        f32 cx = *(f32*)(p + 0xC);
-        f32 cy = *(f32*)(p + 0x10);
-        f32 cz = *(f32*)(p + 0x14);
-        f32 ax = *(f32*)(p + 0x18) + *(f32*)(arg0 + 0x14);
-        f32 dx = cx - *(f32*)(p + 0x0);
-        f32 dy = cy - *(f32*)(p + 0x4);
-        f32 ay = *(f32*)(p + 0x1C) + *(f32*)(arg0 + 0x18);
-        f32 dz = cz - *(f32*)(p + 0x8);
-        f32 az = *(f32*)(p + 0x20) + *(f32*)(arg0 + 0x1C);
-        f32 vx = ax * dt;
-        f32 sx = vx * dt;
-        f32 vy = ay * dt;
-        f32 sy = vy * dt;
-        f32 vz = az * dt;
-        f32 sz = vz * dt;
-        *(f32*)(p + 0xC) = *(f32*)(p + 0xC) + (dx + sx);
-        *(f32*)(p + 0x10) = *(f32*)(p + 0x10) + (dy + sy);
-        *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + (dz + sz);
-        p = *(u8**)arg0 + off;
-        *(f32*)(p + 0x0) = cx;
-        *(f32*)(p + 0x4) = cy;
-        *(f32*)(p + 0x8) = cz;
-        p = *(u8**)arg0 + off;
-        *(f32*)(p + 0x18) = 0.0f;
-        *(f32*)(p + 0x1C) = 0.0f;
-        *(f32*)(p + 0x20) = 0.0f;
-    }
-    return (s32)(size_t)VerletSystem_Relax(arg0, dt64);
 }
 
 }  // extern "C"

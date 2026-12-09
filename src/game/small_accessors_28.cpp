@@ -6,7 +6,7 @@
 #include "types.h"
 
 extern u8 lbl_805FB650[];
-extern u8* gSavedAspectPtr;
+
 extern s32 lbl_805FB9EC;
 
 extern u8 lbl_805FE478[];
@@ -148,11 +148,6 @@ extern "C" s32 fn_801F38F0(void) {
 // 0x8018C8EC
 extern "C" void fn_8018C8EC(s32 a3) {
     *(s32*)lbl_805FB650 = a3;
-}
-
-// 0x801D66BC
-extern "C" void fn_801D66BC(s32 a3) {
-    *(s32*)&gSavedAspectPtr = a3;
 }
 
 // 0x801F38E8

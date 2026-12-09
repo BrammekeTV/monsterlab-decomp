@@ -64,16 +64,4 @@ u8* SgModel_AllocAxisTable(void) {
     return p;
 }
 
-// 0x801CA7B0
-// Writes the GX BP register (mask 0xFE000FE0, then 0x41000000 | value) selected by mode 0..7;
-// other modes write nothing.
-void fn_801CA7B0(u32 mode) {
-    static const u16 kVal[8] = {0x100, 0x4A0, 0x420, 0x920, 0x360, 0x2A0, 0x420, 0x920};
-    if (mode > 7) return;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE000FE0u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x41000000u + kVal[mode];
-}
-
 }  // extern "C"

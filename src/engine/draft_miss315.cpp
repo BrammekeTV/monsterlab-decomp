@@ -7,8 +7,6 @@
 #include "revolution.h"
 #include "engine/math.h"
 
-extern "C" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
-
 extern "C" {
 
 void* MemAllocDefault(u32 size);                                // 0x801D4650
@@ -18,251 +16,21 @@ int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EF8
 
 void  ZoneLog(void* loader, const char* fmt, ...);              // 0x801D7340
 
-void  Rend_NextDisplayList(void);                                        // 0x8014DE68
-void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
-void   fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
-void   fn_80151644(s32 a, s32 b, u8* quad);                      // 0x80151644
-
-s32   DisplayList_BytesWritten(void* p);                                     // 0x8015BA30
-
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 
-void  fn_801E29D4(u8* p);                                       // 0x801E29D4
 u8*   AsyncFile_AllocRecord(u8* pool);                                    // 0x801E4B98
 s32   AsyncFile_QueueOpen(u8* pool, u8* rec, const char* name, const char* mode); // 0x801E4BE4
 s32   fn_801E4E20(u8* pool, void* rec);                         // 0x801E4E20
 s32   AsyncFile_QueueRead(u8* pool, void* rec, u8* buf, u32 size, s32 b); // 0x801E4FE0
 void  AsyncFile_DrainFinished(u8* pool, s32* handle);                       // 0x801E5220
 
-extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
-extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 gTexFormatTable[];       // 0x80348AD0
-extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
-extern s32 gCachedTlutIndex[8];    // 0x8040AE10
-
 extern u8  gAsyncFileQueue[];     // 0x8048A8B4 (async read queue)
 
 extern u32 gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
-extern s32 gTextureLoadCounter;       // 0x805FB4B0
-extern s32 sRendCurDL;       // 0x805FB4BC (current viewport index)
-extern s32 sRendRecording;       // 0x805FB4C0 (display-list recording flag)
-extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
-extern s32 sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
-extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
-extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
-extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 
-}
-
-// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
-static void GxBpWrite(u32 value) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = value;
-}
-
-// One XF-style write: opcode byte, two halfwords, one word.
-static void GxXfWrite(u8 op, u16 a, u16 b, u32 value) {
-    GXWGFifo._u8  = op;
-    GXWGFifo._u16 = a;
-    GXWGFifo._u16 = b;
-    GXWGFifo._u32 = value;
-}
-
-// Switches the line-strip draw state on (flag bit 0 selects one of two register sets).
-static void GxLineStateOn(bool alt) {
-    if (alt) {
-        GxBpWrite(0xFE00000F);
-        GxBpWrite(0x00000001);
-        GxXfWrite(0x10, 0, 0x103F, 1);
-        GxBpWrite(0xFE003C00);
-        GxBpWrite(0x00000400);
-        GxXfWrite(0x10, 0, 0x1010, 0x441);
-        GxBpWrite(0x283C0000);
-        GxBpWrite(0xC008F2A4);
-        GxBpWrite(0xC108E6F0);
-        GxBpWrite(0xC208F80F);
-        GxBpWrite(0xC308F070);
-    } else {
-        GxBpWrite(0xFE00000F);
-        GxBpWrite(0x00000001);
-        GxXfWrite(0x10, 0, 0x103F, 1);
-        GxBpWrite(0xFE003C00);
-        GxBpWrite(0x00000000);
-        GxXfWrite(0x10, 0, 0x100E, 0x442);
-        GxXfWrite(0x10, 0, 0x1010, 0x442);
-        GxBpWrite(0x28380040);
-        GxBpWrite(0xC008F8AF);
-        GxBpWrite(0xC108F2F0);
-    }
-}
-
-// Switches the line-strip draw state back off.
-static void GxLineStateOff(bool alt) {
-    if (alt) {
-        GxBpWrite(0xFE00000F);
-        GxBpWrite(0x00000000);
-        GxXfWrite(0x10, 0, 0x103F, 0);
-        GxBpWrite(0xFE003C00);
-        GxBpWrite(0x00000000);
-        GxXfWrite(0x10, 0, 0x1010, 0x441);
-        GxBpWrite(0x28380000);
-        GxBpWrite(0xC008F2A4);
-        GxBpWrite(0xC108E6F0);
-    } else {
-        GxBpWrite(0xFE00000F);
-        GxBpWrite(0x00000000);
-        GxXfWrite(0x10, 0, 0x103F, 0);
-        GxBpWrite(0xFE003C00);
-        GxBpWrite(0x00000000);
-        GxXfWrite(0x10, 0, 0x100E, 0x442);
-        GxXfWrite(0x10, 0, 0x1010, 0x442);
-        GxBpWrite(0x28380000);
-        GxBpWrite(0xC008FFFA);
-        GxBpWrite(0xC108FFD0);
-    }
-}
-
-// Reverses the byte order of a 32-bit word with byte accesses (the original swaps through a stack slot).
-static u32 SwapBytes4(u32 v) {
-    u8 b[4];
-    *(u32*)b = v;
-    u8 t0 = b[0];
-    u8 t3 = b[3];
-    u8 t1 = b[1];
-    u8 t2 = b[2];
-    b[0] = t3;
-    b[3] = t0;
-    b[1] = t2;
-    b[2] = t1;
-    return *(u32*)b;
 }
 
 extern "C" {
-
-// 0x801E2BB4
-// Uploads the line-strip vertices of the draw object (3 vertices of 0x18 bytes per source triple) into
-// the vertex buffer, switches the GX line state on (texture setup from the strip's texture record, or
-// off when there is none) and submits the strip.
-void LineStrip_DrawTextured(u8* arg0) {
-    if (!(*(s32*)(arg0 + 0x4C) & 0x80000)) return;
-    fn_801E29D4(arg0);
-    if (!(*(s32*)(arg0 + 0x4C) & 0x3FFFF)) return;
-
-    s32 count3 = (s32)(*(u32*)(arg0 + 0x208) * 3);
-    s32 size = (count3 * 0x18 + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
-    s32 pos = sRendDLCapacity;
-    u8* base = sRendDLCursor;
-    sRendDLCapacity = pos + size;
-    sRendDLBytesLeft = sRendDLBytesLeft - size;
-    u8* dst = base + pos;
-    if (dst == NULL) return;
-
-    u8* idx = arg0 + 0x1D0;
-    u8* d = dst;
-    for (u32 i = 0; i < *(u32*)(arg0 + 0x208); i++) {
-        for (s32 k = 0; k < 3; k++) {
-            u8* e = arg0 + idx[k] * 0x18;
-            *(f32*)(d + 0x0) = *(f32*)(e + 0x60);
-            *(f32*)(d + 0x4) = *(f32*)(e + 0x64);
-            *(u32*)(d + 0x8) = SwapBytes4(*(u32*)(e + 0x5C));
-            *(f32*)(d + 0xC) = *(f32*)(e + 0x50);
-            *(f32*)(d + 0x10) = *(f32*)(e + 0x54);
-            *(f32*)(d + 0x14) = *(f32*)(e + 0x58);
-            d += 0x18;
-        }
-        idx += 3;
-    }
-
-    u8* f = *(u8**)(arg0 + 0x34);
-    if (f != NULL) {
-        if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
-            Rend_NextDisplayList();
-        }
-        if (!(gGXShadowFlags & 2)) {
-            gGXShadowFlags = gGXShadowFlags | 2;
-            GxLineStateOn((gGXShadowFlags & 1) != 0);
-        }
-        GxBpWrite(0xFE000060);
-        GxBpWrite(((u32)*(u8*)(f + 0x16) << 5) | 0x80000000u);
-        if ((u32)gCachedTexImageAddr[0] != *(u32*)(f + 0x1C) || gCachedTlutIndex[0] != 0) {
-            gTextureLoadCounter = gTextureLoadCounter + 1;
-            gCachedTexImageAddr[0] = *(s32*)(f + 0x1C);
-            gCachedTlutIndex[0] = 0;
-            u32 cfg = (*(u32*)gTexFormatTable);
-            u8 tex = *(u8*)(f + 0x17);
-            s32 second = *(s32*)(lbl_80348A10 + tex * 0x20);
-            GxBpWrite((((u32)*(u8*)(f + 0x13) - 1) & 0xF) << 12 | 0x84000000u);
-            GxBpWrite(((u32)*(u16*)(f + 0x8) - 1) | (((u32)*(u16*)(f + 0xA) - 1) << 10) |
-                      ((u32)*(u8*)(f + 0x14) << 20) | 0x88000000u);
-            GxBpWrite((*(u32*)(gTexAddressTable + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
-            if (second >= 0) {
-                GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
-            } else {
-                GxBpWrite(0x90000000u);
-            }
-            GxBpWrite(((*(u32*)(f + 0x1C) >> 5) & 0xFFFFFF) | 0x94000000u);
-            if (*(u8*)(f + 0x11) != 0) {
-                u32 g = (cfg >> 9) & 0x3FF;
-                GxBpWrite(((g | 0x98000000u) & ~0x3FC00u) | (((u32)*(u8*)(f + 0x15) << 10) & 0x3FC00u));
-                GxBpWrite(0xFEFFFF00u);
-                GxBpWrite(0x0F000000u);
-                GxBpWrite(((*(u32*)(f + 0x20) >> 5) & 0xFFFFFF) | 0x64000000u);
-                GxBpWrite(((g | 0x65000000u) & ~0x1FC00u) |
-                          ((((s32)*(u8*)(f + 0x11) >> 1) << 10) & 0x1FC00u));
-                GxBpWrite(0xFEFFFF00u);
-                GxBpWrite(0x0F000000u);
-            }
-        }
-        GxBpWrite(((u32)*(u16*)(f + 0x8) - 1) | 0x30000000u);
-        GxBpWrite(((u32)*(u16*)(f + 0xA) - 1) | 0x31000000u);
-    } else if (gGXShadowFlags & 2) {
-        u8 flags = gGXShadowFlags;
-        gGXShadowFlags = flags & ~2;
-        GxLineStateOff((flags & 1) != 0);
-    }
-    fn_80151644(0x90, count3, dst);
-}
-
-// 0x801E32E4
-// Variant of LineStrip_DrawTextured for untextured strips: 3 vertices of 0x10 bytes per source triple, the line
-// state is only switched off when it was on, and the strip goes out through fn_80152620.
-void LineStrip_DrawPlain(u8* arg0) {
-    if (!(*(s32*)(arg0 + 0x4C) & 0x80000)) return;
-    fn_801E29D4(arg0);
-    if (!(*(s32*)(arg0 + 0x4C) & 0x3FFFF)) return;
-
-    s32 count3 = (s32)(*(u32*)(arg0 + 0x208) * 3);
-    s32 size = (count3 * 0x10 + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
-    u8 flags = gGXShadowFlags;
-    s32 left = sRendDLBytesLeft - size;
-    s32 pos = sRendDLCapacity;
-    u8* base = sRendDLCursor;
-    sRendDLBytesLeft = left;
-    sRendDLCapacity = pos + size;
-    u8* dst = base + pos;
-    if (flags & 2) {
-        gGXShadowFlags = flags & ~2;
-        GxLineStateOff((flags & 1) != 0);
-    }
-    if (dst == NULL) return;
-
-    u8* idx = arg0 + 0x1D0;
-    u8* d = dst;
-    for (u32 i = 0; i < *(u32*)(arg0 + 0x208); i++) {
-        for (s32 k = 0; k < 3; k++) {
-            u8* e = arg0 + idx[k] * 0x18;
-            *(u32*)(d + 0x0) = SwapBytes4(*(u32*)(e + 0x5C));
-            *(f32*)(d + 0x4) = *(f32*)(e + 0x50);
-            *(f32*)(d + 0x8) = *(f32*)(e + 0x54);
-            *(f32*)(d + 0xC) = *(f32*)(e + 0x58);
-            d += 0x10;
-        }
-        idx += 3;
-    }
-    fn_80152620(0x90, count3, dst);
-}
 
 // 0x801E54E4
 // Catalog loader start-up: allocates the loader's buffer and its 8 per-slot tables, reads the catalog

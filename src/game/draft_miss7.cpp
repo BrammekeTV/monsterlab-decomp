@@ -10,8 +10,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef u8   (*SlotFn)(void*, s32, f32);                          // animation slot callback (entry +0x6C)
-
 extern "C" {
 
 void*  EventPost(s32 id, void* sender);                          // 0x801F3918
@@ -28,8 +26,6 @@ u32    fn_80122E88(u32 button);                                  // 0x80122E88
 
 u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 
-void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
-
 u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
 void   Movie_PumpPackets(void);                                        // 0x801F357C
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
@@ -41,59 +37,14 @@ extern u8   gScriptCtx[];           // 0x803C4298 (+4: camera object with vtable
 extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
 
 extern s32 gScriptResultRegister;           // 0x805FB89C (float result register)
-extern u8*  lbl_805FB8D8;             // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
+
 extern void* lbl_805FB964;            // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;             // 0x805FB970
 extern s32  lbl_805FB974;             // 0x805FB974
 
 }
 
-// Animation slots are addressed by a 16-bit handle: low byte = table index (0xFF = invalid),
-// high byte = generation (0 = invalid). Returns the 0x80-byte entry or NULL.
-static inline u8* SlotFromHandle(u16 h) {
-    u32 idx = h & 0xFF;
-    if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return lbl_805FB8D8 + (idx << 7);
-    return NULL;
-}
-
 extern "C" {
-
-// 0x801E9678
-// Looks up the animation slot named by the handle *arg1, runs its pending callback once (marking it
-// busy 0x40 then done 0x80) and either flags the list (+6 bit 1) or calls fn_801E93EC for it.
-// Returns 1 if the handle was valid, else 0. The list's use count at +8 is held across the call.
-s32 fn_801E9678(void* list, void* handle) {
-    u8* l = (u8*)list;
-    u16 h = *(u16*)handle;
-    *(s32*)(l + 0x8) = *(s32*)(l + 0x8) + 1;
-    BOOL valid = FALSE;
-    u8* e = SlotFromHandle(h);
-    if (e != NULL && *(u16*)(e + 0x7C) == h) valid = TRUE;
-    if (!valid) {
-        *(s32*)(l + 0x8) = *(s32*)(l + 0x8) - 1;
-        return 0;
-    }
-    e = SlotFromHandle(h);
-    if (e == NULL) {
-        *(s32*)(l + 0x8) = *(s32*)(l + 0x8) - 1;
-        return 0;
-    }
-    if (*(u8*)(e + 0x7F) != 0x80) {
-        *(u8*)(e + 0x7F) = 0x40;
-        if (*(void**)(e + 0x6C) != NULL) {
-            *(f32*)(e + 0x70) = *(f32*)(e + 0x70) + 0.0f;
-            *(u8*)(e + 0x7E) = (*(SlotFn*)(e + 0x6C))(e, *(s32*)(e + 0x68), 0.0f);
-        }
-        *(u8*)(e + 0x7F) = 0x80;
-    }
-    if (*(u16*)(l + 0x6) & 1) {
-        *(u16*)(l + 0x6) = *(u16*)(l + 0x6) | 2;
-    } else {
-        fn_801E93EC(l, e);
-    }
-    *(s32*)(l + 0x8) = *(s32*)(l + 0x8) - 1;
-    return 1;
-}
 
 // 0x8004F398
 // Plays the named reaction on the limb.

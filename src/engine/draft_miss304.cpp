@@ -6,229 +6,22 @@
 #include "revolution.h"
 
 extern "C" {
-u32   RandomU32(void);                                       // 0x80143460
 
 void  fn_800446BC(void* cam, s32 v);                         // 0x800446BC
 void  Rend_SetTex0Wrap(u32 a, u32 b);                             // 0x8010AB0C
-void  fn_8014E3EC(s32 n);                                    // 0x8014E3EC
-void   fn_80152620(s32 a, s32 b, u8* quad);                   // 0x80152620
-void  Rend_SetModelMatrix(u8* m);                                    // 0x80155724
 
 u32   fn_801CB96C(u8* list);                                 // 0x801CB96C (leaf)
 u32   fn_801CBCDC(u8* list, u8* e);                          // 0x801CBCDC (leaf)
 
-u8*   Camera_GetViewMatrix(void);                                     // 0x801D5850
 void  LineStrip_DrawTextured(u8* e);                                    // 0x801E2BB4
 u32   fn_801E29C8(u8* p);                                    // 0x801E29C8
 void  LineStrip_DrawPlain(u8* e);                                    // 0x801E32E4
-void  NodePool_FreeItem(void* list, void* item);                   // 0x801EBA20
 
 extern u8  gCamera[];     // 0x8047C640
 
-extern u8  gGXCopyFilter;       // 0x805F9212 (copy filter value)
-extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
-extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
-extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
-extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
-extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
-
-extern u8* gQueuedLineRecords;       // 0x805FB814 (list of queued line records)
-extern u8* gQueuedQuadRecords;       // 0x805FB818 (list of queued quad records)
-
-}
-
-// Clamp v into the interval given by (lo, hi); a reversed interval snaps to the nearer end.
-static f32 ClampPair(f32 v, f32 lo, f32 hi) {
-    if (lo < hi) {
-        if (v < lo) return lo;
-        if (v > hi) v = hi;
-        return v;
-    }
-    if (v < hi) return hi;
-    if (v > lo) return lo;
-    return v;
-}
-
-// Writes one 0x61 BP register word to the GX FIFO.
-static void BP(u32 v) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = v;
-}
-
-// Re-issues the cached BP state when GX flag bit 1 is set: bit 1 is cleared and one of two
-// register sequences is written depending on flag bit 0.
-static void GxRestoreDrawState(void) {
-    u8 flags = gGXShadowFlags;
-    if (flags & 2) {
-        gGXShadowFlags = (u8)(flags & ~2);
-        if (flags & 1) {
-            BP(0xFE00000Fu);
-            BP(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
-            BP(0xFE003C00u);
-            BP(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x441;
-            BP(0x28380000u);
-            BP(0xC008F2A4u);
-            BP(0xC108E6F0u);
-        } else {
-            BP(0xFE00000Fu);
-            BP(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
-            BP(0xFE003C00u);
-            BP(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
-            BP(0x28380000u);
-            BP(0xC008FFFAu);
-            BP(0xC108FFD0u);
-        }
-    }
-}
-
-// Copies the 4 bytes at src to dst in reverse byte order (color word swap).
-static void CopyColorSwapped(u8* dst, const u8* src) {
-    u8 b0 = src[0], b1 = src[1], b2 = src[2], b3 = src[3];
-    dst[0] = b3;
-    dst[1] = b2;
-    dst[2] = b1;
-    dst[3] = b0;
-}
-
-// Reserves `size` bytes in the vertex buffer (making room first if needed) and returns the slot.
-static u8* ReserveVertexBytes(s32 size) {
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
-    s32 off = sRendDLCapacity;
-    u8* base = sRendDLCursor;
-    sRendDLCapacity = off + size;
-    sRendDLBytesLeft -= size;
-    return base + off;
 }
 
 extern "C" {
-
-// 0x801BC970
-// Recursive midpoint displacement of the lightning path (points stride 0xC from +0x4C): the middle
-// point between a1 and a2 is offset randomly (amplitude shrinks by half per level), clamped to the
-// bolt radius, then recursed on both halves. farg0 is the current amplitude scale.
-void Lightning_DisplacePath(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
-    s32 n = arg2 - arg1;
-    s32 mid = arg1 + ((s32)((u32)n >> 31) + n >> 1);
-    if (n > 1) {
-        f32 scale = farg0 * *(f32*)(arg0 + 0x34);
-        u8* p1 = arg0 + arg1 * 0xC;
-        u8* p2 = arg0 + arg2 * 0xC;
-        f32 amp = scale * *(f32*)(*(u8**)arg0 + 0x4C);
-        f32 hx = (*(f32*)(p1 + 0x4C) + *(f32*)(p2 + 0x4C)) * 0.5f;
-        f32 hy = (*(f32*)(p1 + 0x50) + *(f32*)(p2 + 0x50)) * 0.5f;
-        f32 hz = (*(f32*)(p1 + 0x54) + *(f32*)(p2 + 0x54)) * 0.5f;
-        f32 rx = amp * (2.0f * (2.3283064e-10f * (f32)RandomU32())) - amp;
-        f32 ry = amp * (2.0f * (2.3283064e-10f * (f32)RandomU32())) - amp;
-        f32 rz = amp * (2.0f * (2.3283064e-10f * (f32)RandomU32())) - amp;
-        u8* pm = arg0 + mid * 0xC;
-        f32 x = *(f32*)(pm + 0x4C) + rx;
-        f32 y = *(f32*)(pm + 0x50) + ry;
-        f32 z = *(f32*)(pm + 0x54) + rz;
-        x -= hx;
-        y -= hy;
-        z -= hz;
-        f32 lo = -scale;
-        x = ClampPair(x, lo, scale);
-        y = ClampPair(y, lo, scale);
-        z = ClampPair(z, lo, scale);
-        *(f32*)(pm + 0x4C) = x + hx;
-        *(f32*)(pm + 0x50) = y + hy;
-        *(f32*)(pm + 0x54) = z + hz;
-        if (*(s32*)(*(u8**)arg0 + 0x58) != 0) {
-            u32 cnt = *(u32*)(arg0 + 0x38);
-            u8* last = arg0 + (cnt - 1) * 0xC;
-            f32 z0 = *(f32*)(arg0 + 0x54);
-            f32 dz = *(f32*)(last + 0x54) - z0;
-            f32 target = z0 + ((f32)mid / (f32)cnt) * dz;
-            if (*(f32*)(pm + 0x54) < target) {
-                *(f32*)(pm + 0x54) = target;
-            }
-        }
-        if (n > 2) {
-            Lightning_DisplacePath(arg0, arg1, mid, 0.5f * farg0);
-            Lightning_DisplacePath(arg0, mid, arg2, 0.5f * farg0);
-        }
-    }
-}
-
-// 0x801D6FD0
-// Flushes the queued line records: for each record in the list at gQueuedLineRecords (when a camera
-// exists) packs a 0x20-byte vertex (swapped color + two 3-float endpoints) into the vertex buffer,
-// restores the draw state, submits it and releases the record.
-void DebugLine_FlushQueued(void) {
-    if (gQueuedLineRecords != NULL) {
-        Rend_SetModelMatrix(Camera_GetViewMatrix());
-        u8* link = *(u8**)(gQueuedLineRecords + 0x14);
-        u8* node = link != NULL ? link + 8 : NULL;
-        while (node != NULL) {
-            u8* nextLink = *(u8**)(node - 4);
-            u8* next = nextLink != NULL ? nextLink + 8 : NULL;
-            if (gCurrentCamera != NULL) {
-                u8* dst = ReserveVertexBytes(0x20);
-                CopyColorSwapped(dst + 0x0, node + 0x18);
-                *(f32*)(dst + 0x4)  = *(f32*)(node + 0x0);
-                *(f32*)(dst + 0x8)  = *(f32*)(node + 0x4);
-                *(f32*)(dst + 0xC)  = *(f32*)(node + 0x8);
-                CopyColorSwapped(dst + 0x10, node + 0x18);
-                *(f32*)(dst + 0x14) = *(f32*)(node + 0xC);
-                *(f32*)(dst + 0x18) = *(f32*)(node + 0x10);
-                *(f32*)(dst + 0x1C) = *(f32*)(node + 0x14);
-                GxRestoreDrawState();
-                fn_80152620(0xA8, 2, dst);
-            }
-            NodePool_FreeItem(gQueuedLineRecords, node);
-            node = next;
-        }
-    }
-}
-
-// 0x801D7350
-// Flushes the queued quad records at gQueuedQuadRecords (needs a camera): clears GX flag bit 3, sets an
-// identity 3x4 matrix, packs each record into a 0x40-byte vertex (three positions with swapped
-// colors) and submits it, then sets flag bit 3 again and restores the BP copy-filter register.
-void DebugQuad_FlushQueued(void) {
-    if (gCurrentCamera == NULL || gQueuedQuadRecords == NULL) return;
-
-    gGXShadowFlags = (u8)(gGXShadowFlags & ~8);
-    BP(0xFE00C000u);
-    BP(0);
-    GxRestoreDrawState();
-
-    f32 m[12] = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
-    Rend_SetModelMatrix((u8*)m);
-
-    u8* link = *(u8**)(gQueuedQuadRecords + 0x14);
-    u8* node = link != NULL ? link + 8 : NULL;
-    while (node != NULL) {
-        u8* nextLink = *(u8**)(node - 4);
-        u8* next = nextLink != NULL ? nextLink + 8 : NULL;
-        u8* dst = ReserveVertexBytes(0x40);
-        *(f32*)(dst + 0x4)  = *(f32*)(node + 0x0);
-        *(f32*)(dst + 0x8)  = *(f32*)(node + 0x4);
-        *(f32*)(dst + 0xC)  = *(f32*)(node + 0x8);
-        CopyColorSwapped(dst + 0x0, node + 0x24);
-        *(f32*)(dst + 0x14) = *(f32*)(node + 0xC);
-        *(f32*)(dst + 0x18) = *(f32*)(node + 0x10);
-        *(f32*)(dst + 0x1C) = *(f32*)(node + 0x14);
-        CopyColorSwapped(dst + 0x10, node + 0x24);
-        *(f32*)(dst + 0x24) = *(f32*)(node + 0x18);
-        *(f32*)(dst + 0x28) = *(f32*)(node + 0x1C);
-        *(f32*)(dst + 0x2C) = *(f32*)(node + 0x20);
-        CopyColorSwapped(dst + 0x20, node + 0x24);
-        fn_80152620(0x90, 3, dst);
-        NodePool_FreeItem(gQueuedQuadRecords, node);
-        node = next;
-    }
-
-    gGXShadowFlags |= 8;
-    BP(0xFE00C000u);
-    BP((u32)gGXCopyFilter << 14);
-}
 
 // 0x801E28E0
 // Runs one update pass over the entries of the list at +4, bracketed by Rend_SetTex0Wrap(0,0) and

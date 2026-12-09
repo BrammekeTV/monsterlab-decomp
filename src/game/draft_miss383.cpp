@@ -6,19 +6,11 @@
 #include "revolution.h"
 
 extern "C" {
-void fn_8014E3EC(s32 n);                                       // 0x8014E3EC
-void  fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
-u8*  Rend_BuildScreenGrid(s32 a);                                       // 0x80156AC0
-void fn_80156CD8(void);                                        // 0x80156CD8 (empty)
 
-extern s32 sRendDLCapacity;    // 0x805FB4C4 (temp buffer offset of the free area)
-extern s32 sRendDLBytesLeft;    // 0x805FB4CC (temp buffer bytes left)
-extern u8* sRendDLCursor;    // 0x805FB4D0 (temp buffer base)
 extern f32 lbl_805FF2B4;    // 0x805FF2B4 (0.75)
-extern f32 lbl_805FF2C4;    // 0x805FF2C4 (1.0)
-extern f32 lbl_805FF328;    // 0x805FF328 (-1.0)
+
 extern f32 lbl_805FF350;    // 0x805FF350 (fixed step, 1/30)
-extern f32 lbl_805FF360;    // 0x805FF360 (0.015)
+
 extern f32 lbl_805FF5C0;    // 0x805FF5C0 (0.0)
 extern f32 lbl_805FF5C4;    // 0x805FF5C4 (1.0)
 
@@ -90,175 +82,6 @@ void WaterFx_StepHeightField(u8* arg0) {
     *(f32*)(arg0 + 0x40C0) = *(f32*)(arg0 + 0x40C0) - lbl_805FF350;
 }
 
-// 0x80161810
-// Raises the wave mesh vertices (0x12 rows of 0x20 points, xyz+scale from the temp buffer
-// returned by Rend_BuildScreenGrid) by sqrt(height * 0.015) for every cell with positive height.
-void WaterFx_RaiseMesh(u8* arg0) {
-    f32* v;
-    s32 i, j;
-
-    v = (f32*)Rend_BuildScreenGrid(*(s32*)(arg0 + 0x3604) == 0);
-    *(s32*)(arg0 + 0x3604) = 1;
-    for (i = 0; i < 0x12; i++) {
-        for (j = 0; j < 0x20; j++) {
-            s16 h = *(s16*)(arg0 + i * 0x44 + j * 2 + *(s32*)(arg0 + 0x40B8) * 0x550 + 0x365E);
-            if (h > 0) {
-                f32 w = v[2];
-                f32 x = v[0] / w;
-                f32 y = v[1] / w;
-                f32 add = (f32)h * lbl_805FF360;
-                f32 s;
-
-                if (add <= 0.0f) {
-                    add = 0.0f;
-                } else {
-                    add = sqrtf(add);
-                }
-                s = w + add;
-                v[0] = x * s;
-                v[1] = y * s;
-                v[2] = s;
-            }
-            v += 3;
-        }
-    }
-    fn_80156CD8();
-}
-
-// Writes one 0x20-byte pair of vertices: color word (0xFF000000 as stored, then the byte-reversed
-// 0x000000FF) at +0 and +0x10.
-static inline void WaveColors(u8* v) {
-    *(u32*)(v + 0x0) = 0xFF000000u;
-    *(u32*)(v + 0x0) = 0x000000FFu;
-    *(u32*)(v + 0x10) = 0xFF000000u;
-    *(u32*)(v + 0x10) = 0x000000FFu;
-}
-
-// 0x80161BAC
-// Draws the four edge strips of the wave mesh border into the temp buffer (each a list of 0x20
-// or 0x12 vertex pairs from the xyz+w points of Rend_BuildScreenGrid), submitting each with
-// fn_80152620(0x98, n, buf), then closes the GX state bracket (0x61 register writes).
-void WaterFx_DrawBorder(u8* arg0) {
-    u8* pts;
-    u8* out;
-    u8* src;
-    s32 i;
-
-    (void)arg0;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE000001;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x41000000;
-
-    pts = Rend_BuildScreenGrid(0);
-
-    // Strip 1: 0x20 points from the start.
-    if (sRendDLBytesLeft < 0x400) {
-        fn_8014E3EC(0x400);
-    }
-    out = sRendDLCursor + sRendDLCapacity;
-    sRendDLCapacity += 0x400;
-    sRendDLBytesLeft -= 0x400;
-    src = pts;
-    for (i = 0; i < 0x20; i++) {
-        f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);
-        f32 y = *(f32*)(src + 4) / *(f32*)(src + 8);
-        f32 e = (i == 0) ? lbl_805FF328 : (i == 0x1F) ? lbl_805FF2C4 : x;
-        u8* v = out + i * 0x20;
-
-        src += 0xC;
-        *(f32*)(v + 0x4) = e;
-        *(f32*)(v + 0x8) = lbl_805FF2C4;
-        *(f32*)(v + 0xC) = lbl_805FF328;
-        *(f32*)(v + 0x14) = x;
-        *(f32*)(v + 0x18) = y;
-        *(f32*)(v + 0x1C) = lbl_805FF328;
-        WaveColors(v);
-    }
-    fn_80152620(0x98, 0x40, out);
-
-    // Strip 2: 0x12 points, stride 0x180, from the start.
-    if (sRendDLBytesLeft < 0x240) {
-        fn_8014E3EC(0x240);
-    }
-    out = sRendDLCursor + sRendDLCapacity;
-    sRendDLCapacity += 0x240;
-    sRendDLBytesLeft -= 0x240;
-    src = pts;
-    for (i = 0; i < 0x12; i++) {
-        f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);
-        f32 y = *(f32*)(src + 4) / *(f32*)(src + 8);
-        f32 e = (i == 0) ? lbl_805FF2C4 : (i == 0x11) ? lbl_805FF328 : y;
-        u8* v = out + i * 0x20;
-
-        src += 0x180;
-        *(f32*)(v + 0x14) = lbl_805FF328;
-        *(f32*)(v + 0x18) = e;
-        *(f32*)(v + 0x1C) = lbl_805FF328;
-        *(f32*)(v + 0x4) = x;
-        *(f32*)(v + 0x8) = y;
-        *(f32*)(v + 0xC) = lbl_805FF328;
-        WaveColors(v);
-    }
-    fn_80152620(0x98, 0x24, out);
-
-    // Strip 3: 0x12 points, stride 0x180, starting at +0x174.
-    if (sRendDLBytesLeft < 0x240) {
-        fn_8014E3EC(0x240);
-    }
-    out = sRendDLCursor + sRendDLCapacity;
-    sRendDLCapacity += 0x240;
-    sRendDLBytesLeft -= 0x240;
-    src = pts + 0x174;
-    for (i = 0; i < 0x12; i++) {
-        f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);
-        f32 y = *(f32*)(src + 4) / *(f32*)(src + 8);
-        f32 e = (i == 0) ? lbl_805FF2C4 : (i == 0x11) ? lbl_805FF328 : y;
-        u8* v = out + i * 0x20;
-
-        src += 0x180;
-        *(f32*)(v + 0x4) = lbl_805FF2C4;
-        *(f32*)(v + 0x8) = e;
-        *(f32*)(v + 0xC) = lbl_805FF328;
-        *(f32*)(v + 0x14) = x;
-        *(f32*)(v + 0x18) = y;
-        *(f32*)(v + 0x1C) = lbl_805FF328;
-        WaveColors(v);
-    }
-    fn_80152620(0x98, 0x24, out);
-
-    // Strip 4: 0x20 points starting at +0x1980.
-    if (sRendDLBytesLeft < 0x400) {
-        fn_8014E3EC(0x400);
-    }
-    out = sRendDLCursor + sRendDLCapacity;
-    sRendDLCapacity += 0x400;
-    sRendDLBytesLeft -= 0x400;
-    src = pts + 0x1980;
-    for (i = 0; i < 0x20; i++) {
-        f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);
-        f32 y = *(f32*)(src + 4) / *(f32*)(src + 8);
-        f32 e = (i == 0) ? lbl_805FF328 : (i == 0x1F) ? lbl_805FF2C4 : x;
-        u8* v = out + i * 0x20;
-
-        src += 0xC;
-        *(f32*)(v + 0x14) = e;
-        *(f32*)(v + 0x18) = lbl_805FF328;
-        *(f32*)(v + 0x1C) = lbl_805FF328;
-        *(f32*)(v + 0x4) = x;
-        *(f32*)(v + 0x8) = y;
-        *(f32*)(v + 0xC) = lbl_805FF328;
-        WaveColors(v);
-    }
-    fn_80152620(0x98, 0x40, out);
-
-    fn_80156CD8();
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE000001;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x41000001;
-}
-
 // 0x8016B898
 // Slab test of a ray (origin, direction) against a box (min, max): returns 1 when the ray
 // overlaps the box within t in [0, 1].
@@ -292,37 +115,6 @@ s32 fn_8016B898(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
         }
     }
     return 1;
-}
-
-// 0x8016CBC4
-// Sphere (centre at +0, radius at +0xC) vs box (arg1 = min corner side, arg2 = max corner side):
-// 1 when the squared distance from the centre to the box does not exceed radius squared.
-s32 fn_8016CBC4(u8* arg0, u8* arg1, u8* arg2) {
-    f32 zero = lbl_805FF5C0;
-    f32 cx = *(f32*)(arg0 + 0x0);
-    f32 cy = *(f32*)(arg0 + 0x4);
-    f32 cz = *(f32*)(arg0 + 0x8);
-    f32 ax = *(f32*)(arg1 + 0x0) - cx;
-    f32 ay = *(f32*)(arg1 + 0x4) - cy;
-    f32 az = *(f32*)(arg1 + 0x8) - cz;
-    f32 bx = cx - *(f32*)(arg2 + 0x0);
-    f32 by = cy - *(f32*)(arg2 + 0x4);
-    f32 bz = cz - *(f32*)(arg2 + 0x8);
-    f32 r;
-    f32 d1;
-    f32 d2;
-
-    if (!(ax > zero)) ax = zero;
-    if (!(ay > zero)) ay = zero;
-    if (!(az > zero)) az = zero;
-    if (!(bx > zero)) bx = zero;
-    if (!(by > zero)) by = zero;
-    if (!(bz > zero)) bz = zero;
-
-    r = *(f32*)(arg0 + 0xC);
-    d1 = (az * az) + ((ax * ax) + (ay * ay));
-    d2 = (bz * bz) + ((bx * bx) + (by * by));
-    return (r * r) >= (d1 + d2);
 }
 
 }  // extern "C"
