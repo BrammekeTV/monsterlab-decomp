@@ -469,10 +469,40 @@ PORT_SAVED_END
 static u32  sKeyRead;                 // Sample's count, so a key read in an earlier Sample is read again
 static u32  sKeySeen[256];            // sKeyRead when that key was read
 static BOOL sKeyDown[256];
+// A key or button already held when the window gets (or loses) the focus, or a mouse button pressed with the cursor
+// outside the client area (the click that activates the window, the title bar, a border), is not the game's: it is
+// ignored until it is let go.
+static BOOL sKeyBlocked[256];
+static BOOL sKeyWas[256];             // the key as last read, for a mouse button's press
+static BOOL sHadFocus;
+
+static BOOL CursorInClient() {
+    HWND wnd = PortGfxWindow();
+    POINT pt; RECT rc;
+    if (!wnd || !GetCursorPos(&pt) || WindowFromPoint(pt) != wnd) return FALSE;
+    return ScreenToClient(wnd, &pt) && GetClientRect(wnd, &rc) && pt.x >= 0 && pt.y >= 0 && pt.x < rc.right && pt.y < rc.bottom;
+}
+
+static void FocusChanged(BOOL focus) {
+    if (focus == sHadFocus) return;
+    sHadFocus = focus;
+    for (int vk = 1; vk < 256; vk++) {
+        sKeyBlocked[vk] = (GetAsyncKeyState(vk) & 0x8000) != 0;
+        sKeyWas[vk] = sKeyBlocked[vk];
+    }
+}
 
 static BOOL KeyDown(int vk) {
     vk &= 0xFF;
-    if (sKeySeen[vk] != sKeyRead) { sKeySeen[vk] = sKeyRead; sKeyDown[vk] = (GetAsyncKeyState(vk) & 0x8000) != 0; }
+    if (sKeySeen[vk] != sKeyRead) {
+        sKeySeen[vk] = sKeyRead;
+        BOOL raw = (GetAsyncKeyState(vk) & 0x8000) != 0;
+        if (!raw) sKeyBlocked[vk] = FALSE;
+        else if (!sKeyWas[vk] && (vk == VK_LBUTTON || vk == VK_RBUTTON || vk == VK_MBUTTON) && !CursorInClient())
+            sKeyBlocked[vk] = TRUE;
+        sKeyWas[vk] = raw;
+        sKeyDown[vk] = raw && !sKeyBlocked[vk];
+    }
     return sKeyDown[vk];
 }
 
@@ -533,6 +563,7 @@ static void Sample(RemoteState* r) {
 
     HWND wnd = PortGfxWindow();
     BOOL focus = wnd && GetForegroundWindow() == wnd && !gPortGuiOpen;   // the settings screen has the keyboard and mouse
+    FocusChanged(focus);
     XINPUT_STATE pad;
     BOOL havePad = (wnd || sTestPadOn) && ReadPad(&pad);     // headless runs stay deterministic
     u32 padBits = havePad ? PadBitsOf(pad.Gamepad) : 0;

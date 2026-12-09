@@ -10048,6 +10048,7 @@ void View_ProjectPointRatios(f32* out, void* view, void* pos);
 void UIEngine_GetCursorPosImpl(f32* out, void* sets);
 
 f32  PortPointer3DScaleFor(const void* view);   // PC port (port_gfx_d3d11.cpp)
+f32  PortPick3DWidthScale(const void* view);
 
 extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
 
@@ -10396,7 +10397,9 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     f32 center[3];   // UIEngine_GetCursorPosImpl writes x, y, z
     UIEngine_GetCursorPosImpl(center, gScreenSets);
     // PC port: the cursor is placed for the narrowed 2D layer of widescreen; the projections below are of the 3D picture.
+    // A widened view's pixels across are wider than its pixels down: distances across are scaled to match.
     center[0] = (f32)gScreenWidth * 0.5f + (center[0] - (f32)gScreenWidth * 0.5f) * PortPointer3DScaleFor(view);
+    const f32 kx = PortPick3DWidthScale(view);
 
     f32 bestD = lbl_805FEE98;
     s32 best = -1;
@@ -10430,10 +10433,10 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
         f32 w = (f32)gScreenWidth;
         f32 h = (f32)gScreenHeight;
         f32 sx = w * sp[0];
-        f32 dx = sx - center[0];
+        f32 dx = (sx - center[0]) * kx;
         f32 dy = h * sp[1] - center[1];
         f32 dist = dx * dx + dy * dy;
-        f32 rpx = fabsf(sx - w * sp2[0]);
+        f32 rpx = fabsf(sx - w * sp2[0]) * kx;
         if (rpx * rpx >= dist) {
             if (best == -1) {
                 bestD = dist;
