@@ -34,7 +34,7 @@ s32   Task_IsValidId(u8* table, u16* handle);                        // 0x801E74
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32 fn_801E9678(void* list, void* handle);                           // 0x801E9678
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                   // 0x801E9D18
-void  fn_801EAA5C(u8* anim);                                      // 0x801EAA5C
+void  WaypointFollowTask_Init(u8* anim);                                      // 0x801EAA5C
 void  fn_801EAAEC(u8* anim, u8* rec, u8* obj, u8* col, s32 a5, s32 a6, s32 a7, s32 a8,
                   f32 f1, f32 f2, s32 s0, s32 s1, u8* s2, s32 s3, s32 s4, s32 s5);   // 0x801EAAEC
 void  fn_801ED554(u8* out, u8* color);                            // 0x801ED554
@@ -159,7 +159,7 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
     u8 tint[4];
     fn_801ED554(tint, col);
     u8 anim[0x80];
-    fn_801EAA5C(anim);
+    WaypointFollowTask_Init(anim);
 
     s32 r0 = *(s32*)(lbl_80413400 + 0x0);
     s32 r1 = *(s32*)(lbl_80413400 + 0x4);

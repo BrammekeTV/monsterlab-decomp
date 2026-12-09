@@ -1,0 +1,22 @@
+# naming_87: names from reading the code/asm (old new  # evidence)
+LabGenerateExperimentCandidates RobotEvolutionRound_GenerateCandidates  # correction of batch 84: the record belongs to the Robo-Evolver minigame (built by RobotEvolution_Construct, callers are RobotEvolution_*), not to the lab object
+LabIsDifficultyTuningEnabled RobotEvolutionRound_IsTuningEnabled  # correction of batch 84: called by RobotEvolution_SetRoundState
+LabGetDifficultyTuningFactor RobotEvolutionRound_GetTuningFactor  # correction of batch 84: called by RobotEvolution_StartRound
+LabGetItemRowFloats RobotEvolutionRound_GetItemRowFloats  # correction of batch 84: called by RobotEvolution_FindZoneObjects
+LabLoadDifficultyTuning RobotEvolutionRound_LoadTuning  # correction of batch 84: loads the tuning row for a level into the round record
+LabMakeExperimentRecord RobotEvolutionRound_MakeRecord  # correction of batch 84: rolls one new candidate record
+LabMakeExperimentRecordPair RobotEvolutionRound_MakeRecordPair  # correction of batch 84: rolls candidates A and B
+LabMakeExperimentRecordPairAfterFirst RobotEvolutionRound_MakeRecordPairAfterFirst  # correction of batch 84: rolls A and B when a first new record exists
+LabPickBucketFromRoll RobotEvolutionRound_PickBucketFromRoll  # correction of batch 84: weighted pick of one of six buckets
+LabPickRandomItem RobotEvolutionRound_PickRandomItem  # correction of batch 84: random item row within the round's limits
+LabGetMatchStrength RobotEvolutionRound_GetMatchStrength  # correction of batch 84: only called by the item picker of the round generator
+LabFindExperimentRow RobotEvolutionRound_FindRecordRow  # correction of batch 84: finds the table row for a candidate's four keys
+fn_80216B94 RobotEvolutionRound_Delete  # resets the ids and flags of the round record and frees it when del > 0; called by RobotEvolution_Delete
+fn_80216BF0 RobotEvolutionRound_InitMaxLevel  # clears the flags and stores the largest level among the matching tuning rows; called by RobotEvolution_Init
+fn_80216C60 RobotEvolutionRound_Clear  # sets both ids to -1 and clears the three slot flags; called by RobotEvolution_Clear
+Session_8000A6AC GameSession_DrawWorld  # world draw pass called from the session update: sets up view and camera, runs the effect and screen-set passes, renders the mirrored view
+Script_801DC870 ScriptFuncTable_Clear  # zeroes gScriptFuncCount, sets the capacity to 0x880 and clears every entry of gScriptFuncs
+fn_801EAA5C WaypointFollowTask_Init  # clears the task record and installs its callback; called by FollowWaypointPath
+fn_801EACF4 WaypointFollowTask_Callback  # the callback WaypointFollowTask_Init installs: looks up the waypoint record and runs PathFollower_SetupInterpTasks
+Session_80185F1C Sg_BuildFlaggedTransforms  # builds a 3x4 transform from gMatrixBuildFlags and concatenates it with n source matrices; called by Sg_SkinVertices and Sg_DrawRecordedMesh
+Session_801868D4 Sg_BuildFlaggedBasis  # builds the 3x4 basis chosen by gMatrixBuildFlags (camera facing, z offset, scale); called by Sg_BuildScaledTransforms

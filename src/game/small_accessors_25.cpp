@@ -87,7 +87,7 @@ extern "C" void fn_8020418C(u8* a3) {
 
 // 0x80216C60
 // Sets the words at +0x0 and +0xA8 to -1 and clears the bytes at +0x8, +0x9 and +0xA.
-extern "C" void fn_80216C60(u8* a3) {
+extern "C" void RobotEvolutionRound_Clear(u8* a3) {
     *(s32*)(a3 + 0x0) = -1;
     *(s32*)(a3 + 0xA8) = -1;
     *(u8*)(a3 + 0x8) = 0;

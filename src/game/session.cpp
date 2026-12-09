@@ -1426,7 +1426,7 @@ void fn_80009BE0(void) {
 // screen-set passes, then renders the mirrored (negated first row) view into the camera copy at
 // lbl_803C2A00+0x1680 and makes it the active camera. Without a world: draws an empty frame
 // with an identity camera.
-void fn_8000A6AC(void) {
+void GameSession_DrawWorld(void) {
     u8* sets = lbl_803C2A00 + 0x20;
     u8* view;
     if (sWorldReady != 0 && lbl_805FB2F3 != 0) {
@@ -2673,7 +2673,7 @@ s32 Color_PackFloatsRGBA(f32* arg0) {
 // renderer matrix, bit 1: +1 in z, bit 2: scale (3,3,4) and offset -3.14 in z), then writes it,
 // concatenated with each of `n` source 3x3 bases (rows normalised), to `out` (stride `stride`
 // floats).
-void fn_80185F1C(f32* out, u8* src, s32 n, s32 stride) {
+void Sg_BuildFlaggedTransforms(f32* out, u8* src, s32 n, s32 stride) {
     f32 m[12];   // m[0..8]: basis (row-major), m[9..11]: translation
     s32 flags = gMatrixBuildFlags;
     if (flags & 1) {
@@ -2756,7 +2756,7 @@ void fn_80185F1C(f32* out, u8* src, s32 n, s32 stride) {
 // Builds a 3x4 basis into arg0 from gMatrixBuildFlags: bit 0 = camera-facing basis from the 3x4
 // matrix and the camera vector (else identity), bit 1 = +1 in z, bit 2 = scale (3,3,4) with a
 // -3.14 z offset.
-void fn_801868D4(u8* arg0) {
+void Sg_BuildFlaggedBasis(u8* arg0) {
     f32* m = gViewMatrix;
     f32* o = (f32*)arg0;
     if (gMatrixBuildFlags & 1) {
@@ -2888,7 +2888,7 @@ void Sg_BuildScaledTransforms(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
     s32 n = arg2;
 
     fn_800526D0(fixedM);
-    fn_801868D4(fixedM);
+    Sg_BuildFlaggedBasis(fixedM);
     ScalarSet(&scale, lbl_805F9208);
     fn_800526D0(m);
     s32 stride = arg3 * 4;
@@ -2981,7 +2981,7 @@ void Sg_SkinVertices(s32 n, u8* table, u8* mats, s32 flags) {
     if (flags == 0x20) {
         fn_80185C98((f32*)(buf + 0x30), buf, n, stride);
     } else if (flags == 0x40) {
-        fn_80185F1C((f32*)(buf + 0x30), buf, n, stride);
+        Sg_BuildFlaggedTransforms((f32*)(buf + 0x30), buf, n, stride);
     } else if (flags == 0x60) {
         Sg_BuildScaledTransforms((f32*)(buf + 0x30), buf, n, stride);
     }

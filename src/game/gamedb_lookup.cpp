@@ -107,7 +107,7 @@ u8* AbilityEffectForLimb(GameDb* db, s32 ability, s32 limb) {
 
 // 0x80216B94
 // Reset a record: ids -1 (+0x00, +0xA8), flags cleared; freed if `del` > 0.
-u8* fn_80216B94(u8* r, s32 del) {
+u8* RobotEvolutionRound_Delete(u8* r, s32 del) {
     if (r != NULL) {
         *(s32*)r = -1;
         *(s32*)(r + 0xA8) = -1;
@@ -120,7 +120,7 @@ u8* fn_80216B94(u8* r, s32 del) {
 // 0x80216BF0
 // Clear the flags and set +0x00 to the largest s16 at +0x1C among rows (0x28 bytes, table at
 // db+0xAA70) whose first word equals the record's +0x04 (0 if none). Returns 1.
-BOOL fn_80216BF0(u8* r) {
+BOOL RobotEvolutionRound_InitMaxLevel(u8* r) {
     r[8] = r[9] = r[0xA] = 0;
     u8* d = gGameDb->data;
     s32 n = *(s32*)(d + 0xAA74);

@@ -746,7 +746,7 @@
 0x80146B28 DvdStream_ReadBlocking src/game/draft_miss293.cpp
 - RendBudgetCheck src/game/draft_miss294.cpp
 - ZoneTotal src/game/draft_miss294.cpp
-0x8000A6AC fn_8000A6AC src/game/draft_miss294.cpp
+0x8000A6AC GameSession_DrawWorld src/game/draft_miss294.cpp
 0x8000E488 Engine_BootSetup src/game/draft_miss294.cpp
 - GS src/game/draft_miss295.cpp
 0x80129CC8 World_LayoutZoneTables src/game/draft_miss295.cpp
@@ -1421,7 +1421,7 @@
 0x800505F0 fn_800505F0 src/game/script_setup.cpp
 0x800E75B0 fn_800E75B0 src/game/script_setup.cpp
 0x8010F794 fn_8010F794 src/game/script_setup.cpp
-0x801DC870 fn_801DC870 src/game/script_setup.cpp
+0x801DC870 ScriptFuncTable_Clear src/game/script_setup.cpp
 0x801039C0 RegisterGameScriptSigs src/game/script_signatures.cpp
 0x801DDF58 RegisterEngineScriptSigs src/game/script_signatures.cpp
 0x80012B5C SessionUpdateDisabled src/game/session.cpp

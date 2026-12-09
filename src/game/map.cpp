@@ -461,7 +461,7 @@ void InterpVec3Task_ComputeRate(u8* p, f32 scale);  // 0x801EA3C8
 
 s32 InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg);  // 0x801EA7F8
 
-s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t);  // 0x801EACF4
+s32 WaypointFollowTask_Callback(u8* arg0, u8* arg1, f32 t);  // 0x801EACF4
 
 s32 PathFollower_SetupInterpTasks(u8* obj, f32 t);  // 0x801EAFA4
 
@@ -3528,7 +3528,7 @@ s32 InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg) {
 
 // Clears the object to defaults and installs its update callback.
 // 0x801EAA5C
-void fn_801EAA5C(u8* arg0) {
+void WaypointFollowTask_Init(u8* arg0) {
     *(u16*)(arg0 + 0x78) = 0xFFFF;
     *(u16*)(arg0 + 0x7A) = 0xFFFF;
     *(u16*)(arg0 + 0x7C) = 0xFFFF;
@@ -3542,7 +3542,7 @@ void fn_801EAA5C(u8* arg0) {
     *(s32*)(arg0 + 0x74) = 0;
     *(u8*)(arg0 + 0x7E) = 0;
     *(u8*)(arg0 + 0x7F) = 0;
-    *(void**)(arg0 + 0x6C) = (void*)fn_801EACF4;
+    *(void**)(arg0 + 0x6C) = (void*)WaypointFollowTask_Callback;
 }
 
 // 0x801EAAEC
@@ -3604,7 +3604,7 @@ void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7,
 // runs PathFollower_SetupInterpTasks (sets flag 4 at +0x38 when it returns 0) and calls the script function of
 // +0x48 with (record, +0x40, self); returns 2. Type 32: if flag 4 is set and the script function
 // index at +0x4C is not -1, calls it with (arg1, self); returns 3. Otherwise returns 2.
-s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t) {
+s32 WaypointFollowTask_Callback(u8* arg0, u8* arg1, f32 t) {
     switch (*(u8*)(arg0 + 0x7F)) {
     case 8: {
         u16 key[2];
