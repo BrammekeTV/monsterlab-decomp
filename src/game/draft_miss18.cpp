@@ -13,8 +13,6 @@ extern "C" {
 
 int    SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EFC
 
-u8*   Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                           // 0x8005CA88
-
 void*  TextureLoadShared(const char* name);                                // 0x80109330 (texture lookup by name)
 
 extern const char gDefectTexturePathPieces[];          // 0x8036CF70 (defect texture path pieces)
@@ -22,8 +20,6 @@ extern const char gDefectTexturePathPieces[];          // 0x8036CF70 (defect tex
 extern const char gStrNotFound[];          // 0x80354800 ("Not found")
 extern const char gStrNotFoundUpper[];          // 0x8035480C ("NOT FOUND")
 extern const char gEmptyString[];          // 0x805F8200 (empty string)
-extern u8   lbl_80359ED8[];                // 0x80359ED8 (vtable)
-extern const char lbl_80359ECC[];          // 0x80359ECC ("projectile")
 
 extern const char* gDefectText;           // 0x805FB258 (last defect text)
 
@@ -34,25 +30,6 @@ extern "C++" StringTable* gStringTable;    // 0x805FB910
 extern "C++" void* gStringTable2;         // 0x805FB90C
 
 extern "C" {
-
-// 0x80068EE8
-// Script callback (type 0x7): constructs a projectile entity (base ctor, vtable lbl_80359ED8, child
-// flags |= 0x80 and state 7), sets bits 3 of +0xB8 and names it "projectile". Always returns true.
-u32 /*0x06*/ CreateProjectileEntityCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
-    u8* obj = (u8*)(uintptr_t)a0;
-    if (obj != NULL) {
-        Entity_Dynamic_Construct(obj, 7, NULL, 0);
-        u8* child = *(u8**)(obj + 0x4);
-        *(void**)obj = lbl_80359ED8;
-        if (child != NULL) {
-            *(u32*)(child + 0x1C) |= 0x80;
-            *(u8*)(*(u8**)(obj + 0x4) + 0x34) = 7;
-        }
-    }
-    *(u32*)(obj + 0xB8) |= 3;
-    strcpy((char*)(obj + 0x108), lbl_80359ECC);
-    return 1;
-}
 
 // 0x80116A20
 // Looks up the texture of defect `arg0`: builds "<prefix><formatted defect record>" and finds it by

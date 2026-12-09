@@ -9,11 +9,8 @@ extern "C" {
 }
 
 extern "C" {
-void QuatGetAxisXY(Quat* q, Vec3* out);                       // 0x801453BC
 
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
-
-void fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
 
 s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);  // 0x801C3170
 void* fn_80108FB4(void* p, s32 del);                          // 0x80108FB4
@@ -82,64 +79,6 @@ void fn_80108CB4(void) {
         c += 0x10;
     }
     __register_global_object(base + 0x20C, (void (*)(void*))fn_80108FB4, base + 0x200);
-}
-
-// 0x80121EC0
-// Rotates the vector arg2 by the orientation that maps the camera's forward direction
-// (horizontal component of the direction from arg0's position to arg1's) onto +Z (q * v * conj(q)).
-void fn_80121EC0(u8* arg0, u8* arg1, f32* arg2) {
-    Vec3 dir;       // sp98
-    f32 q[4];       // sp88
-    f32 n[3];       // sp6C
-    f32 up[3];      // sp60
-
-    QuatGetAxisXY((Quat*)(*(u8**)(arg0 + 0x4) + 0xC), &dir);
-    u8* pb = *(u8**)(arg1 + 0x4);
-    u8* pa = *(u8**)(arg0 + 0x4);
-    f32 d0 = *(f32*)(pb + 0x0) - *(f32*)(pa + 0x0);
-    f32 d1 = *(f32*)(pb + 0x4) - *(f32*)(pa + 0x4);
-    f32 d2 = *(f32*)(pb + 0x8) - *(f32*)(pa + 0x8);
-    if (((dir.z * d2) + ((dir.x * d0) + (dir.y * d1))) < 0.0f) {
-        dir.x = d0;
-        dir.y = d1;
-        dir.z = d2;
-    }
-    f32 dx = dir.x;
-    dir.z = 0.0f;
-    f32 len2 = (0.0f * 0.0f) + ((dx * dx) + (dir.y * dir.y));
-    if (len2 == 0.0f) {
-        n[2] = 0.0f;
-        n[1] = 0.0f;
-        n[0] = 0.0f;
-    } else {
-        f32 r = Rsqrt(len2);
-        n[0] = dx * r;
-        n[1] = dir.y * r;
-        n[2] = 0.0f * r;
-    }
-    dir.x = n[0];
-    dir.y = n[1];
-    dir.z = n[2];
-    up[1] = 0.0f;
-    up[0] = 0.0f;
-    up[2] = 1.0f;
-    fn_801458B0(q, &dir.x, up);
-
-    f32 x = q[0], y = q[1], z = q[2], w = q[3];
-    f32 vx = arg2[0], vz = arg2[2], vy = arg2[1];
-    f32 cx = -x, cz = -z, cy = -y;
-    // t = q * v (v as a pure quaternion)
-    f32 X1 = ((y * vz) + ((w * vx) + (x * 0.0f))) - (z * vy);
-    f32 W1 = (((w * 0.0f) - (x * vx)) - (y * vy)) - (z * vz);
-    f32 Y1 = (z * vx) + ((y * 0.0f) + ((w * vy) - (x * vz)));
-    f32 Z1 = (z * 0.0f) + (((w * vz) + (x * vy)) - (y * vx));
-    // result = t * conj(q)
-    f32 Rx = ((Y1 * cz) + ((W1 * cx) + (X1 * w))) - (Z1 * cy);
-    f32 Ry = (Z1 * cx) + ((Y1 * w) + ((W1 * cy) - (X1 * cz)));
-    f32 Rz = (Z1 * w) + (((W1 * cz) + (X1 * cy)) - (Y1 * cx));
-    arg2[0] = Rx;
-    arg2[1] = Ry;
-    arg2[2] = Rz;
 }
 
 // 0x801AF770

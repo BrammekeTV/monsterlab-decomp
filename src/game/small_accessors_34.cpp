@@ -4,9 +4,8 @@
 // target's result.
 #include "types.h"
 
-extern "C" s32 fn_8004CB10(u8*);
 extern "C" s32 fn_8004E8CC(u8*);
-extern "C" u8* Entity_CompositeCharacterEnemy_Delete(u8*, s32);
+
 extern "C" u8* TrackPieceGroups_PickFree(u8**, s32);
 extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 
@@ -62,18 +61,6 @@ extern "C" u8* fn_800CD778(u8* a3) {
 // 0x800CD780
 extern "C" u8* fn_800CD780(u8* a3) {
     return TrackPieceGroups_PickFree((u8**)a3, 4);
-}
-
-// 0x8004B5F4
-extern "C" s32 fn_8004B5F4(u8* a3) {
-    u8* t0 = a3 + -3144;
-    return (s32)(fn_8004CB10(t0));
-}
-
-// 0x8004B5FC
-extern "C" u8* fn_8004B5FC(u8* a3, s32 a4) {
-    u8* t0 = a3 + -3144;
-    return Entity_CompositeCharacterEnemy_Delete(t0, a4);
 }
 
 // 0x800505E0

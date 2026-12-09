@@ -3,14 +3,7 @@
 
 extern "C" {
 
-void*   EventPost(s32 id, void* sender);                       // 0x801F3918
-
 void    operator_delete(void* p);                               // 0x801D426C
-
-void    fn_8017493C(void* p);                                   // 0x8017493C
-
-u8*     AnimActor_FindSlotByKey(u8* base, u32 key);                         // 0x8018C48C
-void    UpperBodyAnims_ClearSlot(u8* p);                                     // 0x8018C4D8
 
 extern u8  lbl_805FBB34;            // 0x805FBB34 (flag byte)
 
@@ -21,29 +14,6 @@ u8* fn_8007CF54(u8* p, s32 del) {
         operator_delete(p);
     }
     return p;
-}
-
-// 0x801AC8A0
-// Releases the entry for key arg1 in the table at arg0 (frees its +0x4 object, marks the slot -1),
-// then posts event 0x7C to arg2 unless the flag 0x04000000 is set in arg2's +0x4 object.
-void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
-    u8* slot = AnimActor_FindSlotByKey(arg0, (u32)arg1);
-    if (slot != NULL) {
-        u8* sub = *(u8**)(slot + 0x4);
-        if (sub != NULL) {
-            fn_8017493C(sub);
-        }
-        *(void**)(slot + 0x4) = NULL;
-        *(s32*)(slot + 0x0) = -1;
-        UpperBodyAnims_ClearSlot(slot);
-    }
-    if (!(*(s32*)(*(u8**)(arg2 + 0x4) + 0x20) & 0x04000000)) {
-        u8* ev = (u8*)EventPost(0x7C, arg2);
-        if (ev != NULL) {
-            *(s32*)(ev + 0x4) = -1;
-            *(s32*)(ev + 0x8) = arg1;
-        }
-    }
 }
 
 // 0x80126718

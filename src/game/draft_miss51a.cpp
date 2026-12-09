@@ -14,8 +14,6 @@ extern u8 gParticleEffectMgr[];         // effect manager
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 
 extern "C" {
-// Callees (addresses from config/RM7P4F/symbols.txt).
-void   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
 
 s32   WorldGetPhase(void* world);                   // 0x800D83A8
 u32   PadGetButtons(s32 chan);
@@ -34,18 +32,6 @@ extern "C" {
 
 extern "C" {
 
-}
-
-// 0x800D8114
-void fn_800D8114(u8* arg0) {
-    u8* temp = *(u8**)(arg0 + 0x44);
-    if (temp != NULL) {
-        fn_8001AFB4(temp, 0);
-        temp = *(u8**)(arg0 + 0x44);
-        if (*(s32*)(temp + 0x434) != 0) {
-            *(s32*)(temp + 0x434) = 0;
-        }
-    }
 }
 
 // 0x801B420C

@@ -3,14 +3,6 @@
 // pointers are 32-bit). Callers pass the object first, then the value(s).
 #include "types.h"
 
-// 0x8001AFB4
-extern "C" void fn_8001AFB4(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x24) = a4;
-    *(s32*)(a3 + 0x0) = 0;
-    *(s32*)(a3 + 0x42C) = 0;
-    *(u8*)(a3 + 0x430) = 0;
-}
-
 // 0x8001B09C
 extern "C" void fn_8001B09C(u8* a3, s32 a4) {
     u8* p = *(u8**)(a3 + 0x24);

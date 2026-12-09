@@ -126,17 +126,6 @@ void fn_800C6C88(u8* obj) {
 void fn_800C82BC(void) {
 }
 
-// 0x8018C4D8
-void UpperBodyAnims_ClearSlot(u8* obj) {
-    u8* p = *(u8**)(obj + 0x4);
-    if (p != NULL) {
-        u8* q = *(u8**)(p + 0x14);
-        *(s32*)(q + 0x1C) = 0;
-    }
-    *(s32*)(obj + 0x20) = -1;
-    *(s32*)(obj + 0x14) = *(s32*)(obj + 0x14) | 0x20000;
-}
-
 // 0x801B5510
 s32 fn_801B5510(u8* obj, u8* arg1, s32 arg2, f32* arg3, s32 arg4) {
     typedef s32 (*Fn)(u8*, u8*, s32, f32*, s32);

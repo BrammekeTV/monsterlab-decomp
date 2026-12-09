@@ -41,9 +41,6 @@ extern "C" void HighlightSelected(void) {}
 // 0x800445C0
 extern "C" void fn_800445C0(void) {}
 
-// 0x8004B570
-extern "C" void fn_8004B570(void) {}
-
 // 0x80052638
 extern "C" void fn_80052638(void) {}
 

@@ -10,8 +10,7 @@ extern u8 lbl_803C5220[];  // 0x803C5220 (3-float record)
 extern u8 lbl_803C5230[];  // 0x803C5230 (3-float record)
 
 extern u8 lbl_803C5398[];  // 0x803C5398 (3-float record)
-extern u8 lbl_803C53A8[];  // 0x803C53A8 (3-float record)
-extern u8 lbl_803C53B8[];  // 0x803C53B8 (3-float record)
+
 extern u8 lbl_803C53C8[];  // 0x803C53C8 (3-float record)
 extern u8 lbl_803C53D8[];  // 0x803C53D8 (3-float record)
 extern u8 lbl_803C5468[];  // 0x803C5468 (3-float record)
@@ -33,10 +32,7 @@ extern f32 lbl_805FD1BC;  // 0x805FD1BC
 
 extern f32 lbl_805FD228;  // 0x805FD228
 extern f32 lbl_805FD234;  // 0x805FD234
-extern f32 lbl_805FD238;  // 0x805FD238
-extern f32 lbl_805FD23C;  // 0x805FD23C
-extern f32 lbl_805FD240;  // 0x805FD240
-extern f32 lbl_805FD244;  // 0x805FD244
+
 extern f32 lbl_805FD270;  // 0x805FD270
 extern f32 lbl_805FD274;  // 0x805FD274
 extern f32 lbl_805FD2B8;  // 0x805FD2B8
@@ -120,33 +116,6 @@ void fn_8004B478(void) {
     *(f32*)(lbl_803C5398 + 0x0) = a;
     *(f32*)(lbl_803C5398 + 0x4) = b;
     *(f32*)(lbl_803C5398 + 0x8) = a;
-}
-
-// 0x8004B5AC
-// Returns 1 when the float at +0x24 of the sub-record at +4 is <= lbl_805FD238, else 0.
-s32 fn_8004B5AC(u8* p) {
-    f32 v = *(f32*)(*(u8**)(p + 0x4) + 0x24);
-    return v <= lbl_805FD238 ? 1 : 0;
-}
-
-// 0x8004B5CC
-// Sets the record {a, b, a} from two constants.
-void fn_8004B5CC(void) {
-    f32 a = lbl_805FD238;
-    f32 b = lbl_805FD23C;
-    *(f32*)(lbl_803C53A8 + 0x0) = a;
-    *(f32*)(lbl_803C53A8 + 0x4) = b;
-    *(f32*)(lbl_803C53A8 + 0x8) = a;
-}
-
-// 0x8004E56C
-// Sets the record {a, b, a} from two constants.
-void fn_8004E56C(void) {
-    f32 a = lbl_805FD240;
-    f32 b = lbl_805FD244;
-    *(f32*)(lbl_803C53B8 + 0x0) = a;
-    *(f32*)(lbl_803C53B8 + 0x4) = b;
-    *(f32*)(lbl_803C53B8 + 0x8) = a;
 }
 
 // 0x800505C0

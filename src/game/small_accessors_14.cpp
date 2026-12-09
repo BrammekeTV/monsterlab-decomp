@@ -50,16 +50,6 @@ extern "C" s32 fn_8002AC70(void) {
     return 1;
 }
 
-// 0x8004B574
-extern "C" s32 fn_8004B574(void) {
-    return 0;
-}
-
-// 0x8004B57C
-extern "C" s32 fn_8004B57C(void) {
-    return 0;
-}
-
 // 0x80050588
 extern "C" s32 fn_80050588(void) {
     return 0;

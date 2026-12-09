@@ -43,12 +43,6 @@ f32 AngleShortestDelta(f32 farg0, f32 farg1) {
     return d;
 }
 
-// 0x80054B38
-// Clears the bits in arg1 from the word at arg0.
-void fn_80054B38(u8* arg0, s32 arg1) {
-    *(s32*)arg0 &= ~arg1;
-}
-
 // 0x8009C1E8
 // Calls virtual slot +0xD8 of the object found from arg1, passing arg0, that object and the
 // float returned by DistanceTrackRing_GetRemainingInPiece(arg1).

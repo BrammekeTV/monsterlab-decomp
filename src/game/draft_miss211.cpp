@@ -52,22 +52,6 @@ u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4) {
     return p;
 }
 
-// 0x801ED624
-// Decodes a packed 4-byte record at q into the 4-byte record at p (type 3 only).
-void fn_801ED624(u8* p, u8* q) {
-    *(u8*)(p + 0x0) = 0xFF;
-    *(u8*)(p + 0x1) = 0;
-    *(u16*)(p + 0x2) = 0;
-    // The reference word is read as a whole so the code does not depend on byte order.
-    u32 w = NodeRefWord(q);
-    if (NodeRefKind(w) != 3) {
-        return;
-    }
-    *(u8*)(p + 0x0) = (u8)NodeRefHalf2(w);
-    *(u8*)(p + 0x1) = NodeRefByte1(w);
-    *(u16*)(p + 0x2) = (u16)NodeRefNibble(w);
-}
-
 // 0x801ED684
 // Returns the world-state entry addressed by the record at p, or NULL when out of range.
 u8* fn_801ED684(u8* p) {
