@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "22:41",
+   "text": "Our automated story run wins the later battles again: the mobwon2 fight, the Hyper-Chopper and the second pumpkin stage were re-timed after the weld change shifted the game's random numbers (#630)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "22:07",
    "text": "The minimap mod's map got a big update: clouds in the Trouble-Scope's style cover what the level doesn't show, the level picture is lit like the game with blended water, trails are smooth dotted lines, quest givers get a '!' badge, the Map screen shows your current quest, and you can pan, centre, zoom and drag the map with on-screen buttons (#624)."
   },
