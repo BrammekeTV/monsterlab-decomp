@@ -74,6 +74,8 @@ s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019
 s32 UIScreenSet_CloseAllWidgets(u8* set);                                      // 0x80198C78
 }
 
+extern "C" void PortModIgorPressed(u8* el);   // port_modigor.cpp
+
 extern "C++" const char gUIStrNoActiveScreenSet[];
 
 extern "C++" const char gUIStrWidgetNotFound[];
@@ -417,6 +419,7 @@ void UIScreen_StartTransition(u8* arg0) {
     } else {
         UIPlayAnim(el, 0x045B4317U);
     }
+    PortModIgorPressed(el);   // PC port: a mod's button or screen in I.G.O.R. (port_modigor.cpp)
 }
 
 // 0x801999D4

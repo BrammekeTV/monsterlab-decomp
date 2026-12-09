@@ -23,6 +23,7 @@
 #include "port/port_modmap.h"
 #include "port/port_modapi.h"
 #include "port/port_modpopup.h"
+int PortSelfTestModIgor(void);   // port_modigor.cpp
 #include "port/port_modmodels.h"
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
@@ -1472,6 +1473,7 @@ static int SelfTest(void) {
     fails += PortSelfTestModApi();
     fails += PortSelfTestModMap();
     fails += PortSelfTestModPopup();
+    fails += PortSelfTestModIgor();
     fails += PortSelfTestModModels();
     fails += PortSelfTestModParts();
     fails += PortSelfTestSettings();
