@@ -88,7 +88,7 @@ extern void* gSubtitleTable;  // 0x805FB704
 
 extern s32 gSubtitleCount;  // 0x805FB708
 
-void  fn_8015D660(void);                                           // 0x8015D660
+void  Rend_ResetGXDefaults(void);                                           // 0x8015D660
 
 void  ScreenText_DrawAtlas(u8* p);                                          // 0x80188E5C
 
@@ -863,7 +863,7 @@ void Movie_DrawBackdrop(void) {
     u8 sp10[4];
 
     if (gHomeButtonIconFade == 0) return;
-    fn_8015D660();
+    Rend_ResetGXDefaults();
     GXSetCopyFilter(0, NULL, 0, NULL);
     C_MTXOrtho(sp48, 0.0f, (f32)gScreenHeight, 0.0f, (f32)gScreenWidth, 0.0f, 500.0f);
     GXSetProjection(sp48, 1);
@@ -920,7 +920,7 @@ void Movie_DrawBackdrop(void) {
 // prints its lines bottom-up, centred horizontally above the static record's baseline.
 void Movie_DrawSubtitles(u8* arg0) {
     s32 spC, sp8;
-    fn_8015D660();
+    Rend_ResetGXDefaults();
     GXSetCopyFilter(0, NULL, 0, NULL);
     f32 ratio = (f32)*(u32*)(arg0 + 0x14) / (f32)*(u32*)(arg0 + 0x18);
     s32 block = Subtitles_FindIndexAtTime((f32)*(s32*)(arg0 + 0x10) / ratio);

@@ -20,7 +20,7 @@ f32  Actor_GroundHeightBelow(u8* obj);                                          
 void CameraCollision_Query(u8* query, u8* result);                             // 0x800DA8F0
 void FollowCamera_Step(u8* self, f32 dt);                                  // 0x800E15AC
 void FollowCamera_SmoothPosition(u8* self, f32* pos, f32 dt);                        // 0x800E1FE0
-f32  fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);    // 0x801F5E94
+f32  ApproachValueScaled(f32 cur, f32 target, f32 lo, f32 hi, f32 range);    // 0x801F5E94
 f64  fn_8033F1F8(f64 x);                                             // 0x8033F1F8 (MSL asin)
 f32  fn_8033F1FC(f32 y, f32 x);                                      // 0x8033F1FC (MSL atan2)
 void QuatGetAxisXY(Quat* q, Vec3* out);                              // 0x801453BC
@@ -99,7 +99,7 @@ extern "C" void FollowCamera_UpdateHeight(u8* self, f32 dt) {
         else want = b;
     }
     f32 hi = 2.0f * dt;
-    *(f32*)(self + 0x48) = fn_801F5E94(*(f32*)(self + 0x48), want, 0.05f * hi, hi, 0.1f);
+    *(f32*)(self + 0x48) = ApproachValueScaled(*(f32*)(self + 0x48), want, 0.05f * hi, hi, 0.1f);
 }
 
 // 0x800E084C
@@ -264,7 +264,7 @@ extern "C" void FollowCamera_UpdateDistance(u8* self, f32 dt) {
     f32 want = k * *(f32*)(self + 0x6C) + (1.0f - k) * *(f32*)(self + 0xC4);
     f32 hi = 5.0f * dt;
     *(f32*)(self + 0x6C) = want;
-    *(f32*)(self + 0x70) = fn_801F5E94(*(f32*)(self + 0x70), want, 0.05f * hi, hi, 0.1f);
+    *(f32*)(self + 0x70) = ApproachValueScaled(*(f32*)(self + 0x70), want, 0.05f * hi, hi, 0.1f);
 }
 
 // 0x800E2C50

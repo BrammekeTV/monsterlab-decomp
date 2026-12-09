@@ -27,7 +27,7 @@ extern u32 gViewMatrixMode;       // 0x805F9614 (view matrix mode)
 
 void        fn_8016E304(void* cam);                                             // 0x8016E304
 
-void        fn_8016FB20(void*);                                                 // 0x8016FB20
+void        View_PushCamera(void*);                                                 // 0x8016FB20
 
 extern void* gCurrentCamera;          // 0x805FB5F8
 
@@ -717,7 +717,7 @@ void Camera_SetAspect(f32 a, f32 b) {
         *(f32*)(gMainView + 0x198) = b;
         fn_8016E304(gMainView);
         if (redo != 0) {
-            fn_8016FB20(gMainView);
+            View_PushCamera(gMainView);
         }
         *(f32*)(gSavedAspectPtr + 0x0) = a;
         *(f32*)(gSavedAspectPtr + 0x4) = b;

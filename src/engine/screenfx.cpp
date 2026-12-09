@@ -87,7 +87,7 @@ void  GX_EnableCopyFilter(void);                                        // 0x801
 
 void  fn_80149094(Vec3* out);                                   // 0x80149094
 
-void   fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
+void   Rend_DrawColoredVertices(s32 a, s32 b, u8* quad);                      // 0x80152620
 
 void  ShadowDepthWrite_Enable(void);                                        // 0x80154318
 
@@ -949,9 +949,9 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     memcpy(buf, gDebugDrawVertexBuffer, 0x120u);
     Rend_SetModelMatrix(m);
     if (mode != 0) {
-        fn_80152620(0xA0, 0x12, buf);
+        Rend_DrawColoredVertices(0xA0, 0x12, buf);
     } else {
-        fn_80152620(0xB0, 0x12, buf);
+        Rend_DrawColoredVertices(0xB0, 0x12, buf);
     }
     GX_EnableCopyFilter();
     ShadowDepthWrite_Enable();
@@ -1076,9 +1076,9 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     memcpy(quads, gBeamRingVerts, 0x220);
     Rend_SetModelMatrix(sp108);
     if (arg4 != 0) {
-        fn_80152620(0x98, 0x22, quads);
+        Rend_DrawColoredVertices(0x98, 0x22, quads);
     } else {
-        fn_80152620(0xB0, 0x22, quads);
+        Rend_DrawColoredVertices(0xB0, 0x22, quads);
         u8* half = Rend_AllocDLBytes(0x220);
         u8* d = half;
         s32 off = 0;
@@ -1088,8 +1088,8 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
             off += 0x20;
             d += 0x10;
         }
-        fn_80152620(0xB0, 0x10, half);
-        fn_80152620(0xB0, 0x10, half + 0x100);
+        Rend_DrawColoredVertices(0xB0, 0x10, half);
+        Rend_DrawColoredVertices(0xB0, 0x10, half + 0x100);
     }
     GX_EnableCopyFilter();
     ShadowDepthWrite_Enable();

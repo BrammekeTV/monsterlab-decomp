@@ -37,7 +37,7 @@ void  Rend_ApplyPendingMode(void);   void  fn_8014855C(void);
 void  TextureCopyJob_Step(void);
 void  fn_800446BC(void*, int);
 void  CameraStack_Pop(void*);  void  Camera_Refresh(void);
-void  Game_FrameUpdate(void);   void  fn_8016FB20(void*);
+void  Game_FrameUpdate(void);   void  View_PushCamera(void*);
 void  fn_801D1BCC(void* out, void* view);
 void  fn_801D2388(void* view, void* state);
 void* fn_8013F38C(void);   void  fn_8018CD70(void*, int);
@@ -294,7 +294,7 @@ extern "C" void EngineFrame(void) {
             }
             Camera_Refresh();
             Game_FrameUpdate();
-            fn_8016FB20(gMainView);
+            View_PushCamera(gMainView);
             CameraStack_Pop(gMainView);
         } else {
             if (Camera_GetCurrent()) {
@@ -315,7 +315,7 @@ extern "C" void EngineFrame(void) {
         }
         if (Camera_GetCurrent()) CameraStack_Pop(gMainView);
         fn_801D2388(gMainView, frameState);
-        fn_8016FB20(gMainView);
+        View_PushCamera(gMainView);
 
         if (sPendingWorldReset) {
             ParticleEffects_DrawSorted(gParticleEffectMgr, 0);

@@ -1,9 +1,9 @@
 // Engine heap: allocation.
-// Original: fn_801EE7A4, fn_801EEB20 0x801EE7A4 - 0x801EF070 (auto_03_801E73E4_text.s)
+// Original: Heap_ExtendTop, Heap_Alloc 0x801EE7A4 - 0x801EF070 (auto_03_801E73E4_text.s)
 //
 // The engine's heaps (the main heap object at gMainHeap and the second one at +0x394) are
 // Doug Lea's malloc 2.7 with 16-byte alignment: this function is its _int_malloc, fn_801EF070
-// is _int_free, fn_801EF1A8 is malloc_consolidate and fn_801EE7A4 is sYSMALLOc. The layout below
+// is _int_free, fn_801EF1A8 is malloc_consolidate and Heap_ExtendTop is sYSMALLOc. The layout below
 // is read off the asm.
 //
 // Heap state:  +0x000 max fast size; bit 0 = the heap has handed out chunks, bit 1 = the fast
@@ -25,7 +25,7 @@
 extern "C" {
 void  fn_801EF1A8(u8* heap, u8* arg);               // 0x801EF1A8 (merge the fast bins / first-time init)
 void  fn_801EF070(u8* heap, void* p);               // 0x801EF070 (free)
-void* fn_801EEB20(u8* heap, u32 size);
+void* Heap_Alloc(u8* heap, u32 size);
 }
 
 #define CHUNK_SIZE(c) (*(u32*)((c) + 0x4))
@@ -48,7 +48,7 @@ static inline u32 LargeBinIndex(u32 size) {
     return 0x20 + (m << 2) + ((size >> (m + 6)) & 3);
 }
 
-// The allocator's "more core" source, inlined three times in fn_801EE7A4. A heap owns one fixed
+// The allocator's "more core" source, inlined three times in Heap_ExtendTop. A heap owns one fixed
 // block. The first request for more than nothing gets the whole block (its 16-byte aligned start);
 // after that a request for 0 bytes returns the block's end and anything else fails.
 static inline u8* HeapMoreCore(u8* heap, s32 size) {
@@ -67,12 +67,12 @@ static inline u8* HeapMoreCore(u8* heap, s32 size) {
 // The top chunk cannot hold a chunk of nb bytes: merges the fast bins and retries if there are
 // any; otherwise extends the top chunk with the heap's memory block (in practice: the first
 // allocation takes the whole block) and allocates from it. Returns NULL when the block is used up.
-extern "C" void* fn_801EE7A4(u8* heap, u32 nb, u8* av) {
+extern "C" void* Heap_ExtendTop(u8* heap, u32 nb, u8* av) {
     u8* const kFail = (u8*)(intptr_t)-1;
     u32 pageMask = *(u32*)(av + 0x360) - 1;
     if (*(u32*)(av + 0x0) & 2) {
         fn_801EF1A8(heap, av);
-        return fn_801EEB20(heap, nb - 0xF);
+        return Heap_Alloc(heap, nb - 0xF);
     }
 
     u8* oldTop = *(u8**)(av + 0x30);
@@ -165,7 +165,7 @@ extern "C" void* fn_801EE7A4(u8* heap, u32 nb, u8* av) {
 // 0x801EEB20
 // Allocates size bytes from the heap; returns NULL when the request is too large or the heap
 // cannot grow.
-extern "C" void* fn_801EEB20(u8* heap, u32 size) {
+extern "C" void* Heap_Alloc(u8* heap, u32 size) {
     if (size >= (u32)-0x21) return NULL;
     u32 nb = size + 0x13 < 0x10 ? 0x10 : (size + 0x13) & ~0xFu;      // chunk size: header + 16-byte alignment
 
@@ -351,6 +351,6 @@ use_top:
             CHUNK_SIZE(rem) = (csize - nb) | 1;
             return victim + 0x8;
         }
-        return fn_801EE7A4(heap, nb, heap);
+        return Heap_ExtendTop(heap, nb, heap);
     }
 }

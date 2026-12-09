@@ -625,9 +625,9 @@ void  Rend_DrawPointStrip(u8* verts, s32 count);                                
 
 void  fn_8014E3EC(s32 n);                                                    // 0x8014E3EC
 
-void   fn_80151644(s32 a, s32 b, u8* quad);                                   // 0x80151644
+void   Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                                   // 0x80151644
 
-void  fn_80152620(s32 a, s32 b, u8* quad);                                   // 0x80152620
+void  Rend_DrawColoredVertices(s32 a, s32 b, u8* quad);                                   // 0x80152620
 
 // Callees (addresses from symbols.txt / the bl targets).
 typedef s32 (*VFnS32)(void* self);
@@ -5498,8 +5498,8 @@ void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
 // 0x8010AED8
 // Builds a vertex list from the same ribbon record as Ribbon_BuildCameraFacingStrip (no camera facing): per point
 // a vertex of 0x10 bytes (colour word, position) or, when arg1 is set, 0x18 bytes (u, 0.0, colour
-// word, position), and submits it with opcode 0xB0 through fn_80151644 (arg1 != 0) or
-// fn_80152620.
+// word, position), and submits it with opcode 0xB0 through Rend_DrawVertexArray (arg1 != 0) or
+// Rend_DrawColoredVertices.
 void Ribbon_BuildVertexList(u8* arg0, s32 arg1) {
     u32 vsize = 0x10;
     s32 size;
@@ -5546,10 +5546,10 @@ void Ribbon_BuildVertexList(u8* arg0, s32 arg1) {
         out += 0xC;
     }
     if (arg1 != 0) {
-        fn_80151644(0xB0, *(s32*)(arg0 + 0x24), base);
+        Rend_DrawVertexArray(0xB0, *(s32*)(arg0 + 0x24), base);
         return;
     }
-    fn_80152620(0xB0, *(s32*)(arg0 + 0x24), base);
+    Rend_DrawColoredVertices(0xB0, *(s32*)(arg0 + 0x24), base);
 }
 
 // 0x8010B200

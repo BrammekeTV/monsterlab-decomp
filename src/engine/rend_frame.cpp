@@ -4,7 +4,7 @@
 #include "rend_dl_inline.h"
 
 // The copy-filter registers and the full-screen viewport and scissor, clamped to the frame
-// buffer. (Inlined in RendBeginFrame and fn_80150148.)
+// buffer. (Inlined in RendBeginFrame and Rend_ApplyPendingRenderMode.)
 static inline void SetFilterAndViewport(void) {
     const u8* f = gCopyFilterPattern;
     Bp(((u32)lbl_805FB504 << 2) | 0x41000000 | 0x4B9);
@@ -135,7 +135,7 @@ extern "C" void RendBeginFrame(void) {
 // 0x80150148
 // Applies a pending render-mode change (gPendingRenderMode != 0): the same registers RendBeginFrame
 // sets at the start of a normal frame. Mode 3 also ends the "kept display lists" mode.
-extern "C" void fn_80150148(void) {
+extern "C" void Rend_ApplyPendingRenderMode(void) {
     if (gPendingRenderMode != 0) {
         if (gPendingRenderMode == 3) {
             sRendKeepDLs = 0;

@@ -28,7 +28,7 @@ void  Basis_Orthonormalize(f32* m);                                       // 0x8
 void  ShadowDepthTest_Enable(void);                                         // 0x80154294
 void  ShadowDepthWrite_Enable(void);                                         // 0x80154318
 void  fn_8016E304(void* cam);                                    // 0x8016E304
-void  fn_8016FB20(void* cam);                                    // 0x8016FB20
+void  View_PushCamera(void* cam);                                    // 0x8016FB20
 void  CameraStack_Pop(void* cam);                                    // 0x80170044
 
 void  AnimActor_Update(u8* obj, f32 t);                               // 0x8018A948
@@ -130,7 +130,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
         fn_8016E304(cam);
     }
     if (gCurrentCamera != NULL) CameraStack_Pop(gMainView);
-    fn_8016FB20(gMainView);
+    View_PushCamera(gMainView);
     ShadowDepthTest_Enable();
     ShadowDepthWrite_Enable();
     GXWGFifo._u8  = 0x61;

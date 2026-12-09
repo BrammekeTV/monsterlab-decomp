@@ -7,7 +7,7 @@
 extern "C" {
 s32  fn_801C34CC(u8* centre, u8* a, u8* b, f32* t, u8* closest);              // 0x801C34CC
 f32  fn_800DB490(f32* a, f32* b, u8* shapes);                                 // 0x800DB490
-void fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
+void ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
 u32  PadGetButtons(s32 chan);                                                 // 0x801B9B40
 u32  PadGetHeld(s32 chan);                                                    // 0x801B9B98
 u32  fn_801B9B6C(s32 chan);                                                   // 0x801B9B6C
@@ -86,7 +86,7 @@ extern "C" void GameCamera_TrackZoneObject(u8* cam, f32 dt) {
     f32 cur[3]    = { *(f32*)(cam + 0x50), *(f32*)(cam + 0x54), *(f32*)(cam + 0x58) };
     f32 out[3];
     f32 rate = 3.0f + speed;
-    fn_801F5F28(out, cur, target, (0.1f * rate) * dt, rate * dt, 0.25f);
+    ApproachPointScaled(out, cur, target, (0.1f * rate) * dt, rate * dt, 0.25f);
     *(f32*)(cam + 0x50) = out[0];
     *(f32*)(cam + 0x54) = out[1];
     *(f32*)(cam + 0x58) = out[2];

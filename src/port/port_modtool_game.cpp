@@ -59,7 +59,7 @@ void ColorRampFade_BuildTables(u8* p);
 void ColorRampFade_Update(u8* p, f32 dt);                             // 0x8015F224: the exposure follows the last frame's brightness                                              // 0x8015F4CC: the exposure's three colour tables from the settings
 void RendInitTargets(void);                                           // 0x80157668: the targets of the end of the scene
 void Rend_ApplyPendingMode(void);                                               // 0x80150014: the end of the 3D scene
-void fn_80150148(void);                                               // 0x80150148: the frame's default GX state
+void Rend_ApplyPendingRenderMode(void);                                               // 0x80150148: the frame's default GX state
 void FrameFx_Flash_Apply(u8* mgr, u8* rec);                                   // 0x80162E4C: a blur effect's vertex colours
 void fn_80156F40(s32 layer);                                          // 0x80156F40: a blur layer on
 void fn_80156F58(s32 layer);                                          // 0x80156F58: and off
@@ -108,7 +108,7 @@ void GXSetTevDirect(s32 stage);
 void GXSetNumIndStages(s32 count);
 void GXFlush(void);
 HANDLE PortGfxSharePicture(f32* uv);
-void fn_8016FB20(u8* camera);                                         // 0x8016FB20: makes a camera current (axes, projection, view)
+void View_PushCamera(u8* camera);                                         // 0x8016FB20: makes a camera current (axes, projection, view)
 void fn_8016E304(u8* camera);                                         // 0x8016E304: the camera's frustum corners and planes (+0x120, +0xC0)
 void RendSetFog(const f32* colour, f32 start, f32 end);                // 0x8015150C: the fog's colour and range
 void GX_SendFogRange(void);                                           // 0x80151264
@@ -531,7 +531,7 @@ void EndScene(bool glow) {
     sRendDLBytesLeft = (s32)kScratchSize;
     sRendDLCursor = (u8*)(uintptr_t)kScratch;
     gPendingRenderMode = 1;
-    fn_80150148();                                     // the state a frame starts with
+    Rend_ApplyPendingRenderMode();                                     // the state a frame starts with
     Cp(0x70, 0x41377009); Cp(0x80, 0xC8241209); Cp(0x90, 0x04824120);   // vertex format 0 (RendBeginFrame)
     Xf1(0x1040, 0x5280); Xf1(0x1050, 0);
     Cp(0x30, 0x3CF3CF00); Cp(0x40, 0x00F3CF3C);                         // identity texture matrices
@@ -934,16 +934,16 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         u64 fat = MtProfNow();
         if (adapt) SetExposure(frame + 1 < frames ? 1.0f : sLevelExposure >= 0 ? sLevelExposure : 1.0f);
         SdkDefaults();                                // the end of a scene leaves its own state
-        // The state a game frame starts with (RendBeginFrame, fn_80150148): with it the shadow flags the materials'
+        // The state a game frame starts with (RendBeginFrame, Rend_ApplyPendingRenderMode): with it the shadow flags the materials'
         // draws keep (gGXShadowFlags, gGXShadowMask) start over, so a type 0 material sets up its lit colour channel
         // again (fn_80177940) instead of keeping what the last frame's draws left.
         gPendingRenderMode = 1;
-        fn_80150148();
+        Rend_ApplyPendingRenderMode();
         Xf1(0x1009, 1); Xf1(0x103F, 1);               // one colour channel, one texture coordinate (RendBeginFrame): a type 0
                                                       // material's draw does not set them, it lights the channel there is
         frameStart();
         if (gameScene) {
-            // A level: the game's own draw of its scene lists, from a camera of its own (fn_8016FB20: billboard axes,
+            // A level: the game's own draw of its scene lists, from a camera of its own (View_PushCamera: billboard axes,
             // projection, view, frustum), as fn_801DB0A0 draws a zone: the lists' lights, then each list (items culled
             // by the frustum, three of the scene's lights picked per item, the draw queue sorted by pass and depth).
             static u8 camBuf[0x200 + 32];
@@ -973,7 +973,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             const s32 keepDepth = gCameraStackDepth;
             void* keepCam = gCurrentCamera;
             fn_8016E304(cam);                         // its frustum, which the scene list's culling reads (as camera.cpp does)
-            fn_8016FB20(cam);
+            View_PushCamera(cam);
             if (sFogOn) {                             // the zone's fog (Fog_ApplyRecord), from the camera's near and far planes
                 RendSetFog(sFog, sFog[4], sFog[5]);
                 if (gFogEnabled) GX_SendFogRange(); else Fog_EnableOnce();

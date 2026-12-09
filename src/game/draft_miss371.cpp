@@ -2,7 +2,7 @@
 
 extern "C" {
 
-void* fn_801EEB20(u8* heap, u32 size); // 0x801EEB20 (heap_alloc.cpp)
+void* Heap_Alloc(u8* heap, u32 size); // 0x801EEB20 (heap_alloc.cpp)
 s32   HeapInit(u8* arg0, u8* arg1, u32 arg2);  // 0x801EF8DC (engine.cpp)
 
 extern u8   sMemPoolObj[]; // 0x805FB7A8 (heap selector record, +4 is the flag)
@@ -73,12 +73,12 @@ s32 fn_801D54B0(u8* obj, s32 size) {
     lbl_805FB7E4 += size;
     if (*(s32*)(sMemPoolObj + 4) == 0) {
         pick = 1;
-        block = (u8*)fn_801EEB20(gMainHeap, (u32)size);
+        block = (u8*)Heap_Alloc(gMainHeap, (u32)size);
     } else {
-        block = (u8*)fn_801EEB20(gMainHeap + 0x394, (u32)size);
+        block = (u8*)Heap_Alloc(gMainHeap + 0x394, (u32)size);
     }
     if (block == NULL) {
-        block = (u8*)fn_801EEB20(gMainHeap + pick * 0x394, (u32)size);
+        block = (u8*)Heap_Alloc(gMainHeap + pick * 0x394, (u32)size);
         if (block == NULL) {
             return 0;
         }

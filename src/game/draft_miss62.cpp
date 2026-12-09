@@ -31,7 +31,7 @@ void Stitching_Tile_RemoveItem(u8* p, u8* item);         // 0x800C9500
 
 void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
 void Rend_ResetTexBindCache(void);                    // 0x8015B7D4
-void fn_8016FB20(void* cam);               // 0x8016FB20
+void View_PushCamera(void* cam);               // 0x8016FB20
 void CameraStack_Pop(void* cam);               // 0x80170044
 void MainCamera_Reset(void);                    // 0x8012112C
 void fn_800526D0(u8* out);                 // 0x800526D0 (leaf, takes an out matrix)
@@ -44,7 +44,7 @@ void fn_800446BC(void* cam, s32 v);        // 0x800446BC
 void fn_80121434(u8* v, f32 a, f32 b);     // 0x80121434: texture coords
 void fn_80121440(u8* v, s32 r, s32 g, s32 b, s32 a);   // 0x80121440: packs the vertex colour
 void fn_8012145C(u8* v, f32 x, f32 y, f32 z);          // 0x8012145C: position
-void fn_80151644(s32 a, s32 b, u8* quad);   // 0x80151644
+void Rend_DrawVertexArray(s32 a, s32 b, u8* quad);   // 0x80151644
 s32 WorldGetPhase(void* world);            // 0x800D83A8
 u32 ScriptCtx_IsPauseRequested(u8* ctx);                    // 0x8000B888
 extern u8 gScriptCtx[];                                          // 0x803C4298
@@ -167,7 +167,7 @@ void fn_80121254(u8* arg0) {
         lbl_805FB2C0 = 0;
     }
     RendClear(5, 0, 0, 0.0f);
-    fn_8016FB20(gMainView);
+    View_PushCamera(gMainView);
     MainCamera_Reset();
     u8 m1[0x30];
     u8 m2[0x30];
@@ -190,7 +190,7 @@ void fn_80121254(u8* arg0) {
     fn_80121440(q + 0x48, 0xFF, 0xFF, 0xFF, 0xFF);
     fn_8012145C(q + 0x48, 0.6666667f, 0.5f, 5.0f);
     fn_800446BC(gCamera, *(s32*)arg0);
-    fn_80151644(0x98, 4, q);
+    Rend_DrawVertexArray(0x98, 4, q);
     fn_800446BC(gCamera, 0);
     CameraStack_Pop(gMainView);
 }

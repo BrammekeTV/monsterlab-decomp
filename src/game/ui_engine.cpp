@@ -89,7 +89,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x8
 
 void*  UIEngine_ObjAllocNamed(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
 
-void*  fn_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
+void*  Heap_Alloc(u8* heap, u32 size);                                   // 0x801EEB20
 
 extern u8   lbl_80412BF8[];          // 0x80412BF8 (heap)
 
@@ -165,7 +165,7 @@ void* UIEngineAlloc(s32 arg0, const char* arg1, const char* arg2, s32 arg3) {
         SysSprintf(name, "ui engine: %s", arg2);
         return UIEngine_ObjAllocNamed((u32)arg0, arg1, arg3, (void*)arg2, "zone_malloc", name);
     }
-    return fn_801EEB20(lbl_80412BF8, (u32)arg0);
+    return Heap_Alloc(lbl_80412BF8, (u32)arg0);
 }
 
 // 0x8018D4EC

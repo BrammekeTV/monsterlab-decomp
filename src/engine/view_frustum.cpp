@@ -62,7 +62,7 @@ extern s32  gCameraStackDepth;               // 0x805FB600 (camera stack depth)
 // keeps a copy of the orientation at +0x60, sets the projection, and builds the world-to-view
 // matrix at +0x90 (the orientation's rows divided by their squared length, and the position
 // carried through it), which goes to the renderer.
-extern "C" void fn_8016FB20(u8* view) {
+extern "C" void View_PushCamera(u8* view) {
     f32* v = (f32*)view;
     gCameraStack[gCameraStackDepth] = (u8*)gCurrentCamera;
     gCameraStackDepth++;
@@ -152,7 +152,7 @@ extern "C" void fn_8016FB20(u8* view) {
 // 0x8016EB6C
 // out[i] = M * in[i] + T for `count` vectors; M is the 3x3 at m (column vectors at +0, +0xC, +0x18)
 // and T the vector at +0x24. `out` may be `in`.
-extern "C" void fn_8016EB6C(const f32* m, f32* out, const f32* in, s32 count) {
+extern "C" void View_TransformPoints(const f32* m, f32* out, const f32* in, s32 count) {
     for (; count > 0; count--) {
         f32 x = in[0], y = in[1], z = in[2];
         in += 3;
@@ -296,7 +296,7 @@ extern "C" void fn_8016E304(u8* view) {
     Vec3SetY(V(view, 0x15C), hy);
     Vec3SetY(V(view, 0x168), -hy);
     Vec3SetY(V(view, 0x174), -hy);
-    fn_8016EB6C((const f32*)view, (f32*)(view + 0x120), (const f32*)(view + 0x120), 8);
+    View_TransformPoints((const f32*)view, (f32*)(view + 0x120), (const f32*)(view + 0x120), 8);
 
     Vec4FromVec3ZeroW((u8*)p, view + 0x18);           // fn_8016EB4C(view): the forward axis
     fn_8015EC78(view + 0xC0, (u8*)p);

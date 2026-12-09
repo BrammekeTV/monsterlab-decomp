@@ -7,7 +7,7 @@ extern "C" {
 void QuatGetAxisXY(Quat* q, Vec3* out);                              // 0x801453BC
 void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);      // 0x80145EE8
 void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
-f32  fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);    // 0x801F5E94
+f32  ApproachValueScaled(f32 cur, f32 target, f32 lo, f32 hi, f32 range);    // 0x801F5E94
 f64  fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (MSL acos)
 void GameCamera_BlendSources(u8* cam, f32* pos, f32* dir, f32* out, f32 dt);     // 0x800DC070
 void GameCamera_TrackZoneObject(u8* cam, f32 dt);                                   // 0x800DC514
@@ -44,7 +44,7 @@ extern "C" void GameCamera_Update(u8* cam, f32 dt) {
         if (*(u8*)(*(u8**)(zone + 0x4) + 0x34) == 4) {
             f32 ground = Actor_GroundHeightBelow(zone);
             *(f32*)(cam + 0x5C) = ground;
-            *(f32*)(cam + 0x60) = fn_801F5E94(*(f32*)(cam + 0x60), ground, 0.25f * dt, dt, 0.2f);
+            *(f32*)(cam + 0x60) = ApproachValueScaled(*(f32*)(cam + 0x60), ground, 0.25f * dt, dt, 0.2f);
         }
     }
     f32 blend = 0.0f;

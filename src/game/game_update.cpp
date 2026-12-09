@@ -13,7 +13,7 @@
 
 extern "C" {
 void  RendClear(int flags, int a, int b, f32 depth);   // 0x801534F0
-void  fn_8016FB20(void*);  void CameraStack_Pop(void*);
+void  View_PushCamera(void*);  void CameraStack_Pop(void*);
 void  MemStats_Reset(void*);  void fn_801B420C(void*);
 void  fn_8010A374(void);
 void  EngineRequestSuspend(int on);                     // 0x801D1830
@@ -66,7 +66,7 @@ static inline void ClearScreen(void) {
 
 static void DrawWorld(void) {
     ClearScreen();
-    fn_8016FB20(gMainView);
+    View_PushCamera(gMainView);
     MemStats_Reset(gInputLock);
     fn_801B420C(gInputLock);
     CameraStack_Pop(gMainView);

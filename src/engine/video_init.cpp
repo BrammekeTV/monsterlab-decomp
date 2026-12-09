@@ -34,7 +34,7 @@ s32  fn_8024B358(void);                 // 0x8024B358: GXDrawDone
 void* fn_8024B5D4(void* cb);            // 0x8024B5D4: GXSetDrawDoneCallback, returns the old one
 void* fn_8024B50C(void* cb);            // 0x8024B50C: GXSetDrawSyncCallback, returns the old one
 // GX functions of the default-state reset (identified from the SDK's __GXInitGX, which
-// fn_8015D660 repeats call for call)
+// Rend_ResetGXDefaults repeats call for call)
 void GXSetTexCoordGen2(s32 coord, s32 func, s32 src, s32 mtx, s32 normalize, s32 postMtx);   // 0x8024AC4C: GXSetTexCoordGen2
 void GXSetNumTexGens(s32 a);                // 0x8024AE74: GXSetNumTexGens
 void GXClearVtxDesc(void);                 // 0x8024A7E4: GXClearVtxDesc
@@ -218,7 +218,7 @@ extern "C" void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 key, void (*h
 // Puts every GX register back to the SDK's start-up defaults (the same calls as the SDK's own
 // GX initialisation, with the game's TV mode): one texture coordinate, one replace stage, no
 // lights, no fog, opaque blending, depth test on.
-extern "C" void fn_8015D660(void) {
+extern "C" void Rend_ResetGXDefaults(void) {
     VideoRenderMode* mode = (VideoRenderMode*)lbl_8040AE48;
     const u8 clearColor[4] = {0x40, 0x40, 0x40, 0xFF};    // 0x805FF200
     const u8 white[4] = {0xFF, 0xFF, 0xFF, 0xFF};         // 0x805FF204

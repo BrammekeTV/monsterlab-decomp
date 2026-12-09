@@ -6,8 +6,8 @@
 extern "C" {
 f64  fn_8033F1F8(f64 x);                                                      // 0x8033F1F8 (MSL asin)
 f32  AngleShortestDelta(f32 a, f32 b);                                               // 0x800DB844 (angle difference b - a, wrapped)
-f32  fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);             // 0x801F5E94
-void fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
+f32  ApproachValueScaled(f32 cur, f32 target, f32 lo, f32 hi, f32 range);             // 0x801F5E94
+void ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
 void fn_800E0688(u8* self, f32 dt);                                           // 0x800E0688 (not decompiled)
 void fn_800E0C70(u8* self, f32 dt);                                           // 0x800E0C70 (not decompiled)
 void FollowCamera_AvoidScenery(u8* self);                                                   // 0x800E084C (camera_follow.cpp)
@@ -123,7 +123,7 @@ extern "C" void FollowCamera_Step(u8* self, f32 dt) {
         }
         if (slow) {
             f32 hi = 30.0f * dt;
-            *(f32*)(self + 0x50) = fn_801F5E94(rate, 0.0f, 0.5f * hi, hi, 2.0f);
+            *(f32*)(self + 0x50) = ApproachValueScaled(rate, 0.0f, 0.5f * hi, hi, 2.0f);
         } else {
             f32 r;
             if (!(rate >= -2.0f)) r = -2.0f;
@@ -149,7 +149,7 @@ extern "C" void FollowCamera_Step(u8* self, f32 dt) {
 // Smooths the camera's output position. `self` is the follow state (mode word +0xD4), `pos` the
 // output position, dt the frame time.
 // Modes 0 and 1: the previous position (+0x18) is approached towards the position (+0xC) with a
-// step of up to 12 * dt (at least 0.05 of that, scaled by the distance as in fn_801F5E94).
+// step of up to 12 * dt (at least 0.05 of that, scaled by the distance as in ApproachValueScaled).
 // Modes 2 and 3: first the previous position (+0x18, written) is moved by the part of
 // (position - previous position) that is perpendicular to the direction from the previous
 // position to the previous target (+0x30), then it is approached towards the position as above.
@@ -185,7 +185,7 @@ extern "C" void FollowCamera_SmoothPosition(u8* self, f32* pos, f32 dt) {
     f32 out[3];
     f32 a = 12.0f + 0.0f;
     f32 hi = a * dt;
-    fn_801F5F28(out, (const f32*)(self + 0x18), (const f32*)(self + 0xC), 0.05f * hi, hi, a / 12.0f);
+    ApproachPointScaled(out, (const f32*)(self + 0x18), (const f32*)(self + 0xC), 0.05f * hi, hi, a / 12.0f);
     pos[0] = out[0];
     pos[1] = out[1];
     pos[2] = out[2];

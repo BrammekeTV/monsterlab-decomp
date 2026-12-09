@@ -15,8 +15,8 @@ f32   AngleShortestDelta(f32 a, f32 b);                             // 0x800DB84
 void  FollowCamera_SetState(u8* p, s32 mode);                          // 0x800E03F0
 void  FollowCamera_AvoidScenery(u8* p);                                    // 0x800E084C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);  // 0x80146180
-f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);   // 0x801F5E94
-void  fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);   // 0x801F5F28
+f32   ApproachValueScaled(f32 cur, f32 target, f32 lo, f32 hi, f32 range);   // 0x801F5E94
+void  ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);   // 0x801F5F28
 f64   fn_8033F1F4(f64 x);                                    // 0x8033F1F4 (MSL acos)
 f64   fn_8033F1F8(f64 x);                                    // 0x8033F1F8 (MSL asin)
 
@@ -200,8 +200,8 @@ void fn_800E0C70(u8* arg0, f32 dt) {
         else if (cz * 0.0f + (cx * tx + cy * ty) < 0.0f) fast = true;
         f32 cur[3] = { cx, cy, cz };
         f32 out[3];
-        if (fast) fn_801F5F28(out, cur, target, 8.0f * dt, 20.0f * dt, 0.5f);
-        else      fn_801F5F28(out, cur, target, 2.5f * dt, 5.0f * dt, 0.5f);
+        if (fast) ApproachPointScaled(out, cur, target, 8.0f * dt, 20.0f * dt, 0.5f);
+        else      ApproachPointScaled(out, cur, target, 2.5f * dt, 5.0f * dt, 0.5f);
         *(f32*)(arg0 + 0xa4) = out[0];
         *(f32*)(arg0 + 0xa8) = out[1];
         *(f32*)(arg0 + 0xac) = out[2];
@@ -230,7 +230,7 @@ void fn_800E0C70(u8* arg0, f32 dt) {
         else if (m == 2 && *(f32*)(arg0 + 0x50) > 0.0f) decay = true;
         if (decay) {
             f32 lim = 30.0f * dt;
-            *(f32*)(arg0 + 0x50) = fn_801F5E94(*(f32*)(arg0 + 0x50), 0.0f, 0.5f * lim, lim, 2.0f);
+            *(f32*)(arg0 + 0x50) = ApproachValueScaled(*(f32*)(arg0 + 0x50), 0.0f, 0.5f * lim, lim, 2.0f);
         } else {
             f32 r = *(f32*)(arg0 + 0x50);
             if (r < -2.0f) r = -2.0f; else if (r > 2.0f) r = 2.0f;

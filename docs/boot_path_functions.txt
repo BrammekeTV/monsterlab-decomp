@@ -244,8 +244,8 @@
 #   small_8020c.cpp 1
 # ADDR name file
 - fabsf src/engine/approach_value.cpp
-0x801F5E94 fn_801F5E94 src/engine/approach_value.cpp
-0x801F5F28 fn_801F5F28 src/engine/approach_value.cpp
+0x801F5E94 ApproachValueScaled src/engine/approach_value.cpp
+0x801F5F28 ApproachPointScaled src/engine/approach_value.cpp
 - QueueFindSlot src/engine/disc_queue_open.cpp
 - QueueMakeHandle src/engine/disc_queue_open.cpp
 - QueueTakeSlot src/engine/disc_queue_open.cpp
@@ -311,8 +311,8 @@
 0x801D5638 CoreInit src/engine/engine.cpp
 - HeapMoreCore src/engine/heap_alloc.cpp
 - LargeBinIndex src/engine/heap_alloc.cpp
-0x801EE7A4 fn_801EE7A4 src/engine/heap_alloc.cpp
-0x801EEB20 fn_801EEB20 src/engine/heap_alloc.cpp
+0x801EE7A4 Heap_ExtendTop src/engine/heap_alloc.cpp
+0x801EEB20 Heap_Alloc src/engine/heap_alloc.cpp
 0x801EB6E0 fn_801EB6E0 src/engine/level_start_hook.cpp
 0x801499F8 Image_InitHeader src/engine/rend_bootpath.cpp
 0x801566E8 Rend_SetOrthoProjection src/engine/rend_bootpath.cpp
@@ -336,8 +336,8 @@
 - StateOneChannelOneTex src/engine/rend_draw.cpp
 - Swap32 src/engine/rend_draw.cpp
 - XfHead src/engine/rend_draw.cpp
-0x80151644 fn_80151644 src/engine/rend_draw.cpp
-0x80152620 fn_80152620 src/engine/rend_draw.cpp
+0x80151644 Rend_DrawVertexArray src/engine/rend_draw.cpp
+0x80152620 Rend_DrawColoredVertices src/engine/rend_draw.cpp
 0x80152D84 Rend_DrawIndexed src/engine/rend_draw.cpp
 0x80159258 Rend_SetupFullscreenLayer src/engine/rend_draw.cpp
 - Bp src/engine/rend_frame.cpp
@@ -351,7 +351,7 @@
 - SetFilterAndViewport src/engine/rend_frame.cpp
 - XfHead src/engine/rend_frame.cpp
 0x8014F0A0 RendBeginFrame src/engine/rend_frame.cpp
-0x80150148 fn_80150148 src/engine/rend_frame.cpp
+0x80150148 Rend_ApplyPendingRenderMode src/engine/rend_frame.cpp
 - NextDL src/engine/rend_init.cpp
 - RendBeginDL src/engine/rend_init.cpp
 - RendEndDL src/engine/rend_init.cpp
@@ -465,14 +465,14 @@
 0x80058238 Vec3SetY src/engine/vecmath.cpp
 0x8015BF40 VideoInit src/engine/video_init.cpp
 0x8015D2B8 Rend_RegisterDrawSyncHandler src/engine/video_init.cpp
-0x8015D660 fn_8015D660 src/engine/video_init.cpp
+0x8015D660 Rend_ResetGXDefaults src/engine/video_init.cpp
 0x80170374 ViewCreate src/engine/view.cpp
 - PlaneThrough src/engine/view_frustum.cpp
 - SidePlane src/engine/view_frustum.cpp
 - V src/engine/view_frustum.cpp
 0x8016E304 fn_8016E304 src/engine/view_frustum.cpp
-0x8016EB6C fn_8016EB6C src/engine/view_frustum.cpp
-0x8016FB20 fn_8016FB20 src/engine/view_frustum.cpp
+0x8016EB6C View_TransformPoints src/engine/view_frustum.cpp
+0x8016FB20 View_PushCamera src/engine/view_frustum.cpp
 0x80014350 RegisterAiStateCallbacks src/game/ai_states.cpp
 - sqrtf src/game/aim_minigame.cpp
 0x8020F36C ChoiceInit src/game/battle_core.cpp
@@ -1348,8 +1348,8 @@
 - TreeWalk src/game/draft_pz5d.cpp
 0x8018E2F4 UIHashTree_ForEach src/game/draft_pz5d.cpp
 0x801CB414 ParticleEffects_DrawSorted src/game/draft_pz5d.cpp
-0x8006B9F4 fn_8006B9F4 src/game/entity_child_step.cpp
-0x801B512C fn_801B512C src/game/entity_child_step.cpp
+0x8006B9F4 CarrierProp_Step src/game/entity_child_step.cpp
+0x801B512C Entity_StepChildren src/game/entity_child_step.cpp
 0x80071BB4 CreateEntityByType src/game/entity_factory.cpp
 - ApplyModeRequest src/game/game_flow.cpp
 - GameUpdateModeTransition src/game/game_flow.cpp
