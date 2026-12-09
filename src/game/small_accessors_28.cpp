@@ -111,11 +111,6 @@ extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
     *(f32*)out = span * (lbl_805FFD54 / scale);
 }
 
-// 0x8018C8E4
-extern "C" u8* fn_8018C8E4(void) {
-    return *(u8**)lbl_805FB650;
-}
-
 // 0x801F38F0
 extern "C" s32 fn_801F38F0(void) {
     return lbl_805FB9EC;

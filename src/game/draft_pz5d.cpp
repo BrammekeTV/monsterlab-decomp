@@ -13,19 +13,6 @@ extern "C" {
 
 extern "C" {
 
-u8*   StridedArray_GetAt(u8* list, s32 index);      // 0x8019552C (leaf)
-s32  fn_8019555C(u8* list);                 // 0x8019555C (leaf)
-f32  UIAnimKey_GetTime(u8* entry);                // 0x801AA728 (leaf)
-s32  fn_801AA784(u8* entry);                // 0x801AA784 (leaf)
-s32  fn_801AA78C(u8* entry);                // 0x801AA78C (leaf)
-s32  fn_801AA794(u8* entry);                // 0x801AA794 (leaf)
-void fn_801ABD48(s32 v);                    // 0x801ABD48 (leaf)
-void fn_801AB3DC(u8* obj, f32 pos, s32 loop, s32 rev);  // 0x801AB3DC
-void UIEvent_SendToAllScreens(u32 a0);      // 0x80195104
-s32  PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
-s32  TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
-void* MemAllocCounted(s32 n);                   // 0x801D40E0
-u8*   AudioListeners_Reset(u8* v);                 // 0x80209814
 s32  BattleListActions(u8* stats, void* out);  // 0x8021415C
 s32  FighterStatsGet(u8* stats, s32 i);     // 0x80214950
 s32  PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
@@ -41,7 +28,6 @@ extern "C" {
 
 extern u8*  gBattle;       // 0x805FBBB8 (+0xA00 fighters[2])
 extern f32 lbl_8060055C;   // 0x8060055C (float constant)
-extern void* gVoiceSfxHandle;  // 0x805FBBAC (voice SFX handle)
 
 extern u8* gSaveSystem;   // 0x805FBBE0 (save block pointer)
 extern s32 lbl_80600620;   // 0x80600620 (table index)
@@ -197,100 +183,6 @@ void AiSelection_PrepareTables(u8* obj) {
         s32 slot = *(s32*)(obj + 0x88 + *(s32*)(type + 8) * 4);
         *(f32*)(obj + 0xC + slot * 4) = (f32)acc[slot];
     }
-}
-
-static inline u8* ListEntry(u8* list, s32 i) {
-    return StridedArray_GetAt(list, i);
-}
-
-// Fires the event stored in an anim-list entry, by its kind (+0x24): 1 triggers an action if the
-// entry's word has any of bits 27..30 set, 2 sends a UI event to all screens, 3 plays a voice sound.
-static void AnimEntryFire(u8* self, u8* e) {
-    switch (*(s32*)(e + 0x24)) {
-    case 1: {
-        u32 action = (u32)fn_801AA784(e);
-        if (((action >> 27) & 0xF) != 0) {
-            fn_801ABD48(*(s32*)(self + 0x10));
-            TriggerDoAction(&action, NULL, NULL);
-            fn_801ABD48(0);
-        }
-        break;
-    }
-    case 2:
-        UIEvent_SendToAllScreens((u32)fn_801AA78C(e));
-        break;
-    case 3: {
-        s32 snd = fn_801AA794(e);
-        if (snd != 0) {
-            if (gVoiceSfxHandle == NULL) {
-                void* v = MemAllocCounted(1);
-                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
-                gVoiceSfxHandle = v;
-            }
-            PlaySoundAt((u8*)((void*)(uintptr_t)snd), 0, NULL, 0);
-        }
-        break;
-    }
-    default:
-        break;
-    }
-}
-
-// 0x801AAF14
-// Advances an anim-track player from oldPos to newPos (rev = playing backwards): first the entries
-// passed when the position wrapped (current index +8 .. end, or down to 0 when reversed; the entry
-// at the current index is fired each time, as in the original), then every following entry whose
-// time (UIAnimKey_GetTime) lies up to newPos (down to it when reversed), moving the index (+8; -2 = none).
-s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev) {
-    if (*(s32*)(self + 0x8) <= -1) fn_801AB3DC(self, oldPos, loop, rev);
-    s32 n = fn_8019555C(*(u8**)(self + 0x4));
-    if ((rev == 0 && oldPos > newPos) || (rev != 0 && oldPos < newPos)) {
-        if (rev == 0) {
-            s32 i = *(s32*)(self + 0x8);
-            if (i != -2) {
-                for (; i < n; i++) {
-                    AnimEntryFire(self, ListEntry(*(u8**)(self + 0x4), *(s32*)(self + 0x8)));
-                }
-            }
-            *(s32*)(self + 0x8) = (n > 0) ? 0 : -2;
-        } else {
-            s32 i = *(s32*)(self + 0x8);
-            if (i != -2) {
-                for (; i >= 0; i--) {
-                    AnimEntryFire(self, ListEntry(*(u8**)(self + 0x4), *(s32*)(self + 0x8)));
-                }
-            }
-            *(s32*)(self + 0x8) = (n > 0) ? n - 1 : -2;
-        }
-    }
-    s32 cur = *(s32*)(self + 0x8);
-    u8* e = (cur == -2) ? NULL : ListEntry(*(u8**)(self + 0x4), cur);
-    while (e != NULL) {
-        if (rev == 0) {
-            if (!(UIAnimKey_GetTime(e) <= newPos)) { e = NULL; continue; }
-            AnimEntryFire(self, e);
-            s32 next = *(s32*)(self + 0x8) + 1;
-            *(s32*)(self + 0x8) = next;
-            if (next < n) {
-                e = ListEntry(*(u8**)(self + 0x4), next);
-            } else {
-                *(s32*)(self + 0x8) = -2;
-                e = NULL;
-            }
-        } else {
-            if (!(UIAnimKey_GetTime(e) >= newPos)) { e = NULL; continue; }
-            AnimEntryFire(self, e);
-            s32 next = *(s32*)(self + 0x8) - 1;
-            *(s32*)(self + 0x8) = next;
-            if (next < n) {
-                e = ListEntry(*(u8**)(self + 0x4), next);
-            } else {
-                *(s32*)(self + 0x8) = -2;
-                e = NULL;
-            }
-        }
-    }
-    return 0;
 }
 
 }  // extern "C"

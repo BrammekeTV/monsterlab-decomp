@@ -7,7 +7,7 @@
 extern "C" {
 
 s32    Experiment_GetGrade(void* ray);                                                 // 0x80070458
-void   TextureRelease(void* tex);                                               // 0x80184028
+
 void   SgLight_Destroy(void* p);                                                    // 0x80173164
 void   SgList_Remove(void* p);                                                    // 0x801731C8
 void   fn_8016A2B8(u8* p);                                                      // 0x8016A2B8
@@ -44,23 +44,6 @@ void fn_800765D0(u8* arg0, s32 arg1) {
         *(f32*)(arg0 + 0x6BC) = v;
         if (v < lbl_805FD650) {
             *(f32*)(arg0 + 0x6BC) = lbl_805FD650;
-        }
-    }
-}
-
-// 0x80169704
-// If the owner of arg1 (its +0x30 pointer minus 4) is arg0, releases arg1's header block and
-// drops its refcount at +0x24, calling TextureRelease when it reaches zero.
-void fn_80169704(void* arg0, void* arg1) {
-    u8* p = (u8*)arg1;
-    u8* data = *(u8**)(p + 0x30);
-    u8* owner = data ? data - 4 : NULL;
-    if (owner == arg0) {
-        SgList_Remove(p + 0x28);
-        s32 rc = *(s32*)(p + 0x24) - 1;
-        *(s32*)(p + 0x24) = rc;
-        if (rc == 0) {
-            TextureRelease(p);
         }
     }
 }

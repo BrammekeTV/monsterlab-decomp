@@ -58,19 +58,6 @@ s32 fn_8010A49C(u8* p, s32 kind) {
     return result;
 }
 
-// 0x801AA79C
-// Copies the record at src into dst (fields +0x4, +0x8..+0x14), clears +0x0 (byte) and +0x18.
-s32 fn_801AA79C(u8* dst, u8* src) {
-    *(s32*)(dst + 0x8) = *(s32*)(src + 0x8);
-    *(s32*)(dst + 0xC) = *(s32*)(src + 0xC);
-    *(s32*)(dst + 0x10) = *(s32*)(src + 0x10);
-    *(s32*)(dst + 0x14) = *(s32*)(src + 0x14);
-    *(s32*)(dst + 0x18) = 0;
-    *(u8*)(dst + 0x0) = 0;
-    *(s32*)(dst + 0x4) = *(s32*)(src + 0x4);
-    return 0;
-}
-
 // 0x801D6D78
 // Fills lbl_8047D348 with the negated/copied floats of the matrix at gCurrentCamera and returns it.
 u8* fn_801D6D78(void) {

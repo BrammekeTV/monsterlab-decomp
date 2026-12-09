@@ -4,7 +4,6 @@
 // are restored here.
 #include "types.h"
 
-extern "C" s32  UIScreen_FixupNode(s32, u8*);                    // 0x8019914C
 extern "C" s32  UIList_Realloc(u8*, void*, s32);                 // 0x80195608
 extern "C" void CharacterSetLimbPart(u8*, s32, void*);           // 0x8004CAB4
 
@@ -30,9 +29,6 @@ extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 
 
 // 0x8004E58C
 extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
-
-// 0x80199534
-extern "C" s32 fn_80199534(u8* a3) { return UIScreen_FixupNode(*(s32*)a3, a3); }  // lint:ok UIScreen_FixupNode is fn_8019914C in the asm
 
 // 0x80195564
 extern "C" s32 fn_80195564(u8* a3, u8* a4) { return UIList_Realloc(a3, a4, *(s32*)a3 - 1); }  // lint:ok UIList_Realloc is fn_80195608 in the asm

@@ -19,14 +19,6 @@ s32 FileStream_GetSize(u8* file);                                              /
 
 u8* SgModel_AllocAxisTable(void);                                                  // 0x801736EC (return type assumed)
 void SgTransform_Init(u8* p);                                         // 0x80174AC4
-void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8018D428 (alloc)
-
-void TextureSlot_Init(void* p);                                              // 0x801BA638
-
-extern u8 gUIReapFontVtable[];              // vtable of the font object
-extern u8 lbl_803821C0[];              // source-file name string
-
-extern s32 lbl_805F93A8;               // heap tag for the font allocation
 
 extern f32 lbl_80600070;               // loading-screen tick delta constant
 
@@ -70,25 +62,6 @@ u8* SgModel_Alloc(s32 arg0) {
     *(f32*)(obj + 0x24) = lbl_805FF648;
     *(f32*)(obj + 0x28) = lbl_805FF648;
     *(f32*)(obj + 0x2C) = lbl_805FF648;
-    return obj;
-}
-
-// Sets the vtable of a font object, allocates its 0x20-byte payload and runs the
-// font init on it. Returns the object. name and tag are only passed on to the
-// init in the original, and the callee does not read them (see TextureSlot_Init).
-// 0x80196E98
-u8* fn_80196E98(u8* obj, const char* name, void* tag) {
-    u8* p;
-    (void)name;
-    (void)tag;
-
-    *(u8**)obj = gUIReapFontVtable;
-    p = (u8*)UIEngineAlloc(0x20, (const char*)lbl_803821C0, &lbl_805F93A8, 0x1F);
-    *(u8**)(obj + 0x8) = p;
-    if (p != NULL) {
-        TextureSlot_Init(p);
-    }
-    *(u8**)(obj + 0x8) = p;
     return obj;
 }
 

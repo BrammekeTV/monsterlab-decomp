@@ -16,21 +16,6 @@ typedef void (*VoidFn)(void);
 
 extern "C" {
 
-// 0x801AA85C
-// Stores the track's value and source pointer; when the flag byte at +0x1C is set, copies
-// four floats from the source into +0x20..+0x2C.
-s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
-    *(s32*)(arg0 + 0x14) = arg2;
-    *(void**)(arg0 + 0x18) = arg1;
-    if (*(u8*)(arg0 + 0x1C) != 0) {
-        *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x0);
-        *(f32*)(arg0 + 0x24) = *(f32*)(arg1 + 0x4);
-        *(f32*)(arg0 + 0x28) = *(f32*)(arg1 + 0x8);
-        *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0xC);
-    }
-    return 0;
-}
-
 // 0x801C9B60
 // Walks the linked list of entries of arg0's owner (head at owner+0x14, next link stored
 // 4 bytes before each entry) and calls fn_801C9260 on entries whose id matches arg0's
