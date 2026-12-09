@@ -124,6 +124,28 @@ extern "C" u8* PortModIcon(const char* name) {
     return tex;
 }
 
+// A texture of the port's own (I.G.O.R.'s mod buttons and screens, port_modigor.cpp) from RGBA (bytes r, g, b, a), w and h
+// up to 512 in steps of 4: made like a mod's icon the first time; a texture of that name and size still loaded gets the
+// new pixels instead (one name, one size).
+extern "C" u8* PortModTexture(const char* name, const u32* rgba, u32 w, u32 h) {
+    if (!name || !rgba || !gTextureCache || !w || !h || w > 512 || h > 512 || w % 4 || h % 4) return NULL;
+    const std::vector<u8> pixels = GxRgba8(rgba, w, h);
+    u8* tex = TextureCache_FindByName(name);
+    if (tex && tex[4 + 9] == 3 && *(u16*)(tex + 4) == w && *(u16*)(tex + 6) == h && *(u32*)(tex + 4 + 0x14) == pixels.size()) {
+        u8* data = *(u8**)(tex + 4 + 0x18);
+        if (data && memcmp(data, pixels.data(), pixels.size())) {
+            memcpy(data, pixels.data(), pixels.size());
+            DCFlushRange(data, (u32)pixels.size());
+        }
+        return tex;
+    }
+    std::vector<u32> buf = Stream(name, pixels, (u16)w, (u16)h);
+    u8* cur = (u8*)buf.data();
+    tex = TextureRecord_ReadFromStream(NULL, &cur, name);
+    if (tex) TextureOwner_ReleaseSlot(gTextureCache, tex);
+    return tex;
+}
+
 // A mods reload: the textures made from mods' pictures that are still loaded get the pictures as the files are now,
 // in their old size, so whatever on screen shows one shows the new picture. A picture a part did not have yet is
 // asked for when its screen is opened again.

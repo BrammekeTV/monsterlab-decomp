@@ -7,6 +7,7 @@
 #include <string>
 
 #include "port/port.h"
+#include "port/port_modigor.h"
 #include "port/port_modpatch.h"
 #include "port/port_modrooms.h"
 #include "port/port_modmap.h"
@@ -50,6 +51,7 @@ void Reload(void) {
     const int icons = PortModIconsReload();
     PortModRoomsReload();
     PortModMapReload();
+    PortIgorReload();                             // I.G.O.R.'s mod buttons: read again, put in again
     PortGfxReloadTextures();
     PortLog("mods: reloaded (%d bytes of the tables changed, %d strings, %d part models, %d icons)", bytes < 0 ? 0 : bytes, strings, parts, icons);
     PortNotice("Mods reloaded", "Tables, text, textures and part models were read again.", 180);

@@ -22,6 +22,7 @@
 #include "port/port.h"
 #include "port/port_gx.h"
 #include "port/port_input.h"
+#include "port/port_modigor.h"
 #include "port/port_overlay.h"
 
 // WPAD button bits as KPADStatus.hold carries them.
@@ -679,7 +680,10 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     *(u32*)(buf + 0x00) = r.hold;
     *(u32*)(buf + 0x04) = r.hold & ~sLastHold;
     *(u32*)(buf + 0x08) = sLastHold & ~r.hold;
+    // A mod's screen in I.G.O.R. takes the buttons it uses (port_modigor.cpp): the game does not see them.
+    const u32 modTook = PortModIgorPad(r.hold, r.hold & ~sLastHold);
     sLastHold = r.hold;
+    for (int i = 0; i < 3; i++) *(u32*)(buf + i * 4) &= ~modTook;
     *(f32*)(buf + 0x10) = -1.0f;        // acc.y: gravity
     *(f32*)(buf + 0x18) = 1.0f;         // its length
     // SWING held: the acceleration goes round in the remote's x-y plane, three turns a second at 60

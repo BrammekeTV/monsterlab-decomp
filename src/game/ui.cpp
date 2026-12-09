@@ -106,6 +106,7 @@ void RendClear(int flags, int a, int b, f32 depth);                         // 0
 
 s32 UIScreen_CollectDrawList(u8* arg0, s32 arg1, u8* arg2);                        // 0x801999D4
 void PortUiGroupMark(u8* obj, u8* screen);                                       // PC port (port_gx.cpp)
+void PortModIgorAfterScreen(u8* set, s32 index, u8* screen);                                        // PC port: mods' I.G.O.R. buttons (port_modigor.cpp)
 
 s32 UIElement_CompareDepth(u8** a, u8** b);                                            // 0x80199540 (sort compare)
 
@@ -1598,6 +1599,7 @@ s32 ScreenSet_Draw(u8* set, s32 pass) {
             }
         }
         PortUiGroupMark(NULL, NULL);        // PC port: no UI group after the screen
+        PortModIgorAfterScreen(set, w, widget);   // PC port: mods' buttons and screens over I.G.O.R. (port_modigor.cpp)
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = 0xFE00000Eu;
         GXWGFifo._u8 = 0x61;

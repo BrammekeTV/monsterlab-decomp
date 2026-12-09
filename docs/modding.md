@@ -374,6 +374,7 @@ paint program saving a picture, a build script) it reads the mods again, and the
 | `files/` | when the game next opens the file (a level change; a restart for the files read at the start) |
 | `parts/*.part` (models) | at once, also on a monster that is on screen |
 | `icons/` | at once for a picture that is loaded; a picture a part did not have yet shows when its screen is opened again |
+| `igor.json` and its pictures | at once: I.G.O.R.'s mod buttons are put in again (an open mod screen goes back to its page) |
 
 The tables are patched again from the disc's values, and only what differs from the last time is written into the
 running game's tables, so what the game has changed in them itself stays. A part or monster the game has already
@@ -661,6 +662,59 @@ code and saves `moon_library.blend` and `moon_door.blend`, `room_art.py` draws t
 packs them (`--export` after you changed a `.blend` by hand, `--remodel` to make the `.blend` files again from the
 code). The file's layout is in `include/port/port_modmodels.h`. Not yet: models that move by themselves, bones,
 more than one picture per surface, and hot reload (a changed `.mlm` is read the next time its level loads).
+
+## Adding I.G.O.R. buttons and screens
+
+A mod can add buttons to I.G.O.R., the handheld menu that MINUS opens. The seven tabs and the power button fill the
+top of the device, so a mod's buttons go on its left and right borders, beside the glass, five a side. They are
+I.G.O.R.'s own widgets: a button lights up under the pointer and presses like a tab does, the pointer names it as it
+names a tab, and the button stays green while its screen is open. A button opens a screen in the place of the page
+that is shown. The screen is made of the pages' own banner, title, back arrow, panel and text, so it looks like one
+of I.G.O.R.'s pages. The back arrow or B brings back the page you came from, as you left it. A tab works as it
+always does, and MINUS closes I.G.O.R.
+
+The buttons are listed in `mods/<mod>/igor.json`:
+
+```json
+{
+  "buttons": [
+    {"id": "notes", "label": "Notes", "icon": "igor/notes.png", "side": "left", "order": 10,
+     "screen": {"kind": "text", "title": "Lab notes",
+                "lines": ["Each line is a paragraph.", "A long line wraps to the width of the panel."]}},
+    {"id": "photo", "label": "Photo", "icon": "igor/photo.png", "side": "right",
+     "screen": {"kind": "image", "title": "A photo", "image": "igor/photo_big.png"}}
+  ]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `id` | a-z, 0-9 and `_`; one per button in the mod |
+| `label` | 1 to 24 characters: the name the pointer shows |
+| `icon` | a PNG in the mod's folder (optional): drawn on the button's tile, 44 of its 64 pixels. Its colours are used on the dark tile, and its shape in dark on the light ones |
+| `side` | `"left"` (default) or `"right"`: the border it goes on |
+| `order` | a number (default 100): lower goes higher in its column. Buttons that do not fit (more than five on a side) are left out, with a line in the log |
+| `screen` | what the button opens: `kind`, and whatever that kind reads |
+
+Screens:
+
+| `kind` | Reads | Shows |
+|---|---|---|
+| `"text"` | `title`, `lines` | the title on the banner and the lines as paragraphs, wrapped to the panel. UP and DOWN scroll a paragraph at a time |
+| `"image"` | `title`, `image` | a PNG of the mod's, fitted into the panel with its shape kept (up to 512 pixels a side are kept; a larger one is scaled down) |
+| others | anything | a kind the port's code adds. The minimap mod's `"map"` is one. Any other key of `screen` with a string, number or true/false value is handed to it |
+
+`title` defaults to the label. A screen kind the port does not have shows a line that says so. The file is read
+when the game starts and again on a hot reload. An error, such as a missing key, a bad `id` or a path outside the
+mod's folder, leaves that mod's buttons out and names the line and column in the log. With no `igor.json` in any
+enabled mod, or with `--no-mods`, I.G.O.R. is exactly the game's own.
+
+For port code: `PortIgorRegisterKind` (`include/port/port_modigor.h`) adds a kind. Its `open` fills the screen in with
+`PortIgorPageText` (paragraphs, one per line of the text) and `PortIgorPagePicture` (RGBA pixels; called again with the
+same size, it writes the new pixels into the same texture, which is enough for a picture that changes every frame).
+`update` runs each frame while the screen is open, gets the pointer and the buttons, and returns the buttons it used,
+which the game then does not see. A and the pointer stay the game's, so they can press the screen's widgets. B always
+goes back.
 
 ## Load order, switching mods on and off
 
