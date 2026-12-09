@@ -39,6 +39,7 @@ struct Picture {
     u32 w = 0, h = 0;
     f32 lo[2] = {0, 0}, hi[2] = {0, 0};
     std::vector<u32> rgba;
+    std::vector<f32> height;             // the top surface's z per pixel (-1e30: nothing)
 };
 
 // The game's thread: the picture shown, and what was asked for last.
@@ -148,6 +149,20 @@ bool DrawZone(Raster& r, const u8* zone, u32 size, u32 ask) {
                 size, z.batches.size(), z.draws.size(), placed, z.items, z.lo[0], z.lo[1], z.lo[2], z.hi[0], z.hi[1], z.hi[2],
                 r.lo[0], r.lo[1], r.hi[0], r.hi[1], r.zCut);
     }
+    // A mesh no item places is drawn at the origin, scaled by the mesh's scale (+0x54; fn_80170C28: Rend_SetUniformScale);
+    // the village's ground is such a mesh, at 1.27. Its batches' vertices as stored are unscaled.
+    auto be32 = [&](u32 at) { return (u32)zone[at] << 24 | (u32)zone[at + 1] << 16 | (u32)zone[at + 2] << 8 | zone[at + 3]; };
+    std::unordered_map<u32, f32> shellScale;                    // batch offset -> scale
+    for (size_t i = 0; i < z.meshAt.size(); i++) {
+        const u32 m = z.meshAt[i];
+        if (z.meshPlaced[i] || m + 0x74 > size) continue;
+        u32 bits = be32(m + 0x54);
+        f32 sc;
+        memcpy(&sc, &bits, 4);
+        if (!(sc > 0 && sc < 1000)) continue;
+        const u32 n = be32(m + 0x6C);
+        for (u32 k = 0; k < n && k < 256 && m + 0x78 + 8 * k <= size; k++) shellScale[be32(m + 0x74 + 8 * k) - z.base] = sc;
+    }
     for (const MtDraw& dr : z.draws) {
         if (sCancel.load() != ask) return true;
         const MtBatch& b = z.batches[dr.batch];
@@ -162,7 +177,16 @@ bool DrawZone(Raster& r, const u8* zone, u32 size, u32 ask) {
             }
             tex = &it->second;
         }
-        for (u32 j = 0; j + 3 <= dr.count; j += 3) DrawTri(r, &z.verts[dr.first + j], tex);
+        auto sc = dr.first == b.first ? shellScale.find(b.batch) : shellScale.end();
+        if (sc == shellScale.end() || sc->second == 1.0f) {
+            for (u32 j = 0; j + 3 <= dr.count; j += 3) DrawTri(r, &z.verts[dr.first + j], tex);
+            continue;
+        }
+        for (u32 j = 0; j + 3 <= dr.count; j += 3) {
+            MtVert v[3] = {z.verts[dr.first + j], z.verts[dr.first + j + 1], z.verts[dr.first + j + 2]};
+            for (MtVert& q : v) for (f32& c : q.p) c *= sc->second;
+            DrawTri(r, v, tex);
+        }
     }
     return true;
 }
@@ -203,13 +227,16 @@ void Work(PortTerrainAsk ask, std::vector<u8> file, u32 id) {
     if (sCancel.load() != id) { std::lock_guard<std::mutex> g(sLock); sBusy = false; return; }
     // Scaled down; alpha: how much of the pixel had geometry. The outer pixels stay empty (clamped edges show nothing).
     pic.rgba.assign((size_t)pic.w * pic.h, 0);
+    pic.height.assign((size_t)pic.w * pic.h, -1e30f);
     for (u32 y = 1; y + 1 < pic.h; y++)
         for (u32 x = 1; x + 1 < pic.w; x++) {
             u32 sum[3] = {0, 0, 0}, n = 0;
             for (u32 j = 0; j < SS; j++)
                 for (u32 i = 0; i < SS; i++) {
-                    const u32 c = r.colour[(size_t)(y * SS + j) * r.W + x * SS + i];
+                    const size_t at = (size_t)(y * SS + j) * r.W + x * SS + i;
+                    const u32 c = r.colour[at];
                     if (!c) continue;
+                    pic.height[(size_t)y * pic.w + x] = std::max(pic.height[(size_t)y * pic.w + x], r.depth[at]);
                     n++;
                     for (int k = 0; k < 3; k++) sum[k] += (c >> (8 * k)) & 0xFF;
                 }
@@ -246,6 +273,22 @@ void Take(void) {
         if (!sDone) return;
         sDone = false;
         sShown.pic = std::move(sResult);
+    }
+    // PORT_TERRAIN_MARK: a small magenta cross into the picture under every map node, put where the picture's own
+    // world -> pixel mapping has it; the minimap and the Map screen draw their node marks on top with theirs, so a
+    // capture shows whether the two agree.
+    if (getenv("PORT_TERRAIN_MARK")) {
+        static PortMapNode nodes[1024];
+        Picture& p = sShown.pic;
+        const int n = PortWorldMap(nodes, 1024);
+        for (int i = 0; i < n; i++) {
+            const f32 fx = (nodes[i].pos[0] - p.lo[0]) / (p.hi[0] - p.lo[0]) * p.w, fy = (p.hi[1] - nodes[i].pos[1]) / (p.hi[1] - p.lo[1]) * p.h;
+            const int x = (int)floorf(fx), y = (int)floorf(fy);
+            for (int d = -3; d <= 3; d++) {
+                if (x + d >= 0 && x + d < (int)p.w && y >= 0 && y < (int)p.h) p.rgba[(size_t)y * p.w + x + d] = 0xFFFF00FFu;
+                if (y + d >= 0 && y + d < (int)p.h && x >= 0 && x < (int)p.w) p.rgba[(size_t)(y + d) * p.w + x] = 0xFFFF00FFu;
+            }
+        }
     }
     ToGx(sShown.pic, &sShown.gx, &sShown.gxAt);
     sShown.serial = sShown.serial + 1 ? sShown.serial + 1 : 1;
@@ -298,6 +341,17 @@ BOOL PortTerrainGet(const char* level, PortTerrain* out) {
     memcpy(out->lo, sShown.pic.lo, sizeof(out->lo)); memcpy(out->hi, sShown.pic.hi, sizeof(out->hi));
     out->rgba = sShown.pic.rgba.data();
     out->texAddr = kAlias;
+    return TRUE;
+}
+
+BOOL PortTerrainHeight(f32 x, f32 y, f32* z) {
+    const Picture& p = sShown.pic;
+    if (!sShown.serial || !p.w || p.height.empty()) return FALSE;
+    const f32 fx = (x - p.lo[0]) / (p.hi[0] - p.lo[0]) * p.w, fy = (p.hi[1] - y) / (p.hi[1] - p.lo[1]) * p.h;
+    if (!(fx >= 0 && fy >= 0 && fx < p.w && fy < p.h)) return FALSE;
+    const f32 h = p.height[(size_t)fy * p.w + (size_t)fx];
+    if (h < -1e29f) return FALSE;
+    *z = h;
     return TRUE;
 }
 

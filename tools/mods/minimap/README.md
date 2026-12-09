@@ -78,7 +78,9 @@ Under the paths the minimap shows the level itself: the port draws the level's g
 orthographic camera into a picture, once when the level is entered (and again when the map graph's area changes),
 on a worker thread from the level's own file, and keeps it. The minimap shows the part around you, turning with the
 map; I.G.O.R.'s Map screen shows all of it under its paths. Geometry more than `ceiling` above the map's highest
-point is left out, so high roofs and tree tops do not hide the paths. Every key may be left out.
+point is left out, so high roofs and tree tops do not hide the paths. The picture and the paths share one world ->
+map mapping, and the paths are drawn through the points the game walks between two nodes, so they bend where the
+walk bends and lie on the ground the picture shows. Every key may be left out.
 
 | Key | Type | Range | Default | Meaning |
 |---|---|---|---|---|
@@ -92,7 +94,10 @@ point is left out, so high roofs and tree tops do not hide the paths. Every key 
 
 `PORT_TERRAIN_PNG=<file>` writes the picture to a PNG when it is made (`PORT_TERRAIN_LOG=1`: the zones read). To try a
 look without playing: `PORT_TERRAIN_TEST="village_level -70 -30 54 99 25" PORT_TERRAIN_PNG=t.png monsterlab.exe --selftest`
-(the level, the area x0 y0 x1 y1 and the map's highest point). The picture shows the game: do not commit it.
+(the level, the area x0 y0 x1 y1 and the map's highest point). The picture shows the game: do not commit it. The log's
+`minimap: terrain fits` line says how well a new picture lines up with the map (nodes and path points whose height
+the picture's ground matches); `PORT_TERRAIN_MARK=1` draws a magenta cross into the picture under every node, to see
+the map's marks land on them.
 
 Sizes and widths are in pixels of the 640 x 480 screen. The level names are the level files' names without `.sir`;
 `PORT_MINIMAP_LOG=1` logs the level the player is in and why the map is shown or hidden.

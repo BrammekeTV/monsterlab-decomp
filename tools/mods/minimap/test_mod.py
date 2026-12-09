@@ -6,10 +6,13 @@ Builds the mod into a temporary folder and runs the `--bench village` scenario h
 the village map, idle there from about frame 4735) to frame 4900, three times: 16:9 with the mod, 4:3 with the mod,
 16:9 with --no-mods. Passes when the log says the minimap is shown in village_level, the frame's gold is in the
 top-right corner of the picture where the port puts it (at 16:9: at the edge of the wide picture, as the HUD), the
-level's top-down picture was made and fills the square with many colours, and the run without mods has none of it there. Pictures and logs go to a temporary folder (--keep keeps it; they show the
+level's top-down picture was made and fills the square with many colours, the picture lines up with the paths (its
+ground under the map's nodes and under the points the paths go through is at their height: the port's "terrain fits"
+line), the paths have points between their nodes (they are drawn as the game walks them), and the run without mods has
+none of it there. Pictures and logs go to a temporary folder (--keep keeps it; they show the
 game: never commit them). Needs the game data (MONSTERLAB_DATA or orig/RM7P4F) and Pillow. About two minutes.
 """
-import os, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile
 
 from PIL import Image
 
@@ -77,7 +80,18 @@ def main():
         # The level from above under the paths: its picture was made, and the square's inside is not one flat colour.
         if "terrain: village_level:" not in log:
             bad.append(f"{tag}: no top-down picture of village_level was made")
-        elif n >= 800:
+        else:
+            m = re.search(r"terrain fits village_level: nodes (\d+) of (\d+) within 0\.5 \(median ([\d.-]+)\), path points (\d+) of (\d+)", log)
+            if not m:
+                bad.append(f"{tag}: no 'terrain fits' line: the picture was not checked against the paths")
+            else:
+                nn, nt, med, pn, pt = int(m[1]), int(m[2]), float(m[3]), int(m[4]), int(m[5])
+                print(f"{tag}: picture fits: nodes {nn}/{nt} (median {med}), path points {pn}/{pt}")
+                if nt < 20 or nn < 0.85 * nt or med > 0.3:
+                    bad.append(f"{tag}: the picture does not line up with the nodes ({nn} of {nt} within 0.5, median {med})")
+                if pt < 50 or pn < 0.85 * pt:
+                    bad.append(f"{tag}: the paths' points are not on the picture's ground ({pn} of {pt}), or the paths have none")
+        if "terrain: village_level:" in log and n >= 800:
             colours = len(set(Image.open(shot).convert("RGB").crop((bx[0] + 8, bx[1] + 8, bx[2] - 8, bx[1] + 200)).getdata()))
             print(f"{tag}: {colours} colours inside the square")
             if colours < 2000:
@@ -94,7 +108,7 @@ def main():
     if bad:
         print("MINIMAP FAIL: " + "; ".join(bad))
         sys.exit(1)
-    print("MINIMAP OK: shown in the village with the level from above, in the top-right corner at 16:9 and 4:3, nothing without the mod")
+    print("MINIMAP OK: shown in the village with the level from above lined up with the paths as walked, in the top-right corner at 16:9 and 4:3, nothing without the mod")
 
 
 if __name__ == "__main__":

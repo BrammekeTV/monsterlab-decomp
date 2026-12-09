@@ -236,7 +236,11 @@ void PortWorldGet(PortWorldView* v) {
 // The graph: a node is {+0 id, +4..+0x10 four exit links (up, right, down, left), +0x34 position, +0x40 type,
 // +0x94 challenge}; a link is {+4 one node, +8 the other}. Walked from the player's node every time it is asked for
 // (the graph belongs to the level and goes with it).
+static u32 sMapLink[1024][4];         // per node of the last PortWorldMap, its links
+static u32 sMapNode[1024];
+static int sMapCount;
 int PortWorldMap(PortMapNode* out, int max) {
+    sMapCount = 0;
     if (max <= 0) return 0;
     const u32 player = *(u32*)(gGame + 0xD5F0 + 0x24);
     const u32 start = PlayerNode(player);
@@ -256,11 +260,13 @@ int PortWorldMap(PortMapNode* out, int max) {
         for (int k = 0; k < 3; k++) o.pos[k] = Real(a + 0x34 + 4 * k);
         for (int e = 0; e < 4; e++) {
             o.next[e] = -1;
+            sMapLink[i][e] = 0;
             const u32 link = Word(a + 4 + 4 * e);
-            if (!Mem(link, 0xC)) continue;
+            if (!Mem(link, 0xDC)) continue;
             const u32 na = Word(link + 4), nb = Word(link + 8);
             const u32 other = na == a ? nb : na;
             if (!Mem(other, 0xA4)) continue;
+            sMapLink[i][e] = link;
             auto it = index.find(other);
             if (it != index.end()) { o.next[e] = it->second; continue; }
             if (n >= max) continue;
@@ -268,7 +274,35 @@ int PortWorldMap(PortMapNode* out, int max) {
             o.next[e] = n++;
         }
     }
+    for (int i = 0; i < n; i++) sMapNode[i] = addr[i];
+    sMapCount = n;
     return n;
+}
+
+// A link is a path record: {+4 one node, +8 the other, +0x18 its waypoints (0x10 bytes: x, y, z, a flag; at most
+// 12), +0xD8 how many}. The walker (PathFollowStep, PathAdvanceWaypoint) goes in straight lines from the node it
+// leaves through the waypoints in order (from +4's end first) to the other node: that is the path's shape.
+int PortWorldMapPath(int node, int exit, f32 (*out)[3], int max) {
+    if (node < 0 || node >= sMapCount || exit < 0 || exit > 3 || max < 2) return 0;
+    const u32 link = sMapLink[node][exit], from = sMapNode[node];
+    if (!link || !Mem(link, 0xDC)) return 0;
+    const u32 na = Word(link + 4), nb = Word(link + 8);
+    if ((na != from && nb != from) || !Mem(na, 0x40) || !Mem(nb, 0x40)) return 0;
+    s32 count = (s32)Word(link + 0xD8);
+    if (count < 0 || count > 12) count = 0;
+    if (count > max - 2) count = max - 2;
+    const bool forward = na == from;
+    int n = 0;
+    for (int k = 0; k < 3; k++) out[n][k] = Real(from + 0x34 + 4 * k);
+    n++;
+    for (s32 w = 0; w < count; w++) {
+        const u32 at = link + 0x18 + 0x10 * (u32)(forward ? w : count - 1 - w);
+        for (int k = 0; k < 3; k++) out[n][k] = Real(at + 4 * k);
+        n++;
+    }
+    const u32 to = forward ? nb : na;
+    for (int k = 0; k < 3; k++) out[n][k] = Real(to + 0x34 + 4 * k);
+    return n + 1;
 }
 
 int PortSelfTestModApi(void) {
