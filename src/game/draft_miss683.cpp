@@ -23,29 +23,16 @@ void Stitching_TileGrid_Clear(u8* p);
 void* Stitching_FindCamera(void);                     // asm passes arg0 in r3; the defs take no arguments
 u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
 
-void StatusFlags_Set(u32 button);                    // matchup.cpp
-
-void OSLockMutex(u8* p);                         // small_8013.cpp
-
-s32 OSTryLockMutex(u8* p);
-void OSSleepTicks(s32 hi, u32 lo);                // small_8014.cpp
-
 u8* fn_801ACB3C(u8* arg0, s32 arg1);            // destructor registered by fn_801ACB7C
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // small_801Db.cpp
 
 extern u8 lbl_8035F7B8[];
 extern u8 gCamera[];                        // camera_collision.cpp
 
-extern u8 gConnectionLock[];                        // small_8013.cpp
-extern u8 gNetLock[];                        // small_8013.cpp
 extern u8 lbl_804133C0[];
 extern u8 lbl_804133CC[];
 extern f32 lbl_805FE590;
 extern f32 lbl_806001DC;
-
-extern s32 lbl_805FB378;                         // small_8013.cpp
-
-extern s32 lbl_805FBB6C;
 
 }
 
@@ -100,46 +87,6 @@ void fn_801F903C(u8* arg0, f32* arg1, f32 farg0) {
 // Static initializer: registers the global object lbl_804133CC with its destructor fn_801ACB3C.
 void fn_801ACB7C(void) {
     __register_global_object(lbl_804133CC, (void (*)(void*))fn_801ACB3C, lbl_804133C0);
-}
-
-// 0x8020890C
-// Per-frame step for the connection lock gConnectionLock: while the lock is free and the
-// counter at +0xB4 is positive it spins (at most 1000 iterations) and then sets the flag at +0xB0.
-void ConnectionLock_Step(u8* arg0) {
-    if (OSTryLockMutex(gConnectionLock) == 0) {
-        if (*(u8*)(arg0 + 0xB0) == 0) {
-            s32 spin = 0;
-            for (;;) {
-                u32 ticks = *(u32*)0x800000F8;
-                u32 hi = (u32)(((unsigned long long)(ticks >> 2) * 0x10624DD3ull) >> 32);
-                OSSleepTicks(0, hi >> 6);
-                if (OSTryLockMutex(gConnectionLock) != 0) {
-                    break;
-                }
-                if (*(s32*)(arg0 + 0xB4) <= 0) {
-                    OSLockMutex(gConnectionLock);
-                    break;
-                }
-                spin += 1;
-                if (spin >= 0x3E8) {
-                    break;
-                }
-            }
-            if (spin >= 0x3E8) {
-                OSLockMutex(gNetLock);
-                *(u8*)(arg0 + 0xB0) = 1;
-                lbl_805FBB6C = 0;
-                if (lbl_805FB378 == 0) {
-                    StatusFlags_Set(0x10000u);
-                }
-            }
-        } else if (*(s32*)(arg0 + 0xB4) <= 0) {
-            OSLockMutex(gConnectionLock);
-            *(u8*)(arg0 + 0xB0) = 0;
-        }
-    } else if (*(u8*)(arg0 + 0xB0) != 0) {
-        *(u8*)(arg0 + 0xB0) = 0;
-    }
 }
 
 }  // extern "C"

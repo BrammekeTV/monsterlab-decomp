@@ -14,8 +14,7 @@ void    fn_801B3494(s32 word, f32 t);                                           
 extern u8     gWorldState[];         // 0x803E6D00
 extern u8     lbl_80478470[];        // 0x80478470 (256 used flags)
 extern u8     lbl_80415470[];        // 0x80415470 (records of 0x21 * 0x30 bytes)
-extern f32    lbl_805FFA38;          // 0x805FFA38
-extern f32    lbl_805FFA40;          // 0x805FFA40
+
 extern void*  lbl_805FB6A0;          // 0x805FB6A0 (list head)
 
 }
@@ -40,22 +39,6 @@ void fn_8006D774(u8* p) {
         }
         EventSend(gEventMgr, p, p, 0xA29C69BAu, 0, 0, 1, 0);
     }
-}
-
-// 0x801A9114
-// Calls the getter at slot +0x40 of the object at +0x138, scales the result by the float at +0x74
-// and returns the absolute value.
-f32 fn_801A9114(u8* arg0) {
-    // The getter returns a three-float vector through its first argument (UIElement_GetParentScale, UIParticleEffect_GetParentScale); only x is used.
-    // With one float here it wrote over the saved register and the return address on the PC.
-    f32 sp8[3];
-    u8* sub = *(u8**)(arg0 + 0x138);
-    (*(void (**)(f32*, u8*))(sub + 0x40))(sp8, arg0);
-    f32 v = *(f32*)(arg0 + 0x74) * sp8[0];
-    if (v < lbl_805FFA38) {
-        v = v * lbl_805FFA40;
-    }
-    return v;
 }
 
 // 0x801B327C

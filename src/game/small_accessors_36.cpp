@@ -13,8 +13,6 @@ extern "C" void SegmentRing_PopFront(u8*, s32);
 extern "C" void fn_800E04CC(u8*);
 extern "C" void Movie_Shutdown(void);
 
-extern "C" void EffectItem_Detach(u8*, u8*);
-
 extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
@@ -58,9 +56,6 @@ extern "C" void fn_8010A374(void) {
     Movie_Shutdown();
 }
 
-// 0x801C85E0
-extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
-
 // 0x801B4C40
 extern "C" void fn_801B4C40(u8* a3) {
     u8* p = *(u8**)(a3 + 0xA4);
@@ -83,15 +78,6 @@ extern "C" s32 fn_801A3A10(u8* a3) {
     u8* p = *(u8**)(a3 + 0x15C);
     if (p == 0) return 0;
     return fn_8019555C(p);
-}
-
-// Hands out the next 28-byte entry of a pool of 4096, or null when it is full.
-// 0x80183FA0
-extern "C" u8* fn_80183FA0(u8* a3) {
-    s32 n = *(s32*)(a3 + 0x38);
-    if (n >= 4096) return 0;
-    *(s32*)(a3 + 0x38) = n + 1;
-    return *(u8**)(a3 + 0x2C) + n * 28;
 }
 
 // 0x801DB194

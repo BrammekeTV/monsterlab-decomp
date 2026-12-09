@@ -43,9 +43,6 @@ extern f32 lbl_805FE9E0;
 extern f32 lbl_805FEA54;
 extern f32 lbl_805FEA88;
 
-extern f32 lbl_805FF228;
-extern f32 lbl_805FF22C;
-
 // 0x80020458
 extern "C" f32 CAbstractInputEventStage_GetRate(void) {
     return lbl_805FC8BC;
@@ -154,18 +151,6 @@ extern "C" f32 fn_800E567C(void) {
 // 0x800C8A64
 extern "C" f32 fn_800C8A64(u8* a3) {
     return *(f32*)a3 / lbl_805FE488;
-}
-
-// Clamps *src into [lbl_805FF22C, lbl_805FF228] (NaN gives the low bound), stores the result and returns it.
-// 0x8015FD74
-extern "C" f32 fn_8015FD74(u8* a3, u8* a4) {
-    f32 v = *(f32*)a4;
-    f32 r;
-    if (!(v >= lbl_805FF22C)) r = lbl_805FF22C;
-    else if (v <= lbl_805FF228) r = v;
-    else r = lbl_805FF228;
-    *(f32*)a3 = r;
-    return r;
 }
 
 // 0x801F0658

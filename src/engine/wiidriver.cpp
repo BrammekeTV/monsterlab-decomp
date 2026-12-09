@@ -1,4 +1,5 @@
 #include "types.h"
+#include <string.h>
 #include <math.h>
 #include <stdint.h>
 #include "game/part.h"
@@ -130,7 +131,6 @@ extern s32 lbl_805FBB4C;        // 0x805FBB4C
 
 extern s32 lbl_805FBB50;        // 0x805FBB50
 
-void* memcpy(void* d, const void* s, unsigned long n);
 
 u32 Crc32Update(s32 seed, void* data, u32 len);  // camera_collision.cpp
 
@@ -686,4 +686,429 @@ extern "C" s32 WiiDriver_IsServerOrOffline(u8* a3) {
         return 1;
     }
     return 0;
+}
+
+
+extern "C" {
+void* Heap_Alloc(u8* heap, u32 size); // 0x801EEB20 (heap_alloc.cpp)
+
+s32   HeapInit(u8* arg0, u8* arg1, u32 arg2);  // 0x801EF8DC (engine.cpp)
+
+extern u8   sMemPoolObj[]; // 0x805FB7A8 (heap selector record, +4 is the flag)
+
+extern s32  lbl_805FB7E4;   // 0x805FB7E4 (running byte total)
+
+extern u8   gMainHeap[]; // 0x8047CAC0 (main heap object, second heap at +0x394)
+
+void* Heap_AllocAligned(u8* obj, u32 a, u32 v);
+
+extern const char lbl_80387380[];
+
+extern u8 lbl_80556A98[];
+
+void MoviePacketBuf_Reset(u8* slot);                    // 0x801F5B30
+
+void fn_801F3BB8(void);                        // 0x801F3BB8
+
+s32 fn_801F5E3C(void);  // 0x801F5E3C
+
+void fn_801F5E48(void* a, s32 b);              // 0x801F5E48
+
+void fn_801F5E4C(void* a, s32 b);              // 0x801F5E4C
+
+extern u8 lbl_804DD180[];
+
+extern u8 gPacketRing[];
+
+extern u8 gMoviePacketRing[];
+
+extern u8 lbl_804FB5A8[];
+
+extern u8 lbl_804FB5C4[];
+
+extern u8 gStrCreatedGameTrackerSema[];
+
+extern u8* lbl_805FB95C;
+
+extern s32 lbl_805F97F8;
+
+extern s32 lbl_805F97FC;
+
+extern s32 lbl_805FB980;
+
+extern s32 lbl_805FB984;
+
+extern s32 lbl_805FB988;
+
+extern s32 lbl_805FB98C;
+
+extern s32 lbl_805FB990;
+
+extern s32 lbl_805FB9A8;
+
+extern s32 lbl_805FB9AC;
+
+extern u32 gEventPostCurrentSize;
+
+extern u32 lbl_805FB9B4;
+
+extern s32 gEventPostTotalSize;
+
+extern u32 lbl_805FB9BC;
+
+extern u32 gEventPostPeakSize;
+
+extern u32 lbl_805FB9C4;
+
+extern u32 lbl_805FB9C8;
+
+extern u32 lbl_805FB9CC;
+
+extern s32 lbl_805FB9D4;
+
+extern u32 lbl_805FB96C;
+
+u8*  TimeStamp_SetNow(void* p);                                          // 0x80142500
+
+f32  TimerReset(u8* timer);                                         // 0x80142744
+
+f32  TimerGetSeconds(void* timer);                                  // 0x80142538
+
+void WiiDriver_OnLoginDone(s32 flag);                                         // 0x80207BE4
+
+s32  DWC_CheckUserData(u8* p);                                            // 0x802FAC0C
+
+void DWC_CreateUserData(u8* p);                                            // 0x802FABD4
+
+void DWC_InitFriendsMatch(s32 a, u8* buf, s32 b, const void* str, void* c, s32 d, s32 e, u8* buf2, s32 f);  // 0x802E8FD4
+
+s32  DWC_LoginAsync(s16* name, s32 a, void* cb, s32 b);                // 0x802E9668
+
+extern u8  gNetPlayerData[];          // player data block
+
+extern u8  lbl_805F9950;            // 0x805F9950
+
+extern f32 lbl_80600478;            // 0x80600478 (timeout, seconds)
+
+extern const char gStrSoErrorFallback[];  // 0x805F9920 ("?" fallback text)
+
+extern const char lbl_805F9928[];  // 0x805F9928
+
+extern const char lbl_805F9930[];  // 0x805F9930
+
+s32 OSTryLockMutex(u8* p);
+
+extern s32 lbl_805FB378;                         // small_8013.cpp
+}
+
+extern s32 lbl_805FB9EC;
+
+extern "C" {
+// 0x801D54B0
+// Adds size to lbl_805FB7E4, takes a block of that size from the main heap (or the second
+// heap at +0x394 when sMemPoolObj+4 is set), zeroes obj+0x390 and initialises obj on the
+// block with HeapInit. Returns 1 on success, 0 when no heap could supply the block.
+s32 fn_801D54B0(u8* obj, s32 size) {
+    s32 pick = 0;
+    u8* block;
+    lbl_805FB7E4 += size;
+    if (*(s32*)(sMemPoolObj + 4) == 0) {
+        pick = 1;
+        block = (u8*)Heap_Alloc(gMainHeap, (u32)size);
+    } else {
+        block = (u8*)Heap_Alloc(gMainHeap + 0x394, (u32)size);
+    }
+    if (block == NULL) {
+        block = (u8*)Heap_Alloc(gMainHeap + pick * 0x394, (u32)size);
+        if (block == NULL) {
+            return 0;
+        }
+    }
+    *(s32*)(obj + 0x390) = 0;
+    HeapInit(obj, block, (u32)size);
+    return 1;
+}
+}
+
+// 0x801F38E8
+extern "C" void fn_801F38E8(s32 a3) {
+    lbl_805FB9EC = a3;
+}
+
+extern "C" {
+// 0x801F5540
+void fn_801F5540(void) {
+    u8* base = lbl_804DD180;
+    s32 k;
+
+    lbl_805FB980 = 0;
+    lbl_805FB984 = 0;
+    lbl_805FB988 = 0;
+    lbl_805FB98C = 0;
+    lbl_805FB990 = 0;
+    if (lbl_805FB95C != NULL) {
+        MoviePacketBuf_Reset(lbl_805FB95C);
+        fn_801F3BB8();
+    }
+    lbl_805F97F8 = 1;
+    lbl_805F97FC = 1;
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(base + 0x3C4, gStrCreatedGameTrackerSema, 1);
+    *(s32*)(base + 0x3C0) = 0;
+    fn_801F5E4C(base + 0x3C4, 0);
+    for (k = 0; k < 2; k++) {
+        u8* p = base + k * 0x1E0;
+        if (*(u8*)(p + 0x94) != 0) {
+            *(u8*)(p + 0x94) = 0;
+            *(s32*)(base + 0x3C0) = *(s32*)(base + 0x3C0) - 1;
+            if (*(s32*)(base + 0x3C0) < 0) {
+                *(s32*)(base + 0x3C0) = 0;
+            }
+        }
+        if (*(u8*)(p + 0x134) != 0) {
+            *(u8*)(p + 0x134) = 0;
+            *(s32*)(base + 0x3C0) = *(s32*)(base + 0x3C0) - 1;
+            if (*(s32*)(base + 0x3C0) < 0) {
+                *(s32*)(base + 0x3C0) = 0;
+            }
+        }
+        if (*(u8*)(p + 0x1D4) != 0) {
+            *(u8*)(p + 0x1D4) = 0;
+            *(s32*)(base + 0x3C0) = *(s32*)(base + 0x3C0) - 1;
+            if (*(s32*)(base + 0x3C0) < 0) {
+                *(s32*)(base + 0x3C0) = 0;
+            }
+        }
+    }
+    fn_801F5E48(base + 0x3C4, 0);
+    *(s32*)(gPacketRing + 0xC) = -1;
+    *(s32*)(gPacketRing + 0x8) = -1;
+    *(s32*)(gMoviePacketRing + 0xC) = -1;
+    *(s32*)(gMoviePacketRing + 0x8) = -1;
+    lbl_805FB9A8 = 0;
+    lbl_805FB9AC = 0;
+    lbl_805FB96C = 0;
+    lbl_805FB9D4 = 0;
+    gEventPostCurrentSize = 0;
+    lbl_805FB9B4 = 0;
+    gEventPostTotalSize = 0;
+    lbl_805FB9BC = 0;
+    gEventPostPeakSize = 0;
+    lbl_805FB9C4 = 0;
+    lbl_805FB9C8 = 0;
+    lbl_805FB9CC = 0;
+    *(s32*)(lbl_804FB5C4 + 0x0) = 0;
+    *(s32*)(lbl_804FB5C4 + 0xC) = 0;
+    *(s32*)(lbl_804FB5C4 + 0x8) = 0;
+    *(s32*)(lbl_804FB5C4 + 0x10) = 0;
+    *(s32*)(lbl_804FB5A8 + 0x0) = 0;
+    *(s32*)(lbl_804FB5A8 + 0xC) = 0;
+    *(s32*)(lbl_804FB5A8 + 0x8) = 0;
+    *(s32*)(lbl_804FB5A8 + 0x10) = 0;
+    lbl_805FB994 = 0;
+}
+
+// 0x8020716C
+// Maps an error code (0 and negative values) to its message text; unknown codes give "?".
+const char* SoErrorName(s32 code) {
+    switch (code) {
+    case (-0x7FFFFFFF - 1): return (const char*)(gNetErrorText + 0xc);
+    case -0x79: return (const char*)(gNetErrorText + 0x498);
+    case -0x70: return (const char*)(gNetErrorText + 0x484);
+    case -0x6F: return (const char*)(gNetErrorText + 0x46c);
+    case -0x6D: return (const char*)(gNetErrorText + 0x460);
+    case -0x6C: return (const char*)(gNetErrorText + 0x454);
+    case -0x6B: return (const char*)(gNetErrorText + 0x448);
+    case -0x66: return (const char*)(gNetErrorText + 0x438);
+    case -0x65: return (const char*)(gNetErrorText + 0x420);
+    case -0x64: return (const char*)(gNetErrorText + 0x40c);
+    case -0x4E: return (const char*)(gNetErrorText + 0x400);
+    case -0x4D: return (const char*)(gNetErrorText + 0x3f4);
+    case -0x4C: return (const char*)(gNetErrorText + 0x3e4);
+    case -0x4B: return (const char*)(gNetErrorText + 0x3d8);
+    case -0x4A: return (const char*)(gNetErrorText + 0x3cc);
+    case -0x49: return (const char*)(gNetErrorText + 0x3c0);
+    case -0x48: return (const char*)(gNetErrorText + 0x3b4);
+    case -0x47: return (const char*)(gNetErrorText + 0x3a8);
+    case -0x46: return (const char*)(gNetErrorText + 0x39c);
+    case -0x45: return (const char*)(gNetErrorText + 0x38c);
+    case -0x44: return (const char*)(gNetErrorText + 0x378);
+    case -0x43: return (const char*)(gNetErrorText + 0x36c);
+    case -0x42: return (const char*)(gNetErrorText + 0x360);
+    case -0x41: return (const char*)(gNetErrorText + 0x354);
+    case -0x40: return (const char*)(gNetErrorText + 0x344);
+    case -0x3F: return (const char*)(gNetErrorText + 0x334);
+    case -0x3E: return (const char*)(gNetErrorText + 0x328);
+    case -0x3D: return (const char*)(gNetErrorText + 0x31c);
+    case -0x3C: return (const char*)(gNetErrorText + 0x310);
+    case -0x3B: return (const char*)(gNetErrorText + 0x304);
+    case -0x3A: return (const char*)(gNetErrorText + 0x2f4);
+    case -0x39: return (const char*)(gNetErrorText + 0x2e8);
+    case -0x38: return (const char*)(gNetErrorText + 0x2dc);
+    case -0x37: return (const char*)(gNetErrorText + 0x2d0);
+    case -0x36: return (const char*)(gNetErrorText + 0x2c4);
+    case -0x35: return (const char*)(gNetErrorText + 0x2b8);
+    case -0x34: return (const char*)(gNetErrorText + 0x2ac);
+    case -0x33: return (const char*)(gNetErrorText + 0x29c);
+    case -0x32: return (const char*)(gNetErrorText + 0x290);
+    case -0x31: return (const char*)(gNetErrorText + 0x284);
+    case -0x30: return (const char*)(gNetErrorText + 0x278);
+    case -0x2F: return (const char*)(gNetErrorText + 0x26c);
+    case -0x2E: return (const char*)(gNetErrorText + 0x260);
+    case -0x2D: return (const char*)(gNetErrorText + 0x254);
+    case -0x2C: return (const char*)(gNetErrorText + 0x248);
+    case -0x2B: return (const char*)(gNetErrorText + 0x23c);
+    case -0x2A: return (const char*)(gNetErrorText + 0x230);
+    case -0x29: return (const char*)(gNetErrorText + 0x224);
+    case -0x28: return (const char*)(gNetErrorText + 0x214);
+    case -0x27: return (const char*)(gNetErrorText + 0x204);
+    case -0x26: return (const char*)(gNetErrorText + 0x1f8);
+    case -0x25: return (const char*)(gNetErrorText + 0x1e8);
+    case -0x24: return (const char*)(gNetErrorText + 0x1d8);
+    case -0x23: return (const char*)(gNetErrorText + 0x1cc);
+    case -0x22: return (const char*)(gNetErrorText + 0x1c0);
+    case -0x21: return (const char*)(gNetErrorText + 0x1b4);
+    case -0x20: return (const char*)(gNetErrorText + 0x1a8);
+    case -0x1F: return (const char*)(gNetErrorText + 0x19c);
+    case -0x1E: return (const char*)(gNetErrorText + 0x190);
+    case -0x1D: return lbl_805F9930;
+    case -0x1C: return (const char*)(gNetErrorText + 0x184);
+    case -0x1B: return (const char*)(gNetErrorText + 0x178);
+    case -0x1A: return (const char*)(gNetErrorText + 0x168);
+    case -0x19: return (const char*)(gNetErrorText + 0x15c);
+    case -0x18: return (const char*)(gNetErrorText + 0x150);
+    case -0x17: return (const char*)(gNetErrorText + 0x140);
+    case -0x16: return (const char*)(gNetErrorText + 0x134);
+    case -0x15: return (const char*)(gNetErrorText + 0x128);
+    case -0x14: return (const char*)(gNetErrorText + 0x11c);
+    case -0x13: return (const char*)(gNetErrorText + 0x110);
+    case -0x12: return lbl_805F9928;
+    case -0x11: return (const char*)(gNetErrorText + 0x100);
+    case -0x10: return (const char*)(gNetErrorText + 0xf0);
+    case -0xF: return (const char*)(gNetErrorText + 0xe0);
+    case -0xE: return (const char*)(gNetErrorText + 0xd0);
+    case -0xD: return (const char*)(gNetErrorText + 0xc0);
+    case -0xC: return (const char*)(gNetErrorText + 0xb4);
+    case -0xB: return (const char*)(gNetErrorText + 0xa4);
+    case -0xA: return (const char*)(gNetErrorText + 0x98);
+    case -0x9: return (const char*)(gNetErrorText + 0x8c);
+    case -0x8: return (const char*)(gNetErrorText + 0x80);
+    case -0x7: return (const char*)(gNetErrorText + 0x74);
+    case -0x6: return (const char*)(gNetErrorText + 0x68);
+    case -0x5: return (const char*)(gNetErrorText + 0x58);
+    case -0x4: return (const char*)(gNetErrorText + 0x40);
+    case -0x3: return (const char*)(gNetErrorText + 0x30);
+    case -0x2: return (const char*)(gNetErrorText + 0x24);
+    case -0x1: return (const char*)(gNetErrorText + 0x18);
+    case 0: return (const char*)(gNetErrorText + 0x0);
+    default: return gStrSoErrorFallback;
+    }
+}
+
+// 0x80207734
+// Runs Heap_AllocAligned on lbl_80556AE0 under the lock at lbl_80556A98 and reports a debug message on
+// failure. Returns the result of Heap_AllocAligned.
+void* WiiDriverHeap_Alloc(s32 /*user*/, s32 arg1, s32 arg2) {
+    OSLockMutex(lbl_80556A98);
+    void* r = Heap_AllocAligned(lbl_80556AE0, arg2, arg1);
+    OSUnlockMutex(lbl_80556A98);
+    if (r == NULL) {
+        OSReport(lbl_80387380);
+    }
+    return r;
+}
+
+// 0x80207DCC
+// One-time init of the 0x40-byte player data block and its record stream, then waits (5 ms
+// sleeps, up to lbl_80600478 seconds) for the init callback WiiDriver_OnLoginDone to set lbl_805FB374,
+// servicing the pending event (1: DWC_ClearError, 2..7: mark the init as failed). Returns 0 when
+// the stream could not be opened, else 1.
+s32 WiiDriver_LoginFriendsMatch(void) {
+    s16 name[16];
+    u8 timer[8];
+    s32 ev;
+    s32 aux;
+    s32 got;
+    s32 prev;
+
+    if (lbl_805FB380 != 0) {
+        return 1;
+    }
+    if (DWC_CheckUserData(gNetPlayerData) == 0) {
+        DWC_CreateUserData(gNetPlayerData);
+        memset(gNetPlayerData + 0x40, 0, 0x300);
+    }
+    DWC_InitFriendsMatch(0, gNetPlayerData, 0x2C61, (const void*)(gNetErrorText + 0x56C), (void*)&lbl_805F9950,
+                0x3E80, 0x3E80, gNetPlayerData + 0x40, 0x40);
+    lbl_805FB374 = 0;
+    // Widen the NUL-terminated byte string at +0xB40 into name[] (at most 16 entries).
+    for (s32 i = 0; i < 16; i++) {
+        s32 c = (s8) * (gNetPlayerData + 0xB40 + i);
+        name[i] = (s16)c;
+        if (c == 0) break;
+    }
+    if (DWC_LoginAsync(name, 0, (void*)WiiDriver_OnLoginDone, 0) == 0) {
+        return 0;
+    }
+    prev = -1;
+    TimeStamp_SetNow(timer);
+    TimerReset(timer);
+    while (lbl_805FB374 == 0 && TimerGetSeconds(timer) < lbl_80600478) {
+        DWC_ProcessFriendsMatch();
+        u64 ticks = (u64)(OSGetBusClock() / 4 / 1000) * 5;
+        OSSleepTicks((s32)(ticks >> 32), (u32)ticks);
+        got = DWC_GetState();
+        if (got != prev) {
+            prev = got;  // the asm has a 7-entry jump table here; every entry goes to the next step
+        }
+        if (DWC_GetLastErrorEx(&aux, &ev) != 0) {
+            if (ev == 1) {
+                DWC_ClearError();
+            } else if (ev >= 2 && ev < 8) {
+                lbl_805FB374 = 1;
+                lbl_805FB36C = 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// 0x8020890C
+// Per-frame step for the connection lock gConnectionLock: while the lock is free and the
+// counter at +0xB4 is positive it spins (at most 1000 iterations) and then sets the flag at +0xB0.
+void ConnectionLock_Step(u8* arg0) {
+    if (OSTryLockMutex(gConnectionLock) == 0) {
+        if (*(u8*)(arg0 + 0xB0) == 0) {
+            s32 spin = 0;
+            for (;;) {
+                u32 ticks = *(u32*)0x800000F8;
+                u32 hi = (u32)(((unsigned long long)(ticks >> 2) * 0x10624DD3ull) >> 32);
+                OSSleepTicks(0, hi >> 6);
+                if (OSTryLockMutex(gConnectionLock) != 0) {
+                    break;
+                }
+                if (*(s32*)(arg0 + 0xB4) <= 0) {
+                    OSLockMutex(gConnectionLock);
+                    break;
+                }
+                spin += 1;
+                if (spin >= 0x3E8) {
+                    break;
+                }
+            }
+            if (spin >= 0x3E8) {
+                OSLockMutex(gNetLock);
+                *(u8*)(arg0 + 0xB0) = 1;
+                lbl_805FBB6C = 0;
+                if (lbl_805FB378 == 0) {
+                    StatusFlags_Set(0x10000u);
+                }
+            }
+        } else if (*(s32*)(arg0 + 0xB4) <= 0) {
+            OSLockMutex(gConnectionLock);
+            *(u8*)(arg0 + 0xB0) = 0;
+        }
+    } else if (*(u8*)(arg0 + 0xB0) != 0) {
+        *(u8*)(arg0 + 0xB0) = 0;
+    }
+}
 }

@@ -9,7 +9,6 @@ extern "C" s32  NodePool_ForEachUsed(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
 extern "C" void SoundVoiceHandle_SetCallback(s32, u8*);
 extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
-extern "C" void RendQueue_WaitIdle(void);
 
 extern OSSemaphore gVideoDrawDone;
 extern "C" MEMAllocator gSysMEM2Allocator;
@@ -43,9 +42,6 @@ extern "C" s32 fn_801BA4A0(u8* a3) {
     u8* o = *(u8**)a3;
     return NodePool_ForEachUsed(o, (void*)fn_801BA470, o);
 }
-
-// 0x80151244
-extern "C" void fn_80151244(void) { RendQueue_WaitIdle(); }
 
 // 0x8015D2E0
 extern "C" s32 fn_8015D2E0(void) { return OSSignalSemaphore(&gVideoDrawDone); }

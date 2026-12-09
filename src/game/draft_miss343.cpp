@@ -18,13 +18,12 @@ void   NodePool_ForEachFree(u8* a, void* fn, u8* entry);         // 0x801EBC74
 s32    NodePool_ForEachUsed(u8* a, void* fn, u8* entry);         // 0x801EBBE0
 void   fn_801CE944(u8* p);                              // 0x801CE944
 f32    fn_801A9114(s32 n);                              // 0x801A9114
-void Emitter_RotateByEuler(f32* arg0, u8* arg1, f32* arg2);   // 0x801A9A94
+
 void   SgLights_Accumulate(s32 h);                              // 0x80184604
 void   SgLight_SetColor(s32 h, u8* a, u8* b, f32 c);         // 0x80184AB0
 void   fn_80185A64(s32 h, s32 b);                       // 0x80185A64
 u8*    fn_8015ECA0(u8* a);                              // 0x8015ECA0
 u8*    fn_80183FA0(u8* a);                              // 0x80183FA0
-f32    sinf(f32 x);                                     // MSL
 
 extern u8  lbl_80478470[];
 extern void* lbl_805FB6A0;
@@ -41,9 +40,6 @@ extern u8  lbl_80412B20[];
 
 extern u8  gScriptFuncs[];
 
-extern f32 lbl_805FFD54;
-
-extern f32 lbl_805FFE00;
 extern f32 lbl_80600020;
 
 }
@@ -164,38 +160,6 @@ void fn_801C767C(u8* arg0) {
     }
 }
 
-// 0x801C908C
-void fn_801C908C(u8* arg0, u8* arg1, f32 farg0) {
-    *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0x30) - *(f32*)(arg0 + 0x20);
-    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x34) - *(f32*)(arg0 + 0x24);
-    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x38) - *(f32*)(arg0 + 0x28);
-    *(f32*)(arg1 + 0xC) = *(f32*)(arg0 + 0x3C) - *(f32*)(arg0 + 0x2C);
-    f32 s = lbl_805FFD54 / (farg0 * (lbl_805FFD54 - *(f32*)(arg0 + 0x0)));
-    *(f32*)(arg1 + 0x0) = *(f32*)(arg1 + 0x0) * s;
-    *(f32*)(arg1 + 0x4) = *(f32*)(arg1 + 0x4) * s;
-    *(f32*)(arg1 + 0x8) = *(f32*)(arg1 + 0x8) * s;
-    *(f32*)(arg1 + 0xC) = *(f32*)(arg1 + 0xC) * s;
-}
-
-// 0x801CE330
-void fn_801CE330(u8* arg0, u8* arg1) {
-    s32 i = 0;
-    for (u8* slot = arg0; i < *(s32*)(arg0 + 0xC); slot += 4, i++) {
-        u8* dst = *(u8**)(slot + 0x14);
-        if (dst != NULL) {
-            *(f32*)(dst + 0x10) = *(f32*)(arg1 + 0x0);
-            *(f32*)(dst + 0x14) = *(f32*)(arg1 + 0x4);
-            *(f32*)(dst + 0x18) = *(f32*)(arg1 + 0x8);
-            *(f32*)(dst + 0x1C) = *(f32*)(arg1 + 0xC);
-        }
-    }
-}
-
-// 0x801CE3B0
-void fn_801CE3B0(u8* arg0, s32 arg1) {
-    *(s32*)(arg0 + 0x98) = *(s32*)(arg0 + 0x98) | (s32)PpcSlw(1u, arg1);
-}
-
 // 0x801CE424
 f32 Emitter_GetScale(u8* arg0) {
     s32 t = *(s32*)(arg0 + 0x74);
@@ -204,33 +168,6 @@ f32 Emitter_GetScale(u8* arg0) {
         return *(f32*)(*(u8**)(arg0 + 0x70) + 0x14) * scale;
     }
     return *(f32*)(*(u8**)(arg0 + 0x70) + 0x14);
-}
-
-// 0x801CE4A4
-void fn_801CE4A4(u8* arg0, u8* arg1) {
-    f32 out[4];
-    f32* src;
-    if (*(s32*)(arg1 + 0x74) != 0) {
-        u8* obj = *(u8**)(arg1 + 0x5C);
-        f32 in[4];
-        in[0] = *(f32*)(obj + 0xC);
-        in[1] = *(f32*)(obj + 0x10);
-        in[2] = *(f32*)(obj + 0x14);
-        in[3] = *(f32*)(obj + 0x18);
-        Emitter_RotateByEuler((f32*)out, *(u8**)(arg1 + 0x74), in);
-        src = out;
-    } else {
-        src = (f32*)(*(u8**)(arg1 + 0x5C) + 0xC);
-    }
-    *(f32*)(arg0 + 0x0) = src[0];
-    *(f32*)(arg0 + 0x4) = src[1];
-    *(f32*)(arg0 + 0x8) = src[2];
-    *(f32*)(arg0 + 0xC) = src[3];
-}
-
-// 0x801CE6D8
-void fn_801CE6D8(f32* arg0, f32* arg1) {
-    *arg0 = sinf(lbl_805FFE00 * *arg1);
 }
 
 // 0x801DAFEC

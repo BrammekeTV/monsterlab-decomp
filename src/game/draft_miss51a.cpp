@@ -9,7 +9,6 @@ extern u32 lbl_805FAEB8;          // pad channel
 extern u8 lbl_805FB0E4;           // flag
 
 extern u8* gSaveSystem;         // save block pointer (holds a pointer)
-extern u8 gParticleEffectMgr[];         // effect manager
 
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 
@@ -25,8 +24,6 @@ void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34
 
 void  ListMenu_HandleInput(u8* a, u8* b);                    // 0x801B3C20
 void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
-void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);               // 0x801C83AC
-void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
 
 }
 
@@ -98,33 +95,6 @@ void fn_801BB478(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0x30) = sp8;
     *(f32*)(arg0 + 0x34) = spC;
     *(f32*)(arg0 + 0x38) = sp10;
-}
-
-// 0x801ECD1C
-// Entry arg1 (0xC8-byte records) gets its item at +0x88 released via the effect manager (arg2 != 0 selects
-// ParticleEffectMgr_ReleaseGroup, else fn_801C849C) and its slots cleared; if no item is held, clears the +0x68 flag.
-void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
-    if (arg1 >= 0 && arg1 < *(s32*)arg0) {
-        s32 off = arg1 * 0xC8;
-        u8* rec = *(u8**)(arg0 + 0x4) + off;
-        u8* item = *(u8**)(rec + 0x88);
-        if (item != NULL) {
-            if (arg2 != 0) {
-                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
-            } else {
-                fn_801C849C(gParticleEffectMgr, item);
-            }
-            rec = *(u8**)(arg0 + 0x4) + off;
-            *(void**)(rec + 0x88) = NULL;
-            *(s32*)(rec + 0x68) = 0;
-            *(s32*)(rec + 0xA8) = 0;
-            return;
-        }
-        if (*(s32*)(rec + 0x68) != 0) {
-            *(s32*)(rec + 0x68) = 0;
-            *(s32*)(*(u8**)(arg0 + 0x4) + off + 0xA8) = 0;
-        }
-    }
 }
 
 // 0x80050F88

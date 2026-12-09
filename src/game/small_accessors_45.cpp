@@ -176,12 +176,6 @@ extern "C" void fn_80135220(void) {}
 // 0x801399E8
 extern "C" void fn_801399E8(void) {}
 
-// 0x80142EE8
-extern "C" void fn_80142EE8(void) {}
-
-// 0x80142EF4
-extern "C" void fn_80142EF4(void) {}
-
 // 0x80146A78
 extern "C" void fn_80146A78(void) {}
 
@@ -197,17 +191,8 @@ extern "C" void fn_80154290(void) {}
 // 0x80156894
 extern "C" void fn_80156894(void*) {}
 
-// 0x80156ABC
-extern "C" void fn_80156ABC(void) {}
-
-// 0x80156CD8
-extern "C" void fn_80156CD8(void) {}
-
 // 0x80156F3C
 extern "C" void fn_80156F3C(void*) {}
-
-// 0x80157320
-extern "C" void fn_80157320(void) {}
 
 // 0x801604F4
 extern "C" void fn_801604F4(void*) {}
@@ -220,9 +205,3 @@ extern "C" void fn_80160BD0(void) {}
 
 // 0x8016834C
 extern "C" void FrameFx_HeightSplat_Apply(void*, void*) {}
-
-// 0x8016B894
-extern "C" void fn_8016B894(void) {}
-
-// 0x801704F4
-extern "C" void fn_801704F4(void) {}

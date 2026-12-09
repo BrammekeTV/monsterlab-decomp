@@ -15,7 +15,6 @@ void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  //
 
 void fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
 
-s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);  // 0x801C3170
 void* fn_80108FB4(void* p, s32 del);                          // 0x80108FB4
 void* fn_80108FF4(void* p, s32 del);                          // 0x80108FF4
 void* fn_80109034(void* p, s32 del);                          // 0x80109034
@@ -140,69 +139,6 @@ void fn_80121EC0(u8* arg0, u8* arg1, f32* arg2) {
     arg2[0] = Rx;
     arg2[1] = Ry;
     arg2[2] = Rz;
-}
-
-// 0x801AF770
-// Sweeps a sphere (radius farg0 + farg1) from arg1 toward arg2 against arg0; on a hit writes the
-// contact point (arg3+0), the unit normal (arg3+0xC) and the fraction (arg3+0x18). Returns 0 when
-// both candidate fractions lie outside [0,1].
-s32 fn_801AF770(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1) {
-    f32 dist[2];    // sp10
-    s32 count;      // sp8
-    f32 pos[6];     // sp58 (two candidate contact points)
-    f32 delta[3];   // sp48
-
-    delta[0] = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
-    delta[1] = *(f32*)(arg2 + 0x4) - *(f32*)(arg1 + 0x4);
-    delta[2] = *(f32*)(arg2 + 0x8) - *(f32*)(arg1 + 0x8);
-    s32 hit = fn_801C3170(farg0 + farg1, arg0, arg1, (u8*)delta, &count, pos, dist);
-    if (hit != 0) {
-        f32* pp;
-        f32 dd;
-        if (count > 1) {
-            if (dist[0] < dist[1]) {
-                pp = pos;
-                dd = dist[0];
-            } else {
-                pp = pos + 3;
-                dd = dist[1];
-            }
-        } else {
-            pp = pos;
-            dd = dist[0];
-        }
-        *(f32*)(arg3 + 0x0) = pp[0];
-        *(f32*)(arg3 + 0x4) = pp[1];
-        *(f32*)(arg3 + 0x8) = pp[2];
-        f32 nx = pp[0] - *(f32*)(arg0 + 0x0);
-        f32 ny = pp[1] - *(f32*)(arg0 + 0x4);
-        f32 nz = pp[2] - *(f32*)(arg0 + 0x8);
-        *(f32*)(arg3 + 0xC) = nx;
-        *(f32*)(arg3 + 0x10) = ny;
-        *(f32*)(arg3 + 0x14) = nz;
-        *(f32*)(arg3 + 0x18) = dd;
-
-        f32 ax = *(f32*)(arg3 + 0xC);
-        f32 ay = *(f32*)(arg3 + 0x10);
-        f32 az = *(f32*)(arg3 + 0x14);
-        f32 len2 = (az * az) + ((ax * ax) + (ay * ay));
-        f32 n[3];
-        if (len2 == 0.0f) {
-            n[2] = 0.0f;
-            n[1] = 0.0f;
-            n[0] = 0.0f;
-        } else {
-            f32 r = Rsqrt(len2);
-            n[0] = ax * r;
-            n[1] = ay * r;
-            n[2] = az * r;
-        }
-        *(f32*)(arg3 + 0xC) = n[0];
-        *(f32*)(arg3 + 0x10) = n[1];
-        *(f32*)(arg3 + 0x14) = n[2];
-        if ((dist[0] < 0.0f || dist[0] > 1.0f) && (dist[1] < 0.0f || dist[1] > 1.0f)) hit = 0;
-    }
-    return hit;
 }
 
 }  // extern "C"

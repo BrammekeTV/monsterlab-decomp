@@ -873,3 +873,404 @@ extern "C" void Particle_SetPrevPosition(u8* dst, u8* src) {
 extern "C" s32 ParticleDef_GetLinkedEffect(u8* a3) {
     return *(s32*)(a3 + 0x1E8);
 }
+
+#include <math.h>
+
+extern "C" {
+f32    sinf(f32 x);                                     // MSL
+
+extern f32 lbl_805FFD54;
+
+extern f32 lbl_805FFE00;
+
+extern f32    lbl_805FFA38;          // 0x805FFA38
+
+extern f32    lbl_805FFA40;          // 0x805FFA40
+
+f32    cosf(f32 x);                                                            // 0x8033EC98 (MSL)
+
+void  fn_801C9B60(u8* p, f32 dt);                             // 0x801C9B60
+
+void  ParticleEmitter_UpdateParticles(u8* node, u8* mgr, f32 dt);                           // 0x801CD790
+
+extern s32 lbl_805FB750;                                      // 0x805FB750
+
+extern f32 lbl_805FFE18;                                      // 0x805FFE18
+}
+
+// 0x8016EB60
+extern "C" void fn_8016EB60(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0xC) = *(f32*)(a4 + 0x0);
+}
+
+extern "C" {
+// 0x801A9114
+// Calls the getter at slot +0x40 of the object at +0x138, scales the result by the float at +0x74
+// and returns the absolute value.
+f32 fn_801A9114(u8* arg0) {
+    // The getter returns a three-float vector through its first argument (UIElement_GetParentScale, UIParticleEffect_GetParentScale); only x is used.
+    // With one float here it wrote over the saved register and the return address on the PC.
+    f32 sp8[3];
+    u8* sub = *(u8**)(arg0 + 0x138);
+    (*(void (**)(f32*, u8*))(sub + 0x40))(sp8, arg0);
+    f32 v = *(f32*)(arg0 + 0x74) * sp8[0];
+    if (v < lbl_805FFA38) {
+        v = v * lbl_805FFA40;
+    }
+    return v;
+}
+
+// 0x801A9A94
+// Rotates vector arg2 by the three Euler angles (quarter turns) at arg1+0x17C/0x180/0x184,
+// writing xyz to arg0 and copying w.
+void Emitter_RotateByEuler(f32* arg0, u8* arg1, f32* arg2) {
+    f32 v[3];
+    f32 c, s;
+    f32 ang;
+    f32 x, y, z;
+
+    v[0] = arg2[0];
+    ang = 1.5707964f * *(f32*)(arg1 + 0x17C);
+    v[1] = arg2[1];
+    v[2] = arg2[2];
+    c = cosf(ang);
+    s = sinf(ang);
+    y = v[1] * c + v[2] * -s;
+    z = v[2] * c + v[1] * s;
+    v[2] = z;
+    v[1] = y;
+    ang = 1.5707964f * *(f32*)(arg1 + 0x180);
+    c = cosf(ang);
+    s = sinf(ang);
+    z = v[2] * c + v[0] * -s;
+    x = v[0] * c + v[2] * s;
+    v[0] = x;
+    v[2] = z;
+    ang = 1.5707964f * *(f32*)(arg1 + 0x184);
+    c = cosf(ang);
+    s = sinf(ang);
+    arg0[3] = arg2[3];
+    arg0[2] = v[2];
+    y = v[1] * c + v[0] * s;
+    x = v[0] * c + v[1] * -s;
+    arg0[1] = y;
+    arg0[0] = x;
+    v[1] = y;
+    v[0] = x;
+}
+
+// 0x801C9000
+// Builds a normalized direction from two points (arg0 = bounds, farg0 = scale): arg1 receives
+// the difference vector, then the same vector divided by farg0 * arg0[0].
+void fn_801C9000(u8* arg0, u8* arg1, f32 farg0) {
+    f32 d0 = *(f32*)(arg0 + 0x20) - *(f32*)(arg0 + 0x10);
+    f32 d1 = *(f32*)(arg0 + 0x24) - *(f32*)(arg0 + 0x14);
+    f32 d2 = *(f32*)(arg0 + 0x28) - *(f32*)(arg0 + 0x18);
+    f32 d3 = *(f32*)(arg0 + 0x2C) - *(f32*)(arg0 + 0x1C);
+    f32 s;
+
+    *(f32*)(arg1 + 0x0) = d0;
+    *(f32*)(arg1 + 0x4) = d1;
+    *(f32*)(arg1 + 0x8) = d2;
+    *(f32*)(arg1 + 0xC) = d3;
+    s = lbl_805FFD54 / (farg0 * *(f32*)(arg0 + 0x0));
+    *(f32*)(arg1 + 0x0) = d0 * s;
+    *(f32*)(arg1 + 0x4) = d1 * s;
+    *(f32*)(arg1 + 0x8) = d2 * s;
+    *(f32*)(arg1 + 0xC) = d3 * s;
+}
+
+// 0x801C908C
+void fn_801C908C(u8* arg0, u8* arg1, f32 farg0) {
+    *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0x30) - *(f32*)(arg0 + 0x20);
+    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x34) - *(f32*)(arg0 + 0x24);
+    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x38) - *(f32*)(arg0 + 0x28);
+    *(f32*)(arg1 + 0xC) = *(f32*)(arg0 + 0x3C) - *(f32*)(arg0 + 0x2C);
+    f32 s = lbl_805FFD54 / (farg0 * (lbl_805FFD54 - *(f32*)(arg0 + 0x0)));
+    *(f32*)(arg1 + 0x0) = *(f32*)(arg1 + 0x0) * s;
+    *(f32*)(arg1 + 0x4) = *(f32*)(arg1 + 0x4) * s;
+    *(f32*)(arg1 + 0x8) = *(f32*)(arg1 + 0x8) * s;
+    *(f32*)(arg1 + 0xC) = *(f32*)(arg1 + 0xC) * s;
+}
+}
+
+// 0x801C911C
+extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
+    f32 span = *(f32*)(a3 + 0x8) - *(f32*)(a3 + 0x4);
+    *(f32*)out = span;
+    f32 scale = f1 * *(f32*)a3;
+    *(f32*)out = span * (lbl_805FFD54 / scale);
+}
+
+// 0x801C9148
+extern "C" void fn_801C9148(u8* a3, u8* a4, f32 f1) {
+    f32 d = *(f32*)(a3 + 12) - *(f32*)(a3 + 8);
+    *(f32*)a4 = d;
+    f32 r = lbl_805FFD54 - *(f32*)a3;
+    *(f32*)a4 = d * (lbl_805FFD54 / (f1 * r));
+}
+
+// 0x801CE2BC
+extern "C" void fn_801CE2BC(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x8) = f1;
+}
+
+// 0x801CE2C4
+extern "C" f32 fn_801CE2C4(u8* a3) {
+    return *(f32*)(a3 + 0x8);
+}
+
+// 0x801CE2CC
+extern "C" f32 fn_801CE2CC(u8* a3) {
+    return *(f32*)(a3 + 0x184);
+}
+
+// 0x801CE2D4
+// Sets bit 0x4 of the flags at +0x0 when a4 is not 0, clears it otherwise.
+extern "C" void fn_801CE2D4(u8* a3, s32 a4) {
+    u32 flags = *(u32*)(a3 + 0x0);
+    if (a4 != 0) {
+        flags |= 0x4u;
+    } else {
+        flags &= ~0x4u;
+    }
+    *(u32*)(a3 + 0x0) = flags;
+}
+
+// 0x801CE2FC
+// Returns bit 0x4 of the word at +0x0 as 0 or 1.
+extern "C" u32 fn_801CE2FC(u8* a3) {
+    return (*(u32*)(a3 + 0x0) >> 2) & 0x1u;
+}
+
+// 0x801CE308
+extern "C" void fn_801CE308(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x4) = f1;
+}
+
+// 0x801CE310
+extern "C" f32 fn_801CE310(u8* a3) {
+    return *(f32*)(a3 + 0x4);
+}
+
+// 0x801CE328
+extern "C" u8* fn_801CE328(u8* a3) {
+    return *(u8**)(a3 + 0x90);
+}
+
+extern "C" {
+// 0x801CE330
+void fn_801CE330(u8* arg0, u8* arg1) {
+    s32 i = 0;
+    for (u8* slot = arg0; i < *(s32*)(arg0 + 0xC); slot += 4, i++) {
+        u8* dst = *(u8**)(slot + 0x14);
+        if (dst != NULL) {
+            *(f32*)(dst + 0x10) = *(f32*)(arg1 + 0x0);
+            *(f32*)(dst + 0x14) = *(f32*)(arg1 + 0x4);
+            *(f32*)(dst + 0x18) = *(f32*)(arg1 + 0x8);
+            *(f32*)(dst + 0x1C) = *(f32*)(arg1 + 0xC);
+        }
+    }
+}
+}
+
+// 0x801CE380
+extern "C" u8* fn_801CE380(u8* a3) {
+    return *(u8**)(a3 + 0x94);
+}
+
+// 0x801CE388
+extern "C" u8* fn_801CE388(u8* a3) {
+    return a3 + 0x20;
+}
+
+// 0x801CE398
+extern "C" f32 fn_801CE398(u8* a3) {
+    return *(f32*)(a3 + 0x0);
+}
+
+extern "C" {
+// 0x801CE3B0
+void fn_801CE3B0(u8* arg0, s32 arg1) {
+    *(s32*)(arg0 + 0x98) = *(s32*)(arg0 + 0x98) | (s32)PpcSlw(1u, arg1);
+}
+}
+
+// 0x801CE478
+extern "C" f32 fn_801CE478(u8* a3) {
+    return *(f32*)(a3 + 0x0);
+}
+
+// 0x801CE480
+extern "C" u8* fn_801CE480(u8* a3) {
+    return a3 + 0x14C;
+}
+
+// 0x801CE488
+// Stores the float at +0x0 of a4 at +0xA8 of a3.
+extern "C" void fn_801CE488(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0xA8) = *(f32*)(a4 + 0x0);
+}
+
+// 0x801CE494
+extern "C" u8* fn_801CE494(u8* a3) {
+    return a3 + 0xA4;
+}
+
+// 0x801CE49C
+// Returns the address of the block at +0xA8.
+extern "C" u8* fn_801CE49C(u8* a3) {
+    return a3 + 0xA8;
+}
+
+extern "C" {
+// 0x801CE4A4
+void fn_801CE4A4(u8* arg0, u8* arg1) {
+    f32 out[4];
+    f32* src;
+    if (*(s32*)(arg1 + 0x74) != 0) {
+        u8* obj = *(u8**)(arg1 + 0x5C);
+        f32 in[4];
+        in[0] = *(f32*)(obj + 0xC);
+        in[1] = *(f32*)(obj + 0x10);
+        in[2] = *(f32*)(obj + 0x14);
+        in[3] = *(f32*)(obj + 0x18);
+        Emitter_RotateByEuler((f32*)out, *(u8**)(arg1 + 0x74), in);
+        src = out;
+    } else {
+        src = (f32*)(*(u8**)(arg1 + 0x5C) + 0xC);
+    }
+    *(f32*)(arg0 + 0x0) = src[0];
+    *(f32*)(arg0 + 0x4) = src[1];
+    *(f32*)(arg0 + 0x8) = src[2];
+    *(f32*)(arg0 + 0xC) = src[3];
+}
+}
+
+// 0x801CE6D0
+extern "C" f32 fn_801CE6D0(u8* a3) {
+    return *(f32*)(a3 + 0x190);
+}
+
+extern "C" {
+// 0x801CE6D8
+void fn_801CE6D8(f32* arg0, f32* arg1) {
+    *arg0 = sinf(lbl_805FFE00 * *arg1);
+}
+}
+
+// 0x801CE718
+extern "C" u8* fn_801CE718(u8* a3) {
+    return a3 + 0x1C;
+}
+
+extern "C" {
+// 0x801CE7FC
+// Per-frame update when the manager's +0x1C record has byte +0x20 == 0: walks the list at +0x18,
+// updates nodes of the current group (+0x24) every frame or, for flagged nodes, once every 4 frames
+// (at 4x dt), then runs fn_801C9B60 and advances the global phase counter 0..3.
+void fn_801CE7FC(u8* p, f32 dt) {
+    if (*(u8*)(*(u8**)(p + 0x1c) + 0x20) != 0) return;
+    *(s32*)(p + 0x8) = 0;
+    *(s32*)(p + 0x4) = 0;
+    u8* link = *(u8**)(*(u8**)(p + 0x18) + 0x14);
+    u8* node = link ? link + 8 : NULL;
+    f32 four = lbl_805FFE18;
+    while (node != NULL) {
+        u8* l = *(u8**)(node - 4);
+        u8* next = l ? l + 8 : NULL;
+        if (*(s32*)(p + 0x24) == *(s32*)(node + 0x7c)) {
+            if (!((*(u32*)(node + 0x0) >> 5) & 1)) {
+                ParticleEmitter_UpdateParticles(node, p, dt);
+            } else if (lbl_805FB750 == *(s32*)(p + 0x4) % 4) {
+                ParticleEmitter_UpdateParticles(node, p, four * dt);
+            }
+        }
+        node = next;
+        *(s32*)(p + 0x4) = *(s32*)(p + 0x4) + 1;
+    }
+    fn_801C9B60(p, dt);
+    lbl_805FB750 = lbl_805FB750 + 1;
+    if (lbl_805FB750 == 4) lbl_805FB750 = 0;
+}
+
+// 0x801CEC30
+// Scales the four floats of v by the float *s.
+void fn_801CEC30(u8* v, u8* s) {
+    f32 k = *(f32*)s;
+
+    *(f32*)(v + 0x0) = *(f32*)(v + 0x0) * k;
+    *(f32*)(v + 0x4) = *(f32*)(v + 0x4) * k;
+    *(f32*)(v + 0x8) = *(f32*)(v + 0x8) * k;
+    *(f32*)(v + 0xC) = *(f32*)(v + 0xC) * k;
+}
+}
+
+// 0x801D007C
+extern "C" u8* fn_801D007C(u8* a3) {
+    return a3 + 0x2C;
+}
+
+// 0x801D010C
+extern "C" u8* fn_801D010C(u8* a3) {
+    return a3 + 0x3C;
+}
+
+// 0x801D0224
+extern "C" u8* fn_801D0224(u8* a3) {
+    return a3 + 0x30;
+}
+
+// 0x801D0390
+extern "C" s32 fn_801D0390(u8* a3) {
+    return *(s32*)(a3 + 0x19C);
+}
+
+// 0x801D0504
+extern "C" u8* fn_801D0504(u8* a3) {
+    return a3 + 0x6C;
+}
+
+// 0x801D050C
+// Stores the float at +0x0 of a4 at +0x0 of a3.
+extern "C" void fn_801D050C(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
+}
+
+// 0x801D0518
+// Stores the float at +0x0 of a4 at +0x4 of a3.
+extern "C" void fn_801D0518(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x0);
+}
+
+// 0x801D0524
+// Stores the float at +0x0 of a4 at +0x8 of a3.
+extern "C" void fn_801D0524(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x0);
+}
+
+// 0x801D08D0
+// Stores the float at +0x0 of a4 at +0xA4 of a3.
+extern "C" void fn_801D08D0(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0xA4) = *(f32*)(a4 + 0x0);
+}
+
+// 0x801D0954
+extern "C" f32 fn_801D0954(u8* a3) {
+    return *(f32*)(a3 + 0x180);
+}
+
+// 0x801D096C
+extern "C" void fn_801D096C(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x98) = a4;
+}
+
+// 0x801D09A0
+extern "C" void fn_801D09A0(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x90) = a4;
+}
+
+// 0x801D09A8
+extern "C" s32 fn_801D09A8(u8* a3) {
+    return *(s32*)(a3 + 0x1EC);
+}

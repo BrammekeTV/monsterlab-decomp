@@ -191,50 +191,6 @@ void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     for (int n = 0; u8* copy = PortModLevelCopy(arg0, &n);) QueueItem(copy, arg1, arg2, farg0);
 }
 
-// 0x80173944
-// Walks the bone table: builds each bone's matrix as (local rotation/translation) * (parent
-// matrix) into arg0+4, with push/pop of the parent per the bone's op (1 push, 2 pop, 3 set).
-void Skeleton_BuildBoneMatrices(u8* arg0) {
-    f32 root[12];
-    f32* stack[65];
-    f32** stk;
-    f32* parent;
-    s32 n;
-    if (*(u8**)(arg0 + 0x1C) != NULL) {
-        const f32* s = *(f32**)(arg0 + 0x1C);
-        for (int i = 0; i < 12; i++) root[i] = s[i];
-    } else {
-        for (int i = 0; i < 12; i++) root[i] = 0.0f;
-        root[0] = root[4] = root[8] = 1.0f;
-    }
-    parent = root;
-    stack[0] = parent;
-    stk = stack + 1;
-    n = *(s32*)(arg0 + 0x8);
-    for (s32 i = 0; i < n; i++) {
-        u8* anim = *(u8**)(arg0 + 0x14);
-        u8* node = anim + *(s32*)(anim + 0x8) + i * *(s32*)(anim + 0x18);
-        f32 L[12];
-        f32* out = (f32*)(*(u8**)(arg0 + 0x4) + i * 0x30);
-        BoneLocalMatrix(L, (const f32*)node);
-        Mat43Mul(out, L, parent);
-        switch (*(s32*)(*(u8**)(arg0 + 0xC) + i * 8 + 4)) {
-        case 1:
-            *stk++ = parent;
-            parent = out;
-            break;
-        case 2:
-            parent = *--stk;
-            break;
-        case 3:
-            parent = out;
-            break;
-        default:
-            break;
-        }
-    }
-}
-
 // 0x80173EB0
 // Same bone walk as Skeleton_BuildBoneMatrices, but bone arg1 uses the supplied matrix arg2 as its local
 // matrix, and only bones from arg1 on are written. Stops early after bone arg1 unless its op

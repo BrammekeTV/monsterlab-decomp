@@ -50,15 +50,6 @@ extern "C" s32 fn_801B41F0(u8* a3) {
     return 0;
 }
 
-// 0x801F59F0
-// Returns the address a3 + 0x18 when 0x18 is below the word at +0x10 (unsigned), else NULL.
-extern "C" u8* MoviePacketBuf_First(u8* a3) {
-    if (0x18u < *(u32*)(a3 + 0x10)) {
-        return a3 + 0x18;
-    }
-    return 0;
-}
-
 // 0x8020415C
 // Clears the words at +0x8C, +0x90, +0x94, +0x98, +0x9C, +0xB4, +0xB8 and +0xBC, and sets the word at +0xA0 to 2.
 extern "C" void fn_8020415C(u8* a3) {

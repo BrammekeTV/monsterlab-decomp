@@ -10,15 +10,11 @@ extern "C" {
 void   fn_80142ED0(u8* base, s32 size);                                    // 0x80142ED0 (DCFlushRange)
 
 u64    TimeStamp_ElapsedMicros(u8* timer);                                             // 0x801425DC
-void   fn_8016A2B8(u8* p);                                                 // 0x8016A2B8
+
 void   SgLight_Refresh(u8* obj);                                               // 0x80172E84
 void*  SgLight_Create(s32 a, const void* b);                                  // 0x80172F70
-void   SgList_Remove(void* p);                                               // 0x801731C8
-void   fn_801732B0(u8* p);                                                 // 0x801732B0
-s32    fn_80174C2C(u8* p);                                                 // 0x80174C2C
-void   VideoMode_Init(void);                                                  // 0x80188D24
 
-void   TextureRelease(void* tex);                                          // 0x80184028
+void   VideoMode_Init(void);                                                  // 0x80188D24
 
 extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   sRendDLRecords[];       // 0x80401ADC (submit records, 0x14 bytes each)
@@ -103,76 +99,6 @@ void fn_80150DEC(void) {
     sRendDLBytesLeft = 0;
     sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     sRendDLBalance -= 1;
-}
-
-// 0x80169AA8
-// Releases every entry of the four resource lists (+0x28, +0x10, +0x4, +0x1C) that is owned by
-// arg0: unlinks it and drops its refcount, freeing it when the count reaches zero.
-void fn_80169AA8(u8* arg0) {
-    u8* node = *(u8**)(arg0 + 0x28);
-    while (node != NULL) {
-        u8* item = node - 0x4;
-        node = *(u8**)node;
-        if (*(s32*)(item + 0x10) == 1) {
-            u8* o = *(u8**)(item + 0xC);
-            u8* owner = (o != NULL) ? o - 0x28 : NULL;
-            if (owner == arg0) {
-                SgList_Remove(item + 0x4);
-                s32 rc = *(s32*)(item + 0x10) - 1;
-                *(s32*)(item + 0x10) = rc;
-                if (rc == 0) {
-                    fn_801732B0(item);
-                }
-            }
-        }
-    }
-    node = *(u8**)(arg0 + 0x10);
-    while (node != NULL) {
-        u8* item = node - 0x10;
-        node = *(u8**)node;
-        if (*(s32*)(item + 0x4) == 1) {
-            u8* o = *(u8**)(item + 0x18);
-            u8* owner = (o != NULL) ? o - 0x10 : NULL;
-            if (owner == arg0) {
-                SgList_Remove(item + 0x10);
-                fn_80174C2C(item);
-            }
-        }
-    }
-    node = *(u8**)(arg0 + 0x4);
-    while (node != NULL) {
-        u8* item = node - 0x28;
-        node = *(u8**)node;
-        if (*(s32*)(item + 0x24) == 1) {
-            u8* o = *(u8**)(item + 0x30);
-            u8* owner = (o != NULL) ? o - 0x4 : NULL;
-            if (owner == arg0) {
-                SgList_Remove(item + 0x28);
-                s32 rc = *(s32*)(item + 0x24) - 1;
-                *(s32*)(item + 0x24) = rc;
-                if (rc == 0) {
-                    TextureRelease(item);
-                }
-            }
-        }
-    }
-    node = *(u8**)(arg0 + 0x1C);
-    while (node != NULL) {
-        u8* item = node - 0x4;
-        node = *(u8**)node;
-        if (*(s32*)(item + 0x10) == 1) {
-            u8* o = *(u8**)(item + 0xC);
-            u8* owner = (o != NULL) ? o - 0x1C : NULL;
-            if (owner == arg0) {
-                SgList_Remove(item + 0x4);
-                s32 rc = *(s32*)(item + 0x10) - 1;
-                *(s32*)(item + 0x10) = rc;
-                if (rc == 0) {
-                    fn_8016A2B8(item);
-                }
-            }
-        }
-    }
 }
 
 // 0x8016DFF0

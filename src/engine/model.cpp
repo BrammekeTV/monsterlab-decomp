@@ -1008,3 +1008,43 @@ extern "C" void RenderObjectLight_Init(u8* a3) {
     *(s32*)(a3 + 0x48) = 0;
     *(u8*)(a3 + 0x50) = 0;
 }
+
+extern "C" {
+u8*      RenderObjectWorld_FromLightList(u8* a);                                 // 0x801842C8
+
+void     RenderObjectWorld_RemoveLight(u8* a, u8* b);                          // 0x80184590
+}
+
+extern "C" {
+// 0x8017385C
+// Clears +0x60 of the record, then tail-calls the free function at +4 of the heap object (gSgMem).
+void fn_8017385C(void* p) {
+    *(s32*)((u8*)p + 0x60) = 0;
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
+}
+
+// 0x801DAA74
+// If the owner pointer at a+0x4C matches the owner of b's node (+0x48) and the node type at
+// +0x10 is 1 or 2, calls RenderObjectWorld_RemoveLight on them.
+void fn_801DAA74(u8* a, u8* b) {
+    u8* owner;
+    u8* node;
+    s16 type;
+
+    owner = *(u8**)(a + 0x4C);
+    if (owner == NULL) {
+        return;
+    }
+    node = *(u8**)(b + 0x48);
+    if (node == NULL) {
+        return;
+    }
+    if (RenderObjectWorld_FromLightList(*(u8**)(node + 0xC)) != owner) {
+        return;
+    }
+    type = *(s16*)(node + 0x10);
+    if (type == 1 || type == 2) {
+        RenderObjectWorld_RemoveLight(owner, node);
+    }
+}
+}

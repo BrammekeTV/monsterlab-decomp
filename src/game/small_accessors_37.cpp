@@ -22,7 +22,6 @@ extern "C" u8*  TimeStamp_SetNow(void*);
 extern u8* gSaveSystem;
 extern u8 gStatsTimer[];
 
-extern f32 lbl_805FFD54;
 extern u8* lbl_805FAFB0;
 
 // 0x8004B5EC
@@ -65,11 +64,3 @@ extern "C" void GraveDigging_PlayChatter1(void) {
     if (n <= 1) return;
     Challenge_PlayChatter1();
 }  // lint:ok Challenge_PlayChatter1 is fn_80022F28 in the asm
-
-// 0x801C9148
-extern "C" void fn_801C9148(u8* a3, u8* a4, f32 f1) {
-    f32 d = *(f32*)(a3 + 12) - *(f32*)(a3 + 8);
-    *(f32*)a4 = d;
-    f32 r = lbl_805FFD54 - *(f32*)a3;
-    *(f32*)a4 = d * (lbl_805FFD54 / (f1 * r));
-}

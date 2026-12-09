@@ -8,11 +8,6 @@ extern "C" {
 
 extern "C" {
 
-void* EventPost(s32 id, void* sender);                  // 0x801F3918
-u32   fn_801F38F8(u8* p);                               // 0x801F38F8
-void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                   // 0x801C83AC
-void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
-
 u8*   GetGlobalSettings(void);
 
 BOOL  ZoneIsLoaded(void* world, s32 zone);
@@ -107,35 +102,6 @@ extern "C++" void* gObjDb;          // 0x805FB180
 extern "C++" u8 gWorldState[];      // 0x803E6D00
 
 extern "C" {
-
-// 0x801DC088
-// Detaches the particle effect stored at +0xA8: posts a stop event (0x6A when fn_801F38F8 says
-// so, else 0x69 if the id at +0x30 is valid) and releases the effect via the manager.
-void UnspawnAttachedParticle(void* a0, u32 a1) {
-    u8* p = (u8*)a0;
-    if (p != NULL && *(s32*)(p + 0xA8) != 0) {
-        if (fn_801F38F8(p) != 0) {
-            u8* ev = (u8*)EventPost(0x6A, p);
-            if (ev != NULL) {
-                *(s32*)(ev + 0x4) = 0;
-                *(s32*)(ev + 0x8) = (a1 != 0) ? 2 : 3;
-            }
-        } else if (*(s32*)(p + 0x30) != -1) {
-            u8* ev = (u8*)EventPost(0x69, NULL);
-            if (ev != NULL) {
-                *(s32*)(ev + 0x8) = 0;
-                *(s32*)(ev + 0xC) = (a1 != 0) ? 2 : 3;
-                *(s32*)(ev + 0x4) = *(s32*)(p + 0x30);
-            }
-        }
-        if (a1 != 0) {
-            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(p + 0xA8));
-        } else {
-            fn_801C849C(gParticleEffectMgr, *(u8**)(p + 0xA8));
-        }
-        *(s32*)(p + 0xA8) = 0;
-    }
-}
 
 // Sum of the 13 capacity counters in the global settings (+0x34..+0x64): total zone slots.
 static s32 ZoneSlotCapacity(void) {

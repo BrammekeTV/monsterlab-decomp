@@ -10,8 +10,6 @@ extern "C" {
 
 u32      Crc32_Buffer(u8* data, s32 len);                     // CRC-32
 s32      fn_80220A2C(void);
-u8*      RenderObjectWorld_FromLightList(u8* a);                                 // 0x801842C8
-void     RenderObjectWorld_RemoveLight(u8* a, u8* b);                          // 0x80184590
 
 extern u8   lbl_8047D348[];
 extern void* gCurrentCamera;
@@ -95,31 +93,6 @@ u8* fn_801D6D78(void) {
     *(f32*)(d + 0x28) = *(f32*)(src + 0x28);
     *(f32*)(d + 0x2C) = *(f32*)(src + 0x2C);
     return d;
-}
-
-// 0x801DAA74
-// If the owner pointer at a+0x4C matches the owner of b's node (+0x48) and the node type at
-// +0x10 is 1 or 2, calls RenderObjectWorld_RemoveLight on them.
-void fn_801DAA74(u8* a, u8* b) {
-    u8* owner;
-    u8* node;
-    s16 type;
-
-    owner = *(u8**)(a + 0x4C);
-    if (owner == NULL) {
-        return;
-    }
-    node = *(u8**)(b + 0x48);
-    if (node == NULL) {
-        return;
-    }
-    if (RenderObjectWorld_FromLightList(*(u8**)(node + 0xC)) != owner) {
-        return;
-    }
-    type = *(s16*)(node + 0x10);
-    if (type == 1 || type == 2) {
-        RenderObjectWorld_RemoveLight(owner, node);
-    }
 }
 
 // 0x801DC3AC
