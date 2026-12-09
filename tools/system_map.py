@@ -3,7 +3,7 @@
 
     python tools/system_map.py [--max-gap 0x3000] [--system NAME] [--names]   counts, or the names of one system
 
-A function gets its system from its name (rules below). A function without a rule (an `fn_` name, a `Get`/`Set`
+A function gets its system from tools/system_assign.txt (functions placed by who calls them) or from its name (rules below). A function without a rule (an `fn_` name, a `Get`/`Set`
 accessor) inherits the system of its neighbours when the nearest named function before it and the nearest one after it
 are of the same system and no more than --max-gap bytes apart: the original object files were contiguous in the
 address space. `tools/move_funcs.py --list` supplies the grab-bag functions.
@@ -173,7 +173,23 @@ ADDR_RULES = [('f_script_api', 0x800E4000, 0x80114000), ('f_lightningtower', 0x8
               ('f_netplay', 0x80130000, 0x8014C000)]
 
 
+def assigned():
+    out = {}
+    p = os.path.join(ROOT, 'tools', 'system_assign.txt')
+    if os.path.exists(p):
+        for l in open(p, encoding='utf-8'):
+            if l.strip() and not l.startswith('#'):
+                n, s = l.split()
+                out[n] = s
+    return out
+
+
+ASSIGNED = assigned()
+
+
 def label(name):
+    if name in ASSIGNED:
+        return ASSIGNED[name]
     for sysname, rx in RULES:
         if re.match(rx, name):
             return sysname
