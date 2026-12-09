@@ -22,7 +22,6 @@ void HudShowConversation(void* hud, s32 conversation);     // 0x8001B0B8
 // Globals (addresses as in symbols.txt).
 extern u8 gGame[];
 
-extern u8* lbl_805FAFD8;                                   // global object pointer
 extern u8* gSpawnTable;                                   // global object pointer
 extern u8* gSaveSystem;                                 // save block pointer
 extern u8 gScriptCtx[];                                  // level info block
@@ -33,36 +32,11 @@ extern f32 lbl_80347370[];                                 // float table
 extern f32 lbl_80347360[];                                 // float table
 extern f32 lbl_80347290[];                                 // float table
 
-extern f32 lbl_805FCBB0;
 extern f32 lbl_805FE400;
 extern f32 lbl_805FE404;
 extern f64 lbl_805FE408;
 extern f32 lbl_805FE440;
 extern f32 lbl_805FE444;
-
-// 0x8002DDC0
-s32 StoppedSpinning(void) {
-    u8* obj = lbl_805FAFD8;
-    f32 v;
-
-    if (obj == NULL) {
-        return 0;
-    }
-    v = *(f32*)(obj + 0xAC);
-    if (v < 0.0f) {
-        v = -v;
-    }
-    if (v > lbl_805FCBB0) {
-        *(s32*)(obj + 0x90) = 1;
-        return 0;
-    }
-    if (*(s32*)(obj + 0x90) != 0) {
-        *(s32*)(obj + 0x90) = 0;
-        return 1;
-    }
-    *(s32*)(obj + 0x90) = 0;
-    return 0;
-}
 
 // 0x80075964
 u8* fn_80075964(u8* arg0, s32 arg1) {

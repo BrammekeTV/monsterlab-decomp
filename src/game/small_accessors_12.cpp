@@ -70,11 +70,6 @@ extern "C" void fn_800505B0(u8* a3) {
     *(u32*)(a3 + 0x15C) |= 0x400000u;
 }
 
-// 0x8006D248
-extern "C" void fn_8006D248(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x268) = a4;
-}
-
 // 0x8006FA44
 extern "C" void fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
     *(s32*)(a3 + 0x0) = a4;

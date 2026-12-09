@@ -16,17 +16,6 @@ void  fn_8017493C(void* p);                                         // 0x8017493
 void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
 void  AnimActor_InitSlots(void* p);                                         // 0x8018A5F4
 
-u32   MachineIsOn(void);
-s32   IsFull(void);
-s32   IsNewlyFull(void);
-s32   IsSpinning(void);
-s32   NeedWheelSound(void);
-s32   StoppedSpinning(void);
-void  HighlightSelected(void);
-void  FieldRepairParticleOn(void);
-void  FieldRepairParticleUpdate(void);
-void  FieldRepairParticleOff(void);
-void  PlayHealthRecoverySound(void);
 s32 WeldingOverPlate(u8* arg0);
 void  WeldingGunOffUpdate(ScriptCtx* a0);
 void  WeldingGunOnUpdate(ScriptCtx* a0);
@@ -44,22 +33,6 @@ void  WeldingGunHeatDecrease(u8* a3);
 extern u8*   gSgMem;           // 0x805FB608 (heap-like object, free function at +4)
 
 extern "C" {
-
-// 0x8002D400
-// Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
-s32 fn_8002D400(void) {
-    RegisterScriptFunc("MachineIsOn", 0x1d, (void*)MachineIsOn);
-    RegisterScriptFunc("IsFull", 0x1d, (void*)IsFull);
-    RegisterScriptFunc("IsNewlyFull", 0x1d, (void*)IsNewlyFull);
-    RegisterScriptFunc("IsSpinning", 0x1d, (void*)IsSpinning);
-    RegisterScriptFunc("NeedWheelSound", 0x1d, (void*)NeedWheelSound);
-    RegisterScriptFunc("StoppedSpinning", 0x1d, (void*)StoppedSpinning);
-    RegisterScriptFunc("HighlightSelected", 0x4e, (void*)HighlightSelected);
-    RegisterScriptFunc("FieldRepairParticleOn", 0x4e, (void*)FieldRepairParticleOn);
-    RegisterScriptFunc("FieldRepairParticleUpdate", 0x4e, (void*)FieldRepairParticleUpdate);
-    RegisterScriptFunc("FieldRepairParticleOff", 0x4e, (void*)FieldRepairParticleOff);
-    return RegisterScriptFunc("PlayHealthRecoverySound", 0x4e, (void*)PlayHealthRecoverySound);
-}
 
 // 0x8007919C
 // Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).

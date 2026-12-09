@@ -11,9 +11,6 @@ extern "C" u8*  Limb_Delete(u8*, s32);                           // 0x8004E7D4
 extern "C" u8*  Character_Delete(u8*, s32);                      // 0x8004B754
 extern "C" void AiCharacter_Update(u8*, f32);                    // 0x8005DC04
 
-extern "C" void Challenge_PlayChatter0(void);                    // 0x80022E10
-extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
-
 extern "C" void World_InitZoneSlot(u8*, s32, s32);
 
 extern "C" u8*  fn_8022E3DC(u8*);
@@ -23,7 +20,6 @@ extern u8* gSaveSystem;
 extern u8 gStatsTimer[];
 
 extern f32 lbl_805FFD54;
-extern u8* lbl_805FAFB0;
 
 // 0x8004B5EC
 extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is fn_8004CAB4 in the asm
@@ -51,23 +47,6 @@ extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
 
 // 0x8016E2FC
 extern "C" u8* fn_8016E2FC(void) { return TimeStamp_SetNow(gStatsTimer); }
-
-// The next two start a chatter line when a count of the challenge object is even and above 1.
-// 0x800258C0
-extern "C" void GraveDigging_PlayChatter0(void) {
-    s32 n = *(s32*)(lbl_805FAFB0 + 0xC4);
-    if (n % 2 != 0) return;
-    if (n <= 1) return;
-    Challenge_PlayChatter0();
-}  // lint:ok Challenge_PlayChatter0 is fn_80022E10 in the asm
-
-// 0x800258EC
-extern "C" void GraveDigging_PlayChatter1(void) {
-    s32 n = *(s32*)(lbl_805FAFB0 + 0xAF0);
-    if (n % 2 != 0) return;
-    if (n <= 1) return;
-    Challenge_PlayChatter1();
-}  // lint:ok Challenge_PlayChatter1 is fn_80022F28 in the asm
 
 // 0x801C9148
 extern "C" void fn_801C9148(u8* a3, u8* a4, f32 f1) {

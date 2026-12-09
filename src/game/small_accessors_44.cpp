@@ -35,9 +35,6 @@ extern "C" void PrintIdle(void) {}
 // 0x8002B094
 extern "C" void fn_8002B094(void) {}
 
-// 0x8002D6D4
-extern "C" void HighlightSelected(void) {}
-
 // 0x800445C0
 extern "C" void fn_800445C0(void) {}
 
