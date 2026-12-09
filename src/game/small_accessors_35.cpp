@@ -18,14 +18,6 @@ extern u8  lbl_805FB8A8[];
 
 extern u8  gScriptSigs[];
 
-extern s32 gEventFallbackScriptIndex;
-extern s32 lbl_805F9804;
-extern s32 lbl_805F9808;
-extern u8  lbl_805F980C[];
-extern u8  lbl_805F9810[];
-extern u8  lbl_805F9814[];
-extern u8  lbl_805F9818[];
-extern u8  lbl_805F981C[];
 extern u8  lbl_805F98B0;
 extern u8  lbl_805FBA38;
 extern u8* lbl_805FBA3C;
@@ -111,19 +103,6 @@ extern "C" void fn_802041F4(s32 a3) {
     }
     lbl_805FBB11[0] = 1;
     lbl_805FBB10[0] = 0;
-}
-
-// Stores its eight arguments into eight consecutive cells.
-// 0x801F5270
-extern "C" void fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
-    gEventFallbackScriptIndex = a3;
-    lbl_805F9804 = a4;
-    lbl_805F9808 = a5;
-    *(s32*)lbl_805F980C = a6;
-    *(s32*)lbl_805F9810 = a7;
-    *(s32*)lbl_805F9814 = a8;
-    *(s32*)lbl_805F9818 = a9;
-    *(s32*)lbl_805F981C = a10;
 }
 
 // 0x801FBE38
