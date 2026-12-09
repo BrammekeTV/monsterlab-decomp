@@ -5,7 +5,6 @@
 
 extern s32 lbl_805FAFC8;
 
-extern "C" s32 sRendKeepDLs;
 extern s32 gCameraSetCounter;
 extern s32 lbl_805FB630;
 extern s32 lbl_805FB9D0;
@@ -154,11 +153,6 @@ extern "C" void fn_8002A8CC(void) {
 // 0x801704E8
 extern "C" void fn_801704E8(void) {
     gCameraSetCounter = 0;
-}
-
-// 0x8014E2D8
-extern "C" void fn_8014E2D8(void) {
-    sRendKeepDLs = 0;
 }
 
 // 0x8016DAE8

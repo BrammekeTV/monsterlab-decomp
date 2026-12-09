@@ -9,7 +9,6 @@
 extern "C" {
 void   fn_80142ED0(u8* base, s32 size);                                    // 0x80142ED0 (DCFlushRange)
 
-void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);              // 0x8014ACCC
 u64    TimeStamp_ElapsedMicros(u8* timer);                                             // 0x801425DC
 void   fn_8016A2B8(u8* p);                                                 // 0x8016A2B8
 void   SgLight_Refresh(u8* obj);                                               // 0x80172E84
@@ -38,17 +37,12 @@ extern s32  sRendKeepDLs;           // 0x805FB4E0 (keep-display-lists flag)
 extern s32  sRendKeptDLCount;           // 0x805FB4E8 (kept display-list count)
 extern s32  sRendDLBalance;           // 0x805FB4EC (display-list balance)
 
-extern void* lbl_805FB528;          // 0x805FB528
-extern void* lbl_805FB52C;          // 0x805FB52C
-
 extern u8*  gDefaultLight;           // 0x805FB5DC (default light)
 extern s32  gFrameTimeRingIndex;           // 0x805FB5E0 (frame-time ring index)
 extern s32  gFrameTimeRingCount;           // 0x805FB5E4 (frame-time ring count)
 extern u32  gStatsPrevTimeHi;           // 0x805FB5E8 (previous timer, high word)
 extern u32  gStatsPrevTimeLo;           // 0x805FB5EC (previous timer, low word)
 extern u8   gStatsTimer[];         // 0x805FB5F0 (timer)
-
-extern u8   lbl_8040ADD0[];         // 0x8040ADD0
 
 extern u8   gFrameStats[];         // 0x80412998 (frame stats, 2 x 0x44 + ring at +0xD8)
 
@@ -109,46 +103,6 @@ void fn_80150DEC(void) {
     sRendDLBytesLeft = 0;
     sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     sRendDLBalance -= 1;
-}
-
-// 0x80157494
-// Reads the table of 16-bit pairs at lbl_8040ADD0+0x18 (size from fn_8014ACCC) and interleaves
-// it into the back buffer lbl_805FB52C (4 rows of 0xC0 bytes per pass, 9 passes), then swaps the
-// two buffers lbl_805FB528 / lbl_805FB52C.
-void fn_80157494(void) {
-    s32 sp10 = 0;
-    s32 spC = 0;
-    fn_8014ACCC(4, *(u8*)(lbl_8040ADD0 + 0x9), *(u16*)lbl_8040ADD0, *(u16*)(lbl_8040ADD0 + 0x2), &sp10, &spC, 0, 0);
-    u8* src = *(u8**)(lbl_8040ADD0 + 0x18);
-    DCInvalidateRange(src, sp10);
-    u8* base = (u8*)lbl_805FB52C;
-    for (s32 pass = 0; pass < 9; pass++) {
-        u8* row0 = base;
-        u8* row1 = base + 0xC0;
-        u8* row2 = base + 0x180;
-        u8* row3 = base + 0x240;
-        for (s32 k = 0; k < 0xC; k++) {
-            for (s32 j = 0; j < 4; j++) {
-                *(u16*)(row0 + j * 4)     = *(u16*)(src + 0x00 + j * 2);
-                *(u16*)(row0 + j * 4 + 2) = *(u16*)(src + 0x20 + j * 2);
-                *(u16*)(row1 + j * 4)     = *(u16*)(src + 0x08 + j * 2);
-                *(u16*)(row1 + j * 4 + 2) = *(u16*)(src + 0x28 + j * 2);
-                *(u16*)(row2 + j * 4)     = *(u16*)(src + 0x10 + j * 2);
-                *(u16*)(row2 + j * 4 + 2) = *(u16*)(src + 0x30 + j * 2);
-                *(u16*)(row3 + j * 4)     = *(u16*)(src + 0x18 + j * 2);
-                *(u16*)(row3 + j * 4 + 2) = *(u16*)(src + 0x38 + j * 2);
-            }
-            row0 += 0x10;
-            row1 += 0x10;
-            row2 += 0x10;
-            row3 += 0x10;
-            src += 0x40;
-        }
-        base += 0x300;
-    }
-    void* tmp = lbl_805FB528;
-    lbl_805FB528 = lbl_805FB52C;
-    lbl_805FB52C = tmp;
 }
 
 // 0x80169AA8
