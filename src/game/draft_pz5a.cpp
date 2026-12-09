@@ -7,7 +7,6 @@ extern "C++" void* gEventMgr;            // 0x805FB6C8
 
 extern "C" {
 
-void*  ObjAlloc(u32 size);                                         // 0x801D4414
 BOOL   PadButtonHeld(s32 button);                                  // 0x801474EC
 
 void   StickRead(s32 channel, f32* x, f32* y);                     // 0x80147704
@@ -15,10 +14,7 @@ BOOL   PadButtonPressedEdge(s32 button);                                    // 0
 s32    PadButtonReleasedEdge(s32 button);                                    // 0x8014762C (button released)
 s32    PadChannelState_Get(s32 chan);                                      // 0x801481FC
 
-s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
-
 void*  EntityHandle_Resolve(void* anim, s32 a);                             // 0x801B7198
-void   fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* d, f32* e);  // 0x801B7484
 
 void*  World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
 void*  EventPost(s32 id, void* sender);                            // 0x801F3918
@@ -30,28 +26,6 @@ void   Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);             /
 void   Entity_StopLoopingSound(u8* p);                                         // 0x801B69F8
 
 extern u32  gPadWords[];         // 0x80413410 (3 x 4 pad words: held, pressed, released)
-
-// 0x801B5420
-// Tries to start a path/probe effect for object a: the object's vfunc 0x10 yields a lookup source;
-// Skeleton_FindBoneByHash(src, c) must be >= 0. Allocates a 0x2C-byte record (flag byte +0x1C = f), then
-// fn_801B7484 fills it in. Returns 1 when started, 0 otherwise.
-s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
-    typedef u8* (*SrcFn)(u8*);
-    SrcFn src = *(SrcFn*)(*(u8**)a + 0x10);
-    if (src(a) == NULL) {
-        return 0;
-    }
-    if (Skeleton_FindBoneByHash(src(a), c) < 0) {
-        return 0;
-    }
-    u8* rec = (u8*)ObjAlloc(0x2C);
-    if (rec == NULL) {
-        return 0;
-    }
-    *(u8*)(rec + 0x1C) = (u8)f;
-    fn_801B7484(rec, a, b, Skeleton_FindBoneByHash(src(a), c), d, e);
-    return 1;
-}
 
 // 0x801B9278
 // Per-frame pad state update for a UI input block (dt in f1 is clamped to [0, 0.0333]).

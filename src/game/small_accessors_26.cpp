@@ -6,8 +6,6 @@
 extern f32 lbl_805FD6C4;
 extern f32 lbl_805FD6F0;
 
-extern f32 lbl_805FE170;
-
 extern f32 lbl_805FEC50;
 
 extern f32 lbl_805FF630;
@@ -27,21 +25,6 @@ extern "C" void fn_8007A394(u8* a3) {
 extern "C" void fn_8007BED8(u8* a3) {
     f32 t0 = lbl_805FD6F0;
     *(f32*)(a3 + 0x390) = t0;
-}
-
-// 0x800B5990
-extern "C" void fn_800B5990(u8* a3) {
-    f32 t0 = lbl_805FE170;
-    *(s32*)(a3 + 0x0) = 0;
-    *(f32*)(a3 + 0x2c) = t0;
-    *(s32*)(a3 + 0x30) = 0;
-}
-
-// 0x800B5B30
-extern "C" void fn_800B5B30(u8* a3) {
-    f32 t0 = lbl_805FE170;
-    *(s32*)(a3 + 0x0) = 0;
-    *(f32*)(a3 + 0x2c) = t0;
 }
 
 // 0x8010B16C

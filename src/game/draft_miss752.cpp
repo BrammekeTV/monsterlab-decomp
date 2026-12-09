@@ -8,54 +8,11 @@ extern "C" {
 
 extern "C" {
 
-s32   Experiment_GetGrade(void* ray);                                                                // 0x80070458 (ignores its argument)
-
-s32   fn_800B964C(u8* obj);                                                                   // 0x800B964C
-f32   fn_800B9914(u8* obj);                                                                   // 0x800B9914
-
-extern f32 lbl_80346208[];      // 0x80346208 (f32 table indexed by Experiment_GetGrade)
-
 }
 
 typedef s32  (*VirtPtrFn)(u8*, u8*);
 
 extern "C" {
-
-// 0x800B66F0
-// Scans the 5 slots at +0x2DC for the entry of kind arg1; returns 0 if it is within tolerance of +0x2C4,
-// else 1/2 (above/below) when the slot index equals the selected index (+0x2F8/+0x2FC/+0x300 for kind 0/1/2),
-// default 1.
-s32 fn_800B66F0(u8* arg0, s32 arg1) {
-    s32 sel = -1;
-    switch (arg1) {
-    case 0: sel = *(s32*)(arg0 + 0x2F8); break;
-    case 1: sel = *(s32*)(arg0 + 0x2FC); break;
-    case 2: sel = *(s32*)(arg0 + 0x300); break;
-    }
-    s32 result = 1;
-    u8* slot = arg0;
-    s32 i;
-    for (i = 0; i < 5; i++) {
-        u8** ent = *(u8***)(slot + 0x2DC);
-        if (ent != NULL && arg1 == fn_800B964C(*ent)) {
-            f32 pos = fn_800B9914(**(u8***)(slot + 0x2DC));
-            result = 0;
-            f32 diff = pos - *(f32*)(arg0 + 0x2C4);
-            f32 ad = (f32)fabs(diff);
-            if (ad < 0.011111111f * lbl_80346208[Experiment_GetGrade(NULL /* stale r3 */)]) {
-                result = 0;
-            } else if (sel == i) {
-                if (diff > 0.0f) {
-                    result = 1;
-                } else {
-                    result = 2;
-                }
-            }
-        }
-        slot += 4;
-    }
-    return result;
-}
 
 // 0x800C2628
 // Tail call: virtual slot 0x20 of the vtable at a+0xC, called with (a, b's +0x9C node's +8 value or NULL).

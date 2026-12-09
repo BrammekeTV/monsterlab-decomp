@@ -76,14 +76,6 @@ extern "C" u8* fn_800A43A8(u8* a3, s32 a4, s32 a5) {
     return *(u8**)(entry + 0x2E8);
 }
 
-// 0x800B6328
-// Stores a4 at +0x2DC of the entry a5 of the table at a3 and returns that entry's address.
-extern "C" u8* fn_800B6328(u8* a3, u8* a4, s32 a5) {
-    u8* entry = a3 + ((u32)a5 << 2);
-    *(u8**)(entry + 0x2DC) = a4;
-    return entry;
-}
-
 // 0x800B66E0
 extern "C" u32 fn_800B66E0(s32 a3, s32 a4, s32 a5) {
     u8* entry = (u8*)(uintptr_t)(u32)a3 + ((u32)a5 << 2);

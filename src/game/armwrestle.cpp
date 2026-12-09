@@ -2202,3 +2202,384 @@ void* ArmWrestleLightBase_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) 
     return arg0;
 }
 }
+
+#include "revolution.h"
+
+extern "C" {
+void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                      // 0x801B737C
+
+void  fn_801B75AC(void* p);                                               // 0x801B75AC
+}
+
+extern f32 lbl_805FE194;
+
+extern f32 lbl_805FE198;
+
+extern f32 lbl_805FE19C;
+
+extern f32 lbl_805FE1A0;
+
+extern f32 lbl_803460A8[];
+
+extern "C" {
+void*  ObjAlloc(u32 size);                                         // 0x801D4414
+
+s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
+
+void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e);  // 0x801B7484
+}
+
+// 0x800B5990
+extern "C" void fn_800B5990(u8* a3) {
+    f32 t0 = lbl_805FE170;
+    *(s32*)(a3 + 0x0) = 0;
+    *(f32*)(a3 + 0x2c) = t0;
+    *(s32*)(a3 + 0x30) = 0;
+}
+
+// 0x800B5B20
+extern "C" void fn_800B5B20(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x2C) = f1;
+    *(s32*)(a3 + 0x0) = 1;
+}
+
+// 0x800B5B30
+extern "C" void fn_800B5B30(u8* a3) {
+    f32 t0 = lbl_805FE170;
+    *(s32*)(a3 + 0x0) = 0;
+    *(f32*)(a3 + 0x2c) = t0;
+}
+
+// 0x800B5B44
+extern "C" f32 fn_800B5B44(u8* a3) {
+    return *(f32*)(a3 + 0x2C);
+}
+
+// 0x800B5B4C
+extern "C" s32 fn_800B5B4C(u8* a3) {
+    return *(s32*)(a3 + 0);
+}
+
+// 0x800B6328
+// Stores a4 at +0x2DC of the entry a5 of the table at a3 and returns that entry's address.
+extern "C" u8* fn_800B6328(u8* a3, u8* a4, s32 a5) {
+    u8* entry = a3 + ((u32)a5 << 2);
+    *(u8**)(entry + 0x2DC) = a4;
+    return entry;
+}
+
+extern "C" {
+// 0x800B6510
+// Drains +0x2F4 by delta = m * farg0, where m is farg1 or, when farg1 is the 0 constant, a table value
+// picked by Experiment_GetGrade. Adds delta to +0x2F0 and clamps +0x2F4 at 0.
+void fn_800B6510(u8* p, f32 farg0, f32 farg1) {
+    f32 m = farg1;
+    if (farg1 == lbl_805FE178) {
+        m = lbl_803460B8[Experiment_GetGrade(p)];
+    }
+    f32 delta = m * farg0;
+    f32 left = *(f32*)(p + 0x2F4) - delta;
+    *(f32*)(p + 0x2F4) = left;
+    *(f32*)(p + 0x2F0) = *(f32*)(p + 0x2F0) + delta;
+    if (left < lbl_805FE178) {
+        *(f32*)(p + 0x2F4) = lbl_805FE178;
+    }
+}
+
+// 0x800B6598
+// Advances the value at +0x2F4 by a ray-table step (scaled by farg0) and clamps +0x2F4 and +0x2F0.
+void fn_800B6598(u8* arg0, f32 farg0, f32 farg1) {
+    void* r3 = arg0;
+    f32 step = farg1;
+    if (farg1 == lbl_805FE178) {
+        s32 idx = Experiment_GetGrade(r3);
+        step = lbl_803460C8[idx];
+        r3 = (void*)(uintptr_t)idx;   // the asm passes the index on as r3
+    }
+    f32 delta = step * farg0;
+    *(f32*)(arg0 + 0x2F4) = *(f32*)(arg0 + 0x2F4) + delta;
+    *(f32*)(arg0 + 0x2F0) = *(f32*)(arg0 + 0x2F0) - delta;
+    s32 idx2 = Experiment_GetGrade(r3);
+    if (*(f32*)(arg0 + 0x2F4) > lbl_803460D8[idx2]) {
+        s32 idx3 = Experiment_GetGrade((void*)(uintptr_t)idx2);
+        *(f32*)(arg0 + 0x2F4) = lbl_803460D8[idx3];
+    }
+    if (*(f32*)(arg0 + 0x2F0) < lbl_805FE178) {
+        *(f32*)(arg0 + 0x2F0) = lbl_805FE178;
+    }
+}
+}
+
+// 0x800B66D0
+extern "C" s32 fn_800B66D0(u8* a3) {
+    return *(s32*)(a3 + 0x2B8);
+}
+
+// 0x800B66D8
+extern "C" void fn_800B66D8(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x2C0) = a4;
+}
+
+extern "C" {
+// 0x800B66F0
+// Scans the 5 slots at +0x2DC for the entry of kind arg1; returns 0 if it is within tolerance of +0x2C4,
+// else 1/2 (above/below) when the slot index equals the selected index (+0x2F8/+0x2FC/+0x300 for kind 0/1/2),
+// default 1.
+s32 fn_800B66F0(u8* arg0, s32 arg1) {
+    s32 sel = -1;
+    switch (arg1) {
+    case 0: sel = *(s32*)(arg0 + 0x2F8); break;
+    case 1: sel = *(s32*)(arg0 + 0x2FC); break;
+    case 2: sel = *(s32*)(arg0 + 0x300); break;
+    }
+    s32 result = 1;
+    u8* slot = arg0;
+    s32 i;
+    for (i = 0; i < 5; i++) {
+        u8** ent = *(u8***)(slot + 0x2DC);
+        if (ent != NULL && arg1 == fn_800B964C(*ent)) {
+            f32 pos = fn_800B9914(**(u8***)(slot + 0x2DC));
+            result = 0;
+            f32 diff = pos - *(f32*)(arg0 + 0x2C4);
+            f32 ad = (f32)fabs(diff);
+            if (ad < 0.011111111f * lbl_80346208[Experiment_GetGrade(NULL /* stale r3 */)]) {
+                result = 0;
+            } else if (sel == i) {
+                if (diff > 0.0f) {
+                    result = 1;
+                } else {
+                    result = 2;
+                }
+            }
+        }
+        slot += 4;
+    }
+    return result;
+}
+}
+
+// 0x800B6848
+extern "C" s32 fn_800B6848(u8* a3) {
+    return *(s32*)(a3 + 0x2B4);
+}
+
+// 0x800B68B8
+extern "C" f32 fn_800B68B8(u8* a3) {
+    return *(f32*)(a3 + 0x2C4);
+}
+
+extern "C" {
+// 0x800B68C0
+// Adjusts the value at +0x2A0 by the event amount (arg1 2 = add, 1 = subtract), decays it,
+// fires a sound on a large jump, and syncs +0x2A4 to it.
+void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
+    if (arg1 == 2) {
+        *(f32*)(arg0 + 0x2A0) = *(f32*)(arg0 + 0x2A0) + farg0 * farg1;
+    } else if (arg1 == 1) {
+        *(f32*)(arg0 + 0x2A0) = *(f32*)(arg0 + 0x2A0) - farg0 * farg1;
+    }
+    f32 v = *(f32*)(arg0 + 0x2A0);
+    v = v - (lbl_805FE194 * v * farg1);
+    *(f32*)(arg0 + 0x2A0) = v;
+    s32 r0 = 0;
+    if (v > lbl_805FE198 && v < lbl_805FE19C) r0 = 1;
+    if (r0 != 0) *(f32*)(arg0 + 0x2A0) = lbl_805FE178;
+
+    s32 r3 = fn_800B66F0(arg0, 0);
+    if (r3 == 0 && *(f32*)(arg0 + 0x2A0) != lbl_805FE178) {
+        f32 v2 = *(f32*)(arg0 + 0x2A0);
+        s32 idx = Experiment_GetGrade(0);
+        v2 = v2 - (farg1 * (v2 * lbl_803460A8[idx]));
+        *(f32*)(arg0 + 0x2A0) = v2;
+        s32 r0b = 0;
+        if (v2 > lbl_805FE198 && v2 < lbl_805FE19C) r0b = 1;
+        if (r0b != 0) *(f32*)(arg0 + 0x2A0) = lbl_805FE178;
+    }
+
+    f32 a4 = *(f32*)(arg0 + 0x2A4);
+    f32 a0 = *(f32*)(arg0 + 0x2A0);
+    if ((a4 * a0) < lbl_805FE178 && fabsf(a0 - a4) > lbl_805FE1A0) {
+        if (gVoiceSfxHandle == NULL) {
+            void* h = MemAllocCounted(1);
+            if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
+            gVoiceSfxHandle = h;
+        }
+        PlaySound(0x42A93043U, 0, 0, 0, 0, 1);
+    }
+    f32 cur = *(f32*)(arg0 + 0x2A0);
+    if (fabsf(cur - *(f32*)(arg0 + 0x2A4)) > lbl_805FE1A0) {
+        *(f32*)(arg0 + 0x2A4) = cur;
+    }
+}
+}
+
+// 0x800B7198
+extern "C" f32 fn_800B7198(u8* a3) {
+    return *(f32*)(a3 + 0x2A0);
+}
+
+// 0x800B71A0
+extern "C" f32 fn_800B71A0(u8* a3) {
+    return *(f32*)(a3 + 0x29C);
+}
+
+// 0x800B71A8
+extern "C" f32 fn_800B71A8(u8* a3) {
+    return *(f32*)(a3 + 0x2F0);
+}
+
+// 0x800B7464
+extern "C" f32 fn_800B7464(u8* a3) {
+    return *(f32*)(a3 + 0x2F4);
+}
+
+// 0x800B79D8
+extern "C" void fn_800B79D8(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x264) = *(f32*)(a3 + 0x264) + f1;
+}
+
+// 0x800B7C64
+extern "C" void fn_800B7C64(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x264) = *(f32*)(a3 + 0x264) + f1;
+}
+
+extern "C" {
+// 0x800B8708
+// Tests the record named by hash arg2 (position = its translation row at +0x2C..0x34) against arg1; on a hit
+// clears bit 0 of arg1's entity flags.
+s32 fn_800B8708(u8* arg0, u8* arg1, u32 arg2) {
+    f32 v[3];
+    u32 idx = (u32)AttachedEffects_FindRecord(arg0 + 0x94, arg2);
+    u8* rec = *(u8**)(arg0 + 0x98) + idx * 0xC8;
+    f32 z = 0.0f;
+    v[0] = *(f32*)(rec + 0x2C) + (*(f32*)(rec + 0x20) * z + (*(f32*)(rec + 0x8) * z + *(f32*)(rec + 0x14) * z));
+    v[1] = *(f32*)(rec + 0x30) + (*(f32*)(rec + 0x24) * z + (*(f32*)(rec + 0xC) * z + *(f32*)(rec + 0x18) * z));
+    v[2] = *(f32*)(rec + 0x34) + (*(f32*)(rec + 0x28) * z + (*(f32*)(rec + 0x10) * z + *(f32*)(rec + 0x1C) * z));
+    if (fn_801B5510(arg0, arg1, *(s32*)(rec + 0x4), v, 1) != 0) {
+        u8* e = *(u8**)(arg1 + 0x4);
+        *(u32*)(e + 0x20) &= 0xFFFFFFFE;
+        return 1;
+    }
+    return 0;
+}
+}
+
+// 0x800B8A3C
+// Stores a4 at +0x2E0. When a4 is 0 the flag at +0x2E4 becomes -1; when it is 1 the flag becomes 1.
+extern "C" void fn_800B8A3C(u8* a3, s32 a4) {
+    if (a4 == 0) {
+        *(s32*)(a3 + 0x2E4) = -1;
+    } else if (a4 == 1) {
+        *(s32*)(a3 + 0x2E4) = 1;
+    }
+    *(s32*)(a3 + 0x2E0) = a4;
+}
+
+// 0x800B964C
+extern "C" s32 fn_800B964C(u8* a3) {
+    return *(s32*)(a3 + 0x278);
+}
+
+// 0x800B990C
+extern "C" void fn_800B990C(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x2A0) = f1;
+}
+
+// 0x800B9914
+extern "C" f32 fn_800B9914(u8* a3) {
+    return *(f32*)(a3 + 0x29C);
+}
+
+// 0x800B998C
+extern "C" u32 fn_800B998C(u8* a3) {
+    return *(u8*)(a3 + 0x2A8);
+}
+
+// 0x800B9994
+extern "C" void fn_800B9994(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x2A4) = f1;
+}
+
+extern "C" {
+// 0x800B999C
+// Stores the flag byte at +0x2A9 (cleared when the byte at +0x2A8 is 0). When arg2 is set and
+// a current entry exists, writes the chosen float (1.0 or 0.0 by the flag) to +0x2AC and to the
+// entry's sub-record at +0x44.
+void fn_800B999C(u8* arg0, s32 arg1, s32 arg2) {
+    f32 v;
+    s32 idx;
+    u8* rec;
+    u8* sub;
+
+    *(u8*)(arg0 + 0x2A9) = (u8)arg1;
+    if (*(u8*)(arg0 + 0x2A8) == 0) {
+        *(u8*)(arg0 + 0x2A9) = 0;
+    }
+    if (arg2 == 0) return;
+
+    if (*(u8*)(arg0 + 0x2A9) != 0) {
+        v = lbl_805FE20C;
+    } else {
+        v = lbl_805FE208;
+    }
+    idx = *(s32*)(arg0 + 0x278);
+    if (idx == -1) return;
+
+    *(f32*)(arg0 + 0x2AC) = v;
+    rec = *(u8**)(arg0 + 0x264 + idx * 4);
+    sub = *(u8**)(rec + 0x90);
+    *(f32*)(sub + 0x44) = v;
+}
+}
+
+// 0x800B9A78
+extern "C" u32 fn_800B9A78(u8* a3) {
+    return *(u8*)(a3 + 0x2A9);
+}
+
+extern "C" {
+// 0x801B5420
+// Tries to start a path/probe effect for object a: the object's vfunc 0x10 yields a lookup source;
+// Skeleton_FindBoneByHash(src, c) must be >= 0. Allocates a 0x2C-byte record (flag byte +0x1C = f), then
+// fn_801B7484 fills it in. Returns 1 when started, 0 otherwise.
+s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
+    typedef u8* (*SrcFn)(u8*);
+    SrcFn src = *(SrcFn*)(*(u8**)a + 0x10);
+    if (src(a) == NULL) {
+        return 0;
+    }
+    if (Skeleton_FindBoneByHash(src(a), c) < 0) {
+        return 0;
+    }
+    u8* rec = (u8*)ObjAlloc(0x2C);
+    if (rec == NULL) {
+        return 0;
+    }
+    *(u8*)(rec + 0x1C) = (u8)f;
+    fn_801B7484(rec, a, b, Skeleton_FindBoneByHash(src(a), c), d, e);
+    return 1;
+}
+
+// 0x801B7484
+// Sets up a node from a, b with start vector pos (+0x10) and end vector e (+0x20), then finalizes it.
+void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
+    if (a == NULL) {
+        return;
+    }
+    Entity_LinkChild(self, a, b, 0);
+    *(f32*)(self + 0x10) = pos[0];
+    *(f32*)(self + 0x14) = pos[1];
+    *(f32*)(self + 0x18) = pos[2];
+    *(s32*)(self + 0xC) = idx;
+    *(f32*)(self + 0x20) = e[0];
+    *(f32*)(self + 0x24) = e[1];
+    *(f32*)(self + 0x28) = e[2];
+    *(u8*)(self + 0x1D) = 1;
+    fn_801B75AC(self);
+}
+}
+
+// 0x801FA0A0
+extern "C" void fn_801FA0A0(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0xF8) = f1;
+}
