@@ -411,6 +411,13 @@ extern "C" f32 PortCullHalfWidth(f32 hx, f32 hy) {
 }
 extern "C" void* gCurrentCamera;
 extern "C" f32 PortPointer3DScale(void) { return PortPointer3DScaleFor(gCurrentCamera); }
+// The pointer (console units, as PortGfxPointer makes them) as ratios across the drawn picture, 0..1 from the left and
+// from the top: where the mouse is on the picture, for code that puts something of the 3D picture under it (the
+// Weld-O-Tron's gun, welding.cpp).
+extern "C" void PortPointerPictureRatio(f32 px, f32 py, f32* rx, f32* ry) {
+    *rx = 0.5f + 0.5f * (gPortSettings.wide && !gPortSettings.stretchUi ? px * 0.75f : px);
+    *ry = 0.5f + 0.5f * py * PORT_POINTER_Y_SCALE;
+}
 
 // A point of the 3D picture (x as a ratio 0..1 across it, as View_ProjectPointRatios gives it) as the 2D layer's ratio:
 // 2D that the game puts over a 3D position (the battle's floating numbers) lands on it in widescreen too. Only for
