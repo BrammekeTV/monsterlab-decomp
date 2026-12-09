@@ -18,11 +18,6 @@ extern "C" u8* fn_8004B584(u8* a3) {
     return a3 + 0x6D8;
 }
 
-// 0x800505A8
-extern "C" u8* fn_800505A8(u8* a3) {
-    return a3 + 0x1C8;
-}
-
 // 0x800526DC
 extern "C" u8* fn_800526DC(u8* a3) {
     return *(u8**)(a3 + 4);

@@ -12,22 +12,9 @@ extern "C" {
 
 extern "C" {
 
-void* memcpy(void* d, const void* s, size_t n);
-
 u8*   GetGlobalSettings(void);                                          // 0x801D2BF8
-void* HashTableFind(void* table, u32 hash);                             // 0x801DB32C
 
 void* World_FindEntityType16(void);                                                // 0x800E60BC
-void* fn_801F06FC(void);                                                // 0x801F06FC
-
-u8* XNonInventoryMonster_Construct(u8* arg0);                                             // 0x8020EAD4
-void  Opponent_InitPartSlots(u8* dst, u8* src);                                    // 0x8020EDF0
-void  OwnedMonster_Delete(u8* p, s32 del);                                      // 0x8020EB44
-void  Battle_StoreFighters(u8* a, u8* b, u8* c);                                 // 0x8003E000
-void  fn_80133698(void* world, s32 zone);                               // 0x80133698
-s32   ZoneLoadAsync(void* world, s32 zone, int a, void (*done)(void*, void*), s32 arg);   // 0x80132098
-void  CombatPartZone_MarkLoaded(void* a, void* b);                                    // 0x8003DB60
-s32   Entity_CompositeCharacterPart_CopyState(u8* obj, u8* other);                                    // 0x8004FCB4
 
 void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);        // 0x801C4B90
@@ -47,8 +34,7 @@ extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
 extern u8   gEffectTable[];         // 0x8047C7AC
-extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
-extern s32  lbl_805FB034;           // 0x805FB034
+
 extern "C++" s32  lbl_805FB090;           // 0x805FB090 (call counter, small_8004b.cpp)
 extern "C++" void* lbl_805FB094;          // 0x805FB094 (cached pointer, small_8004b.cpp)
 extern "C++" u8   lbl_805FB098;           // 0x805FB098
@@ -70,11 +56,6 @@ extern s32  lbl_805F8658;           // 0x805F8658
 extern u8   sCombatHudEnabled;           // 0x805F865C
 extern u8 lbl_805F865D;         // 0x805F865D
 
-extern s32  lbl_805F84E0;           // 0x805F84E0
-extern s32  lbl_805F84E4;           // 0x805F84E4
-extern s32  lbl_805F84E8;           // 0x805F84E8
-extern s32  lbl_805FB03C;           // 0x805FB03C
-extern s32  lbl_805FB040;           // 0x805FB040
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 
 extern u8*  gEventTargetList;           // 0x805FB2E8
@@ -88,76 +69,6 @@ extern "C++" s32   gSelectedPart;       // 0x805F8650
 extern "C++" s32   gHighlightedAction;  // 0x805F8654
 
 extern "C" {
-
-// 0x8003D964
-// Builds two 0x13C-byte records from the game-db template at (db+0xC)->+0x9180 + 0xD8 (0x48 bytes
-// each; the first with five fields overridden by globals), tags both with 6 at +0x44, hands
-// them to Battle_StoreFighters and destroys them.
-void fn_8003D964(u8* obj) {
-    u8 a[0x13C];
-    u8 b[0x13C];
-    u8 t1[0x48];
-    u8 t2[0x48];
-    XNonInventoryMonster_Construct(a);
-    XNonInventoryMonster_Construct(b);
-    u8* tmpl = *(u8**)(gGameDb->data + 0x9180);
-    memcpy(t1, tmpl + 0xd8, 0x48);
-    *(s32*)(t1 + 0x14) = lbl_805F84E0;
-    *(s32*)(t1 + 0x1c) = lbl_805FB03C;
-    *(s32*)(t1 + 0x30) = lbl_805FB040;
-    *(s32*)(t1 + 0x2c) = lbl_805F84E8;
-    *(s32*)(t1 + 0x0c) = lbl_805F84E4;
-    memcpy(t2, tmpl + 0xd8, 0x48);
-    Opponent_InitPartSlots(a, t1);
-    *(s32*)(a + 0x44) = 6;
-    Opponent_InitPartSlots(b, t2);
-    *(s32*)(b + 0x44) = 6;
-    Battle_StoreFighters(obj, a, b);
-    OwnedMonster_Delete(b, -1);
-    OwnedMonster_Delete(a, -1);
-}
-
-// 0x8003DB78
-// Looks up the resource-table entry whose +4 equals `hash` (searching from index 0, or index `a`
-// when b == 0), claims it (count++ at +0), and for b == 0 kicks off an async zone load.
-// Returns the entry's object, or the hashed fallback when only a busy entry was found.
-void* PartResource_Acquire(u32 hash, s32 a, s32 b) {
-    u8* obj = NULL;
-    s32 busy = 0;
-    s32 idx = 0;
-    u8* q = **(u8***)((u8*)fn_801F06FC() + 8);
-    s32 n = *(s32*)(q + 0x48);
-    for (s32 i = 0; i < n; i++) {
-        u8* ent = *(u8**)(*(u8**)(q + 0x44) + i * 4);
-        if (ent != NULL && hash == *(u32*)(ent + 4)) {
-            if (b == 0) idx += a;
-            u8* slot = *(u8**)(*(u8**)(q + 0x44) + idx * 4);
-            s32 cnt = *(s32*)slot;
-            if (cnt <= 0) {
-                *(s32*)slot = cnt + 1;
-                u8* e2 = *(u8**)(*(u8**)(q + 0x44) + idx * 4);
-                obj = *(u8**)(e2 + 8);
-                if (b == 0) {
-                    s32 zone = *(s32*)(e2 + 0xc);
-                    fn_80133698(gWorldState, zone);
-                    gCombatPartZoneLoaded[lbl_805FB034] = 0;
-                    ZoneLoadAsync(gWorldState, zone, 1, CombatPartZone_MarkLoaded, lbl_805FB034);
-                    lbl_805FB034 += 1;
-                }
-            } else {
-                busy = *(s32*)(slot + 8);
-            }
-            break;
-        }
-        idx++;
-    }
-    if (obj == NULL && busy != 0) {
-        u8* zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + gZoneResourceSize;
-        obj = (u8*)HashTableFind(zr + 0xe4, 0x2c733c94u);
-        Entity_CompositeCharacterPart_CopyState(obj, (u8*)(intptr_t)busy);
-    }
-    return obj;
-}
 
 // 0x80044CDC
 // Resets the combat part-selection HUD state (lbl_803C5240 block and the 0x805FB0xx flags) and,

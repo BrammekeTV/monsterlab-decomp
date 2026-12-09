@@ -9,37 +9,6 @@ f32    sinf(f32 x);                                                            /
 s32    World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 
 extern u8 gWorldState[];      // 0x803E6D00
-extern u8 lbl_80348F38[];     // 0x80348F38 (dispatch tables: +0x24 set, +0x30 get, indexed by type byte * 4)
-
-typedef s32 (*TblGetFn)(void* obj, s32 key);
-typedef void (*TblSetFn)(void* obj, s32 key, s32 val);
-
-// 0x8003EA7C
-// Initialises the 26-byte record slot for a new entry: bumps the count at key 0x3C, then writes
-// the default values of the per-entry keys through the type's setter table.
-void fn_8003EA7C(u8* arg0) {
-    if (arg0 != NULL) {
-        u8* tbl = lbl_80348F38 + *(u8*)(arg0 + 0xC) * 4;
-        s32 n = (*(TblGetFn*)(tbl + 0x30))(*(void**)(arg0 + 0x8), 0x3C);
-        s32 base;
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), 0x3C, n + 1);
-        base = n * 0x1A;
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x158, 0);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x160, 0);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x161, 0);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x162, 0xF);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x163, 0xF);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x164, 0xF);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x165, 0xF);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x15C, 0);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x169, 0);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x16A, 0);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x16B, 7);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x16C, 7);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x16D, 7);
-        (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x16E, 6);
-    }
-}
 
 // 0x800DE2AC
 // Height of the ground below an actor's next position (negative = distance down), 0 if none.

@@ -7,7 +7,7 @@
 extern "C" s32  UIScreen_FixupNode(s32, u8*);                    // 0x8019914C
 extern "C" s32  UIList_Realloc(u8*, void*, s32);                 // 0x80195608
 extern "C" void CharacterSetLimbPart(u8*, s32, void*);           // 0x8004CAB4
-extern "C" u8*  Limb_Delete(u8*, s32);                           // 0x8004E7D4
+
 extern "C" u8*  Character_Delete(u8*, s32);                      // 0x8004B754
 extern "C" void AiCharacter_Update(u8*, f32);                    // 0x8005DC04
 
@@ -27,9 +27,6 @@ extern u8* lbl_805FAFB0;
 
 // 0x8004B5EC
 extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is fn_8004CAB4 in the asm
-
-// 0x800505E8
-extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4); }  // lint:ok Limb_Delete is fn_8004E7D4 in the asm
 
 // 0x8004E58C
 extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
