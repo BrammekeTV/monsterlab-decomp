@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "01:31",
+   "text": "With the minimap mod on, I.G.O.R. gets a Map button that opens a larger map of the area (#580)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "01:25",
    "text": "I.G.O.R. can now get extra buttons from mods, each opening its own screen built from I.G.O.R.'s own widgets (#579). In the mod tool, the black hole head's effects can be edited on a timeline, its lights are listed by name, and Show in 3D previews them (#573)."
   },
