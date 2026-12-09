@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "01:25",
+   "text": "I.G.O.R. can now get extra buttons from mods, each opening its own screen built from I.G.O.R.'s own widgets (#579). In the mod tool, the black hole head's effects can be edited on a timeline, its lights are listed by name, and Show in 3D previews them (#573)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "00:41",
    "text": "The black hole head's Singularity Beam is now its own attack with its own animation: the beam hits the whole enemy at the moment of impact (#578). A new minimap mod shows a map of the area in a screen corner, snapping to the edge at 16:9, and mods can now draw their own overlays and ask where things are in the world (#577)."
   },
