@@ -59,16 +59,6 @@ extern "C" void fn_80142ED0(u8* a3, s32 a4) {
     DCFlushRange(a3, (u32)a4);
 }
 
-// 0x80142EEC
-extern "C" void* fn_80142EEC(s32 a3) {
-    return fn_80330D80(a3);
-}
-
-// 0x80142EF0
-extern "C" void fn_80142EF0(u8* a3) {
-    fn_80330E20(a3);
-}
-
 // 0x80146A74
 extern "C" void fn_80146A74(void) {  // lint:ok callers ignore the result of DVDInit
     DVDInit();

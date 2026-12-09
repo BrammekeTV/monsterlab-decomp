@@ -85,15 +85,6 @@ extern "C" s32 fn_801A3A10(u8* a3) {
     return fn_8019555C(p);
 }
 
-// Hands out the next 28-byte entry of a pool of 4096, or null when it is full.
-// 0x80183FA0
-extern "C" u8* fn_80183FA0(u8* a3) {
-    s32 n = *(s32*)(a3 + 0x38);
-    if (n >= 4096) return 0;
-    *(s32*)(a3 + 0x38) = n + 1;
-    return *(u8**)(a3 + 0x2C) + n * 28;
-}
-
 // 0x801DB194
 extern "C" void* fn_801DB194(u8* a3) {
     u8* p = *(u8**)(a3 + 4);

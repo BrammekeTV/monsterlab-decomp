@@ -18,8 +18,7 @@ s32      DisplayList_BytesWritten(void* p);                                     
 void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
 void     PassStateRecords_Create(void);                                                            // 0x80182A1C
 void     fn_8017A56C(void);                                                            // 0x8017A56C
-void     fn_8017A614(void);                                                            // 0x8017A614
-void     fn_80182AB8(void);                                                            // 0x80182AB8
+
 void     UIAtlas_DrawEntry(void* a, void* b, void* c, s32 idx);                              // 0x80187E90
 void     UILayer_DrawRects(void* a, void* b, void* c, s32 idx);                              // 0x80188768
 void     UIOverlay_EndPass(void);                                                            // 0x80188FC0
@@ -116,13 +115,6 @@ void fn_801719DC(u8* arg0) {
 void fn_801762E8(void) {
     PassStateRecords_Create();
     fn_8017A56C();
-}
-
-// 0x8017630C
-// Runs the two teardown helpers for the 0x8017Axxx / 0x80182Axx subsystem.
-void fn_8017630C(void) {
-    fn_8017A614();
-    fn_80182AB8();
 }
 
 // 0x801842E0

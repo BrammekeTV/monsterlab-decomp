@@ -61,14 +61,6 @@ extern "C" void fn_8019C710(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
 }
 
-// 0x80175C10
-extern "C" void fn_80175C10(u8* a3, f32 f1, f32 f2, f32 f3, f32 f4) {
-    *(f32*)(a3 + 0x0) = f1;
-    *(f32*)(a3 + 0x4) = f2;
-    *(f32*)(a3 + 0x8) = f3;
-    *(f32*)(a3 + 0xC) = f4;
-}
-
 // 0x80142EE0
 extern "C" s32 fn_80142EE0(void) {
     return 0x4000;
