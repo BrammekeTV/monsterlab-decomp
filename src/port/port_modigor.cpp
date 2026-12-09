@@ -32,6 +32,7 @@
 #include "port/port_mods.h"
 
 extern "C++" void* gScreenSets;                     // 0x805FB654: the UI's screen sets (+0x7C: the pointer's cursor widget)
+extern "C" void PlayGlobalGroupSound_NoLoad(u32 hash);   // the script call I.G.O.R.'s tabs play their sounds with
 extern "C" f32 PortUiPickX(u8* obj, f32 x);        // port_gx.cpp: the pointer's x as a widget moved at 16:9 sees it
 extern "C" {
 void* ScreenSetsCurrent(void* sets);                // 0x8018D1E4
@@ -109,6 +110,7 @@ struct State {
     int pendingOpen = -1;       // A on a button: its screen opens at the next KPADRead (not while the UI walks its stack)
     BOOL pendingBack = FALSE;   // A on the back arrow
     int scroll = 0;             // "text": the first line shown
+    int soundOver = -1;         // what the pointer was on last frame (a button, kMaxTiles: the back arrow; -1: neither)
     int labelOf = -1;           // the button the label names (-1: hidden)
     u8* look[kMaxTiles][3] = {};    // each button's textures (TileTexture)
     u8* anchor = NULL;          // the tabs' group the buttons are in
@@ -409,6 +411,8 @@ BOOL MakePage(u8* set) {
     P->named[n++] = Copy(P->banner, banner, 0x294, 0x83, grp, FALSE);
     P->named[n++] = Copy(P->title, title, 0x1F4, 0x84, grp, FALSE);
     P->named[n++] = Copy(P->back, back, 0x294, 0x85, grp, TRUE);          // its hover and press animations stay
+    *(u32*)(P->back + 0x64) |= 0x200;                                     // pickable: the page's own arrow may be off
+    *(u32*)(P->back + 0x54) |= 0x200;                                     // (its first page) when it is copied
     P->named[n++] = Copy(P->picture, pic, 0x294, 0x86, grp, FALSE);
     for (int i = 0; i < kMaxPara; i++) {
         u8* t = P->named[n++] = Copy(P->body[i], text, 0x1F4, 0x90 + (u32)i, grp, FALSE);
@@ -640,11 +644,15 @@ extern "C" void PortModIgorAfterScreen(u8* set, s32 index, u8* screen) {
     if (!ours || set != sS.set) AddButtons(set, screen);         // drawn from the next frame on
 }
 
+// The sounds of I.G.O.R.'s tabs (their scripts play them): the pointer comes onto one, A on one.
+const u32 kSoundRollover = 0x7745DD55u;   // "hud_inventory_item_rollover"
+const u32 kSoundSelect = 0xF63E83A8u;     // "hud_inventory_item_select"
+
 extern "C" void PortModIgorPressed(u8* el) {
     if (!sPool || !Mine(el)) return;
     for (size_t i = 0; i < sButtons->size() && i < (size_t)kMaxTiles; i++)
-        if (el == sPool->tile[i]) sS.pendingOpen = (int)i;
-    if (el == sPool->back) sS.pendingBack = TRUE;
+        if (el == sPool->tile[i]) { sS.pendingOpen = (int)i; PlayGlobalGroupSound_NoLoad(kSoundSelect); }
+    if (el == sPool->back) { sS.pendingBack = TRUE; PlayGlobalGroupSound_NoLoad(kSoundSelect); }
 }
 
 namespace {
@@ -659,6 +667,9 @@ void Hover(u8* set) {
         if (picked == sPool->tile[i]) over = (int)i;
         *(u8**)(sPool->base[i] + 0x144) = sS.look[i][sS.open == (int)i ? 2 : 0];
     }
+    const int on = over >= 0 ? over : picked && picked == sPool->back ? kMaxTiles : -1;   // a button, or the back arrow
+    if (on >= 0 && on != sS.soundOver) PlayGlobalGroupSound_NoLoad(kSoundRollover);
+    sS.soundOver = on;
     u8* l = sPool->label;
     u8* cursor = *(u8**)((u8*)gScreenSets + 0x7C);
     if (*(u32*)l != kHashBase + 0x70) {                          // the label: a copy of the cursor's own, in the tabs' group
