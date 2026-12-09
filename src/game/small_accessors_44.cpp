@@ -29,9 +29,6 @@ extern "C" void fn_8002327C(void) {}
 // 0x80023280
 extern "C" void fn_80023280(void) {}
 
-// 0x800237F4
-extern "C" void PrintIdle(void) {}
-
 // 0x8002B094
 extern "C" void fn_8002B094(void) {}
 

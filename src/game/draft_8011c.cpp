@@ -111,18 +111,6 @@ ScriptValue GetCurrentInventoryPart(void) {
     return 0;
 }
 
-// 0x80112FFC
-// Byte at +0x11 of the selected part's record (0 when there is no parts screen).
-u8 fn_80112FFC(void) {
-    u8* parts = SubQuery(4, kHashParts);
-    if (parts != 0) {
-        u8* save = *(u8**)((u8*)&gSaveSystem);
-        s32 idx = fn_8011C214(parts);
-        return *(u8*)(*(u8**)(save + idx * 4 + 0xA58) + 0x11);
-    }
-    return 0;
-}
-
 // 0x80113238
 // Forwards the argument to the creatures list when that section exists.
 void Creatures_IncCreature(s32 a0) {

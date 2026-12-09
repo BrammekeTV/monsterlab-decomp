@@ -63,11 +63,6 @@ extern "C" s32 fn_8006FBFC(u8* a3) {
     return *(s32*)(a3 + 0x68);
 }
 
-// 0x8007B318
-extern "C" s32 fn_8007B318(u8* a3) {
-    return *(s32*)(a3 + 0x290);
-}
-
 // 0x8007C11C
 extern "C" s32 fn_8007C11C(u8* a3) {
     return *(s32*)(a3 + 0x29C);
