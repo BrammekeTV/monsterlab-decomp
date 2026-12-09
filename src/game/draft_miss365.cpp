@@ -17,43 +17,13 @@ void  fn_80185C98(f32* out, u8* src, s32 n, s32 idx);              // 0x80185C98
 void  fn_80185F1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80185F1C
 void  Sg_BuildScaledTransforms(f32* out, u8* src, s32 n, s32 idx);              // 0x80186E1C
 void  Sg_SkinVertices(s32 n, u8* p, s32 arg, s32 flags);               // 0x801870AC
-void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);            // 0x80200494 (args in f1..f4, none in r4)
-f64   fn_8033F1F4(f64 x);                                          // 0x8033F1F4 (acos)
-f64   fn_8033F204(f64 x);                                          // 0x8033F204 (natural log)
 
 extern u8  gSgDrawStats[];    // 0x804129E8 (draw statistics)
 extern u8  gSkinnedViewMatrix[];    // 0x80401000
-extern u8  gListenerPos[];    // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
-extern u8  gListenerForward[];    // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
-extern u8  gListenerUp[];    // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
-extern u8  gListenerPosValid[];    // 0x805FBBB4 (listener-position valid flag per id)
+
 extern s32 sRendCurDL;      // 0x805FB4BC (current viewport index)
 extern s32 sRendRecording;      // 0x805FB4C0 (display-list recording flag)
 extern s32 sRendDLFlushedEnd;      // 0x805FB4C8 (render budget)
-}
-
-// Normalizes in[0..2] into out[0..2]; a zero-length vector gives zeros (original: frsqrte plus two
-// Newton steps).
-static void Normalize3(const f32* in, f32* out) {
-    f32 l2 = (in[0] * in[0] + in[1] * in[1]) + in[2] * in[2];
-    if (l2 == 0.0f) {
-        out[0] = 0.0f;
-        out[1] = 0.0f;
-        out[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(l2);
-        out[0] = in[0] * inv;
-        out[1] = in[1] * inv;
-        out[2] = in[2] * inv;
-    }
-}
-
-// Clamped arccos converted to the original's angle units (acos * 2/pi * pi/2 = radians).
-static f32 AngleFromDot(f32 d) {
-    f32 c = d;
-    if (d < -1.0f) c = -1.0f;
-    else if (d > 1.0f) c = 1.0f;
-    return 1.5707964f * (0.63661975f * (f32)fn_8033F1F4((f64)c));
 }
 
 extern "C" {
@@ -105,111 +75,6 @@ void Sg_DrawRecordedMesh(u8* arg0, s32 arg1, s32 arg2) {
     *(s32*)(gSgDrawStats + 0x24) += 1;
     *(s32*)(gSgDrawStats + 0x28) += *(s32*)(arg0 + 0x4);
     *(s32*)(gSgDrawStats + 0x2C) += *(s32*)(arg0 + 0x8);
-}
-
-// 0x80208D00
-// Orients the object (arg0) towards the nearest valid listener: picks the listener closest to
-// the object, builds yaw / pitch angles from its forward and up vectors plus a distance-based
-// strength (log scale), then calls SoundVoice_SetVolumeRamp with them.
-void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
-    if (arg0 == NULL || arg1 == NULL || arg2 == NULL) {
-        return;
-    }
-    f32* pos = (f32*)gListenerPos;
-    f32* fwdTab = (f32*)gListenerForward;
-    f32 ox = *(f32*)(arg0 + 0x18);
-    f32 oy = *(f32*)(arg0 + 0x1C);
-    f32 oz = *(f32*)(arg0 + 0x20);
-
-    f32 fwd[3] = {fwdTab[0], fwdTab[1], fwdTab[2]};
-    f32 dir[3] = {ox - pos[0], oy - pos[1], oz - pos[2]};
-    s32 best = 0;
-    for (s32 i = 1; i < 4; i++) {
-        if (gListenerPosValid[i] != 0) {
-            f32* p = pos + i * 3;
-            f32 d[3] = {ox - p[0], oy - p[1], oz - p[2]};
-            f32 bestL2 = (dir[0] * dir[0] + dir[1] * dir[1]) + dir[2] * dir[2];
-            f32 newL2 = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
-            if (newL2 < bestL2) {
-                best = i;
-                fwd[0] = fwdTab[i * 3 + 0];
-                fwd[1] = fwdTab[i * 3 + 1];
-                fwd[2] = fwdTab[i * 3 + 2];
-                dir[0] = d[0];
-                dir[1] = d[1];
-                dir[2] = d[2];
-            }
-        }
-    }
-
-    // Distance and unit direction to the listener (negative squared length leaves the length at 0).
-    f32 l2 = (dir[0] * dir[0] + dir[1] * dir[1]) + dir[2] * dir[2];
-    f32 dist = 0.0f;
-    if (l2 == 0.0f) {
-        dir[0] = 0.0f;
-        dir[1] = 0.0f;
-        dir[2] = 0.0f;
-    } else {
-        if (l2 > 0.0f) {
-            dist = sqrtf(l2);
-        }
-        f32 inv = 1.0f / dist;
-        dir[0] *= inv;
-        dir[1] *= inv;
-        dir[2] *= inv;
-    }
-
-    f32 fn_[3];
-    Normalize3(fwd, fn_);
-    f32 up[3];
-    Normalize3((f32*)(gListenerUp + best * 12), up);
-
-    // right = fwd x up, up2 = right x fwd
-    f32 right[3] = {fn_[1] * up[2] - fn_[2] * up[1], fn_[2] * up[0] - fn_[0] * up[2],
-                    fn_[0] * up[1] - fn_[1] * up[0]};
-    f32 up2[3] = {right[1] * fn_[2] - right[2] * fn_[1], right[2] * fn_[0] - right[0] * fn_[2],
-                  right[0] * fn_[1] - right[1] * fn_[0]};
-
-    // Yaw: direction with its up2 component removed, angle to forward.
-    f32 dotUp = dir[2] * up2[2] + (dir[0] * up2[0] + dir[1] * up2[1]);
-    f32 flat[3] = {dir[0] - up2[0] * dotUp, dir[1] - up2[1] * dotUp, dir[2] - up2[2] * dotUp};
-    f32 n1[3];
-    Normalize3(flat, n1);
-    f32 yaw = AngleFromDot(fn_[2] * n1[2] + (fn_[0] * n1[0] + fn_[1] * n1[1]));
-    if (fn_[0] * n1[1] - fn_[1] * n1[0] > 0.0f) {
-        yaw = -yaw;
-    }
-
-    // Pitch: direction with its right component removed, angle to forward.
-    f32 dotRight = dir[2] * right[2] + (dir[0] * right[0] + dir[1] * right[1]);
-    f32 flat2[3] = {dir[0] - right[0] * dotRight, dir[1] - right[1] * dotRight,
-                    dir[2] - right[2] * dotRight};
-    f32 n2[3];
-    Normalize3(flat2, n2);
-    f32 pitch = AngleFromDot(fn_[2] * n2[2] + (fn_[0] * n2[0] + fn_[1] * n2[1]));
-    if (fn_[0] * n2[1] - fn_[1] * n2[0] > 0.0f) {
-        pitch = -pitch;
-    }
-
-    // Strength from the distance between the object's range limits (+0x3C near, +0x40 far).
-    f32 nearD = *(f32*)(arg0 + 0x3C);
-    f32 t = 1.0f + (-1.0f * ((dist - nearD) / (*(f32*)(arg0 + 0x40) - nearD)));
-    f32 s = 0.0f;
-    if (t >= 0.0f) {
-        s = (t <= 1.0f) ? t : 1.0f;
-    }
-    f32 strength;
-    if (s > -0.0001f && s < 0.0001f) {
-        strength = 400.0f;
-    } else {
-        f32 ln2a = (f32)fn_8033F204(2.0);
-        f32 base = (f32)fn_8033F204((f64)2.718281f) / ln2a;
-        f32 ln2b = (f32)fn_8033F204(2.0);
-        f32 lg = ((f32)fn_8033F204((f64)s) / ln2b) / base;
-        strength = 40.0f * ((10.0f * lg) / -6.0f);
-        if (strength > 400.0f) strength = 400.0f;
-    }
-    SoundVoice_SetVolumeRamp(arg0, yaw, pitch, dist, strength);
 }
 
 }  // extern "C"

@@ -17,15 +17,12 @@ extern "C" {
 
 void* MemAllocSmall(u32 size);                                  // 0x801D41CC
 
-void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 s32   fn_801F5E3C(void);               // 0x801F5E3C
 void  fn_801F5E44(void);                                        // 0x801F5E44
 void  fn_801F5E48(void* a, s32 b);                              // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                              // 0x801F5E4C
-void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);         // 0x80200494 (args in f1..f4, none in r4)
 
-void  fn_80208D00(u8* obj, void* a, void* b);                   // 0x80208D00
 void* WiiDriver_Construct(void* self);                                  // 0x802080B8 (constructor, returns this)
 
 void  PSMTXIdentity(f32* mtx);                                    // 0x80248050
@@ -68,7 +65,6 @@ extern u8   gMoviePacketRing[];         // 0x804EC590 (movie packet ring)
 extern s32  lbl_805F97F8;           // 0x805F97F8
 extern s32  lbl_805F97FC;           // 0x805F97FC
 
-extern f32  gCameraAngleOverride;           // 0x805F9968 (camera angle override, 90.0 = unset)
 extern f32  gEventMgrTimeStep;           // 0x805FB91C
 extern s32  gEventQueueCount;           // 0x805FB950
 extern s32  lbl_805FB954;           // 0x805FB954
@@ -102,7 +98,6 @@ extern u32  lbl_805FB9E4;           // 0x805FB9E4
 extern s32  lbl_805FB9E8;           // 0x805FB9E8
 extern s32  lbl_805FB9F4;           // 0x805FB9F4
 extern u8*  lbl_805FB9F8;           // 0x805FB9F8
-extern u8   lbl_805FBA9C;           // 0x805FBA9C
 
 extern u8   lbl_80600418;           // 0x80600418 (quad colour, red)
 extern u8   lbl_80600419;           // 0x80600419 (quad colour, green)
@@ -298,73 +293,6 @@ void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32
     GXWGFifo._u8 = c2;
     GXWGFifo._f32 = u0;
     GXWGFifo._f32 = v1;
-}
-
-// 0x802095B0
-// Computes the camera-relative orientation for a listener slot of type 1/4..7 (sets the two
-// output scales and calls SoundVoice_SetVolumeRamp with the angle) or fetches a position for type 3.
-// Returns 1 if an argument or lookup is missing, else 0.
-s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
-    f32* outA = (f32*)arg1;
-    f32* outB = (f32*)arg2;
-    s32 sp8;
-
-    if (arg0 == NULL || arg1 == NULL || arg2 == NULL || arg3 == NULL) {
-        return 1;
-    }
-    s32 type = *(s32*)(arg0 + 0x10);
-    if (type == 1 || (u32)(type - 4) <= 3U) {
-        f32 angle = 0.0f;
-        if (gCameraAngleOverride != 90.0f) {
-            angle = gCameraAngleOverride;
-        } else {
-            switch (lbl_805FBA9C) {
-            case 1:
-                angle = 45.0f;
-                break;
-            case 2:
-                angle = 60.0f;
-                break;
-            }
-        }
-        switch (type) {
-        case 1:
-            *outA = 0.5f;
-            *outB = 0.5f;
-            break;
-        case 4:
-        case 6:
-            SoundVoice_SetVolumeRamp(arg0, 0.017453292f * -angle, 0.0f, 1.0f, 0.0f);
-            *outA = 1.0f;
-            *outB = 0.0f;
-            break;
-        case 5:
-        case 7:
-            if (lbl_805FBA9C == 0) {
-                SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 10000.0f, 0.0f);
-            } else {
-                SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 1.0f, 0.0f);
-            }
-            *outA = 0.0f;
-            *outB = 1.0f;
-            break;
-        }
-    } else {
-        if (type == 3) {
-            sp8 = *(s32*)(arg0 + 0x44);
-            u8* anim = (u8*)EntityHandle_Resolve(&sp8, 0);
-            if (anim == NULL) return 1;
-            f32* pos = *(f32**)(anim + 0x4);
-            if (pos == NULL) return 1;
-            *(f32*)(arg0 + 0x18) = pos[0];
-            *(f32*)(arg0 + 0x1C) = pos[1];
-            *(f32*)(arg0 + 0x20) = pos[2];
-        }
-        if ((u32)(*(s32*)(arg0 + 0x10) - 2) <= 1U) {
-            fn_80208D00(arg0, arg1, arg2);
-        }
-    }
-    return 0;
 }
 
 }  // extern "C"

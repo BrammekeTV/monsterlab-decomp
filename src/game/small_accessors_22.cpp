@@ -91,15 +91,6 @@ extern "C" s32 fn_801AAEE4(u8* a3, u8* a4) {
     return 0;
 }
 
-// 0x801B62A4
-// Returns the word at +0x4 of a3, or 0 when a3 is NULL.
-extern "C" s32 fn_801B62A4(u8* a3) {
-    if (a3 == 0) {
-        return 0;
-    }
-    return *(s32*)(a3 + 0x4);
-}
-
 // 0x801B70F8
 // Sets the flag 0x80 in the word at +0x2C of the object at +0x4 when a4 is not 0, clears it otherwise. Returns
 // that object.

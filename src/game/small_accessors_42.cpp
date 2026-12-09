@@ -9,10 +9,6 @@ extern "C" void ScriptCtx_RequestPause(u8*, s32, s32);
 extern "C" void FrameCallbacks_Remove(u8*);
 extern "C" void PadReg_SwapTables(void);
 
-extern f32 lbl_805F996C;
-extern f32 lbl_80600488;
-extern f32 lbl_8060048C;
-
 extern u8 gScriptCtx[];
 
 extern u8 gFrameFx[];
@@ -22,21 +18,6 @@ extern s32 lbl_805FB8D0;
 
 extern u8 gVideo[];
 extern "C" s32 lbl_805FB518;
-
-// 0x802097E4
-extern "C" void fn_802097E4(f32 f1) {
-    f32 lo = lbl_80600488;
-    if (!(f1 < lo)) {
-        f32 hi = lbl_8060048C;
-        if (!(f1 > hi)) {
-            lbl_805F996C = f1;
-            return;
-        }
-        lbl_805F996C = hi;
-        return;
-    }
-    lbl_805F996C = lo;
-}
 
 // 0x800A4EBC
 extern "C" void fn_800A4EBC(u8* a3, s32 a4, u8* a5) {

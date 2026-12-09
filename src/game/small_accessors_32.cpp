@@ -9,8 +9,6 @@ extern u8  lbl_805FB444;
 extern s32 gViewportWidth;
 extern s32 gViewportHeight;
 
-extern u8  lbl_805FBBA0[];
-
 extern f32 lbl_805FE47C;
 extern f32 lbl_805FB424;
 extern u8  lbl_805FEFEC[];
@@ -37,9 +35,6 @@ extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
 
 // 0x80156A88
 extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
-
-// 0x80208CE8
-extern "C" u8* fn_80208CE8(void) { return *(u8**)lbl_805FBBA0; }
 
 // 0x800C8320
 extern "C" void fn_800C8320(u8* a3) {

@@ -7,16 +7,9 @@ extern "C" {
 
 s32         FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);    // 0x8016195C
 
-void        Audio_FreeSlotByHandle(u8* audio, s32 handle);             // 0x801FF2A8 (audio voice release)
-void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
 }
 
 extern u8   gFrameFx[];                                 // 0x8040E5F0 (frame effects object)
-extern u8   gSoundVoiceRecords[];                                 // 0x80559D78 (0x28-byte audio voice records)
-extern s32  lbl_805FB6B8;                                   // 0x805FB6B8
-extern f32  lbl_806004F0;                                   // 0x806004F0 (zero constant)
-
-extern u8   gAudio[];
 
 extern "C" {
 
@@ -40,33 +33,6 @@ void StartNISTVStaticFrameFx(void) {
     FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
     FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
     FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-}
-
-// 0x8020A59C
-void StopAllSFX(void) {
-    f32 zero = lbl_806004F0;
-    s32 i;
-    for (i = 0; i < 0x100; i++) {
-        u8* rec = gSoundVoiceRecords + i * 0x28;
-        if (*(s32*)rec == 0) {
-            continue;
-        }
-        if (*(s32*)(rec + 0x14) != -1) {
-            Audio_FreeSlotByHandle(gAudio, *(s32*)(rec + 0x14));
-            *(s32*)(rec + 0x14) = -1;
-        }
-        *(s32*)(rec + 0x0) = 0;
-        *(s32*)(rec + 0x4) = lbl_805FB6B8;
-        *(f32*)(rec + 0x8) = zero;
-        *(f32*)(rec + 0xC) = zero;
-        *(f32*)(rec + 0x10) = zero;
-        *(s32*)(rec + 0x14) = -1;
-        *(f32*)(rec + 0x18) = zero;
-        *(s32*)(rec + 0x20) = 0;
-        *(s32*)(rec + 0x24) = 0;
-        *(s32*)(rec + 0x1C) = -1;
-    }
-    Audio_StopAllSlots(gAudio);
 }
 
 }  // extern "C"
