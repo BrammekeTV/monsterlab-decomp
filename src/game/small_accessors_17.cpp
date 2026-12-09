@@ -52,14 +52,6 @@ extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x0) = f1;
 }
 
-// 0x800C73D0
-extern "C" u8* fn_800C73D0(u8* a3) {
-    if (*(s32*)(a3 + 0xC) == 1) {
-        return *(u8**)(a3 + 0x4);
-    }
-    return 0;
-}
-
 // 0x800DE55C
 // True when the state word at +0x13C is 2 and the byte at +0xC8 is clear.
 extern "C" s32 fn_800DE55C(u8* a3) {

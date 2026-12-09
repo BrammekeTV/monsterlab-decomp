@@ -25,10 +25,6 @@ extern void* gQuestCounterState;             // 0x805FB1C8 (state record pointer
 
 extern "C" {
 
-void fn_800C69DC(u8* obj);                 // 0x800C69DC
-void fn_800C6A28(u8* obj);                 // 0x800C6A28
-void Stitching_Tile_RemoveItem(u8* p, u8* item);         // 0x800C9500
-
 void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
 void Rend_ResetTexBindCache(void);                    // 0x8015B7D4
 void fn_8016FB20(void* cam);               // 0x8016FB20
@@ -73,37 +69,6 @@ int SysSprintf(char* buf, const char* fmt, ...);         // 0x80142EF8
 }
 
 extern "C" {
-
-// 0x800C719C
-// Mode 2: set state 4 and call fn_800C6A28 on the sub-object. Mode 1: if the item at +0x8 is
-// set, hand it over (as fn_800C72C4 does, with the sub-object placed 100 below its anchor).
-void fn_800C719C(u8* arg0) {
-    s32 mode = *(s32*)(arg0 + 0xC);
-    if (mode == 2) {
-        *(s32*)(arg0 + 0x10) = 4;
-        fn_800C6A28(*(u8**)(arg0 + 0x4));
-    } else if (mode == 1) {
-        u8* item = *(u8**)(arg0 + 0x8);
-        if (item != NULL) {
-            *(u8**)(arg0 + 0x8) = NULL;
-            Stitching_Tile_RemoveItem(item, arg0);
-            *(s32*)(arg0 + 0x10) = 1;
-            u8* sub = *(u8**)(arg0 + 0x4);
-            f32 x = *(f32*)(sub + 0xC8) + 0.0f;
-            f32 y = *(f32*)(sub + 0xCC) + -100.0f;
-            f32 z = *(f32*)(sub + 0xD0) + 0.0f;
-            u8* inner = *(u8**)(sub + 0x4);
-            *(f32*)(inner + 0x0) = x;
-            *(f32*)(inner + 0x4) = y;
-            *(f32*)(inner + 0x8) = z;
-            inner = *(u8**)(sub + 0x4);
-            *(u32*)(inner + 0x20) |= 0x1000C000u;
-            if (*(s32*)(arg0 + 0xC) == 2) {
-                fn_800C69DC(*(u8**)(arg0 + 0x4));
-            }
-        }
-    }
-}
 
 // 0x800E6684
 // Per-frame update of the exploration HUD element: refreshes the icon and "%d/%d" counter, plays

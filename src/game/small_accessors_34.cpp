@@ -32,18 +32,6 @@ extern "C" void fn_800BF158(u8* a3) {
     EventSend(gEventMgr, a3, (void*)0, 0xB47A4644, 0, 0, 1, 0);
 }
 
-// 0x800C69DC
-extern "C" void fn_800C69DC(u8* a3) {
-    *(u32*)(a3 + 616) = -1;
-    EventSend(gEventMgr, a3, (void*)0, 0x2244D1AE, 0, 0, 0, 0);
-}
-
-// 0x800C6A28
-extern "C" void fn_800C6A28(u8* a3) {
-    *(u32*)(a3 + 616) = 4;
-    EventSend(gEventMgr, a3, (void*)0, 0xFC4C54FE, 0, 0, 0, 0);
-}
-
 // 0x800A23EC
 extern "C" u8* fn_800A23EC(u8* a3) {
     return TrackPieceGroups_PickFree((u8**)a3, 2);

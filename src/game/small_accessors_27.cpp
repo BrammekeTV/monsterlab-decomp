@@ -29,7 +29,6 @@ extern f32 lbl_805FDF1C;
 
 extern f32 lbl_805FE244;
 
-extern f32 lbl_805FE488;
 extern f32 lbl_805FE5B0;
 extern f32 lbl_805FE5B4;
 
@@ -154,11 +153,6 @@ extern "C" f32 fn_800E567C(void) {
 // 0x801F0650
 extern "C" f32 fn_801F0650(void) {
     return lbl_805F97F0;
-}
-
-// 0x800C8A64
-extern "C" f32 fn_800C8A64(u8* a3) {
-    return *(f32*)a3 / lbl_805FE488;
 }
 
 // Clamps *src into [lbl_805FF22C, lbl_805FF228] (NaN gives the low bound), stores the result and returns it.

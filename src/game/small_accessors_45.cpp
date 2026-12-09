@@ -68,9 +68,6 @@ extern "C" void fn_800C831C(void*) {}
 // 0x800CD010
 extern "C" void fn_800CD010(void*) {}
 
-// 0x800CD014
-extern "C" void fn_800CD014(void) {}
-
 // 0x800CF224
 extern "C" void fn_800CF224(void) {}
 

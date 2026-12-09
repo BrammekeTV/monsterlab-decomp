@@ -51,14 +51,6 @@ extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x8C) = 0;
 }
 
-// Clears a byte of the second object in the table at gScriptCtx and returns that object.
-// 0x800D01C0
-extern "C" u8* fn_800D01C0(void) {
-    u8* o = *(u8**)(gScriptCtx + 4);
-    o[0xFC] = 0;
-    return o;
-}
-
 // 0x8010F784
 extern "C" void fn_8010F784(s32 a3) { fn_8000B6A0(gScriptCtx, a3); }
 

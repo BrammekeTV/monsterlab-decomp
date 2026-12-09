@@ -22,9 +22,6 @@ void  BugCatchTarget_SetXY(u8* p, void* vec);                            // 0x80
 
 f32   fn_8033F200(f32 a, f32 b);                                // 0x8033F200
 
-extern u32 lbl_805F8C78[];       // 0x805F8C78 (two tags: [0] at 805F8C78, [1] at 805F8C7C)
-extern u32 lbl_805F8C80[];       // 0x805F8C80 (two tags: [0] at 805F8C80, [1] at 805F8C84)
-
 extern f32 lbl_805FCB18;         // 0x805FCB18 (float threshold)
 extern f32 lbl_805FCB24;         // 0x805FCB24 (float offset)
 
@@ -78,20 +75,6 @@ u8* fn_8009B69C(u8* self) {
     AttachedEffects_Update(obj + 0x94, obj);
     *(f32*)(obj + 0x2B4) = fn_8033F200((f32)lbl_805FDCD0, (f32)lbl_805FDCD8);
     return obj;
-}
-
-// 0x800CD59C
-// Returns 1 when the tag at +0x9C -> +8 equals one of the four tag words lbl_805F8C78[0..1] or
-// lbl_805F8C80[0..1], else 0. A missing sub-object reads as tag 0.
-s32 fn_800CD59C(u8* arg0) {
-    u8* sub = *(u8**)(arg0 + 0x9C);
-    u32 tag = 0;
-    if (sub != 0) tag = *(u32*)(sub + 0x8);
-    if (tag == lbl_805F8C78[0] || tag == lbl_805F8C78[1] ||
-        tag == lbl_805F8C80[0] || tag == lbl_805F8C80[1]) {
-        return 1;
-    }
-    return 0;
 }
 
 }  // extern "C"

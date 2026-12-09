@@ -3,21 +3,6 @@
 // pointers are 32-bit). Each one was checked against its PowerPC code with the difftest.
 #include "types.h"
 
-// 0x800C6EFC
-extern "C" void fn_800C6EFC(u8* a3) {
-    *(u32*)(a3 + 0x0) = 0;
-    *(u32*)(a3 + 0x4) = 0;
-    *(u32*)(a3 + 0x8) = 0;
-    *(u32*)(a3 + 0xC) = 0;
-    *(u32*)(a3 + 0x10) = 0;
-}
-
-// 0x800CA8F0
-extern "C" void fn_800CA8F0(u8* a3) {
-    *(u32*)(a3 + 0xC) = 0;
-    *(u8*)(a3 + 0x10) = 0;
-}
-
 // 0x800C5F44
 extern "C" void ExWorldTrackItem_Init(u8* a3) {
     *(u8*)(a3 + 0x268) = 0;

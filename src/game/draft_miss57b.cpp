@@ -8,8 +8,6 @@ extern "C" {
 // Callees (addresses as in symbols.txt; signatures from the defining file where one exists).
 void BufferFree(void* p);                                  // 0x801D4980
 
-s32 Experiment_GetGrade(void* ray);                               // 0x80070458
-u32 RandomU32(void);                                       // 0x80143460
 s32 WorldGetPhase(void* world);                            // 0x800D83A8
 
 BOOL fn_800E6BD4(void);
@@ -27,18 +25,7 @@ extern u8* gSpawnTable;                                   // global object point
 extern u8* gSaveSystem;                                 // save block pointer
 extern u8 gScriptCtx[];                                  // level info block
 
-extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
-
-extern f32 lbl_80347370[];                                 // float table
-extern f32 lbl_80347360[];                                 // float table
-extern f32 lbl_80347290[];                                 // float table
-
 extern f32 lbl_805FCBB0;
-extern f32 lbl_805FE400;
-extern f32 lbl_805FE404;
-extern f64 lbl_805FE408;
-extern f32 lbl_805FE440;
-extern f32 lbl_805FE444;
 
 // 0x8002DDC0
 s32 StoppedSpinning(void) {
@@ -92,120 +79,6 @@ void fn_8007C8CC(f32* arg0, u8* arg1, f32* arg2) {
     arg0[0] = *(f32*)(e + 0xC) + x;
     arg0[1] = *(f32*)(e + 0x10) + y;
     arg0[2] = *(f32*)(e + 0x14) + z;
-}
-
-// 0x800C5FC8
-void fn_800C5FC8(u8* arg0) {
-    s32 idx1;
-    s32 idx2;
-    s32 idx3;
-    u32 rnd;
-    f32 hi;
-    f32 lo;
-    f32 s;
-    f32 t;
-    f32 v;
-    f32 tab;
-    union {
-        u64 u;
-        f64 d;
-    } cvt;
-
-    *(u32*)(arg0 + 0x15C) = *(u32*)(arg0 + 0x15C) | 0x600000;
-    idx1 = Experiment_GetGrade(arg0);
-    hi = lbl_80347370[idx1];
-    idx2 = Experiment_GetGrade((void*)(uintptr_t)idx1);
-    lo = lbl_80347360[idx2];
-    rnd = RandomU32();
-    cvt.u = 0x4330000000000000ULL | (u64)rnd;
-    t = (f32)(cvt.d - lbl_805FE408);
-    s = lbl_805FE404 * t;
-    *(f32*)(arg0 + 0x264) = lo + (hi - lo) * s;
-
-    idx3 = Experiment_GetGrade((void*)(uintptr_t)rnd);
-    tab = lbl_80347290[idx3];
-    v = *(f32*)(arg0 + 0x264);
-    if (!(v > tab)) {
-        v = tab;
-    }
-    *(f32*)(arg0 + 0x264) = v;
-    *(f32*)(arg0 + 0x26C) = lbl_805FE400;
-    *(f32*)(arg0 + 0x270) = lbl_805FE400;
-    *(f32*)(arg0 + 0x274) = lbl_805FE400;
-}
-
-// 0x800C6CE4
-void fn_800C6CE4(u8* arg0, u8* arg1, u8* arg2) {
-    u8* t;
-
-    *(u8**)(arg0 + 0x0) = arg1;
-    *(u8**)(arg0 + 0x4) = arg2;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = 2;
-    *(s32*)(arg0 + 0x10) = 1;
-
-    t = *(u8**)(arg2 + 0x4);
-    *(f32*)(t + 0x0) = *(f32*)(arg2 + 0xC8) + lbl_805FE440;
-    *(f32*)(t + 0x4) = *(f32*)(arg2 + 0xCC) + lbl_805FE444;
-    *(f32*)(t + 0x8) = *(f32*)(arg2 + 0xD0) + lbl_805FE440;
-
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x8000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x4000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
-}
-
-// 0x800C6D98
-void fn_800C6D98(u8* arg0, u8* arg1, u8* arg2) {
-    u8* t;
-
-    *(u8**)(arg0 + 0x0) = arg1;
-    *(u8**)(arg0 + 0x4) = arg2;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = 1;
-    *(s32*)(arg0 + 0x10) = 1;
-
-    t = *(u8**)(arg2 + 0x4);
-    *(f32*)(t + 0x0) = *(f32*)(arg2 + 0xC8) + lbl_805FE440;
-    *(f32*)(t + 0x4) = *(f32*)(arg2 + 0xCC) + lbl_805FE444;
-    *(f32*)(t + 0x8) = *(f32*)(arg2 + 0xD0) + lbl_805FE440;
-
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x8000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x4000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
-}
-
-// 0x800C6E48
-void fn_800C6E48(u8* arg0, u8* arg1, u8* arg2) {
-    u8* t;
-
-    *(u8**)(arg0 + 0x0) = arg1;
-    *(u8**)(arg0 + 0x4) = arg2;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = 3;
-    *(s32*)(arg0 + 0x10) = 1;
-
-    t = *(u8**)(arg2 + 0x4);
-    *(f32*)(t + 0x0) = *(f32*)(arg2 + 0xC8) + lbl_805FE440;
-    *(f32*)(t + 0x4) = *(f32*)(arg2 + 0xCC) + lbl_805FE444;
-    *(f32*)(t + 0x8) = *(f32*)(arg2 + 0xD0) + lbl_805FE440;
-
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x8000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x4000;
-    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
-}
-
-// 0x800CD744
-s32 fn_800CD744(u8* arg0) {
-    u8* temp = *(u8**)(arg0 + 0x9C);
-    u32 v = 0;
-
-    if (temp != NULL) {
-        v = *(u32*)(temp + 0x8);
-    }
-    return (*(u32*)lbl_805F8C88 == v) ? 1 : 0;
 }
 
 // 0x800D6E14

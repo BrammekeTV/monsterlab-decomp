@@ -3564,3 +3564,624 @@ void Stitching_UpdateFailure(u8* arg0, f32 farg0) {
     }
 }
 }
+
+extern "C" {
+extern u32 lbl_805F8C78[];       // 0x805F8C78 (two tags: [0] at 805F8C78, [1] at 805F8C7C)
+
+extern u32 lbl_805F8C80[];       // 0x805F8C80 (two tags: [0] at 805F8C80, [1] at 805F8C84)
+}
+
+extern "C++" f32    lbl_803473F0[];      // 0x803473F0 (f32 table indexed by Experiment_GetGrade)
+
+extern "C++" f32    lbl_805FE47C;        // 0x805FE47C (lower clamp)
+
+extern "C++" f32    lbl_805FE488;        // 0x805FE488 (upper clamp)
+
+extern "C" {
+extern u8 lbl_80347440[];
+
+u8* StitchingTileSetPool_PickKind(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
+
+void  Stitching_Tile_RemoveItem(u8* p, u8* item);                     // 0x800C9500
+
+extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
+
+extern f32 lbl_80347370[];                                 // float table
+
+extern f32 lbl_80347360[];                                 // float table
+
+extern f32 lbl_805FE400;
+
+extern f32 lbl_805FE404;
+
+extern f64 lbl_805FE408;
+
+extern f32 lbl_805FE440;
+
+extern f32 lbl_805FE444;
+
+// Ring-buffer slot check used by fn_800C7C98: is `idx` inside the occupied span [S+8, S+0xC]
+// (wrapping at the capacity S+0x10)?
+static BOOL RingIndexValid(u8* s, s32 idx) {
+    s32 cap = *(s32*)(s + 0x10);
+    if (idx < 0 || !(idx < cap)) return FALSE;
+    s32 lo = *(s32*)(s + 0x8);
+    s32 hi = *(s32*)(s + 0xC);
+    s32 x = idx;
+    if (hi < lo) {
+        if (idx <= hi) x = idx + cap;
+        hi += cap;
+    }
+    return lo <= x && x <= hi;
+}
+}
+
+// Chain-update helper shared by fn_800CDEA0 / fn_800CDFE0 / fn_800CE124 / fn_800CE258:
+// writes the new position into the object's transform (+0x4) and sets the four flag bits.
+static void chain_apply_pos(u8* p, f32 x, f32 y, f32 z) {
+    u8* sub = *(u8**)(p + 0x4);
+    *(f32*)(sub + 0x0) = x;
+    *(f32*)(sub + 0x4) = y;
+    *(f32*)(sub + 0x8) = z;
+    *(s32*)(sub + 0x20) |= 0x8000;
+    *(s32*)(sub + 0x20) |= 0x10000000;
+    *(s32*)(sub + 0x20) |= 0x4000;
+    *(s32*)(sub + 0x20) |= 0x10000000;
+}
+
+extern "C" {
+// 0x800C5FC8
+void fn_800C5FC8(u8* arg0) {
+    s32 idx1;
+    s32 idx2;
+    s32 idx3;
+    u32 rnd;
+    f32 hi;
+    f32 lo;
+    f32 s;
+    f32 t;
+    f32 v;
+    f32 tab;
+    union {
+        u64 u;
+        f64 d;
+    } cvt;
+
+    *(u32*)(arg0 + 0x15C) = *(u32*)(arg0 + 0x15C) | 0x600000;
+    idx1 = Experiment_GetGrade(arg0);
+    hi = lbl_80347370[idx1];
+    idx2 = Experiment_GetGrade((void*)(uintptr_t)idx1);
+    lo = lbl_80347360[idx2];
+    rnd = RandomU32();
+    cvt.u = 0x4330000000000000ULL | (u64)rnd;
+    t = (f32)(cvt.d - lbl_805FE408);
+    s = lbl_805FE404 * t;
+    *(f32*)(arg0 + 0x264) = lo + (hi - lo) * s;
+
+    idx3 = Experiment_GetGrade((void*)(uintptr_t)rnd);
+    tab = lbl_80347290[idx3];
+    v = *(f32*)(arg0 + 0x264);
+    if (!(v > tab)) {
+        v = tab;
+    }
+    *(f32*)(arg0 + 0x264) = v;
+    *(f32*)(arg0 + 0x26C) = lbl_805FE400;
+    *(f32*)(arg0 + 0x270) = lbl_805FE400;
+    *(f32*)(arg0 + 0x274) = lbl_805FE400;
+}
+}
+
+// 0x800C69DC
+extern "C" void fn_800C69DC(u8* a3) {
+    *(u32*)(a3 + 616) = -1;
+    EventSend(gEventMgr, a3, (void*)0, 0x2244D1AE, 0, 0, 0, 0);
+}
+
+// 0x800C6A0C
+extern "C" void fn_800C6A0C(u8* a3, u8* a4) {
+    f32 x = *(f32*)a4;
+    f32 z = *(f32*)(a4 + 0x8);
+    f32 y = *(f32*)(a3 + 0xCC);
+    *(f32*)(a3 + 0x26C) = x;
+    *(f32*)(a3 + 0x274) = z;
+    *(f32*)(a3 + 0x270) = y;
+}
+
+// 0x800C6A28
+extern "C" void fn_800C6A28(u8* a3) {
+    *(u32*)(a3 + 616) = 4;
+    EventSend(gEventMgr, a3, (void*)0, 0xFC4C54FE, 0, 0, 0, 0);
+}
+
+extern "C" {
+// 0x800C6C88
+void fn_800C6C88(u8* obj) {
+    *(s32*)(obj + 0x0) = 0;
+    *(s32*)(obj + 0x4) = 0;
+    *(s32*)(obj + 0x8) = 0;
+    *(s32*)(obj + 0xC) = 0;
+    *(s32*)(obj + 0x10) = 0;
+}
+
+// 0x800C6CE4
+void fn_800C6CE4(u8* arg0, u8* arg1, u8* arg2) {
+    u8* t;
+
+    *(u8**)(arg0 + 0x0) = arg1;
+    *(u8**)(arg0 + 0x4) = arg2;
+    *(s32*)(arg0 + 0x8) = 0;
+    *(s32*)(arg0 + 0xC) = 2;
+    *(s32*)(arg0 + 0x10) = 1;
+
+    t = *(u8**)(arg2 + 0x4);
+    *(f32*)(t + 0x0) = *(f32*)(arg2 + 0xC8) + lbl_805FE440;
+    *(f32*)(t + 0x4) = *(f32*)(arg2 + 0xCC) + lbl_805FE444;
+    *(f32*)(t + 0x8) = *(f32*)(arg2 + 0xD0) + lbl_805FE440;
+
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x8000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x4000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
+}
+
+// 0x800C6D98
+void fn_800C6D98(u8* arg0, u8* arg1, u8* arg2) {
+    u8* t;
+
+    *(u8**)(arg0 + 0x0) = arg1;
+    *(u8**)(arg0 + 0x4) = arg2;
+    *(s32*)(arg0 + 0x8) = 0;
+    *(s32*)(arg0 + 0xC) = 1;
+    *(s32*)(arg0 + 0x10) = 1;
+
+    t = *(u8**)(arg2 + 0x4);
+    *(f32*)(t + 0x0) = *(f32*)(arg2 + 0xC8) + lbl_805FE440;
+    *(f32*)(t + 0x4) = *(f32*)(arg2 + 0xCC) + lbl_805FE444;
+    *(f32*)(t + 0x8) = *(f32*)(arg2 + 0xD0) + lbl_805FE440;
+
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x8000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x4000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
+}
+
+// 0x800C6E48
+void fn_800C6E48(u8* arg0, u8* arg1, u8* arg2) {
+    u8* t;
+
+    *(u8**)(arg0 + 0x0) = arg1;
+    *(u8**)(arg0 + 0x4) = arg2;
+    *(s32*)(arg0 + 0x8) = 0;
+    *(s32*)(arg0 + 0xC) = 3;
+    *(s32*)(arg0 + 0x10) = 1;
+
+    t = *(u8**)(arg2 + 0x4);
+    *(f32*)(t + 0x0) = *(f32*)(arg2 + 0xC8) + lbl_805FE440;
+    *(f32*)(t + 0x4) = *(f32*)(arg2 + 0xCC) + lbl_805FE444;
+    *(f32*)(t + 0x8) = *(f32*)(arg2 + 0xD0) + lbl_805FE440;
+
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x8000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x4000;
+    *(u32*)(t + 0x20) = *(u32*)(t + 0x20) | 0x10000000;
+}
+}
+
+// 0x800C6EFC
+extern "C" void fn_800C6EFC(u8* a3) {
+    *(u32*)(a3 + 0x0) = 0;
+    *(u32*)(a3 + 0x4) = 0;
+    *(u32*)(a3 + 0x8) = 0;
+    *(u32*)(a3 + 0xC) = 0;
+    *(u32*)(a3 + 0x10) = 0;
+}
+
+extern "C" {
+// 0x800C719C
+// Mode 2: set state 4 and call fn_800C6A28 on the sub-object. Mode 1: if the item at +0x8 is
+// set, hand it over (as fn_800C72C4 does, with the sub-object placed 100 below its anchor).
+void fn_800C719C(u8* arg0) {
+    s32 mode = *(s32*)(arg0 + 0xC);
+    if (mode == 2) {
+        *(s32*)(arg0 + 0x10) = 4;
+        fn_800C6A28(*(u8**)(arg0 + 0x4));
+    } else if (mode == 1) {
+        u8* item = *(u8**)(arg0 + 0x8);
+        if (item != NULL) {
+            *(u8**)(arg0 + 0x8) = NULL;
+            Stitching_Tile_RemoveItem(item, arg0);
+            *(s32*)(arg0 + 0x10) = 1;
+            u8* sub = *(u8**)(arg0 + 0x4);
+            f32 x = *(f32*)(sub + 0xC8) + 0.0f;
+            f32 y = *(f32*)(sub + 0xCC) + -100.0f;
+            f32 z = *(f32*)(sub + 0xD0) + 0.0f;
+            u8* inner = *(u8**)(sub + 0x4);
+            *(f32*)(inner + 0x0) = x;
+            *(f32*)(inner + 0x4) = y;
+            *(f32*)(inner + 0x8) = z;
+            inner = *(u8**)(sub + 0x4);
+            *(u32*)(inner + 0x20) |= 0x1000C000u;
+            if (*(s32*)(arg0 + 0xC) == 2) {
+                fn_800C69DC(*(u8**)(arg0 + 0x4));
+            }
+        }
+    }
+}
+
+// 0x800C72C4
+// If the item at +0x8 is set, clears it, passes it with this object to Stitching_Tile_RemoveItem, sets
+// the flag at +0x10, places the sub-object at (sub+0xC8, sub+0xCC - 100, sub+0xD0) and sets
+// its flag bits (0x1000C000). Then calls fn_800C69DC if the mode at +0xC is 2.
+void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused by the asm
+    u8* item = *(u8**)(arg0 + 0x8);
+    if (item != NULL) {
+        *(u8**)(arg0 + 0x8) = NULL;
+        Stitching_Tile_RemoveItem(item, arg0);
+        *(s32*)(arg0 + 0x10) = 1;
+        u8* sub = *(u8**)(arg0 + 0x4);
+        f32 x = *(f32*)(sub + 0xC8) + 0.0f;
+        f32 y = *(f32*)(sub + 0xCC) + -100.0f;
+        f32 z = *(f32*)(sub + 0xD0) + 0.0f;
+        u8* inner = *(u8**)(sub + 0x4);
+        *(f32*)(inner + 0x0) = x;
+        *(f32*)(inner + 0x4) = y;
+        *(f32*)(inner + 0x8) = z;
+        inner = *(u8**)(sub + 0x4);
+        *(u32*)(inner + 0x20) |= 0x1000C000u;
+        if (*(s32*)(arg0 + 0xC) == 2) {
+            fn_800C69DC(*(u8**)(arg0 + 0x4));
+        }
+    }
+}
+}
+
+// 0x800C73D0
+extern "C" u8* fn_800C73D0(u8* a3) {
+    if (*(s32*)(a3 + 0xC) == 1) {
+        return *(u8**)(a3 + 0x4);
+    }
+    return 0;
+}
+
+extern "C" {
+// 0x800C7C98
+// Walks the ring buffer of object pointers in the block at +0x2F04 (+0x64) from its newest slot
+// backwards to the oldest, and returns the object whose position (obj->+4) is nearest to pos.
+u8* fn_800C7C98(u8* self, f32* pos) {
+    u8* best = NULL;
+    f32 bestDist = 0.0f;
+    u8* s = *(u8**)(self + 0x2F04) + 0x64;
+    if (s == NULL) return best;
+    u8* item = NULL;
+    if (*(s32*)(s + 0x8) >= 0 && *(s32*)(s + 0xC) >= 0) {
+        s32 idx = *(s32*)(s + 0xC);
+        u8** slot = RingIndexValid(s, idx) ? *(u8***)(s + 0x14) + idx : NULL;
+        *(u8***)(s + 0x18) = slot;
+        item = slot != NULL ? *slot : NULL;
+    }
+    while (item != NULL) {
+        u8* p = *(u8**)(item + 4);
+        f32 dx = pos[0] - *(f32*)(p + 0);
+        f32 dy = pos[1] - *(f32*)(p + 4);
+        f32 dz = pos[2] - *(f32*)(p + 8);
+        f32 d = dz * dz + (dx * dx + dy * dy);
+        if (best == NULL) {
+            best = item;
+            bestDist = d;
+        } else if (d < bestDist) {
+            best = item;
+            bestDist = d;
+        }
+        u8** cur = *(u8***)(s + 0x18);
+        if (cur == NULL) {
+            item = NULL;
+        } else {
+            u8** base = *(u8***)(s + 0x14);
+            s32 pos2 = (s32)(cur - base);
+            u8** slot;
+            if (pos2 == *(s32*)(s + 0x8)) {
+                slot = NULL;
+            } else {
+                s32 prev = pos2 - 1;
+                if (prev < 0) prev = *(s32*)(s + 0x10) - 1;
+                slot = RingIndexValid(s, prev) ? base + prev : NULL;
+            }
+            *(u8***)(s + 0x18) = slot;
+            item = slot != NULL ? *slot : NULL;
+        }
+    }
+    return best;
+}
+
+// 0x800C82BC
+void fn_800C82BC(void) {
+}
+}
+
+// 0x800C8320
+extern "C" void fn_800C8320(u8* a3) {
+    f32 v = lbl_805FE47C;
+    *(f32*)(a3 + 0xC) = v;
+    *(f32*)(a3 + 0x8) = v;
+    *(f32*)(a3 + 0x4) = v;
+}
+
+extern "C" {
+// 0x800C8900
+// Adds delta times the table entry for Experiment_GetGrade(p) to the float at +0 and clamps the result
+// to [lbl_805FE47C, lbl_805FE488].
+void fn_800C8900(u8* p, f32 delta) {
+    f32 v = *(f32*)p + delta * lbl_803473F0[Experiment_GetGrade(p)];
+    f32 out;
+    if (v < lbl_805FE47C) {
+        out = lbl_805FE47C;
+    } else if (v > lbl_805FE488) {
+        out = lbl_805FE488;
+    } else {
+        out = v;
+    }
+    *(f32*)p = out;
+}
+}
+
+// 0x800C8A64
+extern "C" f32 fn_800C8A64(u8* a3) {
+    return *(f32*)a3 / lbl_805FE488;
+}
+
+// 0x800C9244
+extern "C" u8* fn_800C9244(u8* a3) {
+    return *(u8**)(a3 + 0x2A0);
+}
+
+// 0x800C9FB8
+extern "C" f32 fn_800C9FB8(u8* a3) {
+    return *(f32*)(a3 + 0x0);
+}
+
+// 0x800CA288
+extern "C" f32 fn_800CA288(u8* a3) {
+    return *(f32*)(a3 + 0x8);
+}
+
+// 0x800CA8F0
+extern "C" void fn_800CA8F0(u8* a3) {
+    *(u32*)(a3 + 0xC) = 0;
+    *(u8*)(a3 + 0x10) = 0;
+}
+
+// 0x800CA900
+extern "C" void fn_800CA900(u8* dst, u8* src) {
+    f32 v0 = *(f32*)(src + 0x0);
+    f32 v1 = *(f32*)(src + 0x4);
+    f32 v2 = *(f32*)(src + 0x8);
+    *(f32*)(dst + 0x0) = v0;
+    *(f32*)(dst + 0x4) = v1;
+    *(f32*)(dst + 0x8) = v2;
+}
+
+// 0x800CA91C
+extern "C" void fn_800CA91C(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x0) = f1;
+}
+
+// 0x800CA924
+extern "C" void fn_800CA924(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x8) = f1;
+}
+
+// 0x800CA92C
+extern "C" void fn_800CA92C(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x4) = f1;
+}
+
+extern "C" {
+// 0x800CA934
+// Tail call to abs().
+s32 fn_800CA934(s32 x) {
+    return fn_80332EE0(x);
+}
+}
+
+// 0x800CA98C
+extern "C" void fn_800CA98C(u8* dst, u8* src) {
+    f32 v0 = *(f32*)src;
+    f32 v1 = *(f32*)(src + 0x4);
+    f32 v2 = *(f32*)(src + 0x8);
+    u32 w = *(u32*)(src + 0xC);
+    *(f32*)dst = v0;
+    *(f32*)(dst + 0x4) = v1;
+    *(f32*)(dst + 0x8) = v2;
+    *(u32*)(dst + 0xC) = w;
+}
+
+// 0x800CD014
+extern "C" void fn_800CD014(void) {}
+
+extern "C" {
+// 0x800CD59C
+// Returns 1 when the tag at +0x9C -> +8 equals one of the four tag words lbl_805F8C78[0..1] or
+// lbl_805F8C80[0..1], else 0. A missing sub-object reads as tag 0.
+s32 fn_800CD59C(u8* arg0) {
+    u8* sub = *(u8**)(arg0 + 0x9C);
+    u32 tag = 0;
+    if (sub != 0) tag = *(u32*)(sub + 0x8);
+    if (tag == lbl_805F8C78[0] || tag == lbl_805F8C78[1] ||
+        tag == lbl_805F8C80[0] || tag == lbl_805F8C80[1]) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x800CD6E0
+// Returns 1 when the object's record at +0x9C has the tag of either of the two global tags, else 0.
+s32 fn_800CD6E0(u8* arg0) {
+    u8* rec = *(u8**)(arg0 + 0x9C);
+    u32 tag = (rec != NULL) ? *(u32*)(rec + 0x8) : 0U;
+    if (lbl_805F8C78[0] == tag) {
+        return 1;
+    }
+    if (lbl_805F8C78[1] == tag) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x800CD744
+s32 fn_800CD744(u8* arg0) {
+    u8* temp = *(u8**)(arg0 + 0x9C);
+    u32 v = 0;
+
+    if (temp != NULL) {
+        v = *(u32*)(temp + 0x8);
+    }
+    return (*(u32*)lbl_805F8C88 == v) ? 1 : 0;
+}
+
+// 0x800CD788
+// Dispatch: if the table entry for p's index is above q's count, forwards to StitchingTileSetPool_PickKind; otherwise
+// calls slot 0x18 of the object at p+0xc. UNCERTAIN: return type and slot signature are guessed.
+s32 fn_800CD788(u8* p, u8* q) {
+    s32 idx = *(s32*)(p + 0x14);
+    s32 limit = *(s32*)(q + 0x8) - 1;
+    if (limit < *(s32*)(lbl_80347440 + idx * 4)) return (s32)(intptr_t)StitchingTileSetPool_PickKind(p, q, limit); // lint:ok (returns a pointer in the original)
+    return ((s32(*)(u8*, u8*, s32))(*(void**)(*(u8**)(p + 0xc) + 0x18)))(p, q, limit);
+}
+
+// 0x800CDEA0
+// For each of 3 slots: walks the 3-entry chain (+0x34 sources), then the last entry
+// attaches the root at +0x264 and writes the accumulated position to the root's transform.
+void fn_800CDEA0(u8* arg0) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        u8* base = arg0 + i * 4;
+        u8* root = *(u8**)(base + 0x28);
+        f32 ax = lbl_805FE540;
+        f32 ay = lbl_805FE540;
+        f32 az = lbl_805FE540;
+        s32 j;
+        for (j = 0; j < 3; j++) {
+            u8* slot = base + j * 0xC;
+            if (j != 2) {
+                u8* src = *(u8**)(slot + 0x34);
+                u8* sub;
+                *(u8**)(slot + 0x28) = src;
+                sub = *(u8**)(src + 0x4);
+                ax = *(f32*)(sub + 0x0);
+                ay = *(f32*)(sub + 0x4);
+                az = *(f32*)(sub + 0x8);
+            } else {
+                *(u8**)(slot + 0x28) = root;
+                ax = ax + *(f32*)(root + 0x264);
+                ay = ay + lbl_805FE540;
+                az = az + lbl_805FE540;
+                chain_apply_pos(root, ax, ay, az);
+            }
+        }
+    }
+}
+
+// 0x800CDFE0
+// Mirror of fn_800CDEA0: walks the chain backwards (+0x1C sources, root at +0x40) and subtracts.
+void fn_800CDFE0(u8* arg0) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        u8* base = arg0 + i * 4;
+        u8* root = *(u8**)(base + 0x40);
+        f32 ax = lbl_805FE540;
+        f32 ay = lbl_805FE540;
+        f32 az = lbl_805FE540;
+        s32 j;
+        for (j = 2; j >= 0; j--) {
+            u8* slot = base + j * 0xC;
+            if (j != 0) {
+                u8* src = *(u8**)(slot + 0x1C);
+                u8* sub;
+                *(u8**)(slot + 0x28) = src;
+                sub = *(u8**)(src + 0x4);
+                ax = *(f32*)(sub + 0x0);
+                ay = *(f32*)(sub + 0x4);
+                az = *(f32*)(sub + 0x8);
+            } else {
+                *(u8**)(slot + 0x28) = root;
+                ax = ax - *(f32*)(root + 0x264);
+                ay = ay - lbl_805FE540;
+                az = az - lbl_805FE540;
+                chain_apply_pos(root, ax, ay, az);
+            }
+        }
+    }
+}
+
+// 0x800CE124
+// Same chain walk as fn_800CDEA0 with the root taken from +0x28 and the Z term from +0x26C.
+void fn_800CE124(u8* arg0) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        u8* base = arg0 + i * 0xC;
+        u8* root = *(u8**)(base + 0x28);
+        f32 ax = lbl_805FE540;
+        f32 ay = lbl_805FE540;
+        f32 az = lbl_805FE540;
+        s32 j;
+        for (j = 0; j < 3; j++) {
+            u8* slot = base + j * 4;
+            if (j != 2) {
+                u8* src = *(u8**)(slot + 0x2C);
+                u8* sub;
+                *(u8**)(slot + 0x28) = src;
+                sub = *(u8**)(src + 0x4);
+                ax = *(f32*)(sub + 0x0);
+                ay = *(f32*)(sub + 0x4);
+                az = *(f32*)(sub + 0x8);
+            } else {
+                *(u8**)(slot + 0x28) = root;
+                ax = ax + lbl_805FE540;
+                ay = ay + lbl_805FE540;
+                az = az + *(f32*)(root + 0x26C);
+                chain_apply_pos(root, ax, ay, az);
+            }
+        }
+    }
+}
+
+// 0x800CE258
+// Reverse-order chain walk (sources at +0x24, root at +0x30) subtracting the Z term from +0x26C.
+void fn_800CE258(u8* arg0) {
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        u8* base = arg0 + i * 0xC;
+        u8* root = *(u8**)(base + 0x30);
+        f32 ax = lbl_805FE540;
+        f32 ay = lbl_805FE540;
+        f32 az = lbl_805FE540;
+        s32 j;
+        for (j = 2; j >= 0; j--) {
+            u8* slot = base + j * 4;
+            if (j != 0) {
+                u8* src = *(u8**)(slot + 0x24);
+                u8* sub;
+                *(u8**)(slot + 0x28) = src;
+                sub = *(u8**)(src + 0x4);
+                ax = *(f32*)(sub + 0x0);
+                ay = *(f32*)(sub + 0x4);
+                az = *(f32*)(sub + 0x8);
+            } else {
+                *(u8**)(slot + 0x28) = root;
+                ax = ax - lbl_805FE540;
+                ay = ay - lbl_805FE540;
+                az = az - *(f32*)(root + 0x26C);
+                chain_apply_pos(root, ax, ay, az);
+            }
+        }
+    }
+}
+}
+
+// Clears a byte of the second object in the table at gScriptCtx and returns that object.
+// 0x800D01C0
+extern "C" u8* fn_800D01C0(void) {
+    u8* o = *(u8**)(gScriptCtx + 4);
+    o[0xFC] = 0;
+    return o;
+}

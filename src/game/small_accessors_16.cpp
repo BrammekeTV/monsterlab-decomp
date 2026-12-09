@@ -8,16 +8,6 @@ extern "C" f32 fn_800B9914(u8* a3) {
     return *(f32*)(a3 + 0x29C);
 }
 
-// 0x800C9FB8
-extern "C" f32 fn_800C9FB8(u8* a3) {
-    return *(f32*)(a3 + 0x0);
-}
-
-// 0x800CA288
-extern "C" f32 fn_800CA288(u8* a3) {
-    return *(f32*)(a3 + 0x8);
-}
-
 // 0x800B71A8
 extern "C" f32 fn_800B71A8(u8* a3) {
     return *(f32*)(a3 + 0x2F0);

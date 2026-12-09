@@ -113,19 +113,6 @@ void fn_8007A4B4(u8* obj, u8* src) {
     *(f32*)(obj + 0x18) = b * lbl_805FD688;
 }
 
-// 0x800C6C88
-void fn_800C6C88(u8* obj) {
-    *(s32*)(obj + 0x0) = 0;
-    *(s32*)(obj + 0x4) = 0;
-    *(s32*)(obj + 0x8) = 0;
-    *(s32*)(obj + 0xC) = 0;
-    *(s32*)(obj + 0x10) = 0;
-}
-
-// 0x800C82BC
-void fn_800C82BC(void) {
-}
-
 // 0x8018C4D8
 void UpperBodyAnims_ClearSlot(u8* obj) {
     u8* p = *(u8**)(obj + 0x4);

@@ -82,8 +82,3 @@ extern "C" void fn_800B9994(u8* a3, f32 f1) {
 extern "C" u32 fn_800B9A78(u8* a3) {
     return *(u8*)(a3 + 0x2A9);
 }
-
-// 0x800C9244
-extern "C" u8* fn_800C9244(u8* a3) {
-    return *(u8**)(a3 + 0x2A0);
-}
