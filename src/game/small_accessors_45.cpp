@@ -206,9 +206,6 @@ extern "C" void fn_80156894(void*) {}
 // 0x80156ABC
 extern "C" void fn_80156ABC(void) {}
 
-// 0x80156CD8
-extern "C" void fn_80156CD8(void) {}
-
 // 0x80156F3C
 extern "C" void fn_80156F3C(void*) {}
 

@@ -5,13 +5,10 @@
 
 extern "C" {
 
-s32         FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);    // 0x8016195C
-
 void        Audio_FreeSlotByHandle(u8* audio, s32 handle);             // 0x801FF2A8 (audio voice release)
 void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
 }
 
-extern u8   gFrameFx[];                                 // 0x8040E5F0 (frame effects object)
 extern u8   gSoundVoiceRecords[];                                 // 0x80559D78 (0x28-byte audio voice records)
 extern s32  lbl_805FB6B8;                                   // 0x805FB6B8
 extern f32  lbl_806004F0;                                   // 0x806004F0 (zero constant)
@@ -19,28 +16,6 @@ extern f32  lbl_806004F0;                                   // 0x806004F0 (zero 
 extern u8   gAudio[];
 
 extern "C" {
-
-// 0x801DBBC0
-void StartNISFrameFx(void) {
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-}
-
-// 0x801DBC98
-void StartNISTVStaticFrameFx(void) {
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-}
 
 // 0x8020A59C
 void StopAllSFX(void) {

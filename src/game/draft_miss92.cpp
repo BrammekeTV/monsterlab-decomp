@@ -136,27 +136,6 @@ void DisplayList_DrainDeferred(void) {
     }
 }
 
-// 0x801608C8
-// Initialises 4 x 8 sixteen-byte-ish entries (stride 0x1C) with an index/link pattern, then
-// resets the trailing fields at +0x36A / +0x380..+0x388.
-void fn_801608C8(u8* arg0) {
-    u8* p = arg0;
-    s32 n = 0;
-    for (s32 blk = 0; blk < 4; blk++) {
-        for (s32 k = 0; k < 8; k++) {
-            *(s32*)(p + k * 0x1C + 0x0) = (n + k) | 0x20;
-            *(s16*)(p + k * 0x1C + 0x4) = 0;
-            *(s16*)(p + k * 0x1C + 0x6) = (s16)(n + k + 1);
-        }
-        n += 8;
-        p += 0xE0;
-    }
-    *(s16*)(arg0 + 0x36A) = -1;
-    *(s32*)(arg0 + 0x380) = 0;
-    *(s32*)(arg0 + 0x384) = 0;
-    *(s32*)(arg0 + 0x388) = 0;
-}
-
 // 0x801732B0
 // Destroys the object: detaches from its parent (+0xC), releases the per-slot resources
 // (+0x64/+0x68/+0x74 pairs, +0x70 entries via fn_80174C2C), drops the +0x14 reference and
