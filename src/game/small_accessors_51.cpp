@@ -15,13 +15,10 @@ extern "C" void Fader_Start(u8, f32);
 
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
-extern "C" s32 PlaySoundAt(u8*, s32, u8*, s32);
-extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
-extern "C" void SoundVoiceHandle_Release(s32);
 extern "C" void SetMasterVolumeFractionClamped(f32);
 extern "C" void fn_801B6EC8(void*, s32);
 extern "C" void Audio_SetSfxSuspended(u8*, s32);
-extern "C" void AudioSetPaused(void*, int);
+
 extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
 extern u8* lbl_805FAF78;
@@ -33,8 +30,6 @@ extern u8 gStrHanging[];
 
 extern u8 lbl_805FBBB1;
 extern u8 gSfxMuted;
-
-extern s32 gLoopingGroupSoundHandle;
 
 // 0x8001E3A4
 void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_8004D3F8 in the asm
@@ -69,28 +64,6 @@ void TestScriptCallback(void* a3, u32 a4, void* a5) {  // lint:ok callers ignore
     TriggerDoAction((void*)(uintptr_t)a4, a3, a5);
 }
 
-// 0x801DC1BC
-void PlayGlobalSoundWithEffect(u32 a3, s32 a4) {  // lint:ok callers ignore the result of PlaySoundAt
-    *(u8*)((u8*)(uintptr_t)a3 + 0x2E) = (u8)a4;
-    PlaySoundAt((u8*)((void*)(uintptr_t)a3), 0, 0, 0);
-}
-
-// 0x801DC224
-void PlayGlobalGroupSound_NoLoad(u32 a3) {  // lint:ok callers ignore the result of PlaySound
-    PlaySound(a3, 0, 0, 0, 0, 0);
-}
-
-// 0x801DC2AC
-void PlayGlobalGroupSoundWithEffect_NoLoad(u32 a3, s32 a4) {  // lint:ok callers ignore the result of PlaySound
-    PlaySound(a3, 0, 0, 0, 0, a4 & 0xFF);
-}
-
-// 0x801DC298
-void StopGlobalLoopingGroupSound(void) {
-    if (gLoopingGroupSoundHandle == -1) return;
-    SoundVoiceHandle_Release(gLoopingGroupSoundHandle);
-}
-
 // 0x801DC31C
 void SetGlobalSfxVolume(f32 f1) {
     SetMasterVolumeFractionClamped(f1);
@@ -106,12 +79,6 @@ void SetTimeout(ScriptCtx* a3, f32 f1) {
     if (a3 == 0) return;
     *(f32*)((u8*)a3 + 0x4C) = f1;
     *(f32*)((u8*)a3 + 0x50) = f1;
-}
-
-// 0x8020A69C
-void PauseSFX(u32 a3) {
-    lbl_805FBBB1 = (u8)a3;
-    AudioSetPaused(gAudio, (int)a3);
 }
 
 // 0x8020A6B0

@@ -19,26 +19,10 @@ s32  NodePool_ForEachUsed(u8* a, void* fn, s32 entry);                          
 extern u8*  lbl_805FB81C;                 // 0x805FB81C (list head object)
 extern u8*  lbl_805FB820;                 // 0x805FB820 (list head object)
 extern u8*  lbl_805FB828;                 // 0x805FB828 (list head object)
-extern u8   gScriptCtx[];               // 0x803C4298 (level info block)
 
 }
 
 extern "C" {
-
-// 0x800DB944
-// Copies the position (3 floats) of the current entry of the level info block into arg0.
-// Returns 1 when a block is present, 0 otherwise.
-s32 fn_800DB944(f32* out, u8* obj) {
-    u8* p = *(u8**)(gScriptCtx + 0x4);
-    if (p == NULL) {
-        return 0;
-    }
-    p = *(u8**)(p + 0x4);
-    out[0] = *(f32*)(p + 0x0);
-    out[1] = *(f32*)(p + 0x4);
-    out[2] = *(f32*)(p + 0x8);
-    return 1;
-}
 
 // 0x801D7728
 // Walks the node list hanging off lbl_805FB81C and calls NodePool_FreeItem on every node.

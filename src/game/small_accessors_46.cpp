@@ -221,8 +221,5 @@ extern "C" void fn_80208CD4(void) {}
 // 0x80208CD8
 extern "C" void fn_80208CD8(void) {}
 
-// 0x80209810
-extern "C" void fn_80209810(void) {}
-
 // 0x8020E30C
 extern "C" void fn_8020E30C(void*, void*, void*) {}

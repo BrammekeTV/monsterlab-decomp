@@ -4090,3 +4090,460 @@ s32 PlaySound(u32 hash, s32 a, s32 posArg, s32 b, s32 unused, s32 vol) {
     return PlaySoundAt((u8*)snd, a, (u8*)pos, b);
 }
 }
+
+extern "C" {
+extern u8   gScriptCtx[];               // 0x803C4298 (level info block)
+
+void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);         // 0x80200494 (args in f1..f4, none in r4)
+
+extern f32  gCameraAngleOverride;           // 0x805F9968 (camera angle override, 90.0 = unset)
+
+f64   fn_8033F1F4(f64 x);                                          // 0x8033F1F4 (acos)
+
+extern u8  gListenerPos[];    // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
+
+void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
+
+extern f32 gScreenWidthScale;                      // 0x805FBA80 (screen width scale)
+
+extern f32 lbl_80600314;                      // 0x80600314 (float constant)
+}
+
+// gScreenWidth is declared at file scope with C++ linkage in catch_minigame.cpp.
+extern "C++" s32 gScreenWidth;
+
+extern "C" {
+void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);    // 0x8032EFC8
+
+void  fn_801B4028(u8* p);                   // asm passes one pointer (leaf decl says void(void))
+
+void  fn_801BF36C(u8* p);
+
+void  fn_801C37F4(u8* p);
+
+void  fn_801C7614(u8* p);
+
+void  fn_801C763C(u8* p);
+
+void  AudioSystem_ResetState(u8* p);
+
+u8*   fn_801FCF74(u8* p, s32 del);
+
+void  fn_8020441C(u8* p);
+
+u8*   fn_801EF894(u8* p);
+
+u8*   fn_801D57FC(u8* p, s32 del);
+
+u8*   fn_80204430(u8* p, s32 del);
+
+extern u8  lbl_8047C630[];                  // global object block
+
+extern f32 lbl_805FFE90;
+
+extern f32 lbl_805FFE94;
+
+extern f32 lbl_805FFE98;
+
+extern f32 lbl_805FFE9C;
+}
+
+extern f32 lbl_805F996C;
+
+extern f32 lbl_80600488;
+
+extern f32 lbl_8060048C;
+
+extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
+
+extern "C" void SoundVoiceHandle_Release(s32);
+
+
+extern u8 lbl_805FBBB1;
+
+extern s32 gLoopingGroupSoundHandle;
+
+// Normalizes in[0..2] into out[0..2]; a zero-length vector gives zeros (original: frsqrte plus two
+// Newton steps).
+static void Normalize3(const f32* in, f32* out) {
+    f32 l2 = (in[0] * in[0] + in[1] * in[1]) + in[2] * in[2];
+    if (l2 == 0.0f) {
+        out[0] = 0.0f;
+        out[1] = 0.0f;
+        out[2] = 0.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(l2);
+        out[0] = in[0] * inv;
+        out[1] = in[1] * inv;
+        out[2] = in[2] * inv;
+    }
+}
+
+// Clamped arccos converted to the original's angle units (acos * 2/pi * pi/2 = radians).
+static f32 AngleFromDot(f32 d) {
+    f32 c = d;
+    if (d < -1.0f) c = -1.0f;
+    else if (d > 1.0f) c = 1.0f;
+    return 1.5707964f * (0.63661975f * (f32)fn_8033F1F4((f64)c));
+}
+
+extern "C" {
+// 0x800DB944
+// Copies the position (3 floats) of the current entry of the level info block into arg0.
+// Returns 1 when a block is present, 0 otherwise.
+s32 fn_800DB944(f32* out, u8* obj) {
+    u8* p = *(u8**)(gScriptCtx + 0x4);
+    if (p == NULL) {
+        return 0;
+    }
+    p = *(u8**)(p + 0x4);
+    out[0] = *(f32*)(p + 0x0);
+    out[1] = *(f32*)(p + 0x4);
+    out[2] = *(f32*)(p + 0x8);
+    return 1;
+}
+}
+
+// 0x801B62A4
+// Returns the word at +0x4 of a3, or 0 when a3 is NULL.
+extern "C" s32 fn_801B62A4(u8* a3) {
+    if (a3 == 0) {
+        return 0;
+    }
+    return *(s32*)(a3 + 0x4);
+}
+
+// 0x801B62C8
+// Returns the halfword at +0x32 of the object that the pointer at +0x4 refers to.
+extern "C" u32 fn_801B62C8(u8* a3) {
+    u8* obj = *(u8**)(a3 + 0x4);
+    return *(u16*)(obj + 0x32);
+}
+
+extern "C" {
+// 0x801D56A4
+// Initializes the global object block at lbl_8047C630 (+0x10 subobject) and registers its
+// destructors and sub-objects with the global-constructor runtime.
+void fn_801D56A4(void) {
+    u8* base = lbl_8047C630;
+    u8* o = base + 0x10;
+
+    *(f32*)(o + 0xBC) = lbl_805FFE90;
+    *(s32*)(o + 0xC4) = 0;
+    *(f32*)(base + 0x10) = lbl_805FFE94;
+    *(f32*)(o + 0x4) = lbl_805FFE94;
+    *(f32*)(o + 0x8) = lbl_805FFE94;
+    *(f32*)(o + 0xC) = lbl_805FFE94;
+    *(f32*)(o + 0x1C) = lbl_805FFE90;
+    *(f32*)(o + 0x20) = lbl_805FFE90;
+    *(f32*)(o + 0x24) = lbl_805FFE90;
+    *(f32*)(o + 0x28) = lbl_805FFE90;
+    *(f32*)(o + 0x2C) = lbl_805FFE90;
+    *(f32*)(o + 0x30) = lbl_805FFE90;
+    *(f32*)(o + 0x34) = lbl_805FFE90;
+    *(f32*)(o + 0x38) = lbl_805FFE90;
+    *(f32*)(o + 0x3C) = lbl_805FFE90;
+    *(u8*)(o + 0x40) = 0;
+    *(f32*)(o + 0x50) = lbl_805FFE90;
+    *(f32*)(o + 0x54) = lbl_805FFE90;
+    *(f32*)(o + 0x58) = lbl_805FFE90;
+    *(f32*)(o + 0x5C) = lbl_805FFE90;
+    *(f32*)(o + 0x60) = lbl_805FFE98;
+    *(f32*)(o + 0x64) = lbl_805FFE9C;
+    *(f32*)(o + 0x68) = lbl_805FFE9C;
+    *(s32*)(o + 0x78) = 0;
+    *(s32*)(o + 0x70) = 0;
+    *(s32*)(o + 0x80) = 0;
+    __register_global_object(o, (void (*)(void*))fn_801D57FC, base);
+    fn_801C7614(base + 0x100);
+    fn_801C763C(base + 0x130);
+    fn_801BF36C(base + 0x160);
+    fn_801C37F4(base + 0x17C);
+    fn_801B4028(base + 0x1A8);
+    AudioSystem_ResetState(base + 0x1C0);
+    __register_global_object(base + 0x1C0, (void (*)(void*))fn_801FCF74, base + 0x1B4);
+    fn_8020441C(gMoviePlayer);
+    __register_global_object(gMoviePlayer, (void (*)(void*))fn_80204430, base + 0x484);
+    __construct_array(base + 0x490, (void (*)(void))fn_801EF894, (void (*)(void*, s32))0, 0x394, 2);
+}
+}
+
+// 0x801DC1AC
+void PlayGlobalSound(u32 a3) {  // lint:ok callers ignore the result of PlaySoundAt
+    PlaySoundAt((u8*)((void*)(uintptr_t)a3), 0, 0, 0);
+}
+
+// 0x801DC1BC
+void PlayGlobalSoundWithEffect(u32 a3, s32 a4) {  // lint:ok callers ignore the result of PlaySoundAt
+    *(u8*)((u8*)(uintptr_t)a3 + 0x2E) = (u8)a4;
+    PlaySoundAt((u8*)((void*)(uintptr_t)a3), 0, 0, 0);
+}
+
+// 0x801DC224
+void PlayGlobalGroupSound_NoLoad(u32 a3) {  // lint:ok callers ignore the result of PlaySound
+    PlaySound(a3, 0, 0, 0, 0, 0);
+}
+
+// 0x801DC298
+void StopGlobalLoopingGroupSound(void) {
+    if (gLoopingGroupSoundHandle == -1) return;
+    SoundVoiceHandle_Release(gLoopingGroupSoundHandle);
+}
+
+// 0x801DC2AC
+void PlayGlobalGroupSoundWithEffect_NoLoad(u32 a3, s32 a4) {  // lint:ok callers ignore the result of PlaySound
+    PlaySound(a3, 0, 0, 0, 0, a4 & 0xFF);
+}
+
+extern "C" {
+// Stores the half-width-style scale: screen width times a float constant.
+// 0x801FCD64
+void UpdateScreenWidthScale(void) {
+    gScreenWidthScale = (f32)gScreenWidth * lbl_80600314;
+}
+}
+
+// 0x802044B8
+// Stores f1 at +0x0.
+extern "C" void fn_802044B8(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x0) = f1;
+}
+
+// 0x80208CE8
+extern "C" u8* fn_80208CE8(void) { return *(u8**)lbl_805FBBA0; }
+
+extern "C" {
+// 0x80208D00
+// Orients the object (arg0) towards the nearest valid listener: picks the listener closest to
+// the object, builds yaw / pitch angles from its forward and up vectors plus a distance-based
+// strength (log scale), then calls SoundVoice_SetVolumeRamp with them.
+void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
+    if (arg0 == NULL || arg1 == NULL || arg2 == NULL) {
+        return;
+    }
+    f32* pos = (f32*)gListenerPos;
+    f32* fwdTab = (f32*)gListenerForward;
+    f32 ox = *(f32*)(arg0 + 0x18);
+    f32 oy = *(f32*)(arg0 + 0x1C);
+    f32 oz = *(f32*)(arg0 + 0x20);
+
+    f32 fwd[3] = {fwdTab[0], fwdTab[1], fwdTab[2]};
+    f32 dir[3] = {ox - pos[0], oy - pos[1], oz - pos[2]};
+    s32 best = 0;
+    for (s32 i = 1; i < 4; i++) {
+        if (gListenerPosValid[i] != 0) {
+            f32* p = pos + i * 3;
+            f32 d[3] = {ox - p[0], oy - p[1], oz - p[2]};
+            f32 bestL2 = (dir[0] * dir[0] + dir[1] * dir[1]) + dir[2] * dir[2];
+            f32 newL2 = (d[0] * d[0] + d[1] * d[1]) + d[2] * d[2];
+            if (newL2 < bestL2) {
+                best = i;
+                fwd[0] = fwdTab[i * 3 + 0];
+                fwd[1] = fwdTab[i * 3 + 1];
+                fwd[2] = fwdTab[i * 3 + 2];
+                dir[0] = d[0];
+                dir[1] = d[1];
+                dir[2] = d[2];
+            }
+        }
+    }
+
+    // Distance and unit direction to the listener (negative squared length leaves the length at 0).
+    f32 l2 = (dir[0] * dir[0] + dir[1] * dir[1]) + dir[2] * dir[2];
+    f32 dist = 0.0f;
+    if (l2 == 0.0f) {
+        dir[0] = 0.0f;
+        dir[1] = 0.0f;
+        dir[2] = 0.0f;
+    } else {
+        if (l2 > 0.0f) {
+            dist = sqrtf(l2);
+        }
+        f32 inv = 1.0f / dist;
+        dir[0] *= inv;
+        dir[1] *= inv;
+        dir[2] *= inv;
+    }
+
+    f32 fn_[3];
+    Normalize3(fwd, fn_);
+    f32 up[3];
+    Normalize3((f32*)(gListenerUp + best * 12), up);
+
+    // right = fwd x up, up2 = right x fwd
+    f32 right[3] = {fn_[1] * up[2] - fn_[2] * up[1], fn_[2] * up[0] - fn_[0] * up[2],
+                    fn_[0] * up[1] - fn_[1] * up[0]};
+    f32 up2[3] = {right[1] * fn_[2] - right[2] * fn_[1], right[2] * fn_[0] - right[0] * fn_[2],
+                  right[0] * fn_[1] - right[1] * fn_[0]};
+
+    // Yaw: direction with its up2 component removed, angle to forward.
+    f32 dotUp = dir[2] * up2[2] + (dir[0] * up2[0] + dir[1] * up2[1]);
+    f32 flat[3] = {dir[0] - up2[0] * dotUp, dir[1] - up2[1] * dotUp, dir[2] - up2[2] * dotUp};
+    f32 n1[3];
+    Normalize3(flat, n1);
+    f32 yaw = AngleFromDot(fn_[2] * n1[2] + (fn_[0] * n1[0] + fn_[1] * n1[1]));
+    if (fn_[0] * n1[1] - fn_[1] * n1[0] > 0.0f) {
+        yaw = -yaw;
+    }
+
+    // Pitch: direction with its right component removed, angle to forward.
+    f32 dotRight = dir[2] * right[2] + (dir[0] * right[0] + dir[1] * right[1]);
+    f32 flat2[3] = {dir[0] - right[0] * dotRight, dir[1] - right[1] * dotRight,
+                    dir[2] - right[2] * dotRight};
+    f32 n2[3];
+    Normalize3(flat2, n2);
+    f32 pitch = AngleFromDot(fn_[2] * n2[2] + (fn_[0] * n2[0] + fn_[1] * n2[1]));
+    if (fn_[0] * n2[1] - fn_[1] * n2[0] > 0.0f) {
+        pitch = -pitch;
+    }
+
+    // Strength from the distance between the object's range limits (+0x3C near, +0x40 far).
+    f32 nearD = *(f32*)(arg0 + 0x3C);
+    f32 t = 1.0f + (-1.0f * ((dist - nearD) / (*(f32*)(arg0 + 0x40) - nearD)));
+    f32 s = 0.0f;
+    if (t >= 0.0f) {
+        s = (t <= 1.0f) ? t : 1.0f;
+    }
+    f32 strength;
+    if (s > -0.0001f && s < 0.0001f) {
+        strength = 400.0f;
+    } else {
+        f32 ln2a = (f32)fn_8033F204(2.0);
+        f32 base = (f32)fn_8033F204((f64)2.718281f) / ln2a;
+        f32 ln2b = (f32)fn_8033F204(2.0);
+        f32 lg = ((f32)fn_8033F204((f64)s) / ln2b) / base;
+        strength = 40.0f * ((10.0f * lg) / -6.0f);
+        if (strength > 400.0f) strength = 400.0f;
+    }
+    SoundVoice_SetVolumeRamp(arg0, yaw, pitch, dist, strength);
+}
+
+// 0x802095B0
+// Computes the camera-relative orientation for a listener slot of type 1/4..7 (sets the two
+// output scales and calls SoundVoice_SetVolumeRamp with the angle) or fetches a position for type 3.
+// Returns 1 if an argument or lookup is missing, else 0.
+s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
+    f32* outA = (f32*)arg1;
+    f32* outB = (f32*)arg2;
+    s32 sp8;
+
+    if (arg0 == NULL || arg1 == NULL || arg2 == NULL || arg3 == NULL) {
+        return 1;
+    }
+    s32 type = *(s32*)(arg0 + 0x10);
+    if (type == 1 || (u32)(type - 4) <= 3U) {
+        f32 angle = 0.0f;
+        if (gCameraAngleOverride != 90.0f) {
+            angle = gCameraAngleOverride;
+        } else {
+            switch (lbl_805FBA9C) {
+            case 1:
+                angle = 45.0f;
+                break;
+            case 2:
+                angle = 60.0f;
+                break;
+            }
+        }
+        switch (type) {
+        case 1:
+            *outA = 0.5f;
+            *outB = 0.5f;
+            break;
+        case 4:
+        case 6:
+            SoundVoice_SetVolumeRamp(arg0, 0.017453292f * -angle, 0.0f, 1.0f, 0.0f);
+            *outA = 1.0f;
+            *outB = 0.0f;
+            break;
+        case 5:
+        case 7:
+            if (lbl_805FBA9C == 0) {
+                SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 10000.0f, 0.0f);
+            } else {
+                SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 1.0f, 0.0f);
+            }
+            *outA = 0.0f;
+            *outB = 1.0f;
+            break;
+        }
+    } else {
+        if (type == 3) {
+            sp8 = *(s32*)(arg0 + 0x44);
+            u8* anim = (u8*)EntityHandle_Resolve(&sp8, 0);
+            if (anim == NULL) return 1;
+            f32* pos = *(f32**)(anim + 0x4);
+            if (pos == NULL) return 1;
+            *(f32*)(arg0 + 0x18) = pos[0];
+            *(f32*)(arg0 + 0x1C) = pos[1];
+            *(f32*)(arg0 + 0x20) = pos[2];
+        }
+        if ((u32)(*(s32*)(arg0 + 0x10) - 2) <= 1U) {
+            fn_80208D00(arg0, arg1, arg2);
+        }
+    }
+    return 0;
+}
+
+// 0x802097CC
+// Calls the object's override function pointer (+0x54) if set, else the default fn_802095B0.
+s32 fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t) {
+    typedef s32 (*Override)(u8*, f32*, f32*, f32*, f32);
+    Override fn = *(Override*)(obj + 0x54);
+    if (fn) return fn(obj, a, b, c, t);
+    return fn_802095B0(obj, a, b, c);
+}
+}
+
+// 0x802097E4
+extern "C" void fn_802097E4(f32 f1) {
+    f32 lo = lbl_80600488;
+    if (!(f1 < lo)) {
+        f32 hi = lbl_8060048C;
+        if (!(f1 > hi)) {
+            lbl_805F996C = f1;
+            return;
+        }
+        lbl_805F996C = hi;
+        return;
+    }
+    lbl_805F996C = lo;
+}
+
+// 0x80209810
+extern "C" void fn_80209810(void) {}
+
+extern "C" {
+// 0x8020A59C
+void StopAllSFX(void) {
+    f32 zero = lbl_806004F0;
+    s32 i;
+    for (i = 0; i < 0x100; i++) {
+        u8* rec = gSoundVoiceRecords + i * 0x28;
+        if (*(s32*)rec == 0) {
+            continue;
+        }
+        if (*(s32*)(rec + 0x14) != -1) {
+            Audio_FreeSlotByHandle(gAudio, *(s32*)(rec + 0x14));
+            *(s32*)(rec + 0x14) = -1;
+        }
+        *(s32*)(rec + 0x0) = 0;
+        *(s32*)(rec + 0x4) = lbl_805FB6B8;
+        *(f32*)(rec + 0x8) = zero;
+        *(f32*)(rec + 0xC) = zero;
+        *(f32*)(rec + 0x10) = zero;
+        *(s32*)(rec + 0x14) = -1;
+        *(f32*)(rec + 0x18) = zero;
+        *(s32*)(rec + 0x20) = 0;
+        *(s32*)(rec + 0x24) = 0;
+        *(s32*)(rec + 0x1C) = -1;
+    }
+    Audio_StopAllSlots(gAudio);
+}
+}
+
+// 0x8020A69C
+void PauseSFX(u32 a3) {
+    lbl_805FBBB1 = (u8)a3;
+    AudioSetPaused(gAudio, (int)a3);
+}
