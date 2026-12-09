@@ -12,26 +12,6 @@ extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 
 extern void* gEventMgr;
 
-// 0x800BD440
-extern "C" void fn_800BD440(u8* a3) {
-    EventSend(gEventMgr, a3, (void*)0, 0xC6827D7D, 0, 0, 1, 0);
-}
-
-// 0x800BD468
-extern "C" void fn_800BD468(u8* a3) {
-    EventSend(gEventMgr, a3, (void*)0, 0x88DEB2D1, 0, 0, 1, 0);
-}
-
-// 0x800BDFD8
-extern "C" void fn_800BDFD8(u8* a3) {
-    EventSend(gEventMgr, a3, (void*)0, 0xB47A4644, 0, 0, 1, 0);
-}
-
-// 0x800BF158
-extern "C" void fn_800BF158(u8* a3) {
-    EventSend(gEventMgr, a3, (void*)0, 0xB47A4644, 0, 0, 1, 0);
-}
-
 // 0x800C69DC
 extern "C" void fn_800C69DC(u8* a3) {
     *(u32*)(a3 + 616) = -1;

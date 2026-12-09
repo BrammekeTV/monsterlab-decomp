@@ -2692,3 +2692,206 @@ void MysticBrew_SpawnPowerUp(u8* p) {
     }
 }
 }
+
+extern "C" {
+// 0x801BFE38: ray/ray closest-approach style test; r3/r5/r6 are pointers, r4 a float vector,
+// r7/r8 receive the two parameters, returns the squared distance in f1.
+f32    SegmentSegmentDistSq(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);
+}
+
+extern "C" void fn_800BF180(u8* a3);  // 0x800BF180
+
+// Shared walk used by 0x800BE0B8, 0x800BF2AC and 0x800BF7F0: self+0x8C -> node list head
+// (+0xC) -> node (+0x24) -> record. Returns the record, or NULL when a link is missing or
+// the node type word (+0x28 / +0x10) is not 1.
+static u8* ResolveSlotRecord(u8* self) {
+    u8* obj = *(u8**)(self + 0x8C);
+    if (obj == NULL) return NULL;
+    if (*(u32*)(obj + 0x10) != 1) return NULL;
+    u8* node = *(u8**)(*(u8**)(obj + 0xC));
+    if (node == NULL) return NULL;
+    if (*(u32*)(node + 0x28) != 1) return NULL;
+    return *(u8**)(*(u8**)(node + 0x24));
+}
+
+extern "C" {
+// 0x800BD3D4
+// If arg1 is set, stores it at +0x29C, runs fn_800BF180 on it, zeroes the float at +0x268 and
+// sends the 0x367FA727 event.
+void fn_800BD3D4(u8* arg0, u8* arg1) {
+    if (arg1 != NULL) {
+        *(u8**)(arg0 + 0x29C) = arg1;
+        fn_800BF180(arg1);
+        *(f32*)(arg0 + 0x268) = lbl_805FE280;
+        EventSend(gEventMgr, arg0, NULL, 0x367FA727U, 0, 0, 1, 0);
+    }
+}
+}
+
+// 0x800BD440
+extern "C" void fn_800BD440(u8* a3) {
+    EventSend(gEventMgr, a3, (void*)0, 0xC6827D7D, 0, 0, 1, 0);
+}
+
+// 0x800BD468
+extern "C" void fn_800BD468(u8* a3) {
+    EventSend(gEventMgr, a3, (void*)0, 0x88DEB2D1, 0, 0, 1, 0);
+}
+
+extern "C" {
+// 0x800BD644
+// Walks the chain at +0x8C -> +0xC -> +0x24 (each node tagged 1 at +0x10 / +0x28) to a leaf
+// whose +0xC is 0; when the byte at +0x298 is set its two floats are reset. Returns the leaf or NULL.
+u8* fn_800BD644(u8* arg0) {
+    u8* temp = *(u8**)(arg0 + 0x8C);
+    if (temp == NULL) {
+        return NULL;
+    }
+    if (*(s32*)(temp + 0x10) != 1) {
+        return NULL;
+    }
+    u8* n = *(u8**)(*(u8**)(temp + 0xC));
+    if (n == NULL) {
+        return NULL;
+    }
+    if (*(s32*)(n + 0x28) != 1) {
+        return NULL;
+    }
+    u8* leaf = *(u8**)(*(u8**)(n + 0x24));
+    if (*(s32*)(leaf + 0xC) != 0) {
+        return NULL;
+    }
+    if (*(u8*)(arg0 + 0x298) != 0) {
+        *(f32*)(leaf + 0x24) = lbl_805FE280;
+        *(f32*)(leaf + 0x18) = lbl_805FE280;
+    }
+    return leaf;
+}
+}
+
+// 0x800BDFD8
+extern "C" void fn_800BDFD8(u8* a3) {
+    EventSend(gEventMgr, a3, (void*)0, 0xB47A4644, 0, 0, 1, 0);
+}
+
+extern "C" {
+// 0x800BE0B8
+// Returns the slot record of self when it is not yet armed (+0xC == 0); clears its two
+// float fields when self's flag byte at +0x264 is set.
+u8* fn_800BE0B8(u8* p) {
+    u8* rec = ResolveSlotRecord(p);
+    if (rec == NULL) return NULL;
+    if (*(s32*)(rec + 0xC) != 0) return NULL;
+    if (*(u8*)(p + 0x264) != 0) {
+        *(f32*)(rec + 0x24) = lbl_805FE2C8;
+        *(f32*)(rec + 0x18) = lbl_805FE2C8;
+    }
+    return rec;
+}
+}
+
+// 0x800BF158
+extern "C" void fn_800BF158(u8* a3) {
+    EventSend(gEventMgr, a3, (void*)0, 0xB47A4644, 0, 0, 1, 0);
+}
+
+// 0x800BF180
+extern "C" void fn_800BF180(u8* a3) {
+    *(s32*)(a3 + 0x290) = 2;
+}
+
+extern "C" {
+// 0x800BF2AC
+// Shifts the slot record's current vector (+0x14..) into its previous slot (+0x20..) and
+// loads a new vector from self+0x4; clears the +0x18/+0x24 fields unless self+0x290 == 5.
+u8* fn_800BF2AC(u8* p) {
+    u8* rec = ResolveSlotRecord(p);
+    if (rec == NULL) return NULL;
+    if (*(s32*)(rec + 0xC) != 0) return NULL;
+    *(f32*)(rec + 0x20) = *(f32*)(rec + 0x14);
+    *(f32*)(rec + 0x24) = *(f32*)(rec + 0x18);
+    *(f32*)(rec + 0x28) = *(f32*)(rec + 0x1C);
+    u8* src = *(u8**)(p + 0x4);
+    *(f32*)(rec + 0x14) = *(f32*)(src + 0x0);
+    *(f32*)(rec + 0x18) = *(f32*)(src + 0x4);
+    *(f32*)(rec + 0x1C) = *(f32*)(src + 0x8);
+    if (*(s32*)(p + 0x290) != 5) {
+        *(f32*)(rec + 0x24) = lbl_805FE308;
+        *(f32*)(rec + 0x18) = lbl_805FE308;
+    }
+    return rec;
+}
+
+// 0x800BF7F0
+// Zeroes the slot record's +0x24 and +0x18 float fields and returns the record.
+u8* fn_800BF7F0(u8* p) {
+    u8* rec = ResolveSlotRecord(p);
+    if (rec == NULL) return NULL;
+    if (*(s32*)(rec + 0xC) != 0) return NULL;
+    *(f32*)(rec + 0x24) = lbl_805FE33C;
+    *(f32*)(rec + 0x18) = lbl_805FE33C;
+    return rec;
+}
+
+// 0x800C10D0
+// Ray/sphere style test between two points: true if the closest-approach squared distance is within
+// (farg2 + lerp(farg0, farg1, t))^2. arg2/arg3 are the caller's leftover r5/r6, forwarded to SegmentSegmentDistSq.
+s32 fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2) {
+    f32 t1 = 0.0f;
+    f32 t0 = 0.0f;
+    f32 d[3];
+    d[0] = *(f32*)(arg1 + 0x0) - *(f32*)(arg0 + 0x0);
+    d[1] = *(f32*)(arg1 + 0x4) - *(f32*)(arg0 + 0x4);
+    d[2] = *(f32*)(arg1 + 0x8) - *(f32*)(arg0 + 0x8);
+    f32 dist2 = SegmentSegmentDistSq(arg0, d, arg2, arg3, &t1, &t0);
+    f32 r = farg2 + ((1.0f - t1) * farg0 + t1 * farg1);
+    return dist2 <= r * r;
+}
+}
+
+// 0x800C121C
+// Returns the dot product of the vectors a3 and a4 (three floats each), summed as (x0 + x1) + x2.
+extern "C" f32 fn_800C121C(u8* a3, u8* a4) {
+    f32 p0 = *(f32*)(a3 + 0x0) * *(f32*)(a4 + 0x0);
+    f32 p1 = *(f32*)(a3 + 0x4) * *(f32*)(a4 + 0x4);
+    f32 p2 = *(f32*)(a3 + 0x8) * *(f32*)(a4 + 0x8);
+    return (p0 + p1) + p2;
+}
+
+extern "C" {
+// 0x800C124C
+// Ray vs sphere: points arg0/arg1 give the sphere offset, arg2/arg3 the ray direction, radius
+// farg0 + farg1. Writes the first hit parameter to *arg4; returns 1 on hit (or already inside), else 0.
+s32 fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1) {
+    f32 rad = farg1 + farg0;
+    f32 cx = *(f32*)(arg1 + 0x0) - *(f32*)(arg0 + 0x0);
+    f32 cy = *(f32*)(arg1 + 0x4) - *(f32*)(arg0 + 0x4);
+    f32 cz = *(f32*)(arg1 + 0x8) - *(f32*)(arg0 + 0x8);
+    f32 dx = *(f32*)(arg3 + 0x0) - *(f32*)(arg2 + 0x0);
+    f32 dy = *(f32*)(arg3 + 0x4) - *(f32*)(arg2 + 0x4);
+    f32 dz = *(f32*)(arg3 + 0x8) - *(f32*)(arg2 + 0x8);
+    f32 c = (cz * cz + (cx * cx + cy * cy)) - rad * rad;
+    if (c < 0.0f) {
+        *arg4 = 0.0f;
+        return 1;
+    }
+    f32 a = dz * dz + (dx * dx + dy * dy);
+    if (a < 0.0001f) {
+        return 0;
+    }
+    f32 b = dz * cz + (dx * cx + dy * cy);
+    if (b >= 0.0f) {
+        return 0;
+    }
+    f32 disc = b * b - a * c;
+    if (disc < 0.0f) {
+        return 0;
+    }
+    f32 root = 0.0f;
+    if (disc > 0.0f) {
+        root = sqrtf(disc);  // original: frsqrte with two Newton steps
+    }
+    *arg4 = (-b - root) / a;
+    return 1;
+}
+}

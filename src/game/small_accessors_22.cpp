@@ -24,15 +24,6 @@ extern "C" void fn_800B8A3C(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x2E0) = a4;
 }
 
-// 0x800C121C
-// Returns the dot product of the vectors a3 and a4 (three floats each), summed as (x0 + x1) + x2.
-extern "C" f32 fn_800C121C(u8* a3, u8* a4) {
-    f32 p0 = *(f32*)(a3 + 0x0) * *(f32*)(a4 + 0x0);
-    f32 p1 = *(f32*)(a3 + 0x4) * *(f32*)(a4 + 0x4);
-    f32 p2 = *(f32*)(a3 + 0x8) * *(f32*)(a4 + 0x8);
-    return (p0 + p1) + p2;
-}
-
 // 0x8016B6DC
 // Returns the word that the pointer at +0x4 refers to when the distance from the pointer at +0x0 to it
 // (signed) is below the value at +0x8; otherwise 0.

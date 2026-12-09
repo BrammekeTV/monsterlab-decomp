@@ -5,10 +5,6 @@
 
 extern u8 gInputLock[];               // 0x8047C7D8
 
-extern f32 lbl_805FE2C8;                // float constant (zero)
-extern f32 lbl_805FE308;                // float constant
-extern f32 lbl_805FE33C;                // float constant (lower clamp)
-
 extern "C" {
 void*  ChoiceDestroy(void* c, s32 del);
 void   ChoiceInit(u8* c);
@@ -26,66 +22,7 @@ f64    fn_8033ED6C(f64 x);
 
 }
 
-// Shared walk used by 0x800BE0B8, 0x800BF2AC and 0x800BF7F0: self+0x8C -> node list head
-// (+0xC) -> node (+0x24) -> record. Returns the record, or NULL when a link is missing or
-// the node type word (+0x28 / +0x10) is not 1.
-static u8* ResolveSlotRecord(u8* self) {
-    u8* obj = *(u8**)(self + 0x8C);
-    if (obj == NULL) return NULL;
-    if (*(u32*)(obj + 0x10) != 1) return NULL;
-    u8* node = *(u8**)(*(u8**)(obj + 0xC));
-    if (node == NULL) return NULL;
-    if (*(u32*)(node + 0x28) != 1) return NULL;
-    return *(u8**)(*(u8**)(node + 0x24));
-}
-
 extern "C" {
-
-// 0x800BE0B8
-// Returns the slot record of self when it is not yet armed (+0xC == 0); clears its two
-// float fields when self's flag byte at +0x264 is set.
-u8* fn_800BE0B8(u8* p) {
-    u8* rec = ResolveSlotRecord(p);
-    if (rec == NULL) return NULL;
-    if (*(s32*)(rec + 0xC) != 0) return NULL;
-    if (*(u8*)(p + 0x264) != 0) {
-        *(f32*)(rec + 0x24) = lbl_805FE2C8;
-        *(f32*)(rec + 0x18) = lbl_805FE2C8;
-    }
-    return rec;
-}
-
-// 0x800BF2AC
-// Shifts the slot record's current vector (+0x14..) into its previous slot (+0x20..) and
-// loads a new vector from self+0x4; clears the +0x18/+0x24 fields unless self+0x290 == 5.
-u8* fn_800BF2AC(u8* p) {
-    u8* rec = ResolveSlotRecord(p);
-    if (rec == NULL) return NULL;
-    if (*(s32*)(rec + 0xC) != 0) return NULL;
-    *(f32*)(rec + 0x20) = *(f32*)(rec + 0x14);
-    *(f32*)(rec + 0x24) = *(f32*)(rec + 0x18);
-    *(f32*)(rec + 0x28) = *(f32*)(rec + 0x1C);
-    u8* src = *(u8**)(p + 0x4);
-    *(f32*)(rec + 0x14) = *(f32*)(src + 0x0);
-    *(f32*)(rec + 0x18) = *(f32*)(src + 0x4);
-    *(f32*)(rec + 0x1C) = *(f32*)(src + 0x8);
-    if (*(s32*)(p + 0x290) != 5) {
-        *(f32*)(rec + 0x24) = lbl_805FE308;
-        *(f32*)(rec + 0x18) = lbl_805FE308;
-    }
-    return rec;
-}
-
-// 0x800BF7F0
-// Zeroes the slot record's +0x24 and +0x18 float fields and returns the record.
-u8* fn_800BF7F0(u8* p) {
-    u8* rec = ResolveSlotRecord(p);
-    if (rec == NULL) return NULL;
-    if (*(s32*)(rec + 0xC) != 0) return NULL;
-    *(f32*)(rec + 0x24) = lbl_805FE33C;
-    *(f32*)(rec + 0x18) = lbl_805FE33C;
-    return rec;
-}
 
 // 0x80187704
 // Looks up key (word at table[0x10][idx] + 0x8C) among entries 1..count-1 of the 0xC-byte entry
