@@ -1402,3 +1402,27 @@ extern "C" u32 fn_8003CB08(u8* a3) {
     *(u8*)a3 = 0;
     return v;
 }
+
+extern "C" {
+extern f32 lbl_803C4E08[4];
+
+extern f32 lbl_803C4E18[4];
+}
+
+extern "C" {
+// 0x8003CA58
+// Sets the vector at lbl_803C4E08 to (c0, c1, c0).
+void fn_8003CA58(void) {
+    lbl_803C4E08[0] = lbl_805FCFAC;
+    lbl_803C4E08[1] = lbl_805FCFEC;
+    lbl_803C4E08[2] = lbl_805FCFAC;
+}
+
+// 0x8003CF20
+// Sets the vector at lbl_803C4E18 to (c0, c1, c0).
+void fn_8003CF20(void) {
+    lbl_803C4E18[0] = lbl_805FD070;
+    lbl_803C4E18[1] = lbl_805FD074;
+    lbl_803C4E18[2] = lbl_805FD070;
+}
+}

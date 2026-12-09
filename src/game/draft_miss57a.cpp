@@ -12,7 +12,6 @@ extern "C" {
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 void   fn_80169854(void* a, void* b); // 0x80169854
-void   fn_801B1778(void* p, s32 a);  // 0x801B1778
 
 void*  MemAllocCounted(s32 n);           // 0x801D40E0
 u8*    AudioListeners_Reset(u8* v);         // 0x80209814
@@ -20,34 +19,6 @@ s32    SoundVoice_IsActive(s32 id);          // 0x8020A9A8
 }
 
 extern "C" {
-
-// 0x801B6F34
-void fn_801B6F34(u8* p) {
-    if (p == NULL) {
-        return;
-    }
-    if (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x8000u) {
-        u8* t = (*(u8* (**)(void*))(*(u8**)p + 0xC))(p);
-        u8* n = *(u8**)(p + 0x4);
-        *(u32*)(n + 0x20) &= 0xFFFF7FFFu;
-        if (t != NULL) {
-            (*(void (**)(void*, void*, void*, void*))(*(u8**)t + 0x14))(t, n, p + 0x8, n + 0xC);
-        }
-    }
-    u8* w = *(u8**)(p + 0x8C);
-    if (w != NULL && (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x4000u)) {
-        fn_801B1778(w, 0);
-    }
-    for (u8* e = *(u8**)(p + 0xB0); e != NULL; e = *(u8**)(e + 0x8)) {
-        u8* c = *(u8**)(e + 0x4);
-        if (c != NULL) {
-            u8* w2 = *(u8**)(c + 0x8C);
-            if (w2 != NULL && (*(u32*)(*(u8**)(c + 0x4) + 0x20) & 0x4000u)) {
-                fn_801B1778(w2, 0);
-            }
-        }
-    }
-}
 
 // 0x8016A2B8
 void fn_8016A2B8(u8* p) {

@@ -4185,3 +4185,92 @@ extern "C" u8* fn_800D01C0(void) {
     o[0xFC] = 0;
     return o;
 }
+
+extern "C" {
+extern s32 lbl_803C6E78;
+
+extern s32 lbl_803C6E98;
+
+extern f32 lbl_805FE424;
+
+extern f32 lbl_805FE46C;
+
+extern f32 lbl_803C6EB8[];  // 0x803C6EB8 (3-float vector)
+
+extern f32 lbl_803C6EC8[];  // 0x803C6EC8 (3-float vector)
+}
+
+extern "C" {
+// 0x800C6C68
+void fn_800C6C68(void) {
+    *(f32*)((u8*)&lbl_803C6E78 + 0x0) = lbl_805FE400;
+    *(f32*)((u8*)&lbl_803C6E78 + 0x4) = lbl_805FE424;
+    *(f32*)((u8*)&lbl_803C6E78 + 0x8) = lbl_805FE400;
+}
+
+// 0x800C829C
+void fn_800C829C(void) {
+    *(f32*)((u8*)&lbl_803C6E98 + 0x0) = lbl_805FE46C;
+    *(f32*)((u8*)&lbl_803C6E98 + 0x4) = lbl_805FE468;
+    *(f32*)((u8*)&lbl_803C6E98 + 0x8) = lbl_805FE46C;
+}
+
+// 0x800CC0E8
+// Resets the default vector lbl_803C6EB8.
+void fn_800CC0E8(void) {
+    lbl_803C6EB8[0] = lbl_805FE4B8;
+    lbl_803C6EB8[1] = lbl_805FE4BC;
+    lbl_803C6EB8[2] = lbl_805FE4B8;
+}
+
+// 0x800CD41C
+// Resets the default vector lbl_803C6EC8.
+void fn_800CD41C(void) {
+    lbl_803C6EC8[0] = lbl_805FE510;
+    lbl_803C6EC8[1] = lbl_805FE514;
+    lbl_803C6EC8[2] = lbl_805FE510;
+}
+
+// 0x801CA004
+// Builds an orientation from the direction vector v (normalised; the up vector (0,0,1), or (0,1,0) when
+// v is parallel to it): right = dir x up, up' = right x dir. Then stores the offset (right, dir, up')
+// applied to the descriptor's vector at descriptor(+0x5C)+0x1BC into obj+0x30..0x3C (w = 0).
+void fn_801CA004(u8* obj, const f32* v) {
+    f32 vx = v[0], vy = v[1], vz = v[2];
+    f32 n2 = vz * vz + (vx * vx + vy * vy);
+    f32 ux = 0.0f, uy = 0.0f, uz = 1.0f;
+    f32 nx, ny, nz;
+    if (n2 == 0.0f) {
+        nx = ny = nz = 0.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(n2);
+        nx = vx * inv;
+        ny = vy * inv;
+        nz = vz * inv;
+    }
+    f32 d = (uz * nz) + ((ux * nx) + (uy * ny));
+    f32 t = fabsf(d) - 1.0f;
+    if (t > -0.0001f && t < 0.0001f) {
+        ux = 0.0f;
+        uy = 1.0f;
+        uz = 0.0f;
+    }
+    u8* desc = *(u8**)(obj + 0x5C);
+    f32 p1 = *(f32*)(desc + 0x1C0);
+    f32 p0 = *(f32*)(desc + 0x1BC);
+    f32 p2 = *(f32*)(desc + 0x1C4);
+    f32 a1 = ny * uz - nz * uy;     // right
+    f32 a2 = nz * ux - nx * uz;
+    f32 a3 = nx * uy - ny * ux;
+    f32 u1 = a2 * nz - a3 * ny;     // corrected up
+    f32 u2 = a3 * nx - a1 * nz;
+    f32 u3 = a1 * ny - a2 * nx;
+    f32 o0 = 0.0f + (u1 * p2 + (a1 * p0 + nx * p1));
+    f32 o1 = 0.0f + (u2 * p2 + (a2 * p0 + ny * p1));
+    f32 o2 = 0.0f + (u3 * p2 + (a3 * p0 + nz * p1));
+    *(f32*)(obj + 0x30) = o0;
+    *(f32*)(obj + 0x34) = o1;
+    *(f32*)(obj + 0x38) = o2;
+    *(f32*)(obj + 0x3C) = 0.0f;
+}
+}

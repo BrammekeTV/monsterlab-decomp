@@ -2172,3 +2172,43 @@ extern "C" void fn_8006CB54(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x218);
     *(f32*)(a3 + 0xC) = *(f32*)(a4 + 0x21C);
 }
+
+extern "C" {
+void*  ChoiceDestroy(void* c, s32 del);                         // 0x8020F394
+
+void   ChoiceInit(u8* c);
+
+// Globals (declared with the type each file loads them as)
+extern u8*  gBattle;
+
+extern f32  lbl_805FD1E8;
+}
+
+extern "C" {
+// 0x800489D4
+// Starts the enemy tutorial action: builds a choice record (0x124, 0, 3), stores it in the battle
+// tutorial block, sets the enemy action timer from the game data, then destroys the choice.
+void SetEnemyTutorialAction(void) {
+    u8 choice[0xC];
+    u8* tut;
+    u8* gdata;
+    u8* row;
+
+    ChoiceInit(choice);
+    *(s32*)(choice + 0x0) = 0x124;
+    *(u8*)(choice + 0x4)  = 0;
+    *(s32*)(choice + 0x8) = 3;
+
+    tut = *(u8**)(gBattle + 0xA04);
+    *(s32*)(tut + 0x38) = 0x124;
+    *(u8*)(tut + 0x3C)  = *(u8*)(choice + 0x4);
+    *(s32*)(tut + 0x40) = *(s32*)(choice + 0x8);
+
+    gdata = gGameDb->data;
+    row = *(u8**)(gdata + 0x99D0);
+    *(f32*)(gBattle + 0xAE0) = *(f32*)(row + 0xDC) - lbl_805FD1E8;
+    *(s32*)(gBattle + 0xAE8) = 1;
+    *(s32*)(gBattle + 0xAD8) = 1;
+    ChoiceDestroy(choice, -1);
+}
+}

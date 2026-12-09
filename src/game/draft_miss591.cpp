@@ -6,8 +6,6 @@
 
 extern "C" {
 
-extern f32 lbl_803462C8[];                              // 0x803462C8 (float)
-extern f32 lbl_805FDC50;                              // 0x805FDC50 (float, 0.0)
 extern f32 lbl_803E6B90[3];                           // 0x803E6B90
 
 extern f32 lbl_803E6BB0[3];                           // 0x803E6BB0
@@ -25,12 +23,6 @@ extern f32 lbl_805FED54;                              // 0x805FED54 (float)
 }
 
 extern "C" {
-
-// 0x80099AD8
-// Returns 1 when the float global lbl_803462C8 is greater than 0.0.
-s32 fn_80099AD8(void) {
-    return (*(f32*)lbl_803462C8) > lbl_805FDC50;
-}
 
 // 0x8011EA00
 // Resets the float triple lbl_803E6B90: [0] = [2] = first constant, [1] = second constant.

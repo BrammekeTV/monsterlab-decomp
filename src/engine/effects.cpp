@@ -1100,3 +1100,22 @@ void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
     }
 }
 }
+
+extern "C" {
+// 0x801C37F4
+void fn_801C37F4(u8* arg0) {
+    *(u8*)(arg0 + 0x20) = 0;
+    *(s32*)(arg0 + 0x18) = 0;
+    *(u8*)(arg0 + 0x28) = 0;
+    *(u8*)(arg0 + 0x29) = 0;
+    *(u8*)(arg0 + 0x0) = 1;
+    *(u8*)(arg0 + 0x1) = 0;
+    *(u8*)(arg0 + 0x2) = 0;
+    *(u8*)(arg0 + 0x3) = 0;
+    *(u8*)(arg0 + 0x4) = 0;
+    *(u8*)(arg0 + 0x5) = 0;
+    *(u8*)(arg0 + 0x6) = 1;
+    *(f32*)(arg0 + 0x8) = lbl_805FFCB0;
+    *(f32*)(arg0 + 0xC) = lbl_805FFCB4;
+}
+}

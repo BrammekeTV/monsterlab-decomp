@@ -5,8 +5,6 @@
 // the Win32 build. The int cells keep their lbl_ names: nothing in the code that touches them names them yet.
 #include "types.h"
 
-extern u8 lbl_805FB650[];
-
 extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
 
@@ -36,9 +34,4 @@ extern "C" void fn_8016F718(u8* dst, u8* a) {
     f32 y = *(f32*)(a + 0x4);
     f32 z = *(f32*)(a + 0x8);
     *(f32*)dst = z * z + (x * x + y * y);
-}
-
-// 0x8018C8EC
-extern "C" void fn_8018C8EC(s32 a3) {
-    *(s32*)lbl_805FB650 = a3;
 }

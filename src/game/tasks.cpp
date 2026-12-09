@@ -1353,3 +1353,89 @@ s32 fn_801B82A8(u8* p, u8* a4) {
     return *(s32*)(p + 0x2c);
 }
 }
+
+#include <stdarg.h>
+#include <stdio.h>
+
+extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
+
+extern "C" {
+u8*    GetGlobalSettings(void);                                  // 0x801D2BF8
+
+ScriptValue ScriptHook_Run(u8* a, u8* b, u32* code);               // 0x801E1BD4
+
+extern u8*  gGlobalBinaryField844;            // 0x805FB888 (table for zone id 0x1FF)
+}
+
+// Sum of the global settings counters used to bound the zone id.
+static inline s32 GlobalSetting(u32 off) { return *(s32*)(GetGlobalSettings() + off); }
+
+extern "C" {
+// 0x801E0054
+// Runs a trigger action word: bits 1-4 give the kind, the low 18 bits the index. Kind 2 runs the
+// action from a zone's action table (zone id in bits 5-13); kind 4 calls a registered script
+// function (types 0x16 / 0x1D return a value, 0x2F / 0x4E do not). The result (r3) is not used by callers.
+s32 TriggerDoAction(void* action, void* a1, void* a2) {
+    u8* obj = (u8*)a1;
+    ScriptValue result = 0;
+    u32 w = *(u32*)action;
+    u32 kind = (w >> 27) & 0xF;
+    u32 idx = w & 0x3FFFF;
+    if (kind == 2) {
+        s32 zone = (s32)((w >> 18) & 0x1FF);
+        if (ZoneIsLoaded(gWorldState, zone) != 0) {
+            u8* tbl = NULL;
+            if (zone == 0x1FF) {
+                tbl = gGlobalBinaryField844;
+            } else if (zone >= 0) {
+                s32 sum = GlobalSetting(0x80);
+                sum += GlobalSetting(0x68);
+                sum += GlobalSetting(0x84);
+                sum += GlobalSetting(0x88);
+                sum += GlobalSetting(0x8C);
+                sum += GlobalSetting(0x90);
+                sum += GlobalSetting(0x94);
+                sum += GlobalSetting(0x98);
+                sum += GlobalSetting(0x6C);
+                sum += GlobalSetting(0x70);
+                sum += GlobalSetting(0x74);
+                sum += GlobalSetting(0x78);
+                sum += GlobalSetting(0x7C);
+                if (zone < sum + 1) {
+                    tbl = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+                    tbl = *(u8**)(tbl + 0xD4);
+                }
+            }
+            if (tbl != NULL && idx < *(u32*)tbl) {
+                result = ScriptHook_Run(obj, (u8*)a2, *(u32**)(*(u8**)(tbl + 0x4) + idx * 4));
+            }
+        }
+    } else if (kind == 4) {
+        // The index can only be -1 here if the mask were wider; kept as in the original.
+        u32 type = (idx == 0xFFFFFFFFu) ? 0 : gScriptFuncs[idx].type;
+        ScriptFunc* f = &gScriptFuncs[idx];
+        typedef ScriptValue (*ScriptCb)(void*, ScriptFunc*);
+        switch (type) {
+        case 0x2F:
+            if (obj != NULL) ((ScriptCb)f->fn)(obj, f);
+            break;
+        case 0x16:
+            if (obj != NULL) result = ((ScriptCb)f->fn)(obj, f);
+            break;
+        case 0x4E:
+            if (obj != NULL) {
+                u8** slot = *(u8***)(obj + 0xA4);
+                if (slot != NULL && *slot != NULL) ((ScriptCb)f->fn)(*slot, f);
+            }
+            break;
+        case 0x1D:
+            if (obj != NULL) {
+                u8** slot = *(u8***)(obj + 0xA4);
+                if (slot != NULL && *slot != NULL) result = ((ScriptCb)f->fn)(*slot, f);
+            }
+            break;
+        }
+    }
+    return (s32)result;
+}
+}

@@ -6,38 +6,9 @@ extern "C" {
 
 extern "C" {
 
-u8* EffectHandlePool_FreeAll(u8* arg0);
-void    FrameFx_RequestStopAll(u8* p);
-void    SessionBegin(void* session);
-
-extern u8 gGame[];
-extern u8 gWorldState[];
-
-extern "C++" u8 gFlag805FB948;
-extern u8 gScriptCtx[];
-extern u8 gEffectHandlePool[];
-extern u8 gFrameFx[];
-
 }
 
 extern "C" {
-
-// 0x800084B8
-// Clears the camera rotate flag, resets two effect objects and starts the session (or copies the world value).
-void fn_800084B8(void) {
-    *(s32*)(gGame + 0x5C4) = *(s32*)(gGame + 0x5C4) & ~0x2;
-    ForceCameraRotateMode(0);
-    EffectHandlePool_FreeAll(gEffectHandlePool);
-    FrameFx_RequestStopAll(gFrameFx);
-    if (gFlag805FB948 != 0) {
-        u8* world = *(u8**)gWorldState;
-        s32 v = *(s32*)(world + 0x8);
-        u8* dst = *(u8**)(gScriptCtx + 0x8);
-        *(s32*)(dst + 0x2C0) = v;
-        return;
-    }
-    SessionBegin(gGame + 0x5C8);
-}
 
 // 0x800D7F24
 // Resets the record: the two ids to -1, the pointer at +0x44 to NULL and the other fields to zero.

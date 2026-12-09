@@ -2966,3 +2966,31 @@ s32 fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
     return 0;
 }
 }
+
+extern "C" {
+extern f32 lbl_805FE6F4;  // 0x805FE6F4 (float constant)
+
+extern f32 lbl_805FE798;  // 0x805FE798 (float constant)
+
+extern f32 lbl_803C6FD0[];  // 0x803C6FD0 (3-float vector)
+
+extern f32 lbl_803C6FF0[];  // 0x803C6FF0 (3-float vector)
+}
+
+extern "C" {
+// 0x800DB984
+// Resets the default vector lbl_803C6FD0.
+void fn_800DB984(void) {
+    lbl_803C6FD0[0] = lbl_805FE6F0;
+    lbl_803C6FD0[1] = lbl_805FE6F4;
+    lbl_803C6FD0[2] = lbl_805FE6F0;
+}
+
+// 0x800DEC08
+// Resets the default vector lbl_803C6FF0.
+void fn_800DEC08(void) {
+    lbl_803C6FF0[0] = lbl_805FE798;
+    lbl_803C6FF0[1] = lbl_805FE79C;
+    lbl_803C6FF0[2] = lbl_805FE798;
+}
+}

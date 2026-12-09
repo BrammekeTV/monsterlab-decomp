@@ -8,16 +8,10 @@ extern f32 lbl_805FD450;  // float constant (triple element A)
 extern f32 lbl_805FD454;  // float constant (triple element B)
 extern f32 lbl_805FD458;
 extern f32 lbl_805FD460;
-extern f32 lbl_805FD468;  // float constant (declared in small_8006.cpp)
-extern f32 lbl_805FD484;
-extern f32 lbl_805FD4E8;  // float constant (0.0, declared in draft_miss163.cpp)
-extern f32 lbl_805FD508;  // float constant (1.0, declared in draft_miss163.cpp)
+
 extern f32 lbl_805FD568;  // float constant (declared in small_8006c.cpp)
 extern f32 lbl_805FD56C;
-extern f32 lbl_805FD570;
-extern f32 lbl_805FD58C;
-extern f32 lbl_805FD598;  // float constant (0.0f, declared in draft_miss48.cpp)
-extern f32 lbl_805FD5A8;  // float constant (1.0f, declared in draft_miss48.cpp)
+
 extern f32 lbl_805FD5B8;
 extern f32 lbl_805FD5BC;
 extern f32 lbl_805FD5C0;
@@ -34,24 +28,19 @@ extern f32 lbl_805FD640;
 extern f32 lbl_805FD644;
 extern f32 lbl_805FD668;  // float constant (declared in small_8007b.cpp)
 extern f32 lbl_805FD66C;
-extern f32 lbl_805FD670;
-extern f32 lbl_805FD674;
+
 extern f32 lbl_805FD680;  // float constant (declared in small_8007b.cpp)
 extern f32 lbl_805FD684;
 extern f32 lbl_805FD6C0;
 extern f32 lbl_805FD6D8;
 extern f32 lbl_805FD6E8;
 extern f32 lbl_805FD6EC;
-extern f32 lbl_805FD6F0;  // float constant (declared in small_8007c.cpp)
-extern f32 lbl_805FD6F4;  // float constant (declared in small_8007c.cpp)
 
 extern f32 lbl_803C5690[];  // 0x803C5690 (4 floats)
 extern f32 lbl_803C56A0[];  // 0x803C56A0
-extern f32 lbl_803C56B0[];  // 0x803C56B0
-extern f32 lbl_803C56C0[];  // 0x803C56C0
+
 extern f32 lbl_803C56D0[];  // 0x803C56D0
-extern f32 lbl_803C56E0[];  // 0x803C56E0
-extern f32 lbl_803C56F0[];  // 0x803C56F0
+
 extern f32 lbl_803C5700[];  // 0x803C5700
 extern f32 lbl_803C5710[];  // 0x803C5710
 extern f32 lbl_803C5720[];  // 0x803C5720
@@ -60,11 +49,10 @@ extern f32 lbl_803C5D80[];  // 0x803C5D80
 extern f32 lbl_803C5D90[];  // 0x803C5D90
 extern f32 lbl_803C5DA0[];  // 0x803C5DA0
 extern f32 lbl_803C68D0[];  // 0x803C68D0
-extern f32 lbl_803C68E0[];  // 0x803C68E0
+
 extern f32 lbl_803C68F0[];  // 0x803C68F0
 extern f32 lbl_803C6920[];  // 0x803C6920
 extern f32 lbl_803C6930[];  // 0x803C6930
-extern f32 lbl_803C6940[];  // 0x803C6940
 
 // 0x8006305C
 void fn_8006305C(void) {
@@ -80,39 +68,11 @@ void fn_80063680(void) {
     lbl_803C56A0[2] = lbl_805FD458;
 }
 
-// 0x80069008
-void fn_80069008(void) {
-    lbl_803C56B0[0] = lbl_805FD468;
-    lbl_803C56B0[1] = lbl_805FD484;
-    lbl_803C56B0[2] = lbl_805FD468;
-}
-
-// 0x8006CCA4
-void fn_8006CCA4(void) {
-    lbl_803C56C0[0] = lbl_805FD4E8;
-    lbl_803C56C0[1] = lbl_805FD508;
-    lbl_803C56C0[2] = lbl_805FD4E8;
-}
-
 // 0x8006CF84
 void fn_8006CF84(void) {
     lbl_803C56D0[0] = lbl_805FD568;
     lbl_803C56D0[1] = lbl_805FD56C;
     lbl_803C56D0[2] = lbl_805FD568;
-}
-
-// 0x8006D2B0
-void fn_8006D2B0(void) {
-    lbl_803C56E0[0] = lbl_805FD570;
-    lbl_803C56E0[1] = lbl_805FD58C;
-    lbl_803C56E0[2] = lbl_805FD570;
-}
-
-// 0x8006F580
-void fn_8006F580(void) {
-    lbl_803C56F0[0] = lbl_805FD598;
-    lbl_803C56F0[1] = lbl_805FD5A8;
-    lbl_803C56F0[2] = lbl_805FD598;
 }
 
 // 0x8006F5FC
@@ -171,13 +131,6 @@ void fn_80076D18(void) {
     lbl_803C68D0[2] = lbl_805FD668;
 }
 
-// 0x80077B30
-void fn_80077B30(void) {
-    lbl_803C68E0[0] = lbl_805FD670;
-    lbl_803C68E0[1] = lbl_805FD674;
-    lbl_803C68E0[2] = lbl_805FD670;
-}
-
 // 0x80077CFC
 void fn_80077CFC(void) {
     lbl_803C68F0[0] = lbl_805FD684;
@@ -197,13 +150,6 @@ void fn_8007AFA4(void) {
     lbl_803C6930[0] = lbl_805FD6E8;
     lbl_803C6930[1] = lbl_805FD6EC;
     lbl_803C6930[2] = lbl_805FD6E8;
-}
-
-// 0x8007C48C
-void fn_8007C48C(void) {
-    lbl_803C6940[0] = lbl_805FD6F0;
-    lbl_803C6940[1] = lbl_805FD6F4;
-    lbl_803C6940[2] = lbl_805FD6F0;
 }
 
 }  // extern "C"

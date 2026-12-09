@@ -4,15 +4,13 @@
 #include <math.h>
 
 extern "C" {
-void  fn_8017A618(void* p);                                              // 0x8017A618
+
 s32   fn_8017B9BC(void* a, void* b, void* c, void* d);                  // 0x8017B9BC
 
 extern u8  gPassStateRecords[];   // 0x80412B10 (4 record pointers)
 extern s32 lbl_805FB598;     // 0x805FB598
-extern u8* gSgMem;     // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
-extern u8  lbl_805FB618;     // 0x805FB618 (enable flag)
 
-typedef void* (*HeapAllocFn)(u32, u32, u32, void*, u32, void*);
+extern u8  lbl_805FB618;     // 0x805FB618 (enable flag)
 
 // 0x80178E9C
 // Maps an id (0, 1, 0x300..0x308, 0x8001..0x8004) to a dense index 0..14; 0 for unknown ids.
@@ -47,15 +45,6 @@ void fn_8017A090(u8* p) {
     default: *(u8*)(*(u8**)(p + 0x50) + 0xD) = 1; break;
     }
     *(u8*)(*(u8**)(p + 0x50) + 0xE) = 1;
-}
-
-// 0x8017ACCC
-// Allocates a 0xD20-byte record (owner field points back at p), initialises it, returns it.
-void* fn_8017ACCC(u8* p) {
-    void* rec = (*(HeapAllocFn*)gSgMem)(0xD20, 0x10, 0x12, p ? (void*)(p + 0x80) : (void*)0, 0, gSgMem);
-    *(u8**)rec = p;
-    fn_8017A618(rec);
-    return rec;
 }
 
 // 0x80181DE0

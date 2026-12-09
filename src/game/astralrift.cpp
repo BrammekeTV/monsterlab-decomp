@@ -2110,3 +2110,35 @@ void fn_800E4CB0(u8* arg0) {
     }
 }
 }
+
+extern "C" {
+extern u8 lbl_803C6BB0[];
+
+extern u8 lbl_803C6BD0[];
+
+extern f32 lbl_805FDDF4;
+}
+
+extern "C" {
+// 0x80099AD8
+// Returns 1 when the float global lbl_803462C8 is greater than 0.0.
+s32 fn_80099AD8(void) {
+    return (*(f32*)lbl_803462C8) > lbl_805FDC50;
+}
+
+// 0x8009D814
+void fn_8009D814(void) {
+    f32 x = lbl_805FDD18, y = lbl_805FDD1C;
+    *(f32*)(lbl_803C6BB0 + 0x0) = x;
+    *(f32*)(lbl_803C6BB0 + 0x4) = y;
+    *(f32*)(lbl_803C6BB0 + 0x8) = x;
+}
+
+// 0x8009E7F8
+void fn_8009E7F8(void) {
+    f32 x = lbl_805FDDD0, y = lbl_805FDDF4;
+    *(f32*)(lbl_803C6BD0 + 0x0) = x;
+    *(f32*)(lbl_803C6BD0 + 0x4) = y;
+    *(f32*)(lbl_803C6BD0 + 0x8) = x;
+}
+}

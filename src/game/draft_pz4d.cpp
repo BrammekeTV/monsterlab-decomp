@@ -86,83 +86,6 @@ static s32 GainToLevel(f32 v) {
     return c << 16;
 }
 
-// 0x801EF1A8
-// Heap consolidation (dlmalloc malloc_consolidate): if the fastbin flag is set, merges every chunk in the
-// fast bins with its free neighbours and files it in the unsorted bin (or makes it the top chunk);
-// otherwise initialises the 95 bin heads and the heap tuning fields.
-void fn_801EF1A8(u8* heap, u8* arg) {
-    s32 flags = *(s32*)(arg + 0x0);
-    if (flags != 0) {
-        *(s32*)(arg + 0x0) = flags & ~2;
-        u8* unsorted = arg + 0x38;
-        u8** bin = (u8**)(arg + 0x4);
-        u8** binEnd = (u8**)(arg + 4 + (((u32)flags >> 3) - 2) * 4);
-        for (;;) {
-            u8* p = *bin;
-            if (p != NULL) {
-                *bin = NULL;
-                do {
-                    u32 psize = *(u32*)(p + 0x4);
-                    u8* next = *(u8**)(p + 0x8);
-                    u32 size = psize & ~1u;
-                    u8* nchunk = p + size;
-                    u32 nsize = *(u32*)(nchunk + 0x4) & ~3u;
-                    if (!(psize & 1)) {
-                        u32 prev = *(u32*)(p + 0x0);
-                        p -= prev;
-                        size += prev;
-                        u8* fd = *(u8**)(p + 0x8);
-                        u8* bk = *(u8**)(p + 0xC);
-                        *(u8**)(fd + 0xC) = bk;
-                        *(u8**)(bk + 0x8) = fd;
-                    }
-                    if (nchunk != *(u8**)(arg + 0x30)) {
-                        u32 nnext = *(u32*)(nchunk + nsize + 0x4);
-                        *(u32*)(nchunk + 0x4) = nsize;
-                        if (!(nnext & 1)) {
-                            u8* fd = *(u8**)(nchunk + 0x8);
-                            u8* bk = *(u8**)(nchunk + 0xC);
-                            size += nsize;
-                            *(u8**)(fd + 0xC) = bk;
-                            *(u8**)(bk + 0x8) = fd;
-                        }
-                        u8* first = *(u8**)(unsorted + 0x8);
-                        *(u8**)(unsorted + 0x8) = p;
-                        *(u8**)(first + 0xC) = p;
-                        *(u32*)(p + 0x4) = size | 1;
-                        *(u8**)(p + 0xC) = unsorted;
-                        *(u8**)(p + 0x8) = first;
-                        *(u32*)(p + size) = size;
-                    } else {
-                        // next chunk is the top chunk: merge into it
-                        *(u32*)(p + 0x4) = (size + nsize) | 1;
-                        *(u8**)(arg + 0x30) = p;
-                    }
-                    p = next;
-                } while (p != NULL);
-            }
-            u8** cur = bin;
-            bin++;
-            if (cur == binEnd) break;
-        }
-        return;
-    }
-    // first use: every bin head points at itself (bins 1..95, 8 bytes apart)
-    for (s32 i = 1; i <= 95; i++) {
-        u8* b = arg + 0x30 + i * 8;
-        *(u8**)(b + 0xC) = b;
-        *(u8**)(b + 0x8) = b;
-    }
-    *(s32*)(arg + 0x34C) = 0;
-    *(s32*)(arg + 0x358) = 0;
-    *(s32*)(arg + 0x350) = 0x40000;
-    *(s32*)(arg + 0x348) = 0x40000;
-    *(u32*)(arg + 0x364) = *(u32*)(arg + 0x364) & ~1u;
-    *(u32*)(arg + 0x0) = (*(u32*)(arg + 0x0) & 3) | 0x50;
-    *(u8**)(arg + 0x30) = arg + 0x38;
-    *(s32*)(arg + 0x360) = 0x1000;
-}
-
 // 0x801FF910
 // Sets the master volume (clamped to 0..1): stores it, rescales the two reserved voices' levels
 // (+0x70 / +0x184 when their enable flags are set) and every voice of type 3..5's +0x28 from its
@@ -273,49 +196,6 @@ void fn_801B4944(u8* obj, s32 mode) {
         }
     }
     if (mode != 0) fn_801E839C(obj + 0xFC);
-}
-
-// 0x801CA004
-// Builds an orientation from the direction vector v (normalised; the up vector (0,0,1), or (0,1,0) when
-// v is parallel to it): right = dir x up, up' = right x dir. Then stores the offset (right, dir, up')
-// applied to the descriptor's vector at descriptor(+0x5C)+0x1BC into obj+0x30..0x3C (w = 0).
-void fn_801CA004(u8* obj, const f32* v) {
-    f32 vx = v[0], vy = v[1], vz = v[2];
-    f32 n2 = vz * vz + (vx * vx + vy * vy);
-    f32 ux = 0.0f, uy = 0.0f, uz = 1.0f;
-    f32 nx, ny, nz;
-    if (n2 == 0.0f) {
-        nx = ny = nz = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(n2);
-        nx = vx * inv;
-        ny = vy * inv;
-        nz = vz * inv;
-    }
-    f32 d = (uz * nz) + ((ux * nx) + (uy * ny));
-    f32 t = fabsf(d) - 1.0f;
-    if (t > -0.0001f && t < 0.0001f) {
-        ux = 0.0f;
-        uy = 1.0f;
-        uz = 0.0f;
-    }
-    u8* desc = *(u8**)(obj + 0x5C);
-    f32 p1 = *(f32*)(desc + 0x1C0);
-    f32 p0 = *(f32*)(desc + 0x1BC);
-    f32 p2 = *(f32*)(desc + 0x1C4);
-    f32 a1 = ny * uz - nz * uy;     // right
-    f32 a2 = nz * ux - nx * uz;
-    f32 a3 = nx * uy - ny * ux;
-    f32 u1 = a2 * nz - a3 * ny;     // corrected up
-    f32 u2 = a3 * nx - a1 * nz;
-    f32 u3 = a1 * ny - a2 * nx;
-    f32 o0 = 0.0f + (u1 * p2 + (a1 * p0 + nx * p1));
-    f32 o1 = 0.0f + (u2 * p2 + (a2 * p0 + ny * p1));
-    f32 o2 = 0.0f + (u3 * p2 + (a3 * p0 + nz * p1));
-    *(f32*)(obj + 0x30) = o0;
-    *(f32*)(obj + 0x34) = o1;
-    *(f32*)(obj + 0x38) = o2;
-    *(f32*)(obj + 0x3C) = 0.0f;
 }
 
 // 0x801DFB58

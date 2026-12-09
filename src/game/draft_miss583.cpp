@@ -5,8 +5,6 @@
 
 extern "C" {
 
-extern Vec3 lbl_803E6A68;                 // 0x803E6A68
-extern Vec3 lbl_803E6A78;                 // 0x803E6A78
 extern Vec3 lbl_803E6A88;                 // 0x803E6A88
 extern Vec3 lbl_803E6A98;                 // 0x803E6A98
 extern Vec3 lbl_803E6AA8;                 // 0x803E6AA8
@@ -15,10 +13,6 @@ extern Vec3 lbl_803E6AD8;                 // 0x803E6AD8
 
 extern Vec3 lbl_803E6B60;                 // 0x803E6B60
 
-extern f32 lbl_805FEC18;                  // 0x805FEC18 (float constant)
-extern f32 lbl_805FEC1C;                  // 0x805FEC1C (float constant)
-extern f32 lbl_805FEC50;                  // 0x805FEC50 (float constant)
-extern f32 lbl_805FEC68;                  // 0x805FEC68 (float constant)
 extern f32 lbl_805FEC70;                  // 0x805FEC70 (float constant)
 extern f32 lbl_805FEC90;                  // 0x805FEC90 (float constant)
 extern f32 lbl_805FEC98;                  // 0x805FEC98 (float constant)
@@ -35,20 +29,6 @@ extern f32 lbl_805FED04;                  // 0x805FED04 (float constant)
 }
 
 extern "C" {
-
-// 0x8010B14C
-void fn_8010B14C(void) {
-    lbl_803E6A68.x = lbl_805FEC18;
-    lbl_803E6A68.y = lbl_805FEC1C;
-    lbl_803E6A68.z = lbl_805FEC18;
-}
-
-// 0x8010B48C
-void fn_8010B48C(void) {
-    lbl_803E6A78.x = lbl_805FEC50;
-    lbl_803E6A78.y = lbl_805FEC68;
-    lbl_803E6A78.z = lbl_805FEC50;
-}
 
 // 0x8010C730
 void fn_8010C730(void) {

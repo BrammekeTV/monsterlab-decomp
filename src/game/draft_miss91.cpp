@@ -7,14 +7,8 @@ extern "C" {
 
 void     Image_Init4bppSwapped(void* a, void* b, void* c, s32 w, s32 h, const char* name);       // 0x80149B4C
 void     UIAtlasPool_Init(void* p, s32 a, s32 b);                                           // 0x80187B68
-s32      fn_80173400(void* a, s32 b);                                                  // 0x80173400
-void     fn_8017514C(s32 a);                                                           // 0x8017514C
-void     fn_80170C28(void* a, void* b, s32 c);                                         // 0x80170C28
-void fn_80175C48(void);                                                           // 0x80175C48
 
 void     UI_ComputeViewport(void* p);                                                         // 0x8018A1FC
-s32      DisplayList_BytesWritten(void* p);                                                         // 0x8015BA30
-void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
 
 void     UIAtlas_DrawEntry(void* a, void* b, void* c, s32 idx);                              // 0x80187E90
 void     UILayer_DrawRects(void* a, void* b, void* c, s32 idx);                              // 0x80188768
@@ -26,10 +20,7 @@ extern u8        lbl_80412B80[];     // 0x80412B80 (static record)
 
 extern const char lbl_803812E0[];    // 0x803812E0 (debug name string)
 extern const char lbl_803812EC[];    // 0x803812EC (debug name string)
-extern "C" u8        sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
-extern s32       gViewportIndex;     // 0x805FB4BC
-extern s32       sRendRecording;       // 0x805FB4C0
-extern s32       gFrameBudget;       // 0x805FB4C8
+
 extern u8*       gVideoModeRecords[];     // 0x805FB620 (per-mode record pointers, index 0..1)
 extern s32       lbl_805FB628;       // 0x805FB628
 extern s32       lbl_805FB62C;       // 0x805FB62C
@@ -47,31 +38,6 @@ extern "C" {
 
 extern "C" {
 void VideoMode_Select(void);  // 0x80188C2C
-}
-
-// 0x801719DC
-// Calls the hook at +0x30 (or treats it as passed when none), then for slots 1..3 that report busy at +0x10
-// runs the three per-slot helpers; finally signals Rend_NextDisplayList when the render budget is exceeded.
-void fn_801719DC(u8* arg0) {
-    s32 ok;
-    void* hook = *(void**)(arg0 + 0x30);
-    if (hook != NULL) {
-        ok = ((s32 (*)(u8*, s32))hook)(arg0, *(s32*)(arg0 + 0x34));
-    } else {
-        ok = 1;
-    }
-    if (ok != 0 && *(void**)(arg0 + 0x10) != NULL) {
-        for (s32 slot = 1; slot <= 3; slot++) {
-            if (fn_80173400(*(void**)(arg0 + 0x10), slot) != 0) {
-                fn_8017514C(slot);
-                fn_80170C28(arg0, *(void**)(arg0 + 0x10), slot);
-                fn_80175C48();
-            }
-        }
-        if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
-            Rend_NextDisplayList();
-        }
-    }
 }
 
 // 0x801842E0

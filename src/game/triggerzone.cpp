@@ -756,3 +756,16 @@ void fn_801ED34C(u8* arg0, s32 arg1) {
     }
 }
 }
+
+extern "C" {
+extern f32 lbl_803C56F0[];  // 0x803C56F0
+}
+
+extern "C" {
+// 0x8006F580
+void fn_8006F580(void) {
+    lbl_803C56F0[0] = lbl_805FD598;
+    lbl_803C56F0[1] = lbl_805FD5A8;
+    lbl_803C56F0[2] = lbl_805FD598;
+}
+}

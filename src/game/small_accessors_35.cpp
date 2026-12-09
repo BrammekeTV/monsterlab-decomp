@@ -3,12 +3,8 @@
 // hash (the hashes are left as numbers until the groups are named). The cells keep their lbl_ names.
 #include "types.h"
 
-extern u8  lbl_805FB069;
-
 extern s32 gFrameBufferWidth;
 extern s32 gFrameBufferHeight;
-
-extern u8  lbl_805FB8A8[];
 
 extern u8  gScriptSigs[];
 
@@ -21,14 +17,6 @@ extern u8  lbl_805FBA48[];
 extern u8  lbl_805FBA4C[];
 extern s32 lbl_805FBA50;
 extern s32 lbl_805FBA54;
-
-// Test-and-set of a once flag: 1 when it was already set, 0 the first time.
-// 0x80042B0C
-extern "C" s32 fn_80042B0C(void) {
-    if (lbl_805FB069 != 0) return 1;
-    lbl_805FB069 = 1;
-    return 0;
-}
 
 // 1 when the argument is in 0x2B..0x5B.
 // 0x80106988
@@ -58,14 +46,6 @@ extern "C" u8* fn_8018C9DC(u8* a3, s32 a4) {
 extern "C" s32 fn_801E23D8(u32 a3) {
     if (a3 >= 0x211) return -1;
     return *(s32*)(gScriptSigs + a3 * 52 + 12);
-}
-
-// 0x801E47BC
-extern "C" u8* fn_801E47BC(void) {
-    *(s32*)lbl_805FB8A8 = 0;
-    *(s32*)(lbl_805FB8A8 + 4) = 0;
-    *(s32*)lbl_805FB8A8 = 1;
-    return lbl_805FB8A8;
 }
 
 // 0x801FBE38

@@ -12,14 +12,12 @@ extern u8 lbl_805FB6A8[];
 
 extern u8 lbl_805FB6E8[];
 extern u8 lbl_805FB6F0[];
-extern u8 gFaderTexture[];
+
 extern u8 lbl_805FB7FC;
 extern u8 lbl_805FB868[];
 extern u8 lbl_805FB86C[];
 extern u8 lbl_805FB870[];
-extern u8 lbl_805FB874[];
-extern u8 lbl_805FB878[];
-extern u8 lbl_805FB890[];
+
 extern u8 lbl_805FB894[];
 
 extern u8 lbl_805FB8A0[];
@@ -27,15 +25,9 @@ extern u8 lbl_805FB908[];
 extern u8 lbl_805FB9E0[];
 extern u8 gSaveErrorCallback[];
 
-extern u8* lbl_805FB648;
 extern u8* gAnimSetTable;
 extern void* lbl_805FB498;
 extern void* lbl_805FB898;
-
-// 0x8018A3E4
-extern "C" void fn_8018A3E4(s32 a3) {
-    *(s32*)&lbl_805FB648 = a3;
-}
 
 // 0x801ABD48
 extern "C" void fn_801ABD48(s32 a3) {
@@ -62,11 +54,6 @@ extern "C" void fn_801C37EC(s32 a3) {
     *(s32*)lbl_805FB6F0 = a3;
 }
 
-// 0x801D5D0C
-extern "C" void fn_801D5D0C(s32 a3) {
-    *(s32*)gFaderTexture = a3;
-}
-
 // 0x801DC574
 extern "C" void fn_801DC574(s32 a3) {
     *(s32*)lbl_805FB86C = a3;
@@ -80,21 +67,6 @@ extern "C" void fn_801DC57C(s32 a3) {
 // 0x801DC584
 extern "C" void fn_801DC584(s32 a3) {
     *(s32*)lbl_805FB870 = a3;
-}
-
-// 0x801DC58C
-extern "C" void fn_801DC58C(s32 a3) {
-    *(s32*)lbl_805FB874 = a3;
-}
-
-// 0x801DC594
-extern "C" void fn_801DC594(s32 a3) {
-    *(s32*)lbl_805FB878 = a3;
-}
-
-// 0x801E0318
-extern "C" void fn_801E0318(s32 a3) {
-    *(s32*)lbl_805FB890 = a3;
 }
 
 // 0x801E0320

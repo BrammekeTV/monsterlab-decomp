@@ -1701,3 +1701,8 @@ void fn_8018C508(u8* o, f32 dt) {
 // 1 when the object's id at +0xBC is the current one.
 // 0x8018C8CC
 extern "C" u32 fn_8018C8CC(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 0xBC); }
+
+// 0x8018A3E4
+extern "C" void fn_8018A3E4(s32 a3) {
+    *(s32*)&lbl_805FB648 = a3;
+}

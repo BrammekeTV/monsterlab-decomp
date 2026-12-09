@@ -8,14 +8,10 @@
 typedef void* (*AllocFn)(u32 size, const char* tag, void* self);
 
 extern "C" {
-void   EulerToQuat(Quat* out, const Vec3* euler);               // 0x80145B00
+
 u8*    GetGlobalSettings(void);                                 // 0x801D2BF8
 
 int    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
-
-void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
-u8*    WaypointRef_GetRecord(u8* key);                                    // 0x801C6BCC
-s32    WaypointRef_IsValid(u8* key);                                    // 0x801C71EC
 
 u8*    LoadTextFile(const char* path, s32* outSize, void* alloc);  // 0x801EBEFC (load file)
 
@@ -27,8 +23,6 @@ extern u8   gWorldState[];         // 0x803E6D00
 
 extern u8*  lbl_805F96D8;          // 0x805F96D8 (default string slot)
 
-extern s32  lbl_805FB6B8;          // 0x805FB6B8
-extern u8   gDefaultNodeRef[];        // 0x805FB710 (3-byte default key)
 extern u8*  gStringTableAlloc;          // 0x805FB914 (allocator object, first word = alloc fn)
 
 }
@@ -89,97 +83,6 @@ void* World_FindEntityByHandle(s32 id) {
         i++;
     }
     return found;
-}
-
-// Record kind: 1 when the high bit of byte 0 is set, else its low nibble.
-// 0x801EDA4C
-// Writes the orientation quaternion (4 floats at out) described by the packed record a1:
-// kind 1 = quaternion stored in an animation record, 2 = euler angles of a keyed record,
-// 4 = euler angles (in 2/pi units) of the world-state entry whose index is in a1+2.
-// Anything else, or a failed lookup, gives the identity quaternion.
-// The reference word is read as a whole so the code does not depend on byte order.
-void fn_801EDA4C(u8* out, u8* a1) {
-    u32 w = NodeRefWord(a1);
-    u32 kind = NodeRefKind(w);
-    switch (kind) {
-    case 1: {
-        s32 v = lbl_805FB6B8;
-        if (NodeRefIsId(w)) v = (s32)w;
-        s32 sp10 = v;
-        u8* r = (u8*)EntityHandle_Resolve(&sp10, 0);
-        if (r != NULL) {
-            u8* q = *(u8**)(r + 4);
-            *(f32*)(out + 0x0) = *(f32*)(q + 0xC);
-            *(f32*)(out + 0x4) = *(f32*)(q + 0x10);
-            *(f32*)(out + 0x8) = *(f32*)(q + 0x14);
-            *(f32*)(out + 0xC) = *(f32*)(q + 0x18);
-            return;
-        }
-        break;
-    }
-    case 2: {
-        u8 key[4];
-        key[0] = gDefaultNodeRef[0];
-        key[1] = gDefaultNodeRef[1];
-        *(u16*)(key + 2) = *(u16*)(gDefaultNodeRef + 2);
-        if (NodeRefKind(w) == 2) {
-            key[1] = NodeRefByte1(w);
-            key[0] = (u8)NodeRefNibble(w);
-            *(u16*)(key + 2) = NodeRefHalf2(w);
-        }
-        u8 key2[4];
-        if (WaypointRef_IsValid(key) != 0) {
-            key2[0] = key[0];
-            key2[1] = key[1];
-            *(u16*)(key2 + 2) = *(u16*)(key + 2);
-        } else {
-            key2[0] = gDefaultNodeRef[0];
-            key2[1] = gDefaultNodeRef[1];
-            *(u16*)(key2 + 2) = *(u16*)(gDefaultNodeRef + 2);
-        }
-        u8* rec = WaypointRef_GetRecord(key2);
-        if (rec != NULL) {
-            Vec3 e;
-            Quat q;
-            e.x = *(f32*)(rec + 0x24) * 0.63661975f;
-            e.y = *(f32*)(rec + 0x28) * 0.63661975f;
-            e.z = *(f32*)(rec + 0x2C) * 0.63661975f;
-            EulerToQuat(&q, &e);
-            *(f32*)(out + 0x0) = q.x;
-            *(f32*)(out + 0x4) = q.y;
-            *(f32*)(out + 0x8) = q.z;
-            *(f32*)(out + 0xC) = q.w;
-            return;
-        }
-        break;
-    }
-    case 4: {
-        u32 idx = (NodeRefKind(w) == 4) ? (u32)NodeRefHalf2(w) : 0xFFFFFFFFu;
-        u8* world = *(u8**)gWorldState;
-        u8* rec = NULL;
-        if (idx < *(u32*)(world + 0x24)) rec = *(u8**)(world + 0x28) + (idx << 5);
-        if (rec != NULL) {
-            Vec3 e;
-            Quat q;
-            e.x = *(f32*)(rec + 0x14) * 0.63661975f;
-            e.y = *(f32*)(rec + 0x18) * 0.63661975f;
-            e.z = *(f32*)(rec + 0x1C) * 0.63661975f;
-            EulerToQuat(&q, &e);
-            *(f32*)(out + 0x0) = q.x;
-            *(f32*)(out + 0x4) = q.y;
-            *(f32*)(out + 0x8) = q.z;
-            *(f32*)(out + 0xC) = q.w;
-            return;
-        }
-        break;
-    }
-    default:
-        break;
-    }
-    *(f32*)(out + 0x8) = 0.0f;
-    *(f32*)(out + 0x4) = 0.0f;
-    *(f32*)(out + 0x0) = 0.0f;
-    *(f32*)(out + 0xC) = 1.0f;
 }
 
 // 0x801EFC9C

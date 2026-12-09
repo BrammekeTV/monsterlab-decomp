@@ -18,10 +18,6 @@ void  fn_800712B8(void);                                        // 0x800712B8
 
 extern u8  gScriptCtx[];      // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel)
 
-extern f32 lbl_805FF6F8;       // 0x805FF6F8 (1.0)
-
-extern u8* gSgMem;       // 0x805FB608 (heap object: slot +0 = alloc)
-
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EF8
 
 BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
@@ -309,45 +305,6 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     // slot +0x64 of the object's vtable (at +4) returns a value in percent
     f32 pct = (*(f32 (**)(void*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     FloatStoreClamped(arg0, pct / lbl_805FE118);
-}
-
-// 0x80176458
-// Reads a 0x68-byte record from the byte stream *arg1 into a new heap record owned by arg0:
-// flag bytes, small ints, then four float triples (each followed by 1.0) and three more floats.
-void fn_80176458(u8* arg0, u8** arg1) {
-    u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))gSgMem)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
-    *(u8**)(r + 0x0) = arg0;
-    u8* s;
-#define RD_FLAG(off) s = *arg1; *arg1 = s + 1; *(u8*)(r + (off)) = (*s != 0)
-#define RD_BYTE(off) s = *arg1; *arg1 = s + 1; *(s32*)(r + (off)) = *s
-    RD_FLAG(0x4);
-    RD_FLAG(0x5);
-    RD_BYTE(0x54);
-    RD_FLAG(0x58);
-    RD_FLAG(0x64);
-    RD_FLAG(0x65);
-    RD_FLAG(0x59);
-    RD_FLAG(0x5A);
-    RD_BYTE(0x5C);
-    RD_BYTE(0x60);
-    RD_FLAG(0x66);
-    RD_FLAG(0x67);
-#undef RD_FLAG
-#undef RD_BYTE
-    // the first float triple starts at the next 4-byte boundary
-    s = (u8*)(((uintptr_t)*arg1 + 3) & ~(uintptr_t)3);
-    for (s32 g = 0; g < 4; g++) {
-        u8* d = r + 0x8 + g * 0x10;
-        if (g != 0) s = *arg1;
-        *(f32*)(d + 0x0) = *(f32*)(s + 0x0);
-        *(f32*)(d + 0x4) = *(f32*)(s + 0x4);
-        *(f32*)(d + 0x8) = *(f32*)(s + 0x8);
-        *(f32*)(d + 0xC) = lbl_805FF6F8;
-        *arg1 = s + 0xC;
-    }
-    s = *arg1; *arg1 = s + 4; *(f32*)(r + 0x48) = *(f32*)s;
-    s = *arg1; *arg1 = s + 4; *(f32*)(r + 0x4C) = *(f32*)s;
-    s = *arg1; *arg1 = s + 4; *(f32*)(r + 0x50) = *(f32*)s;
 }
 
 }  // extern "C"

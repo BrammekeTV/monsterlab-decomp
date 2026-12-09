@@ -8,8 +8,6 @@ extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
 extern "C" s32  NodePool_ForEachUsed(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
 
-extern OSSemaphore gVideoDrawDone;
-extern "C" MEMAllocator gSysMEM2Allocator;
 extern u8 lbl_80412BC0[];
 
 extern char gLocalMonsterName[];
@@ -31,15 +29,6 @@ extern "C" s32 fn_801BA4A0(u8* a3) {
     u8* o = *(u8**)a3;
     return NodePool_ForEachUsed(o, (void*)fn_801BA470, o);
 }
-
-// 0x8015D2E0
-extern "C" s32 fn_8015D2E0(void) { return OSSignalSemaphore(&gVideoDrawDone); }
-
-// 0x80173284
-extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2Allocator, a3); }
-
-// 0x80173294
-extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3); }
 
 // 0x8013E3F0
 extern "C" u8* fn_8013E3F0(void) { return ((u8*)gLocalMonsterName); }

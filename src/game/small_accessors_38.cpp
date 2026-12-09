@@ -16,7 +16,7 @@ extern u8 lbl_80383C68[];
 extern u8 lbl_805FFB08[];
 
 extern u8 lbl_80556AE0[];
-extern u8 lbl_80412BF8[];
+
 extern u8 gBumpPoolBlock[];
 
 // Data table addresses.
@@ -47,9 +47,6 @@ extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
 
 // 0x80208CDC
 extern "C" u8* fn_80208CDC(void) { return fn_801EF894(lbl_80556AE0); }
-
-// 0x8018E0C0
-extern "C" u8* fn_8018E0C0(void) { return fn_801EF894(lbl_80412BF8); }
 
 // 0x801EFA18
 extern "C" void fn_801EFA18(void* a3) { fn_801EE2C4(gBumpPoolBlock); }

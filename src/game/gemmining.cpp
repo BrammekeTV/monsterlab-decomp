@@ -1090,3 +1090,28 @@ void GemMiningAddProgress(s32 arg0) {
     PlaySound(0x11550A70u, 0, 0, 0, 0, 0);
 }
 }
+
+extern "C" {
+extern u8 lbl_803C4DA0[];           // 0x803C4DA0
+
+// Float vectors (bss).
+extern f32 lbl_803C4DCC[3];
+}
+
+extern "C" {
+// 0x800321E8
+void fn_800321E8(void) {
+    u8* g = lbl_803C4DA0;
+    *(f32*)(g + 0x0) = lbl_805FCD08;
+    *(f32*)(g + 0x4) = lbl_805FCD24;
+    *(f32*)(g + 0x8) = lbl_805FCD08;
+}
+
+// 0x80034064
+// Sets the vector at lbl_803C4DCC to (c0, c1, c0).
+void fn_80034064(void) {
+    lbl_803C4DCC[0] = lbl_805FCD88;
+    lbl_803C4DCC[1] = lbl_805FCD8C;
+    lbl_803C4DCC[2] = lbl_805FCD88;
+}
+}

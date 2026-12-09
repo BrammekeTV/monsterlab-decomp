@@ -943,3 +943,19 @@ void Print(u32 a0) {
     GameLog(1, 3, lbl_805F9648, (const char*)(uintptr_t)a0);
 }
 }
+
+extern "C" {
+extern f32 lbl_805FCE14;
+
+extern f32 lbl_803C4DD8[4];
+}
+
+extern "C" {
+// 0x800367AC
+// Sets the vector at lbl_803C4DD8 to (c0, c1, c0).
+void fn_800367AC(void) {
+    lbl_803C4DD8[0] = lbl_805FCDBC;
+    lbl_803C4DD8[1] = lbl_805FCE14;
+    lbl_803C4DD8[2] = lbl_805FCDBC;
+}
+}

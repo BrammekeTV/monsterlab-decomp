@@ -3406,3 +3406,372 @@ void fn_801EF980(s32 arg0) {
     *(void**)(base + 0x4C) = (void*)fn_801EFC28;
 }
 }
+
+#include "game/clip_ring.h"
+
+extern "C" {
+typedef void* (*HeapAllocFn)(u32, u32, u32, void*, u32, void*);
+
+extern u8   lbl_80375E08[];     // 0x80375E08 (stream writer slots: +0 u16, +4 u32, +8 f32)
+}
+
+typedef void (*WrF32Fn)(u8** s, f32 v);
+
+#define WR_F32(s, v) (*(WrF32Fn*)(lbl_80375E08 + 0x8))((s), (v))
+
+extern "C" {
+void fn_80154398(void);                                               // 0x80154398
+
+extern u8 lbl_80401108[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
+
+extern f32 lbl_805FF6F8;       // 0x805FF6F8 (1.0)
+}
+
+extern "C" MEMAllocator gSysMEM2Allocator;
+
+static inline void PutByte(u8** s, u8 v) { *(*s)++ = v; }
+
+extern "C" {
+// Display list i of the ring (0x94 bytes each) and its submission record (0x14 bytes each).
+static RendDL* DlAt(s32 i) { return (RendDL*)(lbl_80401108 + i * 0x94); }
+
+static RendDLRecord* DlRecAt(s32 i) { return (RendDLRecord*)(lbl_80400FF0 + 0xAEC + i * 0x14); }
+}
+
+extern "C" {
+// 0x8014E3EC
+// Reserves arg0 bytes (rounded up to 0x4000) in the current display list. If it does not fit, ends the
+// list, flushes its unflushed tail, submits it (or queues it when deferring), advances to the next list
+// slot and starts it; then records the new capacity/remaining counters.
+void fn_8014E3EC(s32 arg0) {
+    s32 size = (arg0 + 0x3FFF) & 0xFFFFC000;
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + size + 0x10C0 > sRendDLFlushedEnd) {
+        RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+        s32 rem = 0x24000 - sRendDLFlushedEnd;
+        if (rem != 0) {
+            fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
+        }
+        if (sRendDeferSubmit != 0) {
+            sRendDeferCount = sRendDeferCount + 1;
+        } else {
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14), sRendKeepDLs == 0);
+        }
+        sRendRecording = 0;
+        sRendDLCursor = NULL;
+        sRendDLCapacity = 0;
+        sRendDLFlushedEnd = 0;
+        sRendDLBytesLeft = 0;
+        if (sRendKeepDLs != 0) {
+            sRendKeptDLCount = sRendKeptDLCount + 1;
+        }
+        sRendCurDL = sRendCurDL + 1;
+        if (sRendCurDL >= 0x11) {
+            sRendCurDL = 0;
+        }
+        if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
+            RendThreadSync();
+            s32 head = sRendDeferHead;
+            s32 count = sRendDeferCount;
+            while (count > 0) {
+                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), sRendKeepDLs == 0);
+                head = sRendDeferHead + 1;
+                sRendDeferHead = head;
+                if (head >= 0x11) {
+                    sRendDeferHead = 0;
+                    head = 0;
+                }
+                count = sRendDeferCount - 1;
+                sRendDeferCount = count;
+            }
+            sRendDeferSubmit = 0;
+            sRendDeferHead = 0;
+            sRendDeferCount = 0;
+        }
+        RendWaitFreeDL();
+        RendDLBegin((RendDL*)(sRendDLs + sRendCurDL * 0x94), (RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14));
+        sRendRecording = 1;
+        sRendDLCapacity = 0x24000;
+        sRendDLFlushedEnd = 0x24000;
+        sRendDLBytesLeft = 0;
+        sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+        s32 balance = sRendDLBalance;
+        s32 left = 0x24000 - size;
+        sRendDLBalance = balance - 1;
+        sRendDLFlushedEnd = left;
+        sRendDLCapacity = left;
+        sRendDLBytesLeft = size;
+    } else {
+        s32 left = sRendDLFlushedEnd - size;
+        sRendDLBytesLeft = size;
+        sRendDLFlushedEnd = left;
+        sRendDLCapacity = left;
+    }
+}
+
+// 0x80154974
+// Resets the GX matrix scratch area (identity at +0xE8, +0xB8; copy +0x58 -> +0x88), makes
+// sure the current display list has room (closing it, submitting it and opening the next one
+// when it does not), uploads the transposed +0x88 matrix as an XF matrix and re-identities +0xB8.
+void fn_80154974(void) {
+    static const s32 kTranspose[12] = { 0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11 };
+    f32* m58 = (f32*)(lbl_80400FF0 + 0x58);
+    f32* m88 = (f32*)(lbl_80400FF0 + 0x88);
+    f32* mE8 = (f32*)(lbl_80400FF0 + 0xE8);
+    f32* m10 = (f32*)(lbl_80400FF0 + 0x10);
+    f32* mB8 = (f32*)(lbl_80400FF0 + 0xB8);
+    for (s32 i = 0; i < 12; i++) mE8[i] = (i % 4 == 0) ? 1.0f : 0.0f;  // 3x4 identity
+    for (s32 i = 0; i < 12; i++) m88[i] = m58[i];
+    if (DisplayList_BytesWritten(DlAt(sRendCurDL)) + 0x10FC > sRendDLFlushedEnd) {
+        if (sRendRecording != 0) {
+            RendDLEnd(DlAt(sRendCurDL));
+            s32 rest = 0x24000 - sRendDLFlushedEnd;
+            if (rest != 0) {
+                fn_80142ED0(RendDLGetBase(DlAt(sRendCurDL)) + sRendDLFlushedEnd, rest);
+            }
+            if (sRendDeferSubmit != 0) {
+                sRendDeferCount += 1;
+            } else {
+                RendThreadSubmitDL(DlRecAt(sRendCurDL), sRendKeepDLs == 0);
+            }
+            sRendRecording = 0;
+            sRendDLCursor = NULL;
+            sRendDLCapacity = 0;
+            sRendDLFlushedEnd = 0;
+            sRendDLBytesLeft = 0;
+            if (sRendKeepDLs != 0) sRendKeptDLCount += 1;
+            s32 next = sRendCurDL + 1;
+            sRendCurDL = next;
+            if (next >= 0x11) sRendCurDL = 0;
+            if (sRendDeferSubmit != 0 && RendHasFreeDL() == 0 && sRendDeferSubmit != 0) {
+                RendThreadSync();
+                s32 head = sRendDeferHead;
+                s32 count = sRendDeferCount;
+                while (count > 0) {
+                    RendThreadSubmitDL(DlRecAt(head), sRendKeepDLs == 0);
+                    head = sRendDeferHead + 1;
+                    sRendDeferHead = head;
+                    if (head >= 0x11) {
+                        sRendDeferHead = 0;
+                        head = 0;
+                    }
+                    count = sRendDeferCount - 1;
+                    sRendDeferCount = count;
+                }
+                sRendDeferSubmit = 0;
+                sRendDeferHead = 0;
+                sRendDeferCount = 0;
+            }
+            RendWaitFreeDL();
+            RendDLBegin(DlAt(sRendCurDL), DlRecAt(sRendCurDL));
+            sRendRecording = 1;
+            sRendDLCapacity = 0x24000;
+            sRendDLFlushedEnd = 0x24000;
+            sRendDLBytesLeft = 0;
+            sRendDLCursor = RendDLGetBase(DlAt(sRendCurDL));
+            sRendDLBalance -= 1;
+        }
+        DisplayList_BytesWritten(DlAt(sRendCurDL));
+    }
+    // transpose the 3x4 matrix at +0x88 into +0x10 and upload it as XF matrix 0 (12 words)
+    f32 t[12];
+    for (s32 i = 0; i < 12; i++) t[i] = m88[kTranspose[i]];
+    for (s32 i = 0; i < 12; i++) m10[i] = t[i];
+    GXWGFifo._u8 = 0x10;
+    GXWGFifo._u16 = 0xB;
+    GXWGFifo._u16 = 0;
+    for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = m10[i];
+    for (s32 i = 0; i < 12; i++) mB8[i] = (i % 4 == 0) ? 1.0f : 0.0f;
+    fn_80154398();
+}
+}
+
+// 0x80156A80
+extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
+
+// 0x80156A88
+extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
+
+// 0x8015D2E0
+extern "C" s32 fn_8015D2E0(void) { return OSSignalSemaphore(&gVideoDrawDone); }
+
+// 0x80173284
+extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2Allocator, a3); }
+
+// 0x80173294
+extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3); }
+
+// 0x801732A8
+extern "C" void* fn_801732A8(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
+    return fn_80330F50(a3, (u32)a4, a5, a6, a7, a8, a9, a10);
+}
+
+extern "C" {
+// 0x80176330
+// Allocates and initialises a 0x68-byte record owned by arg0 (heap alloc via slot +0 of gSgMem).
+// (The asm also stores 1.0/0.0 to four dead stack Vec4 locals; they are not reproduced.)
+void fn_80176330(u8* arg0) {
+    u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))gSgMem)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
+    *(u8**)(r + 0x0) = arg0;
+    *(u8*)(r + 0x4) = 1;
+    *(u8*)(r + 0x5) = 0;
+    *(f32*)(r + 0x8) = 1.0f;
+    *(f32*)(r + 0xC) = 1.0f;
+    *(f32*)(r + 0x10) = 1.0f;
+    *(f32*)(r + 0x14) = 1.0f;
+    *(f32*)(r + 0x18) = 1.0f;
+    *(f32*)(r + 0x1C) = 1.0f;
+    *(f32*)(r + 0x20) = 1.0f;
+    *(f32*)(r + 0x24) = 1.0f;
+    *(f32*)(r + 0x28) = 0.0f;
+    *(f32*)(r + 0x2C) = 0.0f;
+    *(f32*)(r + 0x30) = 0.0f;
+    *(f32*)(r + 0x34) = 0.0f;
+    *(f32*)(r + 0x38) = 1.0f;
+    *(f32*)(r + 0x3C) = 1.0f;
+    *(f32*)(r + 0x40) = 1.0f;
+    *(f32*)(r + 0x44) = 1.0f;
+    *(f32*)(r + 0x48) = 10.0f;
+    *(f32*)(r + 0x4C) = 1.0f;
+    *(f32*)(r + 0x50) = 0.0f;
+    *(s32*)(r + 0x54) = 0;
+    *(u8*)(r + 0x58) = 1;
+    *(u8*)(r + 0x59) = 1;
+    *(u8*)(r + 0x5A) = 1;
+    *(s32*)(r + 0x5C) = 5;
+    *(s32*)(r + 0x60) = 2;
+    *(u8*)(r + 0x64) = 1;
+    *(u8*)(r + 0x65) = 1;
+    *(u8*)(r + 0x66) = 1;
+    *(u8*)(r + 0x67) = 1;
+}
+
+// 0x80176458
+// Reads a 0x68-byte record from the byte stream *arg1 into a new heap record owned by arg0:
+// flag bytes, small ints, then four float triples (each followed by 1.0) and three more floats.
+void fn_80176458(u8* arg0, u8** arg1) {
+    u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))gSgMem)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
+    *(u8**)(r + 0x0) = arg0;
+    u8* s;
+#define RD_FLAG(off) s = *arg1; *arg1 = s + 1; *(u8*)(r + (off)) = (*s != 0)
+#define RD_BYTE(off) s = *arg1; *arg1 = s + 1; *(s32*)(r + (off)) = *s
+    RD_FLAG(0x4);
+    RD_FLAG(0x5);
+    RD_BYTE(0x54);
+    RD_FLAG(0x58);
+    RD_FLAG(0x64);
+    RD_FLAG(0x65);
+    RD_FLAG(0x59);
+    RD_FLAG(0x5A);
+    RD_BYTE(0x5C);
+    RD_BYTE(0x60);
+    RD_FLAG(0x66);
+    RD_FLAG(0x67);
+#undef RD_FLAG
+#undef RD_BYTE
+    // the first float triple starts at the next 4-byte boundary
+    s = (u8*)(((uintptr_t)*arg1 + 3) & ~(uintptr_t)3);
+    for (s32 g = 0; g < 4; g++) {
+        u8* d = r + 0x8 + g * 0x10;
+        if (g != 0) s = *arg1;
+        *(f32*)(d + 0x0) = *(f32*)(s + 0x0);
+        *(f32*)(d + 0x4) = *(f32*)(s + 0x4);
+        *(f32*)(d + 0x8) = *(f32*)(s + 0x8);
+        *(f32*)(d + 0xC) = lbl_805FF6F8;
+        *arg1 = s + 0xC;
+    }
+    s = *arg1; *arg1 = s + 4; *(f32*)(r + 0x48) = *(f32*)s;
+    s = *arg1; *arg1 = s + 4; *(f32*)(r + 0x4C) = *(f32*)s;
+    s = *arg1; *arg1 = s + 4; *(f32*)(r + 0x50) = *(f32*)s;
+}
+
+// 0x80176B98
+// Field getter by index (jump table of 27): returns the raw 32-bit value (floats as bit patterns).
+u32 fn_80176B98(u8* p, u32 idx) {
+    switch (idx) {
+    case 0:  return *(u8*)(p + 0x4);
+    case 1:  return *(u8*)(p + 0x5);
+    case 2:  return *(u32*)(p + 0x8);
+    case 3:  return *(u32*)(p + 0xC);
+    case 4:  return *(u32*)(p + 0x10);
+    case 5:  return *(u32*)(p + 0x4C);
+    case 6:  return *(u32*)(p + 0x18);
+    case 7:  return *(u32*)(p + 0x1C);
+    case 8:  return *(u32*)(p + 0x20);
+    case 9:  return *(u32*)(p + 0x28);
+    case 10: return *(u32*)(p + 0x2C);
+    case 11: return *(u32*)(p + 0x30);
+    case 12: return *(u32*)(p + 0x38);
+    case 13: return *(u32*)(p + 0x3C);
+    case 14: return *(u32*)(p + 0x40);
+    case 15: return *(u32*)(p + 0x48);
+    case 16: return *(u32*)(p + 0x50);
+    case 17: return *(u32*)(p + 0x54);
+    case 18: return *(u8*)(p + 0x58);
+    case 19: return *(u8*)(p + 0x59);
+    case 20: return *(u8*)(p + 0x5A);
+    case 21: return *(u32*)(p + 0x5C);
+    case 22: return *(u32*)(p + 0x60);
+    case 23: return *(u8*)(p + 0x64);
+    case 24: return *(u8*)(p + 0x65);
+    case 25: return *(u8*)(p + 0x66);
+    case 26: return *(u8*)(p + 0x67);
+    default: return 0;
+    }
+}
+
+// 0x80178300
+// Writes the record to the stream cursor *arg1: 12 flag bytes, zero padding to 4-byte alignment,
+// then the 12 floats of the transform blocks through the stream's float writer.
+void fn_80178300(u8* arg0, u8** arg1) {
+    PutByte(arg1, *(u8*)(arg0 + 0x04));
+    PutByte(arg1, *(u8*)(arg0 + 0x05));
+    PutByte(arg1, (u8)*(s32*)(arg0 + 0x54));
+    PutByte(arg1, *(u8*)(arg0 + 0x58));
+    PutByte(arg1, *(u8*)(arg0 + 0x64));
+    PutByte(arg1, *(u8*)(arg0 + 0x65));
+    PutByte(arg1, *(u8*)(arg0 + 0x59));
+    PutByte(arg1, *(u8*)(arg0 + 0x5A));
+    PutByte(arg1, (u8)*(s32*)(arg0 + 0x5C));
+    PutByte(arg1, (u8)*(s32*)(arg0 + 0x60));
+    PutByte(arg1, *(u8*)(arg0 + 0x66));
+    PutByte(arg1, *(u8*)(arg0 + 0x67));
+    while (((uintptr_t)*arg1 & 3) != 0) PutByte(arg1, 0);
+    WR_F32(arg1, *(f32*)(arg0 + 0x08));
+    WR_F32(arg1, *(f32*)(arg0 + 0x0C));
+    WR_F32(arg1, *(f32*)(arg0 + 0x10));
+    WR_F32(arg1, *(f32*)(arg0 + 0x18));
+    WR_F32(arg1, *(f32*)(arg0 + 0x1C));
+    WR_F32(arg1, *(f32*)(arg0 + 0x20));
+    WR_F32(arg1, *(f32*)(arg0 + 0x28));
+    WR_F32(arg1, *(f32*)(arg0 + 0x2C));
+    WR_F32(arg1, *(f32*)(arg0 + 0x30));
+    WR_F32(arg1, *(f32*)(arg0 + 0x38));
+    WR_F32(arg1, *(f32*)(arg0 + 0x3C));
+    WR_F32(arg1, *(f32*)(arg0 + 0x40));
+    WR_F32(arg1, *(f32*)(arg0 + 0x48));
+    WR_F32(arg1, *(f32*)(arg0 + 0x4C));
+    WR_F32(arg1, *(f32*)(arg0 + 0x50));
+}
+
+// 0x8017ACCC
+// Allocates a 0xD20-byte record (owner field points back at p), initialises it, returns it.
+void* fn_8017ACCC(u8* p) {
+    void* rec = (*(HeapAllocFn*)gSgMem)(0xD20, 0x10, 0x12, p ? (void*)(p + 0x80) : (void*)0, 0, gSgMem);
+    *(u8**)rec = p;
+    fn_8017A618(rec);
+    return rec;
+}
+}
+
+// 0x80182A14
+extern "C" s32 fn_80182A14(void) {
+    return 0xD20;
+}
+
+extern "C" {
+// 0x801EE140
+// Tail call to fn_80330F50 with the caller's arguments passed on unchanged.
+void* fn_801EE140(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
+    return fn_80330F50(a0, a1, a2, a3, a4, a5, a6, a7);
+}
+}

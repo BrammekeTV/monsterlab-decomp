@@ -6616,3 +6616,141 @@ u32 EventQueue_InsertSorted(u32 key) {
     return lbl_804DD140[idx];
 }
 }
+
+extern "C" {
+void   Fog_ApplyRecord(u8* cam);                            // 0x801D7F18
+
+void   SgLights_Accumulate(s32 h);                              // 0x80184604
+
+void   fn_80185A64(s32 h, s32 b);                       // 0x80185A64
+
+extern s32 lbl_8048A830[];      // 0x8048A830 (16 corner masks, built by fn_801E40DC)
+
+u8* fn_80146EEC(u8* p);                                                     // 0x80146EEC
+
+void fn_80146FB8(u8* p);                                                    // 0x80146FB8
+
+void fn_80147130(u8* p);                                                    // 0x80147130
+
+u8* fn_801F5D34(u8* p, s32 del);                                            // 0x801F5D34
+
+u8* fn_801F5D8C(u8* p, s32 del);                                            // 0x801F5D8C
+
+u8* fn_801F5DE4(u8* p, s32 del);                                            // 0x801F5DE4
+
+extern u8 lbl_804FB718[];                                                   // 0x804FB718 (global object)
+}
+
+extern "C++" f32 lbl_803E6A48[];           // float table (4 entries)
+
+extern "C++" u8* lbl_805FB240;             // pointer to a table with count at +0xC
+
+extern "C" {
+// 0x8010A678
+// Adds the offset table lbl_803E6A48 to the vector at (gScriptCtx[1]+4) and writes the
+// result (4 floats, last one plus lbl_805FEC10) into +0x10..+0x1C of each non-null entry
+// of the list at lbl_805FB240 (count at +0xC, pointers from +0x14).
+void fn_8010A678(void) {
+    u8* list = lbl_805FB240;
+    if (list == 0) {
+        return;
+    }
+    u8* a = *(u8**)(gScriptCtx + 4);
+    if (a == 0) {
+        return;
+    }
+    f32* v = *(f32**)(a + 4);
+    f32 x = lbl_803E6A48[0] + v[0];
+    f32 y = lbl_803E6A48[1] + v[1];
+    f32 z = lbl_803E6A48[2] + v[2];
+    f32 w = lbl_803E6A48[3] + lbl_805FEC10;
+
+    s32 count = *(s32*)(list + 0xC);
+    for (s32 i = 0; i < count; i++) {
+        u8* e = *(u8**)(list + 0x14 + i * 4);
+        if (e != 0) {
+            *(f32*)(e + 0x10) = x;
+            *(f32*)(e + 0x14) = y;
+            *(f32*)(e + 0x18) = z;
+            *(f32*)(e + 0x1C) = w;
+        }
+    }
+}
+
+// 0x801DB0A0
+void fn_801DB0A0(u8* arg0, s32 arg1, s32 arg2) {
+    if (*(s32*)(arg0 + 0x4C) != 0 && gCurrentCamera != NULL) {
+        if (arg2 != 0) {
+            Fog_ApplyRecord(gCamera);
+        }
+        gGXShadowFlags |= 8;
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = 0xFE00C000u;
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
+        if (arg1 != 0) {
+            SgLights_Accumulate(*(s32*)(arg0 + 0x4C));
+        }
+        fn_80185A64(*(s32*)(arg0 + 0x4C), *fn_8015ECA0(lbl_8040D500));
+    }
+}
+
+// 0x801E40DC
+// Builds the corner tables: for 3 groups of 3 steps it writes 6 corner indices per step into
+// lbl_8048A870 (54 bytes) and ORs the step's two mask bits into the 16 corner masks lbl_8048A830.
+void fn_801E40DC(void) {
+    u8* out = lbl_8048A870;
+    s32 bitBase = 0;
+    s8 v0 = 0;
+    for (s32 g = 0; g < 3; g++) {
+        s8 v = v0;
+        for (s32 k = 0; k < 3; k++) {
+            u32 b0 = 1u << bitBase;
+            u32 b1 = 1u << (bitBase + 1);
+            u32 i0 = (u8)v;
+            u32 i1 = (u8)(v + 1);
+            u32 i4 = (u8)(v + 4);
+            u32 i5 = (u8)(v + 5);
+            out[0] = (u8)v;
+            lbl_8048A830[i0] |= b0;
+            out[1] = (u8)(v + 1);
+            lbl_8048A830[i1] |= b0;
+            out[2] = (u8)(v + 4);
+            lbl_8048A830[i4] |= b0;
+            lbl_8048A830[i4] |= b1;
+            out[3] = (u8)(v + 4);
+            lbl_8048A830[i1] |= b1;
+            out[4] = (u8)(v + 1);
+            out[5] = (u8)(v + 5);
+            out += 6;
+            lbl_8048A830[i5] |= b1;
+            bitBase += 2;
+            v++;
+        }
+        v0 += 4;
+    }
+}
+}
+
+// 0x801E47BC
+extern "C" u8* fn_801E47BC(void) {
+    *(s32*)lbl_805FB8A8 = 0;
+    *(s32*)(lbl_805FB8A8 + 4) = 0;
+    *(s32*)lbl_805FB8A8 = 1;
+    return lbl_805FB8A8;
+}
+
+extern "C" {
+// 0x801F5CAC
+// Sets the shared handle to -1, initializes the three global objects inside lbl_804FB718 and registers
+// their destructors.
+void fn_801F5CAC(void) {
+    lbl_805FB9F0 = (u32)-1;
+    fn_80146EEC(lbl_804FB718 + 0x10);
+    __register_global_object(lbl_804FB718 + 0x10, (void (*)(void*))fn_801F5D34, lbl_804FB718);
+    fn_80146FB8(lbl_804FB718 + 0xD4);
+    __register_global_object(lbl_804FB718 + 0xD4, (void (*)(void*))fn_801F5D8C, lbl_804FB718 + 0xC8);
+    fn_80147130(lbl_804FB718 + 0x110);
+    __register_global_object(lbl_804FB718 + 0x110, (void (*)(void*))fn_801F5DE4, lbl_804FB718 + 0x100);
+}
+}

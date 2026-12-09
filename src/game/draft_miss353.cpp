@@ -51,7 +51,7 @@ extern u8  gWorldState[];       // 0x803E6D00
 extern u8  gCollectedTriangles[];      // 0x803EA0D0 (array of 0x48-byte collision shapes)
 
 extern s32 lbl_8048A830[];      // 0x8048A830 (16 corner masks, built by fn_801E40DC)
-extern u8  lbl_8048A870[];      // 0x8048A870 (54 corner indices, built by fn_801E40DC)
+
 extern s32 lbl_805FB330;        // 0x805FB330
 extern s8  lbl_805FB8B0;        // 0x805FB8B0 (init guard)
 extern f32 lbl_805FB8B4;        // 0x805FB8B4
@@ -363,42 +363,6 @@ void fn_801E3CFC(u8* obj) {
         }
         corner += 0x18;
         mask++;
-    }
-}
-
-// 0x801E40DC
-// Builds the corner tables: for 3 groups of 3 steps it writes 6 corner indices per step into
-// lbl_8048A870 (54 bytes) and ORs the step's two mask bits into the 16 corner masks lbl_8048A830.
-void fn_801E40DC(void) {
-    u8* out = lbl_8048A870;
-    s32 bitBase = 0;
-    s8 v0 = 0;
-    for (s32 g = 0; g < 3; g++) {
-        s8 v = v0;
-        for (s32 k = 0; k < 3; k++) {
-            u32 b0 = 1u << bitBase;
-            u32 b1 = 1u << (bitBase + 1);
-            u32 i0 = (u8)v;
-            u32 i1 = (u8)(v + 1);
-            u32 i4 = (u8)(v + 4);
-            u32 i5 = (u8)(v + 5);
-            out[0] = (u8)v;
-            lbl_8048A830[i0] |= b0;
-            out[1] = (u8)(v + 1);
-            lbl_8048A830[i1] |= b0;
-            out[2] = (u8)(v + 4);
-            lbl_8048A830[i4] |= b0;
-            lbl_8048A830[i4] |= b1;
-            out[3] = (u8)(v + 4);
-            lbl_8048A830[i1] |= b1;
-            out[4] = (u8)(v + 1);
-            out[5] = (u8)(v + 5);
-            out += 6;
-            lbl_8048A830[i5] |= b1;
-            bitBase += 2;
-            v++;
-        }
-        v0 += 4;
     }
 }
 

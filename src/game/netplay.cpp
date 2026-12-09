@@ -3381,3 +3381,46 @@ void ReadFileOrReportDisc(const char* name) {
 extern "C" void fn_80220A1C(s32 a3) {
     *(u8*)lbl_805FBBD9 = (u8)a3;
 }
+
+extern "C" {
+void   FrameCallbacks_Add(u8* cb);                             // 0x80142878
+
+void    fn_801B3494(s32 word, f32 t);                                                              // 0x801B3494
+}
+
+extern "C" {
+// 0x801B313C
+void fn_801B313C(void) {
+    u8* list = (u8*)lbl_805FB6A0;
+    if (list != NULL) {
+        FreeSlotList(list);
+    }
+    list = (u8*)MemAllocCounted(8);
+    if (list != NULL) {
+        *(s32*)(list + 0x0) = 0;
+        *(void**)(list + 0x4) = MemAllocSmall(0x80);
+    }
+    lbl_805FB6A0 = list;
+    FrameCallbacks_Add((u8*)fn_801B327C);
+}
+
+// 0x801B327C
+// Sends the world frame delta (gWorldState +0xC) to each entry of the global list at lbl_805FB6A0.
+void fn_801B327C(void) {
+    u8* list = (u8*)lbl_805FB6A0;
+    if (list == NULL) return;
+    f32 t = *(f32*)(gWorldState + 0xC);
+    s32 i = 0;
+    s32 off = 0;
+    while (i < *(s32*)(list + 0x0)) {
+        fn_801B3494(*(s32*)(*(u8**)(list + 0x4) + off), t);
+        off += 4;
+        i += 1;
+    }
+}
+
+// 0x801B3308
+u8* fn_801B3308(void) {
+    return (u8*)lbl_805FB6A0;
+}
+}

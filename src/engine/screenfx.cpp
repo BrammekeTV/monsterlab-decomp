@@ -1220,3 +1220,111 @@ extern "C" void fn_801D7900(u8* dst, u8* src) {
     *(f32*)(dst + 0x8) = v2;
     *(f32*)(dst + 0xC) = v3;
 }
+
+extern "C" {
+void   SgLight_Refresh(u8* obj);                                               // 0x80172E84
+
+void*  SgLight_Create(s32 a, const void* b);                                  // 0x80172F70
+
+void   VideoMode_Init(void);                                                  // 0x80188D24
+
+extern u8*  gDefaultLight;           // 0x805FB5DC (default light)
+}
+
+extern "C" u8*  TimeStamp_SetNow(void*);
+
+extern "C" {
+// 0x8016DFF0
+// Frame-stat/lighting init: creates the "defaultLight" object and sets its fields, clears the
+// two stats blocks at gFrameStats (+0x00 and +0x50), then twice rolls the frame-time ring
+// (delta of the 64-bit timer, clamped to 0x7FFFFFFF) and shifts the stats block at +0x50 into
+// +0x94, taking the two counters gTextureLoadCounter/B4.
+// (The original also fills unused stack locals with the same default values; omitted.)
+void fn_8016DFF0(void) {
+    VideoMode_Init();
+    gDefaultLight = (u8*)SgLight_Create(0, "defaultLight");   // string at 0x80376BC4
+    *(f32*)(gDefaultLight + 0x20) = 0.0f;
+    *(f32*)(gDefaultLight + 0x24) = 0.0f;
+    *(f32*)(gDefaultLight + 0x28) = 0.0f;
+    *(f32*)(gDefaultLight + 0x38) = -0.0f;
+    *(f32*)(gDefaultLight + 0x3C) = -0.0f;
+    *(f32*)(gDefaultLight + 0x40) = -1.0f;
+    *(f32*)(gDefaultLight + 0x44) = 0.5f;
+    *(f32*)(gDefaultLight + 0x48) = 0.5f;
+    *(f32*)(gDefaultLight + 0x4C) = 0.5f;
+    *(f32*)(gDefaultLight + 0x50) = 1.0f;
+    SgLight_Refresh(gDefaultLight);
+
+    *(f32*)(gFrameStats + 0x4C) = 0.0f;
+    u8* cur = gFrameStats + 0x50;
+    u8* prev = gFrameStats + 0x94;
+    *(f32*)(gFrameStats + 0x00) = 0.0f;
+    *(f32*)(gFrameStats + 0x04) = 0.0f;
+    *(f32*)(gFrameStats + 0x08) = 0.0f;
+    *(f32*)(gFrameStats + 0x0C) = 0.0f;
+    *(f32*)(gFrameStats + 0x10) = 0.4f;
+    *(f32*)(gFrameStats + 0x14) = 0.4f;
+    *(f32*)(gFrameStats + 0x18) = 0.4f;
+    *(f32*)(gFrameStats + 0x1C) = 1.0f;
+    *(f32*)(gFrameStats + 0x20) = 0.0f;
+    *(f32*)(gFrameStats + 0x24) = 0.0f;
+    *(f32*)(gFrameStats + 0x28) = 0.0f;
+    *(f32*)(gFrameStats + 0x2C) = 1.0f;
+    *(f32*)(gFrameStats + 0x30) = 0.0f;
+    *(f32*)(gFrameStats + 0x34) = 0.0f;
+    *(f32*)(gFrameStats + 0x38) = 0.0f;
+    *(f32*)(gFrameStats + 0x3C) = 0.0f;
+    *(f32*)(gFrameStats + 0x40) = 0.0f;
+    *(f32*)(gFrameStats + 0x44) = 0.0f;
+    *(f32*)(gFrameStats + 0x48) = 0.0f;
+    *(f32*)(gFrameStats + 0x4C) = 10.0f;
+    for (s32 n = 0; n < 2; n++) {
+        u64 t = TimeStamp_ElapsedMicros(gStatsTimer);
+        u32 lo = (u32)t;
+        u32 hi = (u32)(t >> 32);
+        u64 d = t - (((u64)gStatsPrevTimeHi << 32) | gStatsPrevTimeLo);
+        s32 delta = (s32)(u32)d;
+        if (d > 0x7FFFFFFFull) {
+            delta = 0x7FFFFFFF;
+        }
+        gStatsPrevTimeLo = lo;
+        s32 idx = gFrameTimeRingIndex + 1;
+        gStatsPrevTimeHi = hi;
+        gFrameTimeRingIndex = idx;
+        if (idx >= 0x20) {
+            idx = 0;
+            gFrameTimeRingIndex = 0;
+        }
+        *(s32*)(gFrameStats + 0xD8 + idx * 4) = delta;
+        if (gFrameTimeRingCount < 0x20) {
+            gFrameTimeRingCount += 1;
+        }
+        // Shift the current block (+0x50) into the previous block (+0x94); words +0x38/+0x40 are
+        // replaced by the two global counters (the original copies them first, then overwrites).
+        *(s32*)(prev + 0x00) = *(s32*)(cur + 0x00);
+        for (s32 o = 0x4; o <= 0x34; o += 4) {
+            *(s32*)(prev + o) = *(s32*)(cur + o);
+        }
+        *(s32*)(prev + 0x3C) = *(s32*)(cur + 0x3C);
+        *(s32*)(prev + 0x38) = gTextureLoadCounter;
+        *(s32*)(prev + 0x40) = lbl_805FB4B4;
+        gTextureLoadCounter = 0;
+        lbl_805FB4B4 = 0;
+        memset(cur, 0, 0x44);
+    }
+}
+}
+
+// 0x8016E2FC
+extern "C" u8* fn_8016E2FC(void) { return TimeStamp_SetNow(gStatsTimer); }
+
+// 0x801D5D0C
+extern "C" void fn_801D5D0C(s32 a3) {
+    *(s32*)gFaderTexture = a3;
+}
+
+// 0x801D6650
+s32 FaderFinished(void) {
+    if (gFaderInitialized == 0) return 1;
+    return gFaderElapsed >= gFaderDuration;
+}
