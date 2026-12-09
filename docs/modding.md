@@ -856,9 +856,11 @@ points the way they face. The level's name is at the top, a legend and the contr
 
 | Control | Does |
 |---|---|
-| D-pad | moves the view |
+| D-pad | moves the view (no further than keeps its middle over the map) |
 | 1 / 2 | zooms out / in (x0.5 to x12) |
 | PLUS | centres the view on the player and keeps it there |
+| the buttons on the map, top right | point and press A: a move pad (held: keeps moving) with "centre on you" in its middle, zoom in, zoom out, the whole map; the pointer on one names it |
+| A held on the map | drags the map along with the pointer |
 | B, the back arrow | back to I.G.O.R.'s page |
 
 `screen` keys it reads: `zoom` (start zoom, default 1: all of the map fits), `rotate` (degrees: the level's direction

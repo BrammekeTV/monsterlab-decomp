@@ -4,7 +4,8 @@
 // A larger map of the level the player is in, drawn on the CPU into the screen's picture: the level's map graph
 // (PortWorldMap: the paths, and the points the player walks between: challenges, people to talk to, exits, the landing
 // point), the player as an arrow that points the way they face, the level's name, a legend and the controls. The D-pad
-// moves the view, 1 and 2 zoom out and in, PLUS centres it on the player again. Drawn with GDI at twice the size and
+// moves the view, 1 and 2 zoom out and in, PLUS centres it on the player again; the same as buttons on the map, top
+// right (point at one and press A; A held on a move button keeps moving), and A held on the map drags it. Drawn with GDI at twice the size and
 // scaled down, so lines and text are smooth; drawn again only when something on it changed.
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
@@ -29,7 +30,7 @@ const int kW = 488, kH = 244;          // the picture: the body of the screen, o
 const int kSS = 2;                     // drawn at twice the size, then scaled down
 const int kMaxNodes = 256;
 const f32 kZoomMin = 0.5f, kZoomMax = 12.0f, kZoomStep = 1.4142f;
-const f32 kPanSpeed = 4.0f;            // picture pixels a frame while the D-pad is held
+const f32 kPanSpeed = 2.5f;            // picture pixels a frame while the D-pad is held
 
 struct Look {
     COLORREF panel, grid, path, node, challenge, stop, exit, landing, player, outline, text, dim;
@@ -46,6 +47,10 @@ struct State {
     f32 rotate = 0;                    // degrees: the level's direction that is up
     u64 drawn = 0;                     // what the picture shows (a hash of all it depends on)
     bool showsText = false;
+    f32 scale = 1;                     // picture pixels a game unit, as last drawn
+    int hover = 0, down = 0;           // the on-map button the pointer is on / A was pressed on (Btn ids), 0: none
+    bool dragging = false;
+    f32 dragX = 0, dragY = 0;          // where the pointer was last frame while dragging (picture pixels)
     // GDI
     HDC dc = NULL;
     HBITMAP bmp = NULL;
@@ -236,6 +241,96 @@ void Fill(COLORREF c, int x0, int y0, int x1, int y1) {
     DeleteObject(b);
 }
 
+// The on-map buttons, top right of the picture (picture pixels): a move pad with "centre on me" in its middle, then
+// zoom in, zoom out and "the whole map".
+enum { kBtnUp = 1, kBtnDown, kBtnLeft, kBtnRight, kBtnMe, kBtnIn, kBtnOut, kBtnAll, kBtnCount };
+const f32 kBtnR = 9.0f, kPadD = 19.0f;
+void BtnAt(int id, f32* x, f32* y) {
+    const f32 cx = kW - 38.0f, cy = 72.0f, d = kPadD, z = cy + 2 * d + 18;
+    switch (id) {
+        case kBtnUp: *x = cx; *y = cy - d; return;
+        case kBtnDown: *x = cx; *y = cy + d; return;
+        case kBtnLeft: *x = cx - d; *y = cy; return;
+        case kBtnRight: *x = cx + d; *y = cy; return;
+        case kBtnMe: *x = cx; *y = cy; return;
+        case kBtnIn: *x = cx; *y = z; return;
+        case kBtnOut: *x = cx; *y = z + 21; return;
+        default: *x = cx; *y = z + 42; return;
+    }
+}
+int BtnHit(f32 x, f32 y) {
+    for (int id = 1; id < kBtnCount; id++) {
+        f32 bx, by;
+        BtnAt(id, &bx, &by);
+        if ((x - bx) * (x - bx) + (y - by) * (y - by) <= (kBtnR + 1.5f) * (kBtnR + 1.5f)) return id;
+    }
+    return 0;
+}
+
+void Arrow(int x, int y, f32 dirRad, f32 size);
+
+void Buttons(void) {
+    // The pad's backing, so it reads as one control over any ground.
+    {
+        f32 cx, cy;
+        BtnAt(kBtnMe, &cx, &cy);
+        Disc(RGB(10, 12, 18), cx * kSS, cy * kSS, (kPadD + kBtnR + 2.5f) * kSS);
+        Disc(RGB(22, 28, 40), cx * kSS, cy * kSS, (kPadD + kBtnR + 1.5f) * kSS);
+    }
+    for (int id = 1; id < kBtnCount; id++) {
+        f32 fx, fy;
+        BtnAt(id, &fx, &fy);
+        const f32 x = fx * kSS, y = fy * kSS, r = kBtnR * kSS;
+        const bool lit = sM.hover == id, pressed = sM.down == id;
+        Disc(RGB(10, 12, 18), x, y, r + 1.2f * kSS);
+        Disc(pressed ? RGB(255, 196, 40) : lit ? RGB(236, 226, 196) : RGB(110, 120, 138), x, y, r + 0.3f * kSS);
+        Disc(pressed ? RGB(120, 84, 10) : lit ? RGB(64, 82, 110) : RGB(34, 44, 62), x, y, r - 0.8f * kSS);
+        const COLORREF ink = pressed ? RGB(255, 230, 150) : RGB(240, 236, 224);
+        const int ix = (int)x, iy = (int)y, a = (int)(r * 0.45f);
+        auto Tri = [&](POINT p0, POINT p1, POINT p2) {
+            POINT p[3] = {p0, p1, p2};
+            HPEN pen = CreatePen(PS_SOLID, 1, ink);
+            HBRUSH brush = CreateSolidBrush(ink);
+            HGDIOBJ op = SelectObject(sM.dc, pen), ob = SelectObject(sM.dc, brush);
+            Polygon(sM.dc, p, 3);
+            SelectObject(sM.dc, op);
+            SelectObject(sM.dc, ob);
+            DeleteObject(pen);
+            DeleteObject(brush);
+        };
+        switch (id) {
+            case kBtnUp: Tri({ix, iy - a}, {ix + a, iy + a / 2}, {ix - a, iy + a / 2}); break;
+            case kBtnDown: Tri({ix, iy + a}, {ix + a, iy - a / 2}, {ix - a, iy - a / 2}); break;
+            case kBtnLeft: Tri({ix - a, iy}, {ix + a / 2, iy - a}, {ix + a / 2, iy + a}); break;
+            case kBtnRight: Tri({ix + a, iy}, {ix - a / 2, iy - a}, {ix - a / 2, iy + a}); break;
+            case kBtnMe: Arrow(ix, iy + (int)(0.6f * kSS), 0, r * 0.75f); break;
+            case kBtnIn:
+                Line(ink, 1.8f, ix - a, iy, ix + a, iy);
+                Line(ink, 1.8f, ix, iy - a, ix, iy + a);
+                break;
+            case kBtnOut: Line(ink, 1.8f, ix - a, iy, ix + a, iy); break;
+            default: {                                           // the whole map: four corners
+                const int b = a / 2 + 1;
+                Line(ink, 1.4f, ix - a, iy - a, ix - a + b, iy - a); Line(ink, 1.4f, ix - a, iy - a, ix - a, iy - a + b);
+                Line(ink, 1.4f, ix + a, iy - a, ix + a - b, iy - a); Line(ink, 1.4f, ix + a, iy - a, ix + a, iy - a + b);
+                Line(ink, 1.4f, ix - a, iy + a, ix - a + b, iy + a); Line(ink, 1.4f, ix - a, iy + a, ix - a, iy + a - b);
+                Line(ink, 1.4f, ix + a, iy + a, ix + a - b, iy + a); Line(ink, 1.4f, ix + a, iy + a, ix + a, iy + a - b);
+            }
+        }
+    }
+    // What the pointer is on, by the buttons.
+    static const char* const kTip[kBtnCount] = {"", "Move up", "Move down", "Move left", "Move right", "Centre on you",
+                                                "Zoom in", "Zoom out", "Whole map"};
+    if (sM.hover) {
+        f32 bx, by;
+        BtnAt(sM.hover, &bx, &by);
+        const int tx = (int)((bx - kBtnR - 6) * kSS) - (sM.hover == kBtnLeft ? 16 * kSS : 0), ty = (int)(by * kSS) - 6 * kSS;
+        const int tw = TextW(sM.smallFont, kTip[sM.hover]);
+        Fill(RGB(14, 18, 27), tx - tw - 4 * kSS, ty - 2 * kSS, tx + 3 * kSS, ty + FontH(sM.smallFont) + 1 * kSS);
+        Text(sM.smallFont, RGB(236, 226, 196), tx, ty, kTip[sM.hover], TA_RIGHT);
+    }
+}
+
 // The view: game units -> picture pixels (at kSS).
 struct View {
     f32 cx, cy, s, sr, cr;
@@ -340,6 +435,7 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
     const f32 spanR = std::max(maxR - minR, 1.0f), spanU = std::max(maxU - minU, 1.0f);
     const f32 fit = std::min((kW - 2 * margin) / spanR, (kH - 2 * margin - legend) / spanU);
     v.s = fit * sM.zoom;
+    sM.scale = v.s;
     // The centre: the map's middle (moved up a little for the legend), or the player.
     f32 mx, my;
     {
@@ -348,6 +444,18 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
         my = mu * v.cr - mr * v.sr;
     }
     if (sM.follow && w.hasPlayer) { mx = w.pos[0]; my = w.pos[1]; }
+    // Moved no further than keeps the view's middle over the map.
+    {
+        f32 cx = mx + sM.panX, cy = my + sM.panY;
+        const f32 up = cx * v.sr + cy * v.cr, right = cx * v.cr - cy * v.sr;
+        const f32 cu = std::min(maxU, std::max(minU, up)), cr = std::min(maxR, std::max(minR, right));
+        if (cu != up || cr != right) {
+            cx = cu * v.sr + cr * v.cr;
+            cy = cu * v.cr - cr * v.sr;
+            sM.panX = cx - mx;
+            sM.panY = cy - my;
+        }
+    }
     v.cx = mx + sM.panX;
     v.cy = my + sM.panY;
 
@@ -452,6 +560,8 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
     snprintf(zoom, sizeof(zoom), "x%.1f%s", sM.zoom, sM.follow ? "  (on you)" : "");
     Text(sM.smallFont, kLook.dim, W - 9 * kSS, 8 * kSS, zoom, TA_RIGHT);
 
+    Buttons();
+
     // The legend along the bottom; the controls under it, right.
     Fill(RGB(14, 18, 27), 0, H - legend * kSS, W, H);
     struct Item { u32 cls; const char* name; } items[] = {
@@ -467,7 +577,13 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
         Text(sM.smallFont, kLook.text, x, ym - 7 * kSS, it.name);
         x += TextW(sM.smallFont, it.name) + 12 * kSS;
     }
-    Text(sM.smallFont, kLook.dim, W - 8 * kSS, ym - 7 * kSS, "D-pad move   1/2 zoom   + centre", TA_RIGHT);
+    // As much of the controls' hint as fits after the legend.
+    for (const char* hint : {"D-pad / drag move   1/2 zoom   + centre", "1/2 zoom   + centre", ""}) {
+        if (x + TextW(sM.smallFont, hint) <= W - 8 * kSS) {
+            Text(sM.smallFont, kLook.dim, W - 8 * kSS, ym - 7 * kSS, hint, TA_RIGHT);
+            break;
+        }
+    }
 
     // Scaled down (a box filter) into RGBA bytes.
     GdiFlush();
@@ -509,6 +625,7 @@ void Refresh(bool force) {
     h = MixF(MixF(MixF(h, w.pos[0]), w.pos[1]), w.heading);
     h = MixF(MixF(MixF(h, sM.zoom), sM.panX), sM.panY);
     h = Mix(Mix(h, sM.follow), w.hasPlayer);
+    h = Mix(Mix(h, (u64)sM.hover), (u64)sM.down);
     for (const char* c = w.level; *c; c++) h = Mix(h, (u8)*c);
     {
         PortTerrain t;
@@ -532,6 +649,8 @@ void MapOpen(const PortIgorButtonDef* b) {
     if (z >= kZoomMin && z <= kZoomMax) sM.zoom = z;
     sM.follow = b->Opt("follow") == "1";
     sM.showsText = false;
+    sM.hover = sM.down = 0;
+    sM.dragging = false;
     sM.drawn = 0;
     Refresh(true);
     PortLog("I.G.O.R. map: opened (zoom %.2f, rotate %.0f)", sM.zoom, sM.rotate);
@@ -542,33 +661,63 @@ void MapClose(const PortIgorButtonDef*) {
     GdiFree();
 }
 
+// Moves the view by (mr, mu) game units along the picture's right and up.
+void Pan(f32 mr, f32 mu) {
+    const f32 rr = sM.rotate * 3.14159265f / 180.0f;
+    sM.panX += mr * cosf(rr) + mu * sinf(rr);
+    sM.panY += -mr * sinf(rr) + mu * cosf(rr);
+}
+
+void ZoomBy(f32 f) { sM.zoom = std::min(kZoomMax, std::max(kZoomMin, sM.zoom * f)); }
+
 u32 MapUpdate(const PortIgorButtonDef*, const PortIgorInput* in) {
     const u32 took = PORT_W_LEFT | PORT_W_RIGHT | PORT_W_UP | PORT_W_DOWN | PORT_W_1 | PORT_W_2 | PORT_W_PLUS;
-    if (in->pressed & PORT_W_1) sM.zoom = std::max(kZoomMin, sM.zoom / kZoomStep);
-    if (in->pressed & PORT_W_2) sM.zoom = std::min(kZoomMax, sM.zoom * kZoomStep);
+    if (in->pressed & PORT_W_1) ZoomBy(1.0f / kZoomStep);
+    if (in->pressed & PORT_W_2) ZoomBy(kZoomStep);
     if (in->pressed & PORT_W_PLUS) { sM.follow = true; sM.panX = sM.panY = 0; }
     f32 mr = 0, mu = 0;                       // the view's move, in the picture's axes
     if (in->held & PORT_W_LEFT) mr -= 1;
     if (in->held & PORT_W_RIGHT) mr += 1;
     if (in->held & PORT_W_UP) mu += 1;
     if (in->held & PORT_W_DOWN) mu -= 1;
-    if (mr || mu) {
-        // A pixel's worth of game units: recomputed by Draw from the fit; use the last drawn scale's estimate.
-        PortWorldView w;
-        memset(&w, 0, sizeof(w));
-        PortWorldGet(&w);
-        static PortMapNode nodes[kMaxNodes];
-        const int n = PortWorldMap(nodes, kMaxNodes);
-        f32 minX = 1e30f, maxX = -1e30f, minY = 1e30f, maxY = -1e30f;
-        for (int i = 0; i < n; i++) {
-            minX = std::min(minX, nodes[i].pos[0]); maxX = std::max(maxX, nodes[i].pos[0]);
-            minY = std::min(minY, nodes[i].pos[1]); maxY = std::max(maxY, nodes[i].pos[1]);
+
+    // The pointer, in picture pixels: the on-map buttons, and dragging the map.
+    f32 px = -1, py = -1;
+    if (in->pointer) {
+        f32 bx, by, bw, bh;
+        PortIgorPageBody(&bx, &by, &bw, &bh);
+        if (bw > 0 && bh > 0) { px = (in->x - bx) * kW / bw; py = (in->y - by) * kH / bh; }
+    }
+    sM.hover = in->pointer ? BtnHit(px, py) : 0;
+    const bool aHeld = (in->held & PORT_W_A) != 0;
+    if (in->pressed & PORT_W_A) {
+        sM.down = sM.hover;
+        sM.dragging = in->pointer && !sM.hover && py < kH - 22;   // (not on the legend)
+        sM.dragX = px;
+        sM.dragY = py;
+        switch (sM.down) {
+            case kBtnMe: sM.follow = true; sM.panX = sM.panY = 0; break;
+            case kBtnIn: ZoomBy(kZoomStep); break;
+            case kBtnOut: ZoomBy(1.0f / kZoomStep); break;
+            case kBtnAll: sM.zoom = 1; sM.follow = false; sM.panX = sM.panY = 0; break;
         }
-        const f32 span = n > 0 ? std::max(std::max(maxX - minX, maxY - minY), 1.0f) : 100.0f;
-        const f32 units = kPanSpeed * span / (kH * sM.zoom);
-        const f32 rr = sM.rotate * 3.14159265f / 180.0f;
-        sM.panX += (mr * cosf(rr) + mu * sinf(rr)) * units;
-        sM.panY += (-mr * sinf(rr) + mu * cosf(rr)) * units;
+    }
+    if (!aHeld) { sM.down = 0; sM.dragging = false; }
+    if (sM.down && sM.down == sM.hover) {     // a move button keeps moving while A is held on it
+        if (sM.down == kBtnLeft) mr -= 1;
+        if (sM.down == kBtnRight) mr += 1;
+        if (sM.down == kBtnUp) mu += 1;
+        if (sM.down == kBtnDown) mu -= 1;
+    }
+    if (mr || mu) {
+        const f32 units = kPanSpeed / std::max(sM.scale, 1e-4f);   // kPanSpeed picture pixels a frame
+        Pan(mr * units, mu * units);
+    }
+    if (sM.dragging && in->pointer) {         // the ground stays under the pointer
+        const f32 dx = px - sM.dragX, dy = py - sM.dragY;
+        if (dx || dy) Pan(-dx / std::max(sM.scale, 1e-4f), dy / std::max(sM.scale, 1e-4f));
+        sM.dragX = px;
+        sM.dragY = py;
     }
     Refresh(false);
     return took;

@@ -46,7 +46,8 @@ The player's own settings: **Settings > Display** (F1 in the game, or the launch
 The mod also puts a **Map** button (a folded map) on the right border of I.G.O.R., the menu MINUS opens. It opens a
 larger map of the level you are in, in I.G.O.R.'s own panel: the same paths and points as the minimap, you as the red
 arrow, the level's name at the top and a legend at the bottom. The D-pad moves the view, 1 and 2 zoom out and in,
-PLUS centres it on you; B or the back arrow go back to I.G.O.R.'s page. The port draws it
+PLUS centres it on you; the buttons on the map (top right: move, centre on you, zoom in and out, the whole map) do
+the same with the pointer and A, and A held on the map drags it. B or the back arrow go back to I.G.O.R.'s page. The port draws it
 (`src/port/port_modigor_map.cpp`, the `"map"` kind of [I.G.O.R. screen](../../../docs/modding.md#adding-igor-buttons-and-screens)).
 In `igor.json` the screen can have `zoom` (start zoom), `rotate` (degrees, which way of the level is up) and
 `follow` (true: start centred on you).
