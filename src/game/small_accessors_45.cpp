@@ -164,9 +164,6 @@ extern "C" void fn_80120FD4(void) {}
 // 0x801229D0
 extern "C" void fn_801229D0(void) {}
 
-// 0x80122B98
-extern "C" void fn_80122B98(void*) {}
-
 // 0x8012CDF8
 extern "C" void fn_8012CDF8(void*) {}
 

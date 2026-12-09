@@ -19,7 +19,6 @@ void    fn_801EFB44(void);                                   // 0x801EFB44
 s32 BumpPool_Alloc(s32 a0);                                   // 0x801EFB48
 s32 fn_801EFBB8(s32 a0, s32 a1);                                   // 0x801EFBB8
 void    fn_801EFC28(void);                                   // 0x801EFC28
-u64     TimeStamp_ElapsedMicros(u8* timer);                              // 0x801425DC
 
 void    BufferFree(void* p);
 
@@ -30,10 +29,6 @@ extern s32  lbl_80349000[];     // 0x80349000 (4-word block)
 extern f32  lbl_806001C8;       // 0x806001C8 (float constant)
 
 extern u8   lbl_804DD0F0[];     // 0x804DD0F0
-extern u8   gPlayTimeTimer[];     // 0x805FB768 (static object)
-extern s32  gPlayTimeHi;       // 0x805FB928
-extern u32  gPlayTimeLo;       // 0x805FB92C
-extern u8   lbl_805FB930;       // 0x805FB930
 
 // 0x801F8110
 u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4) {
@@ -119,14 +114,6 @@ void fn_801EF980(s32 arg0) {
     *(void**)(base + 0x44) = (void*)BumpPool_Alloc;
     *(void**)(base + 0x48) = (void*)fn_801EFBB8;
     *(void**)(base + 0x4C) = (void*)fn_801EFC28;
-}
-
-// 0x801F052C
-void PlayTimeStopwatch_Latch(void) {
-    u64 ret = TimeStamp_ElapsedMicros(gPlayTimeTimer);
-    gPlayTimeHi = (s32)(u32)(ret >> 32);
-    gPlayTimeLo = (u32)ret;
-    lbl_805FB930 = 0;
 }
 
 }  // extern "C"

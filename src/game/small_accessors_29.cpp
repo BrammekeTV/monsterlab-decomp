@@ -30,7 +30,6 @@ extern u8 lbl_805FB908[];
 extern u8 lbl_805FB9E0[];
 extern u8 gSaveErrorCallback[];
 
-extern u8 lbl_805FBBD9[];
 extern u8* lbl_805FB648;
 extern u8* gAnimSetTable;
 extern void* lbl_805FB498;
@@ -139,11 +138,6 @@ extern "C" void fn_80147988(s32 a3) {
 // 0x801F5814
 extern "C" void fn_801F5814(s32 a3) {
     *(u8*)lbl_805FB9E0 = (u8)a3;
-}
-
-// 0x80220A1C
-extern "C" void fn_80220A1C(s32 a3) {
-    *(u8*)lbl_805FBBD9 = (u8)a3;
 }
 
 // 0x8002A8CC

@@ -2681,3 +2681,703 @@ void Pad_PollRemotes(void) {
     }
 }
 }
+
+#include "game/part.h"  // GameDb, gGameDb, TextIdFromHash
+
+extern "C" {
+u32    Crc32CaseFolded(const char* s);                               // 0x80143A5C
+
+BOOL   fn_8013E464(void);                                                                       // 0x8013E464
+
+u64     TimeStamp_ElapsedMicros(u8* timer);                              // 0x801425DC
+
+extern u8   gPlayTimeTimer[];     // 0x805FB768 (static object)
+
+extern s32  gPlayTimeHi;       // 0x805FB928
+
+extern u32  gPlayTimeLo;       // 0x805FB92C
+
+extern u8   lbl_805FB930;       // 0x805FB930
+}
+
+// C++ linkage: defined in small_8013.cpp outside extern "C".
+void fn_8013A03C(void);
+
+extern "C" {
+void   DWC_SetBuddyFriendCallback(void* cb, s32 a);
+
+
+void   fn_801B327C(void);                               // 0x801B327C
+
+extern void* lbl_805FB6A0;
+
+u32    PadGetHeld(s32 chan);                                          // 0x801B9B98
+
+void   StickRead(s32 channel, f32* x, f32* y);                        // 0x80147704
+
+extern u8      gScriptCtx[];         // 0x803C4298 (+4: camera object, +0x38 controller)
+
+u32   RandomU32(void);                                              // 0x80143460
+
+extern u8*  lbl_805FB488;
+
+extern u8 lbl_803E6CA0[];  // 0x803E6CA0 (vec3 global)
+
+extern u8 lbl_803F22B8[];  // 0x803F22B8 (vec3 global)
+}
+
+extern "C++" const char gStrFileVersionError[];   // 0x80376980, file version error format
+
+extern "C++" u8 gGame[];                        // 0x803B53A0
+
+extern const char lbl_80375950[];               // SysSprintf format string
+
+extern const char lbl_805F98FC[];     // 0x805F98FC (file mode string)
+
+extern u8 gDiscAttentionCallback[];             // 0x805FB470 (function-pointer slot, called with 0)
+
+extern "C" {
+// Callee prototypes (C linkage).
+s32  FileStream_Open(u8* file, const char* name, const char* mode);  // 0x80146808
+
+s32  FileStream_Read(u8* p, void* a, s32 c);                         // 0x80146930 (src/engine/small_8014c.cpp)
+
+void FileStream_Close(u8* p);                                         // 0x801469FC (src/engine/small_8014c.cpp)
+
+BOOL   PadButtonHeld(s32 button);                                  // 0x801474EC
+
+s32    PadButtonReleasedEdge(s32 button);                                    // 0x8014762C (button released)
+
+s32    PadChannelState_Get(s32 chan);                                      // 0x801481FC
+
+extern u32  gPadWords[];         // 0x80413410 (3 x 4 pad words: held, pressed, released)
+}
+
+extern s32 lbl_805FB9EC;
+
+extern u8 lbl_805FBBD9[];
+
+extern f32 lbl_805F9820;
+
+extern u8  lbl_806000D0[];
+
+extern "C" void UIGroup_DisableHitTest(u32);
+
+extern "C" void UIGroup_EnableHitTest(u32);
+
+extern "C" void Movie_Shutdown(void);
+
+extern u8 gFlag805FB948;
+
+extern "C" void ScriptCtx_RequestPause(u8*, s32, s32);
+
+// Frees a slot list: zeroes its pointer array (count at +0, array at +4), then frees array and object.
+static void FreeSlotList(u8* list) {
+    s32 n = *(s32*)(list + 0x0);
+    for (s32 i = 0; i < n; i++) {
+        *(s32*)(*(u8**)(list + 0x4) + i * 4) = 0;
+    }
+    *(s32*)(list + 0x0) = 0;
+    MemFreeSmall(*(u8**)(list + 0x4));
+    operator_delete(list);
+}
+
+extern "C" {
+// Builds a pad bit mask for one 16-button group starting at button index b: for each of the 14
+// button slots (offsets 0xA, 0xB, 7, 5, 4, 6, 9, 8, 2, 1, 3, 0, 0xC, 0xD) calls test(slot) and sets
+// the matching mask bit (0x10, 0x20, 0x200, 0x80, 0x40, 0x100, 0x800, 0x400, 1, 8, 2, 4, 0x1000,
+// 0x2000).
+static u32 PadMask(s32 (*test)(s32), s32 b) {
+    u32 m = 0;
+    if (test(b + 0xA)) m |= 0x10;
+    if (test(b + 0xB)) m |= 0x20;
+    if (test(b + 7)) m |= 0x200;
+    if (test(b + 5)) m |= 0x80;
+    if (test(b + 4)) m |= 0x40;
+    if (test(b + 6)) m |= 0x100;
+    if (test(b + 9)) m |= 0x800;
+    if (test(b + 8)) m |= 0x400;
+    if (test(b + 2)) m |= 0x1;
+    if (test(b + 1)) m |= 0x8;
+    if (test(b + 3)) m |= 0x2;
+    if (test(b + 0)) m |= 0x4;
+    if (test(b + 0xC)) m |= 0x1000;
+    if (test(b + 0xD)) m |= 0x2000;
+    return m;
+}
+
+static s32 PadTestHeld(s32 b) { return PadButtonHeld(b); }
+
+static s32 PadTestPressed(s32 b) { return PadButtonPressedEdge(b); }
+}
+
+extern "C" {
+// 0x8000CDF4
+s32 IsGameFlowQuiting(void) {
+    if (lbl_805FAE8C != 0) {
+        return 1;
+    }
+    return 0;
+}
+}
+
+// 0x8004947C
+extern "C" void fn_8004947C(void) { ScriptCtx_RequestPause(gScriptCtx, 16, 0x20CE505D); }
+
+// 0x8010A374
+extern "C" void fn_8010A374(void) {
+    gFlag805FB948 = 0;
+    Movie_Shutdown();
+}
+
+extern "C" {
+// 0x80122A10
+// Registers a 32-bit handle in the active list at gGame+0x1C4 (count at +0x1C0, max 0xFF) and
+// writes its slot index to p+0x40 (0xFF when the list is full).
+void Game_RegisterHandle(u8* p, u32 handle) {
+    u8* g = gGame;
+    u8 count = g[0x1C0];
+    for (u8 i = 0; i < count; i++) {
+        if (*(u32*)(g + 0x1C4 + i * 4) == handle) {
+            p[0x40] = i;
+            return;
+        }
+    }
+    for (u8 i = 0; i < count; i++) {
+        if (*(u32*)(g + 0x1C4 + i * 4) == 0) {
+            *(u32*)(g + 0x1C4 + i * 4) = handle;
+            p[0x40] = i;
+            return;
+        }
+    }
+    if (count < 0xFF) {
+        *(u32*)(g + 0x1C4 + count * 4) = handle;
+        g[0x1C0] = (u8)(count + 1);
+        p[0x40] = count;
+        return;
+    }
+    char msg[256];
+    SysSprintf(msg, lbl_80375950, 0xFF);
+    p[0x40] = 0xFF;
+}
+
+// 0x80122B3C
+// Resets the global vec3 to (0, 1, 0).
+void fn_80122B3C(void) {
+    *(f32*)(lbl_803E6CA0 + 0x0) = 0.0f;
+    *(f32*)(lbl_803E6CA0 + 0x4) = 1.0f;
+    *(f32*)(lbl_803E6CA0 + 0x8) = 0.0f;
+}
+}
+
+// 0x80122B98
+extern "C" void fn_80122B98(void*) {}
+
+extern "C" {
+// 0x80122BD8
+// Polls one nunchuk (pad index at +0x18, valid 0..3): +0/+4/+8 = normalized stick direction,
+// +0xC = stick magnitude clamped to 1, +0x10 = button bits (previous in +0x14).
+void NunchukUpdate(void* nunchuk) {
+    u8* n = (u8*)nunchuk;
+    f32 sx;
+    f32 sy;
+    f32 len;
+    f32 len2;
+    f32 inv;
+    f32 d[3];
+    s32 pad = *(s32*)(n + 0x18);
+
+    if (pad >= 0 && pad < 4) {
+        *(f32*)(n + 0x0) = 0.0f;
+        *(f32*)(n + 0x4) = 0.0f;
+        *(f32*)(n + 0x8) = 0.0f;
+        *(f32*)(n + 0xC) = 0.0f;
+        *(s32*)(n + 0x14) = *(s32*)(n + 0x10);
+        *(s32*)(n + 0x10) = 0;
+        StickRead(*(s32*)(gScriptCtx + 0x38) * 0x10 + 0xE, &sx, &sy);
+        *(f32*)(n + 0x0) = sx;
+        if (sx != sx) {
+            *(f32*)(n + 0x0) = 0.0f;
+        }
+        *(f32*)(n + 0x4) = sy;
+        if (sy != sy) {
+            *(f32*)(n + 0x4) = 0.0f;
+        }
+        len2 = (*(f32*)(n + 0x8) * *(f32*)(n + 0x8)) +
+               ((*(f32*)(n + 0x0) * *(f32*)(n + 0x0)) + (*(f32*)(n + 0x4) * *(f32*)(n + 0x4)));
+        len = 0.0f;
+        if (len2 == 0.0f) {
+            d[2] = 0.0f;
+            d[1] = 0.0f;
+            d[0] = 0.0f;
+        } else {
+            len = sqrtf(len2);
+            inv = 1.0f / len;
+            d[0] = *(f32*)(n + 0x0) * inv;
+            d[1] = *(f32*)(n + 0x4) * inv;
+            d[2] = *(f32*)(n + 0x8) * inv;
+        }
+        *(f32*)(n + 0x0) = d[0];
+        *(f32*)(n + 0x4) = d[1];
+        *(f32*)(n + 0x8) = d[2];
+        if (len >= 1.0f) {
+            len = 1.0f;
+        }
+        *(f32*)(n + 0xC) = len;
+        if (PadGetHeld(*(s32*)(n + 0x18)) & 0x40) {
+            *(s32*)(n + 0x10) |= 1;
+        }
+        if (PadGetHeld(*(s32*)(n + 0x18)) & 0x100) {
+            *(s32*)(n + 0x10) |= 2;
+        }
+        if (PadGetHeld(*(s32*)(n + 0x18)) & 0x200) {
+            *(s32*)(n + 0x10) |= 4;
+        }
+        if (PadGetHeld(*(s32*)(n + 0x18)) & 0x80) {
+            *(s32*)(n + 0x10) |= 8;
+        }
+        if (PadGetHeld(*(s32*)(n + 0x18)) & 0x20) {
+            *(s32*)(n + 0x10) |= 0x10;
+        }
+    }
+}
+}
+
+// The next three enable the group when the argument is 1, else disable it.
+// 0x80139FD0
+extern "C" void fn_80139FD0(s32 a3) {
+    if ((u32)a3 != 1) {
+        UIGroup_DisableHitTest(0x91198EF5);
+        return;
+    }
+    UIGroup_EnableHitTest(0x91198EF5);
+}
+
+extern "C" {
+// 0x8013A6F4
+// Under the lock: when arg0 == 0, registers fn_8013A03C; then if arg1 is set, sets the movie
+// player flag at +0xB1 (when it is already non-zero).
+void fn_8013A6F4(s32 arg0, s32 arg1) {
+    OSLockMutex(gNetLock);
+    if (arg0 == 0) {
+        DWC_SetBuddyFriendCallback((void*)fn_8013A03C, 0);
+        if (arg1 != 0 && lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
+            *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
+        }
+    }
+    OSUnlockMutex(gNetLock);
+}
+
+// 0x80142358
+// True when the HUD has the widget 0x28DCC9E9 but the other widget (0x1B6732BB) does not report
+// a state, no combat part zones remain and fn_8013E464 is false.
+BOOL fn_80142358(void) {
+    BOOL result = FALSE;
+    BOOL a = FALSE;
+    BOOL b = FALSE;
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        void* wa = ScreenSetFindWidget(set, 0x1B6732BBu);
+        void* wb = ScreenSetFindWidget(set, 0x28DCC9E9u);
+        if (wa != NULL) a = ScreenSet_HasScreen(set, wa);
+        if (wb != NULL) b = TRUE;
+    }
+    if (lbl_805FB038 <= 0 && !a && b && !fn_8013E464()) result = TRUE;
+    return result;
+}
+}
+
+// 0x80142468
+extern "C" u32 fn_80142468(void) { return lbl_805FB444; }
+
+extern "C" {
+// 0x80142498
+// Resets the global vec3 to (0, 1, 0).
+void fn_80142498(void) {
+    *(f32*)(lbl_803F22B8 + 0x0) = 0.0f;
+    *(f32*)(lbl_803F22B8 + 0x4) = 1.0f;
+    *(f32*)(lbl_803F22B8 + 0x8) = 0.0f;
+}
+}
+
+// 0x80146FB8
+extern "C" void fn_80146FB8(u8* a3) {
+    *(u16*)(a3 + 0x0) = 0;
+    *(u16*)(a3 + 0x2) = 0;
+    *(u16*)(a3 + 0x0) = 1;
+    *(u32*)(a3 + 0x4) = 0;
+}
+
+extern "C" {
+// 0x80146FD8
+// Base destructor: unregisters the object from the global table at lbl_805FB488 (count at +0xA0,
+// pointers from +0x20, compacting the list) when its id (u16 at +0) is nonzero, then frees if
+// del > 0. Returns the object.
+u8* fn_80146FD8(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        if (*(s32*)(arg0 + 0x4) != 0) {
+            u16 id = *(u16*)(arg0 + 0x0);
+            *(s32*)(arg0 + 0x4) = 0;
+            *(s32*)(arg0 + 0x8) = 1;
+            s32 found = (id != 0);
+            if (found) {
+                s32 f = 0;
+                u8* t = lbl_805FB488;
+                if (t != NULL) {
+                    u32 n = *(u32*)(t + 0xA0);
+                    for (u32 i = 0; i < n; i++) {
+                        if (*(u8**)(t + 0x20 + i * 4) == arg0) {
+                            f = 1;
+                            break;
+                        }
+                    }
+                }
+                found = (f != 0);
+            }
+            if (found && lbl_805FB488 != NULL) {
+                u8* t = lbl_805FB488;
+                u32 n = *(u32*)(t + 0xA0);
+                for (u32 i = 0; i < n; i++) {
+                    if (*(u8**)(t + 0x20 + i * 4) == arg0) {
+                        u8* slot = t + i * 4;
+                        *(void**)(slot + 0x20) = NULL;
+                        *(u32*)(t + 0xA0) = *(u32*)(t + 0xA0) - 1;
+                        while (i < *(u32*)(t + 0xA0)) {
+                            *(void**)(slot + 0x20) = *(void**)(slot + 0x24);
+                            i++;
+                            slot += 4;
+                        }
+                        *(void**)(t + *(u32*)(t + 0xA0) * 4 + 0x20) = NULL;
+                        break;
+                    }
+                }
+            }
+        }
+        if (arg1 > 0) operator_delete(arg0);
+    }
+    return arg0;
+}
+}
+
+// 0x80147130
+extern "C" void fn_80147130(u8* a3) {
+    *(u16*)(a3 + 0x0) = 0;
+    *(u16*)(a3 + 0x2) = 0;
+    *(u16*)(a3 + 0x0) = 2;
+    *(u32*)(a3 + 0x4) = 0;
+}
+
+// 0x80148308
+extern "C" void fn_80148308(void) { FrameCallbacks_Remove((u8*)PadReg_SwapTables); }
+
+// 0x801483BC
+extern "C" u8* fn_801483BC(s32 a3) { return *(u8**)&gParticlePoolBlock + a3 * 28; }
+
+extern "C" {
+// 0x8016B5E0
+s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2) {
+    u32 tagA = *(u32*)arg1;
+    u32 tagB = *(u32*)(arg1 + 0x4);
+    *(u8**)(arg0 + 0x4) = arg1;
+    *(u8**)(arg0 + 0x0) = arg1;
+    *(s32*)(arg0 + 0x8) = arg2;
+    *(u8**)(arg0 + 0x4) = arg1 + 8;
+    if (tagA != 0x53473231u || tagB != 0x57493030u) {  // "SG21", "WI00"
+        char buf[0x10C];
+        s32 a0 = (s8)(u8)(tagA >> 24);
+        s32 a1 = (s8)(u8)(tagA >> 16);
+        s32 a2 = (s8)(u8)(tagA >> 8);
+        s32 a3 = (s8)(u8)tagA;
+        s32 b0 = (s8)(u8)(tagB >> 24);
+        s32 b1 = (s8)(u8)(tagB >> 16);
+        s32 b2 = (s8)(u8)(tagB >> 8);
+        s32 b3 = (s8)(u8)tagB;
+        SysSprintf(buf, gStrFileVersionError, a0, a1, a2, a3, b0, b1, b2, b3,
+                   'S', 'G', '2', '1', 'W', 'I', '0', '0');
+        return 0;
+    }
+    return 1;
+}
+
+// 0x801B31F0
+void fn_801B31F0(void) {
+    FrameCallbacks_Remove((u8*)fn_801B327C);
+    u8* list = (u8*)lbl_805FB6A0;
+    if (list != NULL) {
+        FreeSlotList(list);
+        lbl_805FB6A0 = NULL;
+    }
+}
+
+// 0x801B9278
+// Per-frame pad state update for a UI input block (dt in f1 is clamped to [0, 0.0333]).
+// Layout: +0 u32 button mask (this block's pad), +4/+8 f32 stick scale x/y, +0xC u32 buttons now,
+// +0x10 u32 buttons previous, +0x14 f32 idle time, +0x18 s32 pad index, +0x24 + 0xC*i (i<=64)
+// entries whose bit 0 is cleared each frame, +0x328/+0x32C f32 stick x/y, +0x330 u8 disable flag.
+void InputBlockUpdate(u8* p, f32 dt) {
+    f32 step = 0.0f;
+    if (dt >= 0.0f) {
+        step = 0.0333f;
+        if (dt <= 0.0333f) {
+            step = dt;
+        }
+    }
+    s32 idx = *(s32*)(p + 0x18);
+    *(u32*)(p + 0x10) = *(u32*)(p + 0xC);
+    u32 padMask;
+    if (idx < 0 || idx >= 4) {
+        padMask = 0;
+    } else {
+        padMask = gPadWords[idx];
+    }
+    *(u32*)(p + 0xC) = padMask & *(u32*)(p + 0);
+    StickRead(*(s32*)(p + 0x18) * 0x10 + 0xE, (f32*)(p + 0x328), (f32*)(p + 0x32C));
+    *(f32*)(p + 0x328) = *(f32*)(p + 0x328) * *(f32*)(p + 4);
+    *(f32*)(p + 0x32C) = *(f32*)(p + 0x32C) * *(f32*)(p + 8);
+    for (s32 i = 0; i <= 0x40; i++) {
+        *(u32*)(p + 0x24 + i * 0xC) &= 0xFFFFFFFEu;
+    }
+    s32 xActive = 1;
+    s32 active = 1;
+    if (*(u32*)(p + 0xC) == 0) {
+        f32 x = *(f32*)(p + 0x328);
+        if (x > -0.0001f && x < 0.0001f) {
+            xActive = 0;
+        }
+    }
+    if (xActive == 0) {
+        f32 y = *(f32*)(p + 0x32C);
+        if (y > -0.0001f && y < 0.0001f) {
+            active = 0;
+        }
+    }
+    if (active != 0) {
+        *(f32*)(p + 0x14) = 0.0f;
+    } else {
+        *(f32*)(p + 0x14) = *(f32*)(p + 0x14) + step;
+    }
+    if (*(u8*)(p + 0x330) != 0) {
+        *(u32*)(p + 0xC) = 0;
+        *(f32*)(p + 0x328) = 0.0f;
+        *(f32*)(p + 0x32C) = 0.0f;
+    }
+}
+
+// 0x801B94F8
+// Input-bit mask for button id (0..22): ids 1..16 give the same mask as fn_80122E88; ids 17..22
+// pick a record index (0, 8, 4, 0xC, 0x14, 0x10 for ids 17..22; word at obj + idx * 12 + 0x1C) whose
+// value is OR-ed in. Other ids give 0.
+u32 InputButtonMask(void* obj, u32 flags) {
+    u32 mask = 0;
+    s32 rec = 0x41;
+    switch (flags) {
+    case 1:  mask |= 0x40; break;
+    case 2:  mask |= 0x80; break;
+    case 3:  mask |= 0x100; break;
+    case 4:  mask |= 0x200; break;
+    case 5:  mask |= 0x1; break;
+    case 6:  mask |= 0x2; break;
+    case 7:  mask |= 0x4; break;
+    case 8:  mask |= 0x8; break;
+    case 9:  mask |= 0x20; break;
+    case 10: mask |= 0x10; break;
+    case 11: mask |= 0x800; break;
+    case 12: mask |= 0x400; break;
+    case 13: mask |= 0x3C0; break;
+    case 14: mask |= 0xF; break;
+    case 15: mask |= 0x30; break;
+    case 16: mask |= 0xFFF; break;
+    case 17: rec = 0; break;
+    case 18: rec = 8; break;
+    case 19: rec = 4; break;
+    case 20: rec = 0xC; break;
+    case 21: rec = 0x14; break;
+    case 22: rec = 0x10; break;
+    default: break;
+    }
+    if (rec != 0x41) {
+        mask |= *(u32*)((u8*)obj + rec * 12 + 0x1C);
+    }
+    return mask;
+}
+
+// 0x801B95EC
+// Rebuilds the pad word arrays gPadWords[chan] (held), [4 + chan] (pressed), [8 + chan]
+// (released) for the four pad channels from the per-button queries; a channel that
+// PadChannelState_Get reports as unavailable gets zeros. Each channel owns 16 button indices.
+void InputRebuildPadWords(void) {
+    for (s32 chan = 0; chan < 4; chan++) {
+        s32 b = chan * 0x10;
+        if (PadChannelState_Get(chan) == 0) {
+            gPadWords[chan] = 0;
+            gPadWords[4 + chan] = 0;
+            gPadWords[8 + chan] = 0;
+        } else {
+            gPadWords[chan] = PadMask(PadTestHeld, b);
+            gPadWords[4 + chan] = PadMask(PadTestPressed, b);
+            gPadWords[8 + chan] = PadMask(PadButtonReleasedEdge, b);
+        }
+    }
+}
+
+// 0x801BCD88
+// Midpoint displacement of the bolt's points between indices lo and hi (points are 0xC bytes
+// apart from +0x4C): the middle point is the average of the ends plus a random offset in
+// +-(scale * obj[0x34] * proto[0x4C]), then both halves recurse with a quarter of the scale.
+void Lightning_DisplaceBolt(u8* obj, s32 lo, s32 hi, f32 scale) {
+    s32 span = hi - lo;
+    s32 mid = lo + ((s32)(((u32)span >> 31) + span) >> 1);
+    if (span <= 1) return;
+
+    u8* ph = obj + hi * 0xC;
+    u8* pl = obj + lo * 0xC;
+    f32 amp = scale * *(f32*)(obj + 0x34) * *(f32*)(*(u8**)obj + 0x4C);
+    f32 sx = *(f32*)(pl + 0x4C) + *(f32*)(ph + 0x4C);
+    f32 sy = *(f32*)(pl + 0x50) + *(f32*)(ph + 0x50);
+    f32 sz = *(f32*)(pl + 0x54) + *(f32*)(ph + 0x54);
+    f32 hx = sx * 0.5f;
+    f32 hy = sy * 0.5f;
+    f32 hz = sz * 0.5f;
+    f32 ox = (amp * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - amp;
+    f32 oy = (amp * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - amp;
+    u8* pm = obj + mid * 0xC;
+    f32 r = 2.0f * (2.3283064e-10f * (f32)RandomU32());
+    *(f32*)(pm + 0x4C) = hx + ox;
+    *(f32*)(pm + 0x50) = hy + oy;
+    f32 oz = (amp * r) - amp;
+    *(f32*)(pm + 0x54) = hz + oz;
+    if (span <= 2) return;
+
+    // Lower half (lo..mid).
+    s32 span2 = mid - lo;
+    s32 mid2 = lo + ((s32)(((u32)span2 >> 31) + span2) >> 1);
+    if (span2 > 1) {
+        f32 ax = *(f32*)(pl + 0x4C) + *(f32*)(pm + 0x4C);
+        f32 ay = *(f32*)(pl + 0x50) + *(f32*)(pm + 0x50);
+        f32 az = *(f32*)(pl + 0x54) + *(f32*)(pm + 0x54);
+        f32 amp2 = 0.5f * scale * *(f32*)(obj + 0x34) * *(f32*)(*(u8**)obj + 0x4C);
+        f32 bx = ax * 0.5f;
+        f32 by = ay * 0.5f;
+        f32 bz = az * 0.5f;
+        f32 px = (amp2 * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - amp2;
+        f32 py = (amp2 * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - amp2;
+        u8* pq = obj + mid2 * 0xC;
+        f32 r2 = 2.0f * (2.3283064e-10f * (f32)RandomU32());
+        *(f32*)(pq + 0x4C) = bx + px;
+        *(f32*)(pq + 0x50) = by + py;
+        *(f32*)(pq + 0x54) = bz + ((amp2 * r2) - amp2);
+        if (span2 > 2) {
+            Lightning_DisplaceBolt(obj, lo, mid2, 0.5f * (0.5f * scale));
+            Lightning_DisplaceBolt(obj, mid2, mid, 0.5f * (0.5f * scale));
+        }
+    }
+
+    // Upper half (mid..hi).
+    s32 span3 = hi - mid;
+    s32 mid3 = mid + ((s32)(((u32)span3 >> 31) + span3) >> 1);
+    if (span3 > 1) {
+        u8* pm2 = obj + mid * 0xC;
+        f32 ax = *(f32*)(pm + 0x4C) + *(f32*)(ph + 0x4C);
+        f32 ay = *(f32*)(pm2 + 0x50) + *(f32*)(ph + 0x50);
+        f32 az = *(f32*)(pm2 + 0x54) + *(f32*)(ph + 0x54);
+        f32 amp3 = 0.5f * scale * *(f32*)(obj + 0x34) * *(f32*)(*(u8**)obj + 0x4C);
+        f32 bx = ax * 0.5f;
+        f32 by = ay * 0.5f;
+        f32 bz = az * 0.5f;
+        f32 px = (amp3 * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - amp3;
+        f32 py = (amp3 * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - amp3;
+        u8* pq = obj + mid3 * 0xC;
+        f32 r3 = 2.0f * (2.3283064e-10f * (f32)RandomU32());
+        *(f32*)(pq + 0x4C) = bx + px;
+        *(f32*)(pq + 0x50) = by + py;
+        *(f32*)(pq + 0x54) = bz + ((amp3 * r3) - amp3);
+        if (span3 > 2) {
+            Lightning_DisplaceBolt(obj, mid, mid3, 0.5f * (0.5f * scale));
+            Lightning_DisplaceBolt(obj, mid3, hi, 0.5f * (0.5f * scale));
+        }
+    }
+}
+
+// 0x801E5F48
+// Looks up a named entry: hashes the first 0x37 chars of name, then scans the 0x18-byte entries of the
+// table at obj+0x7B4 (base at +0, count at +4) for one whose key matches and whose hash matches. Returns its value at +8.
+s32 fn_801E5F48(u8* obj, const char* name, u32 key) {
+    char buf[0x38];
+    const char* src = name;
+    u32 n = 0;
+    memset(buf, 0, 0x38);
+    while (*src != '\0' && n < 0x38) {
+        buf[n] = *src;
+        src++;
+        n++;
+    }
+    buf[0x37] = '\0';
+    u32 hash = Crc32CaseFolded(buf);
+
+    u8* tbl = *(u8**)(obj + 0x7B4);
+    u8* base = *(u8**)tbl;
+    u32 count = *(u32*)(tbl + 4);
+    u8* found = NULL;
+    for (u32 i = 0; i < count; i++) {
+        u8* e = base + i * 0x18;
+        if (key == *(u32*)e && hash == *(u32*)(e + 0xC)) {
+            found = e;
+            break;
+        }
+    }
+    if (found == NULL) {
+        return 0;
+    }
+    return *(s32*)(found + 0x8);
+}
+
+// 0x801EB704
+// Tail call to the string hash function.
+u32 StringHash(const char* s) {
+    return Crc32CaseFolded(s);
+}
+
+// 0x801F052C
+void PlayTimeStopwatch_Latch(void) {
+    u64 ret = TimeStamp_ElapsedMicros(gPlayTimeTimer);
+    gPlayTimeHi = (s32)(u32)(ret >> 32);
+    gPlayTimeLo = (u32)ret;
+    lbl_805FB930 = 0;
+}
+}
+
+// 0x801F38F0
+extern "C" s32 fn_801F38F0(void) {
+    return lbl_805FB9EC;
+}
+
+// The next two pick one of two constants for the same cell.
+// 0x801F57AC
+extern "C" void fn_801F57AC(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
+
+extern "C" {
+// 0x80204978
+// Opens the named file in read-binary mode and, if that works, reads one item and closes it.
+// Otherwise calls the function stored in gDiscAttentionCallback with 0 (when it is set).
+void ReadFileOrReportDisc(const char* name) {
+    u8 file[0x60];      // file handle block (size from the stack frame)
+    s32 sp8;
+
+    if (FileStream_Open(file, name, lbl_805F98FC) != 0) {
+        FileStream_Read(file, &sp8, 1);
+        FileStream_Close(file);
+        return;
+    }
+    {
+        void* cb = *(void**)gDiscAttentionCallback;
+        if (cb != NULL) {
+            ((void (*)(s32))cb)(0);
+        }
+    }
+}
+}
+
+// 0x80220A1C
+extern "C" void fn_80220A1C(s32 a3) {
+    *(u8*)lbl_805FBBD9 = (u8)a3;
+}

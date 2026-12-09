@@ -3,9 +3,6 @@
 // hash (the hashes are left as numbers until the groups are named). The cells keep their lbl_ names.
 #include "types.h"
 
-extern "C" void UIGroup_DisableHitTest(u32);
-extern "C" void UIGroup_EnableHitTest(u32);
-
 extern u8  lbl_805FB069;
 
 extern u8  lbl_805FBB10[];
@@ -69,16 +66,6 @@ extern "C" u32 fn_8018C8CC(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 
 extern "C" u8* fn_8018C9DC(u8* a3, s32 a4) {
     if (a4 != 0) return *(u8**)(*(u8**)(a3 + (a4 - 1) * 4 + 0x14) + 0xCC);
     return 0;
-}
-
-// The next three enable the group when the argument is 1, else disable it.
-// 0x80139FD0
-extern "C" void fn_80139FD0(s32 a3) {
-    if ((u32)a3 != 1) {
-        UIGroup_DisableHitTest(0x91198EF5);
-        return;
-    }
-    UIGroup_EnableHitTest(0x91198EF5);
 }
 
 // The script signature table has 0x211 entries of 52 bytes; these read one field of an entry.

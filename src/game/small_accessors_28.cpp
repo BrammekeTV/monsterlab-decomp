@@ -140,11 +140,6 @@ extern "C" u8* fn_8018C8E4(void) {
     return *(u8**)lbl_805FB650;
 }
 
-// 0x801F38F0
-extern "C" s32 fn_801F38F0(void) {
-    return lbl_805FB9EC;
-}
-
 // 0x8018C8EC
 extern "C" void fn_8018C8EC(s32 a3) {
     *(s32*)lbl_805FB650 = a3;

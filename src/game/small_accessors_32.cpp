@@ -5,7 +5,6 @@
 
 extern u8 lbl_805FB131;
 
-extern u8  lbl_805FB444;
 extern s32 gViewportWidth;
 extern s32 gViewportHeight;
 
@@ -15,7 +14,7 @@ extern f32 lbl_805FE47C;
 extern f32 lbl_805FB424;
 extern u8  lbl_805FEFEC[];
 extern f32 lbl_805F9820;
-extern u8  lbl_806000D0[];
+
 extern u8  lbl_806000B4[];
 extern u32 lbl_805FB9DC;
 
@@ -28,9 +27,6 @@ extern "C" u8  gSysExitEnabled[];
 
 // 0x80074D50
 extern "C" u32 fn_80074D50(void) { return ((u8*)&lbl_805FB131)[0]; }
-
-// 0x80142468
-extern "C" u32 fn_80142468(void) { return lbl_805FB444; }
 
 // 0x80156A80
 extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
@@ -51,10 +47,6 @@ extern "C" void fn_800C8320(u8* a3) {
 
 // 0x80140B30
 extern "C" void fn_80140B30(void) { lbl_805FB424 = *(f32*)lbl_805FEFEC; }
-
-// The next two pick one of two constants for the same cell.
-// 0x801F57AC
-extern "C" void fn_801F57AC(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
 
 // 0x801F57B8
 extern "C" void fn_801F57B8(void) { lbl_805F9820 = *(f32*)lbl_806000B4; }

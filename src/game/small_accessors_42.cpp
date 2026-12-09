@@ -7,15 +7,11 @@ extern "C" void fn_8010FA48(void);
 extern "C" void CastleSaw_PropMap_Assign(u8*, u8*);
 
 extern "C" void* VideoGetFrameBuffer(u8*, int);
-extern "C" void ScriptCtx_RequestPause(u8*, s32, s32);
-extern "C" void FrameCallbacks_Remove(u8*);
-extern "C" void PadReg_SwapTables(void);
 
 extern f32 lbl_805F996C;
 extern f32 lbl_80600488;
 extern f32 lbl_8060048C;
 
-extern u8 gScriptCtx[];
 extern u8 lbl_805FB2F3;
 extern u8 gFrameFx[];
 extern u8 lbl_804CD0C8[];
@@ -78,9 +74,3 @@ extern "C" u8* fn_801E6570(s32 a3, s32 a4, s32 a5) {
 
 // 0x80150DD4
 extern "C" void* fn_80150DD4(void) { return VideoGetFrameBuffer(gVideo, (lbl_805FB518 & 1) == 0); }
-
-// 0x8004947C
-extern "C" void fn_8004947C(void) { ScriptCtx_RequestPause(gScriptCtx, 16, 0x20CE505D); }
-
-// 0x80148308
-extern "C" void fn_80148308(void) { FrameCallbacks_Remove((u8*)PadReg_SwapTables); }

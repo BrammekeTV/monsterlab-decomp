@@ -10,7 +10,7 @@ void   operator_delete(void* p);                        // 0x801D426C
 void*  memset(void* p, int c, unsigned long n);
 void*  MemAllocCounted(s32 n);                              // 0x801D40E0
 void   FrameCallbacks_Add(u8* cb);                             // 0x80142878
-void   FrameCallbacks_Remove(u8* cb);                             // 0x80142898
+
 void   fn_801B327C(void);                               // 0x801B327C
 void   Fog_ApplyRecord(u8* cam);                            // 0x801D7F18
 void   NodePool_FreeBlocks(void* p);                            // 0x801EB748
@@ -96,16 +96,6 @@ void fn_801B313C(void) {
     }
     lbl_805FB6A0 = list;
     FrameCallbacks_Add((u8*)fn_801B327C);
-}
-
-// 0x801B31F0
-void fn_801B31F0(void) {
-    FrameCallbacks_Remove((u8*)fn_801B327C);
-    u8* list = (u8*)lbl_805FB6A0;
-    if (list != NULL) {
-        FreeSlotList(list);
-        lbl_805FB6A0 = NULL;
-    }
 }
 
 // 0x801BC870

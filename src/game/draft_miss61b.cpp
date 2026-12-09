@@ -3,8 +3,6 @@
 #include "types.h"
 #include "game/part.h"
 
-extern "C++" u8 gGame[];                        // 0x803B53A0
-
 extern "C++" f32 gDebrisVolumeUnit;             // 0x805FB2DC
 
 extern "C++" u8 lbl_805FB210;                   // flag byte
@@ -21,11 +19,8 @@ extern "C++" f32 lbl_805FEE68;
 extern "C++" f32 lbl_805FEE6C;
 
 extern const char gStrNotFoundUpper[];               // "NOT FOUND"
-extern const char lbl_80375950[];               // SysSprintf format string
 
 extern "C" {
-
-int  SysSprintf(char* buf, const char* fmt, ...);
 
 void fn_801F5528(void);
 
@@ -41,36 +36,6 @@ void World_Teardown(void* world);
 }
 
 extern "C" {
-
-// 0x80122A10
-// Registers a 32-bit handle in the active list at gGame+0x1C4 (count at +0x1C0, max 0xFF) and
-// writes its slot index to p+0x40 (0xFF when the list is full).
-void Game_RegisterHandle(u8* p, u32 handle) {
-    u8* g = gGame;
-    u8 count = g[0x1C0];
-    for (u8 i = 0; i < count; i++) {
-        if (*(u32*)(g + 0x1C4 + i * 4) == handle) {
-            p[0x40] = i;
-            return;
-        }
-    }
-    for (u8 i = 0; i < count; i++) {
-        if (*(u32*)(g + 0x1C4 + i * 4) == 0) {
-            *(u32*)(g + 0x1C4 + i * 4) = handle;
-            p[0x40] = i;
-            return;
-        }
-    }
-    if (count < 0xFF) {
-        *(u32*)(g + 0x1C4 + count * 4) = handle;
-        g[0x1C0] = (u8)(count + 1);
-        p[0x40] = count;
-        return;
-    }
-    char msg[256];
-    SysSprintf(msg, lbl_80375950, 0xFF);
-    p[0x40] = 0xFF;
-}
 
 // 0x80124824
 // Adds a volume contribution to gDebrisVolumeUnit depending on the entry type at +0xC

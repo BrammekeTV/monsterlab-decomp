@@ -11,7 +11,6 @@ extern "C" void SegmentRing_GetPosition(u8*, u8*);
 extern "C" void SegmentRing_PopFront(u8*, s32);
 
 extern "C" void fn_800E04CC(u8*);
-extern "C" void Movie_Shutdown(void);
 
 extern "C" void EffectItem_Detach(u8*, u8*);
 
@@ -20,8 +19,6 @@ extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
 extern "C" void* NodePool_AllocItem(void*);
 extern u8 gScriptCtx[];
-
-extern u8 gFlag805FB948;
 
 // 0x80077210
 extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
@@ -51,12 +48,6 @@ extern "C" void fn_800C44A0(u8* a3, u8* a4) {
 
 // 0x800DE4DC
 extern "C" void fn_800DE4DC(u8* a3) { fn_800E04CC(a3 + 0x68); }
-
-// 0x8010A374
-extern "C" void fn_8010A374(void) {
-    gFlag805FB948 = 0;
-    Movie_Shutdown();
-}
 
 // 0x801C85E0
 extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }

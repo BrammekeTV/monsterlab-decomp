@@ -10,10 +10,6 @@
 
 extern void*       gLab;                      // 0x805FBBC8
 
-extern void*       lbl_805FB964;              // 0x805FB964 (movie player)
-
-extern u8          gNetLock[];            // 0x80556AC8 (lock object)
-
 extern u8          lbl_80348F38[];            // 0x80348F38 (particle dispatch table)
 
 extern "C" {
@@ -21,31 +17,10 @@ extern "C" {
 
 }
 
-// C++ linkage: defined in small_8013.cpp outside extern "C".
-void fn_8013A03C(void);
-
 extern "C" {
 
 void   AnimTrack_Advance(void* sys, f32 dt);
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);
-
-void   DWC_SetBuddyFriendCallback(void* cb, s32 a);
-void   OSLockMutex(u8* p);
-void   OSUnlockMutex(u8* p);
-
-// 0x8013A6F4
-// Under the lock: when arg0 == 0, registers fn_8013A03C; then if arg1 is set, sets the movie
-// player flag at +0xB1 (when it is already non-zero).
-void fn_8013A6F4(s32 arg0, s32 arg1) {
-    OSLockMutex(gNetLock);
-    if (arg0 == 0) {
-        DWC_SetBuddyFriendCallback((void*)fn_8013A03C, 0);
-        if (arg1 != 0 && lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
-            *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
-        }
-    }
-    OSUnlockMutex(gNetLock);
-}
 
 // 0x80174FF0
 // Calls AnimTrack_Advance on the system's list, then for every element of the list at +0x7C calls
