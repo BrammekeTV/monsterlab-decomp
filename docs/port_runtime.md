@@ -344,6 +344,16 @@ All bindings can be changed on the Controls page of the settings screen (F1 or E
 
 Field Repair uses `SWING` (R). `RSHAKE` (T, Y on a pad) is for shake prompts; it has not been tried in the game.
 
+**Stitch-O-Matic** (a control profile of its own: its rows count only while the staple gun is out, and there they take their keys and pad buttons from the usual rows; the Controls page lists them under "Stitch-O-Matic only"):
+
+| | keyboard / mouse | gamepad |
+|---|---|---|
+| aim the staple gun | the mouse | right stick |
+| twist the staple (`TWIST_LEFT`, `TWIST_RIGHT`) | mouse wheel: 7.5 degrees a notch, turned smoothly; Q / E (or J / L) held | left / right shoulder or trigger, held |
+| fire a staple (`FIRE`) | left click | A |
+
+The game reads the twist from the KPAD horizon (the staple turns three times as far as the remote, and is the same turned half round). Elsewhere the horizon turns only while A or B is held and is level again when both are let go (Ancient Puzzle); in the Stitch-O-Matic it stays where it is put, so J / L work there too. A `FIRE` press is one whole Nunchuk shake, down and up, however short the click (holding `NSWING`, F, still shakes it). Q / E are B / A outside the profile; the left click and the pad's A still also press A. In `--press`, `CLICK` / `RCLICK` / `MCLICK` hold a mouse button and `WHEEL_UP` / `WHEEL_DOWN` turn the wheel a notch at FROM (and at each `/PERIOD`): they reach the game through whichever rows are bound to them.
+
 The game turns the remote's buttons into its own input registers through a static list of
 register pairs (`lbl_80348268`, walked by `PadReg_ApplyUpdateList`); that list is u16 data
 (`port_data.txt`).

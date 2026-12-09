@@ -77,6 +77,11 @@ PortBinding gPortBindings[] = {
     // On the pad the right stick twists it (pushed sideways); the pointer then does not move sideways.
     {"TILT_LEFT",   PORT_IN_TILT_LEFT,   0, 'J', 0, 0, PAD_RS_LEFT,                   "Tilt / twist remote left"},
     {"TILT_RIGHT",  PORT_IN_TILT_RIGHT,  0, 'L', 0, 0, PAD_RS_RIGHT,                  "Tilt / twist remote right"},
+    // The Stitch-O-Matic: the mouse (or the right stick) aims the staple gun, these twist the staple and fire it. Q and E
+    // are B and A elsewhere; the shoulders and triggers Z, C and the strokes. The left button and the pad's A stay A too.
+    {"TWIST_LEFT",  PORT_IN_TWIST_LEFT,  0, 'Q', 0, 4, XINPUT_GAMEPAD_LEFT_SHOULDER | PAD_LT,  "Twist the staple left (wheel: a step)",  PORT_PROFILE_STITCH},
+    {"TWIST_RIGHT", PORT_IN_TWIST_RIGHT, 0, 'E', 0, 5, XINPUT_GAMEPAD_RIGHT_SHOULDER | PAD_RT, "Twist the staple right (wheel: a step)", PORT_PROFILE_STITCH},
+    {"FIRE",        PORT_IN_FIRE,        0, 0,   0, 1, XINPUT_GAMEPAD_A,                       "Fire a staple (one Nunchuk shake)",       PORT_PROFILE_STITCH},
 };
 const int gPortBindingCount = sizeof(gPortBindings) / sizeof(gPortBindings[0]);
 
@@ -114,7 +119,7 @@ HWND PortGfxWindow(void);
 s32  PortFrameCount(void);
 
 // ------------------------------------------------------------------ scripted presses (--press)
-struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; u32 gestures; f32 tilt; };
+struct ScriptedPress { u32 bits; s32 from, to, period; f32 sx, sy; BOOL swing, nswing; u32 gestures; f32 tilt; u32 mouse; s32 wheel; s32 row; };
 static ScriptedPress sPress[2048];         // the playthrough passes several hundred
 static int sPressCount;
 
@@ -127,14 +132,27 @@ static const PortBinding* FindBinding(const char* name, size_t len) {
 BOOL PortInputAddPress(const char* spec) {
     const char* at = strchr(spec, '@');
     if (!at || sPressCount >= (int)(sizeof(sPress) / sizeof(sPress[0]))) return FALSE;
-    const PortBinding* b = FindBinding(spec, (size_t)(at - spec));
-    if (!b) return FALSE;
+    // The mouse's own inputs: whatever row they are bound to gets them.
+    static const struct { const char* name; u32 mouse; s32 wheel; } kMouse[] = {
+        {"CLICK", 1u << 1, 0}, {"RCLICK", 1u << 2, 0}, {"MCLICK", 1u << 3, 0}, {"WHEEL_UP", 0, 1}, {"WHEEL_DOWN", 0, -1},
+    };
+    s32 mouseRow = -1;
+    for (s32 i = 0; i < (s32)(sizeof(kMouse) / sizeof(kMouse[0])); i++)
+        if (strlen(kMouse[i].name) == (size_t)(at - spec) && !_strnicmp(kMouse[i].name, spec, (size_t)(at - spec))) mouseRow = i;
+    const PortBinding* b = mouseRow < 0 ? FindBinding(spec, (size_t)(at - spec)) : NULL;
+    if (!b && mouseRow < 0) return FALSE;
     ScriptedPress& p = sPress[sPressCount];
     memset(&p, 0, sizeof(p));
     char* end;
     p.from = strtol(at + 1, &end, 10);
     p.to = (*end == '-') ? strtol(end + 1, &end, 10) : p.from + 5;     // a press lasts 6 frames by default
     if (*end == '/') p.period = strtol(end + 1, NULL, 10);             // FROM-TO/N: a 6-frame press every N frames
+    if (mouseRow >= 0) {
+        p.mouse = kMouse[mouseRow].mouse;
+        p.wheel = kMouse[mouseRow].wheel;                              // a notch at FROM (and at each PERIOD)
+        sPressCount++;
+        return TRUE;
+    }
     switch (b->action) {
     case PORT_IN_BUTTON:      p.bits = b->wiiBits; break;
     case PORT_IN_STICK_UP:    p.sy = 1.0f; break;
@@ -146,6 +164,7 @@ BOOL PortInputAddPress(const char* spec) {
     case PORT_IN_TILT_LEFT:   p.tilt = 0.5f; break;
     case PORT_IN_TILT_RIGHT:  p.tilt = -0.5f; break;
     case PORT_IN_RSTROKE: case PORT_IN_NTHRUST: case PORT_IN_RSHAKE: p.gestures = 1u << (b->action - PORT_IN_RSTROKE); break;
+    default:                  p.row = (s32)(b - gPortBindings) + 1; break;   // held as the row itself (a minigame row)
     }
     sPressCount++;
     return TRUE;
@@ -451,7 +470,8 @@ u32 PortInputPadBits(void) {
 
 // ------------------------------------------------------------------ the remote's state
 extern "C" BOOL PortUiNavigate(int dx, int dy, f32* px, f32* py);
-struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; u32 gestures; s32 swingDir; f32 tilt; };
+struct RemoteState { u32 hold; f32 sx, sy; f32 px, py; BOOL pointerValid; BOOL swing, nswing; u32 gestures; s32 swingDir; f32 tilt;
+                     f32 twist; s32 twistSteps; BOOL fire; };   // the minigame rows: held twist (+1 left), wheel steps, fire held
 PORT_SAVED_BEGIN                     // what the game was last told about the controller goes into a savestate
 static f32  sPadPx, sPadPy;          // the pointer moved by the right stick
 static BOOL sPadPointer;
@@ -461,6 +481,9 @@ static f32  sSwingAngle, sLastX, sLastY = -1.0f;
 static f32  sNSwingAngle, sNLastX, sNLastY = -1.0f;   // the Nunchuk's
 static s32  sGesturePhase[GESTURE_COUNT];
 static f32  sRoll;                    // the remote twisted about its long axis, radians (the horizon)
+static f32  sTwistTo;                 // in a profile that twists (the Stitch-O-Matic): where sRoll is turning to
+static s32  sFireLeft;                // frames left of the Nunchuk shake a FIRE press started
+static BOOL sFireWas;
 PORT_SAVED_END
 
 #define PAD_NO_KEYS 0x80000000u     // the window has not the focus: only the pad counts
@@ -506,14 +529,40 @@ static BOOL KeyDown(int vk) {
     return sKeyDown[vk];
 }
 
+static u32 sScriptMouse;              // --press CLICK / RCLICK / MCLICK held in this Sample (bit 1 << PortBinding.mouse)
+
 static BOOL BindingHeld(const PortBinding& b, u32 padBits) {
     if (b.pad && (padBits & b.pad)) return TRUE;
+    if (b.mouse >= 1 && b.mouse <= 3 && (sScriptMouse & (1u << b.mouse))) return TRUE;
     if (padBits & PAD_NO_KEYS) return FALSE;
     for (int k = 0; k < 2; k++)
         if (b.key[k] && KeyDown(b.key[k])) return TRUE;
     static const int kButton[4] = {0, VK_LBUTTON, VK_RBUTTON, VK_MBUTTON};
     return b.mouse >= 1 && b.mouse <= 3 && KeyDown(kButton[b.mouse]);
 }
+
+// A usual row whose key, mouse button or pad button a row of the profile in play takes (all but FIRE take theirs):
+// the row without them.
+static PortBinding WithoutTaken(const PortBinding& b, int profile) {
+    PortBinding r = b;
+    if (profile == PORT_PROFILE_ALL || b.profile != PORT_PROFILE_ALL) return r;
+    for (int i = 0; i < gPortBindingCount; i++) {
+        const PortBinding& m = gPortBindings[i];
+        if (m.profile != profile || m.action == PORT_IN_FIRE) continue;
+        for (int k = 0; k < 2; k++)
+            for (int j = 0; j < 2; j++)
+                if (r.key[k] && r.key[k] == m.key[j]) r.key[k] = 0;
+        if (r.mouse && r.mouse == m.mouse) r.mouse = 0;
+        r.pad &= ~m.pad;
+    }
+    // The right stick aims in a profile: it does not twist as a tilt row would have it.
+    if (b.action == PORT_IN_TILT_LEFT || b.action == PORT_IN_TILT_RIGHT) r.pad &= ~(PAD_RS_LEFT | PAD_RS_RIGHT | PAD_RS_UP | PAD_RS_DOWN);
+    return r;
+}
+
+int PortStitchProfileActive(void);           // port_stitch.cpp
+int PortControlProfileNow(void) { return PortStitchProfileActive() ? PORT_PROFILE_STITCH : PORT_PROFILE_ALL; }
+const char* PortControlProfileName(int profile) { return profile == PORT_PROFILE_STITCH ? "Stitch-O-Matic" : ""; }
 
 static BOOL SharesKey(const PortBinding& a, const PortBinding& b) {
     for (int i = 0; i < 2; i++)
@@ -526,9 +575,17 @@ static void Sample(RemoteState* r) {
     memset(r, 0, sizeof(*r));
     if (++sKeyRead == 0) { memset(sKeySeen, 0, sizeof(sKeySeen)); sKeyRead = 1; }
     s32 frame = PortFrameCount();
+    const int profile = PortControlProfileNow();
+    u64 rowHeld = 0;                                         // rows a --press holds as themselves
+    f32 wheel = 0.0f;                                        // wheel notches this Sample (up > 0)
+    sScriptMouse = 0;
     for (int i = 0; i < sPressCount; i++) {
         if (frame < sPress[i].from || frame > sPress[i].to) continue;
+        if (sPress[i].wheel && (sPress[i].period > 0 ? (frame - sPress[i].from) % sPress[i].period == 0 : frame == sPress[i].from))
+            wheel += (f32)sPress[i].wheel;
         if (sPress[i].period > 0 && (frame - sPress[i].from) % sPress[i].period >= 6) continue;
+        sScriptMouse |= sPress[i].mouse;
+        if (sPress[i].row > 0 && sPress[i].row <= 64) rowHeld |= 1ull << (sPress[i].row - 1);
         r->hold |= sPress[i].bits;
         if (sPress[i].sx) r->sx = sPress[i].sx;
         if (sPress[i].sy) r->sy = sPress[i].sy;
@@ -566,6 +623,7 @@ static void Sample(RemoteState* r) {
     FocusChanged(focus);
     XINPUT_STATE pad;
     BOOL havePad = (wnd || sTestPadOn) && ReadPad(&pad);     // headless runs stay deterministic
+    if (focus) wheel += PortGfxTakeWheel();                  // (the settings screen takes it while it is open)
     u32 padBits = havePad ? PadBitsOf(pad.Gamepad) : 0;
     f32 rx = 0.0f, ry = 0.0f;                                // the right stick, -1..1 (y up)
     if (havePad) {
@@ -589,7 +647,8 @@ static void Sample(RemoteState* r) {
     BOOL stickTilt = FALSE;
     for (int i = 0; i < gPortBindingCount; i++) {
         const PortBinding& b = gPortBindings[i];
-        if ((b.action == PORT_IN_TILT_LEFT || b.action == PORT_IN_TILT_RIGHT) && (b.pad & (PAD_RS_LEFT | PAD_RS_RIGHT)) && (padBits & b.pad))
+        const PortBinding t = WithoutTaken(b, profile);
+        if ((t.action == PORT_IN_TILT_LEFT || t.action == PORT_IN_TILT_RIGHT) && (t.pad & (PAD_RS_LEFT | PAD_RS_RIGHT)) && (padBits & t.pad))
             stickTilt = TRUE;
     }
     if (padMotion) {
@@ -621,8 +680,14 @@ static void Sample(RemoteState* r) {
 
     f32 kx = 0.0f, ky = 0.0f;
     for (int i = 0; i < gPortBindingCount; i++) {
-        const PortBinding& b = gPortBindings[i];
-        if (!BindingHeld(b, focus ? padBits : padBits | PAD_NO_KEYS)) continue;
+        if (gPortBindings[i].profile != PORT_PROFILE_ALL && gPortBindings[i].profile != profile) continue;
+        const PortBinding b = WithoutTaken(gPortBindings[i], profile);
+        if (b.action == PORT_IN_TWIST_LEFT || b.action == PORT_IN_TWIST_RIGHT) {   // the wheel: a step a notch
+            s32 dir = b.action == PORT_IN_TWIST_LEFT ? 1 : -1;
+            if (b.mouse == 4 && wheel > 0.0f) r->twistSteps += dir * (s32)(wheel + 0.5f);
+            if (b.mouse == 5 && wheel < 0.0f) r->twistSteps += dir * (s32)(-wheel + 0.5f);
+        }
+        if (!(i < 64 && (rowHeld >> i) & 1) && !BindingHeld(b, focus ? padBits : padBits | PAD_NO_KEYS)) continue;
         // Shift picks the Nunchuk during mouse motion: it is not also Z then.
         if (mouseNunchuk && b.action == PORT_IN_BUTTON && SharesKey(b, gPortBindings[nunchukRow])) continue;
         switch (b.action) {
@@ -636,6 +701,9 @@ static void Sample(RemoteState* r) {
         case PORT_IN_TILT_LEFT:   r->tilt += 0.5f; break;
         case PORT_IN_TILT_RIGHT:  r->tilt -= 0.5f; break;
         case PORT_IN_RSTROKE: case PORT_IN_NTHRUST: case PORT_IN_RSHAKE: r->gestures |= 1u << (b.action - PORT_IN_RSTROKE); break;
+        case PORT_IN_TWIST_LEFT:  r->twist += 1.0f; break;
+        case PORT_IN_TWIST_RIGHT: r->twist -= 1.0f; break;
+        case PORT_IN_FIRE:        r->fire = TRUE; break;
         }
     }
     if (kx || ky) {
@@ -701,6 +769,11 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     if (chan != 0) { buf[0x5C] = 253; buf[0x5D] = 0xFF; return 0; }
     RemoteState r;
     Sample(&r);
+    const int profile = PortControlProfileNow();
+    // FIRE: a press makes one whole Nunchuk shake, down and up (NSWING's 30-sample stroke), however short the click.
+    if (r.fire && !sFireWas && sFireLeft == 0) { sFireLeft = 32; sNSwingAngle = 0.0f; }
+    sFireWas = r.fire;
+    if (sFireLeft > 0) { r.nswing = TRUE; sFireLeft--; }
     // The gestures' samples for this record, per device (0 remote, 1 Nunchuk); they replace SWING / NSWING.
     f32 gx[2], gy[2];
     BOOL gesture[2] = {FALSE, FALSE};
@@ -747,12 +820,28 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     }
     // Twisting the remote (Ancient Puzzle turns the held piece by it, fn_801F6610: atan2 of the horizon):
     // TILT_LEFT / TILT_RIGHT turn the horizon while A or B is held, and it is level again once both are let go.
-    if (!(r.hold & (W_A | W_B))) sRoll = 0.0f;
-    else if (r.tilt > 0.0f) sRoll += 0.025f;
-    else if (r.tilt < 0.0f) sRoll -= 0.025f;
-    if (sRoll > 3.1415927f) sRoll -= 6.2831853f;
-    if (sRoll < -3.1415927f) sRoll += 6.2831853f;
-    if (sStitchOn && PortInputDriverActive(PortFrameCount())) sRoll = sStitchRoll;
+    // The Stitch-O-Matic's staple turns three times as far as the remote (port_stitch.cpp) and is the same turned half round,
+    // so there the twist stays where it is put: TWIST and TILT held turn it, a wheel notch steps it 7.5 degrees of
+    // staple (2.5 of the remote) and the remote follows smoothly; it wraps at a third of a turn either way.
+    if (profile == PORT_PROFILE_STITCH) {
+        const f32 rate = 0.025f, step = 0.0436332f, third = 1.0471976f;
+        f32 held = r.twist + (r.tilt > 0.0f ? 1.0f : r.tilt < 0.0f ? -1.0f : 0.0f);
+        held = held > 1.0f ? 1.0f : held < -1.0f ? -1.0f : held;
+        sTwistTo += held * rate + (f32)r.twistSteps * step;
+        f32 d = sTwistTo - sRoll;
+        d = d > 0.035f ? 0.035f : d < -0.035f ? -0.035f : d;
+        sRoll += d;
+        if (sRoll > third) { sRoll -= third; sTwistTo -= third; }
+        if (sRoll < -third) { sRoll += third; sTwistTo += third; }
+    } else {
+        if (!(r.hold & (W_A | W_B))) sRoll = 0.0f;
+        else if (r.tilt > 0.0f) sRoll += 0.025f;
+        else if (r.tilt < 0.0f) sRoll -= 0.025f;
+        if (sRoll > 3.1415927f) sRoll -= 6.2831853f;
+        if (sRoll < -3.1415927f) sRoll += 6.2831853f;
+        sTwistTo = sRoll;
+    }
+    if (sStitchOn && PortInputDriverActive(PortFrameCount())) sTwistTo = sRoll = sStitchRoll;
     *(f32*)(buf + 0x34) = cosf(sRoll);  // horizon: level at (1, 0)
     *(f32*)(buf + 0x38) = sinf(sRoll);
     *(f32*)(buf + 0x54) = 1.0f;         // acc_vertical.x
@@ -822,6 +911,11 @@ int PortSelfTestInput(void) {
     u8 buf[0x84];
     if (KPADRead(0, buf, 1) != 1 || !(*(u32*)buf & W_A) || buf[0x5C] != 1) fails++;
     if (KPADRead(1, buf, 1) != 0 || buf[0x5D] != 0xFF) fails++;
+    sPressCount = saved;
+    // The mouse's own --press names, and the Stitch-O-Matic's rows; CLICK reaches A through the A row's left button.
+    if (!PortInputAddPress("CLICK@0-1000000") || !PortInputAddPress("wheel_up@3") || !PortInputAddPress("WHEEL_DOWN@3-9/2") ||
+        !PortInputAddPress("TWIST_LEFT@3") || !PortInputAddPress("FIRE@3") || PortInputAddPress("WHEEL@3")) fails++;
+    if (KPADRead(0, buf, 1) != 1 || !(*(u32*)buf & W_A)) fails++;
     sPressCount = saved;
 
     // Held, RSTROKE and NTHRUST give sample for sample the strokes the playthrough's `dig` stage wins with.
