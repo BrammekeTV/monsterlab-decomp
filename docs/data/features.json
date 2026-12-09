@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "22:07",
+   "text": "The minimap mod's map got a big update: clouds in the Trouble-Scope's style cover what the level doesn't show, the level picture is lit like the game with blended water, trails are smooth dotted lines, quest givers get a '!' badge, the Map screen shows your current quest, and you can pan, centre, zoom and drag the map with on-screen buttons (#624)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "21:41",
    "text": "At 16:9, hovering over things in the castle, like the Dato-Saver and the side doors in the Grand Hall, now highlights them exactly where they are drawn, and clicking into the game window no longer counts as a click in the game (#629). In I.G.O.R., the tab highlight no longer jumps around at 16:9 when mods add buttons (#628)."
   },
