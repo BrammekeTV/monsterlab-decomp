@@ -1149,8 +1149,8 @@ SHIFTS = [
     ("pumpkin4", 850),   # the fourth pumpkin comes later now that patrol6 is short
     ("mayor5", 2700),    # the patrol before it is a nineteen round fight for the battle driver
     ("leo2", 200),       # a patrol on the way back
-    ("electro", 200),    # a patrol again
-    ("treasure", 400),   # with the battery warnings gone (#530) a patrol meets the walk at the old time
+    ("electro", 450),    # a patrol again; since #621 this start also picks the recorded Electro-Trace picture (400 does too, not leo2)
+    ("treasure", 225),   # #621 (1:1 weld aim) moved the random numbers: 200-250 walks between two patrols
     ("mayor5", 300),     # a pumpkin on the way keeps the walk waiting about 300 frames longer
     ("pumpkin1", 150),   # and the first pumpkin met 150 frames later still
     ("pumpkin2", 8500),  # patrol6's results are clicked late (recorded when that fight took eleven rounds)
