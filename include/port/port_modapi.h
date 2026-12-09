@@ -68,6 +68,12 @@ int  PortWorldMap(PortMapNode* out, int max);
 // game walks through in straight lines (PathFollowStep), from that node's position to the neighbour's; at most `max`
 // (14 always fits). 0 when there is no path there.
 int  PortWorldMapPath(int node, int exit, f32 (*out)[3], int max);
+// Where the characters stand that the game marks as quest givers now (the ones with the quest effect over them, who
+// have something for the player): at most `max`, world x y z each. 0 outside a level.
+int  PortWorldQuestGivers(f32 (*out)[3], int max);
+// The quest the player is on (the quest log's name) and what to do now (its step's text, "" when it has none).
+// FALSE when there is none.
+BOOL PortWorldQuest(char* name, int nameSize, char* goal, int goalSize);
 
 // ---- a top-down picture of the level (port_modterrain.cpp)
 // The level's own geometry seen from straight above with an orthographic camera: its file (streams/<level>.sir, a
@@ -83,6 +89,14 @@ typedef struct PortTerrainAsk {
     f32  zoom;             // picture pixels per game unit
     u32  maxSize;          // the picture's longer side is at most this (pixels; it lowers the zoom)
     f32  brightness;       // 1: as lit; the picture's colours times this
+    // Clouds (cumulus from above) over all the player never goes near: beyond `cloudClear` game units around the
+    // paths in `keep` (rounded), and over what the level does not model. cloudScale: the big puffs' size, game units
+    // (0: no clouds); cloudBorder: how far puffs may reach over the clear part; cloudOpacity: over the ground.
+    f32  cloudScale, cloudBorder, cloudOpacity, cloudClear;
+    u8   cloudColor[4], cloudShadow[4];  // lit, and in shade
+    const f32* keep;                     // keepCount segments, x0 y0 x1 y1 each (world); copied by PortTerrainRequest
+    u32  keepCount;
+    u32  keepHash;                       // (set by PortTerrainRequest)
 } PortTerrainAsk;
 typedef struct PortTerrain {
     u32  serial;           // a new number for each new picture; 0: none
@@ -98,6 +112,9 @@ BOOL PortTerrainGet(const char* level, PortTerrain* out);
 void PortTerrainForget(void);
 // The height of the shown picture's top surface at world x, y (the pixel there). FALSE: outside it or nothing drawn.
 BOOL PortTerrainHeight(f32 x, f32 y, f32* z);
+// The clouds at world x, y beyond the shown picture (all clouds there; their repeating tile): r, g, b. FALSE when the
+// picture has no clouds.
+BOOL PortTerrainCloud(f32 x, f32 y, u8 rgb[3]);
 // For the renderer: a texture at `addr` that is a terrain picture changes only with its serial; 0 for other addresses.
 u32  PortTerrainTextureGen(u32 addr);
 u8*  PortTerrainHostPtr(u32 phys);
