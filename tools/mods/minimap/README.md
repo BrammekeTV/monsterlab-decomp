@@ -8,14 +8,15 @@ blue paths, coloured points, a red arrow.
 python tools/mods/minimap/build_mod.py      # -> build/pc/mods/Minimap   (--out MODS_DIR for another mods folder)
 ```
 
-Needs only Python. The mod is two text files and holds nothing of the game: no pictures, no game files. The port draws
+Needs only Python. The mod is three text files and one icon this script draws, and holds nothing of the game. The port draws
 the map itself, every frame, from the level's own map graph (`src/port/port_modmap.cpp`); the mod switches it on and
 says how it looks.
 
 | File | What |
 |---|---|
 | `minimap.json` | the minimap: look, size, corner, view, per-level settings (format below). Copied into the mod as it is |
-| `build_mod.py` | writes `mod.ini` and `minimap.json` into the mods folder, after checking the file as the port does; a `minimap.json` the mod tool changed there is kept (`--reset` writes this one again) |
+| `igor.json` | the **Map** button on I.G.O.R.'s right border and its screen (below). Copied into the mod as it is |
+| `build_mod.py` | writes `mod.ini`, `igor.json`, the button's icon `igor/map.png` and `minimap.json` into the mods folder, after checking the file as the port does; a `minimap.json` the mod tool changed there is kept (`--reset` writes this one again) |
 
 ## What it shows, and when
 
@@ -34,6 +35,16 @@ corner of the picture.
 
 The player's own settings: **Settings > Display** (F1 in the game, or the launcher): *Show a mod's minimap*, its size
 (the mod's, small, medium, large) and corner (the mod's or one of the four); `[minimap]` in `monsterlab.ini`.
+
+## The Map screen in I.G.O.R.
+
+The mod also puts a **Map** button (a folded map) on the right border of I.G.O.R., the menu MINUS opens. It opens a
+larger map of the level you are in, in I.G.O.R.'s own panel: the same paths and points as the minimap, you as the red
+arrow, the level's name at the top and a legend at the bottom. The D-pad moves the view, 1 and 2 zoom out and in,
+PLUS centres it on you; B or the back arrow go back to I.G.O.R.'s page. The port draws it
+(`src/port/port_modigor_map.cpp`, the `"map"` kind of [I.G.O.R. screen](../../../docs/modding.md#adding-igor-buttons-and-screens)).
+In `igor.json` the screen can have `zoom` (start zoom), `rotate` (degrees, which way of the level is up) and
+`follow` (true: start centred on you).
 
 ## minimap.json
 

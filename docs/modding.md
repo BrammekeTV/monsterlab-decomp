@@ -716,6 +716,25 @@ same size, it writes the new pixels into the same texture, which is enough for a
 which the game then does not see. A and the pointer stay the game's, so they can press the screen's widgets. B always
 goes back.
 
+### The map screen
+
+The minimap mod (`tools/mods/minimap`) also puts a **Map** button on I.G.O.R.'s right border. Its screen, of kind
+`"map"`, is a larger map of the level the player is in, drawn by the port (`src/port/port_modigor_map.cpp`) from the
+same map graph as the minimap: the paths, the challenges (light blue diamonds), people to talk to and places with a
+prompt (yellow squares), exits (green diamonds), the landing point (white square), and the player as a red arrow that
+points the way they face. The level's name is at the top, a legend and the controls at the bottom.
+
+| Control | Does |
+|---|---|
+| D-pad | moves the view |
+| 1 / 2 | zooms out / in (x0.5 to x12) |
+| PLUS | centres the view on the player and keeps it there |
+| B, the back arrow | back to I.G.O.R.'s page |
+
+`screen` keys it reads: `zoom` (start zoom, default 1: all of the map fits), `rotate` (degrees: the level's direction
+that is up, from +y towards +x, default 0) and `follow` (true: start centred on the player). Outside a level, or in a
+level without a map graph, the screen says so.
+
 ## Load order, switching mods on and off
 
 `monsterlab.ini` keeps the list:

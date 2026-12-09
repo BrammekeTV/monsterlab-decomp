@@ -138,7 +138,10 @@ static u32 PlayerNode(u32 player) {
 void PortWorldGet(PortWorldView* v) {
     memset(v, 0, sizeof(*v));
     v->why = "no level";
-    v->inLevel = *(s32*)(gScriptCtx + 0x18) == 5 && sWorldReady;
+    // 5: a level runs; 7: it is paused under a menu (I.G.O.R., the pause menu), its world still loaded: readable, and
+    // the player is not exploring then.
+    const s32 state = *(s32*)(gScriptCtx + 0x18);
+    v->inLevel = (state == 5 || state == 7) && sWorldReady;
     if (!v->inLevel) { sLastNode = 0; return; }
     const u8 level = gScriptCtx[0x1C];
     if (level < 0x44) {
@@ -160,6 +163,7 @@ void PortWorldGet(PortWorldView* v) {
     v->node = node ? (s32)Word(node) : 0;
     v->walking = sWalking;
     if (!node) { v->why = "no map node"; return; }
+    if (state != 5) { v->why = "paused"; return; }
     if (*(s32*)(gGame + 0xD5F0 + 0x28) != 2) { v->why = "world phase"; return; }
     if (gCurrentExperiment) { v->why = "challenge"; return; }
     if (*(u32*)(gScriptCtx + 0x148) & 1) { v->why = "paused"; return; }   // ScriptCtx_IsPauseRequested
