@@ -3,16 +3,6 @@
 // pointers are 32-bit). Float returns are the value the PowerPC code loads into f1.
 #include "types.h"
 
-// 0x800C9FB8
-extern "C" f32 fn_800C9FB8(u8* a3) {
-    return *(f32*)(a3 + 0x0);
-}
-
-// 0x800CA288
-extern "C" f32 fn_800CA288(u8* a3) {
-    return *(f32*)(a3 + 0x8);
-}
-
 // 0x8009F5A8
 extern "C" f32 fn_8009F5A8(u8* a3) {
     return *(f32*)(a3 + 0x44);
@@ -34,11 +24,4 @@ extern "C" void fn_8008C128(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(src + 0x0);
     *(f32*)(a3 + 0x4) = *(f32*)(src + 0x4);
     *(f32*)(a3 + 0x8) = *(f32*)(src + 0x8);
-}
-
-// 0x8008C8C8
-extern "C" void fn_8008C8C8(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x4C0) = *(f32*)(a4 + 0x0);
-    *(f32*)(a3 + 0x4C4) = *(f32*)(a4 + 0x4);
-    *(f32*)(a3 + 0x4C8) = *(f32*)(a4 + 0x8);
 }

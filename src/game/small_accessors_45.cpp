@@ -56,9 +56,6 @@ extern "C" void fn_800C2EDC(void) {}
 // 0x800C2EE0
 extern "C" void fn_800C2EE0(void) {}
 
-// 0x800C5F5C
-extern "C" void fn_800C5F5C(void) {}
-
 // 0x800C5F60
 extern "C" void fn_800C5F60(void) {}
 
@@ -67,9 +64,6 @@ extern "C" void fn_800C831C(void*) {}
 
 // 0x800CD010
 extern "C" void fn_800CD010(void*) {}
-
-// 0x800CD014
-extern "C" void fn_800CD014(void) {}
 
 // 0x800CF224
 extern "C" void fn_800CF224(void) {}
@@ -143,9 +137,6 @@ extern "C" void fn_800E75E8(void*) {}
 // 0x800F5F70
 extern "C" void fn_800F5F70(void) {}
 
-// 0x8010711C
-extern "C" void fn_8010711C(void) {}
-
 // 0x8010A3B0
 extern "C" void fn_8010A3B0(void) {}
 
@@ -161,17 +152,11 @@ extern "C" void fn_80120FD4(void) {}
 // 0x801229D0
 extern "C" void fn_801229D0(void) {}
 
-// 0x80122B98
-extern "C" void fn_80122B98(void*) {}
-
 // 0x8012CDF8
 extern "C" void fn_8012CDF8(void*) {}
 
 // 0x80132BC0
 extern "C" void fn_80132BC0(void*) {}
-
-// 0x80135220
-extern "C" void fn_80135220(void) {}
 
 // 0x801399E8
 extern "C" void fn_801399E8(void) {}

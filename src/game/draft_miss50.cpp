@@ -40,14 +40,11 @@ u32   EventQueue_InsertSorted(u32 key);                             // 0x801F2C1
 void  WorldTick(u8* world, f32 dt);                     // 0x8012AB00
 void  ZoneEffectsUpdate(void* effects, f32 dt);         // 0x801E97FC
 
-BOOL  MonsterHasPart(u8* m, const PartInstance* p);
-u32    fn_8021EE94(u8* p);                               // 0x8021EE94
 void  Checkpoint_GatherZoneEntities(u8* a, void* world, u8* b, s32 n);    // 0x800126A0
 void  ObjDbClearNodeTexts(void* objDb);                         // 0x800D46B0
 BOOL  RegisterMovingCharacter(u8* chr);                 // 0x80012F78
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
-s32   RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 
 extern u8 gEffectEntryList[];           // 0x8047C790
 
@@ -59,7 +56,6 @@ extern "C" u8 sSirHeader[];           // 0x803C2A20
 extern u8 lbl_805FB8A8[];           // 0x805FB8A8
 
 extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
-extern u8* lbl_805FAF78;            // 0x805FAF78
 
 extern u8 lbl_805FB130;            // 0x805FB130
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
@@ -71,35 +67,12 @@ extern f32 lbl_805FAE64;            // 0x805FAE64
 extern f32 lbl_805FB314;            // 0x805FB314
 
 extern u8 gScriptCtx[];           // 0x803C4298
-extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 
 extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
 }
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" {
-struct ScriptCtx;
-void acquire_camera_semaphore(ScriptCtx* ctx);
-void release_camera_semaphore(ScriptCtx* ctx);
-void set_igc_mode(ScriptCtx* ctx);
-void set_igc_mode_from_sensor_param(ScriptCtx* ctx);
-void clear_igc_mode(ScriptCtx* ctx);
-void SetCameraMode(ScriptCtx* ctx);
-void set_camera_mode_from_sensor_type(ScriptCtx* ctx);
-void clear_camera_mode(ScriptCtx* ctx);
-void set_camera_location(ScriptCtx* ctx);
-void end_trigger_camera(ScriptCtx* ctx);
-void send_event(ScriptCtx* ctx);
-void send_request(ScriptCtx* ctx);
-void send_request_complete(ScriptCtx* ctx);
-void ping(void);
-void broadcast_on_done_event(ScriptCtx* ctx);
-void set_camera_location_from_sensor_param(ScriptCtx* ctx);
-void set_timeout_from_sensor_param(ScriptCtx* ctx);
-BOOL should_igc_abort(ScriptCtx* ctx);
-BOOL special_camera_done_slerping(ScriptCtx* ctx);
-void set_interp_timer(ScriptCtx* ctx);
-void fixed_camera_return(ScriptCtx* ctx);
-void force_fixed_camera_return(ScriptCtx* ctx);
+
 }
 extern "C++" s32 gZoneResourceSize; // 0x805FB94C
 
@@ -298,66 +271,6 @@ void Checkpoint_Snapshot(u8* g) {
         }
         if (found) return;
     }
-}
-
-// 0x800195A4
-// Registers the camera script callbacks (names are the callback identifiers).
-void fn_800195A4(void) {
-    RegisterScriptFunc("acquire_camera_semaphore", 0x4E, (void*)acquire_camera_semaphore);
-    RegisterScriptFunc("release_camera_semaphore", 0x4E, (void*)release_camera_semaphore);
-    RegisterScriptFunc("set_igc_mode", 0x4E, (void*)set_igc_mode);
-    RegisterScriptFunc("set_igc_mode_from_sensor_param", 0x4E, (void*)set_igc_mode_from_sensor_param);
-    RegisterScriptFunc("clear_igc_mode", 0x4E, (void*)clear_igc_mode);
-    RegisterScriptFunc("SetCameraMode", 0x4E, (void*)SetCameraMode);
-    RegisterScriptFunc("set_camera_mode_from_sensor_type", 0x4E, (void*)set_camera_mode_from_sensor_type);
-    RegisterScriptFunc("clear_camera_mode", 0x4E, (void*)clear_camera_mode);
-    RegisterScriptFunc("set_camera_location", 0x4E, (void*)set_camera_location);
-    RegisterScriptFunc("end_trigger_camera", 0x4E, (void*)end_trigger_camera);
-    RegisterScriptFunc("send_event", 0x4E, (void*)send_event);
-    RegisterScriptFunc("send_request", 0x4E, (void*)send_request);
-    RegisterScriptFunc("send_request_complete", 0x4E, (void*)send_request_complete);
-    RegisterScriptFunc("ping", 0x4E, (void*)ping);
-    RegisterScriptFunc("broadcast_on_done_event", 0x4E, (void*)broadcast_on_done_event);
-    RegisterScriptFunc("set_camera_location_from_sensor_param", 0x4E, (void*)set_camera_location_from_sensor_param);
-    RegisterScriptFunc("set_timeout_from_sensor_param", 0x4E, (void*)set_timeout_from_sensor_param);
-    RegisterScriptFunc("should_igc_abort", 0x1D, (void*)should_igc_abort);
-    RegisterScriptFunc("special_camera_done_slerping", 0x1D, (void*)special_camera_done_slerping);
-    RegisterScriptFunc("set_interp_timer", 0x4E, (void*)set_interp_timer);
-    RegisterScriptFunc("fixed_camera_return", 0x4E, (void*)fixed_camera_return);
-    RegisterScriptFunc("force_fixed_camera_return", 0x4E, (void*)force_fixed_camera_return);
-}
-
-// 0x8001D104
-// Returns 0 when the currently selected part (from the list at +0x8+idx*0x1A4, index into the
-// save block's part table +0xA58) is already equipped in one of the slots +0x944/+0x948/
-// +0x94C/+0x950/+0x954 (compared by id at +0xC); returns 1 when the owning monster already has
-// it, else whether fn_8021EE94 says the part is not usable (== 0).
-s32 fn_8001D104(u8* g) {
-    u8* list = g + *(s32*)(g + 0xA80) * 0x1A4 + 0x8;
-    s32 count = *(s32*)(list + 0x198);
-    s32 sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
-    if (sel < 0) return 1;
-    sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
-    u8* save = gSaveSystem;
-    u8* part = *(u8**)(save + sel * 4 + 0xA58);
-    u32 id = *(u32*)(part + 0xC);
-    u8* slot;
-    slot = *(u8**)(g + 0x944);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x948);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x94C);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x950);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x954);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    s32 cur = *(s32*)(lbl_805FAF78 + 0xAD8);
-    if (cur != -1) {
-        u8* mon = *(u8**)(save + cur * 4 + 0xA30);
-        if (mon != NULL && MonsterHasPart(mon, (const PartInstance*)part)) return 1;
-    }
-    return fn_8021EE94(part) == 0;
 }
 
 }  // extern "C"

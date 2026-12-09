@@ -7,9 +7,7 @@ void* ObjAlloc(u32 size);
 s32 Skeleton_FindBoneByHash(u8* p, s32 key);
 u8* fn_8018A3EC(u8* p);
 void* fn_80070400(u8* obj);
-s32 Entity_Reset(u8* self, s32 a, s32 b, u8* c);
-void Entity_Activate(u8* self, s32 arg1);
-void Game_RegisterHandle(u8* p, u32 handle);
+
 void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
 
 extern u8* gProjectileSlots[16];      // per-slot record pointers
@@ -49,40 +47,6 @@ u8* fn_80007C54(void) {
         }
     }
     return NULL;
-}
-
-// Clears the 0x42-byte per-object record at p (used by 80062DC4 and 80062EA8).
-static void ClearRecord(u8* p) {
-    for (s32 off = 0; off <= 0x3C; off += 4) {
-        *(s32*)(p + off) = 0;
-    }
-    *(u8*)(p + 0x40) = 0xFF;
-    *(u8*)(p + 0x41) = 0;
-}
-
-// 0x80062DC4
-void GameEntity_Reset(u8* arg0, s32 arg1, s32 arg2) {
-    u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
-    if (rec != NULL) {
-        ClearRecord(rec);
-    }
-    *(u32*)(arg0 + 0x14C) = 0xDC1BFEC5u;
-    u8* owner = *(u8**)(arg0 + 0x4);
-    *(u8*)(arg0 + 0x150) = 1;
-    *(s32*)(arg0 + 0x154) = -1;
-    *(s32*)(owner + 0x20) |= 0x200000;
-    Entity_Reset(arg0, arg1, arg2, owner);
-}
-
-// 0x80062EA8
-s32 GameEntity_Activate(u8* arg0, s32 arg1) {
-    u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
-    if (rec != NULL) {
-        ClearRecord(rec);
-        Game_RegisterHandle(rec, (u32)(uintptr_t)arg0);  // lint:ok 32-bit slot handle compare; revisit with the x64 layout
-    }
-    Entity_Activate(arg0, arg1);
-    return 0;
 }
 
 // 0x8007A598

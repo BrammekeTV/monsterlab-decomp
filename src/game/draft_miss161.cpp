@@ -13,8 +13,6 @@ void*   UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);  // 0x80
 
 s32     UIHashTree_InsertNode(u8* list, u8* node);                        // 0x8018E0CC
 
-void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
-
 extern char  lbl_80381410[];            // 0x80381410 debug message block
 
 extern s32   lbl_805F9370;              // 0x805F9370 allocation tag
@@ -119,58 +117,6 @@ u32 fn_801B9B6C(s32 arg0) {
         return 0;
     }
     return lbl_80413430[arg0];
-}
-
-// 0x801B9F14
-// Returns 1 when the object at +0x4 may be used for arg1. Sets flag 0x200 on the first match and
-// returns 1. Otherwise, when the pointer at +0xA4 holds a non-zero word, returns the inverse of the
-// active flag, or 1 when the flag 0x100 or 0x400 is set. Returns 1 otherwise.
-s32 EventTargetAccepts(u8* arg0, u32 arg1) {
-    u8* obj;
-    s32 flags;
-    s32 r7;
-    s32* p;
-
-    if (arg0 == NULL) {
-        return 1;
-    }
-    obj = *(u8**)(arg0 + 0x4);
-    flags = *(s32*)(obj + 0x20);
-    r7 = flags & 0x100;
-    if (r7 != 0 && !(flags & 0x200) && arg1 == *(u32*)(arg0 + 0xEC)) {
-        *(s32*)(obj + 0x20) = flags | 0x200;
-        return 1;
-    }
-    p = *(s32**)(arg0 + 0xA4);
-    if (p != NULL && *p != 0) {
-        if (r7 != 0) {
-            return 1;
-        }
-        if (flags & 0x400) {
-            return 1;
-        }
-        return (flags & 1) ^ 1;
-    }
-    return 1;
-}
-
-// 0x801BB3D4
-// When the object at +0x4 of arg0 has none of the flags 0x20500 set, and arg4 has bit 1 set at
-// +0x28, forwards arg4 with the caller's arguments to HudSendEvent. Returns 0 when flagged,
-// otherwise 1.
-s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
-    u8* obj;
-
-    if (arg0 != NULL) {
-        obj = *(u8**)(arg0 + 0x4);
-        if (*(s32*)(obj + 0x20) & 0x20500) {
-            return 0;
-        }
-        if (*(s32*)(arg4 + 0x28) & 2) {
-            HudSendEvent(arg4, arg1, arg2, arg3);
-        }
-    }
-    return 1;
 }
 
 }  // extern "C"

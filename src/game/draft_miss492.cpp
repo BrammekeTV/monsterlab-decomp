@@ -7,10 +7,6 @@ extern "C" {
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
-void Challenge_PlayChatter2(void);                                   // 0x80023160
-
-f32 TrackRing_GetTotalLength(u8* a);                                    // 0x800C3E84
-
 u8*  StridedArray_GetAt(u8* list, s32 index);                     // 0x8019552C
 s32 fn_8022E438(u8* a);                                   // 0x8022E438
 
@@ -20,8 +16,6 @@ extern u8 gTextVarScratch[];
 extern u8 lbl_805F874C[];
 extern u8* gSaveSystem;
 extern u8* gGameDb;
-
-extern f32 lbl_805FE3E0;
 
 }
 
@@ -48,52 +42,6 @@ s32 fn_801A51FC(u8* arg0) {
         n += 1;
     }
     return n;
-}
-
-// 0x80025918
-void GraveDigging_PlayChatter2(u8* arg0) {
-    s32 mode;
-
-    mode = (s32)*(f32*)(arg0 + 0x6C);
-    if ((mode == 0xF && *(s32*)(arg0 + 0xE8) > 2 && *(u8*)(arg0 + 0xB10) == 0) ||
-        (mode == 0x7 && *(s32*)(arg0 + 0xE8) > 1 && *(u8*)(arg0 + 0xB11) == 0)) {
-        if (*(u8*)(arg0 + 0xB10) == 0) {
-            *(u8*)(arg0 + 0xB10) = 1;
-        } else {
-            *(u8*)(arg0 + 0xB11) = 1;
-        }
-        Challenge_PlayChatter2();
-    }
-}
-
-// 0x800C53B0
-void fn_800C53B0(u8* arg0, f32 farg0) {
-    f32 m;
-    f32 c;
-    f32 t;
-    f32 r;
-
-    m = TrackRing_GetTotalLength(arg0);
-    c = lbl_805FE3E0;
-    t = *(f32*)(arg0 + 0xD8) + farg0;
-    if (m > c) {
-        if (t < c) {
-            r = c;
-        } else if (t > m) {
-            r = m;
-        } else {
-            r = t;
-        }
-    } else {
-        if (t < m) {
-            r = m;
-        } else if (t > c) {
-            r = c;
-        } else {
-            r = t;
-        }
-    }
-    *(f32*)(arg0 + 0xD8) = r;
 }
 
 // 0x80052054

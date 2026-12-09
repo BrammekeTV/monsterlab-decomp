@@ -625,3 +625,94 @@ void HomeButtonIcon_Init(u32 arg0) {
     *(f32*)(gHomeButtonIconFadeQuad + 0x5C) = lbl_806002E0;
 }
 }
+
+extern void* lbl_805FBA18;          // 0x805FBA18 (callback pointer)
+
+typedef void (*VoidFn)(void);
+
+extern "C" {
+u64  TimeStamp_ElapsedMicros(u8* timer);                                    // 0x801425DC (64-bit timer read)
+
+void Rend_ResetFrameState(s32 a);                                        // 0x8015BBC0
+
+extern u8 gRendThreadState[];                                       // render thread state
+
+extern u8 gPlayTimeTimer[];                                       // timer object
+
+extern u32 gPlayTimeHi;                                        // accumulated time, high word
+
+extern u32 gPlayTimeLo;                                        // accumulated time, low word
+
+extern u8 gPlayTimeRunning;                                         // timer running flag
+
+extern u32 gPlayTimeStartHi;                                        // start stamp, high word
+
+extern u32 gPlayTimeStartLo;                                        // start stamp, low word
+
+extern u8     sRendThread[];            // 0x8040AEA8
+
+extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
+
+void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);  // 0x8015E7C8
+}
+
+extern "C" {
+// 0x8015D578
+// Runs fn_8015E7C8 on the render thread state, then Rend_ResetFrameState(0).
+void fn_8015D578(void) {
+    fn_8015E7C8(gRendThreadState, 0, 0, 0, 0 /* stale regs */);
+    Rend_ResetFrameState(0);
+}
+
+// 0x8015E7C8
+// Pushes a type-4 record (value, value) into the 0x40-entry render request ring. Only r7
+// (value) is an input; r3..r6 are overwritten before use (same shape as RendQueue_PushType2).
+void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value) {
+    OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
+    u8* ring = sRendThread + 0x2318;
+    s32 idx = sRendQueueWrite;
+    s32 next = idx + 1;
+    sRendQueueWrite = next;
+    u8* rec = ring + idx * 0xC;
+    *(s32*)rec = 4;
+    *(s32*)(rec + 0x4) = value;
+    *(s32*)(rec + 0x8) = value;
+    if (next >= 0x40) {
+        sRendQueueWrite = 0;
+    }
+    OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
+}
+
+// 0x801F0668
+// Starts/stops the play-time stopwatch: on start remember the 64-bit timer stamp, on stop add
+// the elapsed ticks to the 64-bit total.
+void PlayTimeStopwatch_Toggle(s32 enable) {
+    if (enable != 0) {
+        if (gPlayTimeRunning == 0) {
+            u64 t = TimeStamp_ElapsedMicros(gPlayTimeTimer);
+            gPlayTimeStartLo = (u32)t;
+            gPlayTimeStartHi = (u32)(t >> 32);
+            gPlayTimeRunning = (u8)enable;
+        }
+    } else if (gPlayTimeRunning != 0) {
+        u64 t = TimeStamp_ElapsedMicros(gPlayTimeTimer);
+        u64 start = ((u64)gPlayTimeStartHi << 32) | (u64)gPlayTimeStartLo;
+        u64 total = ((u64)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
+        total += t - start;
+        gPlayTimeRunning = (u8)enable;
+        gPlayTimeLo = (u32)total;
+        gPlayTimeHi = (u32)(total >> 32);
+    }
+}
+
+// 0x801FB0D8
+// Calls the optional callback in lbl_805FBA18 when it is set.
+void fn_801FB0D8(void) {
+    if (lbl_805FBA18 != NULL) {
+        ((VoidFn)lbl_805FBA18)();
+    }
+}
+}
+
+// 0x801FCA24
+extern "C" u32 fn_801FCA24(void) { return gHomeButtonIconFadeState != 0; }

@@ -4283,3 +4283,654 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     return rec;
 }
 }
+
+extern "C" {
+s32 UIScreenSet_CloseAllWidgets(u8* set);                                  // 0x80198C78
+
+void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
+
+s32   AsyncFile_QueueRead(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
+
+BOOL  AsyncFile_IsRequestDone(u8* obj, u32* handle);                              // 0x801E51AC
+
+s32   Zlib_InflateOnce(u8* p);                                             // 0x801E6EB8
+
+s32   Zlib_InflateStep(u8* p);                                             // 0x801E6F08
+
+s32   fn_801E6F78(u8* p);                                             // 0x801E6F78
+
+s32   OSIsThreadTerminated(OSThread* t);                                       // 0x8023C168
+
+void  OSSleepTicks(s32 hi, u32 lo);                                    // 0x8023D3C8
+
+extern u8  gSirLoaderThreadBlock[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
+}
+
+extern u8 gAudio[];          // audio manager
+
+extern "C" {
+void Audio_ReleaseZoneSounds(u8* audio, s32 zone);                      // 0x801FF590
+}
+
+extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
+
+extern "C" {
+f32   fn_8033F1FC(f32 y, f32 x);                                         // 0x8033F1FC (MSL atan2)
+
+extern f32 lbl_80600110;
+
+extern f32 lbl_80600114;
+
+extern f32 lbl_80600118;
+
+extern f32 lbl_8060011C;
+
+extern f32 lbl_80600120;
+
+extern f32 lbl_80600124;
+
+extern f32 lbl_80600128;
+
+extern f32 lbl_8060012C;
+}
+
+extern u8  lbl_805FBB10[];              // 0x805FBB10 (flag, see fn_802041F4)
+
+extern u8  lbl_805FBB11[];              // 0x805FBB11
+
+extern "C" {
+s32    DVDGetDriveStatus(void);                                  // 0x8025394C
+
+s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
+
+s32    DVDOpen(char* path, u8* p);                           // 0x8024F1E8
+
+void   DVDClose(u8* p);                                       // 0x8024F494
+
+extern s32 lbl_805F954C;            // 0x805F954C (menu text colour)
+
+extern s32 lbl_805FB640;            // 0x805FB640
+
+extern s32 lbl_805FB644;            // 0x805FB644
+}
+
+extern u8 lbl_805FB6E0[];
+
+extern u8 lbl_805FB7FC;
+
+extern u8 lbl_805FB0A8[];
+
+extern u8 lbl_805FB0A9[];
+
+// Resolves a packed action word: type 3 indexes the context's table (ctx+0x54), others pass through.
+static u32 ResolveActionWord(u32 word, u8* ctx) {
+    if (((word >> 27) & 0xF) != 3) {
+        return word;
+    }
+    u32* table = *(u32**)(ctx + 0x54);
+    u32 idx = word & 0x3FFFF;
+    if (table != NULL && idx < table[0]) {
+        return table[idx + 1];
+    }
+    return 0x3FFFF;
+}
+
+// Points gStringTable2 at the context's first sub-object, then fires the resolved action.
+static s32 FireActionWord(u32 word, u8* ctx) {
+    gStringTable2 = *(void**)(*(u8**)ctx + 0xC);
+    u32 action = ResolveActionWord(word, ctx);
+    return TriggerDoAction(&action, *(void**)(ctx + 0x10), NULL);
+}
+
+// Is slot a valid zone-slot index (0 .. total of the 13 global-settings counters)?
+static BOOL SlotInRange(s32 slot) {
+    BOOL ok = FALSE;
+    if (slot >= 0) {
+        s32 a = *(s32*)(GetGlobalSettings() + 0x4C);
+        s32 b = *(s32*)(GetGlobalSettings() + 0x34);
+        s32 c = *(s32*)(GetGlobalSettings() + 0x50);
+        s32 d = *(s32*)(GetGlobalSettings() + 0x54);
+        s32 e = *(s32*)(GetGlobalSettings() + 0x58);
+        s32 f = *(s32*)(GetGlobalSettings() + 0x5C);
+        s32 g = *(s32*)(GetGlobalSettings() + 0x60);
+        s32 h = *(s32*)(GetGlobalSettings() + 0x64);
+        s32 i = *(s32*)(GetGlobalSettings() + 0x38);
+        s32 j = *(s32*)(GetGlobalSettings() + 0x3C);
+        s32 k = *(s32*)(GetGlobalSettings() + 0x40);
+        s32 l = *(s32*)(GetGlobalSettings() + 0x44);
+        s32 m = *(s32*)(GetGlobalSettings() + 0x48);
+        if (slot < m + (l + (k + (j + (i + (h + (g + (f + (e + (d + (c + (b + a))))))))))))
+            ok = TRUE;
+    }
+    return ok;
+}
+
+// 0x80048A8C
+void ReleaseHUD(void) {
+    u8 t = lbl_805FB0A9[0];
+    lbl_805FB0A8[0] = 0;
+    if (t == 0) return;
+    lbl_805FB0A9[0] = 0;
+    ShowSelectionHUD();
+}
+
+extern "C" {
+// 0x8006D774
+// Walks five 8-byte slots at +0x1D4. Each pending entry is cleared, its owner/self action
+// bits (+0xA4 of the owner at +0x9C, and +0x74) are checked and TriggerDoAction runs,
+// then the entity gets event 0xA29C69BA.
+void fn_8006D774(u8* p) {
+    for (u32 i = 0; i < 5; i++) {
+        u8* entry = *(u8**)(p + 0x1D4 + i * 8);
+        if (entry == NULL) continue;
+        *(void**)(p + 0x1D4 + i * 8) = NULL;
+        u8* owner = *(u8**)(p + 0x9C);
+        if (owner != NULL && ((*(u32*)(owner + 0xA4) >> 27) & 0xF) != 0) {
+            TriggerDoAction(owner + 0xA4, entry, p);
+        }
+        if (((*(u32*)(p + 0x74) >> 27) & 0xF) != 0) {
+            TriggerDoAction(p + 0x74, entry, p);
+        }
+        EventSend(gEventMgr, p, p, 0xA29C69BAu, 0, 0, 1, 0);
+    }
+}
+
+// 0x80137684
+// For the zone assigned to the given slot, walks all its objects (first the table at
+// +0x8C/+0x120, then the extra table at +0x90/+0x12C) and calls fn_8006D774 for those whose
+// record has flags 0x100 (+0x1C) and bit 0 (+0x20) set, with an owner (+4) that also has 0x100.
+void fn_80137684(u8* world, s32 slot) {
+    s32 zone = SlotInRange(slot) ? *(s32*)(*(u8**)(world + 0xB0) + slot * 0x30 + 0x8) : -2;
+    if (zone > 0) {
+        s32 off4 = 0;
+        s32 off64 = 0;
+        u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+        s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);
+        for (s32 n = 0; n < total; n++) {
+            res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+            s32 first = *(s32*)(res + 0x94);
+            u8* ent;
+            u8* rec;
+            if (n < first) {
+                ent = *(u8**)(*(u8**)(res + 0x120) + off4);
+                rec = *(u8**)(res + 0x8C) + off64;
+            } else {
+                s32 m = n - first;
+                ent = *(u8**)(*(u8**)(res + 0x12C) + m * 4);
+                rec = *(u8**)(res + 0x90) + (m << 6);
+            }
+            if ((*(u32*)(rec + 0x1C) & 0x100) != 0 && (*(u32*)(rec + 0x20) & 1) != 0 && ent != NULL) {
+                u8* owner = *(u8**)(ent + 0x4);
+                if (owner != NULL && (*(u32*)(owner + 0x1C) & 0x100) != 0) {
+                    fn_8006D774(ent);
+                }
+            }
+            off64 += 0x40;
+            off4 += 4;
+        }
+    }
+}
+
+// 0x80158D58
+// Sends one packed BP register word built from twelve fields (a3 is unused). The bit layout
+// depends on bit 1 of a9.
+void fn_80158D58(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+                 u32 a11, u32 a12, u32 a13, u32 a14, u32 a15) {
+    (void)a3;
+    u32 v;
+    if (a9 & 2) {
+        v = a14 | ((a15 * 4) | ((a8 * 0x10) | (a7 << 7))) |
+            ((a6 << 10) | ((a5 << 13) | (((a12 << 19) & ~0x40000u) | ((a9 << 18) & 0x40000) | 0x30000))) |
+            (((a9 << 18) & 0xFFF00000u) | (a13 << 22) | (((a4 * 2) + 0xC1) << 24));
+    } else {
+        v = a14 | ((a15 * 4) | ((a8 * 0x10) | ((a7 << 7) | (a6 << 10)))) |
+            ((a5 << 13) | ((a10 << 16) | ((a9 << 18) | (a12 << 19))) |
+             ((a11 << 20) | (a13 << 22) | (((a4 * 2) + 0xC1) << 24)));
+    }
+    GxBp(v);
+}
+
+// 0x8018D648
+// Release the pointer at slot arg1 (4-byte stride from +0x88 of arg0) through UIScreenSet_CloseAllWidgets, then clear it.
+void fn_8018D648(u8* arg0, s32 arg1) {
+    u8* slot = arg0 + arg1 * 4;
+    if (*(void**)(slot + 0x88) != NULL) {
+        UIScreenSet_CloseAllWidgets(*(u8**)(slot + 0x88));
+    }
+    *(void**)(slot + 0x88) = NULL;
+}
+}
+
+// 0x8018DEE0
+extern "C" u32 fn_8018DEE0(u8* a3) {
+    return *(u32*)(a3 + 0x7C) != 0;
+}
+
+// 0x8019552C
+// Returns the address of entry [index] (stride at +0x8) of the table at +0x10, where index is a4; 0 when the
+// index is negative or not below the count at +0x4.
+extern "C" u8* StridedArray_GetAt(u8* a3, s32 a4) {
+    if (a4 >= 0 && a4 < *(s32*)(a3 + 0x4)) {
+        return (*(u8**)(a3 + 0x10) + a4 * *(s32*)(a3 + 0x8));
+    }
+    return 0;
+}
+
+// 0x8019555C
+extern "C" s32 fn_8019555C(u8* a3) {
+    return *(s32*)(a3 + 0x0);
+}
+
+extern "C" {
+// 0x801B3940
+// Debug menu list: writes two GX BP register words, then prints the title (object text at +0) and the
+// visible window of list entries (scroll offset s16 +0x6A, count s16 +0x68, selected node +0x64).
+// The selected line is marked with ">>" and drawn in white.
+void fn_801B3940(void* menu) {
+    u8* obj = (u8*)menu;
+    GXWGFifo._u8  = 0x61;
+    GXWGFifo._u32 = 0xFE000FE0u;
+    GXWGFifo._u8  = 0x61;
+    GXWGFifo._u32 = 0x410004A0u;
+
+    // find the last node of the list (nodes link through the base pointer stored at node-4 / node-8)
+    u8* head = *(u8**)(*(u8**)(obj + 0x60) + 0x14);
+    u8* node = (head != NULL) ? head + 8 : NULL;
+    u8* last = node;
+    while (node != NULL) {
+        u8* nb = *(u8**)(node - 4);
+        last = node;
+        node = (nb != NULL) ? nb + 8 : NULL;
+    }
+
+    f32 y = (f32)(lbl_805FB644 * 4);
+    lbl_805FB630 = 0xFFBFBFBF;
+    lbl_805FB62C = (s32)y;
+    lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
+    ScreenText_Printf("%s", (const char*)obj);
+    y = y + (f32)lbl_805FB644;
+
+    // walk back by the scroll offset
+    s16 skipped = 0;
+    u8* cur = last;
+    s32 scroll = *(s16*)(obj + 0x6A);
+    while (skipped < scroll && cur != NULL) {
+        u8* pb = *(u8**)(cur - 8);
+        last = cur;
+        skipped++;
+        cur = (pb != NULL) ? pb + 8 : NULL;
+    }
+
+    s16 shown = 0;
+    while (last != NULL && shown < *(s16*)(obj + 0x68)) {
+        s32 colour = lbl_805F954C;
+        if (last == *(u8**)(obj + 0x64)) {
+            colour = -1;
+            lbl_805FB630 = -1;
+            lbl_805FB62C = (s32)y;
+            f32 h = (f32)lbl_805FB640;
+            lbl_805FB628 = (s32)((f32)(lbl_805FB640 * 8) - 2.5f * h);
+            ScreenText_Printf("%s", ">>");
+        }
+        lbl_805FB630 = colour;
+        lbl_805FB62C = (s32)y;
+        lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
+        ScreenText_Printf("%s", (const char*)(last + 0x60));
+        shown++;
+        u8* pb = *(u8**)(last - 8);
+        y = y + (f32)lbl_805FB644;
+        last = (pb != NULL) ? pb + 8 : NULL;
+    }
+}
+
+// Glyph index of a character: table at font+8, indexed by the 16-bit char code times 2.
+// 0x801BA6E4
+u16 fn_801BA6E4(u8* font, u16 ch) {
+    u8* table = *(u8**)(font + 0x8);
+    return *(u16*)(table + (((u32)ch << 1) & 0x1FFFE));
+}
+
+// Reserves a 32-byte aligned block of the temp buffer (growing it if needed) and returns it.
+// 0x801BB2F8
+u8* fn_801BB2F8(s32 size) {
+    s32 n = (size + 0x1F) & ~0x1F;
+    if (sRendDLBytesLeft < n) {
+        fn_8014E3EC(n);
+    }
+    return sRendDLCursor + sRendDLCapacity;
+}
+
+// Commits a block reserved with fn_801BB2F8: it is taken off the free area.
+// 0x801BB374
+void fn_801BB374(s32 size) {
+    s32 n = (size + 0x1F) & ~0x1F;
+    if (sRendDLBytesLeft < n) {
+        fn_8014E3EC(n);
+    }
+    sRendDLBytesLeft -= n;
+    sRendDLCapacity += n;
+}
+}
+
+// 0x801BB3CC
+extern "C" void fn_801BB3CC(s32 a3) {
+    *(s32*)lbl_805FB6E0 = a3;
+}
+
+extern "C" {
+// 0x801BB3D4
+// When the object at +0x4 of arg0 has none of the flags 0x20500 set, and arg4 has bit 1 set at
+// +0x28, forwards arg4 with the caller's arguments to HudSendEvent. Returns 0 when flagged,
+// otherwise 1.
+s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
+    u8* obj;
+
+    if (arg0 != NULL) {
+        obj = *(u8**)(arg0 + 0x4);
+        if (*(s32*)(obj + 0x20) & 0x20500) {
+            return 0;
+        }
+        if (*(s32*)(arg4 + 0x28) & 2) {
+            HudSendEvent(arg4, arg1, arg2, arg3);
+        }
+    }
+    return 1;
+}
+
+// 0x801BB434
+// Event callback: if obj has flag 2 at +0x28 it forwards to HudSendEvent. Returns 1 for a
+// NULL object or after forwarding, 0 otherwise.
+s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b) {
+    if (mgr == NULL) {
+        return 1;
+    }
+    if ((*(s32*)((u8*)mgr + 0x28) & 2) != 0) {
+        HudSendEvent(mgr, id, a, b);
+        return 1;
+    }
+    return 0;
+}
+
+// 0x801BB478
+// Resets the record's state; when arg1 is set and the +0xC index is valid, keeps the 0x80 state bit.
+void fn_801BB478(u8* arg0, s32 arg1) {
+    s32 flags = *(s32*)(arg0 + 0x28) & ~0x81;
+    *(s32*)(arg0 + 0x28) = flags;
+    if (arg1 != 0 && *(s32*)(arg0 + 0xC) > -1) {
+        *(s32*)(arg0 + 0x28) = flags | 0x80;
+    } else {
+        *(s32*)(arg0 + 0x4) = -1;
+        *(s32*)(arg0 + 0xC) = -1;
+    }
+    f32 sp14 = *(f32*)(arg0 + 0x3C);
+    f32 sp8 = *(f32*)(arg0 + 0x40);
+    f32 spC = *(f32*)(arg0 + 0x44);
+    f32 sp10 = *(f32*)(arg0 + 0x48);
+    *(s32*)(arg0 + 0x8) = -1;
+    *(s32*)(arg0 + 0x28) = *(s32*)(arg0 + 0x28) & 0x80;
+    *(s32*)(arg0 + 0x14) = 0;
+    *(s32*)(arg0 + 0x18) = 0;
+    *(s32*)(arg0 + 0x1C) = 0;
+    *(s32*)(arg0 + 0x20) = 0;
+    *(f32*)(arg0 + 0x4C) = lbl_805FFBC0;
+    *(f32*)(arg0 + 0x2C) = sp14;
+    *(f32*)(arg0 + 0x30) = sp8;
+    *(f32*)(arg0 + 0x34) = spC;
+    *(f32*)(arg0 + 0x38) = sp10;
+}
+}
+
+// 0x801BBEDC
+extern "C" s32 fn_801BBEDC(void) {
+    return 0;
+}
+
+extern "C" {
+// 0x801BBEE4
+// Free the block if it exists and the delete flag asks for it; returns the pointer.
+u8* fn_801BBEE4(u8* arg0, s32 arg1) {
+    if (arg0 != 0 && arg1 > 0) {
+        operator_delete(arg0);
+    }
+    return arg0;
+}
+
+// 0x801BC41C
+// Returns 1 when the action word at +8 has no type; otherwise fires it and returns the
+// result of TriggerDoAction.
+BOOL FSMTransition_CheckCondition(u8* arg0, u8* arg1) {
+    u32 word = *(u32*)(arg0 + 0x8);
+    if (((word >> 27) & 0xF) == 0) {
+        return 1;
+    }
+    return FireActionWord(word, arg1);
+}
+}
+
+// 0x801D65B4
+extern "C" void fn_801D65B4(void) {
+    lbl_805FB7FC = 1;
+}
+
+// 1 when the second signed word is not negative (and the first is).
+// 0x801E4B00
+extern "C" u32 fn_801E4B00(u8* a3) {
+    if (*(s32*)(a3 + 16) < 0) return 0;
+    return *(s32*)(a3 + 20) >= 0;
+}
+
+extern "C" {
+// 0x801E6FAC
+// Pumps one streamed archive read. Types 1 and 2 run a worker thread (copy / inflate); otherwise
+// the request is fed through the handle table: when the handle (+0x50) is ready for the first time
+// the buffer is set up and a streamed-inflate thread started, when the thread finishes the next chunk
+// is queued. With `wait` set the call blocks (sleeping 100 ms steps) until the worker is done.
+// Returns 1 when the request is complete, 0 while it is still running.
+s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
+    (void)t;
+    u8* blk = gSirLoaderThreadBlock;
+    if (*(s32*)(p + 4) == 0) return 1;
+    s32 mode = *(s32*)p;
+    if (mode == 2 || mode == 1) {
+        if (*(s32*)p == 1 && *(void**)(p + 0x84) == NULL) {
+            OSThread* th = (OSThread*)(blk + 0x10 + 0x490);
+            *(OSThread**)(p + 0x84) = th;
+            OSCreateThread(th, (OSThreadFunc)fn_801E6F78, p, blk + 0x7C8 + 0x2000, 0x2000, 0x1F, 1);
+            OSResumeThread(th);
+        }
+        if (*(s32*)p == 2 && *(void**)(p + 0x84) == NULL) {
+            OSThread* th = (OSThread*)(blk + 0x10 + 0x490);
+            *(OSThread**)(p + 0x84) = th;
+            OSCreateThread(th, (OSThreadFunc)Zlib_InflateOnce, p, blk + 0x7C8 + 0x2000, 0x2000, 0x1F, 1);
+            OSResumeThread(th);
+        }
+        OSThread* th = *(OSThread**)(p + 0x84);
+        if (th != NULL) {
+            if (wait != 0) {
+                while (OSIsThreadTerminated(th) == 0) {
+                    u64 ticks = (u64)(OSGetBusClock() / 4 / 1000) * 100;
+                    OSSleepTicks((s32)(ticks >> 32), (u32)ticks);
+                }
+            }
+            if (OSIsThreadTerminated(*(OSThread**)(p + 0x84)) != 0) {
+                *(void**)(p + 0x84) = NULL;
+                return 1;
+            }
+            return 0;
+        }
+    }
+    if (*(s32*)(p + 0x44) == 0) {
+        u32 h = *(u32*)(p + 0x50);
+        if (AsyncFile_IsRequestDone(gAsyncFileQueue, &h) != 0 && *(s32*)p == 0) return 1;
+        return 0;
+    }
+    OSThread* th = *(OSThread**)(p + 0x84);
+    if (th == NULL) {
+        if (*(void**)(p + 0x78) == NULL && *(s32*)(p + 0x14) == 0) {
+            u32 limit = *(u32*)(p + 0x60);
+            u32 off = *(u32*)(p + 0x7C);
+            u32 len = off < limit ? off : limit;
+            u8* buf = blk + 0x27E0;
+            buf[off] = 0xA5;
+            buf[off + 1] = 0xA6;
+            buf[off + 2] = 0xA7;
+            buf[off + 3] = 0xA8;
+            gZlibStreamActive[0] = 1;
+            buf[off + 4] = 0xA9;
+            *(u8**)(p + 0x78) = buf;
+            *(s32*)(p + 0x50) = AsyncFile_QueueRead(gAsyncFileQueue, *(s32*)(p + 0x54), buf, (len + 0x1F) & 0xFFFFFFE0u,
+                                             *(s32*)(p + 0x68));
+        }
+        u32 h = *(u32*)(p + 0x50);
+        if (AsyncFile_IsRequestDone(gAsyncFileQueue, &h) != 0) {
+            u32 n = *(u32*)(p + 0x7C);
+            u32 rem = *(u32*)(p + 0x60) - *(u32*)(p + 0x14);
+            *(u8**)(p + 0xC) = *(u8**)(p + 0x78);
+            if (!(n < rem)) n = rem;
+            OSThread* nt = (OSThread*)(blk + 0x10 + 0x490);
+            *(u32*)(p + 0x10) = n;
+            *(s32*)(p + 0x1C) = *(s32*)(p + 0x64) - *(s32*)(p + 0x20);
+            *(OSThread**)(p + 0x84) = nt;
+            OSCreateThread(nt, (OSThreadFunc)Zlib_InflateStep, p, blk + 0x7C8 + 0x2000, 0x2000, 0x1F, 1);
+            OSResumeThread(nt);
+        }
+        return 0;
+    }
+    if (wait != 0) {
+        while (OSIsThreadTerminated(th) == 0) {
+            u64 ticks = (u64)(OSGetBusClock() / 4 / 1000) * 100;
+            OSSleepTicks((s32)(ticks >> 32), (u32)ticks);
+        }
+    }
+    if (OSIsThreadTerminated(*(OSThread**)(p + 0x84)) != 0) {
+        *(void**)(p + 0x84) = NULL;
+        if (*(void**)(p + 0x78) == NULL) return 1;
+        u32 n = *(u32*)(p + 0x7C);
+        u32 rem = *(u32*)(p + 0x60) - *(u32*)(p + 0x14);
+        if (!(n < rem)) n = rem;
+        *(s32*)(p + 0x50) = AsyncFile_QueueRead(gAsyncFileQueue, *(s32*)(p + 0x54), *(u8**)(p + 0x78), (n + 0x1F) & 0xFFFFFFE0u,
+                                         *(s32*)(p + 0x68) + (s32)(*(u32*)(p + 0x14) >> 11));
+    }
+    return 0;
+}
+
+// 0x801F6610
+f32 fn_801F6610(u8* arg0, s32 arg1) {
+    u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
+    s32 n = *(s32*)(T + 0xC);
+    s32 s = *(s32*)(T + 0x10) + arg1;
+    u8* arr = *(u8**)(T + 0x4);
+
+    u8* e0 = arr + (s % n) * 0x84;
+    f32 ang1 = fn_8033F1FC(*(f32*)(e0 + 0x38), *(f32*)(e0 + 0x34));
+    f32 first = lbl_80600114 + lbl_80600114 * (lbl_80600110 * ang1);
+
+    u8* e1 = arr + ((s + 1) % n) * 0x84;
+    u8* e2 = arr + (s % n) * 0x84;
+    u8* e3 = arr + ((s + 2) % n) * 0x84;
+    u8* e4 = arr + ((s + 3) % n) * 0x84;
+    u8* e5 = arr + ((s + 4) % n) * 0x84;
+
+    f32 xa = lbl_80600118 * *(f32*)(e2 + 0xC) + lbl_8060011C * *(f32*)(e1 + 0xC);
+    f32 ya = lbl_80600118 * *(f32*)(e2 + 0x10) + lbl_8060011C * *(f32*)(e1 + 0x10);
+    f32 xb = lbl_80600120 * *(f32*)(e3 + 0xC) + xa;
+    f32 yb = lbl_80600120 * *(f32*)(e3 + 0x10) + ya;
+    f32 xc = lbl_8060011C * *(f32*)(e4 + 0xC) + xb;
+    f32 yc = lbl_8060011C * *(f32*)(e4 + 0x10) + yb;
+    f32 xd = lbl_80600118 * *(f32*)(e5 + 0xC) + xc;
+    f32 yd = lbl_80600118 * *(f32*)(e5 + 0x10) + yc;
+    f32 ang2 = fn_8033F1FC(yd, xd);
+
+    f32 alt = lbl_80600114 * (-(lbl_80600110 * ang2));
+    f32 f31 = first;
+    if ((s8)*(s8*)(e0 + 0x5E) != 2) {
+        f31 = alt;
+    }
+    f31 = f31 - lbl_80600114;
+    while (f31 > lbl_80600128) {
+        f31 = f31 - lbl_80600124;
+    }
+    while (f31 < lbl_8060012C) {
+        f31 = f31 + lbl_80600124;
+    }
+    return f31;
+}
+}
+
+// 0x802041F4
+extern "C" void fn_802041F4(s32 a3) {
+    if (a3 != -1) {
+        lbl_805FBB10[0] = 0;
+        return;
+    }
+    lbl_805FBB11[0] = 1;
+    lbl_805FBB10[0] = 0;
+}
+
+extern "C" {
+// 0x80204210
+// Steps one disc read request e (state at +0, sub-state at +4): state 0 opens the file
+// (DVDOpen), state 1 starts the async read and then polls the drive status (calling the
+// queue's error callbacks at gAsyncFileQueue+0x24 / +0x28), state 3 closes the file. Returns 1 when
+// the request is finished, 0 while pending; a request pending for more than 0x14 steps is
+// aborted through the callback at gAsyncFileQueue+0x24.
+// Callers pass extra (s32, f32) arguments that are ignored.
+s32 DiscRead_StepRequest(u8* e) {
+    typedef void (*CbName)(u8*, s32);
+    typedef void (*CbFile)(u8*, u8*);
+    u8* rec = *(u8**)(e + 0xC);
+    switch (*(s32*)(e + 0x0)) {
+    case 0:
+        if (*(s32*)(e + 0x4) == 1) {
+            if (DVDOpen((char*)(rec + 1), rec + 0x128) != 0) return 1;
+            *(s32*)(e + 0x8) += 1;
+            return 0;
+        }
+        break;
+    case 1:
+        if (*(s32*)(e + 0x4) == 1) {
+            lbl_805FBB11[0] = 0;
+            lbl_805FBB10[0] = 1;
+            if (DVDReadAsync(rec + 0x128, *(void**)(e + 0x10), *(s32*)(e + 0x14),
+                             *(s32*)(e + 0x18) << 11, (void*)fn_802041F4, 2) != 0) {
+                *(s32*)(e + 0x4) = 2;
+            } else {
+                (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
+            }
+        } else if (*(s32*)(e + 0x4) == 2) {
+            if (lbl_805FBB10[0] != 0) {
+                u32 idx = (u32)(DVDGetDriveStatus() + 1);
+                if (idx <= 12) {
+                    if (idx == 0) {
+                        // status -1 (fatal error)
+                        (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
+                    } else if (idx == 5 || idx == 7 || idx == 12) {
+                        // status 4 (no disc), 6 (wrong disc), 11 (retry)
+                        (*(CbFile*)(gAsyncFileQueue + 0x28))(rec + 1, rec + 0x128);
+                    }
+                }
+            }
+            if (lbl_805FBB10[0] == 0) return 1;
+        }
+        break;
+    case 3:
+        if (*(s32*)(e + 0x4) == 1) {
+            DVDClose(rec + 0x128);
+            return 1;
+        }
+        break;
+    default:
+        break;
+    }
+    if (*(s32*)(e + 0x8) > 0x14) {
+        (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
+        return 1;
+    }
+    return 0;
+}
+
+// 0x8020A68C
+void fn_8020A68C(s32 zone) {
+    Audio_ReleaseZoneSounds(gAudio, zone);
+}
+}

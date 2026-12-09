@@ -9,36 +9,9 @@ extern "C" {
 
 u8*    GetGlobalSettings(void);                                   // 0x801D2BF8
 
-u8*    fn_801F06FC(void);                                         // 0x801F06FC (returns the world params block)
-
 }
 
 extern "C" {
-
-// 0x8003DA7C
-// Walks the world param list and bumps each entry's value at +8 to (id + 1) when the id at +0xC
-// lies within the global settings' summed count ranges.
-void fn_8003DA7C(void) {
-    s32 i = 0;
-    s32 off = 0;
-    u8* list = **(u8***)(fn_801F06FC() + 0x8);   // the level header: part list at +0x44, count +0x48
-    while (i < *(s32*)(list + 0x48) && *(s32*)(*(u8**)(list + 0x44) + off) != 0) {
-        u32 id = *(u32*)(*(u8**)(*(u8**)(list + 0x44) + off) + 0xC) & 0xFFFF;
-        if (*(s32*)(GetGlobalSettings() + 0x68) + 1 <= (s32)id) {
-            s32 a = *(s32*)(GetGlobalSettings() + 0x68);
-            s32 b = *(s32*)(GetGlobalSettings() + 0x7C);
-            s32 c = *(s32*)(GetGlobalSettings() + 0x6C);
-            s32 d = *(s32*)(GetGlobalSettings() + 0x70);
-            s32 e = *(s32*)(GetGlobalSettings() + 0x74);
-            s32 f = *(s32*)(GetGlobalSettings() + 0x78);
-            if ((s32)id <= f + (e + (d + (c + (b + a))))) {
-                *(s32*)(*(u8**)(*(u8**)(list + 0x44) + off) + 0x8) = id + 1;
-            }
-        }
-        off += 4;
-        i++;
-    }
-}
 
 // 0x80138864
 // Returns element idx (0x30 bytes each, array at +0xB0) when idx is below the sum of the global

@@ -3,11 +3,6 @@
 // pointers are 32-bit). Checks return 1 when the bytes match and 0 otherwise, as the PowerPC code does.
 #include "types.h"
 
-// 0x80220A2C
-extern "C" s32 fn_80220A2C(void) {
-    return 0;
-}
-
 // 0x801B6E8C
 extern "C" s32 fn_801B6E8C(void) {
     return 1;
@@ -27,17 +22,6 @@ extern "C" s32 fn_80196E7C(u8* a3, s32 a4) {
     }
     *(s32*)(a3 + 0x8) = value;
     return 0;
-}
-
-// 0x801DFAC0
-// Stores a4 at +0x0, a5 at +0x4, +0x8, +0xC and +0x10, and 0 at +0x14.
-extern "C" void fn_801DFAC0(u8* a3, s32 a4, s32 a5) {
-    *(s32*)(a3 + 0x0) = a4;
-    *(s32*)(a3 + 0x4) = a5;
-    *(s32*)(a3 + 0x8) = a5;
-    *(s32*)(a3 + 0xC) = a5;
-    *(s32*)(a3 + 0x10) = a5;
-    *(s32*)(a3 + 0x14) = 0;
 }
 
 // 0x801B41F0
@@ -83,14 +67,4 @@ extern "C" void fn_8020418C(u8* a3) {
     *(u8*)(a3 + 0xFD) = 0;
     *(u8*)(a3 + 0xFE) = 0;
     *(s32*)(a3 + 0x110) = 0;
-}
-
-// 0x80216C60
-// Sets the words at +0x0 and +0xA8 to -1 and clears the bytes at +0x8, +0x9 and +0xA.
-extern "C" void fn_80216C60(u8* a3) {
-    *(s32*)(a3 + 0x0) = -1;
-    *(s32*)(a3 + 0xA8) = -1;
-    *(u8*)(a3 + 0x8) = 0;
-    *(u8*)(a3 + 0x9) = 0;
-    *(u8*)(a3 + 0xA) = 0;
 }

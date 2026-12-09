@@ -4,43 +4,14 @@
 // numbers until they are named.
 #include "types.h"
 
-extern "C" void MidiEventList_Append(void*, u8*);
-
-extern "C" void SegmentRing_AdvanceTime(u8*, f32);
-extern "C" void SegmentRing_GetPosition(u8*, u8*);
 extern "C" void SegmentRing_PopFront(u8*, s32);
 
 extern "C" void fn_800E04CC(u8*);
-extern "C" void Movie_Shutdown(void);
 
 extern "C" void EffectItem_Detach(u8*, u8*);
 
-extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
-extern "C" void* NodePool_AllocItem(void*);
-extern u8 gScriptCtx[];
-
-extern u8 gFlag805FB948;
-
-// 0x80077210
-extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
-
-// Clears a field and a byte of the second object of the table at gScriptCtx, returning that object.
-// 0x8009EC0C
-extern "C" u8* fn_8009EC0C(u8* a3) {
-    *(s32*)(a3 + 0x58) = 0;
-    u8* o = *(u8**)(gScriptCtx + 4);
-    o[0xFC] = 0;
-    return o;
-}
-
-// The next three hand the embedded object at +0xD8 on.
-// 0x800C4480
-extern "C" void fn_800C4480(u8* a3, f32 f1) { SegmentRing_AdvanceTime(a3 + 0xD8, f1); }
-
-// 0x800C4498
-extern "C" void ExWorldWireTrack_GetDirection(u8* a3, u8* a4) { SegmentRing_GetPosition(a3, a4 + 0xD8); }
 
 // 0x800C44A0
 extern "C" void fn_800C44A0(u8* a3, u8* a4) {
@@ -52,23 +23,8 @@ extern "C" void fn_800C44A0(u8* a3, u8* a4) {
 // 0x800DE4DC
 extern "C" void fn_800DE4DC(u8* a3) { fn_800E04CC(a3 + 0x68); }
 
-// 0x8010A374
-extern "C" void fn_8010A374(void) {
-    gFlag805FB948 = 0;
-    Movie_Shutdown();
-}
-
 // 0x801C85E0
 extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
-
-// 0x801B4C40
-extern "C" void fn_801B4C40(u8* a3) {
-    u8* p = *(u8**)(a3 + 0xA4);
-    if (p == 0) return;
-    u8* q = *(u8**)p;
-    if (q == 0) return;
-    fn_801BB530(q, (u8*)(*(s32*)(a3 + 4) + 55));
-}
 
 // 0x801B7020
 extern "C" void fn_801B7020(u8* a3) {
@@ -92,11 +48,4 @@ extern "C" u8* fn_80183FA0(u8* a3) {
     if (n >= 4096) return 0;
     *(s32*)(a3 + 0x38) = n + 1;
     return *(u8**)(a3 + 0x2C) + n * 28;
-}
-
-// 0x801DB194
-extern "C" void* fn_801DB194(u8* a3) {
-    u8* p = *(u8**)(a3 + 4);
-    if (p == 0) return 0;
-    return NodePool_AllocItem(p);
 }

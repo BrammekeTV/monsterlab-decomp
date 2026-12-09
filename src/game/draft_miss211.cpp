@@ -13,8 +13,6 @@ void    fn_801F8FA0(u8* p, f32 v);                           // 0x801F8FA0
 void    MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, u8* src, s32 n);                // 0x801F8628
 void    fn_801F900C(u8* p, const u8* src);                   // 0x801F900C
 
-u64     TimeStamp_ElapsedMicros(u8* timer);                              // 0x801425DC
-
 void    BufferFree(void* p);
 
 // Globals
@@ -22,11 +20,6 @@ extern u8   lbl_80386288[];     // 0x80386288 (vtable)
 extern s32  lbl_80349000[];     // 0x80349000 (4-word block)
 
 extern f32  lbl_806001C8;       // 0x806001C8 (float constant)
-
-extern u8   gPlayTimeTimer[];     // 0x805FB768 (static object)
-extern s32  gPlayTimeHi;       // 0x805FB928
-extern u32  gPlayTimeLo;       // 0x805FB92C
-extern u8   lbl_805FB930;       // 0x805FB930
 
 // 0x801F8110
 u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4) {
@@ -43,22 +36,6 @@ u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4) {
     MultidirectionalSpikeRecognizer_SetAxisDirections(p, flags, 4);
     fn_801F900C(p, (const u8*)blk);
     return p;
-}
-
-// 0x801ED624
-// Decodes a packed 4-byte record at q into the 4-byte record at p (type 3 only).
-void fn_801ED624(u8* p, u8* q) {
-    *(u8*)(p + 0x0) = 0xFF;
-    *(u8*)(p + 0x1) = 0;
-    *(u16*)(p + 0x2) = 0;
-    // The reference word is read as a whole so the code does not depend on byte order.
-    u32 w = NodeRefWord(q);
-    if (NodeRefKind(w) != 3) {
-        return;
-    }
-    *(u8*)(p + 0x0) = (u8)NodeRefHalf2(w);
-    *(u8*)(p + 0x1) = NodeRefByte1(w);
-    *(u16*)(p + 0x2) = (u16)NodeRefNibble(w);
 }
 
 // 0x801ED684
@@ -95,14 +72,6 @@ void fn_801EE2C4(u8* arg0) {
     *(u8*)(arg0 + 0x0) = 0;
     *(s32*)(arg0 + 0x8) = 0;
     *(s32*)(arg0 + 0xC) = 0;
-}
-
-// 0x801F052C
-void PlayTimeStopwatch_Latch(void) {
-    u64 ret = TimeStamp_ElapsedMicros(gPlayTimeTimer);
-    gPlayTimeHi = (s32)(u32)(ret >> 32);
-    gPlayTimeLo = (u32)ret;
-    lbl_805FB930 = 0;
 }
 
 }  // extern "C"

@@ -29,20 +29,11 @@ extern "C" void fn_8002327C(void) {}
 // 0x80023280
 extern "C" void fn_80023280(void) {}
 
-// 0x800237F4
-extern "C" void PrintIdle(void) {}
-
 // 0x8002B094
 extern "C" void fn_8002B094(void) {}
 
-// 0x8002D6D4
-extern "C" void HighlightSelected(void) {}
-
 // 0x800445C0
 extern "C" void fn_800445C0(void) {}
-
-// 0x8004B570
-extern "C" void fn_8004B570(void) {}
 
 // 0x80052638
 extern "C" void fn_80052638(void) {}
@@ -145,9 +136,6 @@ extern "C" void fn_80087F30(void) {}
 
 // 0x8008CAB8
 extern "C" void fn_8008CAB8(void*) {}
-
-// 0x8008CABC
-extern "C" void fn_8008CABC(void) {}
 
 // 0x80090150
 extern "C" void fn_80090150(void) {}

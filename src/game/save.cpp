@@ -517,7 +517,7 @@ s32    NANDGetLength(u8* h, u32* out);                  // 0x80266614
 
 s32    fn_80267A54(u32* buf);                         // 0x80267A54
 
-s32    NANDGetHomeDir(u32* buf);                         // 0x80267B14
+s32 NANDGetHomeDir(void*);  // 0x80267B14
 
 s32    NANDDelete(void* p);                          // 0x80265D78
 
@@ -2747,4 +2747,417 @@ void SaveRestoreFromSnapshot(u8* snap) {
     *(s32*)(gSaveSystem + 0x10F0) = *(s32*)(b + 0x18);
     SaveRestoreActiveQuest(gSaveSystem, *(s32*)(snap + 0x80), *(s32*)(snap + 0x88));
 }
+}
+
+extern u8           lbl_8040D4C0[];              // 0x8040D4C0 (OSSemaphore)
+
+extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
+
+extern "C" {
+f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
+
+u64    TimeStamp_ElapsedMicros(u8* timer);                          // 0x801425DC (64-bit timer read)
+
+extern u8   gPlayTimeTimer[];                             // 0x805FB768 (timer object)
+
+extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
+
+extern f32  lbl_805F95E0;                               // 0x805F95E0
+
+extern f32  gFrameTime;
+
+extern f32  gEventMgrTimeStep;
+
+extern f32  lbl_805FB920;
+
+extern f32  lbl_805FB924;
+
+extern s32  gPlayTimeHi;                               // timer high word
+
+extern u32  gPlayTimeLo;                               // timer low word
+
+extern u8   lbl_805FB930;                               // timer-averaging flag
+
+extern f32  lbl_80600088;                               // 1000000.0f
+
+extern f32  lbl_80600090;                               // lower clamp
+
+extern f32  lbl_8060008C;                               // upper clamp (0.125f)
+
+s32    VideoGetHeight(RendVideo* video);                             // 0x8015DE50
+
+s32    VideoGetWidth(RendVideo* video);                              // 0x8015DE48
+
+// GX / display list
+void   Rend_NextDisplayList(void);                                            // 0x8014DE68
+
+void   fn_8014E3EC(s32 n);                                           // 0x8014E3EC
+
+void   Fog_Disable(void);                                            // 0x801514F0
+
+void    fn_80151644(s32 a, s32 b, u8* quad);                          // 0x80151644
+
+void   fn_80154290(void);                                           // 0x80154290
+
+void   ShadowDepthTest_Disable(void);                                            // 0x801542DC
+
+void   fn_80154974(void);                                            // 0x80154974
+
+void   Rend_LoadIdentityMatrix(void);                                            // 0x80155D70
+
+void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
+
+s32    DisplayList_BytesWritten(void* p);                                         // 0x8015BA30
+
+extern u8  gGXShadowFlags;            // 0x805FB50C (GX shadow flags byte)
+
+extern s32 gGXShadowWord;            // 0x805FB514 (GX shadow word)
+}
+
+extern const char lbl_80386E80[];     // 0x80386E80 (string appended to the buffer)
+
+extern "C" {
+s32  fn_80266944(u8* path, s32* out);                            // 0x80266944 (return used as status)
+
+char* strcat(char* d, const char* s);
+
+void* TextureLoadShared(const char* name);                                    // 0x80109330
+}
+
+// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
+static void GxBpWrite(u32 value) {
+    GXWGFifo._u8  = 0x61;
+    GXWGFifo._u32 = value;
+}
+
+// One XF/CP load (opcode 0x10, two halfwords, one data word).
+static void GxXfWrite(u16 count, u16 addr, u32 value) {
+    GXWGFifo._u8  = 0x10;
+    GXWGFifo._u16 = count;
+    GXWGFifo._u16 = addr;
+    GXWGFifo._u32 = value;
+}
+
+static inline s32 ClampByte(s32 v) {
+    if (v < 0) return 0;
+    if (v > 0xFF) return 0xFF;
+    return v;
+}
+
+extern "C" {
+// 0x80011C90
+// Draws one fullscreen textured quad: sets up the GX state, programs the BP registers for texture
+// `tex` (or switches the texture stage off when NULL), reserves 0x60 bytes in the display list for
+// the four vertices (corners -1..1, aspect-ratio U), and submits them.
+void DrawFullscreenTexture(void* tex) {
+    f32 col[4];
+
+    ShadowDepthTest_Disable();
+    Rend_LoadIdentityMatrix();
+    fn_80154974();
+    Rend_SetOrthoProjection(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
+    col[0] = 1.0f;
+    col[1] = 1.0f;
+    col[2] = 1.0f;
+    col[3] = 1.0f;
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
+    }
+    if (gGXShadowFlags & 1) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & 0xFE;
+        if (old & 2) {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(1);
+            GxXfWrite(0, 0x103F, 1);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0, 0x100E, 0x442);
+            GxXfWrite(0, 0x1010, 0x442);
+            GxBpWrite(0x28380040);
+            GxBpWrite(0xC008F8AF);
+            GxBpWrite(0xC108F2F0);
+        } else {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(0);
+            GxXfWrite(0, 0x103F, 0);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0, 0x100E, 0x442);
+            GxXfWrite(0, 0x1010, 0x442);
+            GxBpWrite(0x28380000);
+            GxBpWrite(0xC008FFFA);
+            GxBpWrite(0xC108FFD0);
+        }
+    }
+    // Constant color register (XF 0x100C) from the 0..1 color, clamped to bytes.
+    s32 r = ClampByte((s32)(255.0f * col[0]));
+    s32 g = ClampByte((s32)(255.0f * col[1]));
+    s32 b = ClampByte((s32)(255.0f * col[2]));
+    s32 a = ClampByte((s32)(255.0f * col[3]));
+    GxXfWrite(0, 0x100C, (u32)((r << 24) | (g << 16) | (b << 8) | a));
+    if (gGXShadowFlags & 4) {
+        gGXShadowFlags = gGXShadowFlags & ~4;
+        s32 v = gGXShadowWord | 0x40;
+        gGXShadowWord = v;
+        GxBpWrite((u32)v | 0x43000000u);
+        GxBpWrite(0xF33F0000);
+    }
+    Fog_Disable();
+    gGXShadowFlags = gGXShadowFlags & ~8;
+    GxBpWrite(0xFE00C000);
+    GxBpWrite(0);
+    GxBpWrite(0xFE000001);
+    GxBpWrite(0x41000000);
+    fn_80154290();
+    if (tex != NULL) {
+        if (!(gGXShadowFlags & 2)) {
+            u8 flags = gGXShadowFlags | 2;
+            gGXShadowFlags = flags;
+            if (flags & 1) {
+                GxBpWrite(0xFE00000F);
+                GxBpWrite(1);
+                GxXfWrite(0, 0x103F, 1);
+                GxBpWrite(0xFE003C00);
+                GxBpWrite(0x400);
+                GxXfWrite(0, 0x1010, 0x441);
+                GxBpWrite(0x283C0000);
+                GxBpWrite(0xC008F2A4);
+                GxBpWrite(0xC108E6F0);
+                GxBpWrite(0xC208F80F);
+                GxBpWrite(0xC308F070);
+            } else {
+                GxBpWrite(0xFE00000F);
+                GxBpWrite(1);
+                GxXfWrite(0, 0x103F, 1);
+                GxBpWrite(0xFE003C00);
+                GxBpWrite(0);
+                GxXfWrite(0, 0x100E, 0x442);
+                GxXfWrite(0, 0x1010, 0x442);
+                GxBpWrite(0x28380040);
+                GxBpWrite(0xC008F8AF);
+                GxBpWrite(0xC108F2F0);
+            }
+        }
+    } else if (gGXShadowFlags & 2) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & ~2;
+        if (old & 1) {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(0);
+            GxXfWrite(0, 0x103F, 0);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0, 0x1010, 0x441);
+            GxBpWrite(0x28380000);
+            GxBpWrite(0xC008F2A4);
+            GxBpWrite(0xC108E6F0);
+        } else {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(0);
+            GxXfWrite(0, 0x103F, 0);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0, 0x100E, 0x442);
+            GxXfWrite(0, 0x1010, 0x442);
+            GxBpWrite(0x28380000);
+            GxBpWrite(0xC008FFFA);
+            GxBpWrite(0xC108FFD0);
+        }
+    }
+    if (sRendDLBytesLeft < 0x60) {
+        fn_8014E3EC(0x60);
+    }
+    s32 cap = sRendDLCapacity;
+    s32 left = sRendDLBytesLeft;
+    u8* base = sRendDLCursor;
+    sRendDLCapacity = cap + 0x60;
+    u8* p = base + cap;
+    sRendDLBytesLeft = left - 0x60;
+
+    // Vertex 0: u, v, color, x, y, z
+    *(f32*)(p + 0x0)  = 0.0f;
+    *(f32*)(p + 0x4)  = 1.0f;
+    *(u32*)(p + 0x8)  = 0xFFFFFFFFu;
+    *(f32*)(p + 0xC)  = -1.0f;
+    *(f32*)(p + 0x10) = 1.0f;
+    *(f32*)(p + 0x14) = -1.0f;
+    // Vertex 1
+    s32 h = VideoGetHeight(&gVideo);
+    s32 ratio = VideoGetWidth(&gVideo) / h;
+    *(f32*)(p + 0x18) = (f32)ratio;
+    *(f32*)(p + 0x1C) = 1.0f;
+    *(u32*)(p + 0x20) = 0xFFFFFFFFu;
+    *(f32*)(p + 0x24) = 1.0f;
+    *(f32*)(p + 0x28) = 1.0f;
+    *(f32*)(p + 0x2C) = -1.0f;
+    // Vertex 2
+    *(f32*)(p + 0x30) = 0.0f;
+    *(f32*)(p + 0x34) = 0.0f;
+    *(u32*)(p + 0x38) = 0xFFFFFFFFu;
+    *(f32*)(p + 0x3C) = -1.0f;
+    *(f32*)(p + 0x40) = -1.0f;
+    *(f32*)(p + 0x44) = -1.0f;
+    // Vertex 3
+    s32 h2 = VideoGetHeight(&gVideo);
+    s32 ratio2 = VideoGetWidth(&gVideo) / h2;
+    *(f32*)(p + 0x48) = (f32)ratio2;
+    *(f32*)(p + 0x4C) = 0.0f;
+    *(u32*)(p + 0x50) = 0xFFFFFFFFu;
+    *(f32*)(p + 0x54) = 1.0f;
+    *(f32*)(p + 0x58) = -1.0f;
+    *(f32*)(p + 0x5C) = -1.0f;
+    fn_80151644(0x98, 4, p);
+}
+}
+
+// 0x80051EFC
+extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
+
+extern "C" {
+// 0x80150DEC
+// Finishes the display list being recorded (flush, submit or defer), advances to the next
+// display-list slot and starts recording into it.
+// (The original passes the render-thread object &gRendThreadState as a hidden first argument to the
+// Rend* thread calls; the repo's prototypes drop it.)
+void fn_80150DEC(void) {
+    if (gViewportCount == 0) {
+        return;
+    }
+    RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
+    s32 unflushed = 0x24000 - gFrameBudget;
+    if (unflushed != 0) {
+        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
+    }
+    if (sRendDeferSubmit != 0) {
+        sRendDeferCount += 1;
+    } else {
+        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), sRendKeepDLs == 0);
+    }
+    gViewportCount = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = 0;
+    gFrameBudget = 0;
+    sRendDLBytesLeft = 0;
+    if (sRendKeepDLs != 0) {
+        sRendKeptDLCount += 1;
+    }
+    gViewportIndex = gViewportIndex + 1;
+    if (gViewportIndex >= 0x11) {
+        gViewportIndex = 0;
+    }
+    if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
+        RendThreadSync();
+        while (sRendDeferCount > 0) {
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendDeferHead * 0x14), sRendKeepDLs == 0);
+            sRendDeferHead = sRendDeferHead + 1;
+            if (sRendDeferHead >= 0x11) {
+                sRendDeferHead = 0;
+            }
+            sRendDeferCount = sRendDeferCount - 1;
+        }
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
+    }
+    RendWaitFreeDL();
+    RendDLBegin((RendDL*)(sRendDLs + gViewportIndex * 0x94), (RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14));
+    gViewportCount = 1;
+    sRendDLCapacity = 0x24000;
+    gFrameBudget = 0x24000;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
+    sRendDLBalance -= 1;
+}
+
+// 0x8015EA40
+// Blocks until the render command queue semaphore is full again (0x40 free slots).
+void fn_8015EA40(void* unused) {
+    (void)unused;
+    while (OSGetSemaphoreCount((OSSemaphore*)lbl_8040D4C0) < 0x40) OSWaitSemaphore((OSSemaphore*)lbl_8040D4D8);
+}
+
+// 0x801F0564
+// Per-frame timer update: measures the 64-bit timer delta since the previous call,
+// converts it to a clamped float interval (lbl_805FB920, max 0.125) and refreshes the
+// smoothed values gEventMgrTimeStep/918 (when lbl_805FB930 is 0) and lbl_805F95E0.
+void PlayTimeStopwatch_Update(void) {
+    u64 now = TimeStamp_ElapsedMicros(gPlayTimeTimer);
+    u64 old = ((u64)(u32)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
+    u64 delta = now - old;
+    u64 stamp = TimeStamp_ElapsedMicros(gPlayTimeTimer);
+    gPlayTimeHi = (s32)(stamp >> 32);
+    gPlayTimeLo = (u32)stamp;
+    lbl_805FB920 = (__cvt_ull_flt(delta) * lbl_805F97F0) / lbl_80600088;
+    f32 rate = (lbl_805F97F0 * __cvt_ull_flt(TimeStamp_ElapsedMicros(gPlayTimeTimer))) / lbl_80600088;
+    lbl_805FB924 = rate;
+    if (lbl_805FB920 < lbl_80600090) {
+        lbl_805FB920 = lbl_8060008C;
+    }
+    if (lbl_805FB920 > lbl_8060008C) {
+        lbl_805FB920 = lbl_8060008C;
+    }
+    if (lbl_805FB930 == 0) {
+        gEventMgrTimeStep = rate * lbl_805F97F0;
+        gFrameTime = lbl_805FB920 * lbl_805F97F0;
+    }
+    lbl_805F95E0 = gFrameTime;
+}
+
+// 0x80206DA4
+// Builds a 64-byte path buffer with NANDGetHomeDir, appends lbl_80386E80 and checks it with fn_80266944.
+// Returns 1 when that check reports success (status 0), 0 otherwise.
+s32 SaveManager_CheckBannerFile(void) {
+    u32 buf[16] = {0};
+    s32 sp8;
+
+    if (NANDGetHomeDir((u8*)buf) != 0) {
+        return 0;
+    }
+    strcat((char*)buf, lbl_80386E80);
+    return fn_80266944((u8*)buf, &sp8) == 0;
+}
+
+// Looks up a cached texture entry by name. If the entry matches the requested
+// size, format and dimensions, copies its data into dst. Drops one reference and
+// releases the entry when the count reaches zero. dst is cleared first.
+// 0x80206E40
+void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
+    u8* ent;
+    s32 refs;
+
+    if (dst == NULL) {
+        return;
+    }
+    memset(dst, 0, (u32)size);
+    ent = (u8*)TextureLoadShared(name);
+    if (ent != NULL) {
+        u8* p = ent + 4;
+        if (p != NULL && *(u32*)(p + 0x14) == (u32)size && w == (s32)*(u16*)(p + 0x4) &&
+            h == (s32)*(u16*)(p + 0x6) && fmt == (s32)*(u8*)(p + 0x9)) {
+            memcpy(dst, *(void**)(p + 0x18), (u32)size);
+        }
+        refs = *(s32*)(ent + 0x24) - 1;
+        *(s32*)(ent + 0x24) = refs;
+        if (refs == 0) {
+            TextureRelease(ent);
+        }
+    }
+}
+}
+
+// 0x802285FC
+extern "C" s32 fn_802285FC(u8* a3) {
+    return *(s32*)(a3 + 0xA00);
+}
+
+// 0x8022CD2C
+extern "C" s32 fn_8022CD2C(u8* a3) {
+    return *(s32*)(a3 + 0x9FC);
+}
+
+// 0x8022DE84
+extern "C" s32 fn_8022DE84(u8* a3) {
+    return *(s32*)(a3 + 0x9D0);
 }

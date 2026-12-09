@@ -1321,3 +1321,176 @@ s32 UIElement_CollectSelf(s32 value, u8* list) {
     return 0;
 }
 }
+
+extern "C" {
+u8*    StridedArray_GetAt(u8* list, s32 index);                  // 0x8019552C (leaf)
+
+s32   fn_8019555C(u8* list);                             // 0x8019555C (leaf)
+
+f32   UIAnimKey_GetTime(u8* entry);                            // 0x801AA728 (leaf)
+
+s32   UIAnimTrack_SetValue(u8* dst, u8* src);                                  // 0x801AA730
+
+void  UIAnimTrack_GetValue(u8* dst, u8* src);                                  // 0x801AA760
+
+s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev);   // 0x801AAF14
+
+s32   UIAnimTrack_Evaluate(u8* self, f32 pos);                                     // 0x801AAC08
+
+s32 fn_801AA974(u8* p, s32 unused, s32 dir, f32 t);  // 0x801AA974
+}
+
+extern "C" {
+// 0x801AA7D8
+// Updates a track at the given position when its list has at least two entries.
+void fn_801AA7D8(void* track, s32 loop, s32 rev, f32 pos) {
+    u8* self = (u8*)track;
+    if (fn_8019555C(*(u8**)(self + 0x4)) < 2) {
+        return;
+    }
+    fn_801AA974(self, loop, rev, pos);
+    UIAnimTrack_Evaluate(self, pos);
+}
+
+// 0x801AA974
+// Steps a keyframe cursor (list at +4, index +8, current key +0xC, next key +0x10) toward time t.
+// dir == 0 walks forward, otherwise backward. Always returns 0.
+s32 fn_801AA974(u8* p, s32 unused, s32 dir, f32 t) {
+    s32 done = 0;
+    if (*(s32*)(p + 0xC) == 0 && *(s32*)(p + 0x10) == 0) {
+        if (dir == 0) {
+            *(s32*)(p + 0x8) = 0;
+        } else {
+            *(s32*)(p + 0x8) = fn_8019555C(*(u8**)(p + 0x4)) - 1;
+        }
+        do {
+            s32 idx = *(s32*)(p + 0x8);
+            if (fn_8019555C(*(u8**)(p + 0x4)) > idx) {
+                *(u8**)(p + 0xC) = StridedArray_GetAt(*(u8**)(p + 0x4), idx);
+            } else {
+                *(u8**)(p + 0xC) = 0;
+            }
+            if (dir == 0) {
+                s32 n = *(s32*)(p + 0x8) + 1;
+                if (fn_8019555C(*(u8**)(p + 0x4)) > n) {
+                    *(u8**)(p + 0x10) = StridedArray_GetAt(*(u8**)(p + 0x4), n);
+                } else {
+                    *(u8**)(p + 0x10) = 0;
+                }
+                u8* e = *(u8**)(p + 0x10);
+                if (e != 0 && UIAnimKey_GetTime(e) <= t) {
+                    *(s32*)(p + 0x8) = *(s32*)(p + 0x8) + 1;
+                } else {
+                    done = 1;
+                }
+            } else {
+                u8* e = StridedArray_GetAt(*(u8**)(p + 0x4), *(s32*)(p + 0x8) - 1);
+                *(u8**)(p + 0x10) = e;
+                if (e != 0 && UIAnimKey_GetTime(e) >= t) {
+                    *(s32*)(p + 0x8) = *(s32*)(p + 0x8) - 1;
+                } else {
+                    done = 1;
+                }
+            }
+        } while (*(s32*)(p + 0xC) != 0 && *(s32*)(p + 0x10) != 0 && done == 0);
+        return 0;
+    }
+    if (dir == 0) {
+        u8* e = *(u8**)(p + 0x10);
+        if (e != 0 && t >= UIAnimKey_GetTime(e)) {
+            s32 n = *(s32*)(p + 0x8) + 1;
+            *(s32*)(p + 0x8) = n;
+            if (n + 1 >= fn_8019555C(*(u8**)(p + 0x4))) {
+                s32 last = fn_8019555C(*(u8**)(p + 0x4)) - 1;
+                *(s32*)(p + 0x8) = last;
+                *(u8**)(p + 0xC) = StridedArray_GetAt(*(u8**)(p + 0x4), last);
+                *(u8**)(p + 0x10) = 0;
+                return 0;
+            }
+            *(u8**)(p + 0xC) = StridedArray_GetAt(*(u8**)(p + 0x4), n);
+            *(u8**)(p + 0x10) = StridedArray_GetAt(*(u8**)(p + 0x4), n + 1);
+            return 0;
+        }
+    }
+    if (dir != 0) {
+        u8* e = *(u8**)(p + 0x10);
+        if (e != 0 && t <= UIAnimKey_GetTime(e)) {
+            s32 n = *(s32*)(p + 0x8) - 1;
+            *(s32*)(p + 0x8) = n;
+            if (n - 1 < 0) {
+                *(s32*)(p + 0x8) = 0;
+                *(u8**)(p + 0xC) = StridedArray_GetAt(*(u8**)(p + 0x4), 0);
+                *(u8**)(p + 0x10) = 0;
+                return 0;
+            }
+            *(u8**)(p + 0xC) = StridedArray_GetAt(*(u8**)(p + 0x4), n);
+            *(u8**)(p + 0x10) = StridedArray_GetAt(*(u8**)(p + 0x4), n - 1);
+        }
+    }
+    return 0;
+}
+
+// 0x801AB56C
+// Advances a UI animation player by dt: moves the playhead (+0x24) by speed (+0x28), wraps it when the
+// loop flag (+0x1C bit 0) is set or clamps it at the ends and reports the end. Pushes the new time to
+// each of the five track slots (+0x4..+0x14); on a loop wrap restarts the tracks, and notifies the
+// listener (+0x18) when the time changed. Returns 1 when a non-looping animation reached its end.
+s32 fn_801AB56C(void* h, f32 dt) {
+    u8* obj = (u8*)h;
+    s32 wrapped = 0;
+    s32 ended = 0;
+    u32 flags = *(u32*)(obj + 0x1C);
+    if (flags & 2) return 0;
+    f32 speed = *(f32*)(obj + 0x28);
+    s32 rev = speed < 0.0f;
+    f32 oldPos = *(f32*)(obj + 0x24);
+    s32 loop = flags & 1;
+    f32 pos = oldPos + dt * speed;
+    *(f32*)(obj + 0x24) = pos;
+    if (pos < 0.0f || pos > *(f32*)(obj + 0x20)) {
+        if (loop == 0) {
+            ended = 1;
+            if (rev == 0) {
+                *(f32*)(obj + 0x24) = *(f32*)(obj + 0x20);
+            } else {
+                *(f32*)(obj + 0x24) = 0.0f;
+            }
+        } else {
+            if (rev == 0) {
+                wrapped = 1;
+                *(f32*)(obj + 0x24) = *(f32*)(obj + 0x24) - *(f32*)(obj + 0x20);
+            } else {
+                wrapped = 1;
+                *(f32*)(obj + 0x24) = *(f32*)(obj + 0x24) + *(f32*)(obj + 0x20);
+            }
+            if (*(u32*)(obj + 0x1C) & 4) {
+                for (s32 i = 0; i < 5; i++) {
+                    u8* slot = *(u8**)(obj + 4 + i * 4);
+                    if (slot != NULL) {
+                        u8* list = *(u8**)(slot + 4);
+                        u8* last = StridedArray_GetAt(list, fn_8019555C(list) - 1);
+                        u8* first = StridedArray_GetAt(*(u8**)(slot + 4), 0);
+                        f32 v[4];
+                        UIAnimTrack_GetValue((u8*)v, last);
+                        UIAnimTrack_SetValue(first, (u8*)v);
+                    }
+                }
+            }
+        }
+    }
+    for (s32 i = 0; i < 5; i++) {
+        u8* slot = *(u8**)(obj + 4 + i * 4);
+        if (slot != NULL) {
+            if (wrapped != 0) {
+                *(s32*)(slot + 0xC) = 0;
+                *(s32*)(slot + 0x10) = 0;
+            }
+            fn_801AA7D8(slot, loop, rev, *(f32*)(obj + 0x24));
+        }
+    }
+    if (oldPos != *(f32*)(obj + 0x24) && *(s32*)(obj + 0x18) != 0) {
+        fn_801AAF14(*(u8**)(obj + 0x18), oldPos, *(f32*)(obj + 0x24), loop, rev);
+    }
+    return ended;
+}
+}

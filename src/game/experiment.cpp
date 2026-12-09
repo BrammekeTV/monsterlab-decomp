@@ -1261,3 +1261,193 @@ void LoadExperiment(void) {
     LoadLevel(*(u32*)((u8*)Lab_GetHudConfig() + 0x4));
 }
 }
+
+#include "game/clip_ring.h"
+
+extern "C" {
+extern u8 lbl_80345FCC[];         // 0x80345FCC (3 floats: bar colour)
+
+extern u8 lbl_80345FD8[];         // 0x80345FD8
+
+extern u8 lbl_80345FE4[];         // 0x80345FE4
+
+extern u8 lbl_80345FF0[];         // 0x80345FF0
+
+extern f32 lbl_805FD5FC;          // 0x805FD5FC
+
+extern f32 lbl_805FD600;          // 0x805FD600 (bar width scale)
+
+extern f32 lbl_805FD604;          // 0x805FD604
+
+extern f32 lbl_805FD608;          // 0x805FD608
+
+extern f32 lbl_805FD60C;          // 0x805FD60C
+
+extern f32 lbl_805FD610;          // 0x805FD610
+
+extern f32 lbl_805FD614;          // 0x805FD614
+
+s32 WeldingOverPlate(u8* arg0);
+
+void  WeldingGunOffUpdate(ScriptCtx* a0);
+
+void  WeldingGunOnUpdate(ScriptCtx* a0);
+
+s32   WeldingOverTrench(ScriptCtx* a0);
+
+s32   WeldingOverDangerZone(void);
+
+void  WeldingResetShakeCount(u8* a3);
+
+void  WeldingUpdateShake(u8* a3);
+
+void  WeldingResetOverheatCounter(u8* a3);
+
+void  StartWeldLightingEffect(u8* a3);
+
+void  StartBrokenGunLightingEffect(u8* a3);
+
+void  StopWeldLightingEffect(u8* a3);
+
+void  WeldingGunHeatDecrease(u8* a3);
+
+s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
+
+s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
+
+extern s32 lbl_80346A68[];
+
+// Looks up the entry for the index at +0x6C in the table at +0x78 (count +0x74, span +0x70).
+// Stores the entry pointer at +0x7C and returns the entry value, or 0 when out of range.
+static s32 RingLookupEntry(u8* p) {
+    s32 idx = *(s32*)(p + 0x6C);
+    s32 val = 0;
+
+    if (idx >= 0 && *(s32*)(p + 0x70) >= 0) {
+        s32 len = *(s32*)(p + 0x74);
+        s32 hi = *(s32*)(p + 0x70);
+        s32 pos = idx;
+        s32 inRange = 0;
+
+        if (idx < len) {
+            if (hi < idx) {
+                if (idx <= hi) {
+                    pos = idx + len;
+                }
+                hi += len;
+            }
+            inRange = (idx <= pos && pos <= hi);
+        }
+        if (inRange) {
+            u8* entry = *(u8**)(p + 0x78) + idx * 4;
+            *(u8**)(p + 0x7C) = entry;
+            if (entry != NULL) {
+                val = *(s32*)entry;
+            }
+        } else {
+            *(u8**)(p + 0x7C) = NULL;
+        }
+    }
+    return val;
+}
+}
+
+extern "C" {
+// 0x80070FD8
+// Updates the three bar widgets from the value at +0x84: the first is placed directly, the
+// other two ease toward it (rise / fall per frame delta); the second is recoloured in four steps.
+void fn_80070FD8(u8* arg0) {
+    u8* screen = HudScreen(0x1, 0x634B9C91);
+    if (screen == NULL) return;
+
+    u8* w = (u8*)UIWidgetFindChild(screen, 0x1183227A);
+    if (w != NULL) {
+        *(f32*)(w + 0x68) = lbl_805FD5FC + lbl_805FD600 * *(f32*)(arg0 + 0x84);
+        WidgetShow(w, 0x18);
+    }
+
+    w = (u8*)UIWidgetFindChild(screen, 0xE8903BD7);
+    if (w != NULL) {
+        f32 target = *(f32*)(arg0 + 0x84);
+        f32 cur = *(f32*)(arg0 + 0x7C);
+        if (target > cur) {
+            *(f32*)(arg0 + 0x7C) = cur + lbl_805FD604 * *(f32*)(gWorldState + 0xC);
+        } else {
+            *(f32*)(arg0 + 0x7C) = target;
+        }
+        *(f32*)(w + 0x74) = lbl_805FD600 * *(f32*)(arg0 + 0x7C);
+        f32 v = *(f32*)(arg0 + 0x84);
+        const f32* col;
+        if (v < lbl_805FD608) {
+            col = (const f32*)lbl_80345FCC;
+        } else if (v < lbl_805FD5DC) {
+            col = (const f32*)lbl_80345FD8;
+        } else if (v < lbl_805FD610) {
+            col = (const f32*)lbl_80345FE4;
+        } else {
+            col = (const f32*)lbl_80345FF0;
+        }
+        *(f32*)(w + 0x80) = col[0];
+        *(f32*)(w + 0x84) = col[1];
+        *(f32*)(w + 0x88) = col[2];
+        *(f32*)(w + 0x8C) = lbl_805FD60C;
+        WidgetShow(w, 0x38);
+    }
+
+    w = (u8*)UIWidgetFindChild(screen, 0xCB5F5088);
+    if (w != NULL) {
+        f32 target = *(f32*)(arg0 + 0x84);
+        f32 cur = *(f32*)(arg0 + 0x80);
+        if (target < cur) {
+            f32 n = cur + lbl_805FD614 * *(f32*)(gWorldState + 0xC);
+            *(f32*)(arg0 + 0x80) = n;
+            if (n < target) *(f32*)(arg0 + 0x80) = target;
+        } else {
+            *(f32*)(arg0 + 0x80) = target;
+        }
+        *(f32*)(w + 0x74) = lbl_805FD600 * *(f32*)(arg0 + 0x80);
+        WidgetShow(w, 0x38);
+    }
+}
+
+// 0x8007919C
+// Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
+s32 fn_8007919C(void) {
+    RegisterScriptFunc("WeldingGunOffUpdate", 0x4e, (void*)WeldingGunOffUpdate);
+    RegisterScriptFunc("WeldingGunOnUpdate", 0x4e, (void*)WeldingGunOnUpdate);
+    RegisterScriptFunc("WeldingOverPlate", 0x1d, (void*)WeldingOverPlate);
+    RegisterScriptFunc("WeldingOverTrench", 0x1d, (void*)WeldingOverTrench);
+    RegisterScriptFunc("WeldingOverDangerZone", 0x1d, (void*)WeldingOverDangerZone);
+    RegisterScriptFunc("WeldingResetShakeCount", 0x4e, (void*)WeldingResetShakeCount);
+    RegisterScriptFunc("WeldingUpdateShake", 0x4e, (void*)WeldingUpdateShake);
+    RegisterScriptFunc("WeldingResetOverheatCounter", 0x4e, (void*)WeldingResetOverheatCounter);
+    RegisterScriptFunc("StartWeldLightingEffect", 0x4e, (void*)StartWeldLightingEffect);
+    RegisterScriptFunc("StartBrokenGunLightingEffect", 0x4e, (void*)StartBrokenGunLightingEffect);
+    RegisterScriptFunc("StopWeldLightingEffect", 0x4e, (void*)StopWeldLightingEffect);
+    return RegisterScriptFunc("WeldingGunHeatDecrease", 0x4e, (void*)WeldingGunHeatDecrease);
+}
+
+// 0x8009F730
+s32 fn_8009F730(u8* p) {
+    s32 val = RingLookupEntry(p);
+    s32 last;
+    s32 arg = 1;
+    s32 cnt = 0;
+
+    if (fn_800C2628(*(s32*)(p + 0x60), val) != 0) {
+        return 0;
+    }
+    if (*(s32*)(p + 0x6C) >= 0 && *(s32*)(p + 0x70) >= 0) {
+        last = *(s32*)(p + 0x70);
+        if (last < *(s32*)(p + 0x6C)) {
+            last += *(s32*)(p + 0x74);
+        }
+        arg = last - *(s32*)(p + 0x6C);
+        cnt = arg + 1;
+    }
+    if (cnt > lbl_80346A68[Experiment_GetGrade((void*)(intptr_t)arg)]) {
+        return 0;
+    }
+    return 1;
+}
+}

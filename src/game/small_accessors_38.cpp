@@ -12,10 +12,9 @@ extern u8 lbl_804FB5F8[];
 
 extern u8 lbl_8036D008[];
 
-extern u8 lbl_80388D98[];
 extern u8 lbl_80383C68[];
 extern u8 lbl_805FFB08[];
-extern u8 gScriptCtx[];
+
 extern u8 lbl_80556AE0[];
 extern u8 lbl_80412BF8[];
 extern u8 gBumpPoolBlock[];
@@ -38,9 +37,6 @@ extern "C" void section_Construct(u8* a3) {
     *(s32*)(a3 + 8) = 0;
 }
 
-// 0x8020EA34
-extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = lbl_80388D98; }
-
 // 0x801B3430
 extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
     f32 v = *(f32*)lbl_805FFB08;
@@ -48,14 +44,6 @@ extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
     *(s32*)(a3 + 4) = a4;
     *(f32*)(a3 + 8) = v;
     *(s32*)(a3 + 0x8C) = 0;
-}
-
-// Clears a byte of the second object in the table at gScriptCtx and returns that object.
-// 0x800D01C0
-extern "C" u8* fn_800D01C0(void) {
-    u8* o = *(u8**)(gScriptCtx + 4);
-    o[0xFC] = 0;
-    return o;
 }
 
 // 0x80208CDC

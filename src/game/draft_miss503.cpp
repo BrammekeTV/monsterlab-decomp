@@ -4,19 +4,11 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Virtual slot call shapes used below (the slot reads the vtable stored at the object's +0 or +0x138).
-typedef s32 (*VFnS32)(u8*);
-
 extern "C" {
 
 u8* EffectHandlePool_FreeAll(u8* arg0);
 void    FrameFx_RequestStopAll(u8* p);
 void    SessionBegin(void* session);
-
-BOOL    PropIncrementState(void* prop);
-
-u8*     fn_8006FBDC(void);
-u8*     TrackPieceGroups_PickFree(u8** obj, s32 kind);
 
 extern u8 gGame[];
 extern u8 gWorldState[];
@@ -25,8 +17,6 @@ extern "C++" u8 gFlag805FB948;
 extern u8 gScriptCtx[];
 extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
-
-extern f32 lbl_805FDE40;
 
 }
 
@@ -47,47 +37,6 @@ void fn_800084B8(void) {
         return;
     }
     SessionBegin(gGame + 0x5C8);
-}
-
-// 0x8006BA90
-// Calls the object's virtual check; if it fails, up to 10 times advances the prop state while it is not busy.
-void fn_8006BA90(u8* arg0) {
-    s32 n = 10;
-    if ((*(VFnS32*)(*(u8**)arg0 + 0x4C))(arg0) == 0) {
-        if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 3)) {
-            return;
-        }
-        for (;;) {
-            if (*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x20) {
-                break;
-            }
-            if (PropIncrementState(arg0) == 0) {
-                break;
-            }
-            n -= 1;
-            if (n == 0) {
-                break;
-            }
-        }
-    }
-}
-
-// 0x8009F66C
-// Picks the next state for the record: state 0 when the target flag is set or the timer is positive, else 2.
-void fn_8009F66C(u8* arg0) {
-    if (fn_8006FBDC() == NULL) {
-        s32 k = *(s32*)(arg0 + 0x14);
-        *(s32*)(arg0 + 0x14) = k + 1;
-        TrackPieceGroups_PickFree((u8**)arg0, 0);
-        return;
-    }
-    if (*(f32*)(fn_8006FBDC() + 0xCD0) > lbl_805FDE40) {
-        s32 k2 = *(s32*)(arg0 + 0x14);
-        *(s32*)(arg0 + 0x14) = k2 + 1;
-        TrackPieceGroups_PickFree((u8**)arg0, 0);
-        return;
-    }
-    TrackPieceGroups_PickFree((u8**)arg0, 2);
 }
 
 // 0x800D7F24

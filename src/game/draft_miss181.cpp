@@ -90,19 +90,6 @@ s32 FSMTransition_AllowsState(u8* p, s32 id) {
     return 0;
 }
 
-// 0x801C79A4
-// Records how many of the two slots at +0x28/+0x2C are in use (0..2), flags that slot, and stores the count at +0x24.
-s32 fn_801C79A4(u8* p) {
-    s32 n = 0;
-    if (*(s32*)(p + 0x28) != -1) {
-        n = 1;
-        if (*(s32*)(p + 0x2C) != -1) n = 2;
-    }
-    *(s32*)(p + n * 4 + 0x28) = 1;
-    *(s32*)(p + 0x24) = n;
-    return n;
-}
-
 // 0x801D0B48
 // Clears the back-link of each entry in the list at +0x90, releases the list and the handle at +0x94,
 // then frees the item at +0x60 and decrements the counter at +0x64.

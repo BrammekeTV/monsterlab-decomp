@@ -720,3 +720,109 @@ void ShowConversationPopup(u32 /*character*/, s32 textId) {   // script signatur
     UIText_SetString_TextID(0xF8F01FECU, textId);
 }
 }
+
+extern u8*          gEventTargetList;                // 0x805FB2E8 (list of 0x40 event targets, count at +0x104)
+
+extern "C" {
+extern u8 lbl_803C5478[];  // 0x803C5478 (3-float record)
+
+extern u8 lbl_803C5488[];  // 0x803C5488 (3-float record)
+
+extern f32 lbl_805FD2F0;  // 0x805FD2F0
+
+extern f32 lbl_805FD2F4;  // 0x805FD2F4
+
+extern f32 lbl_805FD2F8;  // 0x805FD2F8
+
+extern f32 lbl_805FD2FC;  // 0x805FD2FC
+}
+
+// 0x8001B094
+extern "C" s32 fn_8001B094(u8* a3) {
+    return *(s32*)(a3 + 0x42C);
+}
+
+// 0x8001B09C
+extern "C" void fn_8001B09C(u8* a3, s32 a4) {
+    u8* p = *(u8**)(a3 + 0x24);
+    u8* q = *(u8**)p;
+    *(u32*)(q + 0x28) |= 0x200u;
+    *(s32*)(a3 + 0x42C) = a4;
+}
+
+extern "C" {
+// 0x80052398
+// Sets the record {a, b, a} from two constants.
+void fn_80052398(void) {
+    f32 a = lbl_805FD2F0;
+    f32 b = lbl_805FD2F4;
+    *(f32*)(lbl_803C5478 + 0x0) = a;
+    *(f32*)(lbl_803C5478 + 0x4) = b;
+    *(f32*)(lbl_803C5478 + 0x8) = a;
+}
+
+// 0x800524E4
+// Sets the record {a, b, a} from two constants.
+void fn_800524E4(void) {
+    f32 a = lbl_805FD2F8;
+    f32 b = lbl_805FD2FC;
+    *(f32*)(lbl_803C5488 + 0x0) = a;
+    *(f32*)(lbl_803C5488 + 0x4) = b;
+    *(f32*)(lbl_803C5488 + 0x8) = a;
+}
+}
+
+// 0x80052504
+extern "C" void fn_80052504(u8* a3) {
+    *(s32*)(a3 + 0x0) = 0;
+    *(s32*)(a3 + 0x4) = 0;
+    *(s32*)(a3 + 0x8) = 0;
+    *(s32*)(a3 + 0xC) = 0;
+    *(s32*)(a3 + 0x10) = 0;
+    *(s32*)(a3 + 0x14) = 0;
+    *(u8*)(a3 + 0x18) = 1;
+    *(u8*)(a3 + 0x19) = 0;
+}
+
+// 0x801265F4
+extern "C" u8* fn_801265F4(void) {
+    u8* p = gEventTargetList;
+    if (p == 0) return p;
+    p[0x10C] = 0;
+    return p;
+}
+
+extern "C" {
+// 0x80126718
+// Resets the state block: a few counters, the 0x100-byte table at +0x0 and the words at +0x118..+0x13C.
+void EventTargetList_Reset(u8* arg0) {
+    *(s32*)(arg0 + 0x140) = 4;
+    *(s32*)(arg0 + 0x144) = 4;
+    *(s32*)(arg0 + 0x148) = 0;
+    *(s32*)(arg0 + 0x110) = 0;
+    *(s32*)(arg0 + 0x114) = 0;
+    *(s32*)(arg0 + 0x108) = 0;
+    *(s32*)(arg0 + 0x100) = 0;
+    *(s32*)(arg0 + 0x104) = 0x40;
+    for (s32 off = 0; off < 0x100; off += 4) {
+        *(s32*)(arg0 + off) = 0;
+    }
+    for (s32 off = 0x118; off <= 0x13C; off += 4) {
+        *(s32*)(arg0 + off) = 0;
+    }
+}
+
+// 0x80126808
+// Fires event 0x7E57AD29 at the next pending target of the list at gEventTargetList (index at
+// +0x104, 0x40 = done) and marks the list as finished.
+void EventTargetList_FireNext(void) {
+    u8* list = gEventTargetList;
+    if (list != NULL) {
+        s32 idx = *(s32*)(list + 0x104);
+        if (idx < 0x40) {
+            EventSend(gEventMgr, *(void**)(list + idx * 4), NULL, 0x7E57AD29u, 0, 0, 1, 1);
+            *(s32*)(list + 0x104) = 0x40;
+        }
+    }
+}
+}

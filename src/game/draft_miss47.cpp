@@ -29,8 +29,6 @@ void   Camera_RestoreSavedAspect(void);
 void   fclose(void* obj);
 void*  UTF8ToUCS2String(const char* path, const char* mode);             // 0x80333D50 (fopen)
 
-void   operator_delete(void* p);                                    // 0x801D426C
-
 extern u8   gCamera[];
 extern u8   gParticleEffectMgr[];
 
@@ -38,7 +36,6 @@ extern char gStrEndTest[];
 
 extern u32  gViewMatrixMode;
 
-extern u8*  lbl_805FB488;
 extern u8   gGXShadowFlags;
 
 extern "C" u8*  gMainView;
@@ -195,55 +192,6 @@ void fn_8014474C(u8* arg0, f32* arg1) {
     arg1[1] = q1 * inv;
     arg1[2] = q2 * inv;
     arg1[3] = q3 * inv;
-}
-
-// 0x80146FD8
-// Base destructor: unregisters the object from the global table at lbl_805FB488 (count at +0xA0,
-// pointers from +0x20, compacting the list) when its id (u16 at +0) is nonzero, then frees if
-// del > 0. Returns the object.
-u8* fn_80146FD8(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        if (*(s32*)(arg0 + 0x4) != 0) {
-            u16 id = *(u16*)(arg0 + 0x0);
-            *(s32*)(arg0 + 0x4) = 0;
-            *(s32*)(arg0 + 0x8) = 1;
-            s32 found = (id != 0);
-            if (found) {
-                s32 f = 0;
-                u8* t = lbl_805FB488;
-                if (t != NULL) {
-                    u32 n = *(u32*)(t + 0xA0);
-                    for (u32 i = 0; i < n; i++) {
-                        if (*(u8**)(t + 0x20 + i * 4) == arg0) {
-                            f = 1;
-                            break;
-                        }
-                    }
-                }
-                found = (f != 0);
-            }
-            if (found && lbl_805FB488 != NULL) {
-                u8* t = lbl_805FB488;
-                u32 n = *(u32*)(t + 0xA0);
-                for (u32 i = 0; i < n; i++) {
-                    if (*(u8**)(t + 0x20 + i * 4) == arg0) {
-                        u8* slot = t + i * 4;
-                        *(void**)(slot + 0x20) = NULL;
-                        *(u32*)(t + 0xA0) = *(u32*)(t + 0xA0) - 1;
-                        while (i < *(u32*)(t + 0xA0)) {
-                            *(void**)(slot + 0x20) = *(void**)(slot + 0x24);
-                            i++;
-                            slot += 4;
-                        }
-                        *(void**)(t + *(u32*)(t + 0xA0) * 4 + 0x20) = NULL;
-                        break;
-                    }
-                }
-            }
-        }
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 }  // extern "C"

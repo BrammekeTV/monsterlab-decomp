@@ -13,47 +13,6 @@ extern "C" void fn_800C176C(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x8) = *(f32*)(record + 0x64);
 }
 
-// 0x800C121C
-// Returns the dot product of the vectors a3 and a4 (three floats each), summed as (x0 + x1) + x2.
-extern "C" f32 fn_800C121C(u8* a3, u8* a4) {
-    f32 p0 = *(f32*)(a3 + 0x0) * *(f32*)(a4 + 0x0);
-    f32 p1 = *(f32*)(a3 + 0x4) * *(f32*)(a4 + 0x4);
-    f32 p2 = *(f32*)(a3 + 0x8) * *(f32*)(a4 + 0x8);
-    return (p0 + p1) + p2;
-}
-
-// 0x8016B6DC
-// Returns the word that the pointer at +0x4 refers to when the distance from the pointer at +0x0 to it
-// (signed) is below the value at +0x8; otherwise 0.
-extern "C" s32 ChunkReader_CurrentId(u8* a3) {
-    u8* cur = *(u8**)(a3 + 0x4);
-    s32 dist = (s32)(*(u32*)(a3 + 0x4) - *(u32*)(a3 + 0x0));
-    if (dist < *(s32*)(a3 + 0x8)) {
-        return *(s32*)cur;
-    }
-    return 0;
-}
-
-// 0x8016B704
-// Moves the cursor at +0x4 past a 4-byte header and the record it announces: the cursor is advanced by 4,
-// then by 4 plus the word at the new cursor.
-extern "C" void ChunkReader_Next(u8* a3) {
-    u8* cur = *(u8**)(a3 + 0x4) + 4;
-    *(u8**)(a3 + 0x4) = cur;
-    u32 size = *(u32*)cur;
-    *(u8**)(a3 + 0x4) = cur + 4 + size;
-}
-
-// 0x8019552C
-// Returns the address of entry [index] (stride at +0x8) of the table at +0x10, where index is a4; 0 when the
-// index is negative or not below the count at +0x4.
-extern "C" u8* StridedArray_GetAt(u8* a3, s32 a4) {
-    if (a4 >= 0 && a4 < *(s32*)(a3 + 0x4)) {
-        return (*(u8**)(a3 + 0x10) + a4 * *(s32*)(a3 + 0x8));
-    }
-    return 0;
-}
-
 // 0x801A1208
 // Returns the word at +0x144 when it is set. Otherwise returns the word that the pointer at +0x140 refers
 // to, or 0 when that pointer is NULL.
@@ -67,32 +26,6 @@ extern "C" ScriptValue fn_801A1208(u8* a3) {
         return *(s32*)second;
     }
     return 0;
-}
-
-// 0x801AAEE4
-// Copies the words at +0x4, +0x8, +0xC and +0x10 of a4 into a3, clears the byte at +0x0 of a3; returns 0.
-extern "C" s32 fn_801AAEE4(u8* a3, u8* a4) {
-    *(s32*)(a3 + 0x8) = *(s32*)(a4 + 0x8);
-    *(s32*)(a3 + 0xC) = *(s32*)(a4 + 0xC);
-    *(s32*)(a3 + 0x10) = *(s32*)(a4 + 0x10);
-    *(u8*)(a3 + 0x0) = 0;
-    *(s32*)(a3 + 0x4) = *(s32*)(a4 + 0x4);
-    return 0;
-}
-
-// 0x801B70F8
-// Sets the flag 0x80 in the word at +0x2C of the object at +0x4 when a4 is not 0, clears it otherwise. Returns
-// that object.
-extern "C" u8* fn_801B70F8(u8* a3, s32 a4) {
-    u8* obj = *(u8**)(a3 + 0x4);
-    u32 flags = *(u32*)(obj + 0x2C);
-    if (a4 != 0) {
-        flags |= 0x80u;
-    } else {
-        flags &= ~0x80u;
-    }
-    *(u32*)(obj + 0x2C) = flags;
-    return obj;
 }
 
 // 0x801CB944

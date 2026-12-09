@@ -10,22 +10,6 @@ extern "C" void fn_8013244C(u8* a3) {
     *(u32*)(a3 + 0x290) = 0;
 }
 
-// 0x80146FB8
-extern "C" void fn_80146FB8(u8* a3) {
-    *(u16*)(a3 + 0x0) = 0;
-    *(u16*)(a3 + 0x2) = 0;
-    *(u16*)(a3 + 0x0) = 1;
-    *(u32*)(a3 + 0x4) = 0;
-}
-
-// 0x80147130
-extern "C" void fn_80147130(u8* a3) {
-    *(u16*)(a3 + 0x0) = 0;
-    *(u16*)(a3 + 0x2) = 0;
-    *(u16*)(a3 + 0x0) = 2;
-    *(u32*)(a3 + 0x4) = 0;
-}
-
 // 0x8016EB34
 extern "C" void fn_8016EB34(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
@@ -112,16 +96,4 @@ extern "C" u32 fn_8016A768(u8* a3) {
     u32 count = *(u32*)(a3 + 0xC);
     u32 head = ((count << 2) + 0x37) & ~0xFu;
     return head + *(u32*)(a3 + 0x18) * count;
-}
-
-// 0x8018DEE0
-extern "C" u32 fn_8018DEE0(u8* a3) {
-    return *(u32*)(a3 + 0x7C) != 0;
-}
-
-// 0x8018C47C
-extern "C" u8* fn_8018C47C(u8* a3) {
-    u8* outer = *(u8**)a3;
-    u8* inner = *(u8**)(outer + 0x14);
-    return *(u8**)(inner + 0x14);
 }

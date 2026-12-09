@@ -10,7 +10,7 @@ void   operator_delete(void* p);                        // 0x801D426C
 void*  memset(void* p, int c, unsigned long n);
 void*  MemAllocCounted(s32 n);                              // 0x801D40E0
 void   FrameCallbacks_Add(u8* cb);                             // 0x80142878
-void   FrameCallbacks_Remove(u8* cb);                             // 0x80142898
+
 void   fn_801B327C(void);                               // 0x801B327C
 void   Fog_ApplyRecord(u8* cam);                            // 0x801D7F18
 
@@ -97,49 +97,9 @@ void fn_801B313C(void) {
     FrameCallbacks_Add((u8*)fn_801B327C);
 }
 
-// 0x801B31F0
-void fn_801B31F0(void) {
-    FrameCallbacks_Remove((u8*)fn_801B327C);
-    u8* list = (u8*)lbl_805FB6A0;
-    if (list != NULL) {
-        FreeSlotList(list);
-        lbl_805FB6A0 = NULL;
-    }
-}
-
 // 0x801BC870
 void fn_801BC870(void) {
     memset(lbl_80478470, 0, 0x100);
-}
-
-// Looks up key in the sorted table (flag at +0x20 set) or scans it linearly; returns the entry or NULL.
-// 0x801C3DB8
-u8* fn_801C3DB8(u8* arg0, u32 arg1) {
-    u8* base = *(u8**)(arg0 + 0x1C);
-    if (*(u8*)(arg0 + 0x20) != 0) {
-        s32 lo = -1;
-        s32 hi = *(s32*)(arg0 + 0x18);
-        while (hi - lo > 1) {
-            s32 sum = hi + lo;
-            s32 mid = (sum + (s32)((u32)sum >> 31)) >> 1;
-            if (arg1 <= *(u32*)(base + (mid << 7))) {
-                hi = mid;
-            } else {
-                lo = mid;
-            }
-        }
-        if (arg1 == *(u32*)(base + (hi << 7))) {
-            return base + (hi << 7);
-        }
-        return NULL;
-    }
-    s32 count = *(s32*)(arg0 + 0x18);
-    for (s32 i = 0; i < count; i++) {
-        if (arg1 == *(u32*)(base + (i << 7))) {
-            return base + (i << 7);
-        }
-    }
-    return NULL;
 }
 
 // 0x801C64E8

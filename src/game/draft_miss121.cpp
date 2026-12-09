@@ -4,24 +4,6 @@
 // Callees and globals (prototypes match the other files that declare them).
 extern "C" {
 
-f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
-u64    TimeStamp_ElapsedMicros(u8* timer);                          // 0x801425DC (64-bit timer read)
-
-extern u8   gPlayTimeTimer[];                             // 0x805FB768 (timer object)
-
-extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
-extern f32  lbl_805F95E0;                               // 0x805F95E0
-extern f32  gFrameTime;
-extern f32  gEventMgrTimeStep;
-extern f32  lbl_805FB920;
-extern f32  lbl_805FB924;
-extern s32  gPlayTimeHi;                               // timer high word
-extern u32  gPlayTimeLo;                               // timer low word
-extern u8   lbl_805FB930;                               // timer-averaging flag
-extern f32  lbl_80600088;                               // 1000000.0f
-extern f32  lbl_80600090;                               // lower clamp
-extern f32  lbl_8060008C;                               // upper clamp (0.125f)
-
 }
 
 extern "C" {
@@ -36,33 +18,6 @@ void fn_8000B98C(u8* p) {
         }
     }
     *(s32*)(p + 0x148) = *(s32*)(p + 0x148) | *(s32*)(p + 0x14C);
-}
-
-// 0x801F0564
-// Per-frame timer update: measures the 64-bit timer delta since the previous call,
-// converts it to a clamped float interval (lbl_805FB920, max 0.125) and refreshes the
-// smoothed values gEventMgrTimeStep/918 (when lbl_805FB930 is 0) and lbl_805F95E0.
-void PlayTimeStopwatch_Update(void) {
-    u64 now = TimeStamp_ElapsedMicros(gPlayTimeTimer);
-    u64 old = ((u64)(u32)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
-    u64 delta = now - old;
-    u64 stamp = TimeStamp_ElapsedMicros(gPlayTimeTimer);
-    gPlayTimeHi = (s32)(stamp >> 32);
-    gPlayTimeLo = (u32)stamp;
-    lbl_805FB920 = (__cvt_ull_flt(delta) * lbl_805F97F0) / lbl_80600088;
-    f32 rate = (lbl_805F97F0 * __cvt_ull_flt(TimeStamp_ElapsedMicros(gPlayTimeTimer))) / lbl_80600088;
-    lbl_805FB924 = rate;
-    if (lbl_805FB920 < lbl_80600090) {
-        lbl_805FB920 = lbl_8060008C;
-    }
-    if (lbl_805FB920 > lbl_8060008C) {
-        lbl_805FB920 = lbl_8060008C;
-    }
-    if (lbl_805FB930 == 0) {
-        gEventMgrTimeStep = rate * lbl_805F97F0;
-        gFrameTime = lbl_805FB920 * lbl_805F97F0;
-    }
-    lbl_805F95E0 = gFrameTime;
 }
 
 }  // extern "C"

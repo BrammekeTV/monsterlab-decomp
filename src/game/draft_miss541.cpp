@@ -31,15 +31,6 @@ u8* fn_801ACB3C(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x801BBEE4
-// Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* fn_801BBEE4(u8* arg0, s32 arg1) {
-    if (arg0 != 0 && arg1 > 0) {
-        operator_delete(arg0);
-    }
-    return arg0;
-}
-
 // 0x801BC5B0
 // Free the block if it exists and the delete flag asks for it; returns the pointer.
 u8* FSMEmptyNode_Delete(u8* arg0, s32 arg1) {

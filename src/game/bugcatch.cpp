@@ -1559,3 +1559,39 @@ extern "C" void BugCatchTarget_SetCaught(u8* a3, u8* a4) {
     }
     *(f32*)(a3 + 0x10) = lbl_805FCAAC;
 }
+
+#include "revolution.h"
+
+extern "C" {
+extern f32 lbl_806001DC;
+}
+
+// 0x8002A178
+extern "C" void fn_8002A178(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x11C) = a4;
+}
+
+// 0x8002A8CC
+extern "C" void fn_8002A8CC(void) {
+    lbl_805FAFC8 = 5;
+}
+
+extern "C" {
+// 0x801F903C
+// Sets the 26 floats at +0x2B4..+0x318 to farg0 when the vector arg1 is zero; otherwise sets the
+// entry at +0x2B4 + 4*i to farg0 for every i whose 3-float record at +0xA8 + 12*i equals arg1.
+void fn_801F903C(u8* arg0, f32* arg1, f32 farg0) {
+    if (arg1[0] == lbl_806001DC && arg1[1] == lbl_806001DC && arg1[2] == lbl_806001DC) {
+        for (s32 off = 0x2B4; off <= 0x318; off += 4) {
+            *(f32*)(arg0 + off) = farg0;
+        }
+        return;
+    }
+    for (s32 i = 0; i < *(s32*)(arg0 + 0x1E0); i++) {
+        f32* ent = (f32*)(arg0 + 0xA8 + i * 0xC);
+        if (arg1[0] == ent[0] && arg1[1] == ent[1] && arg1[2] == ent[2]) {
+            *(f32*)(arg0 + 0x2B4 + i * 4) = farg0;
+        }
+    }
+}
+}

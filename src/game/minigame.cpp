@@ -6006,3 +6006,400 @@ void CatchMinigame_Start(u8* arg0) {
     }
 }
 }
+
+extern "C" {
+void    CameraSetFov(void* camera, f32 fov);                            // 0x801D8ACC
+
+f64     fn_8033E8EC(f64 x);
+
+extern u8  gCamera[];      // 0x8047C640 (camera)
+
+extern f32 lbl_805FD5E0;        // 0x805FD5E0
+
+extern f32 lbl_805FD5E4;        // 0x805FD5E4
+
+extern f32 lbl_805FD5E8;        // 0x805FD5E8
+
+extern f32 lbl_805FD5EC;        // 0x805FD5EC
+
+void Challenge_PlayChatter2(void);                                   // 0x80023160
+
+extern u8 lbl_803C4CC8[];           // 0x803C4CC8
+
+extern u8 lbl_803C4D54[];           // 0x803C4D54
+
+extern f32 lbl_805FC93C;  // 0x805FC93C (float constant)
+
+extern f32 lbl_805FCBB0;  // 0x805FCBB0 (float constant)
+
+extern f32 lbl_805FCBC0;  // 0x805FCBC0 (float constant)
+
+void ResetCounter(void);
+}
+
+extern u8  lbl_80357504[];       // script name "CheckBugSound"
+
+extern u8  lbl_80357514[];       // script name "ResetCounter"
+
+extern "C" {
+u32   MachineIsOn(void);
+
+void  FieldRepairParticleOn(void);
+
+void  FieldRepairParticleUpdate(void);
+
+void  FieldRepairParticleOff(void);
+
+void  PlayHealthRecoverySound(void);
+}
+
+extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
+
+extern void* gBugCatching;        // 0x805FAFC0 (bug-catching object)
+
+extern "C" void Challenge_PlayChatter0(void);                    // 0x80022E10
+
+extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
+
+extern u8* lbl_805FAFB0;
+
+extern "C" {
+s32 CheckBugSound(void);  // 0x800291C8
+
+s32 IsFull(void);  // 0x8002D54C
+
+s32 IsNewlyFull(void);  // 0x8002D588
+
+s32 IsSpinning(void);  // 0x8002D610
+
+s32 NeedWheelSound(void);  // 0x8002D644
+}
+
+extern "C" void HighlightSelected(void);  // 0x8002D6D4
+
+extern "C" {
+s32 StoppedSpinning(void);  // 0x8002DDC0
+}
+
+// The next two start a chatter line when a count of the challenge object is even and above 1.
+// 0x800258C0
+extern "C" void GraveDigging_PlayChatter0(void) {
+    s32 n = *(s32*)(lbl_805FAFB0 + 0xC4);
+    if (n % 2 != 0) return;
+    if (n <= 1) return;
+    Challenge_PlayChatter0();
+}  // lint:ok Challenge_PlayChatter0 is fn_80022E10 in the asm
+
+// 0x800258EC
+extern "C" void GraveDigging_PlayChatter1(void) {
+    s32 n = *(s32*)(lbl_805FAFB0 + 0xAF0);
+    if (n % 2 != 0) return;
+    if (n <= 1) return;
+    Challenge_PlayChatter1();
+}  // lint:ok Challenge_PlayChatter1 is fn_80022F28 in the asm
+
+extern "C" {
+// 0x80025918
+void GraveDigging_PlayChatter2(u8* arg0) {
+    s32 mode;
+
+    mode = (s32)*(f32*)(arg0 + 0x6C);
+    if ((mode == 0xF && *(s32*)(arg0 + 0xE8) > 2 && *(u8*)(arg0 + 0xB10) == 0) ||
+        (mode == 0x7 && *(s32*)(arg0 + 0xE8) > 1 && *(u8*)(arg0 + 0xB11) == 0)) {
+        if (*(u8*)(arg0 + 0xB10) == 0) {
+            *(u8*)(arg0 + 0xB10) = 1;
+        } else {
+            *(u8*)(arg0 + 0xB11) = 1;
+        }
+        Challenge_PlayChatter2();
+    }
+}
+
+// 0x800259B8
+void fn_800259B8(void) {
+    u8* g = lbl_803C4CC8;
+    *(f32*)(g + 0x0) = lbl_805FC928;
+    *(f32*)(g + 0x4) = lbl_805FC93C;
+    *(f32*)(g + 0x8) = lbl_805FC928;
+}
+}
+
+// 0x8002896C
+extern "C" void fn_8002896C(void) {
+    fn_800222F0();
+}
+
+// 0x80029160
+extern "C" void fn_80029160(void) {
+    fn_800223EC();
+}
+
+// 0x80029168
+extern "C" void fn_80029168(void) {
+    fn_8002238C();
+}
+
+// 0x8002916C
+extern "C" void fn_8002916C(void) {
+    fn_80022390();
+}
+
+// 0x80029174
+extern "C" void fn_80029174(void) {
+    fn_800223D4();
+}
+
+// 0x80029178
+extern "C" void fn_80029178(void) {
+    fn_800223D8();
+}
+
+extern "C" {
+// 0x8002917C
+s32 RegisterBugCatchingScriptFuncs(void) {
+    RegisterScriptFunc((const char*)lbl_80357504, 0x1D, (void*)CheckBugSound);
+    return RegisterScriptFunc((const char*)lbl_80357514, 0x4E, (void*)ResetCounter);
+}
+
+// 0x800291C8
+// Bug-catching sound/state step: tracks the deltas of two counters, plays a sound for a catch and
+// returns a state code (0..3 from the first delta, 4 on a third consecutive tick, 5/6 on catches).
+s32 CheckBugSound(void) {
+    u8* g = (u8*)gBugCatching;
+    *(u8*)(g + 0xfd) = 1;
+    g = (u8*)gBugCatching;
+    s32 c0 = *(s32*)(g + 0xec);
+    s32 prev0 = *(s32*)(g + 0x114);
+    s32 prev1 = *(s32*)(g + 0x118);
+    s32 c1 = *(s32*)(g + 0xf0);
+    s32 d0 = c0 - prev0;
+    *(s32*)(g + 0x114) = c0;
+    s32 d1 = c1 - prev1;
+    g = (u8*)gBugCatching;
+    *(s32*)(g + 0x118) = *(s32*)(g + 0xf0);
+    if (d0 > 0 && d1 == 0) {
+        g = (u8*)gBugCatching;
+        *(s32*)(g + 0xf4) = *(s32*)(g + 0xf4) + 1;
+        g = (u8*)gBugCatching;
+        if (*(s32*)(g + 0xf4) > 2) {
+            *(s32*)(g + 0xf4) = 0;
+            return 4;
+        }
+    } else {
+        *(s32*)((u8*)gBugCatching + 0xf4) = 0;
+    }
+    if (d1 == 1) {
+        PlaySound(0xC1705E2Du, 0, 0, 0, 0, 0);
+    } else if (d1 > 1) {
+        PlaySound(0xC93756EAu, 0, 0, 0, 0, 0);
+    }
+    if (d1 <= 0) {
+        if (d0 == 3) return 2;
+        if (d0 > 3) return 3;
+        if (d0 == 0) return 0;
+        if (d0 > 0) return 1;
+        return 3;
+    }
+    return (d1 == 1) ? 5 : 6;
+}
+
+// 0x8002D400
+// Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
+s32 fn_8002D400(void) {
+    RegisterScriptFunc("MachineIsOn", 0x1d, (void*)MachineIsOn);
+    RegisterScriptFunc("IsFull", 0x1d, (void*)IsFull);
+    RegisterScriptFunc("IsNewlyFull", 0x1d, (void*)IsNewlyFull);
+    RegisterScriptFunc("IsSpinning", 0x1d, (void*)IsSpinning);
+    RegisterScriptFunc("NeedWheelSound", 0x1d, (void*)NeedWheelSound);
+    RegisterScriptFunc("StoppedSpinning", 0x1d, (void*)StoppedSpinning);
+    RegisterScriptFunc("HighlightSelected", 0x4e, (void*)HighlightSelected);
+    RegisterScriptFunc("FieldRepairParticleOn", 0x4e, (void*)FieldRepairParticleOn);
+    RegisterScriptFunc("FieldRepairParticleUpdate", 0x4e, (void*)FieldRepairParticleUpdate);
+    RegisterScriptFunc("FieldRepairParticleOff", 0x4e, (void*)FieldRepairParticleOff);
+    return RegisterScriptFunc("PlayHealthRecoverySound", 0x4e, (void*)PlayHealthRecoverySound);
+}
+
+// 0x8002D54C
+s32 IsFull(void) {
+    u8* g = lbl_805FAFD8;
+    if (g == NULL) {
+        return 0;
+    }
+    u8* e = g + *(s32*)(g + 0xA8) * 0x28;
+    return *(f32*)(e + 0x108) >= lbl_805FCBC0;
+}
+
+// 0x8002D588
+s32 IsNewlyFull(void) {
+    u8* g = lbl_805FAFD8;
+    if (g == NULL) {
+        return 0;
+    }
+    u8* e = g + *(s32*)(g + 0xA8) * 0x28;
+    if (!(*(f32*)(e + 0x108) >= lbl_805FCBC0)) {
+        return 0;
+    }
+    g = lbl_805FAFD8;
+    e = g + *(s32*)(g + 0xA8) * 0x28;
+    if (*(u8*)(e + 0x110) != 0) {
+        return 0;
+    }
+    *(u8*)(e + 0x110) = 1;
+    return 1;
+}
+
+// 0x8002D610
+s32 IsSpinning(void) {
+    u8* g = lbl_805FAFD8;
+    if (g == NULL) {
+        return 0;
+    }
+    f32 v = *(f32*)(g + 0xAC);
+    if (v < 0.0f) {
+        v = -v;
+    }
+    return v > lbl_805FCBB0;
+}
+
+// 0x8002D644
+s32 NeedWheelSound(void) {
+    u8* g = lbl_805FAFD8;
+    if (g == NULL) {
+        return 0;
+    }
+    s32 a = (s32)*(f32*)(g + 0x74);
+    s32 b = (s32)*(f32*)(g + 0x6C);
+    if (a == b) {
+        return 0;
+    }
+    f32 v = *(f32*)(g + 0xAC);
+    if (v < 0.0f) {
+        v = -v;
+    }
+    return v > lbl_805FCBB0;
+}
+}
+
+// 0x8002D6D4
+extern "C" void HighlightSelected(void) {}
+
+extern "C" {
+// 0x8002DDC0
+s32 StoppedSpinning(void) {
+    u8* obj = lbl_805FAFD8;
+    f32 v;
+
+    if (obj == NULL) {
+        return 0;
+    }
+    v = *(f32*)(obj + 0xAC);
+    if (v < 0.0f) {
+        v = -v;
+    }
+    if (v > lbl_805FCBB0) {
+        *(s32*)(obj + 0x90) = 1;
+        return 0;
+    }
+    if (*(s32*)(obj + 0x90) != 0) {
+        *(s32*)(obj + 0x90) = 0;
+        return 1;
+    }
+    *(s32*)(obj + 0x90) = 0;
+    return 0;
+}
+
+// 0x8002DE7C
+void fn_8002DE7C(void) {
+    u8* g = lbl_803C4D54;
+    *(f32*)(g + 0x0) = lbl_805FCBB0;
+    *(f32*)(g + 0x4) = lbl_805FCBC0;
+    *(f32*)(g + 0x8) = lbl_805FCBB0;
+}
+}
+
+// 0x800317A4
+extern "C" void fn_800317A4(void) {
+    fn_800222F0();
+}
+
+// 0x80031F0C
+extern "C" void fn_80031F0C(void) {
+    fn_80022390();
+}
+
+// 0x80031F10
+extern "C" void fn_80031F10(void) {
+    fn_800223D8();
+}
+
+// 0x80031F14
+extern "C" void fn_80031F14(void) {
+    fn_8002238C();
+}
+
+// 0x80031F18
+extern "C" void fn_80031F18(void) {
+    fn_800223D4();
+}
+
+// 0x80034388
+extern "C" void fn_80034388(void) {
+    fn_80022390();
+}
+
+// 0x800344B0
+extern "C" void fn_800344B0(void) {
+    fn_800223D8();
+}
+
+// 0x8003A09C
+extern "C" void fn_8003A09C(void) {
+    fn_80022390();
+}
+
+// 0x8003A268
+extern "C" void fn_8003A268(void) {
+    fn_800223D4();
+}
+
+// 0x8003A26C
+extern "C" void fn_8003A26C(void) {
+    fn_8002238C();
+}
+
+// 0x8003A270
+extern "C" void fn_8003A270(void) {
+    fn_800222F0();
+}
+
+// 0x8003A274
+extern "C" void fn_8003A274(void) {
+    fn_800223D8();
+}
+
+// 0x8006D248
+extern "C" void fn_8006D248(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x268) = a4;
+}
+
+extern "C" {
+// Sets the camera FOV from a vertical distance-style value.
+// 0x8006FB68
+void fn_8006FB68(u8* p, f32 v) {
+    f32 r = (f32)fn_8033E8EC((f64)(lbl_805FD5E0 / v));
+    CameraSetFov(gCamera, lbl_805FD5E8 * (lbl_805FD5EC * (lbl_805FD5E4 * r)));
+}
+
+// 0x801C79A4
+// Records how many of the two slots at +0x28/+0x2C are in use (0..2), flags that slot, and stores the count at +0x24.
+s32 fn_801C79A4(u8* p) {
+    s32 n = 0;
+    if (*(s32*)(p + 0x28) != -1) {
+        n = 1;
+        if (*(s32*)(p + 0x2C) != -1) n = 2;
+    }
+    *(s32*)(p + n * 4 + 0x28) = 1;
+    *(s32*)(p + 0x24) = n;
+    return n;
+}
+}

@@ -9,8 +9,6 @@ extern f32 lbl_805FFC70;  // 0x805FFC70 (float constant, zero)
 extern f32 lbl_805FFC80;  // 0x805FFC80 (float constant, zero)
 extern f32 lbl_805FFCA0;  // 0x805FFCA0 (float constant, +epsilon)
 extern f32 lbl_805FFCA4;  // 0x805FFCA4 (float constant, -epsilon)
-extern f32 lbl_805FFCA8;  // 0x805FFCA8 (float constant, 0.0)
-extern f32 lbl_805FFCAC;  // 0x805FFCAC (float constant, 1.0)
 
 // Distance from point arg2 to the box centred at arg0 with half extents arg1:
 // negative (largest axis penetration) when inside, else the distance to the box.
@@ -151,42 +149,6 @@ s32 fn_801C34CC(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
     *(f32*)(arg4 + 0x4) = cy;
     *(f32*)(arg4 + 0x8) = cz;
     return 0;
-}
-
-// Closest point on the segment arg1 -> arg2 to arg0: projection as in fn_801C34CC, then clamped
-// to the end points by t. Returns -1 if arg3 is null or the segment is degenerate.
-// 0x801C3624
-s32 fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
-    s32 r = -1;
-    if (arg3) {
-        f32 abx = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
-        f32 aby = *(f32*)(arg2 + 0x4) - *(f32*)(arg1 + 0x4);
-        f32 abz = *(f32*)(arg2 + 0x8) - *(f32*)(arg1 + 0x8);
-        f32 apx = *(f32*)(arg0 + 0x0) - *(f32*)(arg1 + 0x0);
-        f32 apy = *(f32*)(arg0 + 0x4) - *(f32*)(arg1 + 0x4);
-        f32 apz = *(f32*)(arg0 + 0x8) - *(f32*)(arg1 + 0x8);
-        f32 len2 = abz * abz + (abx * abx + aby * aby);
-        if (len2 <= lbl_805FFCA0 && len2 >= lbl_805FFCA4) return -1;
-        f32 t = (apz * abz + (apx * abx + apy * aby)) / len2;
-        f32 cx = *(f32*)(arg1 + 0x0) + abx * t;
-        f32 cy = *(f32*)(arg1 + 0x4) + aby * t;
-        f32 cz = *(f32*)(arg1 + 0x8) + abz * t;
-        *arg3 = t;
-        *(f32*)(arg4 + 0x0) = cx;
-        *(f32*)(arg4 + 0x4) = cy;
-        *(f32*)(arg4 + 0x8) = cz;
-        r = 0;
-        if (*arg3 < lbl_805FFCA8) {
-            *(f32*)(arg4 + 0x0) = *(f32*)(arg1 + 0x0);
-            *(f32*)(arg4 + 0x4) = *(f32*)(arg1 + 0x4);
-            *(f32*)(arg4 + 0x8) = *(f32*)(arg1 + 0x8);
-        } else if (*arg3 > lbl_805FFCAC) {
-            *(f32*)(arg4 + 0x0) = *(f32*)(arg2 + 0x0);
-            *(f32*)(arg4 + 0x4) = *(f32*)(arg2 + 0x4);
-            *(f32*)(arg4 + 0x8) = *(f32*)(arg2 + 0x8);
-        }
-    }
-    return r;
 }
 
 }  // extern "C"

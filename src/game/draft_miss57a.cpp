@@ -7,9 +7,6 @@ extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC: voice SFX handle
 
 extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
 
-extern "C++" f32 lbl_805FCBC0;      // 0x805FCBC0: float threshold (full)
-extern "C++" f32 lbl_805FCBB0;      // 0x805FCBB0: float threshold (spinning)
-
 extern "C" {
 
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
@@ -90,66 +87,6 @@ void fn_8017493C(u8* p) {
     *(s32*)(p + 0x1C) = 0;
     *(s32*)(p + 0x20) = 0;
     (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
-}
-
-// 0x8002D54C
-s32 IsFull(void) {
-    u8* g = lbl_805FAFD8;
-    if (g == NULL) {
-        return 0;
-    }
-    u8* e = g + *(s32*)(g + 0xA8) * 0x28;
-    return *(f32*)(e + 0x108) >= lbl_805FCBC0;
-}
-
-// 0x8002D588
-s32 IsNewlyFull(void) {
-    u8* g = lbl_805FAFD8;
-    if (g == NULL) {
-        return 0;
-    }
-    u8* e = g + *(s32*)(g + 0xA8) * 0x28;
-    if (!(*(f32*)(e + 0x108) >= lbl_805FCBC0)) {
-        return 0;
-    }
-    g = lbl_805FAFD8;
-    e = g + *(s32*)(g + 0xA8) * 0x28;
-    if (*(u8*)(e + 0x110) != 0) {
-        return 0;
-    }
-    *(u8*)(e + 0x110) = 1;
-    return 1;
-}
-
-// 0x8002D610
-s32 IsSpinning(void) {
-    u8* g = lbl_805FAFD8;
-    if (g == NULL) {
-        return 0;
-    }
-    f32 v = *(f32*)(g + 0xAC);
-    if (v < 0.0f) {
-        v = -v;
-    }
-    return v > lbl_805FCBB0;
-}
-
-// 0x8002D644
-s32 NeedWheelSound(void) {
-    u8* g = lbl_805FAFD8;
-    if (g == NULL) {
-        return 0;
-    }
-    s32 a = (s32)*(f32*)(g + 0x74);
-    s32 b = (s32)*(f32*)(g + 0x6C);
-    if (a == b) {
-        return 0;
-    }
-    f32 v = *(f32*)(g + 0xAC);
-    if (v < 0.0f) {
-        v = -v;
-    }
-    return v > lbl_805FCBB0;
 }
 
 // 0x8002DD14

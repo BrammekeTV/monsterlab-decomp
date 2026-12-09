@@ -1900,3 +1900,121 @@ void SegmentRing_AdvanceTime(u8* self, f32 dt) {
     }
 }
 }
+
+extern "C" {
+f32 TrackRing_GetTotalLength(u8* a);                                    // 0x800C3E84
+
+extern f32 lbl_805FE3E0;
+
+u8*     fn_8006FBDC(void);
+
+u8*     TrackPieceGroups_PickFree(u8** obj, s32 kind);
+
+extern f32 lbl_805FDE40;
+
+s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
+
+u8*   TrackRing_GetCurrentPiece(u8* p);                                       // 0x800C2FF0
+
+u32 TrackPieceGroups_GetEntry(u8* a3, s32 a4);                            // 0x800C2618
+
+u8* TrackPieceGroups_PickFreeInEntry(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
+}
+
+extern "C" void SegmentRing_AdvanceTime(u8*, f32);
+
+extern "C" void SegmentRing_GetPosition(u8*, u8*);
+
+extern "C" {
+// 0x8009B780
+// Looks up the entry at index 1 via TrackPieceGroups_GetEntry and passes it to TrackPieceGroups_PickFreeInEntry.
+void fn_8009B780(u8* p) {
+    TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(p, 1));
+}
+
+// 0x8009F66C
+// Picks the next state for the record: state 0 when the target flag is set or the timer is positive, else 2.
+void fn_8009F66C(u8* arg0) {
+    if (fn_8006FBDC() == NULL) {
+        s32 k = *(s32*)(arg0 + 0x14);
+        *(s32*)(arg0 + 0x14) = k + 1;
+        TrackPieceGroups_PickFree((u8**)arg0, 0);
+        return;
+    }
+    if (*(f32*)(fn_8006FBDC() + 0xCD0) > lbl_805FDE40) {
+        s32 k2 = *(s32*)(arg0 + 0x14);
+        *(s32*)(arg0 + 0x14) = k2 + 1;
+        TrackPieceGroups_PickFree((u8**)arg0, 0);
+        return;
+    }
+    TrackPieceGroups_PickFree((u8**)arg0, 2);
+}
+
+// 0x8009F894
+// Returns 0 if the value at arg0 already equals arg1, otherwise stores arg1 via fn_800C2AB0.
+s32 fn_8009F894(u8* arg0, u8* arg1) {
+    if (TrackRing_GetCurrentPiece(arg0) == arg1) {
+        return 0;
+    }
+    return fn_800C2AB0(arg0, arg1);
+}
+}
+
+// 0x800A23EC
+extern "C" u8* fn_800A23EC(u8* a3) {
+    return TrackPieceGroups_PickFree((u8**)a3, 2);
+}
+
+// 0x800A23F4
+extern "C" u8* fn_800A23F4(u8* a3) {
+    return TrackPieceGroups_PickFree((u8**)a3, 1);
+}
+
+// The next three hand the embedded object at +0xD8 on.
+// 0x800C4480
+extern "C" void fn_800C4480(u8* a3, f32 f1) { SegmentRing_AdvanceTime(a3 + 0xD8, f1); }
+
+// 0x800C4498
+extern "C" void ExWorldWireTrack_GetDirection(u8* a3, u8* a4) { SegmentRing_GetPosition(a3, a4 + 0xD8); }
+
+extern "C" {
+// 0x800C53B0
+void fn_800C53B0(u8* arg0, f32 farg0) {
+    f32 m;
+    f32 c;
+    f32 t;
+    f32 r;
+
+    m = TrackRing_GetTotalLength(arg0);
+    c = lbl_805FE3E0;
+    t = *(f32*)(arg0 + 0xD8) + farg0;
+    if (m > c) {
+        if (t < c) {
+            r = c;
+        } else if (t > m) {
+            r = m;
+        } else {
+            r = t;
+        }
+    } else {
+        if (t < m) {
+            r = m;
+        } else if (t > c) {
+            r = c;
+        } else {
+            r = t;
+        }
+    }
+    *(f32*)(arg0 + 0xD8) = r;
+}
+}
+
+// 0x800CD778
+extern "C" u8* fn_800CD778(u8* a3) {
+    return TrackPieceGroups_PickFree((u8**)a3, 0);
+}
+
+// 0x800CD780
+extern "C" u8* fn_800CD780(u8* a3) {
+    return TrackPieceGroups_PickFree((u8**)a3, 4);
+}

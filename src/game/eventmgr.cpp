@@ -204,3 +204,38 @@ void EventMgrTick(void* mgr, f32 dt) {
     }
 }
 }
+
+extern "C" {
+// 0x801B9F14
+// Returns 1 when the object at +0x4 may be used for arg1. Sets flag 0x200 on the first match and
+// returns 1. Otherwise, when the pointer at +0xA4 holds a non-zero word, returns the inverse of the
+// active flag, or 1 when the flag 0x100 or 0x400 is set. Returns 1 otherwise.
+s32 EventTargetAccepts(u8* arg0, u32 arg1) {
+    u8* obj;
+    s32 flags;
+    s32 r7;
+    s32* p;
+
+    if (arg0 == NULL) {
+        return 1;
+    }
+    obj = *(u8**)(arg0 + 0x4);
+    flags = *(s32*)(obj + 0x20);
+    r7 = flags & 0x100;
+    if (r7 != 0 && !(flags & 0x200) && arg1 == *(u32*)(arg0 + 0xEC)) {
+        *(s32*)(obj + 0x20) = flags | 0x200;
+        return 1;
+    }
+    p = *(s32**)(arg0 + 0xA4);
+    if (p != NULL && *p != 0) {
+        if (r7 != 0) {
+            return 1;
+        }
+        if (flags & 0x400) {
+            return 1;
+        }
+        return (flags & 1) ^ 1;
+    }
+    return 1;
+}
+}

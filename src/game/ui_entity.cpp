@@ -364,3 +364,25 @@ s32 UIEntity_SwapEntity(void* obj, void* data) {
     return 0;
 }
 }
+
+extern u8 lbl_805FB650[];
+
+// 0x8018C8E4
+extern "C" u8* fn_8018C8E4(void) {
+    return *(u8**)lbl_805FB650;
+}
+
+// 0x801B70F8
+// Sets the flag 0x80 in the word at +0x2C of the object at +0x4 when a4 is not 0, clears it otherwise. Returns
+// that object.
+extern "C" u8* fn_801B70F8(u8* a3, s32 a4) {
+    u8* obj = *(u8**)(a3 + 0x4);
+    u32 flags = *(u32*)(obj + 0x2C);
+    if (a4 != 0) {
+        flags |= 0x80u;
+    } else {
+        flags &= ~0x80u;
+    }
+    *(u32*)(obj + 0x2C) = flags;
+    return obj;
+}

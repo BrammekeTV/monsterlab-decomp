@@ -7,13 +7,3 @@
 extern "C" void fn_800B1F80(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x264) = a4;
 }
-
-// 0x800B1F88
-extern "C" void fn_800B1F88(u8* a3) {
-    *(s32*)(a3 + 0x264) = 0;
-}
-
-// 0x800C9244
-extern "C" u8* fn_800C9244(u8* a3) {
-    return *(u8**)(a3 + 0x2A0);
-}

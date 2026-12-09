@@ -33,11 +33,6 @@ extern "C" s32 fn_801B0E2C(void) {
     return 0;
 }
 
-// 0x801BBEDC
-extern "C" s32 fn_801BBEDC(void) {
-    return 0;
-}
-
 // 0x801BC7A0
 extern "C" s32 fn_801BC7A0(void) {
     return 0;
@@ -64,17 +59,4 @@ extern "C" void fn_801F59A4(u8* a3) {
 extern "C" void MoviePacketBuf_Reset(u8* a3) {
     *(s32*)(a3 + 0x10) = 0x18;
     *(s32*)(a3 + 0x0) = 0;
-}
-
-// 0x801F9164
-// Stores f1 at +0x3F4.
-extern "C" void fn_801F9164(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x3F4) = f1;
-}
-
-// 0x8021EF70
-// Returns the byte at offset (the byte at +0x11) + 0x11 from a3: the byte at +0x11 is a relative offset.
-extern "C" u32 fn_8021EF70(u8* a3) {
-    u32 offset = *(u8*)(a3 + 0x11);
-    return *(u8*)(a3 + offset + 0x11);
 }

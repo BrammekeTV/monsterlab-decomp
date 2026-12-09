@@ -11,7 +11,6 @@ void  UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1
 
 void  UIElement_AttachToParent(void* widget, u8* obj);                           // 0x8019CAD4
 
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 void  fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3);       // 0x800D8CB0
 void   fn_8007C5B4(u8* a3, u8* a4, u8* a5);                          // 0x8007C5B4 (leaf)
 void   fn_8007A3F4(u8* a3, u8* a4, u8* a5);                          // 0x8007A3F4 (leaf)
@@ -32,7 +31,6 @@ extern s32 gScreenWidth;          // 0x805F9388
 
 extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
 
-extern void* gBugCatching;        // 0x805FAFC0 (bug-catching object)
 extern f32 gTimeScale;          // 0x805F95A0 (time scale)
 
 extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointer)
@@ -176,48 +174,6 @@ s32 WeldingGun_WeldPlate(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     WeldingPlate_WorldRectsToPixels(arg0, s58, s20, s18, s10, s8);
     WeldingPlate_StampMask(arg0, s58, arg1, arg2);
     return 1;
-}
-
-// 0x800291C8
-// Bug-catching sound/state step: tracks the deltas of two counters, plays a sound for a catch and
-// returns a state code (0..3 from the first delta, 4 on a third consecutive tick, 5/6 on catches).
-s32 CheckBugSound(void) {
-    u8* g = (u8*)gBugCatching;
-    *(u8*)(g + 0xfd) = 1;
-    g = (u8*)gBugCatching;
-    s32 c0 = *(s32*)(g + 0xec);
-    s32 prev0 = *(s32*)(g + 0x114);
-    s32 prev1 = *(s32*)(g + 0x118);
-    s32 c1 = *(s32*)(g + 0xf0);
-    s32 d0 = c0 - prev0;
-    *(s32*)(g + 0x114) = c0;
-    s32 d1 = c1 - prev1;
-    g = (u8*)gBugCatching;
-    *(s32*)(g + 0x118) = *(s32*)(g + 0xf0);
-    if (d0 > 0 && d1 == 0) {
-        g = (u8*)gBugCatching;
-        *(s32*)(g + 0xf4) = *(s32*)(g + 0xf4) + 1;
-        g = (u8*)gBugCatching;
-        if (*(s32*)(g + 0xf4) > 2) {
-            *(s32*)(g + 0xf4) = 0;
-            return 4;
-        }
-    } else {
-        *(s32*)((u8*)gBugCatching + 0xf4) = 0;
-    }
-    if (d1 == 1) {
-        PlaySound(0xC1705E2Du, 0, 0, 0, 0, 0);
-    } else if (d1 > 1) {
-        PlaySound(0xC93756EAu, 0, 0, 0, 0, 0);
-    }
-    if (d1 <= 0) {
-        if (d0 == 3) return 2;
-        if (d0 > 3) return 3;
-        if (d0 == 0) return 0;
-        if (d0 > 0) return 1;
-        return 3;
-    }
-    return (d1 == 1) ? 5 : 6;
 }
 
 // 0x801458B0

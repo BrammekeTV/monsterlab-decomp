@@ -31,8 +31,6 @@ void*  MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x
 
 s32    MemOwnsPointer(void* p);                                     // 0x801D4790
 
-u32    Crc32CaseFolded(const char* s);                               // 0x80143A5C
-
 void   operator_delete(void* p);                                 // 0x801D426C
 void*  MemAllocCounted(s32 size);                                    // 0x801D40E0
 
@@ -300,12 +298,6 @@ void operator_delete(void* p) {
     }
     if (*(s32*)(sMemPoolObj + 4) == 0) return;
     if (InHeap(gMainHeap, 0x710, 0x718, b)) fn_801EF070(gMainHeap + 0x394, b);
-}
-
-// 0x801EB704
-// Tail call to the string hash function.
-u32 StringHash(const char* s) {
-    return Crc32CaseFolded(s);
 }
 
 }  // extern "C"

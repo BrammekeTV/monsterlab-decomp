@@ -1841,3 +1841,267 @@ s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     return 1;
 }
 }
+
+extern "C" {
+void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);         // 0x80145EE8
+
+extern void* gDefaultLight;              // 0x805FB5DC
+
+extern f32 lbl_805FF5E8;                // 0x805FF5E8 (0.0f)
+
+extern f32 lbl_805FF604;                // 0x805FF604 (rotation angle)
+
+s32    World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
+}
+
+extern f32 lbl_806000D8;            // 0x806000D8 (zero)
+
+extern f32 lbl_806000F4;            // 0x806000F4 (epsilon)
+
+extern f32 lbl_806000F8;            // 0x806000F8 (angle, returned for x > 0)
+
+extern f32 lbl_806000FC;            // 0x806000FC (angle, returned for x <= 0)
+
+extern f32 lbl_80600100;            // 0x80600100 (half turn, added for x > 0, y <= 0)
+
+extern f32 lbl_80600104;            // 0x80600104 (negative half turn, added for x <= 0, y < 0)
+
+extern "C" {
+f64   fn_8033E8EC(f64 x);                                              // atan
+}
+
+typedef s32  (*FnI0)(u8* self);
+
+extern "C" {
+f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);  // 0x801F5E94
+
+extern f32 lbl_805FE8AC;            // 0x805FE8AC
+
+extern f32 lbl_805FE8B8;            // 0x805FE8B8 (1.0)
+
+extern f32 lbl_805FE8C4;            // 0x805FE8C4
+
+extern f32 lbl_805FE8F0;            // 0x805FE8F0
+
+extern f32 lbl_805FE8F4;            // 0x805FE8F4
+
+extern f32 lbl_805FE8F8;            // 0x805FE8F8
+
+extern f32 lbl_805FE8FC;            // 0x805FE8FC
+
+extern f32 lbl_805FE900;            // 0x805FE900
+
+extern f32 lbl_805FE904;            // 0x805FE904
+
+extern f32 lbl_805FE908;            // 0x805FE908
+
+extern f32 lbl_805FE90C;            // 0x805FE90C
+
+extern f32 lbl_805FE910;            // 0x805FE910
+
+extern f32 lbl_805FE914;            // 0x805FE914
+}
+
+extern u8 gUIRenderMatrix[];
+
+extern u8 gCameraMatrixCopy[];
+
+// 0x800DE28C
+// Copies two floats of a4 (+0x50, +0x54) to a3 and stores a4's +0x58 plus f1 at +0x8.
+extern "C" void fn_800DE28C(u8* a3, u8* a4, f32 f1) {
+    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x50);
+    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x54);
+    *(f32*)(a3 + 0x8) = f1 + *(f32*)(a4 + 0x58);
+}
+
+extern "C" {
+// 0x800DE2AC
+// Height of the ground below an actor's next position (negative = distance down), 0 if none.
+f32 Actor_GroundHeightBelow(u8* arg0) {
+    f32 hit[0x1B];
+    u8* h = (u8*)hit;
+    f32 a[3];
+    f32 b[3];
+    f32 res;
+    f32 dx, dy, dz;
+    u8* pos;
+
+    if (arg0 == NULL) {
+        return 0.0f;
+    }
+    pos = *(u8**)(arg0 + 0x4);
+    if (*(u8*)(pos + 0x34) != 4) {
+        return 0.0f;
+    }
+    dz = *(f32*)(arg0 + 0x858) + *(f32*)(arg0 + 0x84C);
+    res = -1.0f;
+    if (dz > -1.0f) {
+        return 0.0f;
+    }
+    a[0] = *(f32*)(pos + 0x0);
+    a[1] = *(f32*)(pos + 0x4);
+    a[2] = *(f32*)(pos + 0x8);
+    dx = *(f32*)(arg0 + 0x850) + *(f32*)(arg0 + 0x844);
+    dy = *(f32*)(arg0 + 0x854) + *(f32*)(arg0 + 0x848);
+    dz = *(f32*)(arg0 + 0x858) + *(f32*)(arg0 + 0x84C);
+    b[0] = a[0] + dx * 50.0f;
+    b[1] = a[1] + dy * 50.0f;
+    b[2] = a[2] + dz * 50.0f;
+    *(f32*)(h + 0x00) = 0.0f;
+    *(f32*)(h + 0x04) = 0.0f;
+    *(f32*)(h + 0x08) = 0.0f;
+    *(f32*)(h + 0x0C) = 0.0f;
+    *(f32*)(h + 0x10) = 0.0f;
+    *(f32*)(h + 0x14) = 0.0f;
+    *(f32*)(h + 0x18) = 0.0f;
+    *(f32*)(h + 0x1C) = 0.0f;
+    *(f32*)(h + 0x20) = 0.0f;
+    *(f32*)(h + 0x24) = 0.0f;
+    *(f32*)(h + 0x28) = 0.0f;
+    *(f32*)(h + 0x2C) = 0.0f;
+    *(f32*)(h + 0x30) = 0.0f;
+    *(f32*)(h + 0x34) = 0.0f;
+    *(f32*)(h + 0x38) = 0.0f;
+    *(f32*)(h + 0x3C) = 0.0f;
+    *(s32*)(h + 0x50) = 0;
+    *(s32*)(h + 0x54) = 1;
+    *(s32*)(h + 0x58) = 0;
+    *(s32*)(h + 0x5C) = 0;
+    *(s32*)(h + 0x60) = 0;
+    *(s32*)(h + 0x64) = 0;
+    *(s32*)(h + 0x68) = 0;
+    if (World_SegmentQuery((u8*)gWorldState, a, b, (u8*)hit, NULL, 0, 0) != 0) {
+        res = a[2] - *(f32*)(h + 0x8);
+    }
+    if (res >= 0.0f) {
+        res = 0.0f;
+    }
+    return res;
+}
+
+// 0x800E0688
+// Camera field of view: picks a min/max range by the camera mode (+0xD4), scales it by the
+// camera target's value (Actor_GroundHeightBelow, over 5), clamps it, blends it with the previous value
+// (+0xCC) by the factor at +0xD0, converts the result to radians (+0x64) and eases the angle at
+// +0x68 towards it.
+void fn_800E0688(u8* arg0, f32 dt) {
+    u8* cam = *(u8**)(gScriptCtx + 0x8);
+    if (*(u8**)(cam + 0x2C0) == NULL) {
+        return;
+    }
+    s32 mode = *(s32*)(arg0 + 0xD4);
+    f32 lo = lbl_805FE8C4;
+    f32 hi = lbl_805FE8F0;
+    if (mode == 0) {
+        *(f32*)(arg0 + 0x64) = lbl_805FE8AC;
+    } else if (mode == 1) {
+        *(f32*)(arg0 + 0x64) = lbl_805FE8F4;
+        lo = lbl_805FE8F8;
+        hi = lbl_805FE8FC;
+    }
+    u8* obj = *(u8**)(gScriptCtx + 0x4);
+    if ((*(FnI0*)(*(u8**)obj + 0x7C))(obj) & 8) {
+        lo = lbl_805FE900;
+        hi = lo;
+        *(f32*)(arg0 + 0x64) = lo;
+    }
+    f32 v = lo + ((Actor_GroundHeightBelow(*(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0)) / lbl_805FE904) * (hi - lo));
+    *(f32*)(arg0 + 0x64) = v;
+    if (lo < hi) {
+        if (v < lo) {
+        } else {
+            if (v > hi) {
+            } else {
+                hi = v;
+            }
+            lo = hi;
+        }
+    } else {
+        if (v < hi) {
+        } else {
+            if (v > lo) {
+            } else {
+                lo = v;
+            }
+            hi = lo;
+        }
+        lo = hi;
+    }
+    f32 t = *(f32*)(arg0 + 0xD0);
+    *(f32*)(arg0 + 0x64) = lo;
+    f32 blend;
+    if (t >= lbl_805FE8B8) {
+        blend = lbl_805FE8B0;
+    } else {
+        blend = lbl_805FE8B8 - t;
+    }
+    f32 ang = lbl_805FE908 * ((blend * *(f32*)(arg0 + 0x64)) + ((lbl_805FE8B8 - blend) * *(f32*)(arg0 + 0xCC)));
+    f32 step = lbl_805FE90C * dt;
+    *(f32*)(arg0 + 0x64) = ang;
+    *(f32*)(arg0 + 0x68) = fn_801F5E94(*(f32*)(arg0 + 0x68), ang, lbl_805FE910 * step, step, lbl_805FE914);
+}
+
+// 0x8016DDAC
+// Rotates the vector at +0x18 by the quaternion built from the axis at +0/+4/+8 (angle lbl_805FF604) and
+// writes the result into the X/Y/Z fields at +0x38/+0x3C/+0x40 of the object at gDefaultLight.
+void fn_8016DDAC(u8* p) {
+    Vec3 axis;
+    Quat q;
+    f32 vx = *(f32*)(p + 0x18);
+    f32 vy = *(f32*)(p + 0x1C);
+    f32 vz = *(f32*)(p + 0x20);
+    axis.x = *(f32*)(p + 0x0);
+    axis.y = *(f32*)(p + 0x4);
+    axis.z = *(f32*)(p + 0x8);
+    QuatFromAxisAngle(&q, &axis, lbl_805FF604);
+    f32 z0 = lbl_805FF5E8;
+    f32 nx = -q.x;
+    f32 nz = -q.z;
+    f32 ny = -q.y;
+    // t = q * (0, v)
+    f32 tx = ((q.y * vz) + ((q.w * vx) + (q.x * z0))) - (q.z * vy);
+    f32 tw = (((q.w * z0) - (q.x * vx)) - (q.y * vy)) - (q.z * vz);
+    f32 ty = (q.z * vx) + ((q.y * z0) + ((q.w * vy) - (q.x * vz)));
+    f32 tz = (q.z * z0) + (((q.w * vz) + (q.x * vy)) - (q.y * vx));
+    // r = t * conj(q)
+    f32 rx = ((ty * nz) + ((tw * nx) + (tx * q.w))) - (tz * ny);
+    f32 ry = (tz * nx) + ((ty * q.w) + ((tw * ny) - (tx * nz)));
+    f32 rz = (tz * q.w) + (((tw * nz) + (tx * ny)) - (ty * nx));
+    *(f32*)((u8*)gDefaultLight + 0x38) = rx;
+    *(f32*)((u8*)gDefaultLight + 0x3C) = ry;
+    *(f32*)((u8*)gDefaultLight + 0x40) = rz;
+}
+}
+
+// 0x801D6790
+extern "C" u8* fn_801D6790(u8* cam) { return gUIRenderMatrix; }
+
+// 0x801D6808
+extern "C" u8* fn_801D6808(u8* cam) { return gCameraMatrixCopy; }
+
+extern "C" {
+// 0x801F60F8
+// atan2-style angle of (farg0, farg1): returns a quarter turn when farg1 is about zero, otherwise
+// atan(farg0 / farg1) corrected into the right quadrant.
+f32 Atan2Safe(f32 farg0, f32 farg1) {
+    f32 var;
+
+    if ((f32)fabs(farg1) < lbl_806000F4) {
+        if (farg0 > lbl_806000D8) {
+            return lbl_806000F8;
+        }
+        return lbl_806000FC;
+    }
+    var = (f32)fn_8033E8EC((f64)(farg0 / farg1));
+    if (farg0 > lbl_806000D8) {
+        if (farg1 > lbl_806000D8) {
+            return var;
+        }
+        return lbl_80600100 + var;
+    }
+    if (farg1 < lbl_806000D8) {
+        return lbl_80600104 + var;
+    }
+    return var;
+}
+}

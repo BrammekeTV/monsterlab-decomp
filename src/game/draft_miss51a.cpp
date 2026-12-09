@@ -11,11 +11,7 @@ extern u8 lbl_805FB0E4;           // flag
 extern u8* gSaveSystem;         // save block pointer (holds a pointer)
 extern u8 gParticleEffectMgr[];         // effect manager
 
-extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
-
 extern "C" {
-// Callees (addresses from config/RM7P4F/symbols.txt).
-void   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
 
 s32   WorldGetPhase(void* world);                   // 0x800D83A8
 u32   PadGetButtons(s32 chan);
@@ -34,18 +30,6 @@ extern "C" {
 
 extern "C" {
 
-}
-
-// 0x800D8114
-void fn_800D8114(u8* arg0) {
-    u8* temp = *(u8**)(arg0 + 0x44);
-    if (temp != NULL) {
-        fn_8001AFB4(temp, 0);
-        temp = *(u8**)(arg0 + 0x44);
-        if (*(s32*)(temp + 0x434) != 0) {
-            *(s32*)(temp + 0x434) = 0;
-        }
-    }
 }
 
 // 0x801B420C
@@ -70,34 +54,6 @@ void fn_801B420C(u8* arg0) {
             }
         }
     }
-}
-
-// 0x801BB478
-// Resets the record's state; when arg1 is set and the +0xC index is valid, keeps the 0x80 state bit.
-void fn_801BB478(u8* arg0, s32 arg1) {
-    s32 flags = *(s32*)(arg0 + 0x28) & ~0x81;
-    *(s32*)(arg0 + 0x28) = flags;
-    if (arg1 != 0 && *(s32*)(arg0 + 0xC) > -1) {
-        *(s32*)(arg0 + 0x28) = flags | 0x80;
-    } else {
-        *(s32*)(arg0 + 0x4) = -1;
-        *(s32*)(arg0 + 0xC) = -1;
-    }
-    f32 sp14 = *(f32*)(arg0 + 0x3C);
-    f32 sp8 = *(f32*)(arg0 + 0x40);
-    f32 spC = *(f32*)(arg0 + 0x44);
-    f32 sp10 = *(f32*)(arg0 + 0x48);
-    *(s32*)(arg0 + 0x8) = -1;
-    *(s32*)(arg0 + 0x28) = *(s32*)(arg0 + 0x28) & 0x80;
-    *(s32*)(arg0 + 0x14) = 0;
-    *(s32*)(arg0 + 0x18) = 0;
-    *(s32*)(arg0 + 0x1C) = 0;
-    *(s32*)(arg0 + 0x20) = 0;
-    *(f32*)(arg0 + 0x4C) = lbl_805FFBC0;
-    *(f32*)(arg0 + 0x2C) = sp14;
-    *(f32*)(arg0 + 0x30) = sp8;
-    *(f32*)(arg0 + 0x34) = spC;
-    *(f32*)(arg0 + 0x38) = sp10;
 }
 
 // 0x801ECD1C
