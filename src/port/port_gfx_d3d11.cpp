@@ -128,9 +128,17 @@ struct GfxLock {
     SRWLOCK srw = SRWLOCK_INIT;
     DWORD owner = 0;                    // only the owning thread can read its own id here
     u32 depth = 0;
+    volatile LONG waiters = 0;          // threads waiting to take it (the idle pictures step aside: an SRW lock is not fair)
     void lock() {
         const DWORD me = GetCurrentThreadId();
-        if (owner != me) { AcquireSRWLockExclusive(&srw); owner = me; }
+        if (owner != me) {
+            if (!TryAcquireSRWLockExclusive(&srw)) {
+                InterlockedIncrement(&waiters);
+                AcquireSRWLockExclusive(&srw);
+                InterlockedDecrement(&waiters);
+            }
+            owner = me;
+        }
         depth++;
     }
     void unlock() {
@@ -2775,29 +2783,59 @@ static BOOL GamePresentDue(void) {
     sNextPresent = std::max(sNextPresent + iv, now - iv);
     return TRUE;
 }
+// The repeated pictures go one at a time: the next one only once the card has finished the last (an event query).
+// Uncapped, nothing else holds them back: the card's queue filled with them and the game's own frames waited behind
+// it (village: 25 instead of 60 pictures of the game a second, frames up to 230 ms).
+static ID3D11Query* sIdleDone;
+static BOOL sIdlePending;
+static BOOL IdleCardBusy(void) {
+    if (sGfxLock.waiters) return TRUE;                  // another thread draws: it goes first
+    if (!sIdlePending || !sIdleDone) return FALSE;
+    std::lock_guard<GfxLock> lk(sGfxLock);
+    if (sCtx->GetData(sIdleDone, NULL, 0, D3D11_ASYNC_GETDATA_DONOTFLUSH) == S_OK) sIdlePending = FALSE;
+    return sIdlePending;
+}
+// The drawing thread waits for the game (the next retrace, or a change it waits for): it shows the last picture again
+// meanwhile, as often as the cap allows. It stays out of the game's lock until something it may wait for happens: going
+// back to the lock between two pictures made it ready to run, so each PortYield of the game's other threads handed the
+// lock over to it and back (thousands of thread switches a frame: uncapped, 42 instead of 60 game pictures a second).
+// Returns FALSE when it showed nothing and did not leave the lock (the caller waits as usual).
 BOOL PortGfxIdle(void) {
     s32 cap = gPortSettings.fpsCap;
     if (!cap || !sStarted || !sShown || PortFastActive() || GetCurrentThreadId() != sDrawThread) return FALSE;
     s64 iv = PresentInterval();
     s64 retrace = PortViNextTicks();
     if (retrace && PortTicks() >= retrace) return FALSE;
-    PortLockLeave();                                    // the interrupt and audio threads run meanwhile
-    BOOL bail = FALSE;
-    while (iv && Ticks() < sNextPresent) {
-        s64 r = PortViNextTicks();
-        if (r && PortTicks() >= r) { bail = TRUE; break; }
-        if ((sNextPresent - Ticks()) * 1000 / Ticks_freq() > 2) Sleep(1); else YieldProcessor();
-    }
-    if (!bail) {
-        std::lock_guard<GfxLock> lk(sGfxLock);
-        s64 now = Ticks();
-        if (iv) sNextPresent = std::max(sNextPresent + iv, now - iv);
-        FlushDraws();                                   // (nothing may draw while the vertex ring is mapped)
-        PresentOut(FALSE);
-        sExtraPictures++;
+    const u32 gen = PortChangeGen();
+    auto due = [gen]() { s64 r = PortViNextTicks(); return (r && PortTicks() >= r) || PortChangeGen() != gen; };
+    PortLockLeave();                                    // the game's other threads, the interrupt and audio threads run meanwhile
+    for (BOOL bail = FALSE; !bail;) {
+        while (iv && Ticks() < sNextPresent) {
+            if (due()) { bail = TRUE; break; }
+            if ((sNextPresent - Ticks()) * 1000 / Ticks_freq() > 2) Sleep(1); else YieldProcessor();
+        }
+        while (!bail && IdleCardBusy()) {
+            if (due()) { bail = TRUE; break; }
+            Sleep(1);                                   // (spinning here took a core from the game's threads on a busy machine)
+        }
+        if (bail) break;
+        {
+            std::lock_guard<GfxLock> lk(sGfxLock);
+            s64 now = Ticks();
+            if (iv) sNextPresent = std::max(sNextPresent + iv, now - iv);
+            FlushDraws();                               // (nothing may draw while the vertex ring is mapped)
+            PresentOut(FALSE);
+            sExtraPictures++;
+            if (sIdleDone) {
+                sCtx->End(sIdleDone);
+                if (!sSwap) sCtx->Flush();              // (Present sends the work to the card; without a window this does)
+                sIdlePending = TRUE;
+            }
+        }
+        bail = due();
     }
     PortLockEnter();
-    return !bail;
+    return TRUE;                                        // (the caller checks its condition again)
 }
 
 static void CopyEfb(const PortGx* g, u32 control) {
@@ -3237,6 +3275,7 @@ BOOL PortGfxStart(BOOL window) {
     d.Width = sOutW; d.Height = sOutH; d.MipLevels = 1; d.ArraySize = 1; d.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
     d.SampleDesc.Count = 1; d.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
     sDev->CreateTexture2D(&d, NULL, &sOutTex);
+    { D3D11_QUERY_DESC qd = {D3D11_QUERY_EVENT, 0}; sDev->CreateQuery(&qd, &sIdleDone); }
     if (!sSwap) {                                           // no window: a stand-in back buffer, so that the idle pictures cost what they would
         ID3D11Texture2D* back = NULL;
         if (SUCCEEDED(sDev->CreateTexture2D(&d, NULL, &back))) { sDev->CreateRenderTargetView(back, NULL, &sBackRtv); back->Release(); }

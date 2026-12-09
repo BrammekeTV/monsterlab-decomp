@@ -1286,6 +1286,7 @@ void PortWaitChange(void) {
     Block(slot, TRUE);
 }
 
+u32 PortChangeGen(void) { return *(volatile u32*)&sChangeGen; }
 void PortSignalChange(void) {
     AcquireSRWLockExclusive(&sSched);
     sChangeGen++;
