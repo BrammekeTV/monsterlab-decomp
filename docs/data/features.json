@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "14:41",
+   "text": "The first time the game draws a new kind of surface it no longer stutters: the port now remembers which shaders your PC has needed and prepares them in the background at start-up, so the worst frame when entering the village or a battle drops from about 48 ms to about 20 ms (#614). Naming: 39 more functions named and 12 corrected, covering the camera, renderer, memory heap and the Robo-Evolver's round generator (#584)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "14:14",
    "text": "Setting the frame cap to Uncapped no longer slows the game down: village and battle now hold 60 fps instead of about 25 (#606). The minimap and I.G.O.R.'s Map screen now show the level itself, drawn from above (#595). The mod tool's 3D view lights, culls and fogs levels the way the game does, so the village's teal tint and the white pipes now match (#594). Behind the scenes, more of the game's functions moved into their own files: arm wrestling, rendering, audio, battle, memory and welding (#592, #593, #598, #599, #600, #602)."
   },
