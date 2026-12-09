@@ -4,8 +4,6 @@
 #include "revolution.h"
 #include "game/part.h"
 
-typedef void (*VFn)(void* self, ...);
-
 extern "C" {
 
 int    SysSprintf(char* buf, const char* fmt, ...);
@@ -21,13 +19,6 @@ extern const char lbl_805F9178[];
 extern const char gStrEndTest[];
 
 extern const char gStrNotFoundUpper[];
-
-// 0x80128318
-// Calls the object's vtable slot 0x40 and returns 1.
-s32 fn_80128318(void* ent, s32 zone, s32 arg) {
-    (*(VFn*)(*(u8**)ent + 0x40))(ent);
-    return 1;
-}
 
 // 0x80142FBC
 // Reports the failed test: formats the message buffer at gInput+0x204 and reopens the report handle.

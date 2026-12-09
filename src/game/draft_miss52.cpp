@@ -14,7 +14,6 @@ extern "C" {
 
 void* memcpy(void* d, const void* s, size_t n);
 
-u8*   GetGlobalSettings(void);                                          // 0x801D2BF8
 void* HashTableFind(void* table, u32 hash);                             // 0x801DB32C
 
 void* World_FindEntityType16(void);                                                // 0x800E60BC
@@ -233,69 +232,6 @@ void* CombatHudState_Init(void* arg) {
         *(f32*)(b + 0x9c) = *(f32*)(v + 0x18);
     }
     return arg;
-}
-
-// sum of the 13 global-settings counters at +0x34..+0x64 (all s32)
-static s32 SettingsFighterTotal(void) {
-    s32 a = *(s32*)(GetGlobalSettings() + 0x4c);
-    s32 b = *(s32*)(GetGlobalSettings() + 0x34);
-    s32 c = *(s32*)(GetGlobalSettings() + 0x50);
-    b += a;
-    a = *(s32*)(GetGlobalSettings() + 0x54);
-    b = c + b;
-    c = *(s32*)(GetGlobalSettings() + 0x58);
-    b = a + b;
-    a = *(s32*)(GetGlobalSettings() + 0x5c);
-    b = c + b;
-    c = *(s32*)(GetGlobalSettings() + 0x60);
-    b = a + b;
-    a = *(s32*)(GetGlobalSettings() + 0x64);
-    b = c + b;
-    c = *(s32*)(GetGlobalSettings() + 0x38);
-    b = a + b;
-    a = *(s32*)(GetGlobalSettings() + 0x3c);
-    b = c + b;
-    c = *(s32*)(GetGlobalSettings() + 0x40);
-    b = a + b;
-    a = *(s32*)(GetGlobalSettings() + 0x44);
-    b = c + b;
-    s32 d = *(s32*)(GetGlobalSettings() + 0x48);
-    return d + (a + b);
-}
-
-// 0x8004CEE8
-// For every slot 0..total (total = sum of the settings counters), finds the zone assigned to it
-// (slot == total -> zone 0; else the +0xB0 table entry when its kind is 6) and calls virtual
-// +0x18 on each of that zone's entities flagged 0x2000 with a non-zero low-2-bit mask.
-void fn_8004CEE8(void* arg) {
-    for (s32 i = 0; i < SettingsFighterTotal() + 1; i++) {
-        s32 zone = -1;
-        if (i == SettingsFighterTotal()) {
-            zone = 0;
-        } else {
-            u8* e = *(u8**)(gWorldState + 0xb0) + i * 0x30;
-            if (*(s32*)(e + 4) == 6) zone = *(s32*)(e + 8);
-        }
-        if (zone < 0) continue;
-        u8* zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + zone * gZoneResourceSize;
-        s32 n = *(s32*)(zr + 0x94) + *(s32*)(zr + 0x98);
-        for (s32 k = 0; k < n; k++) {
-            zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + zone * gZoneResourceSize;
-            s32 split = *(s32*)(zr + 0x94);
-            u8* ent;
-            u8* rec;
-            if (k < split) {
-                ent = *(u8**)(*(u8**)(zr + 0x120) + k * 4);
-                rec = *(u8**)(zr + 0x8c) + k * 0x40;
-            } else {
-                s32 m = k - split;
-                ent = *(u8**)(*(u8**)(zr + 0x12c) + m * 4);
-                rec = *(u8**)(zr + 0x90) + m * 0x40;
-            }
-            if ((*(u32*)(rec + 0x1c) & 0x2000) && (*(u32*)(rec + 0x20) & 3) && ent != NULL)
-                (*(void (**)(u8*, void*))(*(u8**)ent + 0x18))(ent, arg);
-        }
-    }
 }
 
 // 0x80068B50

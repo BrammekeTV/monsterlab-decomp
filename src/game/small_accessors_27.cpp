@@ -9,8 +9,6 @@ extern "C" {
 
 f32 fn_8007CFD8(u8* p);   // 0x8007CFD8
 
-f32 PathRing_GetElapsed(u8* p);   // 0x8010C194
-
 }
 
 extern f32 lbl_805F97F0;
@@ -181,9 +179,4 @@ extern "C" void fn_801F0658(f32 f1) {
 // 0x80079FCC
 extern "C" f32 fn_80079FCC(u8* a3) {
     return fn_8007CFD8(*(u8**)(a3 + 0x760));
-}
-
-// 0x800C4488
-extern "C" f32 ExWorldWireTrack_GetDistance(u8* a3) {
-    return PathRing_GetElapsed(a3 + 0xD8);
 }

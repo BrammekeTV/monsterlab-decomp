@@ -11,8 +11,6 @@ void*    IdPoolNext(void* pool);                                 // 0x801E6EB0
 
 void*    WorldFindLocator(u8* world, u32 hash);                // 0x8012AA50
 
-void     fn_80137684(u8* world, s32 slot);                       // 0x80137684
-
 extern u8  gSirLoader[];             // 0x8048A8F0
 extern u8  gWorldState[];         // 0x803E6D00
 extern u8* gEventTargetList;          // 0x805FB2E8 (list of event targets, count at +0x114)
@@ -20,12 +18,6 @@ extern u8* gEventTargetList;          // 0x805FB2E8 (list of event targets, coun
 }
 
 extern "C" {
-
-// 0x80131A1C
-// Thin wrapper: tail-calls fn_80137684 with the same arguments.
-void fn_80131A1C(u8* world, s32 slot) {
-    return fn_80137684(world, slot);
-}
 
 // 0x8012636C
 // Appends an entry to the event-target list (gEventTargetList, count at +0x114, 8 bytes per entry at

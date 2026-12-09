@@ -14,8 +14,6 @@ extern "C" void AiCharacter_Update(u8*, f32);                    // 0x8005DC04
 extern "C" void Challenge_PlayChatter0(void);                    // 0x80022E10
 extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
 
-extern "C" void World_InitZoneSlot(u8*, s32, s32);
-
 extern "C" u8*  fn_8022E3DC(u8*);
 extern "C" u8*  TimeStamp_SetNow(void*);
 
@@ -42,9 +40,6 @@ extern "C" s32 fn_80195564(u8* a3, u8* a4) { return UIList_Realloc(a3, a4, *(s32
 
 // 0x8004B56C
 extern "C" void fn_8004B56C(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // lint:ok AiCharacter_Update is fn_8005DC04 in the asm
-
-// 0x80131A18
-extern "C" void fn_80131A18(u8* a3, s32 a4, s32 a5) { World_InitZoneSlot(a3, a4, a5); }
 
 // 0x80051EFC
 extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }

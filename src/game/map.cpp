@@ -5971,3 +5971,798 @@ void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_
 s32 Level_GetInt(u32 a3) {
     return fn_801DFF54(gGame + 0x6C8, (s32)a3);
 }
+
+extern "C" {
+void NodePool_ForEachFree(u8* a, void* fn, u8* entry);                           // 0x801EBC74
+
+s32  NodePool_ForEachUsed(u8* a, void* fn, s32 entry);                           // 0x801EBBE0
+}
+
+typedef s32 (*VCallS32)(u8*);
+
+typedef u8* (*VCallPtr)(u8*);
+
+extern "C" {
+void* memcpy(void* d, const void* s, u32 n);
+
+void     fn_80137684(u8* world, s32 slot);                       // 0x80137684
+}
+
+typedef void (*VFn)(void* self, ...);
+
+extern "C" {
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
+
+s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
+}
+
+// ---- Ray (segment) vs triangle-tree query shared by fn_8016BB04 / fn_8016C2AC ----
+//
+// shape: +0x08 node count, +0x18 vertex array (12-byte vec3), +0x1C u32 triangle-info table,
+// +0x20 node array. A node holds its box (min xyz at +0, max xyz at +0x10), a word at +0xC (top bit
+// set: leaf, the low 31 bits are the byte offset of the triangle list in the node array; clear:
+// inner, +0xC is the offset of the first child) and a word at +0x1C (leaf: triangle count; inner:
+// offset of the second child, pushed on a stack). Triangles are 8 bytes: three u16 vertex indices
+// and a u16 index into the info table. The query callback gets the hit record (segment start/end,
+// t at +0x18, info pointer at +0x1C, normal pointer at +0x20, vertex pointers at +0x24..+0x2C)
+// and the caller's query record; returning 0 stops the search.
+typedef s32 (*SegQueryCb)(u8* hit, u8* query);
+
+extern "C" {
+extern f32 lbl_805FF5C0;    // 0x805FF5C0 (0.0)
+
+extern f32 lbl_805FF5C4;    // 0x805FF5C4 (1.0)
+
+void      fn_801EAE20(u8* p, f32 v);
+
+static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
+
+void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
+
+s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
+}
+
+static const u32 kHashPause              = 0x20CE505Du;   // "PAUSe"
+
+static const u32 kHashWaypointAnim       = 0x9028DA4Eu;
+
+extern "C" {
+s32 WPADProbe(s32 chan, u32* out);
+
+s32 fn_80272B64(s32 chan, u8* out);
+
+extern u8 lbl_803C7370[];  // 0x803C7370 (3-float record)
+
+extern f32 lbl_805FEBD0;  // 0x805FEBD0 (float constant)
+
+extern f32 lbl_805FEBD4;  // 0x805FEBD4 (float constant)
+
+extern u8 lbl_803E9FB8[];  // 0x803E9FB8 (vec3 global)
+}
+
+extern u8 lbl_805FB1A1;                // 0x805FB1A1
+
+extern u8* gEventTargetList;               // 0x805FB2E8 (marker state record)
+
+extern "C" {
+void* WorldFindLocator(u8* world, u32 hash);   // 0x8012AA50
+
+void* World_FindEntityType16(void);                   // 0x800E60BC
+
+u8* fn_800E5684(u8* p);                     // 0x800E5684
+
+u8* World_FindObjectKind15(u32 a0);                   // 0x800E4D7C
+
+void ExplorationMarkers_Reset(void);  // 0x80125F68
+
+f32 PathRing_GetElapsed(u8* p);   // 0x8010C194
+}
+
+extern "C" void World_InitZoneSlot(u8*, s32, s32);
+
+// Slab test of the segment (origin + t*dir, t in 0..1) against a node box; dir components all
+// non-zero (inv = 1/dir).
+static s32 SegHitsBox(const f32* o, const f32* inv, const u8* node) {
+    f32 b0x = (*(f32*)(node + 0x0) - o[0]) * inv[0];
+    f32 b1x = (*(f32*)(node + 0x10) - o[0]) * inv[0];
+    f32 b0y = (*(f32*)(node + 0x4) - o[1]) * inv[1];
+    f32 b1y = (*(f32*)(node + 0x14) - o[1]) * inv[1];
+    f32 b0z = (*(f32*)(node + 0x8) - o[2]) * inv[2];
+    f32 b1z = (*(f32*)(node + 0x18) - o[2]) * inv[2];
+    f32 minx = (b0x >= b1x) ? b1x : b0x;
+    f32 miny = (b0y >= b1y) ? b1y : b0y;
+    f32 minz = (b0z >= b1z) ? b1z : b0z;
+    f32 maxx = (b0x <= b1x) ? b1x : b0x;
+    f32 maxy = (b0y <= b1y) ? b1y : b0y;
+    f32 maxz = (b0z <= b1z) ? b1z : b0z;
+    if (minx <= 1.0f && miny <= 1.0f && minz <= 1.0f) {
+        if (maxx >= 0.0f && maxy >= 0.0f && maxz >= 0.0f) return 1;
+    }
+    return 0;
+}
+
+// Normalises (x, y, z) into out; the zero vector stays zero. (The original uses frsqrte plus two
+// Newton steps.)
+static void NormalizeInto(f32* out, f32 x, f32 y, f32 z) {
+    f32 len2 = z * z + (x * x + y * y);
+    if (len2 == 0.0f) {
+        out[0] = 0.0f;
+        out[1] = 0.0f;
+        out[2] = 0.0f;
+    } else {
+        f32 r = (f32)(1.0 / sqrt((f64)len2));
+        out[0] = x * r;
+        out[1] = y * r;
+        out[2] = z * r;
+    }
+}
+
+// Fills the hit record for triangle tri (t = hit parameter, n = unit normal) and calls the query
+// callback. Returns the callback result.
+static s32 ReportHit(u8* shape, const u8* tri, f32* seg, f32 t, f32* n, SegQueryCb cb, u8* query) {
+    u8 hit[0x40];
+    f32* h = (f32*)hit;
+    h[0] = seg[0];
+    h[1] = seg[1];
+    h[2] = seg[2];
+    h[3] = seg[3];
+    h[4] = seg[4];
+    h[5] = seg[5];
+    h[6] = t;
+    u8* verts = *(u8**)(shape + 0x18);
+    u8* info = *(u8**)(shape + 0x1C);
+    // The original stores 32-bit pointers at these offsets; they overlap on x64.
+    *(u8**)(hit + 0x1C) = info + *(u16*)(tri + 6) * 4;
+    *(f32**)(hit + 0x20) = n;
+    *(u8**)(hit + 0x24) = verts + *(u16*)(tri + 0) * 0xC;
+    *(u8**)(hit + 0x28) = verts + *(u16*)(tri + 2) * 0xC;
+    *(u8**)(hit + 0x2C) = verts + *(u16*)(tri + 4) * 0xC;
+    return cb(hit, query);
+}
+
+extern "C" {
+// Table entry for the waypoint record at node+0x7C (NULL when the id is not in the table).
+static u8* WaypointTableEntry(u8* node) {
+    u16 id = *(u16*)(node + 0x7C);
+    u16 key = id;
+    u8* table = lbl_805FB8D8;
+    if (!Task_IsValidId(table, &key)) {
+        return NULL;
+    }
+    return table + (((s32)id << 7) & 0x7F80);
+}
+
+// sum of the 13 global-settings counters at +0x34..+0x64 (all s32)
+static s32 SettingsFighterTotal(void) {
+    s32 a = *(s32*)(GetGlobalSettings() + 0x4c);
+    s32 b = *(s32*)(GetGlobalSettings() + 0x34);
+    s32 c = *(s32*)(GetGlobalSettings() + 0x50);
+    b += a;
+    a = *(s32*)(GetGlobalSettings() + 0x54);
+    b = c + b;
+    c = *(s32*)(GetGlobalSettings() + 0x58);
+    b = a + b;
+    a = *(s32*)(GetGlobalSettings() + 0x5c);
+    b = c + b;
+    c = *(s32*)(GetGlobalSettings() + 0x60);
+    b = a + b;
+    a = *(s32*)(GetGlobalSettings() + 0x64);
+    b = c + b;
+    c = *(s32*)(GetGlobalSettings() + 0x38);
+    b = a + b;
+    a = *(s32*)(GetGlobalSettings() + 0x3c);
+    b = c + b;
+    c = *(s32*)(GetGlobalSettings() + 0x40);
+    b = a + b;
+    a = *(s32*)(GetGlobalSettings() + 0x44);
+    b = c + b;
+    s32 d = *(s32*)(GetGlobalSettings() + 0x48);
+    return d + (a + b);
+}
+}
+
+extern "C" {
+// 0x8000C314
+void fn_8000C314(u8* arg0) {
+    u32 sp8;
+    u8 sp10[0x18];   // WPADInfo
+
+    sp8 = 0;
+    if (WPADProbe(0, &sp8) == 0 && fn_80272B64(0, sp10) == 0 && *(u32*)(sp10 + 0xC) != 0) {
+        *(s32*)(arg0 + 0x154) = 1;
+    }
+}
+
+// 0x8003DA7C
+// Walks the world param list and bumps each entry's value at +8 to (id + 1) when the id at +0xC
+// lies within the global settings' summed count ranges.
+void fn_8003DA7C(void) {
+    s32 i = 0;
+    s32 off = 0;
+    u8* list = **(u8***)(fn_801F06FC() + 0x8);   // the level header: part list at +0x44, count +0x48
+    while (i < *(s32*)(list + 0x48) && *(s32*)(*(u8**)(list + 0x44) + off) != 0) {
+        u32 id = *(u32*)(*(u8**)(*(u8**)(list + 0x44) + off) + 0xC) & 0xFFFF;
+        if (*(s32*)(GetGlobalSettings() + 0x68) + 1 <= (s32)id) {
+            s32 a = *(s32*)(GetGlobalSettings() + 0x68);
+            s32 b = *(s32*)(GetGlobalSettings() + 0x7C);
+            s32 c = *(s32*)(GetGlobalSettings() + 0x6C);
+            s32 d = *(s32*)(GetGlobalSettings() + 0x70);
+            s32 e = *(s32*)(GetGlobalSettings() + 0x74);
+            s32 f = *(s32*)(GetGlobalSettings() + 0x78);
+            if ((s32)id <= f + (e + (d + (c + (b + a))))) {
+                *(s32*)(*(u8**)(*(u8**)(list + 0x44) + off) + 0x8) = id + 1;
+            }
+        }
+        off += 4;
+        i++;
+    }
+}
+
+// 0x8004CEE8
+// For every slot 0..total (total = sum of the settings counters), finds the zone assigned to it
+// (slot == total -> zone 0; else the +0xB0 table entry when its kind is 6) and calls virtual
+// +0x18 on each of that zone's entities flagged 0x2000 with a non-zero low-2-bit mask.
+void fn_8004CEE8(void* arg) {
+    for (s32 i = 0; i < SettingsFighterTotal() + 1; i++) {
+        s32 zone = -1;
+        if (i == SettingsFighterTotal()) {
+            zone = 0;
+        } else {
+            u8* e = *(u8**)(gWorldState + 0xb0) + i * 0x30;
+            if (*(s32*)(e + 4) == 6) zone = *(s32*)(e + 8);
+        }
+        if (zone < 0) continue;
+        u8* zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + zone * gZoneResourceSize;
+        s32 n = *(s32*)(zr + 0x94) + *(s32*)(zr + 0x98);
+        for (s32 k = 0; k < n; k++) {
+            zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + zone * gZoneResourceSize;
+            s32 split = *(s32*)(zr + 0x94);
+            u8* ent;
+            u8* rec;
+            if (k < split) {
+                ent = *(u8**)(*(u8**)(zr + 0x120) + k * 4);
+                rec = *(u8**)(zr + 0x8c) + k * 0x40;
+            } else {
+                s32 m = k - split;
+                ent = *(u8**)(*(u8**)(zr + 0x12c) + m * 4);
+                rec = *(u8**)(zr + 0x90) + m * 0x40;
+            }
+            if ((*(u32*)(rec + 0x1c) & 0x2000) && (*(u32*)(rec + 0x20) & 3) && ent != NULL)
+                (*(void (**)(u8*, void*))(*(u8**)ent + 0x18))(ent, arg);
+        }
+    }
+}
+}
+
+// 0x800C4488
+extern "C" f32 ExWorldWireTrack_GetDistance(u8* a3) {
+    return PathRing_GetElapsed(a3 + 0xD8);
+}
+
+extern "C" {
+// 0x800D8100
+// Copies the world's value at +0x1F4 into the record at +0x44.
+void fn_800D8100(u8* rec) {
+    *(s32*)(rec + 0x44) = *(s32*)(*(u8**)gWorldState + 0x1F4);
+}
+
+// 0x801070FC
+void fn_801070FC(void) {
+    *(f32*)(lbl_803C7370 + 0x0) = lbl_805FEBD0;
+    *(f32*)(lbl_803C7370 + 0x4) = lbl_805FEBD4;
+    *(f32*)(lbl_803C7370 + 0x8) = lbl_805FEBD0;
+}
+}
+
+// 0x8010711C
+extern "C" void fn_8010711C(void) {}
+
+extern "C" {
+// 0x80107120
+// Reads the world's +0x24 count; the entity sync loop that follows it is unreachable in the
+// original (the branch skips it), so nothing else happens.
+void fn_80107120(void) {
+    u8* world = *(u8**)gWorldState;
+    s32 count = *(s32*)(world + 0x24);
+
+    (void)count;
+}
+
+// 0x801260C8
+// Rebuilds the marker state on entering exploration: finds the two locators (hashes 0x834C7963,
+// 0xAAE1A370), repositions the camera/player objects on the first, and collects the active
+// world objects of both zones (flag 0x10, or 0x40 with a nonzero field at +0x80) into the list at +0.
+void ExplorationMarkers_Rebuild(void) {
+    ExplorationMarkers_Reset();
+    if (WorldGetPhase(gGame + 0xD5F0) != 1) return;
+    BOOL found = 0;
+    u8* st = gEventTargetList;
+    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x118) = WorldFindLocator((u8*)gWorldState, 0x834C7963u);
+    st = gEventTargetList;
+    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x11C) = WorldFindLocator((u8*)gWorldState, 0xAAE1A370u);
+    s32 n = *(s32*)(gEventTargetList + 0x114);
+    u8* rec = gEventTargetList + n * 8;
+    if (*(void**)(rec + 0x118) != NULL && *(void**)(rec + 0x11C) != NULL) {
+        found = 1;
+        *(s32*)(gEventTargetList + 0x114) = n + 1;
+    }
+    if (found) {
+        u8* cam = *(u8**)(gScriptCtx + 0x4);
+        (*(void (**)(void*, s32))(*(u8**)cam + 0x50))(cam, 0);
+        u8* obj = (u8*)World_FindEntityType16();
+        if (obj != NULL) {
+            obj[0x54] = 1;
+            u8* other = World_FindObjectKind15((u32)(uintptr_t)fn_800E5684(obj))  /* lint:ok r3 passthrough */;
+            if (other != NULL) other[0x54] = 0;
+            cam = *(u8**)(gScriptCtx + 0x4);
+            (*(void (**)(void*))(*(u8**)cam + 0x10))(cam);
+        }
+        u8* loc = *(u8**)(gEventTargetList + *(s32*)(gEventTargetList + 0x110) * 8 + 0x118);
+        cam = *(u8**)(gScriptCtx + 0x4);
+        (*(void (**)(void*, void*))(*(u8**)cam + 0x1C))(cam, loc + 0x8);
+        u8* o2 = *(u8**)(gScriptCtx + 0x8);
+        (*(void (**)(void*, f32))(*(u8**)o2 + 0x98))(o2, 0.0f);
+        lbl_805FB1A1 = 0;
+        o2 = *(u8**)(gScriptCtx + 0x8);
+        (*(void (**)(void*, f32))(*(u8**)o2 + 0x30))(o2, 0.0f);
+    }
+    for (s32 z = 0; z < 2; z++) {
+        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;
+        s32 count = *(s32*)(zone + 0x94) + *(s32*)(zone + 0x98);
+        for (s32 k = 0; k < count; k++) {
+            zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;
+            s32 first = *(s32*)(zone + 0x94);
+            u8* v;
+            if (k < first) {
+                v = (*(u8***)(zone + 0x120))[k];
+            } else {
+                v = (*(u8***)(zone + 0x12C))[k - first];
+            }
+            if (v == NULL) continue;
+            u32 fl = *(u32*)(*(u8**)(v + 0x4) + 0x1C);
+            if ((fl & 0x10) || ((fl & 0x40) && ((*(u32*)(v + 0x80) >> 27) & 0xF))) {
+                s32 c = *(s32*)(gEventTargetList + 0x100);
+                ((u8**)gEventTargetList)[c] = v;
+                *(s32*)(gEventTargetList + 0x100) = c + 1;
+            }
+        }
+    }
+}
+
+// 0x80128318
+// Calls the object's vtable slot 0x40 and returns 1.
+s32 fn_80128318(void* ent, s32 zone, s32 arg) {
+    (*(VFn*)(*(u8**)ent + 0x40))(ent);
+    return 1;
+}
+
+// 0x8012847C
+// Detaches the object from its owner: when bit 2 of arg1 is set and the owner's vtable call
+// at +0xC succeeds, clears bit 1 in the returned sub-object's +0x8. Then clears arg1 bits
+// in the flags at +0x20 of the object at +0x4.
+void fn_8012847C(u8* arg0, u32 arg1) {
+    if (arg1 & 2) {
+        if ((*(VCallS32*)(*(u8**)arg0 + 0xC))(arg0) != 0) {
+            u8* sub = (*(VCallPtr*)(*(u8**)arg0 + 0xC))(arg0);
+            *(u32*)(sub + 0x8) &= ~2u;
+        }
+    }
+    {
+        u8* obj = *(u8**)(arg0 + 0x4);
+        *(u32*)(obj + 0x20) &= ~arg1;
+    }
+}
+}
+
+// 0x80131A18
+extern "C" void fn_80131A18(u8* a3, s32 a4, s32 a5) { World_InitZoneSlot(a3, a4, a5); }
+
+extern "C" {
+// 0x80131A1C
+// Thin wrapper: tail-calls fn_80137684 with the same arguments.
+void fn_80131A1C(u8* world, s32 slot) {
+    return fn_80137684(world, slot);
+}
+
+// 0x80132FE4
+// For each of the three slots: when a source entry is present, creates an entry from the
+// matching record (fn_80138864), copies its fields, and copies the source data block into the
+// buffer the entry points to, sized by the global settings.
+void fn_80132FE4(u8* arg0) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        u8* src = *(u8**)(arg0 + i * 4 + 0x14);
+        u8* rec = arg0 + i * 0x30;
+
+        if (src != 0) {
+            u8* dst = fn_80138864(arg0, Zone_IndexFromId(*(s32*)(src + 0x18)));
+            u8* gs;
+
+            *(s32*)(dst + 0x0) = *(s32*)(rec + 0x20);
+            *(s32*)(dst + 0x4) = *(s32*)(rec + 0x24);
+            *(s32*)(dst + 0x8) = *(s32*)(rec + 0x28);
+            *(s32*)(dst + 0xC) = *(s32*)(rec + 0x2C);
+            *(s32*)(dst + 0x10) = *(s32*)(rec + 0x30);
+            *(f32*)(dst + 0x14) = *(f32*)(rec + 0x34);
+            *(u16*)(dst + 0x18) = *(u16*)(rec + 0x38);
+            *(s32*)(dst + 0x1C) = *(s32*)(rec + 0x3C);
+            *(s32*)(dst + 0x20) = *(s32*)(rec + 0x40);
+            *(s32*)(dst + 0x24) = *(s32*)(rec + 0x44);
+            *(void**)(dst + 0x28) = *(void**)(rec + 0x48);
+            *(s32*)(dst + 0x2C) = *(s32*)(rec + 0x4C);
+            gs = GetGlobalSettings();
+            memcpy(*(void**)(dst + 0x28), src, *(s32*)(gs + 0x34) * 0x54 + 0x148);
+        }
+    }
+}
+
+// 0x80133A64
+// Resets the global vec3 to (0, 1, 0).
+void fn_80133A64(void) {
+    *(f32*)(lbl_803E9FB8 + 0x0) = 0.0f;
+    *(f32*)(lbl_803E9FB8 + 0x4) = 1.0f;
+    *(f32*)(lbl_803E9FB8 + 0x8) = 0.0f;
+}
+}
+
+// 0x80135220
+extern "C" void fn_80135220(void) {}
+
+extern "C" {
+// 0x8016B898
+// Slab test of a ray (origin, direction) against a box (min, max): returns 1 when the ray
+// overlaps the box within t in [0, 1].
+s32 fn_8016B898(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        f32 d = arg1[i];
+        f32 o = arg0[i];
+
+        if (lbl_805FF5C0 == d) {
+            if (o < arg2[i]) {
+                return 0;
+            }
+            if (o > arg3[i]) {
+                return 0;
+            }
+        } else {
+            f32 inv = lbl_805FF5C4 / d;
+            f32 a = (arg3[i] - o) * inv;
+            f32 b = (arg2[i] - o) * inv;
+            f32 tmin = (b < a) ? b : a;
+            f32 tmax = (b > a) ? b : a;
+
+            if (tmin > lbl_805FF5C4) {
+                return 0;
+            }
+            if (tmax < lbl_805FF5C0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+// 0x8016BB04
+// Segment a->b against the triangle tree (back-face culled, barycentric tolerance 0): walks the box
+// tree depth first; every triangle the segment crosses (front side only, det > 1e-8) is reported
+// to cb(hit, q). Stops when cb returns 0.
+void fn_8016BB04(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
+    SegQueryCb cb = (SegQueryCb)cbp;
+    if (*(s32*)(shape + 0x8) <= 0) return;
+
+    f32 o[3] = { a[0], a[1], a[2] };
+    f32 d[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] };
+    f32 seg[6] = { a[0], a[1], a[2], b[0], b[1], b[2] };
+    f32 inv[3];
+    s32 hasDir = 0;
+    if (d[0] != 0.0f && d[1] != 0.0f && d[2] != 0.0f) hasDir = 1;
+    if (hasDir) {
+        inv[0] = 1.0f / d[0];
+        inv[1] = 1.0f / d[1];
+        inv[2] = 1.0f / d[2];
+    } else {
+        inv[0] = 0.0f;
+        inv[1] = 0.0f;
+        inv[2] = 0.0f;
+    }
+
+    s32 stack[64];
+    s32* top = stack;
+    s32 off = 0;
+    for (;;) {
+        u8* nodes = *(u8**)(shape + 0x20);
+        u8* node = nodes + off;
+        f32 nmin[3] = { *(f32*)(node + 0x0), *(f32*)(node + 0x4), *(f32*)(node + 0x8) };
+        f32 nmax[3] = { *(f32*)(node + 0x10), *(f32*)(node + 0x14), *(f32*)(node + 0x18) };
+        s32 hit;
+        if (!hasDir) {
+            hit = fn_8016B898(o, d, nmin, nmax);
+        } else {
+            hit = SegHitsBox(o, inv, node);
+        }
+        if (hit != 0) {
+            u32 w = *(u32*)(node + 0xC);
+            if (!(w & 0x80000000u)) {
+                *top++ = *(s32*)(node + 0x1C);
+                off = (s32)w;
+                continue;
+            }
+            s32 count = *(s32*)(node + 0x1C);
+            u8* tri = nodes + (w & 0x7FFFFFFF);
+            do {
+                u8* verts = *(u8**)(shape + 0x18);
+                f32* p0 = (f32*)(verts + *(u16*)(tri + 0) * 0xC);
+                f32* p1 = (f32*)(verts + *(u16*)(tri + 4) * 0xC);
+                f32* p2 = (f32*)(verts + *(u16*)(tri + 2) * 0xC);
+                // e1 = p1 - p0, e2 = p2 - p0, qv = d x e1, det = e2 . qv
+                f32 e1x = p1[0] - p0[0], e1y = p1[1] - p0[1], e1z = p1[2] - p0[2];
+                f32 e2x = p2[0] - p0[0], e2y = p2[1] - p0[1], e2z = p2[2] - p0[2];
+                f32 qx = d[1] * e1z - d[2] * e1y;
+                f32 qy = d[2] * e1x - d[0] * e1z;
+                f32 qz = d[0] * e1y - d[1] * e1x;
+                f32 det = e2z * qz + (e2x * qx + e2y * qy);
+                if (det > 1e-8f) {
+                    f32 tol = det * 1e-5f;
+                    f32 sx = o[0] - p0[0], sy = o[1] - p0[1], sz = o[2] - p0[2];
+                    f32 u = sz * qz + (sx * qx + sy * qy);
+                    if (u >= -tol && u <= det + tol) {
+                        f32 rx = sy * e2z - sz * e2y;
+                        f32 ry = sz * e2x - sx * e2z;
+                        f32 rz = sx * e2y - sy * e2x;
+                        f32 v = d[2] * rz + (d[0] * rx + d[1] * ry);
+                        if (v >= -tol && u + v <= det + tol) {
+                            f32 t = (e1z * rz + (e1x * rx + e1y * ry)) * (1.0f / det);
+                            if (t >= 0.0f && t <= 1.0f) {
+                                f32 nx = e2y * e1z - e2z * e1y;
+                                f32 ny = e2z * e1x - e2x * e1z;
+                                f32 nz = e2x * e1y - e2y * e1x;
+                                f32 n[3];
+                                NormalizeInto(n, nx, ny, nz);
+                                if (ReportHit(shape, tri, seg, t, n, cb, q) == 0) return;
+                            }
+                        }
+                    }
+                }
+                tri += 8;
+            } while (--count > 0);
+        }
+        if (top <= stack) return;
+        off = *--top;
+    }
+}
+
+// 0x8016C2AC
+// Same query as fn_8016BB04 but two-sided: uses 1/det so back faces are reported too (det only has
+// to be non-zero) and a barycentric tolerance of 1e-5.
+void fn_8016C2AC(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
+    SegQueryCb cb = (SegQueryCb)cbp;
+    if (*(s32*)(shape + 0x8) <= 0) return;
+
+    f32 o[3] = { a[0], a[1], a[2] };
+    f32 d[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] };
+    f32 seg[6] = { a[0], a[1], a[2], b[0], b[1], b[2] };
+    f32 inv[3];
+    s32 hasDir = 0;
+    if (d[0] != 0.0f && d[1] != 0.0f && d[2] != 0.0f) hasDir = 1;
+    if (hasDir) {
+        inv[0] = 1.0f / d[0];
+        inv[1] = 1.0f / d[1];
+        inv[2] = 1.0f / d[2];
+    } else {
+        inv[0] = 0.0f;
+        inv[1] = 0.0f;
+        inv[2] = 0.0f;
+    }
+
+    s32 stack[64];
+    s32* top = stack;
+    s32 off = 0;
+    for (;;) {
+        u8* nodes = *(u8**)(shape + 0x20);
+        u8* node = nodes + off;
+        f32 nmin[3] = { *(f32*)(node + 0x0), *(f32*)(node + 0x4), *(f32*)(node + 0x8) };
+        f32 nmax[3] = { *(f32*)(node + 0x10), *(f32*)(node + 0x14), *(f32*)(node + 0x18) };
+        s32 hit;
+        if (!hasDir) {
+            hit = fn_8016B898(o, d, nmin, nmax);
+        } else {
+            hit = SegHitsBox(o, inv, node);
+        }
+        if (hit != 0) {
+            u32 w = *(u32*)(node + 0xC);
+            if (!(w & 0x80000000u)) {
+                *top++ = *(s32*)(node + 0x1C);
+                off = (s32)w;
+                continue;
+            }
+            s32 count = *(s32*)(node + 0x1C);
+            u8* tri = nodes + (w & 0x7FFFFFFF);
+            do {
+                u8* verts = *(u8**)(shape + 0x18);
+                f32* p0 = (f32*)(verts + *(u16*)(tri + 0) * 0xC);
+                f32* p1 = (f32*)(verts + *(u16*)(tri + 4) * 0xC);
+                f32* p2 = (f32*)(verts + *(u16*)(tri + 2) * 0xC);
+                f32 e1x = p1[0] - p0[0], e1y = p1[1] - p0[1], e1z = p1[2] - p0[2];
+                f32 e2x = p2[0] - p0[0], e2y = p2[1] - p0[1], e2z = p2[2] - p0[2];
+                f32 qx = d[1] * e1z - d[2] * e1y;
+                f32 qy = d[2] * e1x - d[0] * e1z;
+                f32 qz = d[0] * e1y - d[1] * e1x;
+                f32 det = e2z * qz + (e2x * qx + e2y * qy);
+                f32 invDet;
+                if (det == 0.0f) {
+                    invDet = 0.0f;
+                } else {
+                    invDet = 1.0f / det;
+                }
+                if (invDet != 0.0f) {
+                    f32 sx = o[0] - p0[0], sy = o[1] - p0[1], sz = o[2] - p0[2];
+                    f32 u = (sz * qz + (sx * qx + sy * qy)) * invDet;
+                    if (u >= -0.00001f && u <= 1.00001f) {
+                        f32 rx = sy * e2z - sz * e2y;
+                        f32 ry = sz * e2x - sx * e2z;
+                        f32 rz = sx * e2y - sy * e2x;
+                        f32 v = (d[2] * rz + (d[0] * rx + d[1] * ry)) * invDet;
+                        if (v >= -0.00001f && u + v <= 1.00001f) {
+                            f32 t = (e1z * rz + (e1x * rx + e1y * ry)) * invDet;
+                            if (t >= 0.0f && t <= 1.0f) {
+                                f32 nx = e2y * e1z - e2z * e1y;
+                                f32 ny = e2z * e1x - e2x * e1z;
+                                f32 nz = e2x * e1y - e2y * e1x;
+                                f32 n[3];
+                                NormalizeInto(n, nx, ny, nz);
+                                if (ReportHit(shape, tri, seg, t, n, cb, q) == 0) return;
+                            }
+                        }
+                    }
+                }
+                tri += 8;
+            } while (--count > 0);
+        }
+        if (top <= stack) return;
+        off = *--top;
+    }
+}
+
+// 0x801B8A68
+// Sets the speed a1 on the waypoint path found under object a0 (two-level lookup).
+void SetWaypointPathSpeed(void* a0, f32 a1) {
+    u8* node = (u8*)TaskList_FindByKey((u8*)a0 + 0xFC, kHashFollowWaypointPath, 0x70);
+    if (node == NULL) {
+        return;
+    }
+    u8* entry = WaypointTableEntry(node);
+    node = (u8*)TaskList_FindByKey(entry, 0x9028DA4Eu, 0x78);
+    if (node != NULL) {
+        u8* entry2 = WaypointTableEntry(node);
+        fn_801EAE20(entry2, a1);
+    }
+}
+
+// 0x801B8B3C
+// Pauses the FollowWaypointPath animation of the object: finds its slot, queues the PAUSe
+// handle, then fills a fresh animation record from the object's position and orientation and
+// runs TaskList_AddHead on it, then sets bits 0x10000000, 0x8000 and 0x4000 in the flags at def+0x20.
+void PauseFollowingWaypointPath(void* a0, f32 a1) {
+    u8* obj = (u8*)a0;
+    u8* follow = (u8*)TaskList_FindByKey(obj + 0xFC, kHashFollowWaypointPath, 0x70);
+    if (follow == NULL) return;
+    u16 id = *(u16*)(follow + 0x7C);
+    u8* tbl = lbl_805FB8D8;
+    u16 idCopy = id;
+    u8* slot;
+    if (Task_IsValidId(tbl, &idCopy) != 0) {
+        slot = tbl + ((id & 0xFF) << 7);
+    } else {
+        slot = NULL;
+    }
+    u8 anim[0x80];
+    memset(anim, 0, 0x64);
+    *(s32*)(anim + 0x64) = 0;
+    *(s32*)(anim + 0x68) = 0;
+    *(void**)(anim + 0x6C) = (void*)&fn_801EB5B0;   // lint:ok callback slot (32-bit on the GC layout)
+    *(f32*)(anim + 0x70) = 0.0f;
+    *(s32*)(anim + 0x74) = 0;
+    *(u16*)(anim + 0x78) = 0xFFFF;
+    *(u16*)(anim + 0x7A) = 0xFFFF;
+    *(u16*)(anim + 0x7C) = 0xFFFF;
+    *(u8*)(anim + 0x7E) = 0;
+    *(u8*)(anim + 0x7F) = 0;
+    u8* pause = (u8*)TaskList_FindByKey(slot, kHashPause, 0xF8);
+    if (pause != NULL) {
+        u16 handle = *(u16*)(pause + 0x7C);
+        fn_801E9678(slot, &handle);
+    }
+    u8* wp = (u8*)TaskList_FindByKey(slot, kHashWaypointAnim, 0x78);
+    if (wp == NULL) return;
+    f32 v4[4];
+    f32 v3[3];
+    u8* def = *(u8**)(obj + 0x4);
+    v4[0] = *(f32*)(def + 0xC);
+    v4[1] = *(f32*)(def + 0x10);
+    v4[2] = *(f32*)(def + 0x14);
+    v4[3] = *(f32*)(def + 0x18);
+    def = *(u8**)(obj + 0x4);
+    v3[0] = *(f32*)(def + 0x0);
+    v3[1] = *(f32*)(def + 0x4);
+    v3[2] = *(f32*)(def + 0x8);
+    fn_801EB568(anim, *(s32*)(wp + 0x1C), v3, *(s32*)(wp + 0x2C), v4, a1);
+    u8 result[0x10];
+    TaskList_AddHead(result, slot, obj, anim);
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+}
+
+// 0x801B8D34
+// Looks up the waypoint-path record at +0xFC, finds the matching entry and resumes it.
+void ResumeFollowingWaypointPath(void* a0) {
+    u8* rec;
+    u8* base;
+    u8* node;
+    u8* item;
+    u16 id;
+    u16 key;
+
+    rec = (u8*)TaskList_FindByKey((u8*)a0 + 0xFC, 0x80B4120Fu, 0x70);
+    if (rec == NULL) return;
+    id = *(u16*)(rec + 0x7C);
+    base = lbl_805FB8D8;
+    key = id;
+    if (Task_IsValidId(base, &key) != 0) {
+        node = base + (((u32)id << 7) & 0x7F80);
+    } else {
+        node = NULL;
+    }
+    item = (u8*)TaskList_FindByKey(node, 0x20CE505Du, 0xF8);
+    if (item != NULL) {
+        u16 key2 = *(u16*)(item + 0x7C);
+        fn_801E9678(node, &key2);
+    }
+}
+
+// 0x801D329C
+// Maps a global item id onto its 1-based index inside its group. The settings block holds 13
+// group sizes (0x34..0x64) and 13 id-range lengths (0x68..0x98). 0x1FF gives -1, 0 gives 0.
+s32 Settings_ItemIndexInGroup(s32 id) {
+    if (id == 0x1FF) {
+        return -1;
+    }
+    if (id == 0) {
+        return 0;
+    }
+    u8* s = gGlobalSettings;
+    s32 idBase = 0;     // sum of the id-range lengths of the earlier groups
+    s32 sizeBase = 0;   // sum of the sizes of the earlier groups
+    for (s32 i = 0; i < 13; i++) {
+        s32 size = *(s32*)(s + 0x34 + i * 4);
+        s32 idEnd = idBase + *(s32*)(s + 0x68 + i * 4);
+        if (size > 0 && id <= idEnd) {
+            return sizeBase + (id - (idBase + 1)) % size + 1;
+        }
+        idBase = idEnd;
+        sizeBase += size;
+    }
+    return 0;
+}
+
+// 0x801DB1AC
+// Walks the table at arg0 (count at +4, base pointer at +0, 0x2C-byte entries) and, for every
+// entry whose tag is not -1, calls NodePool_ForEachFree and NodePool_ForEachUsed with the script handler of that tag.
+void TemplateTable_Teardown(u8* arg0) {
+    u32 count = *(u32*)(arg0 + 0x4);
+    u8* base = *(u8**)arg0;
+    for (u32 i = 0; i < count; i++) {
+        u8* entry = base + i * 0x2C;
+        s32 tag = *(s32*)(entry + 0xC);
+        if (tag != -1) {
+            void* fnp = gScriptFuncs[tag].fn;
+            NodePool_ForEachFree(*(u8**)(entry + 0x4), fnp, entry);
+            NodePool_ForEachUsed(*(u8**)(entry + 0x4), fnp, (s32)(intptr_t)entry);
+        }
+    }
+}
+}

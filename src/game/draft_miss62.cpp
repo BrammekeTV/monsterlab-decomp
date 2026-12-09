@@ -7,8 +7,6 @@
 
 extern "C++" void* gScreenSets;        // 0x805FB654
 
-extern u8 gWorldState[];               // 0x803E6D00
-
 extern u8 gCamera[];              // 0x8047C640 (camera)
 extern u8 lbl_805FB2C0;                // 0x805FB2C0
 extern "C" u8* gMainView;               // 0x805FB75C (camera)
@@ -17,7 +15,7 @@ extern u8 gInputLock[];              // 0x8047C7D8
 extern u8 lbl_805FB1A1;                // 0x805FB1A1
 extern u8* gEventTargetList;               // 0x805FB2E8 (marker state record)
 extern "C++" void* gEventMgr;          // 0x805FB6C8
-extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
+
 extern u8 gGame[];                     // 0x80xxxxxx
 
 extern u8* gSaveSystem;               // 0x805FBBE0 (save block pointer)
@@ -52,13 +50,8 @@ BOOL fn_800E6BD4(void);                    // 0x800E6BD4
 u8* fn_8019BF64(u8* container, u32 hash);  // 0x8019BF64
 void LabScan_UpdateTargetPick(u8* self, f32 dt);        // 0x80125970
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-void* WorldFindLocator(u8* world, u32 hash);   // 0x8012AA50
-void* World_FindEntityType16(void);                   // 0x800E60BC
 
 u8* GetGlobalSettings(void);               // 0x801D2BF8
-
-u8* fn_800E5684(u8* p);                     // 0x800E5684
-u8* World_FindObjectKind15(u32 a0);                   // 0x800E4D7C
 
 void* ScreenSetsCurrent(void* sets);       // 0x8018D1E4
 void* ScreenSet_FindScreen(void* set, u32 hash);    // 0x80198E68
@@ -245,67 +238,6 @@ void ExplorationMarkers_Reset(void) {
     *(s32*)(gEventTargetList + 0x104) = 0x40;
     for (s32 i = 0; i < 0x100; i += 4) *(s32*)(gEventTargetList + i) = 0;
     for (s32 i = 0x118; i <= 0x13C; i += 4) *(s32*)(gEventTargetList + i) = 0;
-}
-
-// 0x801260C8
-// Rebuilds the marker state on entering exploration: finds the two locators (hashes 0x834C7963,
-// 0xAAE1A370), repositions the camera/player objects on the first, and collects the active
-// world objects of both zones (flag 0x10, or 0x40 with a nonzero field at +0x80) into the list at +0.
-void ExplorationMarkers_Rebuild(void) {
-    ExplorationMarkers_Reset();
-    if (WorldGetPhase(gGame + 0xD5F0) != 1) return;
-    BOOL found = 0;
-    u8* st = gEventTargetList;
-    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x118) = WorldFindLocator((u8*)gWorldState, 0x834C7963u);
-    st = gEventTargetList;
-    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x11C) = WorldFindLocator((u8*)gWorldState, 0xAAE1A370u);
-    s32 n = *(s32*)(gEventTargetList + 0x114);
-    u8* rec = gEventTargetList + n * 8;
-    if (*(void**)(rec + 0x118) != NULL && *(void**)(rec + 0x11C) != NULL) {
-        found = 1;
-        *(s32*)(gEventTargetList + 0x114) = n + 1;
-    }
-    if (found) {
-        u8* cam = *(u8**)(gScriptCtx + 0x4);
-        (*(void (**)(void*, s32))(*(u8**)cam + 0x50))(cam, 0);
-        u8* obj = (u8*)World_FindEntityType16();
-        if (obj != NULL) {
-            obj[0x54] = 1;
-            u8* other = World_FindObjectKind15((u32)(uintptr_t)fn_800E5684(obj))  /* lint:ok r3 passthrough */;
-            if (other != NULL) other[0x54] = 0;
-            cam = *(u8**)(gScriptCtx + 0x4);
-            (*(void (**)(void*))(*(u8**)cam + 0x10))(cam);
-        }
-        u8* loc = *(u8**)(gEventTargetList + *(s32*)(gEventTargetList + 0x110) * 8 + 0x118);
-        cam = *(u8**)(gScriptCtx + 0x4);
-        (*(void (**)(void*, void*))(*(u8**)cam + 0x1C))(cam, loc + 0x8);
-        u8* o2 = *(u8**)(gScriptCtx + 0x8);
-        (*(void (**)(void*, f32))(*(u8**)o2 + 0x98))(o2, 0.0f);
-        lbl_805FB1A1 = 0;
-        o2 = *(u8**)(gScriptCtx + 0x8);
-        (*(void (**)(void*, f32))(*(u8**)o2 + 0x30))(o2, 0.0f);
-    }
-    for (s32 z = 0; z < 2; z++) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;
-        s32 count = *(s32*)(zone + 0x94) + *(s32*)(zone + 0x98);
-        for (s32 k = 0; k < count; k++) {
-            zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;
-            s32 first = *(s32*)(zone + 0x94);
-            u8* v;
-            if (k < first) {
-                v = (*(u8***)(zone + 0x120))[k];
-            } else {
-                v = (*(u8***)(zone + 0x12C))[k - first];
-            }
-            if (v == NULL) continue;
-            u32 fl = *(u32*)(*(u8**)(v + 0x4) + 0x1C);
-            if ((fl & 0x10) || ((fl & 0x40) && ((*(u32*)(v + 0x80) >> 27) & 0xF))) {
-                s32 c = *(s32*)(gEventTargetList + 0x100);
-                ((u8**)gEventTargetList)[c] = v;
-                *(s32*)(gEventTargetList + 0x100) = c + 1;
-            }
-        }
-    }
 }
 
 // Start of the cumulative zone ranges: sum of the first n 32-bit counts at global settings +0x68.

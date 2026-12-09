@@ -143,9 +143,6 @@ extern "C" void fn_800E75E8(void*) {}
 // 0x800F5F70
 extern "C" void fn_800F5F70(void) {}
 
-// 0x8010711C
-extern "C" void fn_8010711C(void) {}
-
 // 0x8010A3B0
 extern "C" void fn_8010A3B0(void) {}
 
@@ -172,9 +169,6 @@ extern "C" void fn_8012CDF8(void*) {}
 
 // 0x80132BC0
 extern "C" void fn_80132BC0(void*) {}
-
-// 0x80135220
-extern "C" void fn_80135220(void) {}
 
 // 0x801399E8
 extern "C" void fn_801399E8(void) {}

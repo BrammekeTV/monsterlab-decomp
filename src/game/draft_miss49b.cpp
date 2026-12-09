@@ -43,8 +43,6 @@ void TexturePopup_Close(s32);
 u8* EffectHandlePool_FreeAll(u8* arg0);
 void FrameFx_RequestStopAll(u8* p);
 void fn_801BB478(u8* p, s32 a1);
-s32 WPADProbe(s32 chan, u32* out);
-s32 fn_80272B64(s32 chan, u8* out);
 
 void Audio_ResetVoiceRecords(void);
 void Fader_Start(u8 a, f32 b);
@@ -82,17 +80,6 @@ void fn_80009748(void* arg0, u8 arg1) {
     if ((flags >> 8) & 1) {
         TriggerDoAction(*(u8**)gWorldState + 0xA0, NULL, NULL);
         *(u32*)(gScriptCtx + 0x3C) = *(u32*)(gScriptCtx + 0x3C) & 0xFFFFFEFFu;
-    }
-}
-
-// 0x8000C314
-void fn_8000C314(u8* arg0) {
-    u32 sp8;
-    u8 sp10[0x18];   // WPADInfo
-
-    sp8 = 0;
-    if (WPADProbe(0, &sp8) == 0 && fn_80272B64(0, sp10) == 0 && *(u32*)(sp10 + 0xC) != 0) {
-        *(s32*)(arg0 + 0x154) = 1;
     }
 }
 
