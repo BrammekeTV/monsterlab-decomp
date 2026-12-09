@@ -9,7 +9,7 @@ extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 s32   WorldGetPhase(void* world);                       // 0x800D83A8
 BOOL  fn_800E6BD4(void);
-void  fn_80016FD0(Character* c, int animate);
+void  Character_ShowNodePrompt(Character* c, int animate);
 void  ExplorationPromptClear(BOOL animate);            // 0x80016EA0
 void  GameFlowSignal(s32 id, s32 a, s32 b);             // 0x8000C7F4
 void  PlayCharacterAnimation(Character* c, int a, u32 anim, int loop);
@@ -75,7 +75,7 @@ void character_combat_idle_entry(ScriptCtx* ctx) {
     if (phase == WORLD_PHASE_EXPLORE || WorldGetPhase(WORLD) == WORLD_PHASE_4) {
         if ((u32)c->id == ID_NO_COMBAT_IDLE) return;
         Send(c, EV_COMBAT_IDLE);
-        if (c == PLAYER && !fn_800E6BD4()) fn_80016FD0(c, 1);
+        if (c == PLAYER && !fn_800E6BD4()) Character_ShowNodePrompt(c, 1);
     } else if (WorldGetPhase(WORLD) == WORLD_PHASE_6) {
         if (gScriptCtx[0x1C] != 0x1C) Send(c, 0x5ED5DBDFu);
         else                          Send(c, 0xAD86D6D5u);
@@ -143,7 +143,7 @@ void character_exploration_wait_entry(ScriptCtx* ctx) {
 void character_exploration_wait_exit(ScriptCtx* ctx) {
     Character* c = ctx->chr;
     if (c == NULL) return;
-    if (c == PLAYER && !fn_800E6BD4()) fn_80016FD0(c, 1);
+    if (c == PLAYER && !fn_800E6BD4()) Character_ShowNodePrompt(c, 1);
     if (c->path != NULL && PathAtWaypoint(c->path)) PathSetMoving(c->path, FALSE);
 }
 
@@ -315,7 +315,7 @@ void character_challenge_exit(ScriptCtx* ctx) {
     else                    WorldSendEvent(WORLD, 0xADCA036Fu, 0, 0, 0);   // challenge lost
     UnPauseAllExplorationEnemies();
     GameFlowSignal(0xACE44170, 0, 0);
-    fn_80016FD0(c, 1);
+    Character_ShowNodePrompt(c, 1);
 }
 
 // 0x80018174
@@ -323,7 +323,7 @@ void character_Interaction_exit(ScriptCtx* ctx) {
     Character* c = ctx->chr;
     if (c == NULL) return;
     UnPauseAllExplorationEnemies();
-    fn_80016FD0(c, 0);
+    Character_ShowNodePrompt(c, 0);
     if (c->eventTarget != 0) {
         u8* hud = *(u8**)(gGame + 0xD634);
         hud[0x430] = 1;      // fade the HUD back in
@@ -416,7 +416,7 @@ void character_exploration_move_exit(ScriptCtx* ctx) {
     if (c == NULL || c->path == NULL || !PathAtWaypoint(c->path)) return;
 
     if (c == PLAYER) {
-        if (PathIsAtJunction(c->path)) fn_80016FD0(c, 0);
+        if (PathIsAtJunction(c->path)) Character_ShowNodePrompt(c, 0);
         *(s32*)(gSaveSystem + 0x100) = 0;
         WorldSendEvent(WORLD, 0x6E9F46BC, c->id, PathGetNodeId(c->path), 1);
         u8* hud = *(u8**)(gGame + 0xD634);
@@ -487,7 +487,7 @@ void character_exploration_move_update(ScriptCtx* ctx) {
         if (w != NULL && ScreenSetWidgetVisible(set, w)) {
             u8* pending = (u8*)c + 0x9F8;
             if (*pending) {
-                fn_80016FD0(c, 1);
+                Character_ShowNodePrompt(c, 1);
                 *pending = 0;
             }
             if (c == PLAYER && !UIElement_IsUIAnimPlaying(0x664BFF35)) {
@@ -575,7 +575,7 @@ static inline s32 ChallengePromptText(u32 challenge) {
 // 0x80016FD0
 // Show the prompt for the node `c` is on. If the exploration screen isn't up yet, remember
 // to do it later (character_exploration_move_update picks the flag up).
-extern "C" void fn_80016FD0(Character* c, int animate) {
+extern "C" void Character_ShowNodePrompt(Character* c, int animate) {
     if (c == NULL || fn_800E6BD4()) return;
 
     void* set = ScreenSetsCurrent(gScreenSets);
@@ -688,7 +688,7 @@ void character_exploration_idle_update(ScriptCtx* ctx) {
         if (w != NULL && ScreenSetWidgetVisible(set, w)) {
             u8* pending = (u8*)c + 0x9F8;
             if (*pending) {
-                fn_80016FD0(c, 1);
+                Character_ShowNodePrompt(c, 1);
                 *pending = 0;
             }
             if (c == PLAYER && !UIElement_IsUIAnimPlaying(UI_PROMPT_ANIM_TARGET)) {

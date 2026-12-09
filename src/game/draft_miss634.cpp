@@ -12,7 +12,7 @@ void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);                      // 0x8
 // 0x801B0E34: defined elsewhere with a single argument (src/engine/draft_801Bb.cpp); the caller in
 // fn_800DB490 passes four (this, &kind, 0, 0).
 u8*   fn_801B0E34(u8* self, u8* src, s32 n);       // 0x801B0E34 (r4/r5 go on to its init call)
-f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);  // 0x801F5E94
+f32   ApproachValueScaled(f32 cur, f32 target, f32 lo, f32 hi, f32 range);  // 0x801F5E94
 
 extern u8  gScriptCtx[];          // 0x803C4298 (+0x4: object, +0x8: camera)
 extern u8* gSpawnTable;            // 0x805FB188 (spawn record table)
@@ -194,7 +194,7 @@ void fn_800E0688(u8* arg0, f32 dt) {
     f32 ang = lbl_805FE908 * ((blend * *(f32*)(arg0 + 0x64)) + ((lbl_805FE8B8 - blend) * *(f32*)(arg0 + 0xCC)));
     f32 step = lbl_805FE90C * dt;
     *(f32*)(arg0 + 0x64) = ang;
-    *(f32*)(arg0 + 0x68) = fn_801F5E94(*(f32*)(arg0 + 0x68), ang, lbl_805FE910 * step, step, lbl_805FE914);
+    *(f32*)(arg0 + 0x68) = ApproachValueScaled(*(f32*)(arg0 + 0x68), ang, lbl_805FE910 * step, step, lbl_805FE914);
 }
 
 }  // extern "C"

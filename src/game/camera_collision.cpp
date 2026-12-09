@@ -6,7 +6,7 @@
 // +0x18 radius, +0x1C an angle, +0x20 a flag byte, +0x24..+0x2C three words (+0x28 and +0x2C
 // are set to 0 and 2 here). The result block (0x28 bytes): +0x00 a byte, set when a triangle
 // was touched, +0x04 the unit sum of the push directions, +0x10 the total push, +0x1C the end
-// point plus that push. The caller clears it; fn_800D9C24 adds to +0x04 and +0x10.
+// point plus that push. The caller clears it; CameraCollision_SolveSphere adds to +0x04 and +0x10.
 #include "types.h"
 #include <math.h>
 
@@ -14,7 +14,7 @@ extern "C" {
 void fn_80139684(u8* world, f32* centre, u8* result, f32 radius);             // 0x80139684
 u32  Crc32Update(s32 seed, void* data, u32 len);                              // 0x80143974 (CRC-32)
 void DebugQuad_Queue(u8* view, f32* a, f32* b, f32* c, u32 colour);               // 0x801D7270
-f32  fn_800DB708(f32* a, f32* b, u8* e);                                      // 0x800DB708
+f32  GameCamera_SegmentHitObject(f32* a, f32* b, u8* e);                                      // 0x800DB708
 void Beam_Queue(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius);  // 0x801D87B4
 f64  fn_8033F1F4(f64 x);                                                      // 0x8033F1F4 (MSL acos)
 u8*  GetGlobalSettings(void);                                                 // 0x801D2BB8
@@ -37,7 +37,7 @@ typedef BOOL (*ObjBoolFn)(u8* obj);
 // Collects the scenery triangles around a sphere into gCollectedTriangles (fn_80139684, with a record
 // of 0x6C bytes on the stack: floats cleared, `a` at +0x50, `b` at +0x54, five zero words from
 // +0x58). The rest only draws them when one of two debug bytes is set.
-extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
+extern "C" void CameraCollision_CollectTriangles(f32* centre, s32 a, s32 b, f32 radius) {
     u8 rec[0x6C];
     for (s32 off = 0x00; off < 0x40; off += 4) *(f32*)(rec + off) = 0.0f;
     *(s32*)(rec + 0x50) = a;
@@ -85,7 +85,7 @@ static inline f32 Clamp01(f32 t) {
 // order corner 2 -> 1, 1 -> 0, 0 -> 2), the result is the nearest point of that edge to the
 // unprojected point instead. Also writes the triangle's unit normal (+0x24) and half the
 // length of the edge cross product (+0x40).
-extern "C" void fn_800D9410(u8* triRec, f32* point, f32* out) {
+extern "C" void CameraCollision_ClosestPointOnTriangle(u8* triRec, f32* point, f32* out) {
     f32* tri = (f32*)triRec;
     f32 s = 1.0f / lbl_805FB194;
     f32 p0x = tri[0] * s, p0y = tri[1] * s, p0z = tri[2] * s;
@@ -154,7 +154,7 @@ static inline void TrisMeasure(f32 px, f32 py, f32 pz) {
     f32* tri = (f32*)gCollectedTriangles;
     for (s32 i = 0; i < lbl_805FB330; i++, tri += TRI_FLOATS) {
         f32 p[3] = { px, py, pz };
-        fn_800D9410((u8*)tri, p, tri + 12);
+        CameraCollision_ClosestPointOnTriangle((u8*)tri, p, tri + 12);
         f32 dx = px - tri[12], dy = py - tri[13], dz = pz - tri[14];
         f32 d2 = dz * dz + (dx * dx + dy * dy);
         f32 d = 0.0f;
@@ -204,7 +204,7 @@ static inline BOOL TriTouches(s32 idx) {
 // At the end result +0x04 is made a unit vector, result +0x10 is scaled back to world units,
 // result +0x1C is the end point plus that push and result +0 says whether a triangle was
 // touched at all. The first part only draws the segment when a debug byte is set.
-extern "C" void fn_800D9C24(u8* query, u8* result) {
+extern "C" void CameraCollision_SolveSphere(u8* query, u8* result) {
     lbl_805FB190 = *(f32*)(query + 0x18);
     lbl_805FB194 = *(f32*)(query + 0x18);
     if (lbl_805FB1A4[3] != 0) {
@@ -382,10 +382,10 @@ static inline u8* ZoneResource(s32 zi) {
 
 // 0x800DAA68
 // Pulls the end point `to` of the segment from..to in front of the large objects it passes
-// through. Objects are those of the zone records of kind 6 (as in fn_800DD8B4) with bit
+// through. Objects are those of the zone records of kind 6 (as in GameCamera_FadeBlockingObjects) with bit
 // 0x100000 of the transform flags at +0x20 and bit 0x40 of those at +0x1C set, slot 0x4C
 // false, a non-NULL slot 0xC, a radius (+0x14) of 1.5 or more and bit 0x100000 of +0x15C
-// clear. For one the segment hits (fn_800DB708 <= 1), `to` becomes the hit point plus 0.02
+// clear. For one the segment hits (GameCamera_SegmentHitObject <= 1), `to` becomes the hit point plus 0.02
 // along the direction from the object's position to the old `to`. If the world's current
 // object (world block +8) then lies more than 0.5 behind that direction and the segment from
 // it to the new `to` hits the same object again, `to` is moved to that hit, 1 short of it
@@ -393,7 +393,7 @@ static inline u8* ZoneResource(s32 zi) {
 //
 // The original reads the object count through a NULL zone resource when a record names a zone
 // that does not exist; such a record is skipped here.
-extern "C" BOOL fn_800DAA68(f32* to, f32* from) {
+extern "C" BOOL CameraCollision_ClipToLargeObjects(f32* to, f32* from) {
     BOOL hitAny = FALSE;
     for (s32 zr = 0; zr < SettingsSum(0x34, 0x64); zr++) {
         BOOL valid = FALSE;
@@ -415,7 +415,7 @@ extern "C" BOOL fn_800DAA68(f32* to, f32* from) {
             if ((*(ObjGetFn*)(*(u8**)e + 0xC))(e) == NULL) continue;
             if (*(f32*)(e + 0x14) < 1.5f) continue;
             if (*(u32*)(e + 0x15C) & 0x100000) continue;
-            f32 t = fn_800DB708(from, to, e);
+            f32 t = GameCamera_SegmentHitObject(from, to, e);
             if (!(t <= 1.0f)) continue;
 
             const f32* ePos = *(const f32**)(e + 0x4);
@@ -445,7 +445,7 @@ extern "C" BOOL fn_800DAA68(f32* to, f32* from) {
             f32 dy = curPos[1] - ty;
             f32 dz = curPos[2] - tz;
             if (dz * nz + (dx * nx + dy * ny) < -0.5f) {
-                f32 t2 = fn_800DB708(curPos, to, e);
+                f32 t2 = GameCamera_SegmentHitObject(curPos, to, e);
                 if (t2 <= 1.0f) {
                     const f32* p = *(const f32**)(cur + 0x4);
                     f32 vx = to[0] - p[0];
@@ -474,10 +474,10 @@ extern "C" BOOL fn_800DAA68(f32* to, f32* from) {
 
 // 0x800DA8F0
 // One collision query: first the end point is pulled in front of large objects
-// (fn_800DAA68), then the triangles around the segment are collected (a sphere at its middle
-// with the radius 2 * query radius + half its length) and fn_800D9C24 works out the result.
-extern "C" void fn_800DA8F0(u8* query, u8* result) {
-    fn_800DAA68((f32*)(query + 0xC), (f32*)query);
+// (CameraCollision_ClipToLargeObjects), then the triangles around the segment are collected (a sphere at its middle
+// with the radius 2 * query radius + half its length) and CameraCollision_SolveSphere works out the result.
+extern "C" void CameraCollision_Query(u8* query, u8* result) {
+    CameraCollision_ClipToLargeObjects((f32*)(query + 0xC), (f32*)query);
     f32 fx = *(f32*)(query + 0x0), fy = *(f32*)(query + 0x4), fz = *(f32*)(query + 0x8);
     f32 tx = *(f32*)(query + 0xC), ty = *(f32*)(query + 0x10), tz = *(f32*)(query + 0x14);
     f32 dx = tx - fx, dy = ty - fy, dz = tz - fz;
@@ -487,6 +487,6 @@ extern "C" void fn_800DA8F0(u8* query, u8* result) {
     *(s32*)(query + 0x28) = 0;
     *(s32*)(query + 0x2C) = 2;
     f32 mid[3] = { (fx + tx) * 0.5f, (fy + ty) * 0.5f, (fz + tz) * 0.5f };
-    fn_800D91A8(mid, *(s32*)(query + 0x28), *(s32*)(query + 0x2C), 2.0f * *(f32*)(query + 0x18) + 0.5f * len);
-    fn_800D9C24(query, result);
+    CameraCollision_CollectTriangles(mid, *(s32*)(query + 0x28), *(s32*)(query + 0x2C), 2.0f * *(f32*)(query + 0x18) + 0.5f * len);
+    CameraCollision_SolveSphere(query, result);
 }

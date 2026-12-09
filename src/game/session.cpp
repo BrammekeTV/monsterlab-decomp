@@ -555,7 +555,7 @@ f32  TimerReset(u8* timer);                                // 0x80142744
 
 void fn_80133E60(u8* world);                               // 0x80133E60
 
-void fn_80150148(void);                                    // 0x80150148
+void Rend_ApplyPendingRenderMode(void);                                    // 0x80150148
 
 void Fog_EnableOnce(void);                              // 0x801514D4
 
@@ -575,7 +575,7 @@ void fn_801620BC(void* fx);                                // 0x801620BC
 
 void fn_8016E304(void* cam);                               // 0x8016E304
 
-void fn_8016FB20(void* view);                              // 0x8016FB20
+void View_PushCamera(void* view);                              // 0x8016FB20
 
 void CameraStack_Pop(void* view);                              // 0x80170044
 
@@ -667,7 +667,7 @@ void  fn_8014D190(u8* dst, u8* src);                                            
 
 void  fn_8014D834(u8* dst, u8* src);                                                        // 0x8014D834
 
-void   fn_80151644(s32 a, s32 b, u8* quad);                                                  // 0x80151644
+void   Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                                                  // 0x80151644
 
 void  ScalarSet(f32* out, f32 v);                              // 0x80053250
 
@@ -1426,7 +1426,7 @@ void fn_80009BE0(void) {
 // screen-set passes, then renders the mirrored (negated first row) view into the camera copy at
 // lbl_803C2A00+0x1680 and makes it the active camera. Without a world: draws an empty frame
 // with an identity camera.
-void fn_8000A6AC(void) {
+void GameSession_DrawWorld(void) {
     u8* sets = lbl_803C2A00 + 0x20;
     u8* view;
     if (sWorldReady != 0 && lbl_805FB2F3 != 0) {
@@ -1490,7 +1490,7 @@ void fn_8000A6AC(void) {
         }
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 1);
         RendBudgetCheck();
-        fn_8016FB20((void*)gMainView);
+        View_PushCamera((void*)gMainView);
         ShadowDepthTest_Enable();
         fn_801D7728(gCamera);
         DebugArrow_DrawQueued(gCamera);
@@ -1520,7 +1520,7 @@ void fn_8000A6AC(void) {
         GXWGFifo._u32 = 0xFE00C000u;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
-        fn_8016FB20((void*)gMainView);
+        View_PushCamera((void*)gMainView);
 
         // Mirrored view record (0x1A4 bytes) copied from the main view, first three floats negated.
         u8* mir = lbl_803C2A00 + 0x1680;
@@ -1551,8 +1551,8 @@ void fn_8000A6AC(void) {
         CameraStack_Pop((void*)gMainView);
         RendBudgetCheck();
     } else {
-        fn_80150148();
-        fn_8016FB20((void*)gMainView);
+        Rend_ApplyPendingRenderMode();
+        View_PushCamera((void*)gMainView);
         Camera_SetAspect(0.5f, 1000.0f);
         *(s32*)((u8*)gMainView + 0x188) = 0;
         f32 id[3][4];
@@ -2170,7 +2170,7 @@ void Rend_DrawPointStrip(u8* verts, s32 count) {
         fn_8014B428(dst, verts, k);
         fn_8014B428(dst + 0x18, verts + 0x18, k);
     }
-    fn_80151644(0x98, pairs * 2, dst);
+    Rend_DrawVertexArray(0x98, pairs * 2, dst);
 }
 
 // 0x80151E38
@@ -2673,7 +2673,7 @@ s32 Color_PackFloatsRGBA(f32* arg0) {
 // renderer matrix, bit 1: +1 in z, bit 2: scale (3,3,4) and offset -3.14 in z), then writes it,
 // concatenated with each of `n` source 3x3 bases (rows normalised), to `out` (stride `stride`
 // floats).
-void fn_80185F1C(f32* out, u8* src, s32 n, s32 stride) {
+void Sg_BuildFlaggedTransforms(f32* out, u8* src, s32 n, s32 stride) {
     f32 m[12];   // m[0..8]: basis (row-major), m[9..11]: translation
     s32 flags = gMatrixBuildFlags;
     if (flags & 1) {
@@ -2756,7 +2756,7 @@ void fn_80185F1C(f32* out, u8* src, s32 n, s32 stride) {
 // Builds a 3x4 basis into arg0 from gMatrixBuildFlags: bit 0 = camera-facing basis from the 3x4
 // matrix and the camera vector (else identity), bit 1 = +1 in z, bit 2 = scale (3,3,4) with a
 // -3.14 z offset.
-void fn_801868D4(u8* arg0) {
+void Sg_BuildFlaggedBasis(u8* arg0) {
     f32* m = gViewMatrix;
     f32* o = (f32*)arg0;
     if (gMatrixBuildFlags & 1) {
@@ -2888,7 +2888,7 @@ void Sg_BuildScaledTransforms(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
     s32 n = arg2;
 
     fn_800526D0(fixedM);
-    fn_801868D4(fixedM);
+    Sg_BuildFlaggedBasis(fixedM);
     ScalarSet(&scale, lbl_805F9208);
     fn_800526D0(m);
     s32 stride = arg3 * 4;
@@ -2981,7 +2981,7 @@ void Sg_SkinVertices(s32 n, u8* table, u8* mats, s32 flags) {
     if (flags == 0x20) {
         fn_80185C98((f32*)(buf + 0x30), buf, n, stride);
     } else if (flags == 0x40) {
-        fn_80185F1C((f32*)(buf + 0x30), buf, n, stride);
+        Sg_BuildFlaggedTransforms((f32*)(buf + 0x30), buf, n, stride);
     } else if (flags == 0x60) {
         Sg_BuildScaledTransforms((f32*)(buf + 0x30), buf, n, stride);
     }
@@ -3425,7 +3425,7 @@ void TrailSystem_Update(u8* arg0, f32 dt) {
 // Draws a screen-space UI node through GX: ensures display-list space, resets the copy/scissor
 // state, picks the node's texture record (+0x1FC, else *(*(node)+0x28), only used when
 // *(*(*node + 0x64) + 3) is set), programs the TEV/texture/BP registers on a change, then submits
-// a quad via fn_80151644 (0xB0 when *(*(*node + 0x64) + 1) is set, else 0x98). Fields: +0 owner
+// a quad via Rend_DrawVertexArray (0xB0 when *(*(*node + 0x64) + 1) is set, else 0x98). Fields: +0 owner
 // (+0x28 default texture record, +0x2C mode, +0x64 settings), +0x38 u32 vertex count (must be >= 3),
 // +0x48 quad data. Texture record: +8/+A u16 width/height, +0x11 u8 lod, +0x13 u8 format,
 // +0x14 u8 wrap, +0x15 u8, +0x16 u8, +0x17 u8 index into the 0x20-byte tables at gTexAddressTable/A10,
@@ -3551,9 +3551,9 @@ void Trail_Draw(u8* node) {
     }
     ShadowDepthWrite_Disable();
     if (*(u8*)(*(u8**)(*(u8**)node + 0x64) + 1) != 0) {
-        fn_80151644(0xB0, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
+        Rend_DrawVertexArray(0xB0, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
     } else {
-        fn_80151644(0x98, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
+        Rend_DrawVertexArray(0x98, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
     }
     if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10E8 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
@@ -4333,7 +4333,7 @@ extern f32 lbl_805FFBD0;                                 // 0x805FFBD0
 
 extern f32 lbl_805FFC08;                                 // 0x805FFC08
 
-void   fn_80152620(s32 a, s32 b, u8* quad);                   // 0x80152620
+void   Rend_DrawColoredVertices(s32 a, s32 b, u8* quad);                   // 0x80152620
 
 extern u8* gQueuedLineRecords;       // 0x805FB814 (list of queued line records)
 
@@ -4907,7 +4907,7 @@ void WaterFx_RaiseMesh(u8* arg0) {
 // 0x80161BAC
 // Draws the four edge strips of the wave mesh border into the temp buffer (each a list of 0x20
 // or 0x12 vertex pairs from the xyz+w points of Rend_BuildScreenGrid), submitting each with
-// fn_80152620(0x98, n, buf), then closes the GX state bracket (0x61 register writes).
+// Rend_DrawColoredVertices(0x98, n, buf), then closes the GX state bracket (0x61 register writes).
 void WaterFx_DrawBorder(u8* arg0) {
     u8* pts;
     u8* out;
@@ -4945,7 +4945,7 @@ void WaterFx_DrawBorder(u8* arg0) {
         *(f32*)(v + 0x1C) = lbl_805FF328;
         WaveColors(v);
     }
-    fn_80152620(0x98, 0x40, out);
+    Rend_DrawColoredVertices(0x98, 0x40, out);
 
     // Strip 2: 0x12 points, stride 0x180, from the start.
     if (sRendDLBytesLeft < 0x240) {
@@ -4970,7 +4970,7 @@ void WaterFx_DrawBorder(u8* arg0) {
         *(f32*)(v + 0xC) = lbl_805FF328;
         WaveColors(v);
     }
-    fn_80152620(0x98, 0x24, out);
+    Rend_DrawColoredVertices(0x98, 0x24, out);
 
     // Strip 3: 0x12 points, stride 0x180, starting at +0x174.
     if (sRendDLBytesLeft < 0x240) {
@@ -4995,7 +4995,7 @@ void WaterFx_DrawBorder(u8* arg0) {
         *(f32*)(v + 0x1C) = lbl_805FF328;
         WaveColors(v);
     }
-    fn_80152620(0x98, 0x24, out);
+    Rend_DrawColoredVertices(0x98, 0x24, out);
 
     // Strip 4: 0x20 points starting at +0x1980.
     if (sRendDLBytesLeft < 0x400) {
@@ -5020,7 +5020,7 @@ void WaterFx_DrawBorder(u8* arg0) {
         *(f32*)(v + 0xC) = lbl_805FF328;
         WaveColors(v);
     }
-    fn_80152620(0x98, 0x40, out);
+    Rend_DrawColoredVertices(0x98, 0x40, out);
 
     fn_80156CD8();
     GXWGFifo._u8 = 0x61;
@@ -5058,7 +5058,7 @@ void fn_80165EF0(u8* arg0, u8* arg1) {
             *(f32*)(v + 0x18) = lbl_805FF488;
             *(f32*)(v + 0x1C) = lbl_805FF488;
             *(s32*)(v + 0x10) = color;
-            fn_80152620(0xA8, 2, v);
+            Rend_DrawColoredVertices(0xA8, 2, v);
         }
 
         GXWGFifo._u8 = 0x61;
@@ -5737,7 +5737,7 @@ void fn_801C5B0C(u8* node) {
             node += 0x18;
             v += 0x18;
         }
-        fn_80151644(0x98, 4, quad);
+        Rend_DrawVertexArray(0x98, 4, quad);
     } else {
         fn_800446BC(gCamera, 0);
         u8* quad = Rend_AllocDLBytes(0x40);
@@ -5748,7 +5748,7 @@ void fn_801C5B0C(u8* node) {
             node += 0x18;
             v += 0x10;
         }
-        fn_80152620(0x98, 4, quad);
+        Rend_DrawColoredVertices(0x98, 4, quad);
     }
 }
 
@@ -6015,7 +6015,7 @@ void DebugLine_FlushQueued(void) {
                 *(f32*)(dst + 0x18) = *(f32*)(node + 0x10);
                 *(f32*)(dst + 0x1C) = *(f32*)(node + 0x14);
                 GxRestoreDrawState();
-                fn_80152620(0xA8, 2, dst);
+                Rend_DrawColoredVertices(0xA8, 2, dst);
             }
             NodePool_FreeItem(gQueuedLineRecords, node);
             node = next;
@@ -6056,7 +6056,7 @@ void DebugQuad_FlushQueued(void) {
         *(f32*)(dst + 0x28) = *(f32*)(node + 0x1C);
         *(f32*)(dst + 0x2C) = *(f32*)(node + 0x20);
         CopyColorSwapped(dst + 0x20, node + 0x24);
-        fn_80152620(0x90, 3, dst);
+        Rend_DrawColoredVertices(0x90, 3, dst);
         NodePool_FreeItem(gQueuedQuadRecords, node);
         node = next;
     }
@@ -6245,12 +6245,12 @@ void LineStrip_DrawTextured(u8* arg0) {
         gGXShadowFlags = flags & ~2;
         GxLineStateOff((flags & 1) != 0);
     }
-    fn_80151644(0x90, count3, dst);
+    Rend_DrawVertexArray(0x90, count3, dst);
 }
 
 // 0x801E32E4
 // Variant of LineStrip_DrawTextured for untextured strips: 3 vertices of 0x10 bytes per source triple, the line
-// state is only switched off when it was on, and the strip goes out through fn_80152620.
+// state is only switched off when it was on, and the strip goes out through Rend_DrawColoredVertices.
 void LineStrip_DrawPlain(u8* arg0) {
     if (!(*(s32*)(arg0 + 0x4C) & 0x80000)) return;
     fn_801E29D4(arg0);
@@ -6285,7 +6285,7 @@ void LineStrip_DrawPlain(u8* arg0) {
         }
         idx += 3;
     }
-    fn_80152620(0x90, count3, dst);
+    Rend_DrawColoredVertices(0x90, count3, dst);
 }
 
 // 0x801E3A30

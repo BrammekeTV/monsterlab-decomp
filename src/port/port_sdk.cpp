@@ -458,7 +458,7 @@ void GXCopyDisp(void* fb, s32 clear) {
     BpLoad(0x52000000 | 0x4000 | (clear ? 0x800u : 0u));    // to the display, then clear
 }
 
-// ---- the rest of the GX state the game's default-state reset (fn_8015D660) sets ----
+// ---- the rest of the GX state the game's default-state reset (Rend_ResetGXDefaults) sets ----
 // Geometry
 
 // Matrices. Position/normal matrix ids are multiples of 3 (10 slots); texture matrix ids are

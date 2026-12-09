@@ -44,7 +44,7 @@ static inline s32 SourceGet(void* src, f32* pos, f32* dir, f32 dt) {
 //
 // The original calls slot 0xC with entry 10 (one past its arrays) when ten entries are in use
 // and then leaves that zone's list; the buffer below has the original's layout for that call.
-extern "C" void fn_800DC070(u8* cam, f32* pos, f32* dir, f32* blend, f32 dt) {
+extern "C" void GameCamera_BlendSources(u8* cam, f32* pos, f32* dir, f32* blend, f32 dt) {
     // The original keeps ten directions at 0x80 and ten positions right after them (0xF8), so
     // the call with entry 10 writes its direction over the position of entry 0.
     Vec3 buf[21];

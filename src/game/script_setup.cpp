@@ -90,7 +90,7 @@ extern "C" s32 ScriptSigsInit(void (*gameSigs)(void)) {
 
 // 0x801DC870
 // Empties the script function table: clears the first two words of each of its 0x880 entries.
-extern "C" void fn_801DC870(void) {
+extern "C" void ScriptFuncTable_Clear(void) {
     gScriptFuncCount = 0;
     gScriptFuncCapacity = 0x880;
     for (s32 i = 0; i < 0x880; i++) {
@@ -106,7 +106,7 @@ extern "C" void fn_8010F794(void) {
     fn_801E0320((s32)(uintptr_t)&fn_8010CD18);   // lint:ok
     fn_801E0328((s32)(uintptr_t)&fn_8010F784);   // lint:ok
     ScriptSigsInit(&fn_80106884);
-    fn_801DC870();
+    ScriptFuncTable_Clear();
     RegisterHooks();
     fn_800E75B0();
     RegisterScriptFunctions();

@@ -428,7 +428,7 @@ fn_80177940 f_render
 fn_801EE144 f_render
 fn_801EE160 f_render
 fn_801EF980 f_render
-fn_80216C60 f_robotevolution
+RobotEvolutionRound_Clear f_robotevolution
 fn_801731C4 f_scenegraph
 fn_8016B894 f_scenegraph
 fn_80173878 f_scenegraph

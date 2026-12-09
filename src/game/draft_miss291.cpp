@@ -7,7 +7,7 @@
 
 extern "C" {
 void  RendClear(int flags, int a, int b, f32 depth);               // 0x801534F0
-void  fn_8016FB20(void*);                                          // 0x8016FB20
+void  View_PushCamera(void*);                                          // 0x8016FB20
 void  CameraStack_Pop(void*);                                          // 0x80170044
 void  MemStats_Reset(void*);                                          // 0x801B42B4
 void  fn_801B420C(void*);                                          // 0x801B420C
@@ -70,7 +70,7 @@ extern "C" {
 
 static void DrawWorldScene(void) {
     RendClear(7, 0, 0, lbl_805FC698);
-    fn_8016FB20(gMainView);
+    View_PushCamera(gMainView);
     MemStats_Reset(gInputLock);
     fn_801B420C(gInputLock);
     CameraStack_Pop(gMainView);

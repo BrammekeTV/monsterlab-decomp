@@ -173,7 +173,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   the rest palette of skinned meshes is filled only when it changes. `PORT_MODTOOL_BENCH=N` with `--modtool-shot`
   times N frames while the camera turns and prints where the time goes.
   **Levels as in the game**: a level zone's scene objects (type 2) are converted with the zone, and the view draws them
-  through the game's own level path (`fn_8016FB20` camera, `SgLights_Accumulate`, `fn_80185A64`: culling, light
+  through the game's own level path (`View_PushCamera` camera, `SgLights_Accumulate`, `fn_80185A64`: culling, light
   selection, draw queue), so items get their placement, mesh scale, billboards and lights as in play. Zones with
   animations, or `PORT_MODTOOL_OWNDRAW=1`, keep the tool's own pass loop. "Level picture" (on by default) uses the
   level's picture settings (header section +0x1A80) and settles the exposure as `ColorRampFade_Update` does, from the

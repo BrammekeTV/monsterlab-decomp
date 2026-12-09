@@ -9,7 +9,7 @@ void QuatFromMtx(Quat* out, const f32 m[12]);   // 0x801456E4
 void fn_801B4EA4(u8* arg0, u8* arg1);           // 0x801B4EA4
 void fn_801B75AC(void* p);                      // 0x801B75AC
 
-void fn_801B512C(u8* ent, f32 dt);
+void Entity_StepChildren(u8* ent, f32 dt);
 void EntityTick(void* e, f32 dt);   // world_update.cpp
 
 // 0x801B512C
@@ -17,7 +17,7 @@ void EntityTick(void* e, f32 dt);   // world_update.cpp
 // record flags (+0x20) have bit 0 or bit 1 set gets the frame time at +0x24 and its clock at +0x28
 // advanced, and its node is refreshed (fn_801B75AC); with bit 0 set its own step (vtable +0x20)
 // runs as well.
-void fn_801B512C(u8* ent, f32 dt) {
+void Entity_StepChildren(u8* ent, f32 dt) {
     typedef void (*ChildStepFn)(u8* self, s32 arg, f32 dt);
     for (u8* node = *(u8**)(ent + 0xB0); node != NULL; node = *(u8**)(node + 0x8)) {
         u8* child = *(u8**)(node + 0x4);
@@ -37,8 +37,8 @@ void fn_801B512C(u8* ent, f32 dt) {
 // prop's entry number +0x164 of the 0xC8-byte entries at +0x98: the entry's position (+0x5C) goes
 // into that entity's record, the rotation of the entry's matrix (+0x38) into the record's
 // quaternion (+0x0C), and the entity is told that it moved (fn_801B4EA4).
-void fn_8006B9F4(u8* prop, f32 dt) {
-    fn_801B512C(prop, dt);
+void CarrierProp_Step(u8* prop, f32 dt) {
+    Entity_StepChildren(prop, dt);
     u8* carried = *(u8**)(prop + 0x160);
     if (carried == NULL) return;
     if (*(s32*)(prop + 0x164) < 0) return;

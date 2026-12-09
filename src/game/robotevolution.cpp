@@ -130,9 +130,9 @@ void  RobotEvolutionRobotsAssignScores(void);                                   
 
 void  RobotEvolutionSmasher_Register(u8* slot, s32 lane, u8* obj, s32 a, s32 b);                   // 0x800939EC
 
-BOOL  LabIsDifficultyTuningEnabled(u8* lab, s32 level);                                          // 0x80217094
+BOOL  RobotEvolutionRound_IsTuningEnabled(u8* lab, s32 level);                                          // 0x80217094
 
-BOOL  LabGetItemRowFloats(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
+BOOL  RobotEvolutionRound_GetItemRowFloats(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
 
 extern f32 lbl_80347200[4];        // 0x80347200
 
@@ -150,7 +150,7 @@ static const u32 kHashRobotGears    = 0xCFFA4661u;  // "robot_evolution_gearsA"
 extern "C" {
 u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                              // 0x801F94EC
 
-u8*   fn_80216B94(u8* p, s32 del);                                              // 0x80216B94
+u8*   RobotEvolutionRound_Delete(u8* p, s32 del);                                              // 0x80216B94
 
 u8* RobotEvolutionDoor_Delete(void*, s32);  // 0x80091D28
 
@@ -170,9 +170,9 @@ struct Locator;
 
 void*    WorldFindLocator(u8* world, u32 hash);   // 0x8012AA50
 
-BOOL fn_80216BF0(u8* p);               // 0x80216BF0
+BOOL RobotEvolutionRound_InitMaxLevel(u8* p);               // 0x80216BF0
 
-void fn_80216C60(u8* p);          // 0x80216C60
+void RobotEvolutionRound_Clear(u8* p);          // 0x80216C60
 
 void fn_801F8F34(u8* p, f32 v);          // 0x801F8F34
 
@@ -297,7 +297,7 @@ u8* RobotEvolution_Delete(u8* arg0, s32 arg1) {
         *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
         RobotEvolution_Clear(arg0);
         DirectionalSpikeRecognizer_Delete(arg0 + 0x35C, -1);
-        fn_80216B94(arg0 + 0x2A8, -1);
+        RobotEvolutionRound_Delete(arg0 + 0x2A8, -1);
         __destroy_arr(arg0 + 0x1F8, (void (*)(void*, s32))RobotEvolutionDoor_Delete, 0x14, 3);
         __destroy_arr(arg0 + 0x180, (void (*)(void*, s32))RobotEvolutionSmasher_Delete, 0x28, 3);
         __destroy_arr(arg0 + 0xA8, (void (*)(void*, s32))RobotEvolutionRobot_Delete, 0x48, 3);
@@ -323,7 +323,7 @@ void RobotEvolution_Init(u8* arg0) {
     *(Locator**)(arg0 + 0x2A0) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x5602B9EDu);
     *(Locator**)(arg0 + 0x2A4) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x2105897Bu);
     RobotEvolution_FindZoneObjects(arg0);
-    fn_80216BF0(arg0 + 0x2A8);
+    RobotEvolutionRound_InitMaxLevel(arg0 + 0x2A8);
     *(f32*)(arg0 + 0x7E8) = 70.0f;
     s32 r = Experiment_GetGrade(NULL);   // the argument is ignored (returns a global)
     *(f32*)(arg0 + 0x7EC) = (r <= 3 && r >= 0) ? lbl_80347200[r] : lbl_80347200[0];
@@ -401,7 +401,7 @@ void RobotEvolution_FindZoneObjects(u8* arg0) {
     }
     for (s32 i = 0; i < 5; i++) {
         f32 a, b, c, d;
-        LabGetItemRowFloats(arg0 + 0x2A8, i, &a, &b, &c, &d);
+        RobotEvolutionRound_GetItemRowFloats(arg0 + 0x2A8, i, &a, &b, &c, &d);
         *(f32*)(arg0 + i * 0x10 + 0x234) = 0.1f;
         *(f32*)(arg0 + i * 0x10 + 0x238) = 0.1f;
         *(f32*)(arg0 + i * 0x10 + 0x23C) = 0.1f;
@@ -461,7 +461,7 @@ void RobotEvolution_Clear(u8* arg0) {
     *(s32*)(arg0 + 0x354) = 1;
     *(f32*)(arg0 + 0x800) = 0.0f;
     *(f32*)(arg0 + 0x804) = 0.0f;
-    fn_80216C60(arg0 + 0x2A8);
+    RobotEvolutionRound_Clear(arg0 + 0x2A8);
 }
 }
 
@@ -854,7 +854,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
     } else if (state == 1) {
         s32 r = Experiment_GetGrade(NULL);
         *(f32*)(p + 0x7EC) = lbl_80347200[(r >= 0 && r <= 3) ? r : 0];
-        if (LabIsDifficultyTuningEnabled(p + 0x2A8, *(s32*)(p + 0x354))) {
+        if (RobotEvolutionRound_IsTuningEnabled(p + 0x2A8, *(s32*)(p + 0x354))) {
             r = Experiment_GetGrade(NULL);
             *(f32*)(p + 0x7F0) = lbl_80347210[(r >= 0 && r <= 3) ? r : 0];
         } else {

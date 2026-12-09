@@ -1,0 +1,19 @@
+# naming_85: names from reading the code/asm (old new  # evidence)
+Camera_800D91A8 CameraCollision_CollectTriangles  # collects the scenery triangles around a sphere into gCollectedTriangles for the camera collision query
+Camera_800D9410 CameraCollision_ClosestPointOnTriangle  # projects the point onto the triangle's plane and clamps it to the edges, in units of the query radius
+Camera_800D9C24 CameraCollision_SolveSphere  # moves a sphere of the query radius from start to end in steps and pushes it out of the collected triangles
+Camera_800DA8F0 CameraCollision_Query  # one collision query: clips against large objects, collects triangles around the segment, runs the solver
+Camera_800DAA68 CameraCollision_ClipToLargeObjects  # pulls the end point of the segment in front of the large zone objects it passes through
+Camera_800DB708 GameCamera_SegmentHitObject  # how far along a segment an object's sphere and collision shapes are hit (1e20 on a miss)
+GameFlow_800DB888 CameraObject_GetListenerForward  # writes an axis of the current camera object's orientation; called only by AudioUpdateListener
+GameFlow_800DB8D4 CameraObject_GetListenerUp  # writes the second axis of the same orientation; called only by AudioUpdateListener
+Camera_800DC070 GameCamera_BlendSources  # called from GameCamera_Update: blends the wanted position and direction from the follow state and the zones' camera sources
+Camera_800DC514 GameCamera_TrackZoneObject  # copies the camera object's position and moves the followed point towards it
+Camera_800DD1EC GameCamera_UpdateButtons  # stores the held buttons and tracks the two camera buttons (down flag, time since press)
+Camera_800DD8B4 GameCamera_FadeBlockingObjects  # fades the objects between the camera and its object, keeping up to sixteen fade entries
+Camera_800E054C FollowCamera_UpdateHeight  # moves the height above the followed object (+0x48) towards its wanted value
+Camera_800E084C FollowCamera_AvoidScenery  # runs collision queries at the target point and along the view to keep the camera out of the scenery
+Camera_800E15AC FollowCamera_Step  # one frame of the camera follow state by its mode word at +0xD4
+Camera_800E1FE0 FollowCamera_SmoothPosition  # smooths the follow state's output position towards the wanted one
+Camera_800E2B8C FollowCamera_UpdateDistance  # sets the wanted distance (+0x6C) by mode and moves the distance (+0x70) towards it
+Character_80016FD0 Character_ShowNodePrompt  # shows the prompt for the node the character is on, or flags it for later while the exploration screen is not up

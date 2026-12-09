@@ -6,7 +6,7 @@
 // 0x801F5E94
 // The step is lo + (|target - cur| / range) * (hi - lo), clamped between lo and hi (whichever
 // is larger). Returns the target when the step would pass it.
-extern "C" f32 fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range) {
+extern "C" f32 ApproachValueScaled(f32 cur, f32 target, f32 lo, f32 hi, f32 range) {
     f32 dist = fabsf(target - cur);
     f32 step = lo + (dist / range) * (hi - lo);
     if (lo < hi) {
@@ -29,7 +29,7 @@ extern "C" f32 fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range) {
 // The same for a point: `out` is `cur` moved towards `target` by lo + (distance / range) *
 // (hi - lo), clamped between lo and hi, or `target` itself when the step is longer than the
 // distance.
-extern "C" void fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range) {
+extern "C" void ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range) {
     f32 dx = target[0] - cur[0];
     f32 dy = target[1] - cur[1];
     f32 dz = target[2] - cur[2];

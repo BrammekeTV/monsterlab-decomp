@@ -35,7 +35,7 @@ static inline void SetVertexArrays(u8* verts, s32 numVerts) {
 // 0x80151644
 // Draws `count` vertices of the array in order (index i for position, colour and texture
 // coordinate). `prim` is the GX draw command byte.
-extern "C" void fn_80151644(s32 prim, s32 count, u8* verts) {
+extern "C" void Rend_DrawVertexArray(s32 prim, s32 count, u8* verts) {
     fn_80142ED0(verts, count * 0x18);
     SetVertexArrays(verts, count);
     if (count < 0xFF) {
@@ -216,7 +216,7 @@ extern u8  gShadowDepthWrite;                // 0x805F9232: depth write on (shad
 
 // 0x80152620
 // Draws `count` vertices in order from an array of {u32 colour; f32 x, y, z} (0x10 bytes).
-extern "C" void fn_80152620(s32 prim, s32 count, u8* verts) {
+extern "C" void Rend_DrawColoredVertices(s32 prim, s32 count, u8* verts) {
     fn_80142ED0(verts, count * 0x10);
     Cp(0x60, 0);
     XfHead(0, 0x1008); GXWGFifo._u32 = 1;           // 1 colour, no texture coordinate
@@ -366,7 +366,7 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
         *(f32*)(v + i * 0x10 + 8) = ys[i];
         *(f32*)(v + i * 0x10 + 0xC) = z;
     }
-    fn_80152620(0x98, 4, v);
+    Rend_DrawColoredVertices(0x98, 4, v);
 
     const f32* proj = (const f32*)(lbl_80400FF0 + 0x40);
     XfHead(6, 0x1020);

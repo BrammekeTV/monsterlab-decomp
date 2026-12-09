@@ -1,0 +1,13 @@
+# naming_86: names from reading the code/asm (old new  # evidence)
+fn_80150148 Rend_ApplyPendingRenderMode  # applies a pending render-mode change (gPendingRenderMode) with the registers RendBeginFrame sets
+Session_80151644 Rend_DrawVertexArray  # draws count vertices of the current arrays in order with the given GX draw command byte
+Rend_80152620 Rend_DrawColoredVertices  # draws count vertices from an array of {colour, x, y, z}
+Video_8015D660 Rend_ResetGXDefaults  # puts every GX register back to the SDK start-up defaults with the game's TV mode
+View_8016EB6C View_TransformPoints  # out[i] = M * in[i] + T for count vectors
+Session_8016FB20 View_PushCamera  # makes a view the current camera, pushing the previous one, and derives its billboard axes
+Entity_801B512C Entity_StepChildren  # steps the child entities in the list at +0xB0, advancing their clocks
+Entity_8006B9F4 CarrierProp_Step  # steps the prop's children and moves the entity the prop carries to the prop's current entry
+Heap_801EE7A4 Heap_ExtendTop  # called when the top chunk is too small: merges the fast bins or extends the top chunk from the heap's block
+Heap_801EEB20 Heap_Alloc  # allocates size bytes from the heap (bins, then top chunk), NULL on failure
+Camera_801F5E94 ApproachValueScaled  # moves a value towards a target by a step scaled with the remaining distance, clamped between lo and hi
+Camera_801F5F28 ApproachPointScaled  # the same for a point: moves cur towards target by the scaled, clamped step

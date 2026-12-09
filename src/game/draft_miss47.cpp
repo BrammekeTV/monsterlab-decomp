@@ -18,7 +18,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x8
 int    SysSprintf(char* buf, const char* fmt, ...);
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054
 
-void   fn_80150148(void);
+void   Rend_ApplyPendingRenderMode(void);
 void   Fog_Disable(void);
 void   ShadowDepthTest_Disable(void);
 void   ShadowDepthWrite_Enable(void);
@@ -60,7 +60,7 @@ extern "C" {
 // Resets the main camera: identity matrix, default projection, clears a view flag, and sends two
 // fixed GX register writes before and after the camera helpers.
 void MainCamera_Reset(void) {
-    fn_80150148();
+    Rend_ApplyPendingRenderMode();
     Camera_RestoreSavedAspect();
     Camera_SetAspect(0.5f, 1000.0f);
     *(s32*)(gMainView + 0x188) = 0;

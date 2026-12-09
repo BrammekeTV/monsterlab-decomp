@@ -99,7 +99,7 @@ What boots today, with the retail PAL disc:
    skipped and counted.
 3. `SysInit`: `OSInit`, `SCInit`, `DVDInit`, the MEM1 OS heap and the MEM2 expanded heap,
    WPAD/KPAD/AI/AX init (stubs).
-4. The engine heap (`HeapInit`, `fn_801EEB20`: Doug Lea's malloc) takes the MEM2 block and
+4. The engine heap (`HeapInit`, `Heap_Alloc`: Doug Lea's malloc) takes the MEM2 block and
    serves every allocation.
 5. `GameMain`: `EngineStartup` (core and input init) and `GameInit` run to the end.
 6. `EngineInit` -> `RendInit`, all of it: `VideoInit` picks the TV mode (EURGB60, 640x480 at

@@ -20,7 +20,7 @@ void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, 
 void Rend_NextDisplayList(void);                                                   // 0x8014DE68
 void fn_8014E3EC(s32 n);                                                  // 0x8014E3EC
 u32  fn_8014EACC(void* a3, s32 a4, s32 a5, s32 a6);                       // 0x8014EACC
-void  fn_80151644(s32 a, s32 b, u8* quad);                                 // 0x80151644
+void  Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                                 // 0x80151644
 s32  DisplayList_BytesWritten(void* p);                                                // 0x8015BA30
 
 extern u8   lbl_804010A8[];         // 0x804010A8 (base matrix)
@@ -339,7 +339,7 @@ void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode) {
 // 0x80157D6C
 // Draws image header src as a screen quad at pixel position (x, y): programs sampler 0 from src
 // (skipped when it already holds the same image), then builds a 4-vertex quad (0x18 bytes each:
-// u, v, color, x, y, z) in the vertex scratch buffer and submits it through fn_80151644 and
+// u, v, color, x, y, z) in the vertex scratch buffer and submits it through Rend_DrawVertexArray and
 // Image_SetupTexture(dst).
 void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     GxBp(0xFE000060);
@@ -417,7 +417,7 @@ void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     *(f32*)(q + 0x54) = sx;
     *(f32*)(q + 0x58) = ny;
     *(f32*)(q + 0x5C) = -1.0f;
-    fn_80151644(0x98, 4, q);
+    Rend_DrawVertexArray(0x98, 4, q);
     Image_SetupTexture(dst, 0x10060, 0);
 }
 

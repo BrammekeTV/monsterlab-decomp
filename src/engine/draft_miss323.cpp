@@ -26,7 +26,7 @@ s32    FileStream_Read(u8* file, void* buf, s32 size);
 void   FileStream_Close(u8* file);
 
 BOOL   PadButtonPressedEdge(s32 button);
-void   fn_80150148(void);
+void   Rend_ApplyPendingRenderMode(void);
 void   fn_80150DEC(void);
 void   fn_80151014(void);
 void   fn_80151244(void);
@@ -129,7 +129,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
             s32 hadVideo = (lbl_805FB51C != 0);
             if (lbl_805FB51C != 0) {
                 RendClear(5, 0, 0, 1.0f);
-                fn_80150148();
+                Rend_ApplyPendingRenderMode();
                 HomeButtonIcon_UpdateFade();
                 HomeButtonIcon_Draw();
                 RendEndFrame();
@@ -235,7 +235,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     for (s32 i = 0; i < 2; i++) {
                         RendBeginFrame();
                         RendClear(7, 0, 0, 1.0f);
-                        fn_80150148();
+                        Rend_ApplyPendingRenderMode();
                         HomeButtonIcon_UpdateFade();
                         HomeButtonIcon_Draw();
                         RendEndFrame();

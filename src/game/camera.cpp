@@ -27,7 +27,7 @@ extern u32 gViewMatrixMode;       // 0x805F9614 (view matrix mode)
 
 void        fn_8016E304(void* cam);                                             // 0x8016E304
 
-void        fn_8016FB20(void*);                                                 // 0x8016FB20
+void        View_PushCamera(void*);                                                 // 0x8016FB20
 
 extern void* gCurrentCamera;          // 0x805FB5F8
 
@@ -717,7 +717,7 @@ void Camera_SetAspect(f32 a, f32 b) {
         *(f32*)(gMainView + 0x198) = b;
         fn_8016E304(gMainView);
         if (redo != 0) {
-            fn_8016FB20(gMainView);
+            View_PushCamera(gMainView);
         }
         *(f32*)(gSavedAspectPtr + 0x0) = a;
         *(f32*)(gSavedAspectPtr + 0x4) = b;
@@ -1133,7 +1133,7 @@ u8*  SphereGraph_Delete(u8* p, s32 del);                  // 0x800DE5E4 (base dt
 
 extern f32 lbl_805FE7B0;
 
-void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
+void  CameraCollision_Query(u8* query, u8* result);                   // 0x800DA8F0
 
 s32   CameraMode_Update(u8* p, f32 dt);                           // 0x800DECD8
 
@@ -1169,7 +1169,7 @@ extern f32 lbl_805FEA38;            // 0x805FEA38 (pi/2)
 // 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
 extern "C++" u8* fn_801B55A8(u8* ent);
 
-// Query and result blocks of the camera collision (fn_800DA8F0), built on the stack.
+// Query and result blocks of the camera collision (CameraCollision_Query), built on the stack.
 struct CamQuery {
     f32 from[3];    // 0x00
     f32 to[3];      // 0x0C
@@ -1474,7 +1474,7 @@ s32 OffsetCamera_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
         *(s32*)((u8*)q + 0x2C) = 2;
         *(u8*)(r + 0) = 0;
         for (int i = 1; i < 10; i++) r[i] = 0.0f;
-        fn_800DA8F0((u8*)q, (u8*)r);
+        CameraCollision_Query((u8*)q, (u8*)r);
         *(f32*)(arg0 + 0x64) = r[7];
         *(f32*)(arg0 + 0x68) = r[8];
         *(f32*)(arg0 + 0x6C) = r[9];
@@ -1826,7 +1826,7 @@ s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
         r.v04[0] = lbl_805FEA28; r.v04[1] = lbl_805FEA28; r.v04[2] = lbl_805FEA28;
         r.v10[0] = lbl_805FEA28; r.v10[1] = lbl_805FEA28; r.v10[2] = lbl_805FEA28;
         r.pos[0] = lbl_805FEA28; r.pos[1] = lbl_805FEA28; r.pos[2] = lbl_805FEA28;
-        fn_800DA8F0((u8*)&q, (u8*)&r);
+        CameraCollision_Query((u8*)&q, (u8*)&r);
         arg1[0] = r.pos[0];
         arg1[1] = r.pos[1];
         arg1[2] = r.pos[2];

@@ -26,7 +26,7 @@ void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3
 
 void  EffectItem_Detach(u8* item, u8* mgr);                             // 0x801C7E9C
 
-void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
+void* Heap_Alloc(u8* heap, u32 size);                            // 0x801EEB20
 void  NodePool_FreeItem(void* list, void* item);                        // 0x801EBA20
 void  fn_801EF1A8(u8* heap, u8* arg);                             // 0x801EF1A8
 
@@ -249,8 +249,8 @@ void* ObjAlloc(u32 size) {
         gPoolAllocBytes[idx] += (s32)size;
         r = PoolAlloc(gMemPools + (idx << 5), size);
     } else {
-        r = fn_801EEB20(gMainHeap, size);
-        if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, size);
+        r = Heap_Alloc(gMainHeap, size);
+        if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = Heap_Alloc(gMainHeap + 0x394, size);
     }
     Add64(&gAllocCountHi, &gAllocCountLo, 1);
     Add64(&gAllocBytesHi, &gAllocBytesLo, size);

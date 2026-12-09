@@ -27,7 +27,7 @@ void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 
-void  fn_80016FD0(Character* c, int animate);                     // 0x80016FD0
+void  Character_ShowNodePrompt(Character* c, int animate);                     // 0x80016FD0
 }
 
 extern u8   gGame[];                       // 0x803B53A0
@@ -81,7 +81,7 @@ void ConversationHideHUDInfo(void) {
 // HUD widget (hash 0xE7667FBE) to run its slot 0x2C with 2.
 void ConversationShowHUDInfo(void) {
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        fn_80016FD0(*(Character**)(gGame + 0xD614), 1);
+        Character_ShowNodePrompt(*(Character**)(gGame + 0xD614), 1);
     } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
         void* sets = *(void**)((u8*)gScreenSets + 0x88);
         if (sets != NULL) {
@@ -556,7 +556,7 @@ void StopConversation(void) {
         if (WorldGetPhase(gGame + 0xD5F0) == 2 && PathIsAtJunction(*(PathFollower**)(p + 0xA00)) != 0) {
             PathSetNodeLoopEffect(*(u8**)(p + 0xA00), 1);
             if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-                fn_80016FD0(*(Character**)(gGame + 0xD614), 1);
+                Character_ShowNodePrompt(*(Character**)(gGame + 0xD614), 1);
             } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
                 ConversationHideWidget48();
             }

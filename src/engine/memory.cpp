@@ -33,7 +33,7 @@ void   SysInit(void);
 
 void*  SysAllocMEM2Block(u32 size);                              // 0x801FAEB0
 
-void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
+void*  Heap_Alloc(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
 
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
 
@@ -197,8 +197,8 @@ void* MemAllocCounted(s32 size) {
     }
     Add64(&gAllocCountHi, &gAllocCountLo, 1);
     Add64(&gAllocBytesHi, &gAllocBytesLo, (u32)size);
-    void* r = fn_801EEB20(gMainHeap, (u32)size);
-    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, (u32)size);
+    void* r = Heap_Alloc(gMainHeap, (u32)size);
+    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = Heap_Alloc(gMainHeap + 0x394, (u32)size);
     return r;
 }
 
@@ -227,8 +227,8 @@ void MemFreeSmall(void* p) {
 // Allocates size bytes from the main heap (then the second heap), counts the allocation, and
 // fills the block with the 0x7F800001 debug pattern.
 void* MemAllocDefault(u32 size) {
-    void* r = fn_801EEB20(gMainHeap, size);
-    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, size);
+    void* r = Heap_Alloc(gMainHeap, size);
+    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = Heap_Alloc(gMainHeap + 0x394, size);
     Add64(&gAllocCountHi, &gAllocCountLo, 1);
     Add64(&gAllocBytesHi, &gAllocBytesLo, size);
     if (r != NULL && size >= 4) {
@@ -301,7 +301,7 @@ s32 MemOwnsPointer(u8* p) {
 // Reallocates: always a new block of `size` bytes with the old contents copied over (the old block is
 // not freed here). Blocks inside the two fixed memory windows (starting at 0x90400000) and blocks of
 // the active pool are bump-allocated from their pool; everything else comes from the main heap
-// (fn_801EEB20) with a fallback to the second heap, whose old block is released again.
+// (Heap_Alloc) with a fallback to the second heap, whose old block is released again.
 void* MemRealloc(void* ptr, u32 size, u32 flags) {
     u8* p = (u8*)ptr;
     (void)flags;
@@ -350,10 +350,10 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     } else {
         gAllocCallsLo += 1;
         if (gAllocCallsLo == 0) gAllocCallsHi += 1;
-        out = fn_801EEB20(gMainHeap, size);
+        out = Heap_Alloc(gMainHeap, size);
     }
     if (out == NULL && *(s32*)(sMemPoolObj + 4) != 0) {
-        out = fn_801EEB20(gMainHeap + 0x394, size);
+        out = Heap_Alloc(gMainHeap + 0x394, size);
         if (p != NULL) {
             memcpy(out, p, *(u32*)(p - 4) & ~3u);
             fn_801EF070(HeapOf(p), p);
@@ -559,7 +559,7 @@ s32 NodePool_ForEachUsed(u8* obj, void* fn, s32 arg) {
 // new block, copies and frees the old one. NULL p allocates; NULL when the size is too large
 // or the chunk is flagged 2.
 void* Heap_Realloc(u8* heap, u8* p, u32 size) {
-    if (p == NULL) return fn_801EEB20(heap, size);
+    if (p == NULL) return Heap_Alloc(heap, size);
     if (size >= 0xFFFFFFDFu) return NULL;
     u32 need = size + 0x13;
     u32 nsz = 0x10;
@@ -600,7 +600,7 @@ void* Heap_Realloc(u8* heap, u8* p, u32 size) {
             }
         }
         if (!merged) {
-            u8* np = (u8*)fn_801EEB20(heap, nsz - 0xF);
+            u8* np = (u8*)Heap_Alloc(heap, nsz - 0xF);
             if (np == NULL) return NULL;
             u8* nc = np - 8;
             u32 nsize = *(u32*)(np - 4) & ~3u;
@@ -667,7 +667,7 @@ void* Heap_AllocAligned(u8* heap, u32 align, u32 size) {
     u32 pow;
 
     if (align <= 0x10) {
-        return fn_801EEB20(heap, size);
+        return Heap_Alloc(heap, size);
     }
     if (align & (align - 1)) {
         pow = 0x20;
@@ -683,7 +683,7 @@ void* Heap_AllocAligned(u8* heap, u32 align, u32 size) {
     if (size + 0x13 >= 0x10) {
         need = (size + 0x13) & ~0xFu;
     }
-    mem = (u8*)fn_801EEB20(heap, need + align + 0x10);
+    mem = (u8*)Heap_Alloc(heap, need + align + 0x10);
     if (mem == NULL) {
         return NULL;
     }
@@ -737,7 +737,7 @@ s32 HeapInit(u8* arg0, u8* arg1, u32 arg2) {
     *(u8**)(arg0 + 0x384) = end;
     *(u8**)(arg0 + 0x388) = end;
     *(u32*)(arg0 + 0x390) = 0x696E6974u;  // "init"
-    fn_801EF070(arg0, fn_801EEB20(arg0, 1));
+    fn_801EF070(arg0, Heap_Alloc(arg0, 1));
     return 1;
 }
 }
@@ -759,9 +759,9 @@ void* MemAllocSmall(u32 size) {
     (*(s32*)&gAllocCountHi) = (s32)newCntHi;
     (*(s32*)&gAllocBytesLo) = (s32)newByteLo;
     (*(s32*)&gAllocBytesHi) = (s32)newByteHi;
-    void* p = fn_801EEB20(gMainHeap, size);
+    void* p = Heap_Alloc(gMainHeap, size);
     if (p == NULL && *(s32*)(sMemPoolObj + 4) != 0) {
-        p = fn_801EEB20(gMainHeap + 0x394, size);
+        p = Heap_Alloc(gMainHeap + 0x394, size);
     }
     return p;
 }

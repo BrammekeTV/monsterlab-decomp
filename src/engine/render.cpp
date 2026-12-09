@@ -103,7 +103,7 @@ extern u8    sRendThread[];                                        // 0x8040AEA8
 
 extern s32   sRendQueueWrite;                                         // 0x805FB560
 
-void fn_8015D660(void);                                                   // 0x8015D660
+void Rend_ResetGXDefaults(void);                                                   // 0x8015D660
 
 void GXSetVtxDesc(s32 a, s32 b);                                           // 0x8024A3A4
 
@@ -211,7 +211,7 @@ void fn_8016EB40(u8* out, u8* v);                               // 0x8016EB40 (*
 
 void fn_8016EB60(u8* v, u8* w);                                 // 0x8016EB60 (v[3] = *w)
 
-void fn_8016EB6C(const f32* m, f32* out, const f32* in, s32 count);   // 0x8016EB6C
+void View_TransformPoints(const f32* m, f32* out, const f32* in, s32 count);   // 0x8016EB6C
 
 void fn_8016F6F0(f32* out, f32* v);                             // 0x8016F6F0 (out = v[3])
 
@@ -317,7 +317,7 @@ void   fn_8014E2D8(void);                                                  // 0x
 
 void   DisplayList_DrainDeferred(void);                                                  // 0x8014E2E4
 
-void   fn_80150148(void);                                                  // 0x80150148
+void   Rend_ApplyPendingRenderMode(void);                                                  // 0x80150148
 
 void   ShadowDepthTest_Disable(void);                                                  // 0x801542DC
 
@@ -363,7 +363,7 @@ extern "C" View* gMainView;   // 0x805FB75C
 extern "C" {
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 
-void  fn_8016FB20(void*);                                     // 0x8016FB20
+void  View_PushCamera(void*);                                     // 0x8016FB20
 
 void  CameraStack_Pop(void*);                                     // 0x80170044
 
@@ -1043,7 +1043,7 @@ void Rend_ApplyPendingMode(void) {
         return;
     }
     if (gCanRenderCallback != NULL && gCanRenderCallback() == 0) {
-        fn_80150148();
+        Rend_ApplyPendingRenderMode();
         return;
     }
     if (gPendingRenderMode == 1) {
@@ -1526,7 +1526,7 @@ void Image_TilesToRows(u8* tex, s32 skip) {
 // destination, copy filter, and (when clear != 0) the copy clear color and the three frame buffer
 // clears. Also streams 27 zero words to the FIFO (matrix reset).
 void Rend_ResetFrameState(s32 clear) {
-    fn_8015D660();
+    Rend_ResetGXDefaults();
     GXClearVtxDesc();
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xA, 0, 4, 0);
@@ -1704,7 +1704,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     BoxCorner(&corners[5], &bmin, &bmax, &bmax);   // (min.x, max.y, max.z)
     BoxCorner(&corners[6], &bmin, &bmin, &bmax);   // (min.x, min.y, max.z)
     BoxCorner(&corners[7], &bmax, &bmin, &bmax);   // (max.x, min.y, max.z)
-    fn_8016EB6C((const f32*)(view + 0x90), (f32*)corners, (const f32*)corners, 8);
+    View_TransformPoints((const f32*)(view + 0x90), (f32*)corners, (const f32*)corners, 8);
 
     Scalar negNear;
     ScalarSet(&negNear, -*(f32*)(view + 0x194));
@@ -1728,7 +1728,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     // Bounds of the view's own four near corners, in world space.
     Vec3 nearPts[4];
     for (s32 i = 0; i < 4; i++) fn_80052638();
-    fn_8016EB6C((const f32*)(view + 0x90), (f32*)nearPts, (const f32*)(view + 0x120), 4);
+    View_TransformPoints((const f32*)(view + 0x90), (f32*)nearPts, (const f32*)(view + 0x120), 4);
     Vec3 nlo, nhi;
     Vec3Assign(&nlo, &nearPts[0]);
     Vec3Assign(&nhi, &nearPts[0]);
@@ -1790,7 +1790,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     Vec3Copy((Vec3*)(view + 0x174), &farHi);
     fn_8016EB40((u8*)&y, (u8*)&farLo);
     fn_8016F848((Vec3*)(view + 0x174), &y);
-    fn_8016EB6C((const f32*)view, (f32*)(view + 0x120), (const f32*)(view + 0x120), 8);
+    View_TransformPoints((const f32*)view, (f32*)(view + 0x120), (const f32*)(view + 0x120), 8);
 
     // The six planes, as in the perspective branch of fn_8016E304.
     f32 p[4];
@@ -2020,7 +2020,7 @@ void View_SetProjectionFov(f32 fov) {
         fn_8016E304(gMainView);
     }
     if (saved != 0) {
-        fn_8016FB20(gMainView);
+        View_PushCamera(gMainView);
     }
 }
 

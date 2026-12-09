@@ -38,7 +38,7 @@ extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 extern "C" {
 void  fn_8014E3EC(s32 n);                                             // 0x8014E3EC
 
-void   fn_80151644(s32 a, s32 b, u8* quad);                            // 0x80151644
+void   Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                            // 0x80151644
 
 void  Rend_SetModelMatrix(u8* m);                                             // 0x80155724
 
@@ -291,7 +291,7 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
         }
     }
     Rend_SetModelMatrix(m);
-    fn_80151644(0x98, 4, dst);
+    Rend_DrawVertexArray(0x98, 4, dst);
 }
 
 // 0x8019600C

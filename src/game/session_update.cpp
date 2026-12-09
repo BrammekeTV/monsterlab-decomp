@@ -28,7 +28,7 @@ void   GameStateReset(void* g);                         // 0x80006BB4
 void   fn_80006F44(void);
 void   fn_80009748(void* s, u8 level);                  // level teardown
 void   fn_800098F4(void* s, f32 a, f32 dt);             // world render
-void   fn_8000A6AC(void);                               // world draw
+void   GameSession_DrawWorld(void);                               // world draw
 void   MovieHandOff_Update(void* s);                            // movie hand-off state
 void   ControllerPrompt_PollConnection(void* s, f32 dt);                    // session input / HUD update
 void   fn_80013F8C(void* p);
@@ -47,10 +47,10 @@ BOOL   fn_8012CDF0(void* world);
 void   fn_8013244C(void* world);
 BOOL   fn_80132C50(void* world);                        // still unloading?
 BOOL   PadButtonPressedEdge(s32 button);                         // button pressed
-void   fn_80150148(void);  void Fog_Disable(void);
+void   Rend_ApplyPendingRenderMode(void);  void Fog_Disable(void);
 void   ShadowDepthTest_Disable(void);  void ShadowDepthWrite_Enable(void);
 s32   FrameFx_StartEffect(void* p, s32 a, s32 b, s32 c);
-void   fn_8016FB20(void* view);  void CameraStack_Pop(void* view);
+void   View_PushCamera(void* view);  void CameraStack_Pop(void* view);
 void   fn_8018CE64(void* sets, void* a, void* b, void* c);
 void   fn_8018DEF4(void* sets);
 void   MemStats_Reset(void* p);
@@ -181,8 +181,8 @@ static inline BOOL MovieReady(GameSession* s) {
 // Draw an empty frame (loading / transition states).
 static void DrawBlankFrame(void) {
     static const f32 kIdentity[3][4] = { {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0} };
-    fn_80150148();
-    fn_8016FB20(gMainView);
+    Rend_ApplyPendingRenderMode();
+    View_PushCamera(gMainView);
     Camera_SetAspect(0.5f, 1000.0f);
     *(u32*)((u8*)gMainView + 0x188) = 0;
     CameraSetMatrix(gCamera, kIdentity);
@@ -426,7 +426,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         break;
     }
 
-    fn_8016FB20(gMainView);
+    View_PushCamera(gMainView);
     fn_801F487C();
     CameraStack_Pop(gMainView);
 
@@ -436,7 +436,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         switch (s->state) {
         case 5: case 7: case 9:
             if (gWorldState[4] && entryState != 3 && entryState != 4 && sWorldReady) {
-                fn_8000A6AC();
+                GameSession_DrawWorld();
                 break;
             }
             DrawBlankFrame();
@@ -451,7 +451,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
     }
 
     if (gWorldState[4] && entryState != 3) {
-        fn_8016FB20(gMainView);
+        View_PushCamera(gMainView);
         fn_800098F4(s, a, dt);
         CameraStack_Pop(gMainView);
     }

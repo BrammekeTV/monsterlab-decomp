@@ -28,7 +28,7 @@ char* fn_80338BC0(char* s, const char* sub);                // 0x80338BC0 (MSL s
 void  RendBeginFrame(void);                                 // 0x8014F0A0
 void  RendEndFrame(void);                                   // 0x801508AC
 void  RendClear(int flags, int a, int b, f32 depth);        // 0x801534F0
-void  fn_80150148(void);
+void  Rend_ApplyPendingRenderMode(void);
 void  HomeButtonIcon_UpdateFade(void);
 void  HomeButtonIcon_Draw(void);
 void  fn_80188ED4(s32 a);                                   // 0x80188ED4
@@ -106,7 +106,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
     s32 wasRendering = 0;
     if (lbl_805FB51C != 0) {
         wasRendering = 1;
-        fn_80150148();
+        Rend_ApplyPendingRenderMode();
         HomeButtonIcon_UpdateFade();
         HomeButtonIcon_Draw();
         RendEndFrame();
@@ -116,7 +116,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         char buf[0x400];
         RendBeginFrame();
         RendClear(7, (s32)0xFF000000, 0, lbl_80600078);
-        fn_80150148();
+        Rend_ApplyPendingRenderMode();
         fn_80188ED4(2);
         ScreenText_DrawAtlas(NULL);
         strncpy(buf, msg, 0x400);

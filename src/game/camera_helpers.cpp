@@ -7,7 +7,7 @@
 extern "C" {
 s32  fn_801C34CC(u8* centre, u8* a, u8* b, f32* t, u8* closest);              // 0x801C34CC
 f32  fn_800DB490(f32* a, f32* b, u8* shapes);                                 // 0x800DB490
-void fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
+void ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
 u32  PadGetButtons(s32 chan);                                                 // 0x801B9B40
 u32  PadGetHeld(s32 chan);                                                    // 0x801B9B98
 u32  fn_801B9B6C(s32 chan);                                                   // 0x801B9B6C
@@ -26,7 +26,7 @@ typedef BOOL (*ObjBoolFn)(u8* obj);
 // 0x800DB708
 // How far along the segment a..b the object `e` (centre at +0x18, radius at +0x14, collision
 // shapes at +0x8C) is hit: 1e20 when the segment misses its sphere or it has no shapes.
-extern "C" f32 fn_800DB708(f32* a, f32* b, u8* e) {
+extern "C" f32 GameCamera_SegmentHitObject(f32* a, f32* b, u8* e) {
     f32 t;
     f32 closest[3];
     if (fn_801C34CC(e + 0x18, (u8*)a, (u8*)b, &t, (u8*)closest) < 0) {
@@ -56,7 +56,7 @@ extern "C" f32 fn_800DB708(f32* a, f32* b, u8* e) {
 // followed point (0x50) towards it. The speed is 3 + 5, or 3 + the speed of the object (vector
 // at +0x770, over a frame time held in 1/30..0.1) when the type byte of its transform (+0x34)
 // is 4 and bit 0x04000000 of the transform's flags (+0x20) is clear.
-extern "C" void fn_800DC514(u8* cam, f32 dt) {
+extern "C" void GameCamera_TrackZoneObject(u8* cam, f32 dt) {
     u8* obj = *(u8**)(cam + 0x2C0);
     const f32* v = *(const f32**)(obj + 0x4);
     *(f32*)(cam + 0x44) = v[0];
@@ -86,7 +86,7 @@ extern "C" void fn_800DC514(u8* cam, f32 dt) {
     f32 cur[3]    = { *(f32*)(cam + 0x50), *(f32*)(cam + 0x54), *(f32*)(cam + 0x58) };
     f32 out[3];
     f32 rate = 3.0f + speed;
-    fn_801F5F28(out, cur, target, (0.1f * rate) * dt, rate * dt, 0.25f);
+    ApproachPointScaled(out, cur, target, (0.1f * rate) * dt, rate * dt, 0.25f);
     *(f32*)(cam + 0x50) = out[0];
     *(f32*)(cam + 0x54) = out[1];
     *(f32*)(cam + 0x58) = out[2];
@@ -101,7 +101,7 @@ extern "C" void fn_800DC514(u8* cam, f32 dt) {
 //
 // The original gets the index of the other button through the integer abs at 0x80332ED0 (named
 // __cvt_fp2signed in symbols.txt), also once in the release loop without using the result.
-extern "C" void fn_800DD1EC(u8* cam, f32 dt) {
+extern "C" void GameCamera_UpdateButtons(u8* cam, f32 dt) {
     u8* c = gScriptCtx;
     u32 pressed = PadGetButtons(*(s32*)(c + 0x38));
     *(u32*)(cam + 0x1C) = PadGetHeld(*(s32*)(c + 0x38));
@@ -167,7 +167,7 @@ static inline u8* ZoneResource(s32 zi) {
 //    of the global settings at +0x34..+0x64 add up to): every object of the list of the zone
 //    resource (+0x12C, count +0x98) with bit 0x40 of the flags of its transform (+0x1C) set,
 //    bit 0x100000 of the flags at +0x20 clear and a non-NULL result of its slot 0xC, that the
-//    segment from the camera to the followed object hits (fn_800DB708 <= 1), gets the wanted
+//    segment from the camera to the followed object hits (GameCamera_SegmentHitObject <= 1), gets the wanted
 //    alpha 0.25 when the followed object is nearer than 2 to its sphere (centre +0x18, radius
 //    +0x14), else 0. It is added to the entries with alpha 1 if it is not there yet.
 // 3. The alpha of every entry moves to its wanted value (1 when not hit this frame) by at most
@@ -176,7 +176,7 @@ static inline u8* ZoneResource(s32 zi) {
 //    no longer the one in that colour.
 //
 // As in the original, removing an entry moves the later entries down but not their wanted values.
-extern "C" void fn_800DD8B4(u8* cam, f32 dt) {
+extern "C" void GameCamera_FadeBlockingObjects(u8* cam, f32 dt) {
     f32 want[16];
     for (s32 i = 0; i < *(s32*)(cam + 0x2BC); i++) {
         want[i] = 1.0f;
@@ -215,7 +215,7 @@ extern "C" void fn_800DD8B4(u8* cam, f32 dt) {
             if (!(*(u32*)(*(u8**)(e + 0x4) + 0x1C) & 0x40)) continue;
             if (*(u32*)(*(u8**)(e + 0x4) + 0x20) & 0x100000) continue;
             if ((*(ObjGetFn*)(*(u8**)e + 0xC))(e) == NULL) continue;
-            if (!(fn_800DB708(*(f32**)(cam + 0x4), target, e) <= 1.0f)) continue;
+            if (!(GameCamera_SegmentHitObject(*(f32**)(cam + 0x4), target, e) <= 1.0f)) continue;
             f32 ex = *(f32*)(e + 0x18) - objPos[0];
             f32 ey = *(f32*)(e + 0x1C) - objPos[1];
             f32 ez = *(f32*)(e + 0x20) - objPos[2];

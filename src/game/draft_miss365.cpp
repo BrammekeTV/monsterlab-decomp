@@ -14,7 +14,7 @@ void  Rend_NextDisplayList(void);                                           // 0
 s32   DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 
 void  fn_80185C98(f32* out, u8* src, s32 n, s32 idx);              // 0x80185C98
-void  fn_80185F1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80185F1C
+void  Sg_BuildFlaggedTransforms(f32* out, u8* src, s32 n, s32 idx);              // 0x80185F1C
 void  Sg_BuildScaledTransforms(f32* out, u8* src, s32 n, s32 idx);              // 0x80186E1C
 void  Sg_SkinVertices(s32 n, u8* p, s32 arg, s32 flags);               // 0x801870AC
 
@@ -47,7 +47,7 @@ void Sg_DrawRecordedMesh(u8* arg0, s32 arg1, s32 arg2) {
         GXWGFifo._u16 = 0x400;
         for (s32 i = 0; i < 9; i++) GXWGFifo._f32 = m[i];
     } else if (flags == 0x40) {
-        fn_80185F1C(m, gSkinnedViewMatrix, 1, 0);
+        Sg_BuildFlaggedTransforms(m, gSkinnedViewMatrix, 1, 0);
         GXWGFifo._u8 = 0x10;
         GXWGFifo._u16 = 0xB;
         GXWGFifo._u16 = 0x78;

@@ -76,7 +76,7 @@ u8*    fn_80218B8C(void* lab, s32 a);                                // 0x80218B
 void   Rend_NextDisplayList(void);                                            // 0x8014DE68
 void   fn_8014E3EC(s32 n);                                           // 0x8014E3EC
 void   Fog_Disable(void);                                            // 0x801514F0
-void    fn_80151644(s32 a, s32 b, u8* quad);                          // 0x80151644
+void    Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                          // 0x80151644
 void   fn_80154290(void);                                           // 0x80154290
 void   ShadowDepthTest_Disable(void);                                            // 0x801542DC
 void   fn_80154974(void);                                            // 0x80154974
@@ -320,7 +320,7 @@ void DrawFullscreenTexture(void* tex) {
     *(f32*)(p + 0x54) = 1.0f;
     *(f32*)(p + 0x58) = -1.0f;
     *(f32*)(p + 0x5C) = -1.0f;
-    fn_80151644(0x98, 4, p);
+    Rend_DrawVertexArray(0x98, 4, p);
 }
 
 // 0x80063D6C

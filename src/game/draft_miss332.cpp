@@ -22,7 +22,7 @@ s32    Zone_HasRecord(u8* world, u8* ent);                      // 0x80133D74
 void   World_InitZoneSlot(u8* world, s32 slot, s32 a);              // 0x801384B0
 s32    ZoneSlot_GetZone(u8* world, s32 slot);                     // 0x80138964
 s32    View_TestSphere(u8* view, u8* a, u8* b, u8* c);           // 0x8016EC2C
-void   fn_8016FB20(void* view);                              // 0x8016FB20
+void   View_PushCamera(void* view);                              // 0x8016FB20
 void   CameraStack_Pop(void* view);                              // 0x80170044
 void   SgDrawQueue_Init(u8* p);                                   // 0x80182ABC
 void   SgDrawQueue_Flush(u8* p);                                   // 0x80183CFC
@@ -240,7 +240,7 @@ void fn_80133E60(u8* arg0) {
     *(f32*)(gCamera + 0x64) = sumB;
     *(f32*)(gCamera + 0x68) = sumC;
     Fog_ApplyRecord(gCamera);
-    fn_8016FB20(gMainView);
+    View_PushCamera(gMainView);
     SgDrawQueue_Init(lbl_80412B20);
 
     // The zone's own object.
@@ -302,7 +302,7 @@ void fn_80133E60(u8* arg0) {
             if (*(u32*)(rec + 0x8) & 2) {
                 // Entry carries a clip volume: restrict the copied view to it, draw, restore.
                 if (View_TestSphere(viewCopy, rec + 0xC, rec + 0x1C, rec + 0x28) != 1) {
-                    fn_8016FB20(viewCopy);
+                    View_PushCamera(viewCopy);
                     DrawZoneObj(zobj);
                     CameraStack_Pop(viewCopy);
                 }
