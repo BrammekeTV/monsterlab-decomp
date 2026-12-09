@@ -292,7 +292,7 @@ so in a comment. When an SDK function is renamed with `tools/rename.py`, the def
 | GX | nothing is drawn. The state calls (about 80 so far: viewport, scissor, copy filter, matrices, blend, depth, vertex formats...) are recorded in `gPortGx` (`port.h`) for a later renderer. A display list handed to the graphics processor (`GXSetGPFifo`) is answered with the draw-done interrupt; its commands are not executed and draw-sync tokens are not delivered |
 | MTX | `PSMTXIdentity` |
 | Hardware registers | `0xCC000000`-`0xCC00FFFF` is plain memory: generated code writes the GX write-gather pipe (`0xCC008000`) and reads PI/VI registers by address. Writes are lost. One register is kept up to date: the FIFO write pointer at `0xCC003014` follows the pipe (`port_gx.cpp`), because the game reads it to see how full the display list it is recording is (`DisplayList_BytesWritten`) and moves on to the next list when it is nearly full |
-| WPAD, KPAD | `KPADRead` / `WPADProbe` (`port_input.cpp`): a Wii Remote with a Nunchuk on channel 0, nothing on 1 to 3. Keyboard and mouse (while the window has the focus), the first XInput pad (only with a window) and `--press` give the buttons, the Nunchuk stick and the pointer; the bindings are one table, `gPortBindings` (`include/port/port_input.h`) |
+| WPAD, KPAD | `KPADRead` / `WPADProbe` (`port_input.cpp`): a Wii Remote with a Nunchuk on channel 0, nothing on 1 to 3. Keyboard and mouse (while the window has the focus; a key or button already held when it gets or loses the focus, and a mouse button pressed outside the client area, such as the click that activates the window, are ignored until let go), the first XInput pad (only with a window) and `--press` give the buttons, the Nunchuk stick and the pointer; the bindings are one table, `gPortBindings` (`include/port/port_input.h`) |
 | AI, AX | stubs |
 | MSL | `__register_global_object`, array construction helpers, `ceil_`; the standard C functions come from the Windows C runtime |
 
@@ -428,9 +428,11 @@ What it does:
   4:3 cameras: the castle, the main menu and the conversations give their 3D views a 4:3 perspective
   whatever the console's setting (the battle's views follow it). At 16:9 a perspective of 4:3 shape over
   the whole viewport is widened to 16:9 in `Draw` (same height, more at the sides), so the 3D lines up with
-  the narrowed 2D (the main menu's beam and its text). The castle's hover pick takes this into account
-  (`PortPointer3DScaleFor`, from the camera's half extents), and so does the view's frustum (`fn_8016E304` builds its
-  corners from `PortCullHalfWidth`): objects near the sides are culled only once they leave the wider picture. The
+  the narrowed 2D (the main menu's beam and its text). The view's frustum is built widened (`fn_8016E304` builds its
+  corners from `PortCullHalfWidth`), so `View_ProjectPointRatios` measures across the drawn picture, stretched or widened.
+  The castle's hover pick (`LabScan_UpdateTargetPick`, and the mods' hotspots) takes the narrowing off the cursor
+  (`PortPointer3DScaleFor`) and, in a widened view, scales distances across by 4/3 (`PortPick3DWidthScale`) so a hit
+  area is as round as the object is drawn. The frustum's width also means objects near the sides are culled only once they leave the wider picture. The
   Weld-O-Tron's gun is aimed so that its weld point is under the pointer at every aspect (`WeldAimUnderPointer`: the point
   of the gun's plane the view shows there, from `View_ProjectPointRatios`, which measures across that frustum, so across
   the drawn picture; `PortPointerPictureRatio`), where the console's aim led the pointer by 1/0.7. `--no-wide-3d` (`[display] wide_3d = 0`)

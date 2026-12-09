@@ -400,14 +400,20 @@ void PortGfxPointer(f32 wx, f32 wy, f32* px, f32* py) {
 static BOOL PortWiden3D(f32 aspect) {
     return gPortSettings.wide && !gPortSettings.stretchUi && !gPortSettings.noWide3D && aspect > 1.30f && aspect < 1.37f;
 }
-// A 3D view with a 4:3 perspective is drawn widened to 16:9 instead (PortWiden3D): the narrowed pointer lands on it as it is.
-extern "C" f32 PortPointer3DScaleFor(const void* view) {
-    if (!gPortSettings.wide || gPortSettings.stretchUi) return 1.0f;
-    if (view) {
-        const f32 hx = *(const f32*)((const u8*)view + 0x180), hy = *(const f32*)((const u8*)view + 0x184);   // half extents
-        if (hy > 0.0f && PortWiden3D(hx / hy)) return 1.0f;
-    }
-    return 0.75f;
+// The cursor's x (the 2D layer's pixels, narrowed in widescreen) as pixels of the 3D picture's ratios
+// (View_ProjectPointRatios): 0..1 is the drawn picture at every aspect, a stretched 4:3 view and a widened one alike
+// (a widened view's frustum is built widened, PortCullHalfWidth), so the narrowing comes off in both.
+extern "C" f32 PortPointer3DScaleFor(const void*) {
+    return gPortSettings.wide && !gPortSettings.stretchUi ? 0.75f : 1.0f;
+}
+// For a hit test that measures across and down in the picture ratios' pixels (gScreenWidth x gScreenHeight, the lab's
+// hotspots): a widened view's ratio pixels are 4/3 wider on the screen than its height pixels, so distances across are
+// scaled by this to keep a round hit area round, as the object is drawn. A stretched 4:3 view is stretched with its
+// hit area: 1.
+extern "C" f32 PortPick3DWidthScale(const void* view) {
+    if (!view) return 1.0f;
+    const f32 hx = *(const f32*)((const u8*)view + 0x180), hy = *(const f32*)((const u8*)view + 0x184);   // half extents
+    return hy > 0.0f && PortWiden3D(hx / hy) ? 4.0f / 3.0f : 1.0f;
 }
 // The half width a perspective view's frustum is built from (fn_8016E304): a 4:3 view drawn widened (PortWiden3D) shows
 // 4/3 more to the sides, so what is there is not culled before it leaves the picture.

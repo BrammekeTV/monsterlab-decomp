@@ -27,6 +27,7 @@ extern u8  gSirLoader[];                                      // 0x8048A8F0: the
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 void View_ProjectPointRatios(f32* out, void* view, void* pos);         // 0x8016F854: a point on the screen, as ratios
+f32  PortPick3DWidthScale(const void* view);                            // port_gfx_d3d11.cpp
 u32  WasButtonPressed(u32 a0);                             // the game's script functions (include/game/script_callbacks.h,
                                                            // which cannot be included beside windows.h)
 void PlayGlobalGroupSound_NoLoad(u32 a3);
@@ -453,6 +454,7 @@ extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f
     if (sS.going) return 1;
     const char* level = CurrentLevel();
     const f32 w = (f32)gScreenWidth, h = (f32)gScreenHeight;
+    const f32 kx = PortPick3DWidthScale(view);   // a widened view's pixels across, as wide as its pixels down
     const f32 len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
     int best = -1;
     f32 bestD = entityDist;
@@ -466,8 +468,8 @@ extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f
         View_ProjectPointRatios(sp, view, pos);
         if (sp[0] < 0 || sp[1] < 0 || sp[0] > 1 || sp[1] > 1) continue;
         View_ProjectPointRatios(sp2, view, edge);
-        const f32 dx = w * sp[0] - center[0], dy = h * sp[1] - center[1];
-        const f32 dist = dx * dx + dy * dy, rpx = fabsf(w * (sp[0] - sp2[0]));
+        const f32 dx = (w * sp[0] - center[0]) * kx, dy = h * sp[1] - center[1];
+        const f32 dist = dx * dx + dy * dy, rpx = fabsf(w * (sp[0] - sp2[0])) * kx;
         if (gPortOptions.verbose && !(logged >> (i & 63) & 1)) {
             logged |= 1ull << (i & 63);
             PortLog("room: hotspot \"%s\" is at %.3f %.3f of the screen, %.0f pixels", s.label.c_str(), sp[0], sp[1], rpx);
