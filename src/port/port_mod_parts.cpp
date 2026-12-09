@@ -24,6 +24,7 @@
 
 #include "port/port.h"
 #include "port/port_gx.h"
+#include "port/port_modapi.h"
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "game/part.h"
@@ -70,7 +71,37 @@ struct Fx {                         // an attack's effect
     u8* raw;
     s32 texSlot;
     f32 impactRadius;               // how far the impact's vertices reach from its middle (effect units)
+    const struct FxAnimHead* anim;  // its block of kind 5 (NULL: none): how each group moves and when it shows
+    const struct FxAnimGroup* animGroup;
 };
+// A block of kind 5 animates an attack's effect (the block of kind 3 of the same slot): per group when it shows, how it
+// fades, grows, spins and pulses, where it sits (on the beam, at the effect's start or on the opponent) and whether it
+// is drawn as particles; for the whole effect a shake of the camera and a flash of the picture. Frames at 60/s from the
+// effect's start, as its timeline. Groups it does not name are drawn as without it.
+struct FxAnimHead {
+    u32 entries;
+    u32 flags;                      // 1: the solid groups are drawn after the light (over it), not before
+    f32 shake[4];                   // from, to (frames), strength (a share of the picture's height), shakes per second
+    f32 flash[6];                   // from, peak, to (frames), red, green, blue (0-1: added to the picture at the peak)
+};
+struct FxAnimGroup {
+    u32 group;                      // the group of the block of kind 3
+    u32 anchor;                     // 0 on the beam (stretched to the opponent), 1 at the effect's start, 2 on the opponent
+    u32 particles;                  // 0: the group as it is; n: n copies of its first strip (offsets in the screen's plane)
+    u32 motion;                     // particles: 0 spiral in, 1 along the beam, 2 burst out
+    f32 show[2];                    // frames: shown from, to
+    f32 fade[2];                    // frames to fade in after show[0] and out before show[1]
+    f32 scale[2];                   // its size at show[0] and at show[1] (eased between)
+    f32 spin;                       // turns per second about its z (a billboard: in the screen's plane)
+    f32 pulse[2];                   // brightness wobble: per second, depth (0-1)
+    f32 bright;                     // brightness
+    f32 life;                       // particles: frames one lives
+    f32 radius[2];                  // particles: distance from the anchor at birth and at death (effect units)
+    f32 size[2];                    // particles: size at birth and at death
+    f32 turns;                      // particles: turns about the anchor over one life
+    u32 seed;
+};
+#define FX_MAX_PARTICLES 512
 // A block of kind 4 is the animation of one of the part's attacks: keys for bones of the limb that wears the part, played
 // by the port over what the game's clip makes of them (tools/mods/blackhole/build_mod.py writes it). Its frames are at
 // 60/s with 0 at the attack's impact (when the opponent is hit), so it fits whatever clip carries the attack.
@@ -96,7 +127,8 @@ struct Pack {                       // one .part file (host memory: read again b
     std::vector<Light> lights;
     std::vector<Fx> fx;
     std::vector<Anim> anims;
-    u32  hash;                     // of "<key>_geoA": what the part list and the zone are asked for
+    std::vector<Block> fxAnims;     // blocks of kind 5, until they are given to their effect
+    u32  hash;                    // of "<key>_geoA": what the part list and the zone are asked for
     u8*  backup[2];                 // the template's bytes under the blocks, per fighter zone
     u8*  file;                      // the .part file's bytes: the blocks point into them
     u32  fileSize, fileHash;        // to see whether a reload has anything new
@@ -211,6 +243,26 @@ BOOL ParseAnim(const Block& b, Pack* p) {
     return TRUE;
 }
 
+// A block of kind 5, once all blocks are read: checks it and gives it to the effect of its slot.
+BOOL ParseFxAnim(const Block& b, Pack* p) {
+    if (b.size < sizeof(FxAnimHead) || (b.off != 1 && b.off != 2)) return FALSE;
+    const FxAnimHead* h = (const FxAnimHead*)b.data;
+    if (h->entries > 64 || sizeof(FxAnimHead) + (u64)h->entries * sizeof(FxAnimGroup) != b.size) return FALSE;
+    Fx* fx = NULL;
+    for (Fx& f : p->fx) if (f.slot == b.off) fx = &f;
+    if (!fx || fx->anim) return FALSE;
+    const FxAnimGroup* g = (const FxAnimGroup*)(h + 1);
+    for (u32 i = 0; i < h->entries; i++) {
+        const FxAnimGroup& e = g[i];
+        if (e.group >= fx->h.groups || e.anchor > 2 || e.particles > FX_MAX_PARTICLES || e.motion > 2) return FALSE;
+        if (!(e.show[1] > e.show[0]) || !(e.fade[0] >= 0) || !(e.fade[1] >= 0) || (e.particles && !(e.life > 0))) return FALSE;
+        if (e.particles && fx->strip[2 * fx->group[e.group].firstStrip + 1] > 8) return FALSE;   // a particle is one small strip
+    }
+    fx->anim = h;
+    fx->animGroup = g;
+    return TRUE;
+}
+
 BOOL ParsePack(const char* mod, const char* path, Pack* out) {
     FILE* f = fopen(path, "rb");
     if (!f) return FALSE;
@@ -231,7 +283,11 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
             if (o + 12 > (u32)n) { ok = FALSE; break; }
             Block b = { Rd32(d + o), Rd32(d + o + 4), Rd32(d + o + 8), d + o + 12 };
             o += 12 + ((b.size + 3) & ~3u);
-            if (o > (u32)n || b.kind > 4) { ok = FALSE; break; }
+            if (o > (u32)n || b.kind > 5) { ok = FALSE; break; }
+            if (b.kind == 5) {
+                p.fxAnims.push_back(b);
+                continue;
+            }
             if (b.kind == 4) {
                 if (!ParseAnim(b, &p)) { ok = FALSE; break; }
                 continue;
@@ -254,6 +310,8 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
             p.blocks.push_back(b);
         }
         if (p.defIdOff + 4 > p.zoneSize) ok = FALSE;
+        for (const Block& b : p.fxAnims) if (ok && !ParseFxAnim(b, &p)) ok = FALSE;
+        p.fxAnims.clear();
     }
     if (!ok) { fprintf(stderr, "[port] mods: %s: %s is not a part file this version reads; ignored\n", mod, path); FreeFx(p); free(d); return FALSE; }
     char name[64];
@@ -267,8 +325,11 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
 }
 
 void LogPack(const Pack& p) {
-    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s), %u attack effect(s), %u attack animation(s))",
-            p.mod, p.key, p.zone[0], p.zone[1], (u32)p.lights.size(), (u32)p.fx.size(), (u32)p.anims.size());
+    u32 moving = 0;
+    for (const Fx& f : p.fx) moving += f.anim ? 1 : 0;
+    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s), %u attack effect(s) (%u animated), "
+            "%u attack animation(s))", p.mod, p.key, p.zone[0], p.zone[1], (u32)p.lights.size(), (u32)p.fx.size(), moving,
+            (u32)p.anims.size());
 }
 
 BOOL LoadPack(const char* mod, const char* path) {
@@ -678,8 +739,9 @@ BOOL FxFoePlace(const PortGx* g, f32 out[3], f32* size) {
     for (int i = 0; i < FX_PROJ; i++)
         if (sFoe[i].n && !memcmp(sFoe[i].proj, proj, sizeof(proj))) {
             for (int k = 0; k < 3; k++) out[k] = 0.5f * (sFoe[i].lo[k] + sFoe[i].hi[k]);
-            // the box is of their bones' places: their top bone is below the top of them, their feet bones on the floor
-            out[1] += 0.1f * (sFoe[i].hi[1] - sFoe[i].lo[1]);
+            // the box is of their bones' places: their top bone is below the top of them, their feet bones on the floor,
+            // and the legs have the most bones: the chest is well above the box's middle
+            out[1] += 0.3f * (sFoe[i].hi[1] - sFoe[i].lo[1]);
             if (size) {
                 const f32 w = sFoe[i].hi[0] - sFoe[i].lo[0], h = sFoe[i].hi[1] - sFoe[i].lo[1];
                 *size = sqrtf(w * w + h * h);
@@ -714,6 +776,114 @@ BOOL FxAim(const FxHead& h, const f32* m, const f32* t, f32 grow, f32 out[12]) {
     return TRUE;
 }
 
+// A number 0..1 from two (the particles' own randomness, the same every run).
+f32 Hash01(u32 a, u32 b) {
+    u32 h = a * 0x9E3779B1u ^ (b + 0x7F4A7C15u) * 0x85EBCA77u;
+    h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15;
+    return (f32)(h & 0xFFFFFF) / 16777216.0f;
+}
+
+f32 Smooth01(f32 u) { u = Clamp01(u); return u * u * (3 - 2 * u); }
+
+// How bright an animated group is at frame `f` (0: not shown): faded in and out, pulsing.
+f32 FxGroupLevel(const FxAnimGroup& e, f32 f) {
+    if (f < e.show[0] || f >= e.show[1]) return 0;
+    f32 w = 1;
+    if (e.fade[0] > 0 && (f - e.show[0]) / e.fade[0] < w) w = (f - e.show[0]) / e.fade[0];
+    if (e.fade[1] > 0 && (e.show[1] - f) / e.fade[1] < w) w = (e.show[1] - f) / e.fade[1];
+    const f32 p = e.pulse[1] * (0.5f - 0.5f * cosf(6.2831853f * e.pulse[0] * f / 60.0f));
+    return Smooth01(w) * (1 - p) * e.bright;
+}
+
+f32 FxGroupScale(const FxAnimGroup& e, f32 f) {
+    return e.scale[0] + (e.scale[1] - e.scale[0]) * Smooth01((f - e.show[0]) / (e.show[1] - e.show[0]));
+}
+
+// The flash's and the shake's strength at frame `f` of {from, peak or to, to}: up straight, down eased.
+f32 FxEnvelope(f32 from, f32 peak, f32 to, f32 f) {
+    if (!(to > from) || f < from || f >= to) return 0;
+    if (f < peak) return Clamp01((f - from) / (peak - from));
+    const f32 u = Clamp01((f - peak) / (to - peak));
+    return (1 - u) * (1 - u);
+}
+
+// Vertices of effects are read by the renderer later in the frame: they live in an arena emptied once a frame.
+u8* FxScratch(u32 bytes) {
+    static std::vector<u8> arena;
+    static u32 used, frame = ~0u;
+    if (arena.empty()) arena.resize(4u << 20);
+    if (frame != (u32)PortFrameCount()) { frame = (u32)PortFrameCount(); used = 0; }
+    if (bytes > arena.size()) return NULL;
+    if (used + bytes > arena.size()) used = 0;
+    u8* p = &arena[used];
+    used += (bytes + 31) & ~31u;
+    return p;
+}
+
+f32 RdBeF(const u8* p) { u32 w = (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; f32 v; memcpy(&v, &w, 4); return v; }
+void WrBeF(u8* p, f32 v) { u32 w; memcpy(&w, &v, 4); p[0] = (u8)(w >> 24); p[1] = (u8)(w >> 16); p[2] = (u8)(w >> 8); p[3] = (u8)w; }
+
+// A group drawn as particles: copies of its first strip (offsets in the screen's plane) around its anchor, each with a
+// life of its own, as a triangle list in view space. `m` is the anchor's matrix (effect space to view), `beam` the aim
+// (for particles that travel along it), `len` the effect's length. Returns the vertex count written to `out`.
+u32 FxParticles(const Fx& fx, const FxAnimGroup& e, f32 f, f32 level, const f32* m, const f32* beam, u8* out) {
+    const FxGroup& gr = fx.group[e.group];
+    const u8* tv = fx.verts + fx.strip[2 * gr.firstStrip];
+    const u32 tn = fx.strip[2 * gr.firstStrip + 1];
+    const f32 L = sqrtf(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);      // effect units to view units at the anchor
+    const f32 age0 = f - e.show[0];
+    u32 n = 0;
+    for (u32 k = 0; k < e.particles; k++) {
+        const f32 h0 = Hash01(e.seed, k * 4), h1 = Hash01(e.seed, k * 4 + 1), h2 = Hash01(e.seed, k * 4 + 2), h3 = Hash01(e.seed, k * 4 + 3);
+        f32 a = age0 + h0 * e.life;
+        if (a < 0) continue;
+        const f32 p = fmodf(a, e.life) / e.life;
+        const f32 env = sinf(3.14159265f * p);
+        const f32 ang = 6.2831853f * (h1 + e.turns * p);
+        f32 c[3];
+        if (e.motion == 1) {                                            // along the beam, from its start to the opponent
+            const f32 r = e.radius[0] + (e.radius[1] - e.radius[0]) * h2;
+            const f32 v[3] = {r * cosf(ang), r * sinf(ang), p * fx.h.length};
+            for (int i = 0; i < 3; i++) c[i] = beam[i * 4] * v[0] + beam[i * 4 + 1] * v[1] + beam[i * 4 + 2] * v[2] + beam[i * 4 + 3];
+        } else {                                                        // about the anchor, in the screen's plane
+            const f32 u = e.motion == 0 ? Smooth01(p) : 1 - (1 - p) * (1 - p);
+            const f32 r = (e.radius[0] + (e.radius[1] - e.radius[0]) * u) * (0.75f + 0.5f * h2) * L;
+            c[0] = m[3] + r * cosf(ang); c[1] = m[7] + r * sinf(ang); c[2] = m[11];
+        }
+        const f32 size = (e.size[0] + (e.size[1] - e.size[0]) * p) * L;
+        const f32 rot = 6.2831853f * (h3 + e.spin * f / 60.0f), cr = cosf(rot), sr = sinf(rot);
+        const f32 bright = env * level * (0.6f + 0.8f * h3);
+        for (u32 t = 0; t + 2 < tn; t++)                                // the strip as triangles
+            for (u32 j = 0; j < 3; j++) {
+                const u8* s = tv + (t + j) * 24;
+                u8* d = out + n * 24;
+                const f32 ox = RdBeF(s), oy = RdBeF(s + 4);
+                WrBeF(d, c[0] + (ox * cr - oy * sr) * size);
+                WrBeF(d + 4, c[1] + (ox * sr + oy * cr) * size);
+                WrBeF(d + 8, c[2]);
+                for (int ch = 0; ch < 3; ch++) { const f32 v = s[12 + ch] * bright; d[12 + ch] = (u8)(v > 255 ? 255 : v); }
+                d[15] = s[15];
+                memcpy(d + 16, s + 16, 8);
+                n++;
+            }
+    }
+    return n;
+}
+
+// A full-screen flash, added to the scene (before the 2D layer is drawn over it).
+void FxFlash(const PortGx* game, const f32 rgb[3], f32 level) {
+    PortDraw2D d;
+    PortDraw2DBegin(&d, game, 0);
+    d.regs.bp[0x41] = (d.regs.bp[0x41] & 4) | 1 | (1 << 3) | (1 << 5) | (1 << 8);   // added to the picture
+    u8 c[4];
+    for (int i = 0; i < 3; i++) { const f32 v = rgb[i] * level * 255.0f; c[i] = (u8)(v > 255 ? 255 : v < 0 ? 0 : v); }
+    c[3] = 255;
+    const f32 x0 = -1000, x1 = 1640, y0 = -100, y1 = 580;              // wider than any screen: the 2D layer is narrowed in 16:9
+    const PortVert2D v[6] = {{x0, y0, {c[0], c[1], c[2], c[3]}}, {x1, y0, {c[0], c[1], c[2], c[3]}}, {x1, y1, {c[0], c[1], c[2], c[3]}},
+                             {x0, y0, {c[0], c[1], c[2], c[3]}}, {x1, y1, {c[0], c[1], c[2], c[3]}}, {x0, y1, {c[0], c[1], c[2], c[3]}}};
+    PortDraw2DTris(&d, v, 6);
+}
+
 void FxDraw(void) {
     f32 target[3];
     f32 size = 0;
@@ -725,7 +895,7 @@ void FxDraw(void) {
     const Fx& fx = sPacks[sFx.pack].fx[sFx.fx];
     const FxHead& h = fx.h;
     const f32 f = FxFrame();
-    if (f < h.timeline[1] || f >= h.timeline[5]) return;
+    if (f < (fx.anim ? 0 : h.timeline[1]) || f >= h.timeline[5]) return;
     const f32 grow = Clamp01((f - h.timeline[1]) / (h.timeline[2] > h.timeline[1] ? h.timeline[2] - h.timeline[1] : 1));
     const f32 fade = f < h.timeline[4] ? 1.0f : 1.0f - Clamp01((f - h.timeline[4]) / (h.timeline[5] - h.timeline[4]));
     f32 aim[12];
@@ -749,24 +919,81 @@ void FxDraw(void) {
     f32 cover = 1;
     if (sFx.haveTarget && fx.impactRadius > 0 && s > 1e-6f) cover = 0.5f * sFx.size / (s * fx.impactRadius);
     cover = cover < 1 ? 1 : cover > 8 ? 8 : cover;
-    static std::vector<u8> sVerts;                                      // the vertices with the fade: drawn from here
-    sVerts.assign(fx.verts, fx.verts + h.vertexBytes);
-    const f32 secs = f / 60.0f;
-    for (int pass = 0; pass < 2; pass++)                                // solid groups first
+    // Animated groups at the effect's start or on the opponent: the aim without the stretch (one effect unit is the head's
+    // there), and on the opponent one effect unit is half their size.
+    f32 still[12], onFoe[12];
+    memcpy(still, aim, sizeof(aim));
+    const f32 zl = sqrtf(aim[2] * aim[2] + aim[6] * aim[6] + aim[10] * aim[10]);
+    if (zl > 1e-9f) for (int i = 0; i < 3; i++) still[i * 4 + 2] = aim[i * 4 + 2] * s / zl;
+    f32 foeUnit = sFx.haveTarget && s > 1e-6f ? 0.5f * sFx.size / s : 2.0f;
+    // never more than about a quarter of the picture's height: an opponent near the camera would get it all
+    const f32 dist = target[2] < 0 ? -target[2] : target[2];
+    foeUnit = foeUnit < 0.5f ? 0.5f : foeUnit > 40 ? 40 : foeUnit;
+    if (s > 1e-6f && foeUnit > 0.16f * dist / s) foeUnit = 0.16f * dist / s;
+    for (int i = 0; i < 12; i++) onFoe[i] = (i & 3) == 3 ? 0 : still[i] * foeUnit;
+    for (int i = 0; i < 3; i++) onFoe[i * 4 + 3] = target[i];
+    const u8* verts = fx.verts;
+    // Solid groups first (light in front of them adds to them), or with the block of kind 5's flag 1 last: drawn over
+    // the light, a dark solid shows as a void through the glow.
+    const int solidPass = fx.anim && (fx.anim->flags & 1) ? 1 : 0;
+    for (int pass = 0; pass < 2; pass++)
         for (u32 gi = 0; gi < h.groups; gi++) {
             const FxGroup& gr = fx.group[gi];
-            if ((int)gr.mode != pass || ((gr.flags & 2) && f < h.timeline[3])) continue;
+            if ((int)gr.mode != (pass == solidPass ? 0 : 1)) continue;
+            // PORT_FX_ONLY (tests): draw only the groups listed by number ("3,5"; "none": no group, no flash, no shake)
+            static const char* only = getenv("PORT_FX_ONLY");
+            if (only) {
+                BOOL listed = FALSE;
+                for (const char* q = only; *q;) {
+                    char* e2;
+                    const long v = strtol(q, &e2, 10);
+                    if (e2 == q) break;
+                    listed |= v == (long)gi;
+                    q = *e2 == ',' ? e2 + 1 : e2;
+                }
+                if (!listed) continue;
+            }
+            const FxAnimGroup* e = NULL;
+            for (u32 i = 0; fx.anim && i < fx.anim->entries; i++) if (fx.animGroup[i].group == gi) e = &fx.animGroup[i];
+            f32 level = fade, sc = 1;
+            if (e) {
+                level = FxGroupLevel(*e, f);
+                sc = FxGroupScale(*e, f);
+            } else if (f < h.timeline[1] || ((gr.flags & 2) && f < h.timeline[3])) continue;
+            if (!(level > 0.002f)) continue;
             static PortGx r;
             r = sFxCap->regs;
-            memcpy(&r.xfMem[sFxCap->matrix * 4], aim, sizeof(aim));
-            if (gr.flags & 2)                                            // the impact: bigger across, its place stays
-                for (int i = 0; i < 3; i++) { r.xfMem[sFxCap->matrix * 4 + i * 4] *= cover; r.xfMem[sFxCap->matrix * 4 + i * 4 + 1] *= cover; }
+            f32* mx = &r.xfMem[sFxCap->matrix * 4];
+            const u32 anchor = e ? e->anchor : 0;
+            memcpy(mx, anchor == 1 ? still : anchor == 2 ? onFoe : aim, sizeof(aim));
+            if (e && anchor == 2)                                       // its centre lands on the opponent
+                for (int i = 0; i < 3; i++) mx[i * 4 + 3] -= mx[i * 4] * gr.centre[0] + mx[i * 4 + 1] * gr.centre[1] + mx[i * 4 + 2] * gr.centre[2];
+            if (!e && (gr.flags & 2))                                   // the impact: bigger across, its place stays
+                for (int i = 0; i < 3; i++) { mx[i * 4] *= cover; mx[i * 4 + 1] *= cover; }
+            if (e) for (int i = 0; i < 3; i++) {                       // its size: across the beam, all ways elsewhere
+                mx[i * 4] *= sc; mx[i * 4 + 1] *= sc;
+                if (anchor) mx[i * 4 + 2] *= sc;
+            }
+            f32 anchorM[12];
+            memcpy(anchorM, mx, sizeof(anchorM));
+            const BOOL parts = e && e->particles;
             Light l = {};
-            l.flags = gr.flags & 1;
+            l.flags = parts ? 0 : gr.flags & 1;
             l.matrix = sFxCap->matrix;
             memcpy(l.centre, gr.centre, sizeof(l.centre));
-            const f64 phase[2] = {gr.scroll[0] * secs, gr.scroll[1] * secs};
+            const f64 phase[2] = {gr.scroll[0] * f / 60.0, gr.scroll[1] * f / 60.0};
             LightRegs(&r, l, sFxCap->map, phase);
+            if (e && e->spin != 0 && !parts) {                          // turned about its z
+                const f32 a = 6.2831853f * e->spin * f / 60.0f, ca = cosf(a), sa = sinf(a);
+                for (int i = 0; i < 3; i++) {
+                    const f32 x = mx[i * 4], y = mx[i * 4 + 1];
+                    mx[i * 4] = ca * x + sa * y; mx[i * 4 + 1] = -sa * x + ca * y;
+                }
+            }
+            if (parts) {                                                // particles are made in view space
+                static const f32 kIdent[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+                memcpy(mx, kIdent, sizeof(kIdent));
+            }
             const u32 m = sFxCap->map, base = (m < 4 ? 0x80 : 0xA0) + (m & 3);
             r.bp[base + 8] = (r.bp[base + 8] & 0xFF000000u) | 255 | (255 << 10) | (14u << 20);   // 256x256 CMPR
             r.bp[base + 0x14] = (r.bp[base + 0x14] & 0xFF000000u) | ((FX_ALIAS + (u32)fx.texSlot * FX_SLOT) >> 5);
@@ -781,17 +1008,36 @@ void FxDraw(void) {
             }
             PortGxLayout layout;
             PortGxVertexLayout(&r, 0, &layout);
+            if (parts) {
+                const u32 tn = fx.strip[2 * gr.firstStrip + 1];
+                u8* out = FxScratch(e->particles * (tn - 2) * 3 * 24);
+                const u32 n = out ? FxParticles(fx, *e, f, level, anchorM, aim, out) : 0;
+                if (n >= 3) PortGxDraw(&r, 0x90, &layout, n, out);
+                continue;
+            }
             for (u32 si = gr.firstStrip; si < gr.firstStrip + gr.strips; si++) {
-                u8* d = &sVerts[fx.strip[2 * si]];
                 const u32 n = fx.strip[2 * si + 1];
+                u8* d = FxScratch(n * 24);
+                if (!d) continue;
+                memcpy(d, verts + fx.strip[2 * si], n * 24);
                 for (u32 vi = 0; vi < n; vi++) {
                     u8* c = d + vi * 24 + 12;
-                    if (gr.mode == 0) c[3] = (u8)(fx.verts[(d - &sVerts[0]) + vi * 24 + 15] * fade);
-                    else for (int ch = 0; ch < 3; ch++) c[ch] = (u8)(fx.verts[(d - &sVerts[0]) + vi * 24 + 12 + ch] * fade);
+                    if (gr.mode == 0) c[3] = (u8)(c[3] * (level > 1 ? 1 : level));
+                    else for (int ch = 0; ch < 3; ch++) { const f32 v = c[ch] * level; c[ch] = (u8)(v > 255 ? 255 : v); }
                 }
                 PortGxDraw(&r, 0x98, &layout, n, d);
             }
         }
+    if (fx.anim && !getenv("PORT_FX_ONLY")) {
+        const FxAnimHead& a = *fx.anim;
+        const f32 fl = FxEnvelope(a.flash[0], a.flash[1], a.flash[2], f);
+        if (fl > 0.002f) FxFlash(&sFxCap->regs, &a.flash[3], fl);
+        const f32 sh = FxEnvelope(a.shake[0], a.shake[0], a.shake[1], f) * a.shake[2] * 2;
+        if (sh > 0) {
+            const f32 t = 6.2831853f * a.shake[3] * f / 60.0f;
+            PortGfxShake(sh * sinf(t + 0.3f) * 0.6f, sh * sinf(1.37f * t + 1.1f));
+        }
+    }
 }
 
 BOOL LightTake(const PortGx* g, u32 prim, const PortGxLayout* layout, u32 count, const u8* data) {
@@ -1175,7 +1421,38 @@ int PortSelfTestModParts(void) {
     const f32 rest[7] = {0, 0, 0, 0, 0, 0, 1};
     PoseBlend(pose, rest, 1);
     ok = ok && fabsf(pose[0]) < 1e-5f && fabsf(pose[6] - 1) < 1e-5f;
-    PortLog(ok ? "selftest modparts: ok (an attack effect aimed at the opponent and timed to its impact, the head's scroll eased, an attack animation's keys)"
+    // An animated group: shown 10-50, fading in over 10 and out over 20, growing 1 -> 3.
+    FxAnimGroup e = {};
+    e.show[0] = 10; e.show[1] = 50; e.fade[0] = 10; e.fade[1] = 20; e.scale[0] = 1; e.scale[1] = 3; e.bright = 2;
+    ok = ok && FxGroupLevel(e, 5) == 0 && fabsf(FxGroupLevel(e, 15) - 1) < 1e-4f && fabsf(FxGroupLevel(e, 25) - 2) < 1e-4f &&
+         fabsf(FxGroupLevel(e, 40) - 1) < 1e-4f && FxGroupLevel(e, 50) == 0 && fabsf(FxGroupScale(e, 30) - 2) < 1e-4f;
+    // Flash and shake: straight up to the peak, eased down, nothing outside.
+    ok = ok && FxEnvelope(10, 12, 20, 11) == 0.5f && FxEnvelope(10, 12, 20, 12) == 1 && fabsf(FxEnvelope(10, 12, 20, 16) - 0.25f) < 1e-5f &&
+         FxEnvelope(10, 12, 20, 9) == 0 && FxEnvelope(10, 12, 20, 20) == 0 && Hash01(3, 4) == Hash01(3, 4) && Hash01(3, 4) < 1;
+    // Particles: two copies of a unit quad (4 vertices -> 2 triangles each) bursting out from an anchor at (1, 2, -5).
+    static u8 quad[4 * 24];
+    for (int v = 0; v < 4; v++) {
+        WrBeF(quad + v * 24, (v & 1) ? 1.0f : -1.0f); WrBeF(quad + v * 24 + 4, (v & 2) ? 1.0f : -1.0f); WrBeF(quad + v * 24 + 8, 0);
+        quad[v * 24 + 12] = quad[v * 24 + 13] = quad[v * 24 + 14] = 200; quad[v * 24 + 15] = 255;
+    }
+    static const u32 quadStrip[2] = {0, 4};
+    FxGroup qg = {};
+    qg.mode = 1; qg.strips = 1;
+    Fx pf = {};
+    pf.group = &qg; pf.strip = quadStrip; pf.verts = quad; pf.h.length = 2;
+    FxAnimGroup pe = {};
+    pe.particles = 2; pe.motion = 2; pe.show[0] = 0; pe.show[1] = 100; pe.scale[0] = pe.scale[1] = 1; pe.bright = 1;
+    pe.life = 20; pe.radius[0] = 0; pe.radius[1] = 1; pe.size[0] = pe.size[1] = 0.1f; pe.seed = 9;
+    const f32 at[12] = {1, 0, 0, 1,  0, 1, 0, 2,  0, 0, 1, -5};
+    static u8 pv[2 * 6 * 24];
+    const u32 pn = FxParticles(pf, pe, 30, 1, at, at, pv);
+    ok = ok && pn == 12;
+    for (u32 v = 0; ok && v < pn; v++) {
+        const f32 dx = RdBeF(pv + v * 24) - 1, dy = RdBeF(pv + v * 24 + 4) - 2;
+        ok = sqrtf(dx * dx + dy * dy) < 1.25f * 1 + 0.15f && RdBeF(pv + v * 24 + 8) == -5;   // within the radius (+ jitter, size)
+    }
+    PortLog(ok ? "selftest modparts: ok (an attack effect aimed at the opponent and timed to its impact, the head's scroll eased, an attack animation's keys, "
+                 "an effect's groups faded, grown and drawn as particles, its flash and shake)"
                : "selftest modparts: failed");
     return ok ? 0 : 1;
 }

@@ -377,6 +377,11 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
 static const f32 PORT_POINTER_Y_SCALE = 1.25f;
 static u32 sShownLines = 480;          // the height of the last frame-buffer copy to the display, in console lines
 f32 PortGfxPixelsPerLine(void) { return (f32)sPicH / (f32)(sShownLines ? sShownLines : 480); }   // output pixels per console line
+// A shake of the camera (a mod's attack effect, port_mod_parts.cpp): the 3D draws over the whole screen of this frame and
+// the next move by (dx, dy) in clip units; the 2D layer stays where it is.
+static f32 sShake[2];
+static s32 sShakeFrame = -100;
+void PortGfxShake(f32 dx, f32 dy) { sShake[0] = dx; sShake[1] = dy; sShakeFrame = PortFrameCount(); }
 void PortGfxPointer(f32 wx, f32 wy, f32* px, f32* py) {
     f32 x = (wx * sOutW - sPicX) / sPicW * 2.0f - 1.0f, y = (wy * sOutH - sPicY) / sPicH * 2.0f - 1.0f;
     if (gPortSettings.wide && !gPortSettings.stretchUi) x /= 0.75f;
@@ -2200,6 +2205,11 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
         // aspect setting) drawn over the whole screen gets the 16:9 one, a wider view at the same height, instead of stretching.
         f32 vp[6]; memcpy(vp, &g->xf[0x1A], sizeof(vp));
         if (2.0f * vp[0] >= 600.0f && -2.0f * vp[1] >= 400.0f) { proj[0] *= 0.75f; proj[1] *= 0.75f; }
+    }
+    if (!ortho && PortFrameCount() - sShakeFrame <= 1) {
+        // A shake: clip x / w moves by dx when the z term of x changes by -dx (w = -z); only the scene over the whole screen.
+        f32 vp[6]; memcpy(vp, &g->xf[0x1A], sizeof(vp));
+        if (2.0f * vp[0] >= 600.0f && -2.0f * vp[1] >= 400.0f) { proj[1] -= sShake[0]; proj[3] -= sShake[1]; }
     }
     f32 ambReg[2][4], matReg[2][4];
     for (int c = 0; c < 2; c++) { RegColour(g->xf[0x0A + c], ambReg[c]); RegColour(g->xf[0x0C + c], matReg[c]); }

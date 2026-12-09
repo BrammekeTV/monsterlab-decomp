@@ -351,8 +351,10 @@ attack's impact frame in its clip; the log says "impact in N frames"): the head'
 wind-up, the effect grows out of the part, an impact shows on the opponent, and it fades out. The effect starts at
 a point of the part and its +z is turned at the opponent and stretched to reach them, whatever the attack's
 animation does with the head: the port finds the opponent among the draws of the scene (their parts' zones of
-`shared_parts.sir`) and aims at the middle of the box around all their parts. The impact groups (flag 2) sit on that
-middle, turned to the camera and scaled up (at most 8 times) until they cover the box. When no opponent is seen
+`shared_parts.sir`) and aims at the box around all their parts, a fifth of its height above the middle (their chest:
+the box is of their bones, and the legs have the most). The impact groups (flag 2) sit there, turned to the camera
+and scaled to cover the box, but never past about a sixth of their distance from the camera, so a close camera is
+not filled. When no opponent is seen
 the effect aims straight ahead of the part and the log says so once. The game's own beam attacks work differently:
 the Optical Beam head carries its beam as meshes of its own model, moved by its own animation, so a template head
 without that animation cannot show one.
@@ -364,6 +366,25 @@ units. Between keys the port eases (smoothstep); before the first and after the 
 and out over `blend` frames. Up to 64 bones and 4096 keys. The black hole's Singularity Beam
 is the example of both blocks: its timeline and keys are in `tools/mods/blackhole/blackhole.json`, the mesh is
 made by `make_beam.py`, and `build_mod.py`'s header has the binary format.
+
+**An effect's animation.** A block of kind 5 (the same attack slot as a block of kind 3) times each group of the
+effect on its own, adds particles and moves the screen. With it the effect is drawn from its first frame (without
+it, from `grow`), so a charge-up can play before the beam. Per group (up to 64 entries, one per group listed):
+
+| field | what |
+|---|---|
+| anchor | 0 the beam (stretched to the opponent), 1 the effect's start (the core, unstretched), 2 the opponent (the aim point, scaled to its size) |
+| show, fade | the frames it is drawn (from the effect's start), and how long it fades in and out (smoothstep) |
+| scale | its size at the start and end of `show`, eased; on the beam only across it, elsewhere in all three axes |
+| spin | turns per second about the view axis (billboards) or the anchor's z |
+| pulse, bright | a brightness wave (per second, depth 0-1) and a factor on its colours (on a solid group, on its alpha) |
+| particles | 0: the group is drawn as it is. 1-512: its first strip (at most 8 vertices, a quad round 0) is drawn that many times as sprites facing the camera, each living `life` frames from a seeded random start, moving from `radius[0]` to `radius[1]` (units of the anchor) and shrinking from `size[0]` to `size[1]`: spiral in (round the anchor's z, `turns` turns on the way), along the beam (from its start to its end) or burst out (in every direction) |
+
+The head adds a screen shake (frames, strength as a share of the picture's height, waves per second; only on
+full-screen views; the port's `PortGfxShake`) and a flash (rise, peak and end frames, an RGB added over the
+picture). The game blooms bright pictures: a flash much above 0.1 whites the screen out. Flag 1 of the head draws
+the solid groups after the light, so a dark core shows through its own glow. For testing, `PORT_FX_ONLY=3,5`
+draws only those groups (numbered as the block of kind 3 has them; `none`: no group) and no shake or flash.
 
 `tools/mods/blackhole` is the worked example (a black hole head). One command builds the whole mod into
 `build/pc/mods/BlackHoleHead`:
