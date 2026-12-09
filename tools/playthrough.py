@@ -97,16 +97,23 @@ ROBO_SMASHES = [(106800, "LEFT"), (106860, ""), (107120, "LEFT"), (107180, ""), 
 
 # The Hyper-Chopper's steering (frames of the run): the remote tilted left or right, 0.5 g, to drive over the energy
 # pads and around the obstacles. Recorded by a search (a temporary energy probe in CastleSaw_GetMeter, 120 frames ahead, three choices per 40 frames); the track is
-# chosen at random, so a change that moves the random numbers needs it recorded again.
+# chosen at random, so a change that moves the random numbers needs it recorded again (last: after #621).
 HYPER_CHOPPER_TILTS = """
-    TILT_RIGHT@224900-224939 TILT_RIGHT@225180-225219 TILT_LEFT@225300-225339 TILT_RIGHT@225380-225419
-    TILT_LEFT@225420-225459 TILT_LEFT@225460-225499 TILT_RIGHT@225540-225579 TILT_LEFT@225740-225779
-    TILT_LEFT@225780-225819 TILT_RIGHT@225940-225979 TILT_RIGHT@226020-226059 TILT_LEFT@226220-226259
-    TILT_RIGHT@226340-226379 TILT_RIGHT@226420-226459 TILT_LEFT@226500-226539 TILT_LEFT@226620-226659
-    TILT_LEFT@226700-226739 TILT_RIGHT@226820-226859 TILT_LEFT@226900-226939 TILT_RIGHT@226980-227019
-    TILT_RIGHT@227100-227139 TILT_LEFT@227220-227259 TILT_LEFT@227300-227339 TILT_RIGHT@227380-227419
-    TILT_RIGHT@227420-227459 TILT_LEFT@227820-227859 TILT_RIGHT@227900-227939 TILT_RIGHT@228300-228339
-    TILT_LEFT@228340-228379 TILT_RIGHT@228420-228459 TILT_LEFT@228500-228539 TILT_LEFT@228540-228579
+    TILT_LEFT@224665-224704 TILT_LEFT@224705-224744 TILT_LEFT@224745-224784 TILT_RIGHT@224785-224824
+    TILT_RIGHT@224905-224944 TILT_RIGHT@224945-224984 TILT_LEFT@224985-225024 TILT_RIGHT@225385-225424
+    TILT_LEFT@225425-225464 TILT_LEFT@225705-225744 TILT_LEFT@225745-225784 TILT_RIGHT@225785-225824
+    TILT_RIGHT@225825-225864 TILT_LEFT@225985-226024 TILT_RIGHT@226105-226144 TILT_RIGHT@226145-226184
+    TILT_LEFT@226185-226224 TILT_RIGHT@226305-226344 TILT_RIGHT@226345-226384 TILT_LEFT@226385-226424
+    TILT_RIGHT@226465-226504 TILT_LEFT@226585-226624 TILT_RIGHT@226625-226664 TILT_LEFT@226665-226704
+    TILT_LEFT@226705-226744 TILT_RIGHT@226745-226784 TILT_RIGHT@226785-226824 TILT_RIGHT@226825-226864
+    TILT_RIGHT@226865-226904 TILT_RIGHT@226905-226944 TILT_RIGHT@226945-226984 TILT_LEFT@226985-227024
+    TILT_LEFT@227065-227104 TILT_RIGHT@227105-227144 TILT_RIGHT@227185-227224 TILT_LEFT@227225-227264
+    TILT_RIGHT@227305-227344 TILT_RIGHT@227345-227384 TILT_RIGHT@227385-227424 TILT_RIGHT@227425-227464
+    TILT_RIGHT@227465-227504 TILT_LEFT@227505-227544 TILT_RIGHT@227665-227704 TILT_RIGHT@227705-227744
+    TILT_LEFT@227745-227784 TILT_LEFT@227785-227824 TILT_RIGHT@227825-227864 TILT_RIGHT@227865-227904
+    TILT_LEFT@227905-227944 TILT_LEFT@227945-227984 TILT_LEFT@228105-228144 TILT_LEFT@228145-228184
+    TILT_LEFT@228185-228224 TILT_RIGHT@228225-228264 TILT_RIGHT@228265-228304 TILT_RIGHT@228305-228344
+    TILT_RIGHT@228345-228384 TILT_RIGHT@228385-228424 TILT_RIGHT@228425-228464 TILT_LEFT@228465-228504
 """.split()
 
 
@@ -519,12 +526,12 @@ STAGES = [
           [state("left of the town gate", r"map node -1814248126 ", 173310), level("village_arena", 173310),
            state("battle round 1", r"battle phase \d+ round 1 ", 173710)],
           press=("LEFT@173260-173360",)),
-    # The stick right, not up: the head's attack works once in this battle and then only the recharge is left
-    # (choice 4E every round, lost in round 25); the right arm's attack (choice 140) wins in round 9, at 178452.
-    Stage("mobwon2", "the second town monster beaten (round 9), Victory screen", 178910,
+    # The stick right, not up: the head's attack works once in this battle and then only the recharge is left. The
+    # stick is pushed for every other A, so the right arm's attack (choice 140) is picked when it is ready and the
+    # head's (4E) when it is not: since #621's random numbers it wins in round 8, at 178984.
+    Stage("mobwon2", "the second town monster beaten (round 8), Victory screen", 178910,
           [state("battle phase 8 (enemy defeated)", r"battle phase 8 ", 174410), call("SetUpCombatResultsScreen", 174410)],
-          press=("A@173960-178810/150", "STICK_RIGHT@174010-174910", "STICK_RIGHT@175210-176110",
-                 "STICK_RIGHT@176410-177310", "STICK_RIGHT@177610-178510", "STICK_RIGHT@178810-178910"),
+          press=("A@173960-178810/150", *(f"STICK_RIGHT@{t - 60}-{t + 10}" for t in range(174110, 178810, 300))),
           pointer=("1380,720@173910",)),
     # The wrench again; the head first, then the arms.
     Stage("mobcount2", "results, Field Repair, back in town: the quest counter 2/3", 182510,
@@ -586,7 +593,7 @@ STAGES = [
           [call("InstructionsExitted", 224210), call("minigame_gameflow_control_gameplay_entry", 224410)],
           press=("A@223610", "A@224210", "2@224510-229910"), pointer=("1149,960@223510", "1380,960@224060")),
     Stage("sawwin", "the Hyper-Chopper won: the pads collected until the time is up, Success", 229410,
-          [call("minigame_gameflow_control_success_outro_entry", 228610), call("SetFinalExperimentScore", 228810)],
+          [call("minigame_gameflow_control_success_outro_entry", 228310), call("SetFinalExperimentScore", 228310)],
           press=tuple(HYPER_CHOPPER_TILTS)),
     # A on the Success screen: Gearwork Legs; the part page's arrow, Fuseless's praise, the quest ends.
     Stage("legs", "Gearwork Legs received, Fuseless's praise, the Hyper-Chopper quest ends", 234410,
@@ -1159,6 +1166,8 @@ SHIFTS = [
     ("repair7", 6350),   # the battle driver wins patrol7 at frame 294254; the screens after it follow
     ("castle6", -5977),  # the landing is reached at 430628 since the re-recorded patrols
     ("bugmash", 10900),  # a patrol meets the monster on the Bug Mashing node: battle, results and repair first
+    ("mobcount2", -300), # since #621 the second town monster is beaten in round 8, at 178984: the Hyper-Chopper then starts 300 frames earlier
+    ("pumpkin2", -80),   # and the second pumpkin comes 80 frames sooner after patrol6
 ]
 
 
