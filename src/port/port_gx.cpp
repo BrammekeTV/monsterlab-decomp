@@ -16,6 +16,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "port/port.h"
 #include "port/port_modapi.h"
@@ -53,6 +54,7 @@ static void RunOverlays(const PortGx* g) {
     for (int i = 0; i < sOverlayCount; i++) sOverlays[i](g, sOverlayUser[i]);
 }
 static std::unordered_map<u8*, u32> sUiGroupOf;   // each widget's UI group as last drawn (PortUiPickX; not in a savestate)
+static std::unordered_set<u8*> sUiGroupRoots;     // widgets that make a UI group of their own under their parent (PortUiGroupRoot)
 PORT_SAVED_BEGIN
 extern "C++" void* gScreenSets;        // 0x805FB654: the UI's screen sets (+0x7C: the pointer's cursor widget)
 
@@ -82,6 +84,7 @@ extern "C" void PortUiGroupMark(u8* obj, u8* screen) {
             if (p == cursor) { top = NULL; break; }
             if ((*(u32*)(p + 0x64) & 0x200) || *(s32*)(p + 0xBC) != 0) live = 0x800000;
             top = p;
+            if (!sUiGroupRoots.empty() && sUiGroupRoots.count(p)) break;   // a group of its own (PortUiGroupRoot)
         }
         if (top) id = (((u32)(uintptr_t)top >> 2) & 0x3FFFFF) | 1 | live | (sUiLoading ? 0x400000 : 0);
         sUiGroupOf[obj] = id;
@@ -91,6 +94,14 @@ extern "C" void PortUiGroupMark(u8* obj, u8* screen) {
     GXWGFifo._u32 = ((u32)PORT_BP_UI_GROUP << 24) | id;
 }
 
+
+// A widget the port puts under one of the game's (I.G.O.R.'s mod buttons, port_modigor.cpp, under the tab row's anchor)
+// is its own group: its draws do not widen the box of the game's widget, which could then be taken for a panel at a
+// side of the screen and moved there (UiClusterShift) with the game's own highlight in it.
+extern "C" void PortUiGroupRoot(u8* w, BOOL on) {
+    if (on) sUiGroupRoots.insert(w);
+    else sUiGroupRoots.erase(w);
+}
 
 // The pointer's x (screen-set pixels) as a widget the renderer moved to a side of the 16:9 picture (UiGroupShift) sees
 // it: UIElement_PickCallback and UIElement_HitTestCursor test the widget where it is drawn. Unchanged in 4:3, with the
