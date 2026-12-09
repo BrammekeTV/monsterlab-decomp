@@ -131,14 +131,13 @@ bool PortMapParse(const char* text, const char* mod, PortMapStyle* out, std::str
             PortMapFog& f = s.fog;
             Object(r, [&](const std::string& fk) {
                 if (fk == "show") Bool(r, &f.show);
-                else if (fk == "clear") Range(r, &f.clear, 0, 100, "\"clear\": 0 to 100 game units");
-                else if (fk == "full") Range(r, &f.full, 0, 200, "\"full\": 0 to 200 game units");
+                else if (fk == "scale") Range(r, &f.scale, 1, 40, "\"scale\": 1 to 40 game units");
+                else if (fk == "border") Range(r, &f.border, 0, 20, "\"border\": 0 to 20 game units");
                 else if (fk == "opacity") Range(r, &f.opacity, 0, 1, "\"opacity\": 0 to 1");
-                else if (fk == "drift") Range(r, &f.drift, 0, 10, "\"drift\": 0 to 10");
                 else if (fk == "color") Colour(r, f.color);
+                else if (fk == "shadow") Colour(r, f.shadow);
                 else Unknown(r, fk);
             });
-            if (r.err.empty() && s.fog.full <= s.fog.clear) r.Fail("\"fog\": \"full\" must be more than \"clear\"");
         } else if (k == "levels") {
             Object(r, [&](const std::string& name) {
                 PortMapLevel l;
@@ -373,42 +372,6 @@ void Draw(const PortGx* g, void*) {
         PortDraw2DImageBegin(&di, g, PortDraw2DGroup(1), t.texAddr, t.w, t.h);
         PortDraw2DImageTris(&di, tri, 6);
     }
-    // The fog of war over the picture: a grid over the square, each corner's fog at its world point (as the picture's
-    // corners above), in the fog's colour; it drifts with the frame count, under the paths and marks.
-    if (s.fog.show && s.fog.opacity > 0) {
-        static PortDraw2D df;
-        static std::vector<PortVert2D> fog;
-        const int G = 24;
-        static PortVert2D grid[(G + 1) * (G + 1)];
-        const f32 time = PortFrameCount() / 60.0f, a = sOpacity * s.opacity * s.fog.opacity * s.fog.color[3];
-        bool any = false;
-        for (int j = 0; j <= G; j++)
-            for (int i = 0; i <= G; i++) {
-                PortVert2D& q = grid[j * (G + 1) + i];
-                q.x = sBox[0] + (sBox[2] - sBox[0]) * i / G;
-                q.y = sBox[1] + (sBox[3] - sBox[1]) * j / G;
-                const f32 A = (q.x - mx) / scale, B = (my - q.y) / scale;
-                const f32 f = PortModMapFog(cx + A * cu + B * su, cy - A * su + B * cu, time);
-                memcpy(q.rgba, s.fog.color, 3);
-                q.rgba[3] = (u8)(f * a + 0.5f);
-                any = any || q.rgba[3];
-            }
-        fog.clear();
-        for (int j = 0; j < G && any; j++)
-            for (int i = 0; i < G; i++) {
-                const PortVert2D& p00 = grid[j * (G + 1) + i];
-                const PortVert2D& p10 = grid[j * (G + 1) + i + 1];
-                const PortVert2D& p01 = grid[(j + 1) * (G + 1) + i];
-                const PortVert2D& p11 = grid[(j + 1) * (G + 1) + i + 1];
-                if (!(p00.rgba[3] | p10.rgba[3] | p01.rgba[3] | p11.rgba[3])) continue;   // clear: nothing to draw
-                fog.push_back(p00); fog.push_back(p10); fog.push_back(p11);
-                fog.push_back(p00); fog.push_back(p11); fog.push_back(p01);
-            }
-        if (!fog.empty()) {
-            PortDraw2DBegin(&df, g, PortDraw2DGroup(1));
-            PortDraw2DTris(&df, fog.data(), (u32)fog.size());
-        }
-    }
     if (sTris.size() > panelTris) {
         PortDraw2DBegin(&dt, g, PortDraw2DGroup(1));
         PortDraw2DTris(&dt, sTris.data() + panelTris, (u32)(sTris.size() - panelTris));
@@ -448,129 +411,6 @@ void CheckTerrain(const char* level, const PortMapNode* nodes, int n) {
             level, near[0], d[0].size(), med[0], near[1], d[1].size(), med[1], miss);
 }
 
-// ------------------------------------------------------------------ fog of war
-// A field over the terrain picture's area, made once per picture: per cell, how far it is to the nearest path (the
-// points the game walks through, PortWorldMapPath, and lone nodes), and how much of it the level models (the
-// picture's coverage). PortModMapFog makes fog of both, with drifting clouds at its edge.
-struct FogField {
-    u32 serial = 0;
-    int w = 0, h = 0;
-    f32 lo[2] = {0, 0}, cell = 1;
-    std::vector<f32> dist, cover;
-} sFog;
-
-f32 Smooth(f32 a, f32 b, f32 x);
-void FogSegment(const f32* a, const f32* b) {
-    const f32 dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy;
-    // The cells the segment's box touches, a cell around: their exact distance (the sweeps below spread it).
-    const int x0 = (int)floorf((fminf(a[0], b[0]) - sFog.lo[0]) / sFog.cell) - 1, x1 = (int)floorf((fmaxf(a[0], b[0]) - sFog.lo[0]) / sFog.cell) + 1;
-    const int y0 = (int)floorf((fminf(a[1], b[1]) - sFog.lo[1]) / sFog.cell) - 1, y1 = (int)floorf((fmaxf(a[1], b[1]) - sFog.lo[1]) / sFog.cell) + 1;
-    for (int y = std::max(y0, 0); y <= std::min(y1, sFog.h - 1); y++)
-        for (int x = std::max(x0, 0); x <= std::min(x1, sFog.w - 1); x++) {
-            const f32 px = sFog.lo[0] + (x + 0.5f) * sFog.cell, py = sFog.lo[1] + (y + 0.5f) * sFog.cell;
-            f32 t = len2 > 0 ? ((px - a[0]) * dx + (py - a[1]) * dy) / len2 : 0;
-            t = t < 0 ? 0 : t > 1 ? 1 : t;
-            const f32 ex = a[0] + dx * t - px, ey = a[1] + dy * t - py, d = sqrtf(ex * ex + ey * ey);
-            if (d > 1.5f * sFog.cell) continue;                      // only near the line: the sweeps give the rest
-            f32& o = sFog.dist[(size_t)y * sFog.w + x];
-            if (d < o) o = d;
-        }
-}
-
-void BuildFog(const char* level, const PortMapNode* nodes, int n) {
-    PortTerrain t;
-    if (!PortTerrainGet(level, &t) || t.serial == sFog.serial) return;
-    sFog.serial = t.serial;
-    const auto t0 = std::chrono::steady_clock::now();
-    const f32 spanX = t.hi[0] - t.lo[0], spanY = t.hi[1] - t.lo[1];
-    sFog.cell = std::max(std::max(spanX, spanY) / 192.0f, 0.25f);
-    sFog.w = std::max(2, (int)ceilf(spanX / sFog.cell));
-    sFog.h = std::max(2, (int)ceilf(spanY / sFog.cell));
-    sFog.lo[0] = t.lo[0]; sFog.lo[1] = t.lo[1];
-    const size_t cells = (size_t)sFog.w * sFog.h;
-    sFog.dist.assign(cells, 1e9f);
-    sFog.cover.assign(cells, 0.0f);
-    for (int i = 0; i < n; i++) {
-        FogSegment(nodes[i].pos, nodes[i].pos);
-        for (int e = 0; e < 4; e++) {
-            if (nodes[i].next[e] <= i) continue;
-            f32 pts[16][3];
-            int m = PortWorldMapPath(i, e, pts, 16);
-            if (m < 2) {
-                m = 2;
-                memcpy(pts[0], nodes[i].pos, sizeof(pts[0]));
-                memcpy(pts[1], nodes[nodes[i].next[e]].pos, sizeof(pts[1]));
-            }
-            for (int k = 0; k + 1 < m; k++) FogSegment(pts[k], pts[k + 1]);
-        }
-    }
-    // Two sweeps (a chamfer distance: a step across costs a cell, a diagonal one 1.414 cells).
-    const f32 c1 = sFog.cell, c2 = sFog.cell * 1.41421f;
-    std::vector<f32>& d = sFog.dist;
-    const int W = sFog.w, H = sFog.h;
-    for (int y = 0; y < H; y++)
-        for (int x = 0; x < W; x++) {
-            f32& o = d[(size_t)y * W + x];
-            if (x > 0) o = fminf(o, d[(size_t)y * W + x - 1] + c1);
-            if (y > 0) {
-                o = fminf(o, d[(size_t)(y - 1) * W + x] + c1);
-                if (x > 0) o = fminf(o, d[(size_t)(y - 1) * W + x - 1] + c2);
-                if (x + 1 < W) o = fminf(o, d[(size_t)(y - 1) * W + x + 1] + c2);
-            }
-        }
-    for (int y = H - 1; y >= 0; y--)
-        for (int x = W - 1; x >= 0; x--) {
-            f32& o = d[(size_t)y * W + x];
-            if (x + 1 < W) o = fminf(o, d[(size_t)y * W + x + 1] + c1);
-            if (y + 1 < H) {
-                o = fminf(o, d[(size_t)(y + 1) * W + x] + c1);
-                if (x + 1 < W) o = fminf(o, d[(size_t)(y + 1) * W + x + 1] + c2);
-                if (x > 0) o = fminf(o, d[(size_t)(y + 1) * W + x - 1] + c2);
-            }
-        }
-    // What the level models: the picture's coverage (its alpha), the most of the pixels in the cell.
-    for (int y = 0; y < H; y++)
-        for (int x = 0; x < W; x++) {
-            const f32 wx0 = sFog.lo[0] + x * sFog.cell, wy0 = sFog.lo[1] + y * sFog.cell;
-            const int px0 = (int)floorf((wx0 - t.lo[0]) / spanX * t.w), px1 = (int)floorf((wx0 + sFog.cell - t.lo[0]) / spanX * t.w);
-            const int py0 = (int)floorf((t.hi[1] - wy0 - sFog.cell) / spanY * t.h), py1 = (int)floorf((t.hi[1] - wy0) / spanY * t.h);
-            u32 a = 0;
-            for (int py = std::max(py0, 0); py <= std::min(py1, (int)t.h - 1); py++)
-                for (int px = std::max(px0, 0); px <= std::min(px1, (int)t.w - 1); px++) a = std::max(a, t.rgba[(size_t)py * t.w + px] >> 24);
-            sFog.cover[(size_t)y * W + x] = a / 255.0f;
-        }
-    int clear = 0, thick = 0;                                     // without the clouds
-    const PortMapFog& f = sStyle.fog;
-    for (size_t i = 0; i < cells; i++) {
-        const f32 v = fmaxf(Smooth(f.clear, f.full, sFog.dist[i]), Smooth(0.9f, 0.1f, sFog.cover[i]));
-        clear += v < 0.05f;
-        thick += v > 0.6f;
-    }
-    PortLog("minimap: fog of war for %s: %d x %d cells of %.2f units, %d%% clear, %d%% thick, in %.1f ms", level, W, H, sFog.cell,
-            (int)(100.0 * clear / cells), (int)(100.0 * thick / cells),
-            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
-}
-
-f32 Smooth(f32 a, f32 b, f32 x) {
-    f32 t = (x - a) / (b - a);
-    t = t < 0 ? 0 : t > 1 ? 1 : t;
-    return t * t * (3 - 2 * t);
-}
-// Value noise, 0..1: smooth between random values at whole coordinates.
-f32 Hash(int x, int y) {
-    u32 h = (u32)x * 374761393u + (u32)y * 668265263u;
-    h = (h ^ (h >> 13)) * 1274126177u;
-    return ((h ^ (h >> 16)) & 0xFFFF) / 65535.0f;
-}
-f32 Noise(f32 x, f32 y) {
-    const f32 fx = floorf(x), fy = floorf(y);
-    const int ix = (int)fx, iy = (int)fy;
-    const f32 ax = Smooth(0, 1, x - fx), ay = Smooth(0, 1, y - fy);
-    const f32 a = Hash(ix, iy) + (Hash(ix + 1, iy) - Hash(ix, iy)) * ax;
-    const f32 b = Hash(ix, iy + 1) + (Hash(ix + 1, iy + 1) - Hash(ix, iy + 1)) * ax;
-    return a + (b - a) * ay;
-}
-
 // The level from above: asked for when a level with a map graph runs (again when its graph's box changes, which is a
 // new area), a few times a second; the picture is drawn once on a worker thread and kept (port_modterrain.cpp).
 void AskTerrain(void) {
@@ -602,9 +442,13 @@ void AskTerrain(void) {
     ask.zoom = t.zoom;
     ask.maxSize = (u32)t.size;
     ask.brightness = t.brightness;
+    const PortMapFog& f = sStyle.fog;
+    if (f.show && f.opacity > 0) {
+        ask.cloudScale = f.scale; ask.cloudBorder = f.border; ask.cloudOpacity = f.opacity;
+        memcpy(ask.cloudColor, f.color, 4); memcpy(ask.cloudShadow, f.shadow, 4);
+    }
     PortTerrainRequest(&ask);
     CheckTerrain(v.level, nodes, n);
-    if (sStyle.fog.show) BuildFog(v.level, nodes, n);
 }
 
 }  // namespace
@@ -615,30 +459,7 @@ void PortModMapFrame(void) {
     else if (!sHave && sAdded) { PortGxRemoveOverlay(Draw, NULL); sAdded = false; }
     if (sHave && sStyle.terrain.show) AskTerrain();
 }
-void PortModMapReload(void) { sRead = false; PortTerrainForget(); sFog = FogField(); }
-
-f32 PortModMapFog(f32 x, f32 y, f32 time) {
-    const PortMapFog& f = sStyle.fog;
-    if (!sHave || !f.show || !sFog.serial || sFog.w < 2) return 0;
-    // The field, smoothly between cell centres; outside it: thick.
-    const f32 gx = (x - sFog.lo[0]) / sFog.cell - 0.5f, gy = (y - sFog.lo[1]) / sFog.cell - 0.5f;
-    if (!(gx >= 0 && gy >= 0 && gx < sFog.w - 1 && gy < sFog.h - 1)) return 1;
-    const int ix = (int)gx, iy = (int)gy;
-    const f32 ax = gx - ix, ay = gy - iy;
-    auto at = [&](const std::vector<f32>& v) {
-        const size_t i = (size_t)iy * sFog.w + ix;
-        const f32 a = v[i] + (v[i + 1] - v[i]) * ax, b = v[i + sFog.w] + (v[i + sFog.w + 1] - v[i + sFog.w]) * ax;
-        return a + (b - a) * ay;
-    };
-    const f32 dist = at(sFog.dist), cover = at(sFog.cover);
-    // Clouds: two layers of noise on the world, drifting with time; they move the fog's edge and thin it in places.
-    const f32 tt = time * f.drift;
-    const f32 n = Noise(x * 0.16f + tt * 0.11f, y * 0.16f + tt * 0.07f) * 0.65f + Noise(x * 0.41f - tt * 0.17f, y * 0.41f + tt * 0.13f) * 0.35f;
-    const f32 wobble = (f.full - f.clear) * 0.45f;
-    f32 fog = Smooth(f.clear, f.full, dist + (n - 0.5f) * 2 * wobble);
-    fog = fmaxf(fog, Smooth(0.9f, 0.1f, cover));                 // nothing modelled there: fog however near
-    return fog * (0.6f + 0.4f * n);
-}
+void PortModMapReload(void) { sRead = false; PortTerrainForget(); }
 const char* PortModMapMod(void) { return sHave ? sStyle.mod.c_str() : NULL; }
 const PortMapStyle* PortModMapStyle(void) { return sHave ? &sStyle : NULL; }
 
@@ -648,18 +469,18 @@ int PortSelfTestModMap(void) {
     bool ok = PortMapParse("{\"format\": 1, \"corner\": \"bottom-left\", \"size\": 100, \"view\": \"fit\", \"turn\": true,"
                            " \"colors\": {\"panel\": \"#10203080\", \"player\": \"#FF0000\"},"
                            " \"terrain\": {\"show\": false, \"zoom\": 2, \"size\": 256, \"ceiling\": 10},"
-                           " \"fog\": {\"clear\": 4, \"full\": 20, \"drift\": 0, \"color\": \"#808080\"},"
+                           " \"fog\": {\"scale\": 4, \"border\": 2, \"shadow\": \"#808080\"},"
                            " \"levels\": {\"village_level\": {\"range\": 30, \"rotate\": 90}, \"castle_hall\": {\"hide\": true}}}", "m", &s, &error);
     ok = ok && s.corner == PORT_MINIMAP_BOTTOM_LEFT && s.size == 100 && s.fit && s.turn && s.panel[3] == 0x80 && s.player[0] == 255 &&
          s.player[3] == 255 && s.levels.size() == 2 && s.levels[0].range == 30 && s.levels[0].rotate == 90 && s.levels[1].hide &&
          !s.terrain.show && s.terrain.zoom == 2 && s.terrain.size == 256 && s.terrain.ceiling == 10 && s.terrain.margin == 30 &&
-         s.fog.show && s.fog.clear == 4 && s.fog.full == 20 && s.fog.drift == 0 && s.fog.color[0] == 0x80 && s.fog.opacity > 0.9f;
+         s.fog.show && s.fog.scale == 4 && s.fog.border == 2 && s.fog.shadow[0] == 0x80 && s.fog.opacity > 0.89f;
     PortMapStyle t;
     std::string e2;
     ok = ok && !PortMapParse("{\"format\": 1, \"size\": 900}", "m", &t, &e2) && !PortMapParse("{\"corner\": \"top-left\"}", "m", &t, &e2) &&
          !PortMapParse("{\"format\": 1, \"colour\": {}}", "m", &t, &e2) &&
          !PortMapParse("{\"format\": 1, \"terrain\": {\"zoom\": 40}}", "m", &t, &e2) &&
-         !PortMapParse("{\"format\": 1, \"fog\": {\"clear\": 9, \"full\": 5}}", "m", &t, &e2) &&
+         !PortMapParse("{\"format\": 1, \"fog\": {\"scale\": 50}}", "m", &t, &e2) &&
          !PortMapParse("{\"format\": 1, \"fog\": {\"mist\": 1}}", "m", &t, &e2);
     // A line is cut to the square; one outside it draws nothing.
     sBox[0] = 0; sBox[1] = 0; sBox[2] = 10; sBox[3] = 10;

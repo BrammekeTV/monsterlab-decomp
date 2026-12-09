@@ -37,11 +37,11 @@
   },
   "fog": {
     "show": true,
-    "clear": 3,
-    "full": 10,
-    "opacity": 0.92,
-    "drift": 1,
-    "color": "#768294"
+    "scale": 18,
+    "border": 5,
+    "opacity": 0.9,
+    "color": "#ECE7F4",
+    "shadow": "#68648A"
   },
   "levels": {
     "village_level": {"range": 22},

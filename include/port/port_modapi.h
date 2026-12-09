@@ -83,6 +83,11 @@ typedef struct PortTerrainAsk {
     f32  zoom;             // picture pixels per game unit
     u32  maxSize;          // the picture's longer side is at most this (pixels; it lowers the zoom)
     f32  brightness;       // 1: as lit; the picture's colours times this
+    // Clouds over what the level does not model (where the picture would have no ground): the Trouble-Scope region
+    // map's clouds (cloud_g) seen from above, reaching `cloudBorder` game units over the ground's edge so it blends.
+    // cloudScale: their size (game units); 0: no clouds. cloudOpacity: over the ground (the unmodelled is hidden).
+    f32  cloudScale, cloudBorder, cloudOpacity;
+    u8   cloudColor[4], cloudShadow[4];  // lit, and in shade
 } PortTerrainAsk;
 typedef struct PortTerrain {
     u32  serial;           // a new number for each new picture; 0: none
@@ -98,6 +103,9 @@ BOOL PortTerrainGet(const char* level, PortTerrain* out);
 void PortTerrainForget(void);
 // The height of the shown picture's top surface at world x, y (the pixel there). FALSE: outside it or nothing drawn.
 BOOL PortTerrainHeight(f32 x, f32 y, f32* z);
+// The clouds at world x, y beyond the shown picture (all unmodelled there; their repeating tile): r, g, b. FALSE when
+// the picture has no clouds.
+BOOL PortTerrainCloud(f32 x, f32 y, u8 rgb[3]);
 // For the renderer: a texture at `addr` that is a terrain picture changes only with its serial; 0 for other addresses.
 u32  PortTerrainTextureGen(u32 addr);
 u8*  PortTerrainHostPtr(u32 phys);

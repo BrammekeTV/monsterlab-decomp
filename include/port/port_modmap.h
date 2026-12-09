@@ -23,13 +23,13 @@ struct PortMapTerrain {             // "terrain": the level drawn from above und
     f32  opacity = 1;               // "opacity": 0-1, over the panel colour
     f32  brightness = 1;            // "brightness": 0.25-3
 };
-struct PortMapFog {                 // "fog": fog of war over what the player never walks to and what the level does not model
-    bool show = true;               // "show": draw it (it needs the terrain picture: it is where that has no ground)
-    f32  clear = 3;                 // "clear": game units around every path that stay clear (0-100)
-    f32  full = 10;                 // "full": game units from the paths where the fog is thick (more than clear, at most 200)
-    f32  opacity = 0.92f;           // "opacity": the thick fog's, 0-1
-    f32  drift = 1;                 // "drift": how fast its clouds drift, 0 (still) to 10
-    u8   color[4] = {118, 130, 148, 255};   // "color": "#RRGGBB" or "#RRGGBBAA"
+struct PortMapFog {                 // "fog": the Trouble-Scope's clouds over what the level does not model (in the terrain picture)
+    bool show = true;               // "show": draw them (they need the terrain picture)
+    f32  scale = 18;                // "scale": their size, game units (1-40)
+    f32  border = 5;                // "border": game units they may reach over the ground's edge (0-20)
+    f32  opacity = 0.9f;            // "opacity": over the ground, 0-1 (what is not modelled is always hidden)
+    u8   color[4] = {236, 231, 244, 255};   // "color": lit, "#RRGGBB"
+    u8   shadow[4] = {104, 100, 138, 255};  // "shadow": in shade, "#RRGGBB"
 };
 struct PortMapStyle {
     std::string mod;                // the mod the file is from
@@ -60,7 +60,4 @@ void PortModMapReload(void);
 const char* PortModMapMod(void);
 // The minimap.json in use, NULL: none.
 const PortMapStyle* PortModMapStyle(void);
-// The fog of war at world x, y (0 clear .. 1 thick, the style's opacity not in it) at `time` seconds (its clouds
-// drift with time); 0 when there is no fog (none in the style, or no terrain picture yet). The Map screen uses it too.
-f32  PortModMapFog(f32 x, f32 y, f32 time);
 int  PortSelfTestModMap(void);

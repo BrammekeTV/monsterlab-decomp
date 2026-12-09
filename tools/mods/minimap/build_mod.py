@@ -37,7 +37,7 @@ RANGES = {"size": (64, 200), "margin": (0, 60), "range": (2, 500), "rotate": (-3
           "path_width": (0.5, 8), "node_size": (0, 12), "player_size": (2, 24), "border_width": (0, 8)}
 TERRAIN = {"zoom": (0.5, 16), "size": (64, 1024), "margin": (0, 500), "ceiling": (0, 1000), "opacity": (0, 1),
            "brightness": (0.25, 3)}
-FOG = {"clear": (0, 100), "full": (0, 200), "opacity": (0, 1), "drift": (0, 10)}
+FOG = {"scale": (1, 40), "border": (0, 20), "opacity": (0, 1)}
 
 
 def check(m):
@@ -93,22 +93,20 @@ def check(m):
                 if fk == "show":
                     if not isinstance(fv, bool):
                         bad.append('"fog": "show": true or false')
-                elif fk == "color":
+                elif fk in ("color", "shadow"):
                     ok = isinstance(fv, str) and fv.startswith("#") and len(fv) in (7, 9)
                     try:
                         ok = ok and int(fv[1:], 16) >= 0
                     except ValueError:
                         ok = False
                     if not ok:
-                        bad.append('"fog": "color": "#RRGGBB" or "#RRGGBBAA"')
+                        bad.append(f'"fog": "{fk}": "#RRGGBB" or "#RRGGBBAA"')
                 elif fk in FOG:
                     lo, hi = FOG[fk]
                     if isinstance(fv, bool) or not isinstance(fv, (int, float)) or not lo <= fv <= hi:
                         bad.append(f'"fog": "{fk}": {lo} to {hi}')
                 else:
                     bad.append(f'"fog": unknown key "{fk}"')
-            if v.get("full", 10) <= v.get("clear", 3):
-                bad.append('"fog": "full" must be more than "clear"')
         elif k == "levels":
             for name, lv in v.items():
                 for lk, lval in lv.items():

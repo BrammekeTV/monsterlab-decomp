@@ -691,20 +691,23 @@ height (`tools/mods/minimap/test_mod.py` wants most of them). `PORT_TERRAIN_MARK
 the picture under every node, where the picture's own mapping has it, so a capture shows the minimap's and the Map
 screen's marks on top of them.
 
-**Fog of war.** Over the picture lies fog where the player never goes: it thickens with the distance from the nearest
-path (the points the game walks through, as drawn) and covers whatever the level does not model at all (where the
-picture has no ground), however near. Its clouds drift slowly on the minimap; the Map screen shows them still. The
-fog is worked out once per picture (a field of distances, about 190 cells a side; `minimap: fog of war` in the log)
-and costs one more draw per frame on the minimap. It needs the terrain picture. `"fog"` holds:
+**Clouds over the unmodelled.** Where the level has no geometry at all, the picture shows the clouds of the
+Trouble-Scope's region map: its cloud mesh (`cloud_g` in `streams/trouble_scope_map.sir`, read from the game's
+files) seen from above, in copies turned and sized at random, faceted and lit like the level, lilac on top and in
+shade below as on the region map. They repeat as a tile, so on the Map screen they also go on beyond the picture.
+Along the level's edge they spill over the ground as far as they are tall there (at most `border`), seen through a
+little (`opacity`), with a soft shadow around them, so the edge follows the clouds rather than the level's straight
+edge. They are drawn into the picture once, on its worker thread (about 0.4 s in the village), so they cost nothing
+per frame. They need the terrain picture. `"fog"` holds:
 
 | Key | Meaning | Default |
 |---|---|---|
-| `show` | `true` / `false`: draw it | `true` |
-| `clear` | game units around every path that stay clear (0-100) | 3 |
-| `full` | game units from the paths where the fog is thick (more than `clear`, at most 200) | 10 |
-| `opacity` | the thick fog's, 0-1 | 0.92 |
-| `drift` | how fast the clouds drift: 0 still, 1 slow, up to 10 | 1 |
-| `color` | `"#RRGGBB"` or `"#RRGGBBAA"` | `"#768294"` |
+| `show` | `true` / `false`: draw them | `true` |
+| `scale` | the clouds' size in game units (1-40) | 18 |
+| `border` | game units the tallest clouds spill over the ground's edge (0-20) | 5 |
+| `opacity` | over the ground, 0-1 (what is not modelled is always hidden) | 0.9 |
+| `color` | lit, `"#RRGGBB"` | `"#ECE7F4"` |
+| `shadow` | in shade, `"#RRGGBB"` | `"#68648A"` |
 
 An unknown key or a value out of range makes the port skip the file, with the line and column in the log. When two
 mods have a `minimap.json`, the later one in the load order is used. The player can switch the minimap off and pick
@@ -735,8 +738,8 @@ built from general pieces that another such feature can use too (`include/port/p
   `PortWorldMapPath` gives the shape of a path out of a node: the points the game walks through in straight lines
   (`PathFollowStep`) from that node to the neighbour, so a path that bends on the level is drawn bent.
   `PortTerrainHeight` gives the top surface's height of the picture at a world point.
-- **Fog of war** (`PortModMapFog`, `port_modmap.h`): how thick the minimap's fog is at a world point and time (0-1),
-  for the minimap and the Map screen.
+- **Clouds** (`PortTerrainAsk::cloud*`, `PortTerrainCloud`): the terrain picture can draw the Trouble-Scope's clouds
+  where the level has no geometry; `PortTerrainCloud` gives their colour at a world point beyond the picture.
 
 All of these only read the game's memory, and a run without mods adds no overlay.
 

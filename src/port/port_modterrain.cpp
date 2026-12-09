@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -40,6 +41,10 @@ struct Picture {
     f32 lo[2] = {0, 0}, hi[2] = {0, 0};
     std::vector<u32> rgba;
     std::vector<f32> height;             // the top surface's z per pixel (-1e30: nothing)
+    std::vector<u32> tile;               // the clouds' repeating tile (rgba), tileSide x tileSide pixels over tileSpan units
+    std::vector<f32> tileHeight;         // its clouds' height there (game units; low: a gap)
+    u32 tileSide = 0;
+    f32 tileSpan = 0;
 };
 
 // The game's thread: the picture shown, and what was asked for last.
@@ -53,9 +58,11 @@ PortTerrainAsk sAsked;
 bool sHaveAsk;
 
 // Between the threads. On the heap and never freed: a worker may still run while the process exits.
-std::mutex& sLock = *new std::mutex;
+std::mutex& LockOf(void) { static std::mutex* m = new std::mutex; return *m; }   // made on first use (see Cloud)
+#define sLock LockOf()
 bool sBusy, sDone;                        // a worker runs / its picture waits to be taken
-Picture& sResult = *new Picture;
+Picture& ResultOf(void) { static Picture* p = new Picture; return *p; }
+#define sResult ResultOf()
 std::atomic<u32> sCancel;                 // the ask the worker should still draw (a newer one stops it early)
 
 f32 Clamp01(f32 v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -191,7 +198,217 @@ bool DrawZone(Raster& r, const u8* zone, u32 size, u32 ask) {
     return true;
 }
 
-void Work(PortTerrainAsk ask, std::vector<u8> file, u32 id) {
+// ------------------------------------------------------------------ clouds
+// The clouds of the Trouble-Scope's region map (its mesh cloud_g in streams/trouble_scope_map.sir, the puffs over
+// the parts of the world not yet open), seen from above like the level: copies of it, turned and sized at random,
+// drawn with the level's raster (faceted, lit from the same sun) and coloured from their light: `cloudColor` lit,
+// `cloudShadow` in shade. A repeating tile of them fills what the level does not model; more copies along its edge
+// reach up to `cloudBorder` game units over the ground, so the edge is puffy rather than straight.
+struct CloudMesh { std::vector<MtVert> v; bool tried = false; };
+// Built once by a worker (one runs at a time); made on first use (the self-test runs before this file's statics are).
+CloudMesh& Cloud(void) { static CloudMesh* m = new CloudMesh; return *m; }
+std::shared_ptr<std::vector<u8>> sCloudFile;                 // the region map's file, read once on the game's thread
+
+u32 CloudHash(int x, int y, u32 salt) {
+    u32 h = (u32)x * 374761393u + (u32)y * 668265263u + salt * 2246822519u;
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return h ^ (h >> 16);
+}
+f32 CloudRand(int x, int y, u32 salt) { return (CloudHash(x, y, salt) & 0xFFFF) / 65535.0f; }
+
+u32 Be32At(const u8* p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
+
+// cloud_g's triangles, centred, its widest reach across 1 and its bottom at z 0. Empty when the file has no such mesh.
+void BuildCloudMesh(const std::vector<u8>& file) {
+    Cloud().tried = true;
+    const s32 count = SirContainerSectionCount(file.data(), (u32)file.size());
+    for (s32 i = 0; i < count && Cloud().v.empty(); i++) {
+        SirSection sec = {};
+        if (!SirContainerSection(file.data(), (u32)file.size(), i, &sec) || sec.type != 1) continue;
+        const u8* zone = file.data() + sec.offset;
+        MtZone z;
+        if (!MtZoneScan(zone, sec.size, &z, NULL)) continue;
+        const u32 kCloudList = 0x37B3C0;                   // cloud_g's display list (tools/sir_decoder.py lists it there)
+        for (const MtBatch& b : z.batches)
+            if (b.list == kCloudList && b.light < 0)
+                for (u32 j = b.first; j < b.first + b.count; j++) Cloud().v.push_back(z.verts[j]);
+    }
+    Cloud().v.resize(Cloud().v.size() / 3 * 3);
+    if (Cloud().v.empty()) { PortLog("terrain: the Trouble-Scope's clouds (cloud_g) were not found; plain cloud colour"); return; }
+    f32 lo[3] = {1e30f, 1e30f, 1e30f}, hi[3] = {-1e30f, -1e30f, -1e30f};
+    for (const MtVert& v : Cloud().v) for (int k = 0; k < 3; k++) { lo[k] = fminf(lo[k], v.p[k]); hi[k] = fmaxf(hi[k], v.p[k]); }
+    // Its up: the axis it is flattest along (a cloud is wider than tall); that one becomes z.
+    int up = 2;
+    for (int k = 0; k < 3; k++) if (hi[k] - lo[k] < hi[up] - lo[up]) up = k;
+    const int ax = up == 0 ? 1 : 0, ay = up == 2 ? 1 : 2;
+    const f32 mx = (lo[ax] + hi[ax]) * 0.5f, my = (lo[ay] + hi[ay]) * 0.5f;
+    f32 reach = 1e-6f;
+    for (const MtVert& v : Cloud().v) reach = fmaxf(reach, sqrtf((v.p[ax] - mx) * (v.p[ax] - mx) + (v.p[ay] - my) * (v.p[ay] - my)));
+    for (MtVert& v : Cloud().v) {
+        const f32 p[3] = {(v.p[ax] - mx) / reach, (v.p[ay] - my) / reach, (v.p[up] - lo[up]) / reach};
+        memcpy(v.p, p, sizeof(p));
+        v.rgba = 0xFFFFFFFFu;
+    }
+    PortLog("terrain: the Trouble-Scope's clouds: %zu triangles", Cloud().v.size() / 3);
+}
+
+// One copy of the cloud: its middle at x, y, `radius` across, turned by `angle`, its bottom at z.
+void DrawCloud(Raster& r, f32 x, f32 y, f32 radius, f32 angle, f32 z) {
+    const f32 c = cosf(angle), sn = sinf(angle);
+    // Off the raster: nothing to do.
+    if (x + radius < r.lo[0] || x - radius > r.hi[0] || y + radius < r.lo[1] || y - radius > r.hi[1]) return;
+    for (size_t t = 0; t + 3 <= Cloud().v.size(); t += 3) {
+        MtVert v[3];
+        for (int k = 0; k < 3; k++) {
+            const MtVert& s = Cloud().v[t + k];
+            v[k] = s;
+            v[k].p[0] = x + (s.p[0] * c - s.p[1] * sn) * radius;
+            v[k].p[1] = y + (s.p[0] * sn + s.p[1] * c) * radius;
+            v[k].p[2] = z + s.p[2] * radius;
+        }
+        DrawTri(r, v, NULL);
+    }
+}
+
+// The colour of a cloud pixel the raster drew: its light (the raster's sun on the facet) and its height (`z` game
+// units, the tops lighter, the bottoms in shade as on the region map), between shadow and colour.
+u32 CloudColour(const PortTerrainAsk& a, u32 drawn, f32 z) {
+    const u8* d = (const u8*)&drawn;
+    f32 l = (d[0] * 0.3f + d[1] * 0.5f + d[2] * 0.2f) / 255.0f;   // about 0.44 .. 1
+    l = l < 0.4f ? 0 : l > 1 ? 1 : (l - 0.4f) / 0.6f;
+    f32 h = z / (a.cloudScale * 0.55f);
+    h = h < 0 ? 0 : h > 1 ? 1 : h;
+    l = powf(l, 1.4f) * (0.35f + 0.65f * h);
+    u32 out = 0xFF000000u;
+    for (int k = 0; k < 3; k++) out |= (u32)(a.cloudShadow[k] + (a.cloudColor[k] - a.cloudShadow[k]) * l + 0.5f) << (8 * k);
+    return out;
+}
+
+// The tile: copies on a grid that repeats every `span` game units (each drawn again a span away, so they run on).
+void DrawCloudTile(const PortTerrainAsk& a, f32 zoom, Picture* pic) {
+    const f32 S = a.cloudScale;
+    const int cells = 4;
+    const f32 span = S * cells;
+    const u32 side = std::min(1024u, std::max(16u, (u32)ceilf(span * zoom)));
+    Raster t;
+    t.W = t.H = side;
+    t.lo[0] = t.lo[1] = 0; t.hi[0] = t.hi[1] = span;
+    t.sx = t.sy = side / span;
+    t.zCut = 1e30f;
+    t.depth.assign((size_t)side * side, -1e30f);
+    t.colour.assign((size_t)side * side, 0);
+    for (int j = 0; j < cells; j++)
+        for (int i = 0; i < cells; i++)
+            for (int copy = 0; copy < 2; copy++) {                  // two per cell, so they crowd
+                const u32 salt = 20 + copy * 5;
+                const f32 x = (i + CloudRand(i, j, salt)) * S, y = (j + CloudRand(i, j, salt + 1)) * S;
+                const f32 radius = S * (0.75f + 0.45f * CloudRand(i, j, salt + 2)), angle = 6.2832f * CloudRand(i, j, salt + 3);
+                const f32 z = S * 0.25f * CloudRand(i, j, salt + 4) - S * 0.15f;
+                for (int oy = -1; oy <= 1; oy++)
+                    for (int ox = -1; ox <= 1; ox++) DrawCloud(t, x + ox * span, y + oy * span, radius, angle, z);
+            }
+    pic->tile.resize((size_t)side * side);
+    pic->tileHeight.resize((size_t)side * side);
+    for (size_t i = 0; i < pic->tileHeight.size(); i++) pic->tileHeight[i] = t.colour[i] ? t.depth[i] : -S;
+    const u32 gap = CloudColour(a, 0xFF707070u, 0);           // between copies: in shade
+    for (size_t i = 0; i < pic->tile.size(); i++) pic->tile[i] = t.colour[i] ? CloudColour(a, t.colour[i], t.depth[i]) : gap;
+    pic->tileSide = side;
+    pic->tileSpan = span;
+}
+
+u32 TileAt(const Picture& p, f32 x, f32 y, f32* height = NULL) {
+    f32 u = fmodf(x, p.tileSpan), v = fmodf(-y, p.tileSpan);    // rows run down the map, as the picture's
+    if (u < 0) u += p.tileSpan;
+    if (v < 0) v += p.tileSpan;
+    const u32 i = std::min(p.tileSide - 1, (u32)(u / p.tileSpan * p.tileSide)), j = std::min(p.tileSide - 1, (u32)(v / p.tileSpan * p.tileSide));
+    if (height) *height = p.tileHeight[(size_t)j * p.tileSide + i];
+    return p.tile[(size_t)j * p.tileSide + i];
+}
+
+// A chamfer distance (game units, `unit` a pixel) to the nearest pixel that `seed` marks.
+void Chamfer(std::vector<f32>& d, int W, int H, f32 unit) {
+    const f32 c1 = unit, c2 = unit * 1.41421f;
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+            f32& o = d[(size_t)y * W + x];
+            if (x > 0) o = fminf(o, d[(size_t)y * W + x - 1] + c1);
+            if (y > 0) {
+                o = fminf(o, d[(size_t)(y - 1) * W + x] + c1);
+                if (x > 0) o = fminf(o, d[(size_t)(y - 1) * W + x - 1] + c2);
+                if (x + 1 < W) o = fminf(o, d[(size_t)(y - 1) * W + x + 1] + c2);
+            }
+        }
+    for (int y = H - 1; y >= 0; y--)
+        for (int x = W - 1; x >= 0; x--) {
+            f32& o = d[(size_t)y * W + x];
+            if (x + 1 < W) o = fminf(o, d[(size_t)y * W + x + 1] + c1);
+            if (y + 1 < H) {
+                o = fminf(o, d[(size_t)(y + 1) * W + x] + c1);
+                if (x + 1 < W) o = fminf(o, d[(size_t)(y + 1) * W + x + 1] + c2);
+                if (x > 0) o = fminf(o, d[(size_t)(y + 1) * W + x - 1] + c2);
+            }
+        }
+}
+
+// Over the raster: the tile wherever the level has no ground, and over the ground's edge as far as the clouds there
+// are tall (up to `border` game units for the tallest), so the edge follows the clouds' shapes. Returns the share of
+// the picture the clouds cover.
+f32 DrawClouds(Raster& r, const PortTerrainAsk& a, u32 SS, Picture* pic, f32 zoom) {
+    if (!(a.cloudScale > 0) || a.cloudOpacity <= 0) return 0;
+    DrawCloudTile(a, zoom * SS, pic);
+    // Game units into the ground, per raster pixel: from the pixels without ground.
+    const int W = (int)r.W, H = (int)r.H;
+    const f32 unit = (r.hi[0] - r.lo[0]) / r.W;
+    std::vector<f32> into((size_t)W * H);
+    for (size_t i = 0; i < into.size(); i++) into[i] = r.colour[i] ? 1e9f : 0;
+    Chamfer(into, W, H, unit);
+    const f32 S = a.cloudScale;
+    size_t covered = 0;
+    std::vector<f32> shadow((size_t)W * H, 1e9f);              // 0 where a cloud is: its shadow falls around it
+    for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+            const size_t i = (size_t)y * W + x;
+            if (into[i] >= a.cloudBorder) continue;
+            const f32 wx = r.lo[0] + (x + 0.5f) / r.sx, wy = r.hi[1] - (y + 0.5f) / r.sy;
+            f32 h;
+            const u32 cloud = TileAt(*pic, wx, wy, &h);
+            f32 op = 1;
+            if (into[i] > 0) {                                     // over the ground: as far as the cloud is tall there
+                f32 reach = (h - S * 0.05f) / (S * 0.4f);
+                reach = (reach < 0 ? 0 : reach > 1 ? 1 : reach * reach) * a.cloudBorder;
+                if (into[i] > reach) continue;
+                op = a.cloudOpacity;
+            }
+            u32& o = r.colour[i];
+            const u8* g = (const u8*)&o;
+            const u8* k = (const u8*)&cloud;
+            u32 out = 0xFF000000u;
+            for (int q = 0; q < 3; q++) {
+                const f32 under = o ? g[q] : k[q];
+                out |= (u32)(under + (k[q] - under) * op + 0.5f) << (8 * q);
+            }
+            o = out;
+            shadow[i] = 0;
+            covered++;
+        }
+    // A soft shadow on the ground around the clouds (down and right of them, as the sun is), so they lie over it.
+    Chamfer(shadow, W, H, unit);
+    const int sx = (int)(S * 0.04f / unit), sy = sx;
+    for (int y = H - 1; y >= 0; y--)
+        for (int x = W - 1; x >= 0; x--) {
+            const size_t i = (size_t)y * W + x;
+            if (!r.colour[i] || shadow[i] == 0) continue;
+            const int fx = x - sx, fy = y - sy;
+            const f32 d = fx >= 0 && fy >= 0 ? shadow[(size_t)fy * W + fx] : shadow[i];
+            const f32 k = 0.4f * (1 - fminf(d / (S * 0.08f), 1.0f));
+            if (k <= 0) continue;
+            u8* g = (u8*)&r.colour[i];
+            for (int q = 0; q < 3; q++) g[q] = (u8)(g[q] * (1 - k) + a.cloudShadow[q] * 0.25f * k);
+        }
+    return (f32)covered / ((f32)r.W * r.H);
+}
+
+void Work(PortTerrainAsk ask, std::vector<u8> file, std::shared_ptr<std::vector<u8>> cloudFile, u32 id) {
     const auto t0 = std::chrono::steady_clock::now();
     Picture pic;
     pic.level = ask.level;
@@ -225,11 +442,19 @@ void Work(PortTerrainAsk ask, std::vector<u8> file, u32 id) {
         zones += DrawZone(r, sec, s.size, id) ? 1 : 0;
     }
     if (sCancel.load() != id) { std::lock_guard<std::mutex> g(sLock); sBusy = false; return; }
+    const auto tc = std::chrono::steady_clock::now();
+    if (ask.cloudScale > 0 && !Cloud().tried && cloudFile) BuildCloudMesh(*cloudFile);
+    const f32 clouds = DrawClouds(r, ask, SS, &pic, zoom);
+    if (ask.cloudScale > 0)
+        PortLog("terrain: %s: clouds over %.0f%% of the picture (%.0f ms)", ask.level, clouds * 100,
+                std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tc).count());
     // Scaled down; alpha: how much of the pixel had geometry. The outer pixels stay empty (clamped edges show nothing).
     pic.rgba.assign((size_t)pic.w * pic.h, 0);
     pic.height.assign((size_t)pic.w * pic.h, -1e30f);
-    for (u32 y = 1; y + 1 < pic.h; y++)
-        for (u32 x = 1; x + 1 < pic.w; x++) {
+    // (with clouds the edge is clouds too: they go on beyond the picture, so its edge must not show)
+    const u32 e = clouds > 0 ? 0 : 1;
+    for (u32 y = e; y + e < pic.h; y++)
+        for (u32 x = e; x + e < pic.w; x++) {
             u32 sum[3] = {0, 0, 0}, n = 0;
             for (u32 j = 0; j < SS; j++)
                 for (u32 i = 0; i < SS; i++) {
@@ -300,7 +525,9 @@ void Take(void) {
 
 bool SameAsk(const PortTerrainAsk& a, const PortTerrainAsk& b) {
     return !strcmp(a.level, b.level) && a.lo[0] == b.lo[0] && a.lo[1] == b.lo[1] && a.hi[0] == b.hi[0] && a.hi[1] == b.hi[1] &&
-           a.top == b.top && a.ceiling == b.ceiling && a.zoom == b.zoom && a.maxSize == b.maxSize && a.brightness == b.brightness;
+           a.top == b.top && a.ceiling == b.ceiling && a.zoom == b.zoom && a.maxSize == b.maxSize && a.brightness == b.brightness &&
+           a.cloudScale == b.cloudScale && a.cloudBorder == b.cloudBorder && a.cloudOpacity == b.cloudOpacity &&
+           !memcmp(a.cloudColor, b.cloudColor, 4) && !memcmp(a.cloudShadow, b.cloudShadow, 4);
 }
 
 }  // namespace
@@ -329,7 +556,13 @@ void PortTerrainRequest(const PortTerrainAsk* ask) {
         std::lock_guard<std::mutex> g(sLock);
         sBusy = true;
     }
-    std::thread(Work, *ask, std::move(file), id).detach();
+    // The region map's clouds: its file read once, here (reading the disc is for the game's thread).
+    if (ask->cloudScale > 0 && !sCloudFile) {
+        sCloudFile = std::make_shared<std::vector<u8>>();
+        std::string where;
+        if (!MtReadGameFile("streams/trouble_scope_map.sir", sCloudFile.get(), &where)) sCloudFile->clear();
+    }
+    std::thread(Work, *ask, std::move(file), sCloudFile, id).detach();
 }
 
 BOOL PortTerrainGet(const char* level, PortTerrain* out) {
@@ -352,6 +585,14 @@ BOOL PortTerrainHeight(f32 x, f32 y, f32* z) {
     const f32 h = p.height[(size_t)fy * p.w + (size_t)fx];
     if (h < -1e29f) return FALSE;
     *z = h;
+    return TRUE;
+}
+
+BOOL PortTerrainCloud(f32 x, f32 y, u8 rgb[3]) {
+    const Picture& p = sShown.pic;
+    if (!sShown.serial || p.tile.empty()) return FALSE;
+    const u32 c = TileAt(p, x, y);
+    for (int k = 0; k < 3; k++) rgb[k] = (u8)(c >> (8 * k));
     return TRUE;
 }
 
@@ -378,11 +619,17 @@ int PortSelfTestTerrain(void) {
         PortTerrainAsk a = {};
         if (sscanf(t, "%47s %f %f %f %f %f", a.level, &a.lo[0], &a.lo[1], &a.hi[0], &a.hi[1], &a.top) == 6) {
             a.ceiling = 4; a.zoom = 4; a.maxSize = 512; a.brightness = 1;
+            // With the minimap's clouds as they are by default (PortMapFog).
+            a.cloudScale = 18; a.cloudBorder = 5; a.cloudOpacity = 0.9f;
+            const u8 lit[4] = {236, 231, 244, 255}, shade[4] = {104, 100, 138, 255};
+            memcpy(a.cloudColor, lit, 4); memcpy(a.cloudShadow, shade, 4);
             std::vector<u8> file;
             std::string from;
             if (MtReadGameFile(std::string("streams/") + a.level + ".sir", &file, &from)) {
                 const u32 id = sCancel.load();
-                Work(a, std::move(file), id);
+                auto clouds = std::make_shared<std::vector<u8>>();
+                if (!MtReadGameFile("streams/trouble_scope_map.sir", clouds.get(), &from)) clouds->clear();
+                Work(a, std::move(file), clouds, id);
                 Take();
             } else PortLog("terrain: test: %s not read", a.level);
         }

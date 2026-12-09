@@ -237,23 +237,23 @@ bool Terrain(const View& v) {
     const f32 op = st->opacity, inv = 1.0f / (v.s * kSS);
     const f32 du = t.w / (t.hi[0] - t.lo[0]), dv = t.h / (t.hi[1] - t.lo[1]);
     const PortMapStyle* style = PortModMapStyle();
-    const PortMapFog* fog = style && style->fog.show && style->fog.opacity > 0 ? &style->fog : NULL;
-    const f32 fogK = fog ? fog->opacity * fog->color[3] / 255.0f : 0;
+    const bool clouds = style && style->fog.show;    // as strong as the picture they go on from
     for (int y = 0; y < H; y++) {
         u8* p = sM.bits + (size_t)y * W * 4;
         const f32 up = (kH * 0.5f * kSS - y) * inv;          // pixel centres as View::To has them
         for (int x = 0; x < W; x++, p += 4) {
             const f32 right = (x - kW * 0.5f * kSS) * inv;
             const f32 wx = v.cx + up * v.sr + right * v.cr, wy = v.cy + up * v.cr - right * v.sr;
-            // The fog of war (still here: the screen is drawn again only when what it shows changes), over the picture.
-            const f32 fogA = fog ? PortModMapFog(wx, wy, 0) * fogK : 0;
             const f32 fx = (wx - t.lo[0]) * du - 0.5f, fy = (t.hi[1] - wy) * dv - 0.5f;
-            if (fx < 0 || fy < 0 || fx >= t.w - 1 || fy >= t.h - 1) {
-                for (int j = 0; j < 3 && fogA > 0; j++) p[2 - j] = (u8)(p[2 - j] + (fog->color[j] - p[2 - j]) * fogA);
+            if (fx < -0.5f || fy < -0.5f || fx >= t.w - 0.5f || fy >= t.h - 0.5f) {
+                // Beyond the picture nothing is modelled: the clouds go on there (in the picture they are drawn in).
+                u8 c[3];
+                if (clouds && PortTerrainCloud(wx, wy, c))
+                    for (int j = 0; j < 3; j++) p[2 - j] = (u8)(p[2 - j] + (c[j] - p[2 - j]) * op);
                 continue;
             }
-            const int ix = (int)fx, iy = (int)fy;
-            const f32 ax = fx - ix, ay = fy - iy;
+            const int ix = std::min(std::max((int)floorf(fx), 0), (int)t.w - 2), iy = std::min(std::max((int)floorf(fy), 0), (int)t.h - 2);
+            const f32 ax = std::min(std::max(fx - ix, 0.0f), 1.0f), ay = std::min(std::max(fy - iy, 0.0f), 1.0f);
             const u8* q[4] = {(const u8*)&t.rgba[iy * t.w + ix], (const u8*)&t.rgba[iy * t.w + ix + 1],
                               (const u8*)&t.rgba[(iy + 1) * t.w + ix], (const u8*)&t.rgba[(iy + 1) * t.w + ix + 1]};
             const f32 k[4] = {(1 - ax) * (1 - ay), ax * (1 - ay), (1 - ax) * ay, ax * ay};
@@ -263,16 +263,12 @@ bool Terrain(const View& v) {
                 a += wa;
                 for (int j = 0; j < 3; j++) c[j] += wa * q[i][j];
             }
-            if (a <= 0) {
-                for (int j = 0; j < 3 && fogA > 0; j++) p[2 - j] = (u8)(p[2 - j] + (fog->color[j] - p[2 - j]) * fogA);
-                continue;
-            }
+            if (a <= 0) continue;
             const f32 m = a / 255.0f * op;
             for (int j = 0; j < 3; j++) {
                 const f32 src = c[j] / a;                    // r g b into the bitmap's b g r
                 u8& d = p[2 - j];
                 d = (u8)(d + (src - d) * m);
-                if (fogA > 0) d = (u8)(d + (fog->color[j] - d) * fogA);
             }
         }
     }

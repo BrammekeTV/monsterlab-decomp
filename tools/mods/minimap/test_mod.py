@@ -8,8 +8,8 @@ the village map, idle there from about frame 4735) to frame 4900, three times: 1
 top-right corner of the picture where the port puts it (at 16:9: at the edge of the wide picture, as the HUD), the
 level's top-down picture was made and fills the square with many colours, the picture lines up with the paths (its
 ground under the map's nodes and under the points the paths go through is at their height: the port's "terrain fits"
-line), the paths have points between their nodes (they are drawn as the game walks them), the fog of war was
-worked out with clear ground and thick fog, and the run without mods has
+line), the paths have points between their nodes (they are drawn as the game walks them), clouds cover the
+unmodelled part of the picture only, and the run without mods has
 none of it there. Pictures and logs go to a temporary folder (--keep keeps it; they show the
 game: never commit them). Needs the game data (MONSTERLAB_DATA or orig/RM7P4F) and Pillow. About two minutes.
 """
@@ -92,15 +92,14 @@ def main():
                     bad.append(f"{tag}: the picture does not line up with the nodes ({nn} of {nt} within 0.5, median {med})")
                 if pt < 50 or pn < 0.85 * pt:
                     bad.append(f"{tag}: the paths' points are not on the picture's ground ({pn} of {pt}), or the paths have none")
-        # Fog of war: worked out for the picture, with both clear ground along the paths and thick fog away from them.
-        m = re.search(r"fog of war for village_level: .*?, (\d+)% clear, (\d+)% thick", log)
+        # Clouds over what the village does not model: drawn, over part of the picture only.
+        m = re.search(r"terrain: village_level: clouds over (\d+)% of the picture", log)
         if not m:
-            bad.append(f"{tag}: no fog of war was worked out")
+            bad.append(f"{tag}: no clouds were drawn over the unmodelled area")
         else:
-            clear, thick = int(m[1]), int(m[2])
-            print(f"{tag}: fog {clear}% clear, {thick}% thick")
-            if not (5 <= clear <= 60 and 20 <= thick <= 95):
-                bad.append(f"{tag}: the fog is {clear}% clear and {thick}% thick: expected some of both")
+            print(f"{tag}: clouds over {m[1]}% of the picture")
+            if not 10 <= int(m[1]) <= 85 or "Trouble-Scope's clouds: " not in log:
+                bad.append(f"{tag}: clouds over {m[1]}% of the picture: expected only the unmodelled part, with the Trouble-Scope's cloud mesh")
         if "terrain: village_level:" in log and n >= 800:
             colours = len(set(Image.open(shot).convert("RGB").crop((bx[0] + 8, bx[1] + 8, bx[2] - 8, bx[1] + 200)).getdata()))
             print(f"{tag}: {colours} colours inside the square")
