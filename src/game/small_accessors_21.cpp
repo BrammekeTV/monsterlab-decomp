@@ -15,12 +15,6 @@ extern "C" f32 fn_801AB818(u8* a3) {
     return *(f32*)(a3 + 0x28);
 }
 
-// 0x801ADF5C
-// Returns the address of the block at +0x3C.
-extern "C" u8* fn_801ADF5C(u8* a3) {
-    return a3 + 0x3C;
-}
-
 // 0x801B62C8
 // Returns the halfword at +0x32 of the object that the pointer at +0x4 refers to.
 extern "C" u32 fn_801B62C8(u8* a3) {

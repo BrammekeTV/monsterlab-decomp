@@ -176,9 +176,3 @@ extern "C" void fn_801C7614(u8* a3) {
     *(s32*)(a3 + 0x18) = 0;
     *(s32*)(a3 + 0x1C) = 0;
 }
-
-// 0x801ADF64
-// Returns the address of the block at +0x48.
-extern "C" u8* fn_801ADF64(u8* a3) {
-    return a3 + 0x48;
-}

@@ -48,16 +48,6 @@ extern "C" s32 fn_801AA78C(u8* a3) {
     return *(s32*)(a3 + 0x10);
 }
 
-// 0x801ADF4C
-extern "C" u8* fn_801ADF4C(u8* a3) {
-    return a3 + 0x3C;
-}
-
-// 0x801ADF54
-extern "C" u8* fn_801ADF54(u8* a3) {
-    return a3 + 0x48;
-}
-
 // 0x801B6E74
 extern "C" u8* fn_801B6E74(u8* a3) {
     return a3 + 0x108;
