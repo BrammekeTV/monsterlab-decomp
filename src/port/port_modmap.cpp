@@ -225,12 +225,20 @@ void Line(f32 ax, f32 ay, f32 bx, f32 by, f32 w, const u8* c) {
     Tri(x0 + nx, y0 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, c);
 }
 bool Inside(f32 x, f32 y, f32 r) { return x - r >= sBox[0] && x + r <= sBox[2] && y - r >= sBox[1] && y + r <= sBox[3]; }
+// A disc with a smooth edge: solid to r - kFeather / 2, then fading out to r + kFeather / 2 (screen pixels of 640 x 480).
 void Disc(f32 x, f32 y, f32 r, const u8* c) {
     if (!Inside(x, y, r)) return;
-    const int n = r < 3 ? 8 : 14;
+    const f32 kFeather = 0.45f;
+    const int n = r < 2.5f ? 14 : 20;
+    const f32 in = std::max(0.0f, r - kFeather * 0.5f), out = r + kFeather * 0.5f;
+    const u8 a = (u8)(c[3] * sOpacity);
+    PortVert2D mid = {x, y, {c[0], c[1], c[2], a}};
     for (int i = 0; i < n; i++) {
         const f32 a0 = 6.2831853f * i / n, a1 = 6.2831853f * (i + 1) / n;
-        Tri(x, y, x + cosf(a0) * r, y + sinf(a0) * r, x + cosf(a1) * r, y + sinf(a1) * r, c);
+        const f32 c0 = cosf(a0), s0 = sinf(a0), c1 = cosf(a1), s1 = sinf(a1);
+        PortVert2D p0 = {x + c0 * in, y + s0 * in, {c[0], c[1], c[2], a}}, p1 = {x + c1 * in, y + s1 * in, {c[0], c[1], c[2], a}};
+        PortVert2D q0 = {x + c0 * out, y + s0 * out, {c[0], c[1], c[2], 0}}, q1 = {x + c1 * out, y + s1 * out, {c[0], c[1], c[2], 0}};
+        sTris.insert(sTris.end(), {mid, p0, p1, p0, q0, q1, p0, q1, p1});
     }
 }
 

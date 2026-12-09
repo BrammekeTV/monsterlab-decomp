@@ -160,20 +160,27 @@ u32 Class(u32 type) {
     return 0;
 }
 
-// A filled disc with no outline.
-void Disc(COLORREF c, int x, int y, int r) {
-    HPEN pen = (HPEN)GetStockObject(NULL_PEN);
-    HBRUSH brush = CreateSolidBrush(c);
-    HGDIOBJ op = SelectObject(sM.dc, pen), ob = SelectObject(sM.dc, brush);
-    Ellipse(sM.dc, x - r, y - r, x + r + 1, y + r + 1);
-    SelectObject(sM.dc, op);
-    SelectObject(sM.dc, ob);
-    DeleteObject(brush);
+// A filled disc with a smooth edge (each pixel covered by how much of it the disc covers), straight into the bitmap
+// (GDI draws no smooth edges). Centre and radius in bitmap pixels, the centre of pixel (0, 0) at 0, 0.
+void Disc(COLORREF c, f32 x, f32 y, f32 r) {
+    GdiFlush();
+    const int W = kW * kSS, H = kH * kSS;
+    const int x0 = std::max(0, (int)floorf(x - r - 1)), x1 = std::min(W - 1, (int)ceilf(x + r + 1));
+    const int y0 = std::max(0, (int)floorf(y - r - 1)), y1 = std::min(H - 1, (int)ceilf(y + r + 1));
+    const u8 src[3] = {GetBValue(c), GetGValue(c), GetRValue(c)};   // the bitmap is b g r
+    for (int py = y0; py <= y1; py++)
+        for (int px = x0; px <= x1; px++) {
+            const f32 d = sqrtf((px - x) * (px - x) + (py - y) * (py - y));
+            const f32 a = std::min(1.0f, std::max(0.0f, r + 0.5f - d));
+            if (a <= 0) continue;
+            u8* p = sM.bits + ((size_t)py * W + px) * 4;
+            for (int k = 0; k < 3; k++) p[k] = (u8)(p[k] + (src[k] - p[k]) * a + 0.5f);
+        }
 }
 
 // A marked point: a disc of its colour in a white ring (a landing, white itself: a dark one).
-void Mark(u32 cls, int x, int y, f32 scale) {
-    const int r = (int)(4.5f * kSS * scale);
+void Mark(u32 cls, f32 x, f32 y, f32 scale) {
+    const f32 r = 4.5f * kSS * scale;
     COLORREF c;
     switch (cls) {
         case PORT_NODE_CHALLENGE: c = kLook.challenge; break;
@@ -182,7 +189,7 @@ void Mark(u32 cls, int x, int y, f32 scale) {
         case PORT_NODE_STOP: c = kLook.stop; break;
         default: return;                                           // plain points: the trail's dots show them
     }
-    Disc(cls == PORT_NODE_LANDING ? kLook.outline : RGB(255, 255, 255), x, y, r + (int)(1.6f * kSS * scale));
+    Disc(cls == PORT_NODE_LANDING ? kLook.outline : RGB(255, 255, 255), x, y, r + 1.6f * kSS * scale);
     Disc(c, x, y, r);
 }
 
@@ -217,10 +224,16 @@ void Fill(COLORREF c, int x0, int y0, int x1, int y1) {
 struct View {
     f32 cx, cy, s, sr, cr;
     void To(f32 x, f32 y, int* px, int* py) const {
+        f32 fx, fy;
+        ToF(x, y, &fx, &fy);
+        *px = (int)lroundf(fx);
+        *py = (int)lroundf(fy);
+    }
+    void ToF(f32 x, f32 y, f32* px, f32* py) const {   // the same, not rounded (pixel centres at whole numbers)
         const f32 dx = x - cx, dy = y - cy;
         const f32 up = dx * sr + dy * cr, right = dx * cr - dy * sr;
-        *px = (int)lroundf((kW * 0.5f + right * s) * kSS);
-        *py = (int)lroundf((kH * 0.5f - up * s) * kSS);
+        *px = (kW * 0.5f + right * s) * kSS;
+        *py = (kH * 0.5f - up * s) * kSS;
     }
 };
 
@@ -363,28 +376,28 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
             }
             starts.push_back((int)(xy.size() / 2));
             for (int q = 0; q < m; q++) {
-                int x, y;
-                v.To(pts[q][0], pts[q][1], &x, &y);
-                xy.insert(xy.end(), {(f32)x, (f32)y});
+                f32 x, y;
+                v.ToF(pts[q][0], pts[q][1], &x, &y);
+                xy.insert(xy.end(), {x, y});
             }
         }
     starts.push_back((int)(xy.size() / 2));
     // Dotted trails: a cream dot in a dark ring every few pixels, none on top of another.
     const f32 dot = 2.2f * kSS * markScale;
     PortMapTrail(xy, starts, dot * 4.2f, &dots);
-    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(kLook.outline, (int)dots[k], (int)dots[k + 1], (int)(dot + 0.7f * kSS));
-    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(kLook.path, (int)dots[k], (int)dots[k + 1], (int)dot);
+    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(kLook.outline, dots[k], dots[k + 1], dot + 0.7f * kSS);
+    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(kLook.path, dots[k], dots[k + 1], dot);
     std::vector<POINT> marked;                                     // one mark for a point the level has twice
     for (int i = 0; i < n; i++) {
         const u32 cls = Class(nodes[i].type);
         if (!cls) continue;
-        int x, y;
-        v.To(nodes[i].pos[0], nodes[i].pos[1], &x, &y);
+        f32 x, y;
+        v.ToF(nodes[i].pos[0], nodes[i].pos[1], &x, &y);
         bool twin = false;
         const int close = (int)(7 * kSS * markScale);
-        for (const POINT& p : marked) twin = twin || (abs(p.x - x) < close && abs(p.y - y) < close && p.x >= 0);
+        for (const POINT& p : marked) twin = twin || (abs(p.x - (int)x) < close && abs(p.y - (int)y) < close);
         if (twin) continue;
-        marked.push_back({x, y});
+        marked.push_back({(LONG)x, (LONG)y});
         Mark(cls, x, y, markScale);
     }
     if (w.hasPlayer) {
