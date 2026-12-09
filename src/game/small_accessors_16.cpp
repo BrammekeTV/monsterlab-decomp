@@ -46,13 +46,6 @@ extern "C" void fn_8008C128(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x8) = *(f32*)(src + 0x8);
 }
 
-// 0x8008C8C8
-extern "C" void fn_8008C8C8(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x4C0) = *(f32*)(a4 + 0x0);
-    *(f32*)(a3 + 0x4C4) = *(f32*)(a4 + 0x4);
-    *(f32*)(a3 + 0x4C8) = *(f32*)(a4 + 0x8);
-}
-
 // 0x800B5B20
 extern "C" void fn_800B5B20(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x2C) = f1;

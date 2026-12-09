@@ -12,7 +12,6 @@ void  fn_801F8F34(u8* p, f32 v);                // 0x801F8F34 (small_801F.cpp)
 void  fn_801F8FA0(u8* p, f32 v);                // 0x801F8FA0 (small_801F.cpp)
 void  MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);     // 0x801F8628
 
-void  fn_800A63B4(u8* p);                       // 0x800A63B4 (small_800A.cpp)
 u8*   fn_80138864(u8* p, s32 idx);              // 0x80138864
 s32   Zone_IndexFromId(s32 zone);                    // 0x801D3A60
 u8*   GetGlobalSettings(void);                  // 0x801D2BF8 (world_alloc.cpp)
@@ -28,7 +27,7 @@ extern f32 lbl_805FD194;          // 0x805FD194 (float constant)
 extern f32 lbl_805FD198;          // 0x805FD198 (float constant)
 extern f32 lbl_805FD19C;          // 0x805FD19C (float constant)
 extern f32 lbl_805FD1A0;          // 0x805FD1A0 (float constant)
-extern f32 lbl_805FDE98;          // 0x805FDE98 (float constant)
+
 extern f32 lbl_805FE208;          // 0x805FE208 (float constant)
 extern f32 lbl_805FE20C;          // 0x805FE20C (float constant)
 
@@ -54,24 +53,6 @@ u8* PlayerChargeCallback_Init(u8* arg0, s32 arg1) {
     MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x48, ctl, 1);
     *(f32*)(arg0 + 0xDC) = lbl_805FD1A0;
     return arg0;
-}
-
-// 0x800A4320
-// Checks the current entry in the list at +0x338 against the value at arg1; when the
-// test passes it calls fn_800A63B4 on that entry and advances the index at +0x360.
-s32 fn_800A4320(u8* arg0, f32* arg1) {
-    s32 idx = *(s32*)(arg0 + 0x360);
-
-    if (idx < *(s32*)(arg0 + 0x26C)) {
-        u8* elem = *(u8**)(arg0 + 0x338 + idx * 4);
-        u8* rec = *(u8**)(elem + 0x4);
-
-        if ((*arg1 - lbl_805FDE98) > *(f32*)(rec + 0x0)) {
-            fn_800A63B4(elem);
-            *(s32*)(arg0 + 0x360) = *(s32*)(arg0 + 0x360) + 1;
-        }
-    }
-    return 0;
 }
 
 // 0x800B999C

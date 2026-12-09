@@ -27,18 +27,7 @@ void  FieldRepairParticleOn(void);
 void  FieldRepairParticleUpdate(void);
 void  FieldRepairParticleOff(void);
 void  PlayHealthRecoverySound(void);
-s32 WeldingOverPlate(u8* arg0);
-void  WeldingGunOffUpdate(ScriptCtx* a0);
-void  WeldingGunOnUpdate(ScriptCtx* a0);
-s32   WeldingOverTrench(ScriptCtx* a0);
-s32   WeldingOverDangerZone(void);
-void  WeldingResetShakeCount(u8* a3);
-void  WeldingUpdateShake(u8* a3);
-void  WeldingResetOverheatCounter(u8* a3);
-void  StartWeldLightingEffect(u8* a3);
-void  StartBrokenGunLightingEffect(u8* a3);
-void  StopWeldLightingEffect(u8* a3);
-void  WeldingGunHeatDecrease(u8* a3);
+
 }
 
 extern u8*   gSgMem;           // 0x805FB608 (heap-like object, free function at +4)
@@ -59,23 +48,6 @@ s32 fn_8002D400(void) {
     RegisterScriptFunc("FieldRepairParticleUpdate", 0x4e, (void*)FieldRepairParticleUpdate);
     RegisterScriptFunc("FieldRepairParticleOff", 0x4e, (void*)FieldRepairParticleOff);
     return RegisterScriptFunc("PlayHealthRecoverySound", 0x4e, (void*)PlayHealthRecoverySound);
-}
-
-// 0x8007919C
-// Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
-s32 fn_8007919C(void) {
-    RegisterScriptFunc("WeldingGunOffUpdate", 0x4e, (void*)WeldingGunOffUpdate);
-    RegisterScriptFunc("WeldingGunOnUpdate", 0x4e, (void*)WeldingGunOnUpdate);
-    RegisterScriptFunc("WeldingOverPlate", 0x1d, (void*)WeldingOverPlate);
-    RegisterScriptFunc("WeldingOverTrench", 0x1d, (void*)WeldingOverTrench);
-    RegisterScriptFunc("WeldingOverDangerZone", 0x1d, (void*)WeldingOverDangerZone);
-    RegisterScriptFunc("WeldingResetShakeCount", 0x4e, (void*)WeldingResetShakeCount);
-    RegisterScriptFunc("WeldingUpdateShake", 0x4e, (void*)WeldingUpdateShake);
-    RegisterScriptFunc("WeldingResetOverheatCounter", 0x4e, (void*)WeldingResetOverheatCounter);
-    RegisterScriptFunc("StartWeldLightingEffect", 0x4e, (void*)StartWeldLightingEffect);
-    RegisterScriptFunc("StartBrokenGunLightingEffect", 0x4e, (void*)StartBrokenGunLightingEffect);
-    RegisterScriptFunc("StopWeldLightingEffect", 0x4e, (void*)StopWeldLightingEffect);
-    return RegisterScriptFunc("WeldingGunHeatDecrease", 0x4e, (void*)WeldingGunHeatDecrease);
 }
 
 typedef void (*VCallSelf)(u8* self);

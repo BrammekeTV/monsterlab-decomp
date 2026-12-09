@@ -6,8 +6,6 @@
 
 extern "C" void MidiEventList_Append(void*, u8*);
 
-extern "C" void SegmentRing_AdvanceTime(u8*, f32);
-extern "C" void SegmentRing_GetPosition(u8*, u8*);
 extern "C" void SegmentRing_PopFront(u8*, s32);
 
 extern "C" void fn_800E04CC(u8*);
@@ -19,28 +17,11 @@ extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
 extern "C" void* NodePool_AllocItem(void*);
-extern u8 gScriptCtx[];
 
 extern u8 gFlag805FB948;
 
 // 0x80077210
 extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
-
-// Clears a field and a byte of the second object of the table at gScriptCtx, returning that object.
-// 0x8009EC0C
-extern "C" u8* fn_8009EC0C(u8* a3) {
-    *(s32*)(a3 + 0x58) = 0;
-    u8* o = *(u8**)(gScriptCtx + 4);
-    o[0xFC] = 0;
-    return o;
-}
-
-// The next three hand the embedded object at +0xD8 on.
-// 0x800C4480
-extern "C" void fn_800C4480(u8* a3, f32 f1) { SegmentRing_AdvanceTime(a3 + 0xD8, f1); }
-
-// 0x800C4498
-extern "C" void ExWorldWireTrack_GetDirection(u8* a3, u8* a4) { SegmentRing_GetPosition(a3, a4 + 0xD8); }
 
 // 0x800C44A0
 extern "C" void fn_800C44A0(u8* a3, u8* a4) {

@@ -77,10 +77,3 @@ extern "C" void fn_801F9164(u8* a3, f32 f1) {
 extern "C" void fn_802044B8(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x0) = f1;
 }
-
-// 0x8021EF70
-// Returns the byte at offset (the byte at +0x11) + 0x11 from a3: the byte at +0x11 is a relative offset.
-extern "C" u32 fn_8021EF70(u8* a3) {
-    u32 offset = *(u8*)(a3 + 0x11);
-    return *(u8*)(a3 + offset + 0x11);
-}

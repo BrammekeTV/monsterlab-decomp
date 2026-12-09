@@ -130,36 +130,6 @@ void fn_801BD97C(u8* arg0) {
     }
 }
 
-// Looks up key in the sorted table (flag at +0x20 set) or scans it linearly; returns the entry or NULL.
-// 0x801C3DB8
-u8* fn_801C3DB8(u8* arg0, u32 arg1) {
-    u8* base = *(u8**)(arg0 + 0x1C);
-    if (*(u8*)(arg0 + 0x20) != 0) {
-        s32 lo = -1;
-        s32 hi = *(s32*)(arg0 + 0x18);
-        while (hi - lo > 1) {
-            s32 sum = hi + lo;
-            s32 mid = (sum + (s32)((u32)sum >> 31)) >> 1;
-            if (arg1 <= *(u32*)(base + (mid << 7))) {
-                hi = mid;
-            } else {
-                lo = mid;
-            }
-        }
-        if (arg1 == *(u32*)(base + (hi << 7))) {
-            return base + (hi << 7);
-        }
-        return NULL;
-    }
-    s32 count = *(s32*)(arg0 + 0x18);
-    for (s32 i = 0; i < count; i++) {
-        if (arg1 == *(u32*)(base + (i << 7))) {
-            return base + (i << 7);
-        }
-    }
-    return NULL;
-}
-
 // 0x801C64E8
 void fn_801C64E8(void) {
     BufferFree(lbl_805FB700);

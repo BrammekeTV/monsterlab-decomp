@@ -3,8 +3,6 @@
 // store the low byte of their argument. Pointers are 32-bit in the Win32 build.
 #include "types.h"
 
-extern s32 lbl_805FAFC8;
-
 extern "C" s32 sRendKeepDLs;
 extern s32 gCameraSetCounter;
 extern s32 lbl_805FB630;
@@ -144,11 +142,6 @@ extern "C" void fn_801F5814(s32 a3) {
 // 0x80220A1C
 extern "C" void fn_80220A1C(s32 a3) {
     *(u8*)lbl_805FBBD9 = (u8)a3;
-}
-
-// 0x8002A8CC
-extern "C" void fn_8002A8CC(void) {
-    lbl_805FAFC8 = 5;
 }
 
 // 0x801704E8

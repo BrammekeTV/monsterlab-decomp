@@ -18,24 +18,9 @@ extern "C" void fn_800CA8F0(u8* a3) {
     *(u8*)(a3 + 0x10) = 0;
 }
 
-// 0x800C5F44
-extern "C" void ExWorldTrackItem_Init(u8* a3) {
-    *(u8*)(a3 + 0x268) = 0;
-}
-
-// 0x800C5F50
-extern "C" void ExWorldTrackItem_Reset(u8* a3) {
-    *(u8*)(a3 + 0x270) = 0;
-}
-
 // 0x800BF180
 extern "C" void fn_800BF180(u8* a3) {
     *(s32*)(a3 + 0x290) = 2;
-}
-
-// 0x8008C8E4
-extern "C" void fn_8008C8E4(u8* a3, s32 a4) {
-    *(u8*)(a3 + 0x268) = (u8)a4;
 }
 
 // 0x8008C414

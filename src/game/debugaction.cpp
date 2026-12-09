@@ -213,3 +213,10 @@ s32 DebugActionMenu_SelectedValue(u8* arg0) {
     return *(s32*)(sub + 0x8);
 }
 }
+
+// 0x8021EF70
+// Returns the byte at offset (the byte at +0x11) + 0x11 from a3: the byte at +0x11 is a relative offset.
+extern "C" u32 fn_8021EF70(u8* a3) {
+    u32 offset = *(u8*)(a3 + 0x11);
+    return *(u8*)(a3 + offset + 0x11);
+}

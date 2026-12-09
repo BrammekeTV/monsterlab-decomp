@@ -9,10 +9,6 @@ u8*   MidiEventList_Get(u8* p, s32 idx);
 void  fn_80076584(u8* mgr, s32 idx, u8* item);                  // 0x80076584
 void  fn_800765D0(u8* mgr, s32 idx);                            // 0x800765D0
 
-extern f32 lbl_805FB168;
-extern f32 lbl_805FDEB4;
-extern f32 lbl_805FDEB8;
-
 }
 
 extern "C" {
@@ -47,13 +43,6 @@ void fn_800779F4(u8* p) {
             fn_800765D0(mgr, (s32)i);
         }
     }
-}
-
-// 0x800A7960
-// Writes lbl_805FDEB4 + lbl_805FDEB8 * lbl_805FB168 to the float at the fourth argument.
-s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
-    *out = lbl_805FDEB4 + lbl_805FDEB8 * lbl_805FB168;
-    return 0;
 }
 
 }  // extern "C"

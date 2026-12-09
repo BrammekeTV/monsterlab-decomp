@@ -7,18 +7,9 @@ extern "C" {
 
 extern u8 lbl_80347440[];
 
-u32 TrackPieceGroups_GetEntry(u8* a3, s32 a4);                            // 0x800C2618
-u8* TrackPieceGroups_PickFreeInEntry(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
 void operator_delete(void* p);                              // 0x801D426C
 
 u8* StitchingTileSetPool_PickKind(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
-
-// 0x8009B780
-// Looks up the entry at index 1 via TrackPieceGroups_GetEntry and passes it to TrackPieceGroups_PickFreeInEntry.
-void fn_8009B780(u8* p) {
-    TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(p, 1));
-}
-
 
 // 0x800CD788
 // Dispatch: if the table entry for p's index is above q's count, forwards to StitchingTileSetPool_PickKind; otherwise

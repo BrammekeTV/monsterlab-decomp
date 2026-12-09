@@ -15,9 +15,6 @@ void    SessionBegin(void* session);
 
 BOOL    PropIncrementState(void* prop);
 
-u8*     fn_8006FBDC(void);
-u8*     TrackPieceGroups_PickFree(u8** obj, s32 kind);
-
 extern u8 gGame[];
 extern u8 gWorldState[];
 
@@ -25,8 +22,6 @@ extern "C++" u8 gFlag805FB948;
 extern u8 gScriptCtx[];
 extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
-
-extern f32 lbl_805FDE40;
 
 }
 
@@ -70,24 +65,6 @@ void fn_8006BA90(u8* arg0) {
             }
         }
     }
-}
-
-// 0x8009F66C
-// Picks the next state for the record: state 0 when the target flag is set or the timer is positive, else 2.
-void fn_8009F66C(u8* arg0) {
-    if (fn_8006FBDC() == NULL) {
-        s32 k = *(s32*)(arg0 + 0x14);
-        *(s32*)(arg0 + 0x14) = k + 1;
-        TrackPieceGroups_PickFree((u8**)arg0, 0);
-        return;
-    }
-    if (*(f32*)(fn_8006FBDC() + 0xCD0) > lbl_805FDE40) {
-        s32 k2 = *(s32*)(arg0 + 0x14);
-        *(s32*)(arg0 + 0x14) = k2 + 1;
-        TrackPieceGroups_PickFree((u8**)arg0, 0);
-        return;
-    }
-    TrackPieceGroups_PickFree((u8**)arg0, 2);
 }
 
 // 0x800D7F24

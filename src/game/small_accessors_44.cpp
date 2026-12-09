@@ -146,9 +146,6 @@ extern "C" void fn_80087F30(void) {}
 // 0x8008CAB8
 extern "C" void fn_8008CAB8(void*) {}
 
-// 0x8008CABC
-extern "C" void fn_8008CABC(void) {}
-
 // 0x80090150
 extern "C" void fn_80090150(void) {}
 

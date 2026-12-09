@@ -2244,3 +2244,39 @@ s32 BrazierSymbolIsReadyToMoveBack(void* a3) {
 
 // 0x8008ED10
 s32 BrazierSymbolIsThrowTrailAttached(void* a3) { return *((u8*)a3 + 0x310); }
+
+extern "C" {
+// 0x8008BA14
+// Bumps the counter at +0x4CC, clears the flag at +0x264 when set, then sends an event to gEventMgr
+// (tail call) if the state at +0x35C is 0x32.
+void fn_8008BA14(u8* arg0) {
+    s32 flag;
+    s32 ok;
+
+    *(s32*)(arg0 + 0x4CC) = *(s32*)(arg0 + 0x4CC) + 1;
+    flag = *(s32*)(arg0 + 0x264);
+    if (flag == 1) {
+        *(s32*)(arg0 + 0x264) = 0;
+    }
+    ok = (*(s32*)(arg0 + 0x35C) == 0x32);
+    if (ok == 0) {
+        return;
+    }
+    EventSend(gEventMgr, arg0, NULL, 0x4C3FEC1Cu, 0, 0, 1, 0);
+}
+}
+
+// 0x8008C8C8
+extern "C" void fn_8008C8C8(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x4C0) = *(f32*)(a4 + 0x0);
+    *(f32*)(a3 + 0x4C4) = *(f32*)(a4 + 0x4);
+    *(f32*)(a3 + 0x4C8) = *(f32*)(a4 + 0x8);
+}
+
+// 0x8008C8E4
+extern "C" void fn_8008C8E4(u8* a3, s32 a4) {
+    *(u8*)(a3 + 0x268) = (u8)a4;
+}
+
+// 0x8008CABC
+extern "C" void fn_8008CABC(void) {}

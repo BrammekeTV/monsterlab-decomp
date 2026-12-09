@@ -7,8 +7,7 @@ extern "C" void fn_801EF980(s32);
 extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
 extern "C" s32  NodePool_ForEachUsed(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
-extern "C" void SoundVoiceHandle_SetCallback(s32, u8*);
-extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
+
 extern "C" void RendQueue_WaitIdle(void);
 
 extern OSSemaphore gVideoDrawDone;
@@ -20,13 +19,6 @@ extern char gLocalMonsterName[];
 extern char gMonsterNameText[];
 extern u8 gUIRenderMatrix[];
 extern u8 gCameraMatrixCopy[];
-
-// 0x800A660C
-extern "C" void fn_800A660C(u8* a3) {
-    *(s32*)(a3 + 0x28C) = -1;
-    *(u32*)(a3 + 0x15C) |= 0x600000;
-    SoundVoiceHandle_SetCallback(-1, (u8*)fn_800A7960);
-}
 
 // 0x801210E4
 extern "C" void fn_801210E4(u8* a3) {
