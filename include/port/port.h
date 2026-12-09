@@ -364,6 +364,7 @@ void PortOsStart(void);               // heaps, time base (port_os.cpp)
 void PortOsTick(void);                // alarms, called from the interrupt thread about every ms
 void PortViTick(void);                // video retrace (port_sdk.cpp)
 s64    PortViNextTicks(void);         // when the next retrace is due (0 = not started)
+u32    PortChangeGen(void);           // counts PortSignalChange calls (a waiting thread's condition may have changed)
 s64    PortAudioNextTicks(void);      // when the next AX frame is due (0 = audio not running)
 s64    PortOsNextAlarm(void);         // the earliest alarm (0 = none)
 int  PortSelfTestSdk(void);           // 0 = ok
