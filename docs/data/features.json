@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "18:13",
+   "text": "Behind the scenes, 179 more of the game's functions were given the system they belong to, from the data they share, and 140 of them moved into that system's file. The file tidy-up is now as complete as it can safely be (#627)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "17:41",
    "text": "Our automated story run gets past the treasure hunt again: its walks were re-timed for the new 1:1 weld aim, so the whole run passes once more (#626)."
   },
