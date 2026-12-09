@@ -55,6 +55,7 @@ u32 NameHash(const char* s) {
 }
 
 static inline u32 Be32(const u8* p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
+static inline u32 Be16(const u8* p) { return (u32)p[0] << 8 | p[1]; }
 
 // ---------------------------------------------------------------------------------------- names
 // Hashes are shown with the text behind them when one of the strings of main.dol or of an open file
@@ -294,6 +295,120 @@ std::string PackName(const TexRef& t) {
     else snprintf(b, sizeof(b), "tex_%ux%u_f%u_%.80s_%016llX", t.w, t.h, t.fmt, clean.c_str(), (unsigned long long)hash);
     return b;
 }
+
+// ---------------------------------------------------------------------------------------- the game's textures, for packs
+BOOL ReadDiscFile(const std::string& discPath, std::vector<u8>* out, std::string* from);
+// Texture headers (SirTexture) in a section as it is on the disc: headerSize 0x54, a sane size and GX format, a name at
+// +0x35. Their pointers are addresses of where the section is loaded: the base is the one that makes the most "next"
+// links (+0x28, to the next texture's +0x28) land on another header; the pixel data and palette must then lie in the section.
+static void ScanSirTextures(const u8* raw, u32 fileSize, u32 secOff, u32 secSize, const std::string& file, std::vector<MtGameTex>* out) {
+    const u8* z = raw + secOff;
+    std::vector<u32> heads;
+    for (u32 p = 0; p + SIR_TEXTURE_HEADER <= secSize; p += 4) {
+        if (Be32(z + p) != SIR_TEXTURE_HEADER) continue;
+        u32 w = Be16(z + p + 4), h = Be16(z + p + 6), fmt = z[p + 0x14], mips = z[p + 0x13];
+        if (!w || !h || w > 4096 || h > 4096 || mips > 12 || !(fmt <= 6 || (fmt >= 8 && fmt <= 10) || fmt == 14)) continue;
+        u32 n = 0;
+        while (p + 0x35 + n < secSize && n < 120 && z[p + 0x35 + n] >= 0x20 && z[p + 0x35 + n] < 0x7F) n++;
+        if (!n || p + 0x35 + n >= secSize || z[p + 0x35 + n]) continue;
+        heads.push_back(p);
+    }
+    if (heads.empty()) return;
+    std::unordered_map<u32, u32> votes;
+    for (u32 hd : heads) {
+        u32 nx = Be32(z + hd + 0x28);
+        if (!nx) continue;
+        for (u32 g : heads) if (g != hd) votes[nx - 0x28 - g]++;
+    }
+    u32 base = 0, best = 0;
+    for (auto& kv : votes) if (kv.second > best || (kv.second == best && kv.first < base)) { best = kv.second; base = kv.first; }
+    if (!best) {                                             // a lone texture: its pixels follow its header (32-byte aligned)
+        u32 hd = heads[0], d = Be32(z + hd + 0x1C);
+        u32 n = (u32)strlen((const char*)z + hd + 0x35);
+        base = d - ((hd + 0x36 + n + 31) & ~31u);
+    }
+    for (u32 hd : heads) {
+        const u8* t = z + hd;
+        MtGameTex g;
+        g.file = file;
+        g.name = (const char*)t + 0x35;
+        g.w = Be16(t + 8); g.h = Be16(t + 10); g.fmt = t[0x14]; g.tlutFmt = t[0x15] & 3; g.mips = t[0x13] ? t[0x13] : 1;
+        if (!g.w || !g.h || g.w > 4096 || g.h > 4096) continue;
+        u32 d = Be32(t + 0x1C) - base, bytes = PortGxTextureBytes(g.w, g.h, g.fmt);
+        if (d >= secSize || bytes > secSize - d) continue;
+        g.dataOff = secOff + d; g.dataBytes = bytes;
+        if (IsPaletted(g.fmt)) {
+            u32 pal = Be32(t + 0x20) - base;
+            if (!Be32(t + 0x20) || pal >= secSize) continue;
+            g.palOff = secOff + pal;
+            g.palBytes = PaletteBytes(g.fmt);
+            if (g.palOff + g.palBytes > fileSize) g.palBytes = fileSize - g.palOff;
+        }
+        out->push_back(g);
+    }
+}
+
+}  // namespace
+
+void MtScanGameTextures(const u8* raw, u32 n, const std::string& file, std::vector<MtGameTex>* out) {
+    const size_t first = out->size();
+    s32 count = SirContainerSectionCount(raw, n);
+    for (s32 i = 0; i < count; i++) {
+        SirSection s = {};
+        if (!SirContainerSection(raw, n, i, &s) || !s.size || (u64)s.offset + s.size > n) continue;
+        const u8* sec = raw + s.offset;
+        if (s.size >= 0x20 && !memcmp(sec, "SG21WI00", 8)) {
+            TexRef r;
+            if (!StreamTex(sec, s.size, &r)) continue;
+            MtGameTex g;
+            g.named = false;
+            g.file = file; g.name = r.name; g.w = r.w; g.h = r.h; g.fmt = r.fmt; g.tlutFmt = r.tlutFmt; g.mips = r.mips;
+            g.dataOff = (u32)(r.data - raw); g.dataBytes = r.bytes;
+            if (r.tlut) g.palCopy = r.tlutCopy;
+            out->push_back(g);
+        } else if (s.type != -1) ScanSirTextures(raw, n, s.offset, s.size, file, out);
+    }
+    for (size_t i = first; i < out->size(); i++) {
+        MtGameTex& g = (*out)[i];
+        const u8* pal = g.palCopy.empty() ? (g.palBytes ? raw + g.palOff : NULL) : g.palCopy.data();
+        u32 palBytes = g.palCopy.empty() ? g.palBytes : (u32)g.palCopy.size();
+        g.hash = PortModsTextureHash(raw + g.dataOff, g.dataBytes, pal, pal ? palBytes : 0, g.w, g.h, g.fmt);
+        g.xxh = PortXxh64(raw + g.dataOff, g.dataBytes);
+    }
+}
+
+bool MtDecodeGameTexture(const u8* raw, u32 n, const MtGameTex& g, std::vector<u32>* rgba) {
+    if ((u64)g.dataOff + g.dataBytes > n) return false;
+    std::vector<u8> pal = g.palCopy;
+    if (pal.empty() && g.palBytes && (u64)g.palOff + g.palBytes <= n) pal.assign(raw + g.palOff, raw + g.palOff + g.palBytes);
+    if (IsPaletted(g.fmt)) { if (pal.empty()) return false; pal.resize(std::max<size_t>(pal.size(), PaletteBytes(g.fmt)), 0); }
+    rgba->assign((size_t)g.w * g.h, 0);
+    return PortGxDecodeTexture(raw + g.dataOff, g.w, g.h, g.fmt, pal.empty() ? NULL : pal.data(), g.tlutFmt, rgba->data()) != 0;
+}
+
+std::vector<std::string> MtDiscFiles(void) {
+    std::vector<std::string> files;
+    std::vector<u8> cat;
+    std::string from;
+    if (ReadDiscFile("catalog.sir", &cat, &from)) {
+        SirCatalog c = {};
+        if (SirCatalogConvert(cat.data(), (u32)cat.size(), &c) == SIR_OK)
+            for (u32 i = 0; i < c.fileCount; i++) {
+                char name[0x39];
+                memcpy(name, c.files[i].name, 0x38);
+                name[0x38] = 0;
+                files.push_back(std::string("streams/") + name);
+            }
+    }
+    return files;
+}
+
+bool MtReadDiscFile(const std::string& path, std::vector<u8>* out) {
+    std::string from;
+    return ReadDiscFile(path, out, &from) != 0;
+}
+
+namespace {
 
 // BC1 (opaque) or BC3 (with alpha) DDS of one level, which port_dds.cpp reads. Plain end points: the box of the
 // block's colours, then the nearest of the steps. Width and height must be multiples of 4.
@@ -643,7 +758,7 @@ const u8* RoomLight(void) {
     return room.empty() ? NULL : room.data();
 }
 
-enum { WS_START, WS_FILES, WS_LEVELS, WS_PARTS, WS_MODFILES, WS_COUNT };   // the workspaces of the top bar
+enum { WS_START, WS_FILES, WS_LEVELS, WS_PARTS, WS_MODFILES, WS_TEXPACK, WS_COUNT };   // the workspaces of the top bar
 
 struct Tool {
     std::vector<std::string> files;   // disc paths of the .sir files
@@ -1381,14 +1496,15 @@ void DrawModel(Tool* t) {
 // ---------------------------------------------------------------------------------------- the shell
 // What the tool's window is made of (docs/ui-style.md): a menu bar, a top bar with the workspaces and the mod
 // that is worked on, the workspace, a status bar.
-const char* const kWsNames[WS_COUNT] = {"Start", "Files", "Levels", "Parts", "Mod files"};
-const int kWsIcons[WS_COUNT] = {ICON_HOME, ICON_FILE, ICON_LEVELS, ICON_PARTS, ICON_MODS};
+const char* const kWsNames[WS_COUNT] = {"Start", "Files", "Levels", "Parts", "Mod files", "Textures"};
+const int kWsIcons[WS_COUNT] = {ICON_HOME, ICON_FILE, ICON_LEVELS, ICON_PARTS, ICON_MODS, ICON_TEXTURES};
 const char* const kWsTips[WS_COUNT] = {
     "Where to begin: make a mod, change something, try it in the game, share it.",
     "Every file of your disc: tables, text, textures, models, down to the bytes.",
     "The level editor: move, copy and remove things in a room, its lights and places.",
     "The part editor: names, strength, attacks, icons and models of monster parts.",
-    "Every file of the mod you work on, decoded field by field: models, parts, effects, rooms, level edits, patches, texts, pictures."};
+    "Every file of the mod you work on, decoded field by field: models, parts, effects, rooms, level edits, patches, texts, pictures.",
+    "The mod's texture pack beside the game's textures, checked: shapes, 16:9 (.wide) versions, sizes and formats."};
 
 enum { FK_DATA, FK_LEVEL, FK_PART };
 int FileKind(const std::string& f) {
@@ -1636,7 +1752,7 @@ void Dialogs(Tool* t) {
     ImGui::SetNextWindowPos(mid, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
     if (ImGui::BeginPopupModal(kDlgNames[DLG_KEYS], NULL, fl)) {
         if (ImGui::BeginTable("keys", 2, ImGuiTableFlags_SizingFixedFit)) {
-            KeyRow("Ctrl+1 ... 4", "Start, Files, Levels, Parts");
+            KeyRow("Ctrl+1 ... 6", "Start, Files, Levels, Parts, Mod files, Textures");
             KeyRow("Ctrl+N", "New mod");
             KeyRow("Ctrl+O", "Open a .sir or .part file");
             KeyRow("Ctrl+S", "Save what you changed into the mod");
@@ -1713,6 +1829,7 @@ void MenuBar(Tool* t) {
             ImGui::Separator();
             if (ImGui::MenuItem("Open its folder", NULL, false, !mod.empty())) OpenFolderOf(std::string(PortModsDir()) + "\\" + mod);
             if (ImGui::MenuItem("Every file of it, decoded", "Ctrl+5", false, !mod.empty())) GoTo(t, WS_MODFILES);
+            if (ImGui::MenuItem("Its texture pack, checked", "Ctrl+6", false, !mod.empty())) GoTo(t, WS_TEXPACK);
             if (ImGui::MenuItem("Edit its mod.ini", NULL, false, !mod.empty()))
                 ShellExecuteA(NULL, "open", "notepad.exe", ("\"" + std::string(PortModsDir()) + "\\" + mod + "\\mod.ini\"").c_str(), NULL, SW_SHOWNORMAL);
             ImGui::EndMenu();
@@ -1832,7 +1949,7 @@ void StatusBar(Tool* t, f32 w, f32 h) {
                          s.find("first") != std::string::npos;
         DrawIcon(dl, bad ? ICON_WARN : ICON_BOLT, ImVec2(22, y + kStatusH * 0.5f), 14, Col(bad ? kCopper : kViolet));
         dl->AddText(ImVec2(38, y + 5), Col(bad ? kCopper : kText), s.c_str());
-    } else if (t->doc && t->ws != WS_START && t->ws != WS_PARTS && t->ws != WS_MODFILES) {
+    } else if (t->doc && t->ws != WS_START && t->ws != WS_PARTS && t->ws != WS_MODFILES && t->ws != WS_TEXPACK) {
         char line[MAX_PATH + 96];
         snprintf(line, sizeof(line), "%s   from %s, %u bytes", t->doc->path.c_str(), t->doc->from.c_str(), (u32)t->doc->raw.size());
         dl->AddText(ImVec2(14, y + 5), Col(kDim), line);
@@ -1961,7 +2078,7 @@ void StartPage(Tool* t, f32 w, f32 h) {
     if (ImGui::BeginTable("keys", 2, ImGuiTableFlags_SizingFixedFit)) {
         KeyRow("Ctrl+S", "Save into the mod");
         KeyRow("F5", "Test in the game");
-        KeyRow("Ctrl+1 ... 4", "Start, Files, Levels, Parts");
+        KeyRow("Ctrl+1 ... 6", "Start, Files, Levels, Parts, Mod files, Textures");
         KeyRow("F1", "Every shortcut");
         ImGui::EndTable();
     }
@@ -2175,7 +2292,7 @@ void LevelsPage(Tool* t, f32 avail) {
 void Keys(Tool* t) {
     ImGuiIO& io = ImGui::GetIO();
     if (ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId)) return;
-    static const ImGuiKey kDigits[WS_COUNT] = {ImGuiKey_1, ImGuiKey_2, ImGuiKey_3, ImGuiKey_4, ImGuiKey_5};
+    static const ImGuiKey kDigits[WS_COUNT] = {ImGuiKey_1, ImGuiKey_2, ImGuiKey_3, ImGuiKey_4, ImGuiKey_5, ImGuiKey_6};
     if (io.KeyCtrl) {
         for (int ws = 0; ws < WS_COUNT; ws++) if (ImGui::IsKeyPressed(kDigits[ws], false)) GoTo(t, ws);
         if (ImGui::IsKeyPressed(ImGuiKey_N, false)) t->dialogOpen = DLG_NEWMOD;
@@ -2215,6 +2332,7 @@ void Build(Tool* t, f32 w, f32 h) {
         ImGui::PopStyleColor();
         if (t->ws == WS_PARTS) MtPartEditorDraw();
         else if (t->ws == WS_MODFILES) MtModFilesDraw();
+        else if (t->ws == WS_TEXPACK) MtTexPackDraw();
         else if (t->ws == WS_LEVELS) LevelsPage(t, avail);
         else FilesPage(t, w, avail);
         ImGui::EndChild();
@@ -2320,13 +2438,14 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
     ListFiles(&t);
     ScanMods();
     // --modtool-open: a workspace (start, files, levels, parts) or a file; a level's zone opens in the level editor.
-    static const char* const kWsOpen[WS_COUNT] = {"start", "files", "levels", "parts", "modfiles"};
+    static const char* const kWsOpen[WS_COUNT] = {"start", "files", "levels", "parts", "modfiles", "textures"};
     int ws = -1;
     for (int i = 0; open && i < WS_COUNT; i++) if (!_stricmp(open, kWsOpen[i])) ws = i;
     if (ws >= 0) t.ws = ws;
     else if (open) { OpenDoc(&t, open); t.ws = WS_FILES; }
     if (t.ws == WS_PARTS) MtPartEditorSelect(select);
     else if (t.ws == WS_MODFILES) MtModFilesSelect(select);
+    else if (t.ws == WS_TEXPACK) MtTexPackSelect(select);
     else Select(&t, select);
     t.row = row;
     if (ws < 0 && t.doc && !t.doc->part && FileKind(t.doc->path) == FK_LEVEL && IsZone(t.doc, t.doc->nodes[t.sel])) t.ws = WS_LEVELS;
@@ -2673,6 +2792,21 @@ unsigned long long MtPictureUpload(const u32* rgba, u32 w, u32 h) {
     d.Width = w; d.Height = h; d.MipLevels = 1; d.ArraySize = 1; d.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
     d.SampleDesc.Count = 1; d.Usage = D3D11_USAGE_IMMUTABLE; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
     D3D11_SUBRESOURCE_DATA init = {rgba, w * 4, 0};
+    ID3D11Texture2D* tx = NULL;
+    ID3D11ShaderResourceView* srv = NULL;
+    if (SUCCEEDED(sTool->dev->CreateTexture2D(&d, &init, &tx))) {
+        sTool->dev->CreateShaderResourceView(tx, NULL, &srv);
+        tx->Release();
+    }
+    return (unsigned long long)(uintptr_t)srv;
+}
+
+unsigned long long MtPictureUploadBlocks(u32 dxgi, u32 w, u32 h, const void* blocks, u32 pitch) {
+    if (!blocks || !w || !h || !sTool || !sTool->dev) return 0;
+    D3D11_TEXTURE2D_DESC d = {};
+    d.Width = w; d.Height = h; d.MipLevels = 1; d.ArraySize = 1; d.Format = (DXGI_FORMAT)dxgi;
+    d.SampleDesc.Count = 1; d.Usage = D3D11_USAGE_IMMUTABLE; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    D3D11_SUBRESOURCE_DATA init = {blocks, pitch, 0};
     ID3D11Texture2D* tx = NULL;
     ID3D11ShaderResourceView* srv = NULL;
     if (SUCCEEDED(sTool->dev->CreateTexture2D(&d, &init, &tx))) {

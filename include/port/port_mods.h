@@ -98,6 +98,15 @@ const char* PortModsTextureName(const void* pixels);
 void PortModsDumpTexture(u64 hash, const char* name, const u32* rgba, u32 w, u32 h, u32 fmt);
 const char* PortModsDumpDir(void);             // where textures are dumped now, NULL when dumping is off
 const char* PortModsDumpFolder(void);          // the folder of the settings (the default when none is set)
+// How the game reads a file of a mod's textures folder (TexTree): by a Dolphin pack's name (key "tex1_<w>x<h>_<hash>[_<palette
+// hash>|_$]_<format>", lower case), by the 16-digit hash at the end of the name (*hash, key in upper-case hex) or by the
+// texture's name (key: the name in lower case, without the extension). *wide: the name ends in ".wide" before the
+// extension (the 16:9 version). PORT_TEXKEY_NONE for a file that is not a PNG or DDS.
+#define PORT_TEXKEY_NONE    0
+#define PORT_TEXKEY_NAME    1
+#define PORT_TEXKEY_HASH    2
+#define PORT_TEXKEY_DOLPHIN 3
+int PortModsTextureKey(const char* file, char* key, u32 keySize, u64* hash, BOOL* wide);
 u32  PortModsDumpCount(void);                  // PNGs written in this run (to the present folder)
 u32  PortModsDumpPresent(void);                // textures drawn whose PNG was there already
 u32  PortModsDumpFailed(void);                 // PNGs that could not be written

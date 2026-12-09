@@ -289,6 +289,18 @@ shown as raw bytes where its meaning is known:
   every file under a folder (no game data); `tools/modtool_roundtrip_test.py` builds every mod of `tools/mods`
   into a temporary folder and runs it.
 
+## Texture packs (the "Textures" page)
+
+`src/port/port_modtool_texpack.cpp` (`Ctrl+6`, `--modtool-open textures`). The game's textures are indexed once
+per run by `MtScanGameTextures` (`port_modtool.cpp`), one disc file per frame: stream textures (`SG21WI00`
+sections, `StreamTex`) and the `SirTexture` headers of every other section, found by their shape (header size
+0x54, sane size and GX format, a name at +0x35) with the section's load address taken from their `next` links.
+Each gets the content hash the renderer computes (`PortModsTextureHash`) and the XXH64 of its pixels (Dolphin
+names). A pack file's key comes from `PortModsTextureKey` (`port_mods.cpp`, the same rules as the game's
+`TexTree`). The checks are those of docs/modding.md ("Texture packs in the mod tool"); the middle-three-quarters
+test compares 24-cell grids of both pictures after bringing them to the same brightness and contrast.
+`--modtool-texcheck MOD` prints them; `--modtool-textures [DIR]` lists (and writes) the index.
+
 ## Tests
 
 - `--selftest` (CI, no game data): the tool's document model on a small `.sir` made in memory
@@ -298,6 +310,9 @@ shown as raw bytes where its meaning is known:
   a JSON text: decode, encode, same bytes; a changed JSON value touches only its own text.
 - `tools/modtool_roundtrip_test.py` (no game data; numpy and Pillow): every file of every mod of `tools/mods`
   decoded and encoded again, byte for byte (`ROUNDTRIP OK`).
+- `--selftest` runs `selftest texpack`: the size suggestions (256x64 -> 341x64), the middle-three-quarters
+  test on a picture made in memory, and the file names the game reads (name, hash, Dolphin, `.wide`).
+- `tools/modtool_test.py` (with the player's disc) checks a pack of plain pictures with `--modtool-texcheck`.
 - `--modtool-test` (local, with the player's disc; `tools/modtool_test.py`): opens
   `catalog.sir`, `global_binary.sir` and a level file, checks counts against the loader, makes a
   mod with one table edit in a temporary folder, loads it the way the game does and compares.

@@ -42,6 +42,45 @@ shown as `unknown +0xNN` with their offset, and kept as they are.
 byte (**Check** proves it for the open file; `python tools/modtool_roundtrip_test.py` for every mod of
 `tools/mods`). A running game takes the change up as it does any other change of the mod ([hot reload](#hot-reload)).
 
+### Texture packs in the mod tool
+
+The **Textures** page (`Ctrl+6`, or **Mod > Its texture pack, checked**) lists the PNG and DDS files of the mod's
+`textures` folder and shows each one beside the game's texture it replaces, found the way the game finds it (by
+name, by the 16-digit hash, by a Dolphin pack's name; see [below](#replacing-a-texture-with-a-png-or-dds)). To
+find them, the page reads the game's files once when it opens (a bar shows how far it is; about half a minute from
+a disc image). 16:9 versions (`.wide`) are marked **16:9** in the list. For each picture it checks the rules of
+this page and says what to change:
+
+- the file: a PNG that is not interlaced, 8 or 16 bits per channel; a DDS in BC1, BC3 or BC7 whose width and
+  height are multiples of 4; at most 8192 in each direction; a DDS without mip levels; a PNG with a DDS of the
+  same texture beside it (the DDS is used);
+- what it replaces: a name or hash no texture of the game has (it replaces nothing), and a name the game does not
+  look up (the textures of `shared_texture.sir` are found by hash only: the warning gives the file name to use);
+- the shape: a plain replacement that is not the original's shape is stretched (with sizes that keep it);
+- `.wide` pictures and other wide art: at least **1.2 times** wider for its height than the original, or it is
+  squeezed into the 4:3 shape; narrower or wider than 16:9 (1.33 times) is stretched or squeezed. The warning
+  gives the sizes that fit: **256x64 at 4:3 becomes 341x64 at 16:9** (and 2x, 4x of that). The page also compares
+  the pictures: the original should fill the **middle three quarters**, with scenery added at the sides; a
+  picture that is the original stretched to the full width is reported, since what the game draws over it would
+  not line up.
+
+Below the checks, three small screens show the texture as a full-screen picture: the game at 16:9 (kept in shape),
+with this pack at 16:9, and with this pack at 4:3 (for a `.wide` file: the plain file, or the game's own picture).
+The dashed lines mark where the 4:3 picture is.
+
+The same from the command line, for scripts and release checks (from your own disc):
+
+```
+ml_modtool.exe --modtool-texcheck MyMod
+ml_modtool.exe --modtool-textures C:\MonsterLabTextures
+```
+
+The first prints the checks of every picture of `mods\MyMod\textures` and ends with `TEXCHECK OK` (or `TEXCHECK
+FAIL` and exit code 1 when a picture has an error). The second lists every texture of the game's files (name,
+size, format, hash, file) and, with a folder, writes each one there as a PNG named as `--dump-textures` names it, so
+a pack can be started without playing through the game. These are the game's own pictures: work from them, do not
+share them.
+
 The rest of this page describes what is in a mod's folder, for work by hand or with scripts.
 
 ## Start with the sample mod
@@ -786,6 +825,8 @@ at once.
 | `--no-mods` | run without mods |
 | `--dump-data DIR` | write the game's text table to `DIR\strings.json` and exit (from your own disc) |
 | `--dump-textures DIR` | write every texture the game draws with to `DIR` as a PNG named by its name (where known) and hash (the same as *Dump textures* in the settings, for this run) |
+| `--modtool-textures [DIR]` | list every texture of the game's files and, with `DIR`, write them there as PNGs ([texture packs in the mod tool](#texture-packs-in-the-mod-tool)) |
+| `--modtool-texcheck MOD` | check the pictures of `mods\MOD\textures` against the rules of this page; exit code 1 on an error |
 | `--verbose` | lists, at the start, every file each mod replaces and which mod wins where two have the same file |
 
 ## Worked example: replace one file
@@ -948,6 +989,7 @@ reordering mods (no game data needed). `python tools/smoke.py` runs the menu wit
 and fails unless the game took its text, its new part and, with an extracted disc, its file.
 `python tools/modtool_roundtrip_test.py` builds every mod of `tools/mods` and checks that the mod tool reads every
 byte of every file into fields and writes the same file back (`monsterlab.exe --modtool-roundtrip DIR` does it for
-any folder, no game data needed).
+any folder, no game data needed). `python tools/modtool_test.py` (with your disc) also checks a texture pack made of
+plain pictures: a `.wide` file that is not wide enough and a name no texture has must be reported.
 
 Do not share files of the game itself: a mod should hold only what you made or changed.
