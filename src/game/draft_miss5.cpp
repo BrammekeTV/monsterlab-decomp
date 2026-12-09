@@ -14,13 +14,8 @@ extern "C" {
 
 struct StringTable;
 
-typedef void (*VFn)(void*);
-
-static const u32 kHashFollowWaypointPath = 0x80B4120Fu;  // "FollowWaypointPath"
-
 extern "C" {
 
-u32   StringHash(const char* s);                                  // 0x801EB704
 int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 
 void* TextureLoadShared(const char* name);                              // 0x80109330 (texture lookup by name)
@@ -29,15 +24,6 @@ u8*   fn_801B3308(void);                                          // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
-s32   ZoneEffectsTask_Callback(u8* p, f32 dt);                                 // 0x800E2F10
-s32   Task_IsValidId(u8* table, u16* handle);                        // 0x801E7460 (is the handle live?)
-void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-s32 fn_801E9678(void* list, void* handle);                           // 0x801E9678
-void* TaskList_FindByKey(void* p, u32 hash, s32 size);                   // 0x801E9D18
-void  fn_801EAA5C(u8* anim);                                      // 0x801EAA5C
-void  fn_801EAAEC(u8* anim, u8* rec, u8* obj, u8* col, s32 a5, s32 a6, s32 a7, s32 a8,
-                  f32 f1, f32 f2, s32 s0, s32 s1, u8* s2, s32 s3, s32 s4, s32 s5);   // 0x801EAAEC
-void  fn_801ED554(u8* out, u8* color);                            // 0x801ED554
 
 u8*   AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                 // 0x801F8110
 
@@ -49,17 +35,11 @@ extern void* gStringTable2;         // 0x805FB90C
 extern const char gEmptyString[];          // 0x805F8200 (empty string)
 
 extern u8   gScriptCtx[];                // 0x803C4298
-extern u8   lbl_80413400[];                // 0x80413400 (pointer-sized results)
+
 extern u32  gPadWords[];                // 0x80413410 (pad button word, 4 channels)
 extern u32  gPadButtonWords[];                // 0x80413420 (pad button word, 4 channels)
 
-extern u8   gHashCompoundTaskCached;                  // 0x805FB1B8 (CompoundTask hash cached)
 extern const char* gDefectText;           // 0x805FB258 (last enhancement text)
-
-extern u8   gDefaultNodeRef[];                // 0x805FB710 (color)
-extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
-
-extern u32  gHashCompoundTask;                  // 0x806010F0 (hash of "CompoundTask")
 
 // Loads a string from a string table: pointer array at +0, entry count at +0xC.
 static const char* StringTableEntry(StringTable* t, u32 idx, const char* fallback) {
@@ -127,90 +107,6 @@ void* EnhancementGetTexture(s32 arg0) {
         tex = TextureLoadShared(path);
     }
     return tex;
-}
-
-// 0x801B8734
-// Script callback FollowWaypointPath: starts the owner following its waypoint path with a
-// tinted animation. Does nothing but a virtual refresh (slot 0xB0) when the owner is flagged
-// (+0x4 -> +0x20 bit 0x04000000). a1 is a pointer to a color (a pointer in the original
-// 32-bit build, the header types it u32), a2 the speed factor.
-void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
-    u8* obj = (u8*)a0;
-    u8* col = (u8*)(uintptr_t)a1;
-
-    u8 tmpl[0x80];                                 // animation template (cleared, then filled)
-    memset(tmpl, 0, 0x64);
-    *(u32*)(tmpl + 0x64) = 0;
-    *(s32*)(tmpl + 0x68) = 0;
-    *(f32*)(tmpl + 0x70) = 0.0f;
-    *(u16*)(tmpl + 0x78) = 0xFFFF;
-    *(u16*)(tmpl + 0x7A) = 0xFFFF;
-    *(u16*)(tmpl + 0x7C) = 0xFFFF;
-    *(s32*)(tmpl + 0x74) = 0;
-    *(u8*)(tmpl + 0x7E) = 0;
-    *(u8*)(tmpl + 0x7F) = 0;
-    *(void**)(tmpl + 0x6C) = (void*)ZoneEffectsTask_Callback;
-    if ((s8)gHashCompoundTaskCached == 0) {
-        gHashCompoundTask = StringHash("CompoundTask");
-        gHashCompoundTaskCached = 1;
-    }
-    *(u32*)(tmpl + 0x64) = gHashCompoundTask;
-
-    u8 tint[4];
-    fn_801ED554(tint, col);
-    u8 anim[0x80];
-    fn_801EAA5C(anim);
-
-    s32 r0 = *(s32*)(lbl_80413400 + 0x0);
-    s32 r1 = *(s32*)(lbl_80413400 + 0x4);
-    s32 r2 = *(s32*)(lbl_80413400 + 0x8);
-
-    if (*(u32*)(*(u8**)(obj + 4) + 0x20) & 0x04000000u) {
-        (*(VFn*)(*(u8**)obj + 0xB0))(obj);
-        return;
-    }
-
-    u8* entry = (u8*)TaskList_FindByKey(obj + 0xFC, kHashFollowWaypointPath, 0xF8);
-    if (entry != NULL) {
-        u16 v = *(u16*)(entry + 0x7C);
-        fn_801E9678(obj + 0xFC, &v);
-    }
-    *(u32*)(tmpl + 0x64) = kHashFollowWaypointPath;
-    u8 handleBuf[4];
-    TaskList_AddTail(handleBuf, obj + 0xFC, obj, tmpl);
-    u16 handle = *(u16*)handleBuf;
-    u8* table = lbl_805FB8D8;
-    u16 handleCopy = handle;
-    u8* rec = Task_IsValidId(table, &handleCopy) ? table + ((u32)(handle & 0xFF) << 7) : NULL;
-    if (rec == NULL) return;
-
-    u8* sub = *(u8**)(obj + 4);
-    if (col[1] == *(u16*)(sub + 0x32)) {
-        f32 t = 8.0f * a2;
-        sub[0x3A] = (u8) * (u16*)(tint + 2);
-        f32 v = 0.0f;
-        if (!(t < 0.0f)) {
-            v = 255.0f;
-            if (!(t > 255.0f)) v = t;
-        }
-        *(u8*)(*(u8**)(obj + 4) + 0x3B) = (u8)(s32)v;
-    }
-
-    u8 tail[4];
-    tail[0] = gDefaultNodeRef[0];
-    tail[1] = gDefaultNodeRef[1];
-    *(u16*)(tail + 2) = *(u16*)(gDefaultNodeRef + 2);
-    u8 head[4];
-    head[0] = tint[0];
-    head[1] = tint[1];
-    *(u16*)(head + 2) = *(u16*)(tint + 2);
-
-    fn_801EAAEC(anim, rec, obj, head, 1, r0, -1, 2, a2, 0.0f,
-                r1, -1, tail, 1, r2, *(s32*)(lbl_80413400 + 0xC));
-    *(u32*)(anim + 0x64) = 0x9028DA4Eu;
-    u8 handleBuf2[4];
-    TaskList_AddTail(handleBuf2, rec, obj, anim);
-    (*(VFn*)(*(u8**)obj + 0xB0))(obj);
 }
 
 // 0x801B9B40

@@ -56,9 +56,6 @@ extern "C" void fn_800C2EDC(void) {}
 // 0x800C2EE0
 extern "C" void fn_800C2EE0(void) {}
 
-// 0x800C5F5C
-extern "C" void fn_800C5F5C(void) {}
-
 // 0x800C5F60
 extern "C" void fn_800C5F60(void) {}
 

@@ -97,20 +97,6 @@ extern "C" void fn_801D08D0(u8* a3, u8* a4) {
     *(f32*)(a3 + 0xA4) = *(f32*)(a4 + 0x0);
 }
 
-// 0x801D949C
-// Updates the flags at +0x8: bit 0x10 moves to bit 0x20 (set when 0x10 was set, cleared otherwise), then
-// bit 0x10 is cleared.
-extern "C" void fn_801D949C(u8* a3) {
-    u32 flags = *(u32*)(a3 + 0x8);
-    if ((flags & 0x10u) != 0) {
-        flags |= 0x20u;
-    } else {
-        flags &= ~0x20u;
-    }
-    flags &= ~0x10u;
-    *(u32*)(a3 + 0x8) = flags;
-}
-
 // 0x801DA7C0
 // Returns the word at +0x4C.
 extern "C" s32 fn_801DA7C0(u8* a3) {

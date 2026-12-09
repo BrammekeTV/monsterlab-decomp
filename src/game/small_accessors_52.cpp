@@ -17,7 +17,7 @@ extern "C" BOOL DVDInit(void);
 
 extern "C" s32 PlaySoundAt(u8*, s32, u8*, s32);
 extern "C" void fn_801B6AA4(u8*);
-extern "C" void Entity_StopLoopingSound(u8*);
+
 extern "C" void* MemAllocDefault(u32);
 extern "C" void BufferFree(void*);
 extern "C" u32 RngNext(void*);
@@ -114,18 +114,6 @@ void PlayGlobalSound(u32 a3) {  // lint:ok callers ignore the result of PlaySoun
 void PrintPosition(void* a3) {
     if (a3 == 0) return;
     fn_801B6AA4((u8*)a3);
-}
-
-// 0x801DDF38
-void StopLoopingSoundFX(void* a3) {
-    if (a3 == 0) return;
-    Entity_StopLoopingSound((u8*)a3);
-}
-
-// 0x801DDF48
-void StopLoopingSoundGroupFX(void* a3) {
-    if (a3 == 0) return;
-    Entity_StopLoopingSound((u8*)a3);
 }
 
 // 0x801EE134

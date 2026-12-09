@@ -12,7 +12,6 @@ extern u8 lbl_804FB5F8[];
 
 extern u8 lbl_8036D008[];
 
-extern u8 lbl_80388D98[];
 extern u8 lbl_80383C68[];
 extern u8 lbl_805FFB08[];
 extern u8 gScriptCtx[];
@@ -37,9 +36,6 @@ extern "C" void section_Construct(u8* a3) {
     *(void**)a3 = lbl_8036D008;
     *(s32*)(a3 + 8) = 0;
 }
-
-// 0x8020EA34
-extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = lbl_80388D98; }
 
 // 0x801B3430
 extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {

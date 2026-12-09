@@ -12,7 +12,6 @@ extern "C" {
 
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 
-void Entity_Update(u8* obj, f32 dt);                                             // 0x801B4C6C
 s32 AttachedEffects_FindRecord(u8* p, u32 hash);                                            // 0x801EC880
 void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                            // 0x801ECFA0
 
@@ -20,9 +19,6 @@ s32 Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);    
 
 void Entity_Static_Update(u8* p, f32 dt);                                               // 0x8006F67C
 }
-
-// Virtual method in vtable slot 0xB8 that returns a u8* (the draft's unkB8).
-typedef u8* (*VFnB8)(u8* self);
 
 extern "C" {
 
@@ -37,22 +33,6 @@ void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
     }
     if (arg1 != 0) {
         *(s32*)(arg0 + 0x9FC) = 1;
-    }
-}
-
-// 0x80062D38
-void GameEntity_Update(u8* obj, f32 dt) {
-    Entity_Update(obj, dt);  // f1 passes through untouched (li r4, 0 is not an argument)
-    u8* t = (*(VFnB8*)(*(u8**)obj + 0xB8))(obj);
-    if (t != NULL) {
-        *(u32*)(t + 0x20) = *(u32*)(t + 0x00);
-        *(u32*)(t + 0x24) = *(u32*)(t + 0x04);
-        *(u32*)(t + 0x28) = *(u32*)(t + 0x08);
-        *(u32*)(t + 0x2C) = *(u32*)(t + 0x0C);
-        *(u32*)(t + 0x30) = *(u32*)(t + 0x10);
-        *(u32*)(t + 0x34) = *(u32*)(t + 0x14);
-        *(u32*)(t + 0x38) = *(u32*)(t + 0x18);
-        *(u32*)(t + 0x3C) = *(u32*)(t + 0x1C);
     }
 }
 

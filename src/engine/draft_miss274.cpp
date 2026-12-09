@@ -152,20 +152,4 @@ void fn_801D9B34(u8* arg0, f32 farg0) {
     }
 }
 
-// 0x801E763C
-// Resets a pool-handle list header: first/last handles (+0/+2) = 0xFFFF (none), count (+4), flags (+6)
-// and +8 = 0; returns the list. The original also inlined walks over the effect pool (lbl_805FB8D8) that
-// start from the just-cleared 0xFFFF handle (always invalid) and only read memory, so they have no effect
-// and are omitted.
-u8* HandleList_Reset(u8* arg0) {
-    *(u16*)(arg0 + 0x0) = 0xFFFF;
-    *(u16*)(arg0 + 0x2) = 0xFFFF;
-    *(u16*)(arg0 + 0x6) = 0;
-    *(u16*)(arg0 + 0x4) = 0;
-    *(u16*)(arg0 + 0x0) = 0xFFFF;
-    *(u16*)(arg0 + 0x2) = 0xFFFF;
-    *(s32*)(arg0 + 0x8) = 0;
-    return arg0;
-}
-
 }  // extern "C"
