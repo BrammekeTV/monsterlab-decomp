@@ -2358,6 +2358,8 @@ LRESULT CALLBACK ToolProc(HWND w, UINT m, WPARAM wp, LPARAM lp) {
 
 }  // namespace
 
+bool MtReadGameFile(const std::string& discPath, std::vector<u8>* out, std::string* from) { return ReadDiscFile(discPath, out, from) != FALSE; }
+
 // ---- the mod that is worked on: one for the whole tool (the part editor and the level editor save into it)
 static std::string& sActiveMod(void) { static std::string* s = new std::string; return *s; }
 const std::string& MtActiveMod(void) { return sActiveMod(); }

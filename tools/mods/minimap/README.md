@@ -1,16 +1,17 @@
 # Minimap (mod)
 
-A small map in a corner of the screen while you walk a level: the paths you walk along with the D-pad, the places on
-them and you as an arrow that points the way you face. Programmer art: a see-through panel with a gold frame, light
-blue paths, coloured points, a red arrow.
+A small map in a corner of the screen while you walk a level: the level itself seen from above, the paths you walk
+along with the D-pad, the places on them and you as an arrow that points the way you face. Programmer art: a gold
+frame, light blue paths, coloured points, a red arrow over the port's top-down picture of the level.
 
 ```
 python tools/mods/minimap/build_mod.py      # -> build/pc/mods/Minimap   (--out MODS_DIR for another mods folder)
 ```
 
 Needs only Python. The mod is three text files and one icon this script draws, and holds nothing of the game. The port draws
-the map itself, every frame, from the level's own map graph (`src/port/port_modmap.cpp`); the mod switches it on and
-says how it looks.
+the map itself, every frame, from the level's own map graph (`src/port/port_modmap.cpp`), over a picture of the level
+from above that it draws once per level from the level's own file (`src/port/port_modterrain.cpp`); the mod switches
+it on and says how it looks.
 
 | File | What |
 |---|---|
@@ -69,6 +70,29 @@ range makes the port skip the file; the log names the line and column (`mods: Mi
 | `border_width` | number | 0-8 | 1.5 | the frame; 0: none |
 | `colors` | object | | | `"#RRGGBB"` or `"#RRGGBBAA"` (AA: 00 clear, FF solid) for each of `panel`, `border`, `path`, `node`, `challenge`, `stop`, `exit`, `landing`, `player`, `outline` |
 | `levels` | object | | | per level file name (`village_level`, `swamp_level`, ...): an object with `hide` (bool), `range`, `rotate` (as above) |
+| `terrain` | object | | | the level seen from above under the paths (below) |
+
+### `terrain`: the level from above
+
+Under the paths the minimap shows the level itself: the port draws the level's geometry from straight above with an
+orthographic camera into a picture, once when the level is entered (and again when the map graph's area changes),
+on a worker thread from the level's own file, and keeps it. The minimap shows the part around you, turning with the
+map; I.G.O.R.'s Map screen shows all of it under its paths. Geometry more than `ceiling` above the map's highest
+point is left out, so high roofs and tree tops do not hide the paths. Every key may be left out.
+
+| Key | Type | Range | Default | Meaning |
+|---|---|---|---|---|
+| `show` | bool | | `true` | draw it (`false`: the panel colour, as before) |
+| `zoom` | number | 0.5-16 | 4 | detail: pixels of the picture per game unit |
+| `size` | number | 64-1024 | 512 | the picture's longer side at most, in pixels (a big level gets a lower zoom instead) |
+| `margin` | number | 0-500 | 30 | game units of the level drawn around the map graph's box (at least what `range` shows) |
+| `ceiling` | number | 0-1000 | 4 | game units above the map's highest point; higher geometry is left out |
+| `opacity` | number | 0-1 | 1 | over the panel colour (the Map screen uses it too) |
+| `brightness` | number | 0.25-3 | 1 | the picture's colours times this |
+
+`PORT_TERRAIN_PNG=<file>` writes the picture to a PNG when it is made (`PORT_TERRAIN_LOG=1`: the zones read). To try a
+look without playing: `PORT_TERRAIN_TEST="village_level -70 -30 54 99 25" PORT_TERRAIN_PNG=t.png monsterlab.exe --selftest`
+(the level, the area x0 y0 x1 y1 and the map's highest point). The picture shows the game: do not commit it.
 
 Sizes and widths are in pixels of the 640 x 480 screen. The level names are the level files' names without `.sir`;
 `PORT_MINIMAP_LOG=1` logs the level the player is in and why the map is shown or hidden.

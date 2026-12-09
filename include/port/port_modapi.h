@@ -31,6 +31,11 @@ void PortDraw2DTris(PortDraw2D* d, const PortVert2D* v, u32 n);
 // The UI group id for one widget of a feature (`key`: any number the feature picks; the same key is the same widget
 // in every frame). 0 when the 2D layer is not narrowed (4:3, or stretched): then nothing is snapped.
 u32  PortDraw2DGroup(u32 key);
+// Textured 2D: the same registers with one texture (an RGBA8 GX texture at `texAddr`, w x h, linear filter, edges
+// clamped) times the vertex colour. u, v: 0..1 across the texture.
+typedef struct PortVert2DUV { f32 x, y, u, v; u8 rgba[4]; } PortVert2DUV;
+void PortDraw2DImageBegin(PortDraw2D* d, const PortGx* game, u32 group, u32 texAddr, u32 w, u32 h);
+void PortDraw2DImageTris(PortDraw2D* d, const PortVert2DUV* v, u32 n);
 
 // ---- the world
 typedef struct PortWorldView {
@@ -59,5 +64,38 @@ typedef struct PortMapNode {
 } PortMapNode;
 // The nodes reachable from the player's node (that one first), at most `max`. 0 when there is no map.
 int  PortWorldMap(PortMapNode* out, int max);
+
+// ---- a top-down picture of the level (port_modterrain.cpp)
+// The level's own geometry seen from straight above with an orthographic camera: its file (streams/<level>.sir, a
+// mod's copy first) is read once when asked for, and a worker thread finds the meshes of its zones (the mod tool's
+// reader, MtZoneScan), decodes their textures and draws them into an RGBA picture with a z-buffer (the highest surface
+// wins; geometry more than `ceiling` above the highest point of the area is left out, so roofs and treetops do not hide
+// the paths). Kept until another level or area is asked for: no cost per frame. Nothing of the game is changed.
+typedef struct PortTerrainAsk {
+    char level[48];        // the level file's name, as PortWorldView::level
+    f32  lo[2], hi[2];     // the area: world x, y (z up)
+    f32  top;              // the highest point that matters (the paths'): geometry above top + ceiling is left out
+    f32  ceiling;          // game units
+    f32  zoom;             // picture pixels per game unit
+    u32  maxSize;          // the picture's longer side is at most this (pixels; it lowers the zoom)
+    f32  brightness;       // 1: as lit; the picture's colours times this
+} PortTerrainAsk;
+typedef struct PortTerrain {
+    u32  serial;           // a new number for each new picture; 0: none
+    u32  w, h;             // pixels (multiples of 4)
+    f32  lo[2], hi[2];     // the world x, y the picture covers: column 0 is lo[0], row 0 is hi[1] (north up)
+    const u32* rgba;       // w * h pixels, r g b a bytes; alpha 0 where there is no geometry (and on the outer pixels)
+    u32  texAddr;          // the same picture as an RGBA8 GX texture, at an address only the port's renderer reads
+} PortTerrain;
+// Asks for the picture of an area (the same one again: nothing happens). Call from the game's thread.
+void PortTerrainRequest(const PortTerrainAsk* ask);
+// The picture of the level `level` (NULL: any), when one is ready. FALSE while it is drawn, or for another level.
+BOOL PortTerrainGet(const char* level, PortTerrain* out);
+void PortTerrainForget(void);
+// For the renderer: a texture at `addr` that is a terrain picture changes only with its serial; 0 for other addresses.
+u32  PortTerrainTextureGen(u32 addr);
+u8*  PortTerrainHostPtr(u32 phys);
+// PORT_TERRAIN_PNG=<file>: each new picture is also written there (tests).
+int  PortSelfTestTerrain(void);
 
 int  PortSelfTestModApi(void);

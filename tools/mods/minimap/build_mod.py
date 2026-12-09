@@ -35,6 +35,8 @@ CORNERS = ("top-left", "top-right", "bottom-left", "bottom-right")
 COLOURS = ("panel", "border", "path", "node", "challenge", "stop", "exit", "landing", "player", "outline")
 RANGES = {"size": (64, 200), "margin": (0, 60), "range": (2, 500), "rotate": (-360, 360), "opacity": (0, 1),
           "path_width": (0.5, 8), "node_size": (0, 12), "player_size": (2, 24), "border_width": (0, 8)}
+TERRAIN = {"zoom": (0.5, 16), "size": (64, 1024), "margin": (0, 500), "ceiling": (0, 1000), "opacity": (0, 1),
+           "brightness": (0.25, 3)}
 
 
 def check(m):
@@ -68,6 +70,20 @@ def check(m):
                         int(val[1:], 16)
                     except ValueError:
                         bad.append(f'"colors": "{c}": not a hex colour')
+        elif k == "terrain":
+            if not isinstance(v, dict):
+                bad.append('"terrain": an object')
+                continue
+            for tk, tv in v.items():
+                if tk == "show":
+                    if not isinstance(tv, bool):
+                        bad.append('"terrain": "show": true or false')
+                elif tk in TERRAIN:
+                    lo, hi = TERRAIN[tk]
+                    if isinstance(tv, bool) or not isinstance(tv, (int, float)) or not lo <= tv <= hi:
+                        bad.append(f'"terrain": "{tk}": {lo} to {hi}')
+                else:
+                    bad.append(f'"terrain": unknown key "{tk}"')
         elif k == "levels":
             for name, lv in v.items():
                 for lk, lval in lv.items():

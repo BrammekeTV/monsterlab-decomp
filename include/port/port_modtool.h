@@ -105,6 +105,9 @@ u64  MtProfNow(void);
 void MtProfAdd(int stage, u64 since);
 void MtGameViewProfile(void);   // prints it (stderr) and starts again
 
+// A file of the disc by its path ("streams/village_level.sir"): the last enabled mod's copy, else the disc. Not thread safe.
+bool MtReadGameFile(const std::string& discPath, std::vector<u8>* out, std::string* from);
+
 // ---- the mod that is worked on (port_modtool.cpp): one for the whole tool; both editors save into it ----
 const std::string& MtActiveMod(void);        // "" until one is picked or made
 void MtSetActiveMod(const std::string& mod);

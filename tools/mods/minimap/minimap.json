@@ -26,6 +26,15 @@
     "player": "#FF5A3C",
     "outline": "#000000"
   },
+  "terrain": {
+    "show": true,
+    "zoom": 4,
+    "size": 512,
+    "margin": 30,
+    "ceiling": 4,
+    "opacity": 1,
+    "brightness": 1
+  },
   "levels": {
     "village_level": {"range": 22},
     "swamp_level": {"range": 26}

@@ -19,6 +19,7 @@
 
 #include "port/port_modapi.h"
 #include "port/port_modigor.h"
+#include "port/port_modmap.h"
 
 #include "port/port.h"
 
@@ -212,6 +213,52 @@ const char* Pretty(const char* level, char* buf, size_t n) {
     return buf;
 }
 
+// The terrain picture under the view, mixed over the panel by its alpha (bilinear); FALSE when there is none.
+const PortMapTerrain* TerrainStyle(void) {
+    const PortMapStyle* s = PortModMapStyle();
+    return s && s->terrain.show && s->terrain.opacity > 0 ? &s->terrain : NULL;
+}
+bool Terrain(const View& v) {
+    const PortMapTerrain* st = TerrainStyle();
+    PortTerrain t;
+    PortWorldView w;
+    PortWorldGet(&w);
+    if (!st || !PortTerrainGet(w.level, &t)) return false;
+    GdiFlush();
+    const int W = kW * kSS, H = kH * kSS;
+    const f32 op = st->opacity, inv = 1.0f / (v.s * kSS);
+    const f32 du = t.w / (t.hi[0] - t.lo[0]), dv = t.h / (t.hi[1] - t.lo[1]);
+    for (int y = 0; y < H; y++) {
+        u8* p = sM.bits + (size_t)y * W * 4;
+        const f32 up = (kH * 0.5f * kSS - (y + 0.5f)) * inv;
+        for (int x = 0; x < W; x++, p += 4) {
+            const f32 right = ((x + 0.5f) - kW * 0.5f * kSS) * inv;
+            const f32 wx = v.cx + up * v.sr + right * v.cr, wy = v.cy + up * v.cr - right * v.sr;
+            const f32 fx = (wx - t.lo[0]) * du - 0.5f, fy = (t.hi[1] - wy) * dv - 0.5f;
+            if (fx < 0 || fy < 0 || fx >= t.w - 1 || fy >= t.h - 1) continue;
+            const int ix = (int)fx, iy = (int)fy;
+            const f32 ax = fx - ix, ay = fy - iy;
+            const u8* q[4] = {(const u8*)&t.rgba[iy * t.w + ix], (const u8*)&t.rgba[iy * t.w + ix + 1],
+                              (const u8*)&t.rgba[(iy + 1) * t.w + ix], (const u8*)&t.rgba[(iy + 1) * t.w + ix + 1]};
+            const f32 k[4] = {(1 - ax) * (1 - ay), ax * (1 - ay), (1 - ax) * ay, ax * ay};
+            f32 c[3] = {0, 0, 0}, a = 0;
+            for (int i = 0; i < 4; i++) {
+                const f32 wa = k[i] * q[i][3];
+                a += wa;
+                for (int j = 0; j < 3; j++) c[j] += wa * q[i][j];
+            }
+            if (a <= 0) continue;
+            const f32 m = a / 255.0f * op;
+            for (int j = 0; j < 3; j++) {
+                const f32 src = c[j] / a;                    // r g b into the bitmap's b g r
+                u8& d = p[2 - j];
+                d = (u8)(d + (src - d) * m);
+            }
+        }
+    }
+    return true;
+}
+
 void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
     const int W = kW * kSS, H = kH * kSS;
     Fill(kLook.panel, 0, 0, W, H);
@@ -244,7 +291,10 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
     v.cx = mx + sM.panX;
     v.cy = my + sM.panY;
 
-    // A grid every 10 game units (or a multiple, so lines are at least 24 pixels apart).
+    // The level from above (the minimap's terrain picture, port_modterrain.cpp), else a grid every 10 game units (or a
+    // multiple, so lines are at least 24 pixels apart).
+    if (Terrain(v)) {
+    } else {
     f32 step = 10;
     while (step * v.s < 24) step *= 2;
     {
@@ -262,6 +312,7 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
             v.To(v.cx + half, gy, &x1, &y1);
             Line(kLook.grid, 1, x0, y0, x1, y1);
         }
+    }
     }
 
     // Paths, then points, then the player.
@@ -354,6 +405,10 @@ void Refresh(bool force) {
     h = MixF(MixF(MixF(h, sM.zoom), sM.panX), sM.panY);
     h = Mix(Mix(h, sM.follow), w.hasPlayer);
     for (const char* c = w.level; *c; c++) h = Mix(h, (u8)*c);
+    {
+        PortTerrain t;
+        h = Mix(h, TerrainStyle() && PortTerrainGet(w.level, &t) ? t.serial : 0);   // the picture came (or changed)
+    }
     if (!force && h == sM.drawn && !sM.showsText) return;
     if (!Gdi()) return;
     if (sM.showsText) { PortIgorPageText(NULL); sM.showsText = false; }
