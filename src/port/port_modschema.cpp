@@ -1030,7 +1030,14 @@ bool DecodePart(MsDoc* d) {
             s->Add("scroll", 44, MS_F32, 2).Unit("turns/s").Help("the picture's scroll along u and v");
             s->Add("gain", 52, MS_F32).Help("not used yet");
             s->Finish();
-            if (k.size == 56) d->Record(k.item, Fmt("light %d", lightNo++), d->AddSchema(s), k.at);
+            if (k.size == 56) {
+                const u8* l = f + k.at;
+                f32 scroll[2];
+                for (int c = 0; c < 2; c++) { const u32 u = RdU(l + 44 + 4 * c, 4, true); memcpy(&scroll[c], &u, 4); }
+                d->Record(k.item, Fmt("light %d: draws 0x%X-0x%X%s, scroll %.2f %.2f", lightNo++, RdU(l, 4, true), RdU(l + 4, 4, true),
+                                      RdU(l + 8, 4, true) & 1 ? ", billboard" : "", scroll[0], scroll[1]),
+                          d->AddSchema(s), k.at);
+            }
             else { delete s; Bytes(d, k.item, "light (not 56 bytes: not read)", k.at, k.size); }
         } else if (k.kind == 3) {
             const u8* e = f + k.at;

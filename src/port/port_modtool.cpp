@@ -2686,6 +2686,10 @@ void MtPictureRelease(unsigned long long picture) {
     if (picture) ((ID3D11ShaderResourceView*)(uintptr_t)picture)->Release();
 }
 
+void MtOpenInFiles(const std::string& path) {
+    if (sTool) OpenAndShow(sTool, path, NULL);
+}
+
 void MtForgetFileIcons(void) {
     for (auto& i : sFileIcons) if (i.second) i.second->Release();
     sFileIcons.clear();

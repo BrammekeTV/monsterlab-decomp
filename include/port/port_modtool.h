@@ -145,6 +145,8 @@ void MtForgetFileIcons(void);
 // An RGBA8 picture (red in the low byte) as a picture the tool shows (0 when it cannot), and its release.
 unsigned long long MtPictureUpload(const u32* rgba, u32 w, u32 h);
 void MtPictureRelease(unsigned long long picture);
+// Opens a file in the Files workspace (a .part: its 3D view over the template, with live reload).
+void MtOpenInFiles(const std::string& path);
 int  PortSelfTestModToolParts(void);
 
 #endif
