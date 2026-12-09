@@ -34,7 +34,7 @@ u32  PortDraw2DGroup(u32 key);
 
 // ---- the world
 typedef struct PortWorldView {
-    BOOL inLevel;          // a level runs (the script state is "running" and the world is ready)
+    BOOL inLevel;          // a level runs, or is paused under a menu such as I.G.O.R. (script state 5 or 7), its world ready
     BOOL exploring;        // the player walks the level's map: its exploration screen is up, no conversation,
                            // challenge, battle or pause menu (see `why` for the first reason it is not)
     const char* why;       // when not exploring: why not (a short word, for logs)

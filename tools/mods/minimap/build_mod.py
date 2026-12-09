@@ -5,9 +5,12 @@
 Writes MODS_DIR/Minimap (default MODS_DIR: build/pc/mods, never committed):
   mod.ini        name, description, author, version, category, tags
   minimap.json   the minimap: look, size, corner, view, per-level settings (format: README.md)
+  igor.json      the Map button on I.G.O.R.'s right border and its screen (docs/modding.md, "Adding I.G.O.R. buttons
+                 and screens")
+  igor/map.png   the button's icon, drawn by this script
 
 The port draws the minimap itself (src/port/port_modmap.cpp) from the level's own map graph; this mod only switches
-it on and shapes it, so it holds no pictures and nothing of the game. A minimap.json the mod tool has changed in
+it on and shapes it, so it holds nothing of the game (its one picture, the Map button's icon, is drawn here). A minimap.json the mod tool has changed in
 MODS_DIR is kept (--reset writes this folder's again); it is checked first, so a broken one is not left in place.
 """
 import argparse
@@ -78,6 +81,73 @@ def check(m):
     return bad
 
 
+def map_icon(size=64):
+    """The Map button's icon: a folded paper map with a pin, drawn here (RGBA PNG bytes), so the mod holds nothing of
+    the game."""
+    s = size / 64.0
+    px = [[(0, 0, 0, 0)] * size for _ in range(size)]
+
+    def inside(poly, x, y):
+        c = False
+        j = len(poly) - 1
+        for i in range(len(poly)):
+            xi, yi = poly[i]
+            xj, yj = poly[j]
+            if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+                c = not c
+            j = i
+        return c
+
+    def fill(poly, col, sub=4):
+        poly = [(x * s, y * s) for x, y in poly]
+        for y in range(size):
+            for x in range(size):
+                n = sum(inside(poly, x + (i + 0.5) / sub, y + (k + 0.5) / sub) for i in range(sub) for k in range(sub))
+                if n:
+                    a = n / (sub * sub) * col[3] / 255.0
+                    r, g, b, a0 = px[y][x]
+                    a0 /= 255.0
+                    out = a + a0 * (1 - a)
+                    mix = lambda c0, c1: int((c1 * a + c0 * a0 * (1 - a)) / out) if out else 0
+                    px[y][x] = (mix(r, col[0]), mix(g, col[1]), mix(b, col[2]), int(out * 255))
+
+    def circle(cx, cy, r, col, steps=24):
+        import math
+        fill([(cx + r * math.cos(t * 2 * math.pi / steps), cy + r * math.sin(t * 2 * math.pi / steps)) for t in range(steps)], col)
+
+    edge = (40, 30, 18, 255)
+    panels = [[(6, 14), (22, 8), (22, 54), (6, 60)], [(22, 8), (42, 14), (42, 60), (22, 54)],
+              [(42, 14), (58, 8), (58, 54), (42, 60)]]
+    shades = [(236, 214, 150, 255), (214, 188, 120, 255), (236, 214, 150, 255)]
+    for p, c in zip(panels, shades):          # an outline: the panel a little larger, dark, under it
+        cx = sum(x for x, _ in p) / 4
+        cy = sum(y for _, y in p) / 4
+        fill([(cx + (x - cx) * 1.0 + (2.2 if x > cx else -2.2), cy + (y - cy) + (2.2 if y > cy else -2.2)) for x, y in p], edge)
+    for p, c in zip(panels, shades):
+        fill(p, c)
+    fill([(12, 44), (20, 36), (28, 40), (36, 30), (44, 34), (52, 24), (53, 26), (44, 37), (36, 33), (28, 43), (20, 39), (13, 46)],
+         (70, 120, 160, 255))                 # a path across it
+    fill([(36, 36), (30, 22), (42, 22)], edge)   # the pin
+    circle(36, 20, 8, edge)
+    circle(36, 20, 6, (230, 70, 50, 255))
+    circle(34, 18, 2, (255, 200, 180, 255))
+    return png(px)
+
+
+def png(px):
+    import struct
+    import zlib
+    h = len(px)
+    w = len(px[0])
+    raw = b"".join(b"\0" + bytes(c for p in row for c in p) for row in px)
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "pc", "mods"), help="the mods folder (default build/pc/mods)")
@@ -104,7 +174,12 @@ def main():
     if not keep:
         with open(src, encoding="utf-8") as f, open(dst, "w", encoding="utf-8", newline="\n") as g:
             g.write(f.read())
-    print(f"{out}: mod.ini, minimap.json{' (kept: changed by the mod tool; --reset writes it again)' if keep else ''}")
+    with open(os.path.join(HERE, "igor.json"), encoding="utf-8") as f, open(os.path.join(out, "igor.json"), "w", encoding="utf-8", newline="\n") as g:
+        g.write(f.read())
+    os.makedirs(os.path.join(out, "igor"), exist_ok=True)
+    with open(os.path.join(out, "igor", "map.png"), "wb") as f:
+        f.write(map_icon())
+    print(f"{out}: mod.ini, igor.json, igor/map.png, minimap.json{' (kept: changed by the mod tool; --reset writes it again)' if keep else ''}")
 
 
 if __name__ == "__main__":

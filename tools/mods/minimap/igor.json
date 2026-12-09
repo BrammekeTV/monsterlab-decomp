@@ -1,0 +1,6 @@
+{
+  "buttons": [
+    {"id": "map", "label": "Map", "icon": "igor/map.png", "side": "right", "order": 10,
+     "screen": {"kind": "map", "title": "Map"}}
+  ]
+}

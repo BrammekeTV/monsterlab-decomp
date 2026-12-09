@@ -64,6 +64,7 @@ struct PortIgorScreenKind {
     u32 (*update)(const PortIgorButtonDef* b, const PortIgorInput* in);
 };
 void PortIgorRegisterKind(const PortIgorScreenKind* kind);
+void PortIgorRegisterMapKind(void);       // the "map" kind (port_modigor_map.cpp): registered with the port's own kinds
 
 // The open screen's widgets. The body is the panel under the banner.
 void PortIgorPageText(const char* text);                         // the body's text (lines wrapped by the game; NULL hides it)

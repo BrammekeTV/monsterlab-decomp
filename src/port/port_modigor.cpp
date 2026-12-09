@@ -513,6 +513,7 @@ void Builtins(void) {
     done = true;
     PortIgorRegisterKind(&kText);
     PortIgorRegisterKind(&kImage);
+    PortIgorRegisterMapKind();                  // "map" (port_modigor_map.cpp)
 }
 
 }  // namespace
