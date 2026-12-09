@@ -13,7 +13,7 @@ extern u8  lbl_805FBB11[];
 
 extern s32 gFrameBufferWidth;
 extern s32 gFrameBufferHeight;
-extern u32 gEngineFrameCounter;
+
 extern u8  lbl_805FB8A8[];
 
 extern u8  gScriptSigs[];
@@ -59,10 +59,6 @@ extern "C" s32 fn_8015DE74(s32 a3, u8* a4, u8* a5, u8* a6) {
     *(s32*)a4 = 16;
     return gFrameBufferHeight;
 }
-
-// 1 when the object's id at +0xBC is the current one.
-// 0x8018C8CC
-extern "C" u32 fn_8018C8CC(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 0xBC); }
 
 // Field at +0xCC of entry a4 - 1 of the pointer table at +0x14 (0 for a4 == 0).
 // 0x8018C9DC

@@ -13,9 +13,6 @@ extern "C" void SegmentRing_PopFront(u8*, s32);
 extern "C" void fn_800E04CC(u8*);
 extern "C" void Movie_Shutdown(void);
 
-extern "C" void EffectItem_Detach(u8*, u8*);
-
-extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
 extern "C" void* NodePool_AllocItem(void*);
@@ -56,18 +53,6 @@ extern "C" void fn_800DE4DC(u8* a3) { fn_800E04CC(a3 + 0x68); }
 extern "C" void fn_8010A374(void) {
     gFlag805FB948 = 0;
     Movie_Shutdown();
-}
-
-// 0x801C85E0
-extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
-
-// 0x801B4C40
-extern "C" void fn_801B4C40(u8* a3) {
-    u8* p = *(u8**)(a3 + 0xA4);
-    if (p == 0) return;
-    u8* q = *(u8**)p;
-    if (q == 0) return;
-    fn_801BB530(q, (u8*)(*(s32*)(a3 + 4) + 55));
 }
 
 // 0x801B7020

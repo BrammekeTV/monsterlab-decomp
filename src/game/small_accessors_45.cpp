@@ -203,17 +203,11 @@ extern "C" void fn_80154290(void) {}
 // 0x80156894
 extern "C" void fn_80156894(void*) {}
 
-// 0x80156ABC
-extern "C" void fn_80156ABC(void) {}
-
 // 0x80156CD8
 extern "C" void fn_80156CD8(void) {}
 
 // 0x80156F3C
 extern "C" void fn_80156F3C(void*) {}
-
-// 0x80157320
-extern "C" void fn_80157320(void) {}
 
 // 0x801604F4
 extern "C" void fn_801604F4(void*) {}

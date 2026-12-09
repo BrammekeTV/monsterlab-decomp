@@ -10,12 +10,6 @@ extern "C++" f32 lbl_805FF504;      // 0x805FF504 (float constant)
 
 extern "C" {
 
-// 0x8015FD48
-// out = (f32)v (signed int to float).
-void fn_8015FD48(f32* out, s32 v) {
-    *out = (f32)v;
-}
-
 // 0x8016344C
 // Slot step handler on slot[+0x14], dt divided by slot[+0] (up) or slot[+4] (down).
 void fn_8016344C(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {

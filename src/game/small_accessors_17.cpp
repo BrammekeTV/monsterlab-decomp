@@ -16,14 +16,6 @@ extern "C" void fn_800DD580(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x1DC) = f1;
 }
 
-// 0x800DE28C
-// Copies two floats of a4 (+0x50, +0x54) to a3 and stores a4's +0x58 plus f1 at +0x8.
-extern "C" void fn_800DE28C(u8* a3, u8* a4, f32 f1) {
-    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x50);
-    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x54);
-    *(f32*)(a3 + 0x8) = f1 + *(f32*)(a4 + 0x58);
-}
-
 // 0x800DE4FC
 extern "C" void fn_800DE4FC(u8* a3, u8* a4) {
     *(u32*)(a3 + 0x1F8) = *(u32*)(a4 + 0x0);

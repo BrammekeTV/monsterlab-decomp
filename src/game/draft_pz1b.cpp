@@ -8,7 +8,7 @@ s32    fn_8019555C(u8* list);                                  // 0x8019555C
 
 u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
 void*  NodePool_AllocItem(void* p);                                   // 0x801EB94C
-void   fn_801EBDF0(u8* list, u8* node);                        // 0x801EBDF0
+
 s32 FileBuffer_Load(u8* arg0, const char* name);                    // 0x801EE46C
 void ReadCursor_Free(u8* arg0);                      // 0x801EE4B8
 s32    fn_801EE504(u8* handle);                                // 0x801EE504
@@ -61,38 +61,6 @@ void DebugMenu_AddEntry(u8* obj, const char* name, u8* a2, u8* a3, u8* a4, u8* a
         *(void**)(node + 0xCC) = a5;
         *(void**)(node + 0xD0) = a6;
         *(void**)(node + 0xD4) = a7;
-    }
-}
-
-// 0x801C9178
-// Removes a node from a list. obj holds a count at +0, a table of list pointers at +0xC and
-// a parallel slot table at +8. If list is found in the table, its slot is cleared and every
-// node of list is removed via fn_801EBDF0 (walking the next pointer at node+4).
-void fn_801C9178(u8* obj, u8* list) {
-    s32 count = *(s32*)(obj + 0x0);
-    s32 found = -1;
-    s32 i;
-    for (i = 0; i < count; i++) {
-        if (((u8**)*(u8**)(obj + 0xC))[i] == list) {
-            found = i;
-            break;
-        }
-    }
-    if (found != -1) {
-        ((s32*)*(u8**)(obj + 0x8))[found] = 0;
-        u8* cur = NULL;
-        if (*(u8**)list != NULL) {
-            cur = *(u8**)list + 8;
-        }
-        while (*(u8**)list != NULL) {
-            u8* nextNode = *(u8**)(cur - 4);
-            u8* nextCur = NULL;
-            if (nextNode != NULL) {
-                nextCur = nextNode + 8;
-            }
-            fn_801EBDF0(list, cur);
-            cur = nextCur;
-        }
     }
 }
 

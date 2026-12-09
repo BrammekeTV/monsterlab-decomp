@@ -53,11 +53,6 @@ extern "C" s32 fn_801EE38C(u8* a3) {
     return *(s32*)(a3 + 0x8);
 }
 
-// 0x801EE4FC
-extern "C" s32 fn_801EE4FC(u8* a3) {
-    return *(s32*)(a3 + 0x4);
-}
-
 // 0x801EE504
 extern "C" s32 fn_801EE504(u8* a3) {
     return *(s32*)(a3 + 0x8);

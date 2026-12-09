@@ -13,20 +13,11 @@ extern f32 lbl_805FE0B8;            // 0x805FE0B8 (table divisor)
 extern f32 lbl_805FE0BC;            // 0x805FE0BC (upper clamp)
 extern f32 lbl_805FDD08;            // 0x805FDD08 (float constant)
 
-extern f32 lbl_806000D8;            // 0x806000D8 (zero)
-extern f32 lbl_806000F4;            // 0x806000F4 (epsilon)
-extern f32 lbl_806000F8;            // 0x806000F8 (angle, returned for x > 0)
-extern f32 lbl_806000FC;            // 0x806000FC (angle, returned for x <= 0)
-extern f32 lbl_80600100;            // 0x80600100 (half turn, added for x > 0, y <= 0)
-extern f32 lbl_80600104;            // 0x80600104 (negative half turn, added for x <= 0, y < 0)
-
 typedef f32 (*VFnObjRetF32)(u8*);
 
 extern "C" {
 
 s32   Experiment_GetGrade(void* ray);                                         // 0x80070458
-
-f64   fn_8033E8EC(f64 x);                                              // atan
 
 void  GrowJuice_SendEventOnce(u8* obj, u32 hash);                                  // 0x800A7D88
 void  GrowJuiceHeart_UpdateStage(u8* p);                                              // 0x800B1D98
@@ -57,31 +48,6 @@ s32 fn_8009C134(u8* arg0, u8* arg1) {
         return *(f32*)(arg0 + 0xD8) > (lbl_805FDD08 + ret);
     }
     return 0;
-}
-
-// 0x801F60F8
-// atan2-style angle of (farg0, farg1): returns a quarter turn when farg1 is about zero, otherwise
-// atan(farg0 / farg1) corrected into the right quadrant.
-f32 Atan2Safe(f32 farg0, f32 farg1) {
-    f32 var;
-
-    if ((f32)fabs(farg1) < lbl_806000F4) {
-        if (farg0 > lbl_806000D8) {
-            return lbl_806000F8;
-        }
-        return lbl_806000FC;
-    }
-    var = (f32)fn_8033E8EC((f64)(farg0 / farg1));
-    if (farg0 > lbl_806000D8) {
-        if (farg1 > lbl_806000D8) {
-            return var;
-        }
-        return lbl_80600100 + var;
-    }
-    if (farg1 < lbl_806000D8) {
-        return lbl_80600104 + var;
-    }
-    return var;
 }
 
 // 0x800B1A20

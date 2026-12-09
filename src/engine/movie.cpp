@@ -1202,3 +1202,382 @@ void Movie_DrawFrameQuad(u8* obj, f32 x, f32 y, f32 sx, f32 sy, f32 a, s32 w, s3
     GXSetDrawSync(0);
 }
 }
+
+extern "C" {
+void  PSMTXIdentity(f32* mtx);                                    // 0x80248050
+
+void  PSMTXScale(f32* mtx, f32 x, f32 y, f32 z);               // 0x80248420
+
+void  GXSetCullMode(s32 a);                                       // 0x8024BB64
+
+void  GXSetChanAmbColor(s32 chan, u8* color);                         // 0x8024C140
+
+void  GXInitTexObjFilter(u8* obj, s32 a, s32 b);                       // 0x8024C72C
+
+void  GXSetTevOp(s32 a, s32 b);                                // 0x8024D508
+
+void  GXLoadPosMtxImm(f32* mtx, s32 a);                             // 0x8024E280
+
+extern u8   lbl_80600418;           // 0x80600418 (quad colour, red)
+
+extern u8   lbl_80600419;           // 0x80600419 (quad colour, green)
+
+extern u8   lbl_8060041A;           // 0x8060041A (quad colour, blue)
+
+extern u8   lbl_8060041B;           // 0x8060041B (quad colour, alpha)
+
+void   DCFlushRange(void* addr, u32 size);
+
+u8     SCGetAspectRatio(void);                                     // 0x8026A9D8: 1 = 16:9
+
+void   fn_801F4E8C(u8* p);                                               // 0x801F4E8C
+
+extern s32 lbl_805FB9D0;            // 0x805FB9D0
+
+extern s32 lbl_805FB9D4;            // 0x805FB9D4
+}
+
+// Smallest power of two above v (v is not a power of two here): 1 << (32 - cntlzw(v)).
+static u32 NextPow2(u32 v) {
+    u32 bits = 0;
+    while (v) {
+        v >>= 1;
+        bits++;
+    }
+    return 1u << bits;
+}
+
+// 0x801C6604
+extern "C" s32 fn_801C6604(s32 a3) { return *(s32*)(*(u8**)&gSubtitleTable + a3 * 16 + 12); }
+
+extern "C" {
+// 0x801F487C
+// Movie packet pump: while the movie system is active and not locked, walks the ring of 1KB packet
+// blocks from head to tail; in each block, calls fn_801F4E8C on every entry of a "movie" type (ids
+// 0x6D..0x70) or belonging to the current owner (+0x14 == lbl_805FB9AC), resuming at the saved index
+// lbl_805FB9D4 after an interruption. Fully processed blocks are popped off the ring.
+void fn_801F487C(void) {
+    if (lbl_805FB970 == 0) return;
+    if (lbl_805FB974 == 0) return;
+    if (lbl_805FB9D0 != 0) return;
+
+    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 5);
+    gLockDepth++;
+
+    u8* ring = gMoviePacketRing;
+    s32 head = *(s32*)(ring + 0x8);
+    u8* blk;
+    {
+        s32 ok;
+        s32 h = head;
+        if (head < 0 || head >= *(s32*)(ring + 0x10)) {
+            ok = 0;
+        } else {
+            s32 tail = *(s32*)(ring + 0xC);
+            s32 cap = *(s32*)(ring + 0x10);
+            if (tail < head) {
+                if (head <= tail) h = head + cap;
+                tail += cap;
+            }
+            ok = (head <= h && h <= tail);
+        }
+        blk = ok ? *(u8**)(ring + 0x14) + (head << 10) : NULL;
+    }
+
+    while (blk != NULL) {
+        u8* ent = MoviePacketBuf_First(blk);
+        s32 resume = lbl_805FB9D4;
+        s32 count = 0;
+        if (resume > 0) {
+            lbl_805FB9D4 = 0;
+            count = resume;
+            for (s32 i = 0; i < resume; i++) ent = MoviePacketBuf_Next(blk, ent);
+        }
+        while (ent != NULL) {
+            s32 take = 0;
+            s32 id = (s32)((*(u32*)ent >> 20) & 0x7F);
+            if (id < 0x71 && id >= 0x6D) take = 1;
+            else if (*(s32*)(blk + 0x14) == lbl_805FB9AC) take = 1;
+            if (take) fn_801F4E8C(ent);
+            count++;
+            if (lbl_805FB9D0 != 0) {
+                lbl_805FB9D4 = count;
+                break;
+            }
+            ent = MoviePacketBuf_Next(blk, ent);
+        }
+        s32 locked = lbl_805FB9D0;
+        if (locked == 0) {
+            s32 h = *(s32*)(ring + 0x8);
+            if (*(s32*)(ring + 0xC) == h) {
+                *(s32*)(ring + 0xC) = -1;
+                *(s32*)(ring + 0x8) = -1;
+            } else {
+                *(s32*)(ring + 0x8) = (h + 1) % *(s32*)(ring + 0x10);
+            }
+        }
+        if (locked != 0) {
+            blk = NULL;
+            continue;
+        }
+        u8* base = *(u8**)(ring + 0x14);
+        s32 tail = *(s32*)(ring + 0xC);
+        s32 cur = (s32)((blk - base) / 1024);
+        if (cur == tail) {
+            blk = NULL;
+            continue;
+        }
+        s32 cap = *(s32*)(ring + 0x10);
+        s32 idx = (cur + 1) % cap;
+        s32 h = idx;
+        s32 ok;
+        if (idx < 0 || idx >= cap) {
+            ok = 0;
+        } else {
+            s32 nhead = *(s32*)(ring + 0x8);
+            if (tail < nhead) {
+                if (idx <= tail) h = idx + cap;
+                tail += cap;
+            }
+            ok = (nhead <= h && h <= tail);
+        }
+        blk = ok ? base + (idx << 10) : NULL;
+    }
+
+    gLockDepth--;
+    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 5);
+}
+}
+
+// 0x801F59F0
+// Returns the address a3 + 0x18 when 0x18 is below the word at +0x10 (unsigned), else NULL.
+extern "C" u8* MoviePacketBuf_First(u8* a3) {
+    if (0x18u < *(u32*)(a3 + 0x10)) {
+        return a3 + 0x18;
+    }
+    return 0;
+}
+
+// 0x801F5B30
+// Sets the word at +0x10 to 0x18 and clears the word at +0x0.
+extern "C" void MoviePacketBuf_Reset(u8* a3) {
+    *(s32*)(a3 + 0x10) = 0x18;
+    *(s32*)(a3 + 0x0) = 0;
+}
+
+// 0x801F5E44
+extern "C" void fn_801F5E44(void) {}
+
+extern "C" {
+// 0x802044C0
+// Draws a textured, vertex-coloured quad in screen space: x0/x1/y0/y1 are the corners,
+// u0/u1/v0/v1 the texture coordinates, color is packed with the red byte lowest.
+void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1) {
+    f32 view[12];
+    f32 proj[16];
+    f32 scale[12];
+    u8 tlut[0x10];
+    u8 texObj[0x20];
+    u8 ambient[4];
+
+    GXClearVtxDesc();
+    GXSetVtxAttrFmt(4, 9, 0, 4, 0);
+    GXSetVtxAttrFmt(4, 0xB, 0, 1, 0);
+    GXSetVtxAttrFmt(4, 0xD, 1, 4, 0);
+    GXSetVtxDesc(9, 1);
+    GXSetVtxDesc(0xB, 1);
+    GXSetVtxDesc(0xD, 1);
+    ambient[0] = lbl_80600418;
+    ambient[1] = lbl_80600419;
+    ambient[2] = lbl_8060041A;
+    ambient[3] = lbl_8060041B;
+    GXSetChanAmbColor(0, ambient);
+    GXSetChanCtrl(0, 1, 0, 1, 1, 2, 1);
+    GXSetNumChans(1);
+    GXSetNumTexGens(1);
+    GXSetNumTevStages(1);
+    GXSetTevOp(0, 0);
+    GXSetTevOrder(0, 0, 0, 4);
+    GXSetZMode(1, 3, 1);
+    GXSetCullMode(0);
+    GXSetCurrentMtx(3);
+    PSMTXIdentity(view);
+    GXLoadPosMtxImm(view, 3);
+    C_MTXOrtho(proj, 1.0f, -1.0f, -1.0f, 1.0f, 0.0f, 500.0f);
+    GXSetProjection(proj, 1);
+    GXInitTlutObj(tlut, *(void**)(tex + 0x1C), *(u8*)(tex + 0x11), 0x10);
+    fn_8024C998(tlut, 0);
+    GXInitTexObjCI(texObj, *(void**)(tex + 0x18), *(u16*)(tex + 0x0), *(u16*)(tex + 0x2), *(u8*)(tex + 0x10), 0, 0, 0, 0);
+    GXLoadTexObj(texObj, 0);
+    GXInitTexObjFilter(texObj, 0, 0);
+    PSMTXScale(scale, 1.0f, 1.0f, 1.0f);
+    fn_8024E348(scale, 0x1E, 1);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
+    GXSetBlendMode(1, 4, 5, 0);
+    GXBegin(0x80, 4, 4);
+    u8 c0 = (u8)color;
+    u8 c1 = (u8)(color >> 8);
+    u8 c2 = (u8)(color >> 16);
+    GXWGFifo._f32 = x0;
+    GXWGFifo._f32 = y0;
+    GXWGFifo._u8 = c0;
+    GXWGFifo._u8 = c1;
+    GXWGFifo._u8 = c2;
+    GXWGFifo._f32 = u0;
+    GXWGFifo._f32 = v0;
+    GXWGFifo._f32 = x1;
+    GXWGFifo._f32 = y0;
+    GXWGFifo._u8 = c0;
+    GXWGFifo._u8 = c1;
+    GXWGFifo._u8 = c2;
+    GXWGFifo._f32 = u1;
+    GXWGFifo._f32 = v0;
+    GXWGFifo._f32 = x1;
+    GXWGFifo._f32 = y1;
+    GXWGFifo._u8 = c0;
+    GXWGFifo._u8 = c1;
+    GXWGFifo._u8 = c2;
+    GXWGFifo._f32 = u1;
+    GXWGFifo._f32 = v1;
+    GXWGFifo._f32 = x0;
+    GXWGFifo._f32 = y1;
+    GXWGFifo._u8 = c0;
+    GXWGFifo._u8 = c1;
+    GXWGFifo._u8 = c2;
+    GXWGFifo._f32 = u0;
+    GXWGFifo._f32 = v1;
+}
+
+// 0x802050B0
+// Writes a 4-row block of packed byte pairs (row and column index, biased by 0x80) into dst,
+// row pitch in units of stride, w >> 3 entries per row.
+void fn_802050B0(u8* dst, s32 w, s32 stride) {
+    u32 count = (u32)w >> 3;
+    s32 r10 = 0;
+    s32 r11 = 0;
+    for (s32 row = 0; row < 4; row++) {
+        for (s32 k = 0; k < (s32)count; k++) {
+            s32 a = r10 - k;
+            s32 b = r11 - row;
+            u8* p = dst + ((k + row * stride) * 2);
+            r11 += 1;
+            p[0] = (u8)(a + 0x80);
+            p[1] = (u8)(b + 0x80);
+            if (r11 == 4) {
+                r11 = 0;
+                r10 += 1;
+            }
+        }
+    }
+}
+
+// 0x80205134
+// Copies 8-byte columns of 4 rows at a time: each group of 4 source rows (stride arg2*arg4
+// apart) is written as 32 bytes of 8 words into dst, advancing dst by 0x20 per column.
+void fn_80205134(u8* dst, u8* src, s32 arg2, s32 arg3, s32 arg4) {
+    u32 stride = (u32)arg2 * (u32)arg4;
+    u32 colsPerRow = stride >> 3;
+    u32 groups = (u32)arg3 >> 2;
+    u32 dstOff = 0;
+    u32 srcRow = 0;
+    for (u32 g = 0; g < groups; g++) {
+        u32 base = srcRow * stride;
+        for (u32 j = 0; j < colsPerRow; j++) {
+            u8* p = src + base + j * 8;
+            u8* q = dst + dstOff;
+            *(u32*)(q + 0x0) = *(u32*)(p + 0x0);
+            *(u32*)(q + 0x4) = *(u32*)(p + 0x4);
+            *(u32*)(q + 0x8) = *(u32*)(p + stride);
+            *(u32*)(q + 0xC) = *(u32*)(p + stride + 0x4);
+            *(u32*)(q + 0x10) = *(u32*)(p + stride * 2);
+            *(u32*)(q + 0x14) = *(u32*)(p + stride * 2 + 0x4);
+            *(u32*)(q + 0x18) = *(u32*)(p + stride * 3);
+            *(u32*)(q + 0x1C) = *(u32*)(p + stride * 3 + 0x4);
+            dstOff += 0x20;
+        }
+        srcRow += 4;
+    }
+}
+
+// 0x80205208
+// Builds a 4-row texture in buf from n bits: width = n/8 rounded to 4 and then up to a power of
+// two. Returns the flushed byte count (width * 8 rounded to 0x80).
+s32 fn_80205208(u8* buf, u8* texObj, s32* outWidth, s32* outHeight, s32 n) {
+    u8 tmp[0x800];
+    u32 width = (((u32)n >> 3) + 3) & 0xFFFFFFFCu;
+    if (width & (width - 1)) {
+        width = NextPow2(width);
+    }
+    *outWidth = (s32)width;
+    *outHeight = 4;
+    u32 bytes = ((width * 8) + 0x7F) & 0xFFFFFF80u;
+    fn_802050B0(tmp, n, (s32)width);
+    fn_80205134(buf, tmp, (s32)width, 4, 2);
+    DCFlushRange(buf, bytes);
+    GXInitTexObj(texObj, buf, (s32)(u16)width, 4, 3, 1, 1, 0);
+    GXInitTexObjLOD(texObj, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+    return (s32)bytes;
+}
+
+// 0x80205310
+// Computes plane sizes/offsets (all rounded to 0x80) of a video frame descriptor: luma and two
+// chroma planes, and the total size of the two power-of-two row buffers.
+void fn_80205310(u8* p, s32* arg1, s32* arg2, s32* arg3, s32* arg4, s32* arg5, u32* arg6, s32* arg7) {
+    u32 a = (*(s32*)(p + 0x18) != 0) ? *(u32*)(p + 0x4) : 0;
+    u32 b = (*(s32*)(p + 0x3C) != 0) ? *(u32*)(p + 0x4) : 0;
+    u32 c = (*(s32*)(p + 0x24) != 0) ? *(u32*)(p + 0xC) : 0;
+    s32 height = *(s32*)(p + 0x8);
+    u32 w0 = (((u32)*(s32*)(p + 0x4) >> 3) + 3) & 0xFFFFFFFCu;
+    s32 stride = *(s32*)(p + 0x10);
+    u32 planeA = ((a * height) + 0x7F) & 0xFFFFFF80u;
+    u32 planeC = ((c * stride) + 0x7F) & 0xFFFFFF80u;
+    u32 planeB = ((b * height) + 0x7F) & 0xFFFFFF80u;
+    if (w0 & (w0 - 1)) {
+        w0 = NextPow2(w0);
+    }
+    u32 w1 = (((u32)*(s32*)(p + 0xC) >> 3) + 3) & 0xFFFFFFFCu;
+    if (w1 & (w1 - 1)) {
+        w1 = NextPow2(w1);
+    }
+    u32 ab = planeA + planeB;
+    *arg5 = (s32)((((w0 * 8) + 0x7F) & 0xFFFFFF80u) + (((w1 * 8) + 0x7F) & 0xFFFFFF80u));
+    *arg3 = (s32)planeA;
+    *arg1 = (s32)ab;
+    *arg2 = (s32)(planeC + ab);
+    *arg4 = (s32)(ab + planeC * 2);
+    *arg6 = a | b;
+    *arg7 = (s32)c;
+}
+
+// 0x8020574C
+// Sets up GX for 2D drawing: one texgen/channel, replace TEV, no culling, identity modelview,
+// and a 640x480 orthographic projection (same for 4:3 and 16:9).
+void fn_8020574C(void) {
+    f32 mv[12];
+    f32 proj[16];
+
+    GXClearVtxDesc();
+    GXSetVtxAttrFmt(4, 9, 0, 4, 0);
+    GXSetVtxAttrFmt(4, 0xB, 0, 1, 0);
+    GXSetVtxDesc(9, 1);
+    GXSetVtxDesc(0xB, 1);
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(0, 0xFF, 0xFF, 4);
+    GXSetTevOp(0, 4);
+    GXSetBlendMode(0, 0, 0, 0);
+    GXSetZMode(1, 3, 1);
+    GXSetCurrentMtx(3);
+    PSMTXIdentity(mv);
+    GXLoadPosMtxImm(mv, 3);
+    GXSetCullMode(0);
+    if (SCGetAspectRatio() == 1) {
+        C_MTXOrtho(proj, 0.0f, 480.0f, 0.0f, 640.0f, 0.0f, 500.0f);
+    } else {
+        C_MTXOrtho(proj, 0.0f, 480.0f, 0.0f, 640.0f, 0.0f, 500.0f);
+    }
+    GXSetProjection(proj, 1);
+}
+}

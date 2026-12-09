@@ -1377,3 +1377,327 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
     return slot;
 }
 }
+
+extern "C" {
+}
+
+struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
+
+extern ScriptFunc gScriptFuncs[];                       // 0x80484230
+
+extern "C" {
+s32    AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls AnimPose_Blend)
+}
+
+typedef void (*ScriptCbV)(void*);
+
+// out = L * P for 4x3 row-vector matrices (3 rotation rows then translation). Operands are
+// loaded first, so out may alias L or P.
+static void Mat43Mul(f32* out, const f32* L, const f32* P) {
+    f32 l[12], p[12];
+    for (int i = 0; i < 12; i++) { l[i] = L[i]; p[i] = P[i]; }
+    for (int r = 0; r < 3; r++) {
+        for (int c = 0; c < 3; c++) {
+            out[r * 3 + c] = p[6 + c] * l[r * 3 + 2] + (p[c] * l[r * 3] + p[3 + c] * l[r * 3 + 1]);
+        }
+    }
+    for (int c = 0; c < 3; c++) {
+        out[9 + c] = p[9 + c] + (p[6 + c] * l[11] + (p[c] * l[9] + p[3 + c] * l[10]));
+    }
+}
+
+// Local matrix of a bone: rotation from the quaternion at n+0xC, translation from n+0x0.
+static void BoneLocalMatrix(f32* L, const f32* n) {
+    f32 q0 = n[3], q1 = n[4], q2 = n[5], q3 = n[6];
+    f32 a = 2.0f * q0, b = 2.0f * q1, c = 2.0f * q2;
+    f32 b11 = b * q1, c22 = c * q2, c3 = c * q3, b0 = b * q0, b3 = b * q3;
+    f32 c0 = c * q0, a00 = a * q0, a3 = a * q3, c1 = c * q1;
+    L[0] = 1.0f - (b11 + c22);
+    L[1] = b0 + c3;
+    L[2] = c0 - b3;
+    L[3] = b0 - c3;
+    L[4] = 1.0f - (a00 + c22);
+    L[5] = c1 + a3;
+    L[6] = c0 + b3;
+    L[7] = c1 - a3;
+    L[8] = 1.0f - (a00 + b11);
+    L[9] = n[0];
+    L[10] = n[1];
+    L[11] = n[2];
+}
+
+extern "C" {
+// 0x8017387C
+// Loads a 3-float vector from arg1's data block (offset at +8); if arg1 has a transform
+// matrix (+0x1C), writes the transformed vector (3x3 rows plus translation) instead.
+void fn_8017387C(f32* out, u8* arg1) {
+    u8* src = *(u8**)(arg1 + 0x14);
+    u8* xf = *(u8**)(arg1 + 0x1C);
+    s32 off = *(s32*)(src + 0x8);
+    f32 x = *(f32*)(src + off);
+    f32 y = *(f32*)(src + off + 0x4);
+    f32 z = *(f32*)(src + off + 0x8);
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    if (xf != NULL) {
+        f32 nx = *(f32*)(xf + 0x24) + ((*(f32*)(xf + 0x0) * x + *(f32*)(xf + 0xC) * y) + *(f32*)(xf + 0x18) * z);
+        f32 ny = *(f32*)(xf + 0x28) + ((*(f32*)(xf + 0x4) * x + *(f32*)(xf + 0x10) * y) + *(f32*)(xf + 0x1C) * z);
+        f32 nz = *(f32*)(xf + 0x2C) + ((*(f32*)(xf + 0x8) * x + *(f32*)(xf + 0x14) * y) + *(f32*)(xf + 0x20) * z);
+        out[0] = nx;
+        out[1] = ny;
+        out[2] = nz;
+    }
+}
+
+// 0x80173944
+// Walks the bone table: builds each bone's matrix as (local rotation/translation) * (parent
+// matrix) into arg0+4, with push/pop of the parent per the bone's op (1 push, 2 pop, 3 set).
+void Skeleton_BuildBoneMatrices(u8* arg0) {
+    f32 root[12];
+    f32* stack[65];
+    f32** stk;
+    f32* parent;
+    s32 n;
+    if (*(u8**)(arg0 + 0x1C) != NULL) {
+        const f32* s = *(f32**)(arg0 + 0x1C);
+        for (int i = 0; i < 12; i++) root[i] = s[i];
+    } else {
+        for (int i = 0; i < 12; i++) root[i] = 0.0f;
+        root[0] = root[4] = root[8] = 1.0f;
+    }
+    parent = root;
+    stack[0] = parent;
+    stk = stack + 1;
+    n = *(s32*)(arg0 + 0x8);
+    for (s32 i = 0; i < n; i++) {
+        u8* anim = *(u8**)(arg0 + 0x14);
+        u8* node = anim + *(s32*)(anim + 0x8) + i * *(s32*)(anim + 0x18);
+        f32 L[12];
+        f32* out = (f32*)(*(u8**)(arg0 + 0x4) + i * 0x30);
+        BoneLocalMatrix(L, (const f32*)node);
+        Mat43Mul(out, L, parent);
+        switch (*(s32*)(*(u8**)(arg0 + 0xC) + i * 8 + 4)) {
+        case 1:
+            *stk++ = parent;
+            parent = out;
+            break;
+        case 2:
+            parent = *--stk;
+            break;
+        case 3:
+            parent = out;
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+// 0x80174788
+// Scans nested begin/end records (type 1 pushes, 2 pops, 3 sets the current parent) of a script
+// block, then builds a 0x24-byte descriptor over the records that form the first balanced run.
+u8* fn_80174788(u8* arg0, s32 arg1) {
+    s32 stack[32];
+    s32* sp = stack;
+    u8* rec = *(u8**)(arg0 + 0xC);
+    s32 parent = -1;
+    s32 idx = 0;
+    s32 cnt;
+    s32 depth;
+    s32 total;
+    u8* out;
+    u8* scan;
+    s32 ctr = arg1;
+    if (arg1 > 0) {
+        do {
+            switch (*(s32*)(rec + 4)) {
+            case 1:
+                *sp = parent;
+                parent = idx;
+                sp++;
+                break;
+            case 2:
+                sp--;
+                parent = *sp;
+                break;
+            case 3:
+                parent = idx;
+                break;
+            default:
+                break;
+            }
+            rec += 8;
+            idx++;
+            ctr--;
+        } while (ctr != 0);
+    }
+    cnt = 0;
+    depth = 0;
+    scan = *(u8**)(arg0 + 0xC) + arg1 * 8;
+    while (depth >= 0) {
+        s32 t = *(s32*)(scan + 4);
+        if (t & 1) {
+            if (cnt != 0 && !(t & 2)) depth++;
+        } else if (t & 2) {
+            depth--;
+        }
+        scan += 8;
+        cnt++;
+    }
+    total = cnt;
+    out = (*(u8*(**)(u32, u32, u32, u32, u32))gSgMem)(0x24, 0x10, 0x10, 0, 0);
+    *(s32*)(out + 0x20) = 0x52;
+    *(s32*)(out + 0x8) = total;
+    *(u8**)(out + 0x18) = (*(u8*(**)(u32, u32, u32, u32, u32))gSgMem)(total * 0x60, 0x10, 0x11, 0, 0);
+    *(u8**)(out + 0x0) = *(u8**)(arg0 + 0x0) + arg1 * 0x30;
+    *(u8**)(out + 0x4) = *(u8**)(arg0 + 0x4) + arg1 * 0x30;
+    *(u8**)(out + 0xC) = *(u8**)(arg0 + 0xC) + arg1 * 8;
+    *(u8**)(out + 0x14) = AnimPose_Alloc(0, total);
+    *(s32*)(out + 0x10) = 0;
+    *(u8**)(out + 0x1C) = (parent >= 0) ? *(u8**)(arg0 + 0x4) + parent * 0x30 : NULL;
+    return out;
+}
+
+// 0x80174DF4
+// Builds the emitter's 3x4 UV transform in params from five keyframe floats of the emitter's
+// data (angle in degrees, then four scale/offset values); the first argument is unused.
+void ParticleEmitterUpdate(u8* system, void* emitter, void* params, f32 dt) {
+    u8* e = (u8*)emitter;
+    u8* out = (u8*)params;
+    AnimTrack_Advance(e, dt);
+    u8* base = e + *(s32*)(e + 0x8);
+    s32 stride = *(s32*)(e + 0x18);
+    f32 v0 = *(f32*)(base + 0x8);
+    f32 angle = 1.5707964f * (0.011111111f * v0);
+    f32 v1 = *(f32*)(base + stride + 0x8);
+    f32 v2 = *(f32*)(base + stride * 2 + 0x8);
+    f32 v3 = *(f32*)(base + stride * 3 + 0x8);
+    f32 v4 = *(f32*)(base + stride * 4 + 0x8);
+    f32 c = cosf(angle);
+    f32 s = sinf(angle);
+    f32 nc = -c;
+    f32 ns = -s;
+    f32 m00 = c * v1;
+    f32 m03 = s * v2;
+    f32 hs = 0.5f * s;
+    f32 m01 = ns * v1;
+    f32 m10 = c * v2;
+    f32 t = ((0.5f * nc) + (c * v3)) + (ns * v2);
+    f32 m21 = 0.5f + (hs + ((ns * v4) + t));
+    f32 u = (hs + (ns * v3)) + (nc * v2);
+    f32 m22 = 0.5f + ((0.5f * c) + ((nc * v4) + u));
+    *(f32*)(out + 0x0) = m00;
+    *(f32*)(out + 0x8) = 0.0f;
+    *(f32*)(out + 0xC) = m03;
+    *(f32*)(out + 0x14) = 0.0f;
+    *(f32*)(out + 0x18) = 0.0f;
+    *(f32*)(out + 0x1C) = 0.0f;
+    *(f32*)(out + 0x20) = 1.0f;
+    *(f32*)(out + 0x2C) = 0.0f;
+    *(f32*)(out + 0x4) = m01;
+    *(f32*)(out + 0x10) = m10;
+    *(f32*)(out + 0x24) = m21;
+    *(f32*)(out + 0x28) = m22;
+}
+
+// 0x8018C508
+// Per-frame update of a fading sound/effect object: advances its animation (owner +4), restarts
+// it when the object enters its fade phase (+8 = remaining fade time, +0xC fade-out time,
+// +0x10 fade-in time) and blends the owner's animation weights with a cosine curve.
+// Flag bits at +0x14: 0x10 started, 0x400 anim restarted, 0x20000 finished, 0x40000 fading out.
+void fn_8018C508(u8* o, f32 dt) {
+    u32 flags = *(u32*)(o + 0x14);
+    if (flags & 0x20000) return;
+    if (dt != 0.0f) *(u32*)(o + 0x14) = flags & ~0x10u;
+    if (!(*(u32*)(o + 0x14) & 0x400)) {
+        u8* anim = *(u8**)(*(u8**)(o + 0x4) + 0x14);
+        if (anim != NULL) {
+            f32 step = dt * *(f32*)(o + 0x1c);
+            if (step > 0.0f) {
+                AnimTrack_Advance(anim, step);
+                anim = *(u8**)(*(u8**)(o + 0x4) + 0x14);
+                if (*(s32*)(anim + 0x1c) != 0) {
+                    s32 idx = *(s32*)(o + 0x20);
+                    if (idx != -1) {
+                        ((ScriptCbV)gScriptFuncs[idx].fn)(anim);
+                        if (*(u8**)(o + 0x4) == NULL) return;
+                    }
+                    u32 fl = *(u32*)(o + 0x14) | 0x10;
+                    *(u32*)(o + 0x14) = fl;
+                    if (fl & 0x8) {
+                        if (!(fl & 0x80000)) {
+                            f32 fade = *(f32*)(o + 0xc);
+                            *(s32*)(o + 0x20) = -1;
+                            if (fade > -0.0001f && fade < 0.0001f) {
+                                u8* owner = *(u8**)(o + 0x4);
+                                if (owner != NULL) *(s32*)(*(u8**)(owner + 0x14) + 0x1c) = 0;
+                                *(s32*)(o + 0x20) = -1;
+                                *(u32*)(o + 0x14) |= 0x20000;
+                            } else {
+                                *(u32*)(o + 0x14) |= 0x40000;
+                                *(f32*)(o + 0x8) = *(f32*)(o + 0xc);
+                            }
+                        }
+                        *(u32*)(o + 0x14) |= 0x400;
+                        u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
+                        f32 prev = *(f32*)(a + 0x24);
+                        f32 t = *(f32*)(*(u8**)(a + 0x14) + 0x20);
+                        if (t < 0.0f) {
+                            u8* q = *(u8**)(a + 0x14);
+                            while (t < 0.0f) t += *(f32*)(q + 0x20);
+                        }
+                        u8* q = *(u8**)(a + 0x14);
+                        while (t > *(f32*)(q + 0x20)) t -= *(f32*)(q + 0x20);
+                        *(f32*)(a + 0x24) = t;
+                        *(s32*)(a + 0x1c) = 0;
+                        if (t < prev) AnimTrack_ResolveKeyPointers(a);
+                        AnimTrack_SeekKeys(a);
+                        AnimTrack_Sample(a);
+                    }
+                    *(u32*)(o + 0x14) |= 0x10;
+                    *(s32*)(*(u8**)(*(u8**)(o + 0x4) + 0x14) + 0x1c) = 0;
+                }
+            }
+        }
+    }
+    if (*(f32*)(o + 0x8) > 0.0f) {
+        f32 w;
+        if (*(u32*)(o + 0x14) & 0x40000) {
+            f32 d = *(f32*)(o + 0xc);
+            if (d > -0.0001f && d < 0.0001f) {
+                w = 0.0f;
+            } else {
+                f32 s = *(f32*)(o + 0x8) / d;
+                f32 e = 0.5f * (1.0f + (f32)cosf(1.5707964f * (2.0f * s)));
+                w = 1.0f * (1.0f - e) + 0.0f * e;
+            }
+        } else {
+            f32 d = *(f32*)(o + 0x10);
+            if (d > -0.0001f && d < 0.0001f) {
+                w = 1.0f;
+            } else {
+                f32 s = *(f32*)(o + 0x8) / d;
+                f32 e = 0.5f * (1.0f + (f32)cosf(1.5707964f * (2.0f * s)));
+                w = 0.0f * (1.0f - e) + 1.0f * e;
+            }
+        }
+        u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
+        AnimPose_BlendAll(a, *(u8**)(o + 0x18), a, w);
+        *(f32*)(o + 0x8) = *(f32*)(o + 0x8) - dt;
+    } else if (*(u32*)(o + 0x14) & 0x40000) {
+        u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
+        AnimPose_BlendAll(a, *(u8**)(o + 0x18), a, 0.0f);
+        *(u32*)(o + 0x14) &= ~0x40000u;
+        u8* owner = *(u8**)(o + 0x4);
+        if (owner != NULL) *(s32*)(*(u8**)(owner + 0x14) + 0x1c) = 0;
+        *(s32*)(o + 0x20) = -1;
+        *(u32*)(o + 0x14) |= 0x20000;
+    }
+    Skeleton_BuildBoneMatrices(*(u8**)(o + 0x4));
+}
+}
+
+// 1 when the object's id at +0xBC is the current one.
+// 0x8018C8CC
+extern "C" u32 fn_8018C8CC(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 0xBC); }

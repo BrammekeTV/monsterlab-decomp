@@ -1237,3 +1237,119 @@ s32 LightningEffectTask_Callback(u8* p, void* /*owner*/, f32 dt) {
     }
 }
 }
+
+#include "system/sys.h"
+
+extern "C" {
+s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
+
+
+extern u8        lbl_805FB6B0;
+
+extern u32       lbl_806010F8;
+
+extern const char lbl_80383E20[];
+
+s32 fn_801B82A8(u8* p, u8* a4);  // 0x801B82A8
+}
+
+extern "C" {
+// 0x801B7B60
+void fn_801B7B60(void* anim, s32 mode, f32 rate) {
+    u8* obj = (u8*)anim;
+    f32 scaled;
+
+    *(u16*)(obj + 0x78) = 0xFFFF;
+    *(u16*)(obj + 0x7A) = 0xFFFF;
+    *(u16*)(obj + 0x7C) = 0xFFFF;
+    memset(obj, 0, 0x64);
+    scaled = rate * lbl_805FFB6C;
+    *(void**)(obj + 0x6C) = NULL;
+    *(s32*)(obj + 0x64) = 0;
+    *(s32*)(obj + 0x68) = 0;
+    *(f32*)(obj + 0x70) = lbl_805FFB68;
+    *(u16*)(obj + 0x78) = 0xFFFF;
+    *(u16*)(obj + 0x7A) = 0xFFFF;
+    *(u16*)(obj + 0x7C) = 0xFFFF;
+    *(s32*)(obj + 0x74) = 0;
+    *(u8*)(obj + 0x7E) = 0;
+    *(u8*)(obj + 0x7F) = 0;
+    *(void**)(obj + 0x6C) = (void*)BounceOverlayAlphaTask_UpdateThunk;
+    *(f32*)(obj + 0x0) = scaled;
+    *(s32*)(obj + 0x10) = mode;
+    if (lbl_805FB6B0 == 0) {
+        lbl_806010F8 = StringHash(lbl_80383E20);
+        lbl_805FB6B0 = 1;
+    }
+    *(u32*)(obj + 0x64) = lbl_806010F8;
+}
+
+// 0x801B8184
+// Callback keyed on the type byte at +0x7F: 0x20 -> fn_801B82A8; 0x10/0x08 -> +0x2C (for 0x10, 3 when the
+// extent from +0x00 to +0x0C is tiny on all axes; the extent is stored at +0x18); 0x40 -> 3; else 0.
+s32 fn_801B8184(u8* p, u8* a4) {
+    switch (*(u8*)(p + 0x7F)) {
+    case 0x20:
+        return fn_801B82A8(p, a4);
+    case 0x10:
+    case 0x8:
+        if (*(u8*)(p + 0x7F) == 0x10) {
+            f32 dx = *(f32*)(p + 0xC) - *(f32*)(p + 0x0);
+            f32 dy = *(f32*)(p + 0x10) - *(f32*)(p + 0x4);
+            f32 dz = *(f32*)(p + 0x14) - *(f32*)(p + 0x8);
+            *(f32*)(p + 0x18) = dx;
+            *(f32*)(p + 0x1C) = dy;
+            *(f32*)(p + 0x20) = dz;
+            if (dx <= 0.0001f && dx >= -0.0001f && dy <= 0.0001f && dy >= -0.0001f &&
+                dz <= 0.0001f && dz >= -0.0001f)
+                return 3;
+            return *(s32*)(p + 0x2C);
+        }
+        return *(s32*)(p + 0x2C);
+    case 0x40:
+        return 3;
+    }
+    return 0;
+}
+
+// 0x801B82A8
+// Sets the target's position (a4->+4 transform at +0/+4/+8) from the anim state: while the timer at
+// +0x70 is still running (or +0x30 is set) it counts down by 4*+0x24 and offsets +0..+8 by the +0x18..
+// vector scaled by sin(1.5708 * timer * +0x28); otherwise it uses the vector at +0xC. Sets the
+// 0x10008000/0x4000 flag bits in the target (+0x20) and returns 3 (done) or the value at +0x2C.
+s32 fn_801B82A8(u8* p, u8* a4) {
+    s32 done = 0;
+    f32 v0 = 0.0f, v1 = 0.0f, v2 = 0.0f;
+    if (*(s32*)(p + 0x30) != 0 || !(*(f32*)(p + 0x70) >= *(f32*)(p + 0x24))) {
+        f32 step = 4.0f * *(f32*)(p + 0x24);
+        f32 t = *(f32*)(p + 0x70);
+        if (t > step) *(f32*)(p + 0x70) = t - step;
+        f32 s = sinf(1.5707964f * (*(f32*)(p + 0x70) * *(f32*)(p + 0x28)));
+        f32 dx = *(f32*)(p + 0x18) * s;
+        f32 dy = *(f32*)(p + 0x1c) * s;
+        f32 dz = *(f32*)(p + 0x20) * s;
+        v0 = *(f32*)(p + 0x0) + dx;
+        v1 = *(f32*)(p + 0x4) + dy;
+        v2 = *(f32*)(p + 0x8) + dz;
+    } else {
+        v0 = *(f32*)(p + 0xc);
+        v1 = *(f32*)(p + 0x10);
+        v2 = *(f32*)(p + 0x14);
+        done = 1;
+    }
+    u8* t = *(u8**)(a4 + 4);
+    *(f32*)(t + 0) = v0;
+    *(f32*)(t + 4) = v1;
+    *(f32*)(t + 8) = v2;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
+    if (done != 0) return 3;
+    return *(s32*)(p + 0x2c);
+}
+}

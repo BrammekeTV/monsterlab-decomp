@@ -8,11 +8,6 @@ extern "C" {
 
 extern "C" {
 
-void* EventPost(s32 id, void* sender);                  // 0x801F3918
-u32   fn_801F38F8(u8* p);                               // 0x801F38F8
-void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                   // 0x801C83AC
-void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
-
 u8*   GetGlobalSettings(void);
 
 BOOL  ZoneIsLoaded(void* world, s32 zone);
@@ -47,7 +42,6 @@ void  ObjDbClearNodeTexts(void* objDb);                         // 0x800D46B0
 BOOL  RegisterMovingCharacter(u8* chr);                 // 0x80012F78
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
-s32   RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 
 extern u8 gEffectEntryList[];           // 0x8047C790
 
@@ -77,29 +71,7 @@ extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
 }
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" {
-struct ScriptCtx;
-void acquire_camera_semaphore(ScriptCtx* ctx);
-void release_camera_semaphore(ScriptCtx* ctx);
-void set_igc_mode(ScriptCtx* ctx);
-void set_igc_mode_from_sensor_param(ScriptCtx* ctx);
-void clear_igc_mode(ScriptCtx* ctx);
-void SetCameraMode(ScriptCtx* ctx);
-void set_camera_mode_from_sensor_type(ScriptCtx* ctx);
-void clear_camera_mode(ScriptCtx* ctx);
-void set_camera_location(ScriptCtx* ctx);
-void end_trigger_camera(ScriptCtx* ctx);
-void send_event(ScriptCtx* ctx);
-void send_request(ScriptCtx* ctx);
-void send_request_complete(ScriptCtx* ctx);
-void ping(void);
-void broadcast_on_done_event(ScriptCtx* ctx);
-void set_camera_location_from_sensor_param(ScriptCtx* ctx);
-void set_timeout_from_sensor_param(ScriptCtx* ctx);
-BOOL should_igc_abort(ScriptCtx* ctx);
-BOOL special_camera_done_slerping(ScriptCtx* ctx);
-void set_interp_timer(ScriptCtx* ctx);
-void fixed_camera_return(ScriptCtx* ctx);
-void force_fixed_camera_return(ScriptCtx* ctx);
+
 }
 extern "C++" s32 gZoneResourceSize; // 0x805FB94C
 
@@ -107,35 +79,6 @@ extern "C++" void* gObjDb;          // 0x805FB180
 extern "C++" u8 gWorldState[];      // 0x803E6D00
 
 extern "C" {
-
-// 0x801DC088
-// Detaches the particle effect stored at +0xA8: posts a stop event (0x6A when fn_801F38F8 says
-// so, else 0x69 if the id at +0x30 is valid) and releases the effect via the manager.
-void UnspawnAttachedParticle(void* a0, u32 a1) {
-    u8* p = (u8*)a0;
-    if (p != NULL && *(s32*)(p + 0xA8) != 0) {
-        if (fn_801F38F8(p) != 0) {
-            u8* ev = (u8*)EventPost(0x6A, p);
-            if (ev != NULL) {
-                *(s32*)(ev + 0x4) = 0;
-                *(s32*)(ev + 0x8) = (a1 != 0) ? 2 : 3;
-            }
-        } else if (*(s32*)(p + 0x30) != -1) {
-            u8* ev = (u8*)EventPost(0x69, NULL);
-            if (ev != NULL) {
-                *(s32*)(ev + 0x8) = 0;
-                *(s32*)(ev + 0xC) = (a1 != 0) ? 2 : 3;
-                *(s32*)(ev + 0x4) = *(s32*)(p + 0x30);
-            }
-        }
-        if (a1 != 0) {
-            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(p + 0xA8));
-        } else {
-            fn_801C849C(gParticleEffectMgr, *(u8**)(p + 0xA8));
-        }
-        *(s32*)(p + 0xA8) = 0;
-    }
-}
 
 // Sum of the 13 capacity counters in the global settings (+0x34..+0x64): total zone slots.
 static s32 ZoneSlotCapacity(void) {
@@ -298,33 +241,6 @@ void Checkpoint_Snapshot(u8* g) {
         }
         if (found) return;
     }
-}
-
-// 0x800195A4
-// Registers the camera script callbacks (names are the callback identifiers).
-void fn_800195A4(void) {
-    RegisterScriptFunc("acquire_camera_semaphore", 0x4E, (void*)acquire_camera_semaphore);
-    RegisterScriptFunc("release_camera_semaphore", 0x4E, (void*)release_camera_semaphore);
-    RegisterScriptFunc("set_igc_mode", 0x4E, (void*)set_igc_mode);
-    RegisterScriptFunc("set_igc_mode_from_sensor_param", 0x4E, (void*)set_igc_mode_from_sensor_param);
-    RegisterScriptFunc("clear_igc_mode", 0x4E, (void*)clear_igc_mode);
-    RegisterScriptFunc("SetCameraMode", 0x4E, (void*)SetCameraMode);
-    RegisterScriptFunc("set_camera_mode_from_sensor_type", 0x4E, (void*)set_camera_mode_from_sensor_type);
-    RegisterScriptFunc("clear_camera_mode", 0x4E, (void*)clear_camera_mode);
-    RegisterScriptFunc("set_camera_location", 0x4E, (void*)set_camera_location);
-    RegisterScriptFunc("end_trigger_camera", 0x4E, (void*)end_trigger_camera);
-    RegisterScriptFunc("send_event", 0x4E, (void*)send_event);
-    RegisterScriptFunc("send_request", 0x4E, (void*)send_request);
-    RegisterScriptFunc("send_request_complete", 0x4E, (void*)send_request_complete);
-    RegisterScriptFunc("ping", 0x4E, (void*)ping);
-    RegisterScriptFunc("broadcast_on_done_event", 0x4E, (void*)broadcast_on_done_event);
-    RegisterScriptFunc("set_camera_location_from_sensor_param", 0x4E, (void*)set_camera_location_from_sensor_param);
-    RegisterScriptFunc("set_timeout_from_sensor_param", 0x4E, (void*)set_timeout_from_sensor_param);
-    RegisterScriptFunc("should_igc_abort", 0x1D, (void*)should_igc_abort);
-    RegisterScriptFunc("special_camera_done_slerping", 0x1D, (void*)special_camera_done_slerping);
-    RegisterScriptFunc("set_interp_timer", 0x4E, (void*)set_interp_timer);
-    RegisterScriptFunc("fixed_camera_return", 0x4E, (void*)fixed_camera_return);
-    RegisterScriptFunc("force_fixed_camera_return", 0x4E, (void*)force_fixed_camera_return);
 }
 
 // 0x8001D104

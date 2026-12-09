@@ -17,34 +17,11 @@ void  RenderObjectWorld_AddModel(u8* a3, u8* a4);                               
 s32   fn_801DA780(u8* a3);                                       // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
 
-extern u8     sRendThread[];            // 0x8040AEA8
-
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
-
-extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
 
 }
 
 extern "C" {
-
-// 0x8015E7C8
-// Pushes a type-4 record (value, value) into the 0x40-entry render request ring. Only r7
-// (value) is an input; r3..r6 are overwritten before use (same shape as RendQueue_PushType2).
-void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value) {
-    OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
-    u8* ring = sRendThread + 0x2318;
-    s32 idx = sRendQueueWrite;
-    s32 next = idx + 1;
-    sRendQueueWrite = next;
-    u8* rec = ring + idx * 0xC;
-    *(s32*)rec = 4;
-    *(s32*)(rec + 0x4) = value;
-    *(s32*)(rec + 0x8) = value;
-    if (next >= 0x40) {
-        sRendQueueWrite = 0;
-    }
-    OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
-}
 
 // 0x801DA91C
 // For a model-like obj (type at +4 == 3) with slot+0x4C set, calls RenderObjectWorld_AddModel(slot+0x4C, item)

@@ -2,8 +2,6 @@
 // stream/buffer cursor helpers and object reset/free helpers.
 #include "types.h"
 
-extern void* lbl_805FBA18;          // 0x805FBA18 (callback pointer)
-
 extern "C" {
 
 void    fn_801C9260(u8* node, u8* owner, f32 dt);               // 0x801C9260
@@ -11,8 +9,6 @@ s32 fn_801EE394(u8* arg0, const char* name);                                  //
 void    BufferFree(void* p);                                    // 0x801D4980
 
 }
-
-typedef void (*VoidFn)(void);
 
 extern "C" {
 
@@ -70,14 +66,6 @@ void ReadCursor_Free(u8* arg0) {
     if (buf != NULL) {
         BufferFree(buf);
         *(s32*)(arg0 + 0x4) = 0;
-    }
-}
-
-// 0x801FB0D8
-// Calls the optional callback in lbl_805FBA18 when it is set.
-void fn_801FB0D8(void) {
-    if (lbl_805FBA18 != NULL) {
-        ((VoidFn)lbl_805FBA18)();
     }
 }
 

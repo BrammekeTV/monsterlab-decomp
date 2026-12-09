@@ -18,7 +18,6 @@ extern "C" {
 
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
 s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
-void   AnimTrack_Advance(void* sys, f32 dt);                                        // 0x8016A64C
 
 BOOL   Task_IsValidId(u8* base, u16* id);                                // 0x801E7460
 void   TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
@@ -37,48 +36,6 @@ static const u32 kHashPause              = 0x20CE505Du;   // "PAUSe"
 static const u32 kHashWaypointAnim       = 0x9028DA4Eu;
 
 extern "C" {
-
-// 0x80174DF4
-// Builds the emitter's 3x4 UV transform in params from five keyframe floats of the emitter's
-// data (angle in degrees, then four scale/offset values); the first argument is unused.
-void ParticleEmitterUpdate(u8* system, void* emitter, void* params, f32 dt) {
-    u8* e = (u8*)emitter;
-    u8* out = (u8*)params;
-    AnimTrack_Advance(e, dt);
-    u8* base = e + *(s32*)(e + 0x8);
-    s32 stride = *(s32*)(e + 0x18);
-    f32 v0 = *(f32*)(base + 0x8);
-    f32 angle = 1.5707964f * (0.011111111f * v0);
-    f32 v1 = *(f32*)(base + stride + 0x8);
-    f32 v2 = *(f32*)(base + stride * 2 + 0x8);
-    f32 v3 = *(f32*)(base + stride * 3 + 0x8);
-    f32 v4 = *(f32*)(base + stride * 4 + 0x8);
-    f32 c = cosf(angle);
-    f32 s = sinf(angle);
-    f32 nc = -c;
-    f32 ns = -s;
-    f32 m00 = c * v1;
-    f32 m03 = s * v2;
-    f32 hs = 0.5f * s;
-    f32 m01 = ns * v1;
-    f32 m10 = c * v2;
-    f32 t = ((0.5f * nc) + (c * v3)) + (ns * v2);
-    f32 m21 = 0.5f + (hs + ((ns * v4) + t));
-    f32 u = (hs + (ns * v3)) + (nc * v2);
-    f32 m22 = 0.5f + ((0.5f * c) + ((nc * v4) + u));
-    *(f32*)(out + 0x0) = m00;
-    *(f32*)(out + 0x8) = 0.0f;
-    *(f32*)(out + 0xC) = m03;
-    *(f32*)(out + 0x14) = 0.0f;
-    *(f32*)(out + 0x18) = 0.0f;
-    *(f32*)(out + 0x1C) = 0.0f;
-    *(f32*)(out + 0x20) = 1.0f;
-    *(f32*)(out + 0x2C) = 0.0f;
-    *(f32*)(out + 0x4) = m01;
-    *(f32*)(out + 0x10) = m10;
-    *(f32*)(out + 0x24) = m21;
-    *(f32*)(out + 0x28) = m22;
-}
 
 // 0x800D6534
 // Starts a path search from p's current node toward the node of `other`. Gives -1 when other is

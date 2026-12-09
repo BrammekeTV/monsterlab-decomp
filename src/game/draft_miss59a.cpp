@@ -15,41 +15,16 @@ extern "C++" u8* lbl_805FB240;             // pointer to a table with count at +
 extern "C++" u8 gScriptCtx[];            // table, sub-object at +4
 
 extern "C++" s32 lbl_8036CA10[];           // event id table
-extern "C++" const char lbl_805F8DE8[];    // name string
 
 extern "C" {
 
 void*   EventPost(s32 id, void* sender);                                          // 0x801F3918
-u32     StringHash(const char* s);                                                // 0x801EB704
-void    Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);                          // 0x801B6878
+
 f64     fn_8033E8EC(f64 x);                                                       // 0x8033E8EC
 
 }
 
-typedef void (*VcallObjArgFlag)(u8*, void*, s32, s32);
-
 extern "C" {
-
-// 0x800EF70C
-// Returns a state code for the object's kind byte (+0x7F): 2 for kinds 0x08/0x10/0x40, else 3.
-// Kind 0x20 first calls a vfunc (or Entity_PlayLoopingSound when the name hash at +4 matches).
-s32 ScriptSound_LoopCallback(u8* arg0) {
-    u8 kind = *(u8*)(arg0 + 0x7F);
-    if (kind == 0x20) {
-        u8* obj = *(u8**)(arg0 + 0x68);
-        if (*(u32*)(arg0 + 4) == StringHash(lbl_805F8DE8)) {
-            Entity_PlayLoopingSound(obj, *(void**)arg0, 0, 0);
-        } else {
-            VcallObjArgFlag vf = *(VcallObjArgFlag*)(*(u8**)obj + 0xA4);
-            vf(obj, *(void**)arg0, 0, 0);
-        }
-        return 3;
-    }
-    if (kind == 0x08 || kind == 0x10 || kind == 0x40) {
-        return 2;
-    }
-    return 3;
-}
 
 // 0x800FB5B8
 // Angle-like helper: y = f1, x = f2. Returns a value in a fixed set of constants or

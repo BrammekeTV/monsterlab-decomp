@@ -112,13 +112,6 @@ extern "C" u32 fn_8015A58C(u8* a3) {
     return *(u32*)(a3 + 0x14) + rows * size;
 }
 
-// 0x8016A768
-extern "C" u32 fn_8016A768(u8* a3) {
-    u32 count = *(u32*)(a3 + 0xC);
-    u32 head = ((count << 2) + 0x37) & ~0xFu;
-    return head + *(u32*)(a3 + 0x18) * count;
-}
-
 // 0x8018DEE0
 extern "C" u32 fn_8018DEE0(u8* a3) {
     return *(u32*)(a3 + 0x7C) != 0;

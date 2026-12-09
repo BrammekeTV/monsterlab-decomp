@@ -68,3 +68,14 @@ void CheckpointMCReceivedCallback(u32 a0) {
     memcpy(gGame + 0xFD8, *(void**)((u8*)(uintptr_t)a0 + 8), 0xB470);
 }
 }
+
+extern "C" void fn_801BB530(u8*, u8*);
+
+// 0x801B4C40
+extern "C" void fn_801B4C40(u8* a3) {
+    u8* p = *(u8**)(a3 + 0xA4);
+    if (p == 0) return;
+    u8* q = *(u8**)p;
+    if (q == 0) return;
+    fn_801BB530(q, (u8*)(*(s32*)(a3 + 4) + 55));
+}

@@ -42,25 +42,4 @@ void fn_801BB374(s32 size) {
     sRendDLCapacity += n;
 }
 
-// Float to its 32-bit pattern (no conversion).
-// 0x801D0340
-u32 fn_801D0340(f32 v) {
-    return *(u32*)&v;
-}
-
-// 32-bit pattern to float (no conversion).
-// 0x801D0354
-f32 fn_801D0354(u32 bits) {
-    return *(f32*)&bits;
-}
-
-// Extracts a bit field: width bits starting at bit shift, moved down to bit 0.
-// Shift amounts use the PowerPC rules (low 6 bits, 32..63 gives 0).
-// 0x801E2380
-u32 fn_801E2380(u32 value, u32 width, u32 shift) {
-    u32 mask = (PpcSlw(1u, width) - 1u);
-    mask = PpcSlw(mask, shift);
-    return PpcSrw(value & mask, shift);
-}
-
 }  // extern "C"

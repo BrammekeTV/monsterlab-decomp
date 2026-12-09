@@ -5,24 +5,21 @@ extern "C++" s32 gZoneResourceSize;   // defined in game_flow.cpp
 
 extern "C" {
 void* ObjAlloc(u32 size);                                       // 0x801D4414
-u32   StringHash(const char* s);                                // 0x801EB704
+
 void* fn_80070400(u8* obj);                                     // 0x80070400
 s32   WeldingPlate_ClassifyTexture(u8* p);                  // 0x80079440
 void  SegmentPath_Build(u8* p, u8* item);                             // 0x8010B2D8
 void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
-s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
-void* memset(void* p, int c, unsigned long n);
+
 extern u8        gWorldState[];
 
 extern void*     lbl_805FB6A0;
-extern u8        lbl_805FB6B0;
+
 extern s32       lbl_805FB6B8;
-extern u32       lbl_806010F8;
-extern const char lbl_80383E20[];
+
 extern f32       lbl_805FD688;
 extern f32       lbl_805FD6C8;
-extern f32       lbl_805FFB68;
-extern f32       lbl_805FFB6C;
+
 }
 
 extern "C" {
@@ -198,36 +195,6 @@ void fn_801B7524(void* p) {
     *(void**)(*(u8**)(obj + 0x4) + 0xB4) = NULL;
     *(void**)(obj + 0x0) = NULL;
     *(void**)(obj + 0x4) = NULL;
-}
-
-// 0x801B7B60
-void fn_801B7B60(void* anim, s32 mode, f32 rate) {
-    u8* obj = (u8*)anim;
-    f32 scaled;
-
-    *(u16*)(obj + 0x78) = 0xFFFF;
-    *(u16*)(obj + 0x7A) = 0xFFFF;
-    *(u16*)(obj + 0x7C) = 0xFFFF;
-    memset(obj, 0, 0x64);
-    scaled = rate * lbl_805FFB6C;
-    *(void**)(obj + 0x6C) = NULL;
-    *(s32*)(obj + 0x64) = 0;
-    *(s32*)(obj + 0x68) = 0;
-    *(f32*)(obj + 0x70) = lbl_805FFB68;
-    *(u16*)(obj + 0x78) = 0xFFFF;
-    *(u16*)(obj + 0x7A) = 0xFFFF;
-    *(u16*)(obj + 0x7C) = 0xFFFF;
-    *(s32*)(obj + 0x74) = 0;
-    *(u8*)(obj + 0x7E) = 0;
-    *(u8*)(obj + 0x7F) = 0;
-    *(void**)(obj + 0x6C) = (void*)BounceOverlayAlphaTask_UpdateThunk;
-    *(f32*)(obj + 0x0) = scaled;
-    *(s32*)(obj + 0x10) = mode;
-    if (lbl_805FB6B0 == 0) {
-        lbl_806010F8 = StringHash(lbl_80383E20);
-        lbl_805FB6B0 = 1;
-    }
-    *(u32*)(obj + 0x64) = lbl_806010F8;
 }
 
 }  // extern "C"

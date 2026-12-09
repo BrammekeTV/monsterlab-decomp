@@ -6,9 +6,7 @@ extern "C" {
 
 f32    cosf(f32 x);                                                            // 0x8033EC98 (MSL)
 f32    sinf(f32 x);                                                            // 0x8033F0A4 (MSL)
-s32    World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 
-extern u8 gWorldState[];      // 0x803E6D00
 extern u8 lbl_80348F38[];     // 0x80348F38 (dispatch tables: +0x24 set, +0x30 get, indexed by type byte * 4)
 
 typedef s32 (*TblGetFn)(void* obj, s32 key);
@@ -39,70 +37,6 @@ void fn_8003EA7C(u8* arg0) {
         (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x16D, 7);
         (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), base + 0x16E, 6);
     }
-}
-
-// 0x800DE2AC
-// Height of the ground below an actor's next position (negative = distance down), 0 if none.
-f32 Actor_GroundHeightBelow(u8* arg0) {
-    f32 hit[0x1B];
-    u8* h = (u8*)hit;
-    f32 a[3];
-    f32 b[3];
-    f32 res;
-    f32 dx, dy, dz;
-    u8* pos;
-
-    if (arg0 == NULL) {
-        return 0.0f;
-    }
-    pos = *(u8**)(arg0 + 0x4);
-    if (*(u8*)(pos + 0x34) != 4) {
-        return 0.0f;
-    }
-    dz = *(f32*)(arg0 + 0x858) + *(f32*)(arg0 + 0x84C);
-    res = -1.0f;
-    if (dz > -1.0f) {
-        return 0.0f;
-    }
-    a[0] = *(f32*)(pos + 0x0);
-    a[1] = *(f32*)(pos + 0x4);
-    a[2] = *(f32*)(pos + 0x8);
-    dx = *(f32*)(arg0 + 0x850) + *(f32*)(arg0 + 0x844);
-    dy = *(f32*)(arg0 + 0x854) + *(f32*)(arg0 + 0x848);
-    dz = *(f32*)(arg0 + 0x858) + *(f32*)(arg0 + 0x84C);
-    b[0] = a[0] + dx * 50.0f;
-    b[1] = a[1] + dy * 50.0f;
-    b[2] = a[2] + dz * 50.0f;
-    *(f32*)(h + 0x00) = 0.0f;
-    *(f32*)(h + 0x04) = 0.0f;
-    *(f32*)(h + 0x08) = 0.0f;
-    *(f32*)(h + 0x0C) = 0.0f;
-    *(f32*)(h + 0x10) = 0.0f;
-    *(f32*)(h + 0x14) = 0.0f;
-    *(f32*)(h + 0x18) = 0.0f;
-    *(f32*)(h + 0x1C) = 0.0f;
-    *(f32*)(h + 0x20) = 0.0f;
-    *(f32*)(h + 0x24) = 0.0f;
-    *(f32*)(h + 0x28) = 0.0f;
-    *(f32*)(h + 0x2C) = 0.0f;
-    *(f32*)(h + 0x30) = 0.0f;
-    *(f32*)(h + 0x34) = 0.0f;
-    *(f32*)(h + 0x38) = 0.0f;
-    *(f32*)(h + 0x3C) = 0.0f;
-    *(s32*)(h + 0x50) = 0;
-    *(s32*)(h + 0x54) = 1;
-    *(s32*)(h + 0x58) = 0;
-    *(s32*)(h + 0x5C) = 0;
-    *(s32*)(h + 0x60) = 0;
-    *(s32*)(h + 0x64) = 0;
-    *(s32*)(h + 0x68) = 0;
-    if (World_SegmentQuery((u8*)gWorldState, a, b, (u8*)hit, NULL, 0, 0) != 0) {
-        res = a[2] - *(f32*)(h + 0x8);
-    }
-    if (res >= 0.0f) {
-        res = 0.0f;
-    }
-    return res;
 }
 
 // 0x801A9A94

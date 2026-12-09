@@ -23,47 +23,6 @@ void   UpperBodyAnims_ClearSlot(u8* p);                                        /
 
 extern "C" {
 
-// 0x801B82A8
-// Sets the target's position (a4->+4 transform at +0/+4/+8) from the anim state: while the timer at
-// +0x70 is still running (or +0x30 is set) it counts down by 4*+0x24 and offsets +0..+8 by the +0x18..
-// vector scaled by sin(1.5708 * timer * +0x28); otherwise it uses the vector at +0xC. Sets the
-// 0x10008000/0x4000 flag bits in the target (+0x20) and returns 3 (done) or the value at +0x2C.
-s32 fn_801B82A8(u8* p, u8* a4) {
-    s32 done = 0;
-    f32 v0 = 0.0f, v1 = 0.0f, v2 = 0.0f;
-    if (*(s32*)(p + 0x30) != 0 || !(*(f32*)(p + 0x70) >= *(f32*)(p + 0x24))) {
-        f32 step = 4.0f * *(f32*)(p + 0x24);
-        f32 t = *(f32*)(p + 0x70);
-        if (t > step) *(f32*)(p + 0x70) = t - step;
-        f32 s = sinf(1.5707964f * (*(f32*)(p + 0x70) * *(f32*)(p + 0x28)));
-        f32 dx = *(f32*)(p + 0x18) * s;
-        f32 dy = *(f32*)(p + 0x1c) * s;
-        f32 dz = *(f32*)(p + 0x20) * s;
-        v0 = *(f32*)(p + 0x0) + dx;
-        v1 = *(f32*)(p + 0x4) + dy;
-        v2 = *(f32*)(p + 0x8) + dz;
-    } else {
-        v0 = *(f32*)(p + 0xc);
-        v1 = *(f32*)(p + 0x10);
-        v2 = *(f32*)(p + 0x14);
-        done = 1;
-    }
-    u8* t = *(u8**)(a4 + 4);
-    *(f32*)(t + 0) = v0;
-    *(f32*)(t + 4) = v1;
-    *(f32*)(t + 8) = v2;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
-    if (done != 0) return 3;
-    return *(s32*)(p + 0x2c);
-}
-
 // 0x801AC944
 // Starts (clip != NULL) or clears an anim clip slot: looks up the clip's track table entry for the
 // obj's key (u16 at obj->+4->+0x32) and index clip+0x38, starts it with AnimActor_PlaySlotClip on b and stores

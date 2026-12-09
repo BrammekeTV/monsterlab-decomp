@@ -30,12 +30,9 @@ void   fn_801DA9C8(u8* a, u8* owner);                                    // 0x80
 void   fn_801E0330(s32 func, u32 sig, u32* args, u32* result);           // 0x801E0330
 void   fn_801E839C(u8* p);                                               // 0x801E839C
 void   EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
-void   fn_801F4E8C(u8* p);                                               // 0x801F4E8C
+
 BOOL   NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
-u8*    MoviePacketBuf_First(u8* p);                                               // 0x801F59F0
-u8*    MoviePacketBuf_Next(u8* p, u8* q);                                        // 0x801F5A14
-void   fn_801F5E48(void* a, s32 b);                                      // 0x801F5E48
-void   fn_801F5E4C(void* a, s32 b);                                      // 0x801F5E4C
+
 void   SoundVoiceHandle_Release(s32 handle);                                          // 0x8020A398
 f64    fn_8033F204(f64 x);                                               // 0x8033F204 (natural log)
 
@@ -43,8 +40,7 @@ extern u8  gWorldState[];           // 0x803E6D00
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
 
 extern u8  gParticleEffectMgr[];          // 0x8047C760
-extern u8  gMoviePacketRing[];          // 0x804EC590 (movie packet ring: +8 head, +0xC tail, +0x10 count, +0x14 base)
-extern u8  gMovieLock[];          // 0x804FB5E0
+
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
 extern s32 lbl_805F954C;            // 0x805F954C (menu text colour)
 extern s32 lbl_805F9688;            // 0x805F9688
@@ -58,10 +54,7 @@ extern s32 lbl_805FB644;            // 0x805FB644
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
 extern s32 lbl_805FB970;            // 0x805FB970
 extern s32 lbl_805FB974;            // 0x805FB974
-extern s32 lbl_805FB9AC;            // 0x805FB9AC
-extern s32 lbl_805FB9D0;            // 0x805FB9D0
-extern s32 lbl_805FB9D4;            // 0x805FB9D4
-extern s32 gLockDepth;            // 0x805FB9D8
+
 extern s32 gAudioBusy;            // 0x805FBAE0 (audio busy flag)
 extern s32 gDspDataAligned[2];         // 0x805FBB80
 
@@ -234,103 +227,6 @@ void fn_801B3940(void* menu) {
         y = y + (f32)lbl_805FB644;
         last = (pb != NULL) ? pb + 8 : NULL;
     }
-}
-
-// 0x801F487C
-// Movie packet pump: while the movie system is active and not locked, walks the ring of 1KB packet
-// blocks from head to tail; in each block, calls fn_801F4E8C on every entry of a "movie" type (ids
-// 0x6D..0x70) or belonging to the current owner (+0x14 == lbl_805FB9AC), resuming at the saved index
-// lbl_805FB9D4 after an interruption. Fully processed blocks are popped off the ring.
-void fn_801F487C(void) {
-    if (lbl_805FB970 == 0) return;
-    if (lbl_805FB974 == 0) return;
-    if (lbl_805FB9D0 != 0) return;
-
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 5);
-    gLockDepth++;
-
-    u8* ring = gMoviePacketRing;
-    s32 head = *(s32*)(ring + 0x8);
-    u8* blk;
-    {
-        s32 ok;
-        s32 h = head;
-        if (head < 0 || head >= *(s32*)(ring + 0x10)) {
-            ok = 0;
-        } else {
-            s32 tail = *(s32*)(ring + 0xC);
-            s32 cap = *(s32*)(ring + 0x10);
-            if (tail < head) {
-                if (head <= tail) h = head + cap;
-                tail += cap;
-            }
-            ok = (head <= h && h <= tail);
-        }
-        blk = ok ? *(u8**)(ring + 0x14) + (head << 10) : NULL;
-    }
-
-    while (blk != NULL) {
-        u8* ent = MoviePacketBuf_First(blk);
-        s32 resume = lbl_805FB9D4;
-        s32 count = 0;
-        if (resume > 0) {
-            lbl_805FB9D4 = 0;
-            count = resume;
-            for (s32 i = 0; i < resume; i++) ent = MoviePacketBuf_Next(blk, ent);
-        }
-        while (ent != NULL) {
-            s32 take = 0;
-            s32 id = (s32)((*(u32*)ent >> 20) & 0x7F);
-            if (id < 0x71 && id >= 0x6D) take = 1;
-            else if (*(s32*)(blk + 0x14) == lbl_805FB9AC) take = 1;
-            if (take) fn_801F4E8C(ent);
-            count++;
-            if (lbl_805FB9D0 != 0) {
-                lbl_805FB9D4 = count;
-                break;
-            }
-            ent = MoviePacketBuf_Next(blk, ent);
-        }
-        s32 locked = lbl_805FB9D0;
-        if (locked == 0) {
-            s32 h = *(s32*)(ring + 0x8);
-            if (*(s32*)(ring + 0xC) == h) {
-                *(s32*)(ring + 0xC) = -1;
-                *(s32*)(ring + 0x8) = -1;
-            } else {
-                *(s32*)(ring + 0x8) = (h + 1) % *(s32*)(ring + 0x10);
-            }
-        }
-        if (locked != 0) {
-            blk = NULL;
-            continue;
-        }
-        u8* base = *(u8**)(ring + 0x14);
-        s32 tail = *(s32*)(ring + 0xC);
-        s32 cur = (s32)((blk - base) / 1024);
-        if (cur == tail) {
-            blk = NULL;
-            continue;
-        }
-        s32 cap = *(s32*)(ring + 0x10);
-        s32 idx = (cur + 1) % cap;
-        s32 h = idx;
-        s32 ok;
-        if (idx < 0 || idx >= cap) {
-            ok = 0;
-        } else {
-            s32 nhead = *(s32*)(ring + 0x8);
-            if (tail < nhead) {
-                if (idx <= tail) h = idx + cap;
-                tail += cap;
-            }
-            ok = (nhead <= h && h <= tail);
-        }
-        blk = ok ? base + (idx << 10) : NULL;
-    }
-
-    gLockDepth--;
-    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 5);
 }
 
 // 0x801FF910

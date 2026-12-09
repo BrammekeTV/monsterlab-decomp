@@ -10,16 +10,12 @@ extern "C" {
 
 u32      Crc32_Buffer(u8* data, s32 len);                     // CRC-32
 s32      fn_80220A2C(void);
-u8*      RenderObjectWorld_FromLightList(u8* a);                                 // 0x801842C8
-void     RenderObjectWorld_RemoveLight(u8* a, u8* b);                          // 0x80184590
 
 extern u8   lbl_8047D348[];
 extern void* gCurrentCamera;
 
 extern u8   lbl_805FB810;
 
-extern u8   lbl_805FB874[];
-extern u8   lbl_805FB878[];
 extern s32  lbl_805FB970;
 extern s32  lbl_805FB974;
 extern void* lbl_805FB964;
@@ -95,69 +91,6 @@ u8* fn_801D6D78(void) {
     *(f32*)(d + 0x28) = *(f32*)(src + 0x28);
     *(f32*)(d + 0x2C) = *(f32*)(src + 0x2C);
     return d;
-}
-
-// 0x801DAA74
-// If the owner pointer at a+0x4C matches the owner of b's node (+0x48) and the node type at
-// +0x10 is 1 or 2, calls RenderObjectWorld_RemoveLight on them.
-void fn_801DAA74(u8* a, u8* b) {
-    u8* owner;
-    u8* node;
-    s16 type;
-
-    owner = *(u8**)(a + 0x4C);
-    if (owner == NULL) {
-        return;
-    }
-    node = *(u8**)(b + 0x48);
-    if (node == NULL) {
-        return;
-    }
-    if (RenderObjectWorld_FromLightList(*(u8**)(node + 0xC)) != owner) {
-        return;
-    }
-    type = *(s16*)(node + 0x10);
-    if (type == 1 || type == 2) {
-        RenderObjectWorld_RemoveLight(owner, node);
-    }
-}
-
-// 0x801DC3AC
-// Returns 1 unless kind is not 0xF/0x10 and the hook at lbl_805FB874 rejects it.
-s32 fn_801DC3AC(s32 kind) {
-    s32 result = 1;
-    void* hook;
-
-    if (kind != 0xF && kind != 0x10) {
-        s32 ok = 0;
-        hook = *(void**)lbl_805FB874;
-        if (hook != NULL && ((s32 (*)(s32))hook)(kind) != 0) {
-            ok = 1;
-        }
-        if (ok == 0) {
-            result = 0;
-        }
-    }
-    return result;
-}
-
-// 0x801DC4D4
-// Returns 1 for a fixed set of kinds; any other kind asks the hook at lbl_805FB878.
-s32 fn_801DC4D4(s32 kind) {
-    s32 result = 0;
-
-    switch (kind) {
-    case 0x2: case 0x3: case 0x4: case 0x5: case 0x6:
-    case 0x11: case 0x20: case 0x28: case 0x2A:
-        result = 1;
-        break;
-    default:
-        if (*(void**)lbl_805FB878 != NULL && ((s32 (*)(s32))*(void**)lbl_805FB878)(kind) != 0) {
-            result = 1;
-        }
-        break;
-    }
-    return result;
 }
 
 // 0x801DFAE0

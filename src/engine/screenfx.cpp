@@ -1137,3 +1137,86 @@ void Beam_DrawQueued(u8* arg0) {
     }
 }
 }
+
+extern f32 lbl_805FF228;
+
+extern f32 lbl_805FF22C;
+
+extern "C" void Fader_Start(u8, f32);
+
+// 0x80156ABC
+extern "C" void fn_80156ABC(void) {}
+
+// 0x80157320
+extern "C" void fn_80157320(void) {}
+
+extern "C" {
+// 0x8015FD48
+// out = (f32)v (signed int to float).
+void fn_8015FD48(f32* out, s32 v) {
+    *out = (f32)v;
+}
+}
+
+// Clamps *src into [lbl_805FF22C, lbl_805FF228] (NaN gives the low bound), stores the result and returns it.
+// 0x8015FD74
+extern "C" f32 fn_8015FD74(u8* a3, u8* a4) {
+    f32 v = *(f32*)a4;
+    f32 r;
+    if (!(v >= lbl_805FF22C)) r = lbl_805FF22C;
+    else if (v <= lbl_805FF228) r = v;
+    else r = lbl_805FF228;
+    *(f32*)a3 = r;
+    return r;
+}
+
+// 0x80160030
+extern "C" void fn_80160030(u8* dst, u8* a) {
+    f32 s = *(f32*)a + *(f32*)(a + 0x4);
+    s = *(f32*)(a + 0x8) + s;
+    s = *(f32*)(a + 0xC) + s;
+    *(f32*)dst = s;
+}
+
+// 0x8016DAE8
+extern "C" void fn_8016DAE8(void) {
+    lbl_805FB630 = -1;
+}
+
+// 0x8016EB20
+// Returns its argument unchanged (the original leaves it in r3).
+extern "C" u8* fn_8016EB20(u8* a3) {
+    return a3;
+}
+
+// 0x8016EB4C
+extern "C" u8* fn_8016EB4C(u8* a3) {
+    return a3 + 0x18;
+}
+
+extern "C" {
+// 0x80174A24
+// Writes v to *p, then writes the byte-swapped v (asm stores both, in that order).
+void fn_80174A24(u8* p, u32 v) {
+    u32 s = (v << 24) | ((v & 0xFF00u) << 8) | ((v >> 8) & 0xFF00u) | (v >> 24);
+    *(u32*)(p + 0x0) = v;
+    *(u32*)(p + 0x0) = s;
+}
+}
+
+// 0x801D663C
+void InitFader(s32 a3, f32 f1) {
+    Fader_Start(a3 != 0, f1);
+}
+
+// 0x801D7900
+extern "C" void fn_801D7900(u8* dst, u8* src) {
+    u32 w = *(u32*)src;
+    f32 v1 = *(f32*)(src + 0x4);
+    f32 v2 = *(f32*)(src + 0x8);
+    f32 v3 = *(f32*)(src + 0xC);
+    *(u32*)dst = w;
+    *(f32*)(dst + 0x4) = v1;
+    *(f32*)(dst + 0x8) = v2;
+    *(f32*)(dst + 0xC) = v3;
+}
