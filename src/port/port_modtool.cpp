@@ -628,6 +628,26 @@ const u8* LevelPicture(const Doc* d) {
     return d->raw.data() + s.offset + 0x1A80;
 }
 
+// The fog of a level's zone, as the game applies it (fn_80133E60, ZoneLightAppend, Fog_ApplyRecord): its slot in the header
+// block (LEVEL_HEADER_SLOTS, a slot every gZoneResourceSize bytes) holds the colour at +0x30 and the range at +0x40 / +0x44,
+// used when +0x18 is set. The game blends the slots of the zones around the player; the tool takes the shown zone's.
+bool LevelFog(const Doc* d, int zone, f32* fog) {
+    SirSection s = {};
+    if (zone < 0 || !SirContainerSection(d->raw.data(), (u32)d->raw.size(), 0, &s) || s.type != -1 || (u64)s.offset + s.size > d->raw.size())
+        return false;
+    const u8* h = d->raw.data() + s.offset;
+    if (s.size < LEVEL_HEADER_SLOTS + 0x118) return false;
+    const u32 first = Be32(h + LEVEL_HEADER_SLOTS + 0x114);   // World_LayoutZoneTables: each slot's first table at slot + 0x140
+    u32 stride = 0;
+    for (u32 k = LEVEL_SLOT_MIN_SIZE; k <= LEVEL_SLOT_MAX_SIZE && !stride; k += 4)
+        if ((u64)LEVEL_HEADER_SLOTS + k + 0x118 <= s.size && Be32(h + LEVEL_HEADER_SLOTS + k + 0x114) == first + k) stride = k;
+    if (!stride || (u64)LEVEL_HEADER_SLOTS + (u64)(zone + 1) * stride > s.size) return false;
+    const u8* slot = h + LEVEL_HEADER_SLOTS + zone * stride;
+    if (!Be32(slot + 0x18)) return false;
+    for (int k = 0; k < 6; k++) { u32 w = Be32(slot + 0x30 + k * 4); memcpy(&fog[k], &w, 4); }   // colour, start, end
+    return fog[5] > fog[4] && fog[4] >= 0;
+}
+
 const u8* RoomLight(void) {
     static std::vector<u8> room;
     static BOOL tried;
@@ -1328,6 +1348,8 @@ void DrawModel(Tool* t) {
         f32 uv[4];
         MtCamera vc = t->cam;
         if (!aPart) vc.glow = false;                       // the room's glow is the Monster Constructor's
+        f32 fog[6];
+        MtGameViewSetFog(level && t->cam.room && LevelFog(d, d->secs[n.a].type, fog) ? fog : NULL);
         pic = MtGameViewShow(t->view, t->dev, t->ctx, zb, zs, z, t->batch, w, h, vc, d->part ? t->openPath.c_str() : NULL,
                              !t->cam.room ? NULL : aPart ? RoomLight() : level ? LevelPicture(d) : NULL, uv, &why);
         if (pic) { uv0 = ImVec2(uv[0], uv[1]); uv1 = ImVec2(uv[2], uv[3]); }

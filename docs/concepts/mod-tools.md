@@ -179,8 +179,14 @@ else as `#index` / hex, the same spellings the patch format accepts.
   level's picture settings (header section +0x1A80) and settles the exposure as `ColorRampFade_Update` does, from the
   picture at 48x36 (`PORT_MODTOOL_EXPOSURE_LOG=1` prints it). `PORT_MODTOOL_CAMERA` (16 hex words: the game camera's
   +0x90..+0xBC, +0x180, +0x184, +0x194, +0x198) puts the view at an in-game camera, and `PORT_MODTOOL_PICTURE=<png>`
-  saves the game view itself, for side-by-side checks with `--screenshot`. Not yet: entities, effects and the other
-  zone's lights (sconces), some items drawn white (pipes, railing in the Grand Hall), the free map's teal grade.
+  saves the game view itself, for side-by-side checks with `--screenshot` (without `--no-wide-3d`, whose 4:3 view is
+  stretched). Each frame starts from the game's frame state (`RendBeginFrame`: one lit colour channel, the materials'
+  shadow flags cleared), without which type 0 materials (pipes, railings, the chandelier) drew unlit white. The camera
+  gets its frustum (`fn_8016E304`), so the scene lists cull as in play. The shown zone's fog comes from its slot in the
+  header block (+0x30 colour, +0x40 / +0x44 range, used when +0x18 is set; the game blends the slots around the player),
+  as `Fog_ApplyRecord` sets it, and the frame clears to it: the village's teal. Not yet: entities (doors, the safe),
+  the zone's placed effects (the sconces' flames and halos, candle glows: `WorldOnZoneLoaded`, the particle system),
+  the animated texture matrices of materials (the flicker of the lightmaps, the pipes' scroll), zone 0's sky.
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 
 ## `.part` viewer (step 3)
