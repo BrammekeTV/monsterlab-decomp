@@ -49,7 +49,7 @@ void  SessionReenable(u8* session, s32 id);
 
 s32 WorldGetPhase(void*);  // 0x800D83A8
 
-void  fn_80016FD0(void* c, int animate);
+void  Character_ShowNodePrompt(void* c, int animate);
 
 void  fn_80044F20(void);
 
@@ -3224,7 +3224,7 @@ void SetJunctionState(u32 a0, u32 /*0x06*/ a1) {
         if ((*(u32*)(*(u8**)(chr + 4) + 0x1C) & 0x10) && chr != NULL) {
             u8* path = *(u8**)(chr + 0xA00);
             if (path != NULL && a0 == (u32)PathGetNodeId(path)) {
-                if (a1 != 0) fn_80016FD0(chr, 0);
+                if (a1 != 0) Character_ShowNodePrompt(chr, 0);
                 else ExplorationPromptClear(0);
             }
         }
@@ -3241,7 +3241,7 @@ void SetJunctionText(u32 a0, u32 /*0x11*/ a1) {
         PathSetNodeText((u8*)&ref, (s32)a1);
         u8* chr = PLAYER;
         if (chr != NULL && a0 == (u32)PathGetNodeId(*(u8**)(chr + 0xA00))) {
-            fn_80016FD0(chr, 0);
+            Character_ShowNodePrompt(chr, 0);
         }
         ObjRefDtor((u8*)&ref, -1);
     }

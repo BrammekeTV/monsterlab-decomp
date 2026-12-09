@@ -13,7 +13,7 @@ u8*   Experiment_ApplyLevelCamera(void);                                     // 
 
 f32   AngleShortestDelta(f32 a, f32 b);                             // 0x800DB844
 void  FollowCamera_SetState(u8* p, s32 mode);                          // 0x800E03F0
-void  fn_800E084C(u8* p);                                    // 0x800E084C
+void  FollowCamera_AvoidScenery(u8* p);                                    // 0x800E084C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);  // 0x80146180
 f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);   // 0x801F5E94
 void  fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);   // 0x801F5F28
@@ -260,7 +260,7 @@ void fn_800E0C70(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x98) = n.x;
     *(f32*)(arg0 + 0x9c) = n.y;
     *(f32*)(arg0 + 0xa0) = n.z;
-    fn_800E084C(arg0);
+    FollowCamera_AvoidScenery(arg0);
 }
 
 }   // extern "C"

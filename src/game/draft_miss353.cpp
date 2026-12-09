@@ -387,7 +387,7 @@ void fn_801E3CFC(u8* obj) {
     f32 ext[3];
     f32 boxMin[3];
     f32 boxMax[3];
-    // The query record of fn_80139684 (0x6C bytes, as in fn_800D91A8): sixteen floats cleared, 0 at +0x50, 4 at
+    // The query record of fn_80139684 (0x6C bytes, as in CameraCollision_CollectTriangles): sixteen floats cleared, 0 at +0x50, 4 at
     // +0x54, five zero words from +0x58. The sweep writes up to +0x4C and reads the two words; three floats here
     // let it write over the neighbouring locals on the PC. The first three floats are the resolved offset.
     u8 rec[0x6C];

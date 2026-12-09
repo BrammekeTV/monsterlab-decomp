@@ -17,9 +17,9 @@ extern "C" {
 void operator_delete(void* p);                                       // 0x801D426C
 void fn_800DE28C(u8* out, u8* cam, f32 height);                      // 0x800DE28C
 f32  Actor_GroundHeightBelow(u8* obj);                                           // 0x800DE2AC
-void fn_800DA8F0(u8* query, u8* result);                             // 0x800DA8F0
-void fn_800E15AC(u8* self, f32 dt);                                  // 0x800E15AC
-void fn_800E1FE0(u8* self, f32* pos, f32 dt);                        // 0x800E1FE0
+void CameraCollision_Query(u8* query, u8* result);                             // 0x800DA8F0
+void FollowCamera_Step(u8* self, f32 dt);                                  // 0x800E15AC
+void FollowCamera_SmoothPosition(u8* self, f32* pos, f32 dt);                        // 0x800E1FE0
 f32  fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);    // 0x801F5E94
 f64  fn_8033F1F8(f64 x);                                             // 0x8033F1F8 (MSL asin)
 f32  fn_8033F1FC(f32 y, f32 x);                                      // 0x8033F1FC (MSL atan2)
@@ -37,7 +37,7 @@ typedef void (*ObjSetFn)(u8* obj, s32 v);
 typedef u32  (*ObjFlagsFn)(u8* obj);
 typedef BOOL (*ObjBoolFn)(u8* obj);
 
-// The query and result blocks of the camera collision (fn_800DA8F0), built on the stack.
+// The query and result blocks of the camera collision (CameraCollision_Query), built on the stack.
 struct CamQuery {
     Vec3 from;      // 0x00
     Vec3 to;        // 0x0C
@@ -75,7 +75,7 @@ extern "C" u8* FollowCamera_Delete(u8* self, s32 del) {
 // Moves the height above the followed object (+0x48) towards its wanted value: between 1.3
 // and 0.6 (0.3 in mode 1) by the object's ground value (Actor_GroundHeightBelow) over 3, or 1.3 while
 // bit 8 of slot 0x7C of the object at gScriptCtx+4 is set.
-extern "C" void fn_800E054C(u8* self, f32 dt) {
+extern "C" void FollowCamera_UpdateHeight(u8* self, f32 dt) {
     f32 a = 1.3f;
     f32 b = 0.6f;
     if (*(s32*)(self + 0xD4) == 1) {
@@ -108,7 +108,7 @@ extern "C" void fn_800E054C(u8* self, f32 dt) {
 // position (+0xC) is pushed that way by twice the offset times the speed of the followed
 // object (vector at +0x770). A second query from the free point to the position gives the
 // final position; the target point becomes that position plus 5 along the direction.
-extern "C" void fn_800E084C(u8* self) {
+extern "C" void FollowCamera_AvoidScenery(u8* self) {
     CamQuery q;
     CamResult r;
     Vec3 dir = { *(f32*)(self + 0x98), *(f32*)(self + 0x9C), *(f32*)(self + 0xA0) };
@@ -127,7 +127,7 @@ extern "C" void fn_800E084C(u8* self) {
     q.to.x = *(f32*)(self + 0x24);
     q.to.y = *(f32*)(self + 0x28);
     q.to.z = *(f32*)(self + 0x2C);
-    fn_800DA8F0((u8*)&q, (u8*)&r);
+    CameraCollision_Query((u8*)&q, (u8*)&r);
     Vec3 freePoint = r.pos;
     if (*(s32*)(self + 0xD4) == 0) {
         f32 dx = freePoint.x - *(f32*)(self + 0x24);
@@ -152,7 +152,7 @@ extern "C" void fn_800E084C(u8* self) {
     q.to.z = *(f32*)(self + 0x14);
     q.b20 = 1;
     q.f1C = 1.3962634f;
-    fn_800DA8F0((u8*)&q, (u8*)&r);
+    CameraCollision_Query((u8*)&q, (u8*)&r);
     *(f32*)(self + 0xC)  = r.pos.x;
     *(f32*)(self + 0x10) = r.pos.y;
     *(f32*)(self + 0x14) = r.pos.z;
@@ -170,7 +170,7 @@ extern "C" void fn_800E084C(u8* self) {
 // of the camera's transform when `fromCamera` is set, else from the vector (-0, 3, 0); the
 // pitch is 0.5236 plus 0.6 times the tilt of the up vector along that yaw, the distance stays
 // what it was (+0x70). The position is the target minus that offset, then corrected by the
-// collision (fn_800E084C).
+// collision (FollowCamera_AvoidScenery).
 extern "C" void FollowCamera_Reset(u8* self, s32 fromCamera) {
     u8* c = gScriptCtx;
     u8* o = *(u8**)(c + 0x4);
@@ -236,7 +236,7 @@ extern "C" void FollowCamera_Reset(u8* self, s32 fromCamera) {
     *(f32*)(self + 0x98) = n.x;
     *(f32*)(self + 0x9C) = n.y;
     *(f32*)(self + 0xA0) = n.z;
-    fn_800E084C(self);
+    FollowCamera_AvoidScenery(self);
     *(f32*)(self + 0x18) = *(f32*)(self + 0xC);
     *(f32*)(self + 0x1C) = *(f32*)(self + 0x10);
     *(f32*)(self + 0x20) = *(f32*)(self + 0x14);
@@ -250,7 +250,7 @@ extern "C" void FollowCamera_Reset(u8* self, s32 fromCamera) {
 // Wanted distance (+0x6C): 3.2 in mode 1, else 12.5 (the original adds -0.3 times 0 / 5),
 // mixed with the distance at +0xC4 by its weight at +0xC8 (1 or more: only +0xC4). The
 // distance (+0x70) moves towards it.
-extern "C" void fn_800E2B8C(u8* self, f32 dt) {
+extern "C" void FollowCamera_UpdateDistance(u8* self, f32 dt) {
     *(f32*)(self + 0x6C) = 12.5f;
     if (*(s32*)(self + 0xD4) == 1) {
         *(f32*)(self + 0x6C) = 3.2f;
@@ -269,22 +269,22 @@ extern "C" void fn_800E2B8C(u8* self, f32 dt) {
 
 // 0x800E2C50
 // Slot 0xC: the camera position and view direction of this frame. Updates the height and the
-// distance, puts the target point above the followed object, steps the angles (fn_800E15AC)
+// distance, puts the target point above the followed object, steps the angles (FollowCamera_Step)
 // and, unless the followed object's slot 0x4C is set with the value 1 at its +0x78C or the
-// frame time is (almost) zero, the position (fn_800E1FE0); else the position of the last frame
+// frame time is (almost) zero, the position (FollowCamera_SmoothPosition); else the position of the last frame
 // is kept. `dir` is the unit vector from the position to the target; `pos` is given 0.8 back
 // along it. Always returns 1.
 //
 // The original also builds an unused collision query and result on its stack here
 // (fn_800E0BCC, fn_800E0C28); they are left out.
 extern "C" s32 FollowCamera_Update(u8* self, f32* pos, f32* dir, f32 dt) {
-    fn_800E054C(self, dt);
-    fn_800E2B8C(self, dt);
+    FollowCamera_UpdateHeight(self, dt);
+    FollowCamera_UpdateDistance(self, dt);
     u8* c = gScriptCtx;
     Vec3 p;
     fn_800DE28C((u8*)&p, *(u8**)(c + 0x8), *(f32*)(self + 0x48));
     Vec3Copy((Vec3*)(self + 0x24), &p);
-    fn_800E15AC(self, dt);
+    FollowCamera_Step(self, dt);
     u8* obj = *(u8**)(*(u8**)(c + 0x8) + 0x2C0);
     BOOL move = FALSE;
     if (obj != NULL) {
@@ -293,7 +293,7 @@ extern "C" s32 FollowCamera_Update(u8* self, f32* pos, f32* dir, f32 dt) {
         }
     }
     if (move && dt > 0.0001f) {
-        fn_800E1FE0(self, pos, dt);
+        FollowCamera_SmoothPosition(self, pos, dt);
     } else {
         Vec3Copy((Vec3*)pos, (Vec3*)(self + 0x18));
     }

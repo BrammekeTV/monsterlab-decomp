@@ -1,5 +1,5 @@
-// Camera follow state: the per-frame step (fn_800E15AC) and the smoothing of the output
-// position (fn_800E1FE0). Original: 0x800E15AC, 0x800E1FE0 (auto_03_800E02A8_text.s)
+// Camera follow state: the per-frame step (FollowCamera_Step) and the smoothing of the output
+// position (FollowCamera_SmoothPosition). Original: 0x800E15AC, 0x800E1FE0 (auto_03_800E02A8_text.s)
 #include "types.h"
 #include <math.h>
 
@@ -10,7 +10,7 @@ f32  fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);             //
 void fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
 void fn_800E0688(u8* self, f32 dt);                                           // 0x800E0688 (not decompiled)
 void fn_800E0C70(u8* self, f32 dt);                                           // 0x800E0C70 (not decompiled)
-void fn_800E084C(u8* self);                                                   // 0x800E084C (camera_follow.cpp)
+void FollowCamera_AvoidScenery(u8* self);                                                   // 0x800E084C (camera_follow.cpp)
 }
 
 typedef void (*FollowVFn)(u8* self, s32 arg);
@@ -89,12 +89,12 @@ static f32 TurnStep(f32 angle, f32 want, f32 rate, f32 dt) {
 // Mode 1: the wanted yaw (+0x5C, advanced by the rate +0x50 * dt and wrapped) is approached by
 // the yaw (+0x4C) at 4 rad/s at most; the rate (+0x50) is approached towards 0 (word +0x54
 // 0, or 1 with a negative rate, or 2 with a positive one) or just limited to +-2;
-// fn_800E0688 is run, the camera is placed as in mode 0, and fn_800E084C keeps it out of the
+// fn_800E0688 is run, the camera is placed as in mode 0, and FollowCamera_AvoidScenery keeps it out of the
 // scenery.
 // Mode 2: only fn_800E0C70.
 // Mode 3: as mode 1 at 5 rad/s, no fn_800E0688, and the pitch (+0x68) also approaches +0x64.
 // Other modes do nothing.
-extern "C" void fn_800E15AC(u8* self, f32 dt) {
+extern "C" void FollowCamera_Step(u8* self, f32 dt) {
     if (*(f32*)(self + 0x74) > 1.0f) {
         (*(FollowVFn*)(*(u8**)self + 0x10))(self, 0);
     }
@@ -139,7 +139,7 @@ extern "C" void fn_800E15AC(u8* self, f32 dt) {
             *(f32*)(self + 0x68) = WrapAngle(pitch);
         }
         FollowPlace(self, true);
-        fn_800E084C(self);
+        FollowCamera_AvoidScenery(self);
     } else if (mode == 2) {
         fn_800E0C70(self, dt);
     }
@@ -155,7 +155,7 @@ extern "C" void fn_800E15AC(u8* self, f32 dt) {
 // position to the previous target (+0x30), then it is approached towards the position as above.
 // In every case the result goes to `pos` and, when dt > 0.001, the velocity (+0x3C, three
 // floats) is (result - previous position) / dt, else 0. Other modes do nothing.
-extern "C" void fn_800E1FE0(u8* self, f32* pos, f32 dt) {
+extern "C" void FollowCamera_SmoothPosition(u8* self, f32* pos, f32 dt) {
     s32 mode = *(s32*)(self + 0xD4);
     if (mode < 0 || mode > 3) {
         return;
