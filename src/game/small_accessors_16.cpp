@@ -3,11 +3,6 @@
 // pointers are 32-bit). Float returns are the value the PowerPC code loads into f1.
 #include "types.h"
 
-// 0x800B9914
-extern "C" f32 fn_800B9914(u8* a3) {
-    return *(f32*)(a3 + 0x29C);
-}
-
 // 0x800C9FB8
 extern "C" f32 fn_800C9FB8(u8* a3) {
     return *(f32*)(a3 + 0x0);
@@ -16,11 +11,6 @@ extern "C" f32 fn_800C9FB8(u8* a3) {
 // 0x800CA288
 extern "C" f32 fn_800CA288(u8* a3) {
     return *(f32*)(a3 + 0x8);
-}
-
-// 0x800B71A8
-extern "C" f32 fn_800B71A8(u8* a3) {
-    return *(f32*)(a3 + 0x2F0);
 }
 
 // 0x8009F5A8
@@ -51,20 +41,4 @@ extern "C" void fn_8008C8C8(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x4C0) = *(f32*)(a4 + 0x0);
     *(f32*)(a3 + 0x4C4) = *(f32*)(a4 + 0x4);
     *(f32*)(a3 + 0x4C8) = *(f32*)(a4 + 0x8);
-}
-
-// 0x800B5B20
-extern "C" void fn_800B5B20(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x2C) = f1;
-    *(s32*)(a3 + 0x0) = 1;
-}
-
-// 0x800B79D8
-extern "C" void fn_800B79D8(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x264) = *(f32*)(a3 + 0x264) + f1;
-}
-
-// 0x800B7C64
-extern "C" void fn_800B7C64(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x264) = *(f32*)(a3 + 0x264) + f1;
 }

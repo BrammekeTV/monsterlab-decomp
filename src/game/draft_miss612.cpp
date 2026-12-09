@@ -12,7 +12,6 @@ extern "C" {
 struct ScopedLock { u8 pad[4]; };
 
 extern "C++" u8 gWorldState[];
-extern "C++" void* gVoiceSfxHandle;
 
 extern u8 gParticleEffectMgr[];
 
@@ -23,17 +22,9 @@ extern f32 lbl_805FDC70;
 extern f32 lbl_805FDC74;
 extern f32 lbl_803462C8[];
 
-extern f32 lbl_805FE178;
-extern f32 lbl_805FE194;
-extern f32 lbl_805FE198;
-extern f32 lbl_805FE19C;
-extern f32 lbl_805FE1A0;
-
 extern f32 lbl_80346388[];
 extern f32 lbl_80346478[];
 extern f32 lbl_80346488[];
-
-extern f32 lbl_803460A8[];
 
 // Virtual / slot calls: `(*(Fn*)(*(u8**)obj + OFF))(obj, ...)`, or the object-field form used
 // where the asm loads the slot base straight from a field (no extra dereference).
@@ -49,8 +40,6 @@ extern "C" {
 
 f32   TrackRing_GetTotalLength(u8* arg0);                                                  // 0x800C3E84
 void* CharacterFind(s32 id);                                                // 0x800E876C
-
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                // 0x80209E70
 
 s32   Experiment_GetGrade(void* ray);                                                // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                                          // 0x801F5384
@@ -70,11 +59,6 @@ void  AstralRift_SpinRings(u8* p, f32 dt);                                      
 void  AstralAvatar_Update(void* h, f32 t);                                            // 0x8009C618
 void  fn_800C176C(f32* out, u8* obj);                                         // 0x800C176C
 u8*   World_FindObjectKind15(u32 a0);                                                    // 0x800E4D7C
-
-void* MemAllocCounted(s32 n);                                                     // 0x801D40E0
-u8*   AudioListeners_Reset(u8* v);                                                   // 0x80209814
-
-s32 fn_800B66F0(u8* p, s32 mode);                                           // 0x800B66F0
 
 // 0x8009A7C4
 // Sets up the spawn/locator state: three effect spawns at the locators, the picked
@@ -153,49 +137,6 @@ void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
     AstralRift_UpdatePickupSpawn(arg0, farg0);
     AstralAvatar_Update(*(void**)(arg0 + 0x198), farg0);
     AstralRift_SpinRings(arg0, farg0);
-}
-
-// 0x800B68C0
-// Adjusts the value at +0x2A0 by the event amount (arg1 2 = add, 1 = subtract), decays it,
-// fires a sound on a large jump, and syncs +0x2A4 to it.
-void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
-    if (arg1 == 2) {
-        *(f32*)(arg0 + 0x2A0) = *(f32*)(arg0 + 0x2A0) + farg0 * farg1;
-    } else if (arg1 == 1) {
-        *(f32*)(arg0 + 0x2A0) = *(f32*)(arg0 + 0x2A0) - farg0 * farg1;
-    }
-    f32 v = *(f32*)(arg0 + 0x2A0);
-    v = v - (lbl_805FE194 * v * farg1);
-    *(f32*)(arg0 + 0x2A0) = v;
-    s32 r0 = 0;
-    if (v > lbl_805FE198 && v < lbl_805FE19C) r0 = 1;
-    if (r0 != 0) *(f32*)(arg0 + 0x2A0) = lbl_805FE178;
-
-    s32 r3 = fn_800B66F0(arg0, 0);
-    if (r3 == 0 && *(f32*)(arg0 + 0x2A0) != lbl_805FE178) {
-        f32 v2 = *(f32*)(arg0 + 0x2A0);
-        s32 idx = Experiment_GetGrade(0);
-        v2 = v2 - (farg1 * (v2 * lbl_803460A8[idx]));
-        *(f32*)(arg0 + 0x2A0) = v2;
-        s32 r0b = 0;
-        if (v2 > lbl_805FE198 && v2 < lbl_805FE19C) r0b = 1;
-        if (r0b != 0) *(f32*)(arg0 + 0x2A0) = lbl_805FE178;
-    }
-
-    f32 a4 = *(f32*)(arg0 + 0x2A4);
-    f32 a0 = *(f32*)(arg0 + 0x2A0);
-    if ((a4 * a0) < lbl_805FE178 && fabsf(a0 - a4) > lbl_805FE1A0) {
-        if (gVoiceSfxHandle == NULL) {
-            void* h = MemAllocCounted(1);
-            if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
-            gVoiceSfxHandle = h;
-        }
-        PlaySound(0x42A93043U, 0, 0, 0, 0, 1);
-    }
-    f32 cur = *(f32*)(arg0 + 0x2A0);
-    if (fabsf(cur - *(f32*)(arg0 + 0x2A4)) > lbl_805FE1A0) {
-        *(f32*)(arg0 + 0x2A4) = cur;
-    }
 }
 
 // 0x800C2AB0

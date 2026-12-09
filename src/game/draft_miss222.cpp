@@ -29,8 +29,6 @@ extern f32 lbl_805FD198;          // 0x805FD198 (float constant)
 extern f32 lbl_805FD19C;          // 0x805FD19C (float constant)
 extern f32 lbl_805FD1A0;          // 0x805FD1A0 (float constant)
 extern f32 lbl_805FDE98;          // 0x805FDE98 (float constant)
-extern f32 lbl_805FE208;          // 0x805FE208 (float constant)
-extern f32 lbl_805FE20C;          // 0x805FE20C (float constant)
 
 extern "C" {
 
@@ -72,36 +70,6 @@ s32 fn_800A4320(u8* arg0, f32* arg1) {
         }
     }
     return 0;
-}
-
-// 0x800B999C
-// Stores the flag byte at +0x2A9 (cleared when the byte at +0x2A8 is 0). When arg2 is set and
-// a current entry exists, writes the chosen float (1.0 or 0.0 by the flag) to +0x2AC and to the
-// entry's sub-record at +0x44.
-void fn_800B999C(u8* arg0, s32 arg1, s32 arg2) {
-    f32 v;
-    s32 idx;
-    u8* rec;
-    u8* sub;
-
-    *(u8*)(arg0 + 0x2A9) = (u8)arg1;
-    if (*(u8*)(arg0 + 0x2A8) == 0) {
-        *(u8*)(arg0 + 0x2A9) = 0;
-    }
-    if (arg2 == 0) return;
-
-    if (*(u8*)(arg0 + 0x2A9) != 0) {
-        v = lbl_805FE20C;
-    } else {
-        v = lbl_805FE208;
-    }
-    idx = *(s32*)(arg0 + 0x278);
-    if (idx == -1) return;
-
-    *(f32*)(arg0 + 0x2AC) = v;
-    rec = *(u8**)(arg0 + 0x264 + idx * 4);
-    sub = *(u8**)(rec + 0x90);
-    *(f32*)(sub + 0x44) = v;
 }
 
 // 0x80107120

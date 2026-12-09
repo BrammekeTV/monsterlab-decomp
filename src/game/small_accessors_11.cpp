@@ -62,8 +62,3 @@ extern "C" s32 fn_801EE4FC(u8* a3) {
 extern "C" s32 fn_801EE504(u8* a3) {
     return *(s32*)(a3 + 0x8);
 }
-
-// 0x801FA0A0
-extern "C" void fn_801FA0A0(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0xF8) = f1;
-}

@@ -13,17 +13,6 @@ extern "C" void fn_800C176C(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x8) = *(f32*)(record + 0x64);
 }
 
-// 0x800B8A3C
-// Stores a4 at +0x2E0. When a4 is 0 the flag at +0x2E4 becomes -1; when it is 1 the flag becomes 1.
-extern "C" void fn_800B8A3C(u8* a3, s32 a4) {
-    if (a4 == 0) {
-        *(s32*)(a3 + 0x2E4) = -1;
-    } else if (a4 == 1) {
-        *(s32*)(a3 + 0x2E4) = 1;
-    }
-    *(s32*)(a3 + 0x2E0) = a4;
-}
-
 // 0x800C121C
 // Returns the dot product of the vectors a3 and a4 (three floats each), summed as (x0 + x1) + x2.
 extern "C" f32 fn_800C121C(u8* a3, u8* a4) {
