@@ -35,6 +35,14 @@
     "opacity": 1,
     "brightness": 1
   },
+  "fog": {
+    "show": true,
+    "clear": 3,
+    "full": 10,
+    "opacity": 0.92,
+    "drift": 1,
+    "color": "#768294"
+  },
   "levels": {
     "village_level": {"range": 22},
     "swamp_level": {"range": 26}

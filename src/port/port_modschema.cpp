@@ -1272,6 +1272,17 @@ std::string JsonMeaning(const std::string& file, const std::string& key, const s
         {"opacity", "over the panel, 0-1"},
         {"brightness", "the picture's colours times this (0.25-3)"},
     };
+    static const H kFog[] = {          // minimap.json "fog" (port_modmap.h, PortMapFog)
+        {"show", "true: fog of war over what is far from every path and what the level does not model"},
+        {"clear", "game units around every path that stay clear (0-100)"},
+        {"full", "game units from the paths where the fog is thick (more than clear, at most 200)"},
+        {"opacity", "the thick fog's, 0-1"},
+        {"drift", "how fast its clouds drift: 0 still, 1 slow, up to 10"},
+        {"color", "the fog's colour, \"#RRGGBB\" or \"#RRGGBBAA\""},
+    };
+    if (file == "minimap" && parent == "fog")
+        for (const H& h : kFog) if (key == h.key) return h.what;
+    if (file == "minimap" && key == "fog") return "fog of war: far from the paths and where nothing is modelled (needs terrain)";
     if (file == "minimap" && parent == "terrain")
         for (const H& h : kTerrain) if (key == h.key) return h.what;
     if (file == "minimap" && key == "terrain") return "the level seen from above under the map (once per level, kept)";

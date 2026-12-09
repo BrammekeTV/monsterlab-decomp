@@ -99,6 +99,21 @@ look without playing: `PORT_TERRAIN_TEST="village_level -70 -30 54 99 25" PORT_T
 the picture's ground matches); `PORT_TERRAIN_MARK=1` draws a magenta cross into the picture under every node, to see
 the map's marks land on them.
 
+### `fog`: fog of war
+
+Fog lies over what the player never walks to: it thickens with the distance from the nearest path and covers
+whatever the level does not model at all (where the picture above has no ground). Its clouds drift on the minimap;
+on I.G.O.R.'s Map screen they stand still. It needs `terrain`. Every key may be left out.
+
+| Key | Type | Range | Default | Meaning |
+|---|---|---|---|---|
+| `show` | bool | | `true` | draw it |
+| `clear` | number | 0-100 | 3 | game units around every path that stay clear |
+| `full` | number | more than `clear`, at most 200 | 10 | game units from the paths where the fog is thick |
+| `opacity` | number | 0-1 | 0.92 | the thick fog's |
+| `drift` | number | 0-10 | 1 | how fast the clouds drift (0: still) |
+| `color` | string | | `"#768294"` | `"#RRGGBB"` or `"#RRGGBBAA"` |
+
 Sizes and widths are in pixels of the 640 x 480 screen. The level names are the level files' names without `.sir`;
 `PORT_MINIMAP_LOG=1` logs the level the player is in and why the map is shown or hidden.
 

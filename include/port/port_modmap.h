@@ -23,6 +23,14 @@ struct PortMapTerrain {             // "terrain": the level drawn from above und
     f32  opacity = 1;               // "opacity": 0-1, over the panel colour
     f32  brightness = 1;            // "brightness": 0.25-3
 };
+struct PortMapFog {                 // "fog": fog of war over what the player never walks to and what the level does not model
+    bool show = true;               // "show": draw it (it needs the terrain picture: it is where that has no ground)
+    f32  clear = 3;                 // "clear": game units around every path that stay clear (0-100)
+    f32  full = 10;                 // "full": game units from the paths where the fog is thick (more than clear, at most 200)
+    f32  opacity = 0.92f;           // "opacity": the thick fog's, 0-1
+    f32  drift = 1;                 // "drift": how fast its clouds drift, 0 (still) to 10
+    u8   color[4] = {118, 130, 148, 255};   // "color": "#RRGGBB" or "#RRGGBBAA"
+};
 struct PortMapStyle {
     std::string mod;                // the mod the file is from
     int  corner = 2;                // PORT_MINIMAP_TOP_LEFT ... BOTTOM_RIGHT ("corner")
@@ -39,6 +47,7 @@ struct PortMapStyle {
          exit[4] = {124, 255, 124, 255}, landing[4] = {255, 255, 255, 255}, player[4] = {255, 90, 60, 255},
          outline[4] = {0, 0, 0, 255};  // "colors": {"panel": "#RRGGBBAA", ...}
     PortMapTerrain terrain;
+    PortMapFog fog;
     std::vector<PortMapLevel> levels;
 };
 // Reads one minimap.json; FALSE with the line and column in *error.
@@ -51,4 +60,7 @@ void PortModMapReload(void);
 const char* PortModMapMod(void);
 // The minimap.json in use, NULL: none.
 const PortMapStyle* PortModMapStyle(void);
+// The fog of war at world x, y (0 clear .. 1 thick, the style's opacity not in it) at `time` seconds (its clouds
+// drift with time); 0 when there is no fog (none in the style, or no terrain picture yet). The Map screen uses it too.
+f32  PortModMapFog(f32 x, f32 y, f32 time);
 int  PortSelfTestModMap(void);
