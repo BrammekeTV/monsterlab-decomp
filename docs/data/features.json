@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "15:14",
+   "text": "Modders can now rebuild every mod with one command, python tools/mods/build_all.py, which builds the black hole head, the Midnight Hall and the minimap in a few seconds (#618)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "14:41",
    "text": "The first time the game draws a new kind of surface it no longer stutters: the port now remembers which shaders your PC has needed and prepares them in the background at start-up, so the worst frame when entering the village or a battle drops from about 48 ms to about 20 ms (#614). Naming: 39 more functions named and 12 corrected, covering the camera, renderer, memory heap and the Robo-Evolver's round generator (#584)."
   },
