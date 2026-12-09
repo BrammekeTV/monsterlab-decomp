@@ -123,16 +123,6 @@ extern "C" u32 fn_801E2368(u8* a3) {
     return (*(u32*)(a3 + 0x0) & 0xFFu) == 1u ? 1u : 0u;
 }
 
-// 0x801EE144
-// Clears the words at +0x4, +0x8, +0xC and +0x10 and the byte at +0x0.
-extern "C" void fn_801EE144(u8* a3) {
-    *(s32*)(a3 + 0x4) = 0;
-    *(s32*)(a3 + 0x10) = 0;
-    *(u8*)(a3 + 0x0) = 0;
-    *(s32*)(a3 + 0x8) = 0;
-    *(s32*)(a3 + 0xC) = 0;
-}
-
 // 0x801F0050
 // Clears the word at +0x8.
 extern "C" void fn_801F0050(u8* a3) {

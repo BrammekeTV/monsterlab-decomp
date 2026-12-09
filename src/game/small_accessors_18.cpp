@@ -69,11 +69,6 @@ extern "C" void fn_80175C10(u8* a3, f32 f1, f32 f2, f32 f3, f32 f4) {
     *(f32*)(a3 + 0xC) = f4;
 }
 
-// 0x80142EE0
-extern "C" s32 fn_80142EE0(void) {
-    return 0x4000;
-}
-
 // 0x801785A0
 extern "C" s32 fn_801785A0(void) {
     return 0x68;

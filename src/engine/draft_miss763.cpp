@@ -7,18 +7,17 @@
 #include "types.h"
 #include "revolution.h"
 
-extern "C" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
 extern "C++" void ShadowDepthWrite_Disable(void);   // 0x80154358 (defined in small_8015.cpp)
 
 extern "C" {
 void GX_SetClearColor(f32* v);                                          // 0x80148D94
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d); // 0x801487CC
 void GX_ResendVertexDesc(void);                                                 // 0x80149594
-void Rend_NextDisplayList(void);                                                 // 0x8014DE68
+
 void fn_8015428C(s32 a);                                                // 0x8015428C
-void ShadowDepthWrite_Enable(void);                                                 // 0x80154318
+
 void Texture_ProgramGX(u8* a);                                                // 0x8015A39C (the call site also passes r4 = r31 + 4 and f1 = the width, which it ignores)
-s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
+
 void fn_80176D18(u8* p);                                                // 0x80176D18
 void fn_801776C8(f32* m);                                               // 0x801776C8
 void GX_LoadTextureState(u8* p);                                                // 0x80177748
@@ -31,10 +30,8 @@ extern u8   lbl_80375E08[];     // 0x80375E08 (stream writer slots: +0 u16, +4 u
 
 extern u8   gGXCopyFilter;       // 0x805F9212 (copy filter value)
 
-extern s32  sRendCurDL;       // 0x805FB4BC (current viewport index)
-extern s32  sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
 extern u8   gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
-extern u8   gGXShadowMask;       // 0x805FB50D
+
 extern s32  lbl_805FB5C0;       // 0x805FB5C0 (disables the record's pipeline when set)
 extern f32* lbl_805FB5D4;       // 0x805FB5D4 (override matrix block: 20 floats, or NULL)
 }
@@ -61,29 +58,6 @@ static inline s32 ClampS(s32 v, s32 lo, s32 hi) { return v < lo ? lo : (v > hi ?
 static void GxBp(u32 value) {
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = value;
-}
-
-// One XF register-load header plus a single word: opcode 0x10, count - 1 (0), register, value.
-static void GxXf1(u16 reg, u32 value) {
-    GXWGFifo._u8  = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = reg;
-    GXWGFifo._u32 = value;
-}
-
-// The 11-write setup shared by the two line-state variants: 'alt' picks the first register set.
-static void GxStateAlt() {
-    GxBp(0xFE00000F);
-    GxBp(0x00000001);
-    GxXf1(0x103F, 1);
-    GxBp(0xFE003C00);
-    GxBp(0x00000400);
-    GxXf1(0x1010, 0x441);
-    GxBp(0x283C0000);
-    GxBp(0xC008F2A4);
-    GxBp(0xC108E6F0);
-    GxBp(0xC208F80F);
-    GxBp(0xC308F070);
 }
 
 extern "C" {
@@ -255,144 +229,6 @@ void fn_80176E20(u8* a, u8* b) {
     }
     default:
         break;
-    }
-}
-
-// 0x80177940
-// Applies the render state for drawing the record a (arg1 = the draw parameters): first-use setup
-// of the colour / constant registers and the line pipeline, texture or no-texture pipeline choice,
-// then the fog / blend / cull / copy-filter fields of the record.
-void fn_80177940(u8* arg0, u8* arg1) {
-    if (*(u8*)(arg0 + 4) == 0) {
-        f32 sp38 = 0.0f, sp3C = 0.0f, sp40 = 0.0f;
-        f32 sp48 = 0.0f, sp4C = 0.0f, sp50 = 0.0f, sp54 = 0.0f;
-        f32 sp68 = 1.0f, sp6C = 1.0f, sp70 = 1.0f, sp74 = 1.0f;
-        if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1139 > sRendDLFlushedEnd) {
-            Rend_NextDisplayList();
-            DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
-        }
-        if (!(gGXShadowFlags & 1)) {
-            u8 flags = gGXShadowFlags | 1;
-            gGXShadowFlags = flags;
-            if (flags & 2) {
-                GxStateAlt();
-            } else {
-                GxBp(0xFE00000F);
-                GxBp(0);
-                GxXf1(0x103F, 0);
-                GxBp(0xFE003C00);
-                GxBp(0);
-                GxXf1(0x1010, 0x441);
-                GxBp(0x28380000);
-                GxBp(0xC008F2A4);
-                GxBp(0xC108E6F0);
-            }
-            GxXf1(0x100E, ((u32)gGXShadowMask << 2) | 0x742);
-        }
-        s32 c74 = ClampS((s32)(255.0f * sp74), 0, 0xFF);
-        s32 c68 = ClampS((s32)(255.0f * sp68), 0, 0xFF);
-        s32 c6C = ClampS((s32)(255.0f * sp6C), 0, 0xFF);
-        s32 c70 = ClampS((s32)(255.0f * sp70), 0, 0xFF);
-        u32 e2 = (((u32)c74 & 0xFF) << 12) | ((u32)c68 & 0xFF);
-        u32 e3 = 0xE3000000u | ((u32)c70 & 0xFF) | (((u32)c6C & 0xFF) << 12);
-        GxBp(e2 | 0xE2000000u);
-        GxBp(e3);
-        GxBp(e3);
-        GxBp(e3);
-        s32 d38 = ClampS((s32)(255.0f * sp38), -0x400, 0x3FF);
-        s32 d3C = ClampS((s32)(255.0f * sp3C), -0x400, 0x3FF);
-        s32 d40 = ClampS((s32)(255.0f * sp40), -0x400, 0x3FF);
-        GxBp(((u32)d38 & 0x7FF) | 0xF0000u | 0xF000u | 0xE4000000u);
-        u32 e5 = (((u32)d40 & 0x7FF) | 0xE5000000u) & ~0x7FF000u;
-        e5 |= ((u32)d3C << 12) & 0x7FF000u;
-        GxBp(e5);
-        GxBp(e5);
-        GxBp(e5);
-        s32 t48 = (s32)(255.0f * sp48);
-        s32 t4C = (s32)(255.0f * sp4C);
-        s32 t50 = (s32)(255.0f * sp50);
-        s32 t54 = (s32)(255.0f * sp54);
-        u32 r3 = (u32)ClampS(t48, 0, 0xFF);
-        u32 r7 = (u32)ClampS(t4C, 0, 0xFF);
-        u32 r8 = (u32)ClampS(t50, 0, 0xFF);
-        u32 r9 = (u32)ClampS(t54, 0, 0xFF);
-        GxXf1(0x100C, r9 | (r8 << 8) | ((r3 << 24) | (r7 << 16)) | 0xFF);
-    }
-
-    u8* owner = *(u8**)(arg0 + 0);
-    void* tex = *(void**)(owner + 0x1C);
-    if (*(void**)(arg1 + 0x64) != NULL) tex = *(void**)(arg1 + 0x64);
-    if (lbl_805FB5C0 != 0) tex = NULL;
-    if (tex != NULL) {
-        if (*(void**)(owner + 0x3C) != NULL) {
-            GXWGFifo._u8  = 0x10;
-            GXWGFifo._u16 = 0xB;
-            GXWGFifo._u16 = 0x500;
-            GXWGFifo._u32 = 0x3F800000;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0x3F800000;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u32 = 0x3F800000;
-            GXWGFifo._u32 = 0;
-        }
-        if (*(u8*)(arg0 + 0x64) == 0 || *(u8*)(arg0 + 0x65) == 0) {
-            GxBp(0xFE00000F);
-            GxBp(0x80000005);
-        }
-        if (*(u8*)(arg0 + 0x66) == 0 || *(u8*)(arg0 + 0x67) == 0) {
-            GxBp(0xFE000090);
-            GxBp(0x80000090);
-        }
-    } else if (!(gGXShadowFlags & 2)) {
-        u8 flags = gGXShadowFlags | 2;
-        gGXShadowFlags = flags;
-        if (flags & 1) {
-            GxStateAlt();
-        } else {
-            GxBp(0xFE00000F);
-            GxBp(1);
-            GxXf1(0x103F, 1);
-            GxBp(0xFE003C00);
-            GxBp(0);
-            GxXf1(0x100E, 0x442);
-            GxXf1(0x1010, 0x442);
-            GxBp(0x28380040);
-            GxBp(0xC008F8AF);
-            GxBp(0xC108F2F0);
-        }
-    }
-
-    if (*(s32*)(arg0 + 0x54) != 0) {
-        GxBp(0xFE000FE0);
-        GxBp(0x410004A0);
-    }
-    if (*(u8*)(arg0 + 0x58) == 0) ShadowDepthWrite_Enable();
-    if (*(u8*)(arg0 + 0x59) == 0) {
-        GxBp(0xFE000018);
-        GxBp(0x41000018);
-    }
-    if (*(u8*)(arg0 + 0x5A) == 0) fn_8015428C(1);
-    if (*(s32*)(arg0 + 0x5C) != 5) {
-        GxBp(0xFE00000E);
-        GxBp(0x40000006);
-    }
-    if (*(s32*)(arg0 + 0x60) != 2) {
-        u8 flags = gGXShadowFlags;
-        u8 old = gGXCopyFilter;
-        gGXShadowFlags = flags | 8;
-        GxBp(0xFE00C000);
-        GxBp((u32)old << 14);
-        gGXCopyFilter = 2;
-        if (gGXShadowFlags & 8) {
-            GxBp(0xFE00C000);
-            GxBp(2u << 14);
-        }
     }
 }
 

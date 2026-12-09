@@ -2846,3 +2846,563 @@ void VideoGX_PresentFrame(void) {
     fn_80244950();
 }
 }
+
+#include "game/part.h"  // GameDb, gGameDb, TextIdFromHash
+
+extern "C" {
+extern s32  lbl_805FB5C0;       // 0x805FB5C0 (disables the record's pipeline when set)
+
+s32 fn_801EE1F8(u8* a, s32 n);                           // 0x801EE1F8
+
+s32 BumpPool_AllocAligned(s32 a0, s32 a1);                                   // 0x801EFA24
+
+s32 fn_801EFAA4(s32 a0, s32 a1, s32 a2);                                   // 0x801EFAA4
+
+void    fn_801EFB44(void);                                   // 0x801EFB44
+
+s32 BumpPool_Alloc(s32 a0);                                   // 0x801EFB48
+
+s32 fn_801EFBB8(s32 a0, s32 a1);                                   // 0x801EFBB8
+
+void    fn_801EFC28(void);                                   // 0x801EFC28
+}
+
+// Callback table slot 0 of gRendMem: (size, align, type, name, extra) -> block.
+typedef void* (*RendAllocFn)(u32 size, u32 align, s32 type, const char* name, void* extra);
+
+extern "C" {
+void  BufferFree(void* p);                                                  // 0x801D4980
+
+void  operator_delete(void* p);
+
+void Image_TilesToRows(u8* tex, s32 skip);      // 0x8015B19C
+
+extern u8   lbl_8040ADD0[];         // 0x8040ADD0
+
+void     PassStateRecords_Create(void);                                                            // 0x80182A1C
+
+void     fn_8017A56C(void);                                                            // 0x8017A56C
+}
+
+static inline s32 ClampS(s32 v, s32 lo, s32 hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+// One XF register-load header plus a single word: opcode 0x10, count - 1 (0), register, value.
+static void GxXf1(u16 reg, u32 value) {
+    GXWGFifo._u8  = 0x10;
+    GXWGFifo._u16 = 0;
+    GXWGFifo._u16 = reg;
+    GXWGFifo._u32 = value;
+}
+
+// The 11-write setup shared by the two line-state variants: 'alt' picks the first register set.
+static void GxStateAlt() {
+    GxBp(0xFE00000F);
+    GxBp(0x00000001);
+    GxXf1(0x103F, 1);
+    GxBp(0xFE003C00);
+    GxBp(0x00000400);
+    GxXf1(0x1010, 0x441);
+    GxBp(0x283C0000);
+    GxBp(0xC008F2A4);
+    GxBp(0xC108E6F0);
+    GxBp(0xC208F80F);
+    GxBp(0xC308F070);
+}
+
+extern "C" {
+// Bits per pixel of a GX texture format (0 for formats without a plain size).
+static s32 TexFmtBits(u32 fmt) {
+    static const u8 kBits[25] = { 16, 16, 16, 32, 4, 8, 0, 0, 4, 8, 8, 4, 8,
+                                  8, 4, 4, 8, 8, 16, 16, 16, 16, 32, 16, 32 };
+    return fmt > 0x18 ? 0 : kBits[fmt];
+}
+}
+
+// 0x80142EE0
+extern "C" s32 fn_80142EE0(void) {
+    return 0x4000;
+}
+
+// 0x8014977C
+extern "C" void fn_8014977C(f32) {}
+
+// 0x801497AC
+extern "C" void fn_801497AC(void) {}
+
+extern "C" {
+// 0x801497B0
+// Scales farg0 by lbl_805FF0FC, clamps the integer to [6, 255] and writes the BP command pair.
+void fn_801497B0(f32 farg0) {
+    f32 t = lbl_805FF0FC * farg0;
+    s32 v = (s32)t;
+
+    if (v < 6) {
+        v = 6;
+    } else if (v > 0xFF) {
+        v = 0xFF;
+    }
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = 0xFE0000FFU;
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = (u32)(u8)v | 0x22000000U;
+}
+
+// 0x8014ACCC
+// Computes the size of a texture image of format fmt (0..0x18) and size w x h: rounds w/h up to
+// the format's block size, then returns the row stride (outStride), total byte size (outSize)
+// and the rounded dimensions. mode selects the layout variant (0..6; others use the default).
+// A non-positive w or h zeroes all outputs.
+void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH) {
+    s32 stride;
+    s32 size;
+    if (w < 1 || h < 1) {
+        if (outStride) *outStride = 0;
+        if (outSize) *outSize = 0;
+        if (outW) *outW = 0;
+        if (outH) *outH = 0;
+        return;
+    }
+    switch (mode > 6 ? 0 : mode) {
+    case 1:
+        if ((u32)fmt <= 10) {
+            switch (fmt) {
+            case 0: case 1: case 2: w = (w + 7) & ~7; break;
+            case 3: w = (w + 3) & ~3; break;
+            case 4: w = (w + 0x1F) & ~0x1F; break;
+            case 5: w = (w + 0xF) & ~0xF; break;
+            case 8: w = (w + 7) & ~7; h = (h + 3) & ~3; break;
+            case 9: case 10: w = (w + 3) & ~3; h = (h + 3) & ~3; break;
+            default: break;
+            }
+        }
+        stride = (w * TexFmtBits((u32)fmt) + 4) / 8;
+        size = stride * h;
+        break;
+    case 4:
+        if ((u32)(fmt - 5) <= 0x12) {
+            switch (fmt - 5) {
+            case 0: case 11: case 12:
+                w = (w + 7) & ~7;
+                h = (h + 3) & ~3;
+                break;
+            case 3: case 6: case 10:
+                w = (w + 7) & ~7;
+                h = (h + 7) & ~7;
+                break;
+            case 13: case 14: case 17: case 18:
+                w = (w + 3) & ~3;
+                h = (h + 3) & ~3;
+                break;
+            default:
+                break;
+            }
+        }
+        stride = (w * TexFmtBits((u32)fmt) + 4) / 8;
+        size = (stride * h + 0x1F) & ~0x1F;
+        break;
+    case 5:
+        if (fmt >= 8 && fmt < 0xB) {
+            w = (w + 0x7F) & ~0x7F;
+            h = (h + 0x7F) & ~0x7F;
+        } else {
+            w = (w + 0x1F) & ~0x1F;
+            h = (h + 0x1F) & ~0x1F;
+        }
+        if ((u32)(fmt - 8) <= 2) {
+            stride = ((w / 4) * (fmt == 8 ? 8 : 0x10) + 0xFF) & ~0xFF;
+            size = (h / 4) * stride;
+        } else {
+            s32 bits = TexFmtBits((u32)fmt);
+            stride = (((w * bits + 4) / 8) + 0xFF) & ~0xFF;
+            w = bits != 0 ? (stride * 8) / bits : 0;
+            size = stride * h;
+        }
+        break;
+    default:
+        // modes 0, 2, 3, 6 and everything above 6 share the plain layout
+        if (fmt >= 8 && fmt < 0xB) {
+            w = (w + 3) & ~3;
+            h = (h + 3) & ~3;
+        }
+        stride = (w * TexFmtBits((u32)fmt) + 4) / 8;
+        size = stride * h;
+        break;
+    }
+    if (outStride) *outStride = stride;
+    if (outSize) *outSize = size;
+    if (outW) *outW = w;
+    if (outH) *outH = h;
+}
+}
+
+// 0x8014E2D8
+extern "C" void fn_8014E2D8(void) {
+    sRendKeepDLs = 0;
+}
+
+extern "C" {
+// 0x80157494
+// Reads the table of 16-bit pairs at lbl_8040ADD0+0x18 (size from fn_8014ACCC) and interleaves
+// it into the back buffer lbl_805FB52C (4 rows of 0xC0 bytes per pass, 9 passes), then swaps the
+// two buffers lbl_805FB528 / lbl_805FB52C.
+void fn_80157494(void) {
+    s32 sp10 = 0;
+    s32 spC = 0;
+    fn_8014ACCC(4, *(u8*)(lbl_8040ADD0 + 0x9), *(u16*)lbl_8040ADD0, *(u16*)(lbl_8040ADD0 + 0x2), &sp10, &spC, 0, 0);
+    u8* src = *(u8**)(lbl_8040ADD0 + 0x18);
+    DCInvalidateRange(src, sp10);
+    u8* base = (u8*)lbl_805FB52C;
+    for (s32 pass = 0; pass < 9; pass++) {
+        u8* row0 = base;
+        u8* row1 = base + 0xC0;
+        u8* row2 = base + 0x180;
+        u8* row3 = base + 0x240;
+        for (s32 k = 0; k < 0xC; k++) {
+            for (s32 j = 0; j < 4; j++) {
+                *(u16*)(row0 + j * 4)     = *(u16*)(src + 0x00 + j * 2);
+                *(u16*)(row0 + j * 4 + 2) = *(u16*)(src + 0x20 + j * 2);
+                *(u16*)(row1 + j * 4)     = *(u16*)(src + 0x08 + j * 2);
+                *(u16*)(row1 + j * 4 + 2) = *(u16*)(src + 0x28 + j * 2);
+                *(u16*)(row2 + j * 4)     = *(u16*)(src + 0x10 + j * 2);
+                *(u16*)(row2 + j * 4 + 2) = *(u16*)(src + 0x30 + j * 2);
+                *(u16*)(row3 + j * 4)     = *(u16*)(src + 0x18 + j * 2);
+                *(u16*)(row3 + j * 4 + 2) = *(u16*)(src + 0x38 + j * 2);
+            }
+            row0 += 0x10;
+            row1 += 0x10;
+            row2 += 0x10;
+            row3 += 0x10;
+            src += 0x40;
+        }
+        base += 0x300;
+    }
+    void* tmp = lbl_805FB528;
+    lbl_805FB528 = lbl_805FB52C;
+    lbl_805FB52C = tmp;
+}
+
+// 0x8015A210
+u8* fn_8015A210(u8* arg0, s32 arg1, s32* arg2, s32 arg3) {
+    s32 sp8;
+    s32 total = 0;
+    s32 count = arg1;
+    *(u8*)(arg0 + 0xB) = (u8)(*(u8*)(arg0 + 0xB) | 2);
+    if ((arg3 & 6) != 6) Image_TilesToRows(arg0, arg1);
+    u16 w = *(u16*)(arg0 + 0x4);
+    u16 h = *(u16*)(arg0 + 0x6);
+    u8* acc = *(u8**)(arg0 + 0x18);
+    for (;;) {
+        sp8 = 0;
+        fn_8014ACCC(4, *(u8*)(arg0 + 0x9), (s32)w, (s32)h, &sp8, &total, 0, 0);
+        count -= 1;
+        if (count < 0) break;
+        s32 halfW = (s32)w >> 1;
+        w = 1;
+        acc += sp8;
+        if (halfW >= 1) w = (u16)halfW;
+        s32 halfH = (s32)h >> 1;
+        h = 1;
+        if (halfH >= 1) h = (u16)halfH;
+    }
+    *arg2 = total;
+    return acc;
+}
+
+// 0x8015A5A4
+// Fills in the derived fields of an image header p: power-of-two sizes (+4/+6), mip level count
+// (+0xF), data size (+0x14), then allocates the data block (+0x18) and optional second plane
+// (+0x1C) and sets the sampler format bytes (+0x10..+0x13). `a` is the allocation tag.
+void fn_8015A5A4(u8* p, s32 a) {
+    if (p[8] & 4) {
+        // Mip-mapped: round width/height up to powers of two, level count from the smaller.
+        s32 t = U16(p, 0) - 1;
+        s32 lw = 0;
+        while (t > 0) { t >>= 1; lw++; }
+        t = U16(p, 2) - 1;
+        s32 lh = 0;
+        while (t > 0) { t >>= 1; lh++; }
+        *(u16*)(p + 4) = (u16)(1 << lw);
+        *(u16*)(p + 6) = (u16)(1 << lh);
+        if (lw < lh) lh = lw;
+        p[0xF] = (u8)(lh + 1);
+        if (p[9] == 8) {
+            s32 v = (u8)p[0xF] - 2;
+            p[0xF] = (u8)(v >= 1 ? v : 1);
+        }
+        *(u32*)(p + 0x14) = 0;
+        for (s32 i = 0; i < p[0xF]; i++) {
+            s32 sz = 0;
+            fn_8014ACCC(4, p[9], U16(p, 4) >> i, U16(p, 6) >> i, &sz, NULL, NULL, NULL);
+            *(u32*)(p + 0x14) += sz;
+        }
+    } else {
+        p[0xF] = 1;
+        s32 sz = 0, w = 0, h = 0;
+        fn_8014ACCC(4, p[9], U16(p, 0), U16(p, 2), &sz, NULL, &w, &h);
+        *(u32*)(p + 0x14) = sz;
+        *(u16*)(p + 4) = (u16)w;
+        *(u16*)(p + 6) = (u16)h;
+    }
+    if (p[8] & 8) {
+        *(void**)(p + 0x18) = NULL;
+        *(void**)(p + 0x1C) = NULL;
+    } else {
+        s32 spec[4];
+        spec[0] = U16(p, 0);
+        spec[1] = U16(p, 2);
+        spec[2] = p[9];
+        spec[3] = -1;
+        s32 guard = 0;
+        if (p[8] & 0x10) guard = 0x20;
+        u8* buf = (u8*)(*(RendAllocFn*)gRendMem)(*(u32*)(p + 0x14) + guard, 0x20, 6,
+                                                  (const char*)(intptr_t)a, spec);
+        *(u8**)(p + 0x18) = buf;
+        if (p[8] & 0x10) {
+            // Guard pattern after the pixel data.
+            for (s32 i = 0; i < guard; i++) {
+                buf[*(u32*)(p + 0x14) + (u8)i] = (u8)(0xA5 - i);
+            }
+        }
+        if (p[0xD] != 0) {
+            s32 spec2[3];
+            spec2[0] = p[0xD];
+            spec2[1] = p[0xE];
+            spec2[2] = -1;
+            *(u8**)(p + 0x1C) = (u8*)(*(RendAllocFn*)gRendMem)((u32)(p[0xD] * p[0xE]), 0x20, 7,
+                                                               (const char*)(intptr_t)a, spec2);
+        } else {
+            *(void**)(p + 0x1C) = NULL;
+        }
+    }
+    if (p[0xD] != 0) {
+        if (p[0xF] > 1) {
+            p[0x13] = 5;
+            p[0x12] = 1;
+        } else {
+            p[0x13] = 2;
+            p[0x12] = 0;
+        }
+        p[0x10] = p[9] == 0xB ? 8 : 9;
+        switch (p[0xC]) {
+        case 4: p[0x11] = 0; break;
+        case 6: p[0x11] = 2; break;
+        default: p[0x11] = 1; break;
+        }
+    } else {
+        if (p[9] == 0x16) {
+            p[0x13] = p[0xF] > 1 ? 4 : 1;
+        } else {
+            p[0x13] = p[0xF] > 1 ? 3 : 0;
+        }
+        p[0x12] = p[0xF] > 1 ? 2 : 0;
+        switch (p[9]) {
+        case 8:  p[0x10] = 0xE; break;
+        case 15: p[0x10] = 0; break;
+        case 16: p[0x10] = 2; break;
+        case 17: p[0x10] = 1; break;
+        case 18: p[0x10] = 3; break;
+        case 19: p[0x10] = 4; break;
+        case 23: p[0x10] = 5; break;
+        default: p[0x10] = 6; break;
+        }
+        p[0x11] = 0;
+    }
+}
+
+// 0x801762E8
+// Runs the two teardown helpers for the 0x8018xxxx subsystem.
+void fn_801762E8(void) {
+    PassStateRecords_Create();
+    fn_8017A56C();
+}
+
+// 0x80177940
+// Applies the render state for drawing the record a (arg1 = the draw parameters): first-use setup
+// of the colour / constant registers and the line pipeline, texture or no-texture pipeline choice,
+// then the fog / blend / cull / copy-filter fields of the record.
+void fn_80177940(u8* arg0, u8* arg1) {
+    if (*(u8*)(arg0 + 4) == 0) {
+        f32 sp38 = 0.0f, sp3C = 0.0f, sp40 = 0.0f;
+        f32 sp48 = 0.0f, sp4C = 0.0f, sp50 = 0.0f, sp54 = 0.0f;
+        f32 sp68 = 1.0f, sp6C = 1.0f, sp70 = 1.0f, sp74 = 1.0f;
+        if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1139 > sRendDLFlushedEnd) {
+            Rend_NextDisplayList();
+            DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
+        }
+        if (!(gGXShadowFlags & 1)) {
+            u8 flags = gGXShadowFlags | 1;
+            gGXShadowFlags = flags;
+            if (flags & 2) {
+                GxStateAlt();
+            } else {
+                GxBp(0xFE00000F);
+                GxBp(0);
+                GxXf1(0x103F, 0);
+                GxBp(0xFE003C00);
+                GxBp(0);
+                GxXf1(0x1010, 0x441);
+                GxBp(0x28380000);
+                GxBp(0xC008F2A4);
+                GxBp(0xC108E6F0);
+            }
+            GxXf1(0x100E, ((u32)gGXShadowMask << 2) | 0x742);
+        }
+        s32 c74 = ClampS((s32)(255.0f * sp74), 0, 0xFF);
+        s32 c68 = ClampS((s32)(255.0f * sp68), 0, 0xFF);
+        s32 c6C = ClampS((s32)(255.0f * sp6C), 0, 0xFF);
+        s32 c70 = ClampS((s32)(255.0f * sp70), 0, 0xFF);
+        u32 e2 = (((u32)c74 & 0xFF) << 12) | ((u32)c68 & 0xFF);
+        u32 e3 = 0xE3000000u | ((u32)c70 & 0xFF) | (((u32)c6C & 0xFF) << 12);
+        GxBp(e2 | 0xE2000000u);
+        GxBp(e3);
+        GxBp(e3);
+        GxBp(e3);
+        s32 d38 = ClampS((s32)(255.0f * sp38), -0x400, 0x3FF);
+        s32 d3C = ClampS((s32)(255.0f * sp3C), -0x400, 0x3FF);
+        s32 d40 = ClampS((s32)(255.0f * sp40), -0x400, 0x3FF);
+        GxBp(((u32)d38 & 0x7FF) | 0xF0000u | 0xF000u | 0xE4000000u);
+        u32 e5 = (((u32)d40 & 0x7FF) | 0xE5000000u) & ~0x7FF000u;
+        e5 |= ((u32)d3C << 12) & 0x7FF000u;
+        GxBp(e5);
+        GxBp(e5);
+        GxBp(e5);
+        s32 t48 = (s32)(255.0f * sp48);
+        s32 t4C = (s32)(255.0f * sp4C);
+        s32 t50 = (s32)(255.0f * sp50);
+        s32 t54 = (s32)(255.0f * sp54);
+        u32 r3 = (u32)ClampS(t48, 0, 0xFF);
+        u32 r7 = (u32)ClampS(t4C, 0, 0xFF);
+        u32 r8 = (u32)ClampS(t50, 0, 0xFF);
+        u32 r9 = (u32)ClampS(t54, 0, 0xFF);
+        GxXf1(0x100C, r9 | (r8 << 8) | ((r3 << 24) | (r7 << 16)) | 0xFF);
+    }
+
+    u8* owner = *(u8**)(arg0 + 0);
+    void* tex = *(void**)(owner + 0x1C);
+    if (*(void**)(arg1 + 0x64) != NULL) tex = *(void**)(arg1 + 0x64);
+    if (lbl_805FB5C0 != 0) tex = NULL;
+    if (tex != NULL) {
+        if (*(void**)(owner + 0x3C) != NULL) {
+            GXWGFifo._u8  = 0x10;
+            GXWGFifo._u16 = 0xB;
+            GXWGFifo._u16 = 0x500;
+            GXWGFifo._u32 = 0x3F800000;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0x3F800000;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0;
+            GXWGFifo._u32 = 0x3F800000;
+            GXWGFifo._u32 = 0;
+        }
+        if (*(u8*)(arg0 + 0x64) == 0 || *(u8*)(arg0 + 0x65) == 0) {
+            GxBp(0xFE00000F);
+            GxBp(0x80000005);
+        }
+        if (*(u8*)(arg0 + 0x66) == 0 || *(u8*)(arg0 + 0x67) == 0) {
+            GxBp(0xFE000090);
+            GxBp(0x80000090);
+        }
+    } else if (!(gGXShadowFlags & 2)) {
+        u8 flags = gGXShadowFlags | 2;
+        gGXShadowFlags = flags;
+        if (flags & 1) {
+            GxStateAlt();
+        } else {
+            GxBp(0xFE00000F);
+            GxBp(1);
+            GxXf1(0x103F, 1);
+            GxBp(0xFE003C00);
+            GxBp(0);
+            GxXf1(0x100E, 0x442);
+            GxXf1(0x1010, 0x442);
+            GxBp(0x28380040);
+            GxBp(0xC008F8AF);
+            GxBp(0xC108F2F0);
+        }
+    }
+
+    if (*(s32*)(arg0 + 0x54) != 0) {
+        GxBp(0xFE000FE0);
+        GxBp(0x410004A0);
+    }
+    if (*(u8*)(arg0 + 0x58) == 0) ShadowDepthWrite_Enable();
+    if (*(u8*)(arg0 + 0x59) == 0) {
+        GxBp(0xFE000018);
+        GxBp(0x41000018);
+    }
+    if (*(u8*)(arg0 + 0x5A) == 0) fn_8015428C(1);
+    if (*(s32*)(arg0 + 0x5C) != 5) {
+        GxBp(0xFE00000E);
+        GxBp(0x40000006);
+    }
+    if (*(s32*)(arg0 + 0x60) != 2) {
+        u8 flags = gGXShadowFlags;
+        u8 old = gGXCopyFilter;
+        gGXShadowFlags = flags | 8;
+        GxBp(0xFE00C000);
+        GxBp((u32)old << 14);
+        gGXCopyFilter = 2;
+        if (gGXShadowFlags & 8) {
+            GxBp(0xFE00C000);
+            GxBp(2u << 14);
+        }
+    }
+}
+}
+
+// 0x801EE144
+// Clears the words at +0x4, +0x8, +0xC and +0x10 and the byte at +0x0.
+extern "C" void fn_801EE144(u8* a3) {
+    *(s32*)(a3 + 0x4) = 0;
+    *(s32*)(a3 + 0x10) = 0;
+    *(u8*)(a3 + 0x0) = 0;
+    *(s32*)(a3 + 0x8) = 0;
+    *(s32*)(a3 + 0xC) = 0;
+}
+
+extern "C" {
+// 0x801EE160
+// Clears a buffer record; frees the buffer first when its flag bytes are set.
+void * fn_801EE160(u8 * p, s32 del) {
+    if (p != NULL) {
+        if (*(u8*)(p + 0x0) != 0) {
+            u8 * buf = *(u8**)(p + 0x4);
+            if (buf != NULL && *(u8*)(p + 0x14) != 0) {
+                BufferFree(buf);
+            }
+        }
+        *(void**)(p + 0x4) = NULL;
+        *(u8*)(p + 0x14) = 0;
+        *(s32*)(p + 0x10) = 0;
+        *(u8*)(p + 0x0) = 0;
+        *(s32*)(p + 0x8) = 0;
+        *(s32*)(p + 0xC) = 0;
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+
+// 0x801EF980
+// Initialises the sub-object at lbl_804DD0F0+0x10 with arg0 and fills the two callback tables.
+void fn_801EF980(s32 arg0) {
+    u8* base = lbl_804DD0F0;
+    fn_801EE1F8(base + 0x10, arg0);
+    *(void**)(base + 0x28) = (void*)BumpPool_AllocAligned;
+    *(void**)(base + 0x2C) = (void*)fn_801EFB44;
+    *(void**)(base + 0x30) = (void*)BumpPool_Alloc;
+    *(void**)(base + 0x34) = (void*)fn_801EFBB8;
+    *(void**)(base + 0x38) = (void*)fn_801EFC28;
+    *(void**)(base + 0x3C) = (void*)fn_801EFAA4;
+    *(void**)(base + 0x40) = (void*)fn_801EFB44;
+    *(void**)(base + 0x44) = (void*)BumpPool_Alloc;
+    *(void**)(base + 0x48) = (void*)fn_801EFBB8;
+    *(void**)(base + 0x4C) = (void*)fn_801EFC28;
+}
+}

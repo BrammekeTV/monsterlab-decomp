@@ -6,8 +6,6 @@ extern "C++" const char gStrFileVersionError[];   // 0x80376980, file version er
 
 extern "C" {
 
-void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
-void Image_TilesToRows(u8* tex, s32 skip);      // 0x8015B19C
 void TextureOwner_ReleaseSlot(u8* mgr, u8* tex);     // 0x8016964C
 u8*  TextureRecord_ReadFromStream(u8* a, u8* b, s32 c);  // 0x801840E4
 void TextureRelease(void* tex);         // 0x80184028
@@ -18,33 +16,6 @@ typedef u8* (*VGetObjFn)(u8* self);
 typedef void (*VSetupFn)(u8* self, u8* a, u8* b, u8* c);
 
 extern "C" {
-
-// 0x8015A210
-u8* fn_8015A210(u8* arg0, s32 arg1, s32* arg2, s32 arg3) {
-    s32 sp8;
-    s32 total = 0;
-    s32 count = arg1;
-    *(u8*)(arg0 + 0xB) = (u8)(*(u8*)(arg0 + 0xB) | 2);
-    if ((arg3 & 6) != 6) Image_TilesToRows(arg0, arg1);
-    u16 w = *(u16*)(arg0 + 0x4);
-    u16 h = *(u16*)(arg0 + 0x6);
-    u8* acc = *(u8**)(arg0 + 0x18);
-    for (;;) {
-        sp8 = 0;
-        fn_8014ACCC(4, *(u8*)(arg0 + 0x9), (s32)w, (s32)h, &sp8, &total, 0, 0);
-        count -= 1;
-        if (count < 0) break;
-        s32 halfW = (s32)w >> 1;
-        w = 1;
-        acc += sp8;
-        if (halfW >= 1) w = (u16)halfW;
-        s32 halfH = (s32)h >> 1;
-        h = 1;
-        if (halfH >= 1) h = (u16)halfH;
-    }
-    *arg2 = total;
-    return acc;
-}
 
 // 0x8016B5E0
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2) {

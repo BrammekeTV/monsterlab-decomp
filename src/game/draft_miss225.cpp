@@ -90,9 +90,6 @@ static inline void SetVec3(u8* dst, f32 x, f32 y, f32 z) {
 // Reads the u16 at p + off.
 static inline s32 U16(const u8* p, s32 off) { return *(const u16*)(p + off); }
 
-// Callback table slot 0 of gRendMem: (size, align, type, name, extra) -> block.
-typedef void* (*RendAllocFn)(u32 size, u32 align, s32 type, const char* name, void* extra);
-
 extern "C" {
 
 // 0x801487CC
@@ -474,107 +471,6 @@ void GX_SendVertexDescOnce(void) {
             GxBp(0xC008F8AF);
             GxBp(0xC108F2F0);
         }
-    }
-}
-
-// 0x8015A5A4
-// Fills in the derived fields of an image header p: power-of-two sizes (+4/+6), mip level count
-// (+0xF), data size (+0x14), then allocates the data block (+0x18) and optional second plane
-// (+0x1C) and sets the sampler format bytes (+0x10..+0x13). `a` is the allocation tag.
-void fn_8015A5A4(u8* p, s32 a) {
-    if (p[8] & 4) {
-        // Mip-mapped: round width/height up to powers of two, level count from the smaller.
-        s32 t = U16(p, 0) - 1;
-        s32 lw = 0;
-        while (t > 0) { t >>= 1; lw++; }
-        t = U16(p, 2) - 1;
-        s32 lh = 0;
-        while (t > 0) { t >>= 1; lh++; }
-        *(u16*)(p + 4) = (u16)(1 << lw);
-        *(u16*)(p + 6) = (u16)(1 << lh);
-        if (lw < lh) lh = lw;
-        p[0xF] = (u8)(lh + 1);
-        if (p[9] == 8) {
-            s32 v = (u8)p[0xF] - 2;
-            p[0xF] = (u8)(v >= 1 ? v : 1);
-        }
-        *(u32*)(p + 0x14) = 0;
-        for (s32 i = 0; i < p[0xF]; i++) {
-            s32 sz = 0;
-            fn_8014ACCC(4, p[9], U16(p, 4) >> i, U16(p, 6) >> i, &sz, NULL, NULL, NULL);
-            *(u32*)(p + 0x14) += sz;
-        }
-    } else {
-        p[0xF] = 1;
-        s32 sz = 0, w = 0, h = 0;
-        fn_8014ACCC(4, p[9], U16(p, 0), U16(p, 2), &sz, NULL, &w, &h);
-        *(u32*)(p + 0x14) = sz;
-        *(u16*)(p + 4) = (u16)w;
-        *(u16*)(p + 6) = (u16)h;
-    }
-    if (p[8] & 8) {
-        *(void**)(p + 0x18) = NULL;
-        *(void**)(p + 0x1C) = NULL;
-    } else {
-        s32 spec[4];
-        spec[0] = U16(p, 0);
-        spec[1] = U16(p, 2);
-        spec[2] = p[9];
-        spec[3] = -1;
-        s32 guard = 0;
-        if (p[8] & 0x10) guard = 0x20;
-        u8* buf = (u8*)(*(RendAllocFn*)gRendMem)(*(u32*)(p + 0x14) + guard, 0x20, 6,
-                                                  (const char*)(intptr_t)a, spec);
-        *(u8**)(p + 0x18) = buf;
-        if (p[8] & 0x10) {
-            // Guard pattern after the pixel data.
-            for (s32 i = 0; i < guard; i++) {
-                buf[*(u32*)(p + 0x14) + (u8)i] = (u8)(0xA5 - i);
-            }
-        }
-        if (p[0xD] != 0) {
-            s32 spec2[3];
-            spec2[0] = p[0xD];
-            spec2[1] = p[0xE];
-            spec2[2] = -1;
-            *(u8**)(p + 0x1C) = (u8*)(*(RendAllocFn*)gRendMem)((u32)(p[0xD] * p[0xE]), 0x20, 7,
-                                                               (const char*)(intptr_t)a, spec2);
-        } else {
-            *(void**)(p + 0x1C) = NULL;
-        }
-    }
-    if (p[0xD] != 0) {
-        if (p[0xF] > 1) {
-            p[0x13] = 5;
-            p[0x12] = 1;
-        } else {
-            p[0x13] = 2;
-            p[0x12] = 0;
-        }
-        p[0x10] = p[9] == 0xB ? 8 : 9;
-        switch (p[0xC]) {
-        case 4: p[0x11] = 0; break;
-        case 6: p[0x11] = 2; break;
-        default: p[0x11] = 1; break;
-        }
-    } else {
-        if (p[9] == 0x16) {
-            p[0x13] = p[0xF] > 1 ? 4 : 1;
-        } else {
-            p[0x13] = p[0xF] > 1 ? 3 : 0;
-        }
-        p[0x12] = p[0xF] > 1 ? 2 : 0;
-        switch (p[9]) {
-        case 8:  p[0x10] = 0xE; break;
-        case 15: p[0x10] = 0; break;
-        case 16: p[0x10] = 2; break;
-        case 17: p[0x10] = 1; break;
-        case 18: p[0x10] = 3; break;
-        case 19: p[0x10] = 4; break;
-        case 23: p[0x10] = 5; break;
-        default: p[0x10] = 6; break;
-        }
-        p[0x11] = 0;
     }
 }
 
