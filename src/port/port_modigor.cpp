@@ -34,6 +34,7 @@
 extern "C++" void* gScreenSets;                     // 0x805FB654: the UI's screen sets (+0x7C: the pointer's cursor widget)
 extern "C" void PlayGlobalGroupSound_NoLoad(u32 hash);   // the script call I.G.O.R.'s tabs play their sounds with
 extern "C" f32 PortUiPickX(u8* obj, f32 x);        // port_gx.cpp: the pointer's x as a widget moved at 16:9 sees it
+extern "C" void PortUiGroupRoot(u8* w, BOOL on);    // port_gx.cpp: a widget drawn as a UI group of its own
 extern "C" {
 void* ScreenSetsCurrent(void* sets);                // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34: a screen of the set by name
@@ -361,6 +362,8 @@ void AddButtons(u8* set, u8* tabs) {
     for (size_t i = 0; i < bs.size(); i++) {
         const int col = bs[i].slot / kPerSide, row = bs[i].slot % kPerSide;
         u8* g = Copy(sPool->tileGroup[i], anchor, 0x154, 0x40 + (u32)i, anchor, FALSE);
+        PortUiGroupRoot(g, TRUE);   // at 16:9 not one group with the tab highlight (which a button on the right border
+                                    // would make look like a panel at the right edge, moved there with the highlight)
         const f32 tx = F(tab, 0x14), ty = F(tab, 0x18);          // the tab's start place, kept by the copy
         Put(g, kColX[col] - tx * kTileScale / 1.05f, kRowY + row * kRowStep - ty * kTileScale, kTileScale / 1.05f, kTileScale);
         u8* base = Copy(sPool->base[i], tab, 0x294, 0x20 + (u32)i, g, FALSE);
