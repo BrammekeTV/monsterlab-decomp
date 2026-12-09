@@ -130,7 +130,7 @@ BOOL PortSettingsLoad(const char* path, PortSettings* s) {
                 unsigned pad = 0;
                 if (sscanf(val, "%d , %d , %d , %x", &k0, &k1, &mouse, &pad) >= 3 &&
                     !(controlsVersion < 3 && PortInputIsOldDefault(b->name, k0, k1, mouse, pad))) {
-                    b->key[0] = Clamp(k0, 0, 255); b->key[1] = Clamp(k1, 0, 255); b->mouse = Clamp(mouse, 0, 3); b->pad = pad;
+                    b->key[0] = Clamp(k0, 0, 255); b->key[1] = Clamp(k1, 0, 255); b->mouse = Clamp(mouse, 0, 5); b->pad = pad;
                 }
                 break;
             }

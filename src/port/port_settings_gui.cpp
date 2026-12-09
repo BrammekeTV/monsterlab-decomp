@@ -423,6 +423,15 @@ static void PageControls(void) {
     ImGui::TableHeadersRow();
     for (int i = 0; i < gPortBindingCount; i++) {
         PortBinding* bind = &gPortBindings[i];
+        if (bind->profile != PORT_PROFILE_ALL && (i == 0 || gPortBindings[i - 1].profile != bind->profile)) {
+            // a minigame's own rows: they count only there, and take their keys and buttons from the rows above
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextColored(kCopper, "%s only", PortControlProfileName(bind->profile));
+            ImGui::TableNextColumn();
+            ImGui::TextDisabled("(the mouse or right stick aims)");
+        }
         ImGui::PushID(i);
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
@@ -436,7 +445,7 @@ static void PageControls(void) {
             snprintf(label, sizeof(label), "%s###key", waiting ? "press a key" : KeyName(bind->key[slot], name, sizeof(name)));
             BOOL twice = FALSE;                        // Shift as the mouse's Nunchuk modifier is meant to be shared
             for (int j = 0; j < gPortBindingCount && bind->key[slot] && bind->action != PORT_IN_MOUSE_NUNCHUK; j++)
-                if (j != i && gPortBindings[j].action != PORT_IN_MOUSE_NUNCHUK &&
+                if (j != i && gPortBindings[j].action != PORT_IN_MOUSE_NUNCHUK && gPortBindings[j].profile == bind->profile &&
                     (gPortBindings[j].key[0] == bind->key[slot] || gPortBindings[j].key[1] == bind->key[slot])) twice = TRUE;
             if (twice) ImGui::PushStyleColor(ImGuiCol_Text, kCopper);
             BOOL clicked = ImGui::Button(label, ImVec2(-FLT_MIN, 0));
@@ -449,10 +458,10 @@ static void PageControls(void) {
             ImGui::PopID();
         }
         ImGui::TableNextColumn();
-        static const char* const kMouse[4] = {"-", "Left button", "Right button", "Middle button"};
+        static const char* const kMouse[6] = {"-", "Left button", "Right button", "Middle button", "Wheel up", "Wheel down"};
         ImGui::SetNextItemWidth(-FLT_MIN);
-        if (ImGui::BeginCombo("##mouse", kMouse[bind->mouse >= 0 && bind->mouse <= 3 ? bind->mouse : 0])) {
-            for (int m = 0; m < 4; m++)
+        if (ImGui::BeginCombo("##mouse", kMouse[bind->mouse >= 0 && bind->mouse <= 5 ? bind->mouse : 0])) {
+            for (int m = 0; m < 6; m++)
                 if (ImGui::Selectable(kMouse[m], bind->mouse == m)) bind->mouse = m;
             ImGui::EndCombo();
         }

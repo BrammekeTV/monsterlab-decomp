@@ -16,6 +16,13 @@ void Quat_GetMatrixAxis(f32* out, u8* quat);   // 0x801455E0
 u8*  StitchingItem_AsStaple(u8* item);         // 0x800C73EC
 }
 
+// The Stitch-O-Matic's control profile (port_input.cpp) is on while its staple gun is out.
+int PortStitchProfileActive(void) {
+    u8* c = gCurrentExperiment;
+    u8* aim = (c != NULL && *(u8**)(c + 4) == lbl_8035F7B8) ? *(u8**)(c + 0xA4) : NULL;
+    return aim != NULL && *(u8**)(aim + 0x274) != NULL;
+}
+
 // The test driver in the Stitch-O-Matic (the input script's "driver FROM-TO" windows): it points the gun at the guide nearest the
 // middle of the screen that it has not stapled yet, twists the remote until the staple lies the guide's way, and swings the Nunchuk.
 void PortStitchDriver(s32 frame) {
