@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "14:14",
+   "text": "Setting the frame cap to Uncapped no longer slows the game down: village and battle now hold 60 fps instead of about 25 (#606). The minimap and I.G.O.R.'s Map screen now show the level itself, drawn from above (#595). The mod tool's 3D view lights, culls and fogs levels the way the game does, so the village's teal tint and the white pipes now match (#594). Behind the scenes, more of the game's functions moved into their own files: arm wrestling, rendering, audio, battle, memory and welding (#592, #593, #598, #599, #600, #602)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "13:43",
    "text": "The mod tool has a new Textures page: a texture pack's replacements are shown next to the game's originals, 16:9 .wide textures are checked with suggested sizes, and you can preview them on a 16:9 screen (#589). Behind the scenes, 841 more of the game's functions were sorted into the system they belong to, and 52 session functions moved into their own file (#581, #582)."
   },
