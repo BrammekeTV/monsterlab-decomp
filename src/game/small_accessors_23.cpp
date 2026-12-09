@@ -43,17 +43,6 @@ extern "C" s32 fn_801A8AF4(void) {
     return 0;
 }
 
-// 0x801CBCDC
-// Returns the address 8 bytes past the pointer stored 4 bytes before a4, or 0 when that pointer is NULL.
-extern "C" u32 fn_801CBCDC(s32 a3, u8* a4) {
-    (void)a3;
-    u8* block = *(u8**)(a4 - 0x4);
-    if (block != 0) {
-        return (u32)(block + 0x8);
-    }
-    return 0;
-}
-
 // 0x801CE2D4
 // Sets bit 0x4 of the flags at +0x0 when a4 is not 0, clears it otherwise.
 extern "C" void fn_801CE2D4(u8* a3, s32 a4) {
@@ -126,12 +115,6 @@ extern "C" void fn_801D949C(u8* a3) {
 // Returns the word at +0x4C.
 extern "C" s32 fn_801DA7C0(u8* a3) {
     return *(s32*)(a3 + 0x4C);
-}
-
-// 0x801E29C8
-// Returns bit 0x2 of the word at +0x0.
-extern "C" u32 fn_801E29C8(u8* a3) {
-    return *(u32*)(a3 + 0x0) & 0x2u;
 }
 
 // 0x801E2368

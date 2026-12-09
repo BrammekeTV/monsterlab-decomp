@@ -3,7 +3,6 @@
 // address of a global object to a shared routine. The globals keep their lbl_ names.
 #include "types.h"
 
-extern "C" void fn_8000B6A0(u8*, s32);
 extern "C" u8*  fn_801EF894(u8*);
 extern "C" void fn_801EE2C4(u8*);
 extern "C" void FrameFx_InitRecords(u8*);
@@ -58,9 +57,6 @@ extern "C" u8* fn_800D01C0(void) {
     o[0xFC] = 0;
     return o;
 }
-
-// 0x8010F784
-extern "C" void fn_8010F784(s32 a3) { fn_8000B6A0(gScriptCtx, a3); }
 
 // 0x80208CDC
 extern "C" u8* fn_80208CDC(void) { return fn_801EF894(lbl_80556AE0); }

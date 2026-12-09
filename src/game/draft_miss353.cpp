@@ -444,42 +444,6 @@ void fn_801E3CFC(u8* obj) {
     }
 }
 
-// 0x801E3FA8
-// Packs the corner indices (3 bytes per set bit of obj[0x4C]) into obj+0x1D0 and stores the
-// count at +0x208. All 18 bits set copies the whole 54-byte table (count 0x12); none leaves it empty.
-void fn_801E3FA8(u8* obj) {
-    u32 bits = *(u32*)(obj + 0x4C) & 0x3FFFF;
-    if (bits == 0x3FFFF) {
-        *(s32*)(obj + 0x208) = 0x12;
-        memcpy(obj + 0x1D0, lbl_8048A870, 0x36);
-        return;
-    }
-    *(s32*)(obj + 0x208) = 0;
-    if (bits == 0) return;
-
-    u8* src = lbl_8048A870;
-    s32 bit = 0;
-    for (s32 i = 0; i < 9; i++) {
-        if ((*(u32*)(obj + 0x4C) & (1u << bit)) != 0) {
-            s32 n = *(s32*)(obj + 0x208);
-            *(u8*)(obj + 0x1D0 + n * 3) = src[0];
-            *(u8*)(obj + 0x1D1 + n * 3) = src[1];
-            *(u8*)(obj + 0x1D2 + n * 3) = src[2];
-            *(s32*)(obj + 0x208) = n + 1;
-        }
-        bit++;
-        if ((*(u32*)(obj + 0x4C) & (1u << bit)) != 0) {
-            s32 n = *(s32*)(obj + 0x208);
-            *(u8*)(obj + 0x1D0 + n * 3) = src[3];
-            *(u8*)(obj + 0x1D1 + n * 3) = src[4];
-            *(u8*)(obj + 0x1D2 + n * 3) = src[5];
-            *(s32*)(obj + 0x208) = n + 1;
-        }
-        src += 6;
-        bit++;
-    }
-}
-
 // 0x801E40DC
 // Builds the corner tables: for 3 groups of 3 steps it writes 6 corner indices per step into
 // lbl_8048A870 (54 bytes) and ORs the step's two mask bits into the 16 corner masks lbl_8048A830.

@@ -152,9 +152,6 @@ extern "C" void fn_8010A3B0(void) {}
 // 0x8010A3B4
 extern "C" void fn_8010A3B4(void) {}
 
-// 0x8010FA48
-extern "C" void fn_8010FA48(void) {}
-
 // 0x8011AD84
 extern "C" void fn_8011AD84(void) {}
 
@@ -232,12 +229,6 @@ extern "C" void FrameFx_HeightSplat_Apply(void*, void*) {}
 
 // 0x8016B894
 extern "C" void fn_8016B894(void) {}
-
-// 0x8016C28C
-extern "C" void fn_8016C28C(void*, void*) {}
-
-// 0x8016D814
-extern "C" void fn_8016D814(void*) {}
 
 // 0x801704F4
 extern "C" void fn_801704F4(void) {}

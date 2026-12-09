@@ -135,12 +135,6 @@ extern "C" void fn_801B9CA8(u8* a3) {
     *(s32*)(a3 + 0x410) = *(s32*)(a3 + 0x418);
 }
 
-// 0x8015EF5C
-// Returns the float at +0x14C.
-extern "C" f32 fn_8015EF5C(u8* a3) {
-    return *(f32*)(a3 + 0x14C);
-}
-
 // 0x801B9E7C
 // Clears the words at +0x4, +0x8, +0xC, +0x410, +0x414, +0x418, +0x81C, +0x820, +0x824 and +0xC28.
 extern "C" void fn_801B9E7C(u8* a3) {

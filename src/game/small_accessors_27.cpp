@@ -151,11 +151,6 @@ extern "C" f32 fn_800E567C(void) {
     return lbl_805FEA88;
 }
 
-// 0x801F0650
-extern "C" f32 fn_801F0650(void) {
-    return lbl_805F97F0;
-}
-
 // 0x800C8A64
 extern "C" f32 fn_800C8A64(u8* a3) {
     return *(f32*)a3 / lbl_805FE488;

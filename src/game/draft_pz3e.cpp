@@ -9,8 +9,6 @@ extern u8  gWorldState[];               // 0x803E6D00 (first word points at the 
 
 extern u8  gAsyncFileQueue[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
 
-extern u8* lbl_805FB8D8;                // 0x805FB8D8 (table of 0x80-byte nodes)
-
 extern u8  lbl_805FBB10[];              // 0x805FBB10 (flag, see fn_802041F4)
 extern u8  lbl_805FBB11[];              // 0x805FBB11
 
@@ -23,14 +21,11 @@ void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
 s32    FSMTransition_AllowsState(u8* a, s32 b);                                // 0x801BC4C4
 
-void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
-
 void   fn_802041F4(s32 a3);                                      // 0x802041F4 (read-done callback)
 
 s32    DVDOpen(char* path, u8* p);                           // 0x8024F1E8
 void   DVDClose(u8* p);                                       // 0x8024F494
 
-void   operator_delete(void* p);                                 // 0x801D426C
 }
 
 static const u32 kHashTimeout = 0xBE048B88u;   // "Timeout"
@@ -44,25 +39,6 @@ static inline void Normalize3(f32* out, const f32* v) {
         f32 inv = 1.0f / sqrtf(len2);
         out[0] = v[0] * inv; out[1] = v[1] * inv; out[2] = v[2] * inv;
     }
-}
-
-// Node of the 0x80-byte table at lbl_805FB8D8 named by a packed id (low byte index, byte 1 != 0
-// and low byte < 0xFF means valid).
-static inline u8* NodeFromId(u16 h) {
-    u32 lo = h & 0xFF;
-    if (lo < 0xFF && ((h >> 8) & 0xFF) != 0) return lbl_805FB8D8 + lo * 0x80;
-    return NULL;
-}
-
-// Runs a node's update callback once (state 0x40 -> 0x80).
-static inline void NodeRun(u8* n) {
-    typedef s32 (*NodeFn)(u8*, s32, f32);
-    *(u8*)(n + 0x7F) = 0x40;
-    if (*(void**)(n + 0x6C) != NULL) {
-        *(f32*)(n + 0x70) = *(f32*)(n + 0x70) + 0.0f;
-        *(u8*)(n + 0x7E) = (u8)(*(NodeFn*)(n + 0x6C))(n, *(s32*)(n + 0x68), 0.0f);
-    }
-    *(u8*)(n + 0x7F) = 0x80;
 }
 
 extern "C" {
@@ -154,37 +130,6 @@ void Basis_FromDirection(u8* /*unused*/ obj, const f32* v, f32* out, f32 /*unuse
     out[9] = 0.0f;
     out[10] = 0.0f;
     out[11] = 0.0f;
-}
-
-// 0x801E7BC4
-// Deleting destructor of a node-list owner: when it has nodes, runs every pending node's update
-// callback (state 0x40 -> 0x80) along the chain, sets flag 2 at +6 and, if flag 1 is clear,
-// releases nodes that finished (state 0x80) through fn_801E93EC; then frees p if del > 0.
-u8* fn_801E7BC4(u8* p, s32 del) {
-    if (p != NULL) {
-        if (*(u16*)(p + 0x4) != 0) {
-            u8* n = NodeFromId(*(u16*)(p + 0x0));
-            while (n != NULL) {
-                if (*(u8*)(n + 0x7F) != 0x80) NodeRun(n);
-                n = NodeFromId(*(u16*)(n + 0x78));
-            }
-            u16 fl = *(u16*)(p + 0x6) | 2;
-            *(u16*)(p + 0x6) = fl;
-            if (!(fl & 1) && (fl & 2)) {
-                n = NodeFromId(*(u16*)(p + 0x0));
-                while (n != NULL) {
-                    u8* next = NodeFromId(*(u16*)(n + 0x78));
-                    u8 st = *(u8*)(n + 0x7F);
-                    if (st == 0x40) NodeRun(n);
-                    if (st == 0x80) fn_801E93EC(p, n);
-                    n = next;
-                }
-                *(u16*)(p + 0x6) &= ~2;
-            }
-        }
-        if (del > 0) operator_delete(p);
-    }
-    return p;
 }
 
 // 0x80204210

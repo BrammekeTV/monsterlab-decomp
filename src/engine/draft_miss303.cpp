@@ -16,8 +16,6 @@ void  EffectBeam_Init(u8* node, u8* src);                    // 0x801C5AAC
 
 extern u8 lbl_805FB6F8;                                  // 0x805FB6F8
 
-extern f32 lbl_805FFBD0;                                 // 0x805FFBD0
-extern f32 lbl_805FFC08;                                 // 0x805FFC08
 extern f32 lbl_805FFCB4;                                 // 0x805FFCB4
 extern f32 lbl_805FFCB8;                                 // 0x805FFCB8
 extern f32 lbl_805FFCD0;                                 // 0x805FFCD0
@@ -100,39 +98,6 @@ s32 fn_801AA974(u8* p, s32 unused, s32 dir, f32 t) {
         }
     }
     return 0;
-}
-
-// 0x801BD828
-// Smooths a point chain (stride 0xC from +0x4C, count at +0x38): each inner point is blended by t
-// with the average of two neighbouring control values (+0x40 and +0x58 sets).
-void Trail_SmoothPoints(u8* obj, f32 t) {
-    f32 tmp[0x190 / 4];
-    f32 inv = lbl_805FFC08 - t;
-    f32 half = lbl_805FFBD0;
-    u8* src = obj + 0xC;
-    f32* out = tmp;
-    for (s32 i = 1; i < *(s32*)(obj + 0x38) - 1; i++) {
-        f32 mx = (*(f32*)(src + 0x40) + *(f32*)(src + 0x58)) * half;
-        f32 my = (*(f32*)(src + 0x44) + *(f32*)(src + 0x5C)) * half;
-        f32 mz = (*(f32*)(src + 0x48) + *(f32*)(src + 0x60)) * half;
-        out[0] = *(f32*)(src + 0x4C) * inv + mx * t;
-        out[1] = *(f32*)(src + 0x50) * inv + my * t;
-        out[2] = *(f32*)(src + 0x54) * inv + mz * t;
-        src += 0xC;
-        out += 3;
-    }
-    f32* in = tmp;
-    u8* dst = obj + 0xC;
-    for (s32 i = 1; i < *(s32*)(obj + 0x38) - 1; i++) {
-        f32 a = in[0];
-        f32 b = in[1];
-        f32 c = in[2];
-        in += 3;
-        *(f32*)(dst + 0x4C) = a;
-        *(f32*)(dst + 0x50) = b;
-        *(f32*)(dst + 0x54) = c;
-        dst += 0xC;
-    }
 }
 
 // 0x801C3F6C

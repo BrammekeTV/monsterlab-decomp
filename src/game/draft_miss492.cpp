@@ -7,9 +7,6 @@ extern "C" {
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
-void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
-void fn_80121494(u8* p, u8* v, f32 f);                    // 0x80121494 (3 args per asm)
-
 void Challenge_PlayChatter2(void);                                   // 0x80023160
 
 f32 TrackRing_GetTotalLength(u8* a);                                    // 0x800C3E84
@@ -19,22 +16,14 @@ s32 fn_8022E438(u8* a);                                   // 0x8022E438
 
 void* memset(void* p, int c, unsigned long n);
 
-extern u8 lbl_803C4258[];
-extern u8 lbl_803C2A00[];
-
 extern u8 gTextVarScratch[];
 extern u8 lbl_805F874C[];
 extern u8* gSaveSystem;
 extern u8* gGameDb;
 
-extern f32 lbl_805FC630;
-extern f32 lbl_805FC660;
-
 extern f32 lbl_805FE3E0;
 
 }
-
-extern "C++" void* fn_8000C41C(void* self, s32 flags);  // 0x8000C41C (C++ linkage in game_spawn.cpp)
 
 extern "C" {
 
@@ -105,30 +94,6 @@ void fn_800C53B0(u8* arg0, f32 farg0) {
         }
     }
     *(f32*)(arg0 + 0xD8) = r;
-}
-
-// 0x8000C380
-void fn_8000C380(void) {
-    u8* obj;
-    u8* p;
-    u8* v5;
-    u8* v4;
-
-    obj = lbl_803C2A00 + 0x20;
-    *(f32*)(lbl_803C4258 + 0x0) = lbl_805FC630;
-    *(f32*)(lbl_803C4258 + 0x4) = lbl_805FC660;
-    *(f32*)(lbl_803C4258 + 0x8) = lbl_805FC630;
-    fn_80121494(obj + 0x10, lbl_803C4258, lbl_805FC630);
-    __register_global_object(obj, (void (*)(void*))fn_8000C41C, lbl_803C2A00);
-    p = lbl_803C2A00 + 0x1680;
-    v5 = p + 0xC0;
-    v4 = p + 0x120;
-    do {
-        v5 += 0x10;
-    } while (v5 < v4);
-    do {
-        v4 += 0xC;
-    } while (v4 < lbl_803C2A00 + 0x1680 + 0x180);
 }
 
 // 0x80052054

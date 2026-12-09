@@ -9,7 +9,6 @@ void* MemAllocDefault(u32 size);                                            // 0
 void  RendClear(int flags, int a, int b, f32 depth);                        // 0x801534F0
 void  TextureRelease(void* tex);                                            // 0x80184028
 
-s32   World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 void  Fog_EnableOnce(void);                                                    // 0x801514D4
 void  Fog_Disable(void);                                                    // 0x801514F0
 void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
@@ -23,15 +22,11 @@ void SgNode_UpdateWorldTransform(u8* p);                                        
 u8*   fn_801D66B4(void);                                                    // 0x801D66B4
 void  Camera_SetAspect(f32 a, f32 b);                                            // 0x801D66C4
 u8*   fn_801D6D78(void);                                                    // 0x801D6D78
-void  fn_801E361C(u8* p);                                                   // 0x801E361C
-void  fn_801E3CFC(u8* p);                                                   // 0x801E3CFC
-void  fn_801E3FA8(u8* p);                                                   // 0x801E3FA8
+
 void  fn_801E40DC(void);                                                    // 0x801E40DC
 void  NodePool_FreeBlocks(void* p);                                                 // 0x801EB748
 u8*   NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);                 // 0x801EB7A4
 void  NodePool_FreeItem(void* list, void* item);                                  // 0x801EBA20
-
-extern u8   gWorldState[];
 
 extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
 
@@ -210,90 +205,6 @@ void fn_801E27D0(u8* arg0) {
         }
         fn_801E40DC();
     }
-}
-
-// 0x801E29D4
-// Pending-move resolve for a body: with flag 0x40000 set, either copies the position to +0xC
-// (when any of 0x700000 is set) or sweeps from the position along the +0x18 direction (scaled by 8)
-// through the world; on a hit it backs off by +0x30 and stores the result at +0xC. Then refreshes
-// the body (fn_801E361C/3CFC/3FA8) and clears the flag; on a miss clears the low 18 flag bits.
-void fn_801E29D4(u8* arg0) {
-    u8 sp[0xC0];
-    s32 flags = *(s32*)(arg0 + 0x4C);
-    if (!(flags & 0x40000)) return;
-    if (flags & 0x700000) {
-        f32 x = *(f32*)(arg0 + 0x0);
-        f32 y = *(f32*)(arg0 + 0x4);
-        f32 z = *(f32*)(arg0 + 0x8);
-        *(f32*)(arg0 + 0xC) = x;
-        *(f32*)(arg0 + 0x10) = y;
-        *(f32*)(arg0 + 0x14) = z;
-    } else {
-        f32 eight = 8.0f;
-        f32 zero = 0.0f;
-        f32 dx = *(f32*)(arg0 + 0x18) * eight;
-        f32 dy = *(f32*)(arg0 + 0x1C) * eight;
-        f32 dz = *(f32*)(arg0 + 0x20) * eight;
-        *(f32*)(sp + 0x38) = dx;
-        *(f32*)(sp + 0x10) = zero;
-        *(f32*)(sp + 0x44) = *(f32*)(arg0 + 0x0) + dx;
-        *(f32*)(sp + 0x3C) = dy;
-        *(f32*)(sp + 0x40) = dz;
-        *(f32*)(sp + 0x48) = *(f32*)(arg0 + 0x4) + dy;
-        *(f32*)(sp + 0xC) = zero;
-        *(f32*)(sp + 0x8) = zero;
-        *(f32*)(sp + 0x4C) = *(f32*)(arg0 + 0x8) + dz;
-        *(f32*)(sp + 0x5C) = zero;
-        *(f32*)(sp + 0x60) = zero;
-        *(f32*)(sp + 0x64) = zero;
-        *(f32*)(sp + 0x50) = zero;
-        *(f32*)(sp + 0x54) = zero;
-        *(f32*)(sp + 0x58) = zero;
-        *(f32*)(sp + 0x68) = zero;
-        *(s32*)(sp + 0xA8) = 0;
-        *(s32*)(sp + 0xAC) = 0;
-        *(s32*)(sp + 0xB0) = 0;
-        *(s32*)(sp + 0xB4) = 0;
-        *(s32*)(sp + 0xB8) = 0;
-        *(s32*)(sp + 0xA0) = 0;
-        *(s32*)(sp + 0xA4) = 4;
-        *(f32*)(sp + 0x1C) = zero;
-        *(f32*)(sp + 0x18) = zero;
-        *(f32*)(sp + 0x14) = zero;
-        *(f32*)(sp + 0x84) = zero;
-        *(f32*)(sp + 0x88) = zero;
-        *(f32*)(sp + 0x8C) = zero;
-        *(f32*)(sp + 0x78) = zero;
-        *(f32*)(sp + 0x7C) = zero;
-        *(f32*)(sp + 0x80) = zero;
-        *(f32*)(sp + 0x6C) = zero;
-        *(f32*)(sp + 0x70) = zero;
-        *(f32*)(sp + 0x74) = zero;
-        if (World_SegmentQuery((u8*)gWorldState, (f32*)arg0, (f32*)(sp + 0x44), (u8*)((f32*)(sp + 0x50)), NULL, 0, 0) == 0) {
-            *(s32*)(arg0 + 0x4C) = *(s32*)(arg0 + 0x4C) & 0xFFFC0000;
-            return;
-        }
-        f32 back = *(f32*)(arg0 + 0x30);
-        f32 bx = *(f32*)(arg0 + 0x18) * back;
-        f32 by = *(f32*)(arg0 + 0x1C) * back;
-        f32 bz = *(f32*)(arg0 + 0x20) * back;
-        f32 hx = *(f32*)(sp + 0x50) - bx;
-        f32 hy = *(f32*)(sp + 0x54) - by;
-        f32 hz = *(f32*)(sp + 0x58) - bz;
-        *(f32*)(sp + 0x20) = bx;
-        *(f32*)(sp + 0x24) = by;
-        *(f32*)(sp + 0x28) = bz;
-        *(f32*)(sp + 0x2C) = hx;
-        *(f32*)(sp + 0x30) = hy;
-        *(f32*)(sp + 0x34) = hz;
-        *(f32*)(arg0 + 0xC) = hx;
-        *(f32*)(arg0 + 0x10) = hy;
-        *(f32*)(arg0 + 0x14) = hz;
-    }
-    fn_801E361C(arg0);
-    fn_801E3CFC(arg0);
-    fn_801E3FA8(arg0);
-    *(s32*)(arg0 + 0x4C) = *(s32*)(arg0 + 0x4C) & 0xFFFBFFFF;
 }
 
 }  // extern "C"

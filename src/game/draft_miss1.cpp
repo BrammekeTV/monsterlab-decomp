@@ -28,7 +28,6 @@ void   fn_801F3BB8(void);                                        // 0x801F3BB8
 void   Movie_FlushPackets(void);                                        // 0x801F401C
 s32    fn_801F5B44(u8* p, s32 id);                               // 0x801F5B44
 void*  MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
-BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 
 s32    MemOwnsPointer(void* p);                                     // 0x801D4790
 
@@ -136,22 +135,6 @@ void EventSend(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5, s32 dedu
                 *(s32*)(e2 + 0xC) = a5;
             }
             *(u32*)(q + 0x824) = *(u32*)(q + 0x820);
-        }
-    }
-}
-
-// 0x801BA2FC
-// Pushes an event on the third queue in q when the session is active (or the id is 0x6C938971)
-// and a sender is given.
-void EventSendTo(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5) {
-    (void)unused;
-    if ((NetDriver_IsServerOrOffline() != 0 || id == 0x6C938971u) && sender != NULL) {
-        u8* e = RingPush(q, 0x414, 0x410, 0x41C);
-        if (e != NULL) {
-            *(u8**)(e + 0x0) = sender;
-            *(u32*)(e + 0x4) = id;
-            *(s32*)(e + 0x8) = a4;
-            *(s32*)(e + 0xC) = a5;
         }
     }
 }

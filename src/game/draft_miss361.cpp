@@ -54,14 +54,6 @@ void fn_801CEC30(u8* v, u8* s) {
     *(f32*)(v + 0xC) = *(f32*)(v + 0xC) * k;
 }
 
-// 0x801E3CE0
-// Scales the alpha byte of color by (a + 1) / 256; the RGB bytes are kept.
-u32 Color_ScaleAlpha(u32 color, s32 a) {
-    u32 alpha = (color >> 24) * (u32)(a + 1);
-
-    return ((alpha << 16) & 0xFF000000u) | (color & 0xFFFFFFu);
-}
-
 // 0x80185A64
 // Tears down a record: releases each of its 0x20-byte entries, calls the global object's
 // hook with the record's pointer, and clears the record slots.

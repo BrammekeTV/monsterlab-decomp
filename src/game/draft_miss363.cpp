@@ -4,9 +4,9 @@
 #include "engine/math.h"
 
 extern "C" {
-void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
+
 u32  RandomU32(void);                                              // 0x80143460
-void fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
+
 void Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
 }
 
@@ -97,40 +97,6 @@ void LightningBolt_Setup(u8* arg0, f32* arg1, f32* arg2) {
             }
         }
     }
-}
-
-// 0x801E3A30
-// Builds a quaternion from the axis/angle in arg0 (axis = -dir x side, angle at +0x44) into arg1, then
-// conjugates the cross vector by it and re-derives the final rotation with fn_801458B0.
-void fn_801E3A30(u8* arg0, f32* arg1) {
-    f32 ax[3];
-    f32 v[3];
-    ax[0] = -*(f32*)(arg0 + 0x18);
-    ax[1] = -*(f32*)(arg0 + 0x1C);
-    ax[2] = -*(f32*)(arg0 + 0x20);
-    v[0] = ax[1] * *(f32*)(arg0 + 0x2C) - ax[2] * *(f32*)(arg0 + 0x28);
-    v[1] = ax[2] * *(f32*)(arg0 + 0x24) - ax[0] * *(f32*)(arg0 + 0x2C);
-    v[2] = ax[0] * *(f32*)(arg0 + 0x28) - ax[1] * *(f32*)(arg0 + 0x24);
-    QuatFromAxisAngle((Quat*)arg1, (Vec3*)ax, *(f32*)(arg0 + 0x44));
-
-    f32 qx = arg1[0];
-    f32 qw = arg1[3];
-    f32 qy = arg1[1];
-    f32 qz = arg1[2];
-    f32 nx = -qx;
-    f32 nz = -qz;
-    f32 ny = -qy;
-    f32 a = ((qy * v[2]) + ((qw * v[0]) + (qx * 0.0f))) - (qz * v[1]);
-    f32 b = (((qw * 0.0f) - (qx * v[0])) - (qy * v[1])) - (qz * v[2]);
-    f32 c = (qz * v[0]) + ((qy * 0.0f) + ((qw * v[1]) - (qx * v[2])));
-    f32 d = (qz * 0.0f) + (((qw * v[2]) + (qx * v[1])) - (qy * v[0]));
-    f32 e = ((c * nz) + ((b * nx) + (a * qw))) - (d * ny);
-    f32 f = (d * qw) + (((b * nz) + (a * ny)) - (c * nx));
-    f32 g = (d * nx) + ((c * qw) + ((b * ny) - (a * nz)));
-    v[0] = e;
-    v[1] = g;
-    v[2] = f;
-    fn_801458B0(arg1, v, ax);
 }
 
 }  // extern "C"
