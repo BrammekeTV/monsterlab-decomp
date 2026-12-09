@@ -4,16 +4,11 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Virtual slot call shapes used below (the slot reads the vtable stored at the object's +0 or +0x138).
-typedef s32 (*VFnS32)(u8*);
-
 extern "C" {
 
 u8* EffectHandlePool_FreeAll(u8* arg0);
 void    FrameFx_RequestStopAll(u8* p);
 void    SessionBegin(void* session);
-
-BOOL    PropIncrementState(void* prop);
 
 u8*     fn_8006FBDC(void);
 u8*     TrackPieceGroups_PickFree(u8** obj, s32 kind);
@@ -47,29 +42,6 @@ void fn_800084B8(void) {
         return;
     }
     SessionBegin(gGame + 0x5C8);
-}
-
-// 0x8006BA90
-// Calls the object's virtual check; if it fails, up to 10 times advances the prop state while it is not busy.
-void fn_8006BA90(u8* arg0) {
-    s32 n = 10;
-    if ((*(VFnS32*)(*(u8**)arg0 + 0x4C))(arg0) == 0) {
-        if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 3)) {
-            return;
-        }
-        for (;;) {
-            if (*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x20) {
-                break;
-            }
-            if (PropIncrementState(arg0) == 0) {
-                break;
-            }
-            n -= 1;
-            if (n == 0) {
-                break;
-            }
-        }
-    }
 }
 
 // 0x8009F66C

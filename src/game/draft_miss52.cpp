@@ -29,24 +29,11 @@ s32   ZoneLoadAsync(void* world, s32 zone, int a, void (*done)(void*, void*), s3
 void  CombatPartZone_MarkLoaded(void* a, void* b);                                    // 0x8003DB60
 s32   Entity_CompositeCharacterPart_CopyState(u8* obj, u8* other);                                    // 0x8004FCB4
 
-void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
-void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);        // 0x801C4B90
-void  EffectTable_FreeTrail(u8* tbl, u8* obj);                                    // 0x801C3E7C
-void   EffectTable_FreeBeam(u8* tbl, void* handle);                                 // 0x801C3E88
-void  fn_801C5CC0(u8* obj, f32* a, f32* b);                             // 0x801C5CC0
-void  SoundVoiceHandle_Release(s32 h);
-
-void  fn_801E839C(u8* p);                                               // 0x801E839C
-void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
-s32   World_RecordZoneResource(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
-void  LightRemoveFromWorld(u8* h);                                               // 0x800634D0
-void  LightDestroy(u8* h);                                               // 0x80063520
-
 extern u8   gWorldState[];          // 0x803E6D00
 
 extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
-extern u8   gEffectTable[];         // 0x8047C7AC
+
 extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
 extern s32  lbl_805FB034;           // 0x805FB034
 extern "C++" s32  lbl_805FB090;           // 0x805FB090 (call counter, small_8004b.cpp)
@@ -296,76 +283,6 @@ void fn_8004CEE8(void* arg) {
                 (*(void (**)(u8*, void*))(*(u8**)ent + 0x18))(ent, arg);
         }
     }
-}
-
-// 0x80068B50
-// Tears down a spawned object's attachments: removes its two possible effect handles (+0x234 /
-// +0x238, with the box centred on its position +/- the offset at +0x188), sound, hooks, zone
-// registrations; if `notify` is set also calls World_RecordZoneResource for the world.
-void fn_80068B50(u8* p, s32 notify) {
-    if (*(u8**)(p + 0x234) != NULL) {
-        u8* pos = *(u8**)(p + 4);
-        f32 hi[3], lo[3];
-        hi[0] = *(f32*)(pos + 0) + *(f32*)(p + 0x188);
-        hi[1] = *(f32*)(pos + 4) + *(f32*)(p + 0x18c);
-        hi[2] = *(f32*)(pos + 8) + *(f32*)(p + 0x190);
-        pos = *(u8**)(p + 4);
-        lo[0] = *(f32*)(pos + 0) - *(f32*)(p + 0x188);
-        lo[1] = *(f32*)(pos + 4) - *(f32*)(p + 0x18c);
-        lo[2] = *(f32*)(pos + 8) - *(f32*)(p + 0x190);
-        u8* h = *(u8**)(p + 0x234);
-        fn_801C4B90(h, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)h + 4)));
-        h = *(u8**)(p + 0x234);
-        fn_801C4B90(h, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)h + 4)));
-        EffectTable_FreeTrail(gEffectTable, *(u8**)(p + 0x234));
-        *(u8**)(p + 0x234) = NULL;
-    } else if (*(u8**)(p + 0x238) != NULL) {
-        u8* pos = *(u8**)(p + 4);
-        f32 hi[3], lo[3];
-        hi[0] = *(f32*)(pos + 0) + *(f32*)(p + 0x188);
-        hi[1] = *(f32*)(pos + 4) + *(f32*)(p + 0x18c);
-        hi[2] = *(f32*)(pos + 8) + *(f32*)(p + 0x190);
-        pos = *(u8**)(p + 4);
-        lo[0] = *(f32*)(pos + 0) - *(f32*)(p + 0x188);
-        lo[1] = *(f32*)(pos + 4) - *(f32*)(p + 0x18c);
-        lo[2] = *(f32*)(pos + 8) - *(f32*)(p + 0x190);
-        fn_801C5CC0(*(u8**)(p + 0x238), hi, lo);
-        EffectTable_FreeBeam(gEffectTable, *(u8**)(p + 0x238));
-        *(u8**)(p + 0x238) = NULL;
-    }
-    if (*(s32*)(p + 0x250) != -1) {
-        SoundVoiceHandle_Release(*(s32*)(p + 0x250));
-        *(s32*)(p + 0x250) = -1;
-    }
-    Entity_UnregisterOnDespawn(p, 0);
-    fn_801E839C(p + 0xfc);
-    u8* q = *(u8**)(p + 0x228);
-    if (q != NULL) {
-        u32 key = *(u32*)(q + 0x104);
-        if (key != 0) {
-            u8* w = *(u8**)(p + 0x254);
-            if (w != NULL) {
-                // r6 (4th arg) was not set before this call in the original: caller leftover
-                fn_801DB398(*(u8**)(*(u8**)gWorldState + 0x1a4) + 0xe4, key, w);
-                *(u8**)(p + 0x254) = NULL;
-            }
-            *(s32*)(p + 0x90) = 0;
-        }
-    }
-    u32 flags = *(u32*)(p + 0xb8);
-    if ((flags & 1) && !(flags & 2)) {
-        fn_801DB398(*(u8**)(*(u8**)gWorldState + 0x1a4) + 0xe4, 0xBE8520ABu, p);
-        *(u32*)(p + 0xb8) |= 2;
-        if (notify != 0) World_RecordZoneResource(gWorldState, p, 0);
-    }
-    u8* hook = *(u8**)(p + 0x25c);
-    if (hook != NULL) {
-        LightRemoveFromWorld(hook);
-        LightDestroy(*(u8**)(p + 0x25c));
-        *(u8**)(p + 0x25c) = NULL;
-    }
-    *(s32*)(p + 0x23c) = 0;
-    *(s32*)(p + 0x248) = 0;
 }
 
 // 0x8012649C

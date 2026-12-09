@@ -53,11 +53,6 @@ extern "C" void fn_801DA344(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x48) = a4;
 }
 
-// 0x801DA750
-extern "C" void fn_801DA750(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x50) = a4;
-}
-
 // 0x801DA780
 extern "C" s32 fn_801DA780(u8* a3) {
     return *(s32*)(a3 + 0x54);
