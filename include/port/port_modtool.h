@@ -145,8 +145,29 @@ void MtForgetFileIcons(void);
 // An RGBA8 picture (red in the low byte) as a picture the tool shows (0 when it cannot), and its release.
 unsigned long long MtPictureUpload(const u32* rgba, u32 w, u32 h);
 void MtPictureRelease(unsigned long long picture);
+// Compressed blocks (a DDS level: BC1, BC3, BC7 as DXGI numbers) as a picture; `pitch`: bytes of a row of blocks.
+unsigned long long MtPictureUploadBlocks(u32 dxgi, u32 w, u32 h, const void* blocks, u32 pitch);
 // Opens a file in the Files workspace (a .part: its 3D view over the template, with live reload).
 void MtOpenInFiles(const std::string& path);
 int  PortSelfTestModToolParts(void);
+
+// ---- texture packs (port_modtool.cpp finds the game's textures, port_modtool_texpack.cpp is the page) ----
+// A texture of the game's files, as a pack replaces it: where its pixels and palette lie in the file, the content hash
+// (PortModsTextureHash) and the XXH64 of its pixels (a Dolphin pack's name).
+struct MtGameTex {
+    std::string file, name;
+    u32 w = 0, h = 0, fmt = 0, tlutFmt = 0, mips = 1;
+    u32 dataOff = 0, dataBytes = 0, palOff = 0, palBytes = 0;
+    std::vector<u8> palCopy;      // a stream texture's palette, padded as the renderer reads it (else palOff/palBytes)
+    u64 hash = 0, xxh = 0;
+    bool named = true;            // the game knows it by its name (a stream texture, SG21WI00, is found by hash only)
+};
+void MtScanGameTextures(const u8* raw, u32 n, const std::string& file, std::vector<MtGameTex>* out);
+bool MtDecodeGameTexture(const u8* raw, u32 n, const MtGameTex& g, std::vector<u32>* rgba);
+std::vector<std::string> MtDiscFiles(void);   // the .sir files the catalog lists ("streams/...")
+bool MtReadDiscFile(const std::string& path, std::vector<u8>* out);   // a mod's copy, else the disc
+void MtTexPackDraw(void);
+void MtTexPackSelect(const char* what);       // a file of the mod's textures folder (headless screenshots)
+
 
 #endif

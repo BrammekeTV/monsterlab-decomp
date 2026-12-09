@@ -203,6 +203,9 @@ void PortGuiEmbedEnd(void);
 int  PortModToolRun(const char* open, const char* select, int row, const char* shot);
 int  PortModToolTest(const char* part);  // --modtool-test [--modtool-open X.part]: opens a few files of the player's disc (and a mod's .part) and checks them
 int  PortSelfTestModTool(void);
+int  PortSelfTestTexPack(void);       // port_modtool_texpack.cpp
+int  PortModToolTextures(const char* dir);   // --modtool-textures [DIR]: list (and write) the game's textures
+int  PortModToolTexCheck(const char* mod);   // --modtool-texcheck MOD: the texture pack's checks, 1 on an error
 
 // ---- runtime (port_runtime.cpp) ----
 typedef struct PortOptions {

@@ -1465,6 +1465,7 @@ static int SelfTest(void) {
     fails += PortSelfTestPicker();
     fails += PortSelfTestModTool();
     fails += PortSelfTestModSchema();
+    fails += PortSelfTestTexPack();
     fails += PortSelfTestMods();
     fails += PortSelfTestModPatch();
     fails += PortSelfTestModGrant();
@@ -1533,6 +1534,8 @@ static const char* sModToolOpen;
 static const char* sModToolSelect;
 static const char* sModToolShot;
 static int sModToolRow = -1;
+static const char* sModToolTextures;   // --modtool-textures [DIR] ("" without DIR)
+static const char* sModToolTexCheck;   // --modtool-texcheck MOD
 static BOOL StartedAsModTool(void) {
     char exe[MAX_PATH];
     DWORD n = GetModuleFileNameA(NULL, exe, MAX_PATH);
@@ -1677,6 +1680,11 @@ struct PortBoot {
             else if (!strcmp(a, "--modtool-select") && i + 1 < __argc) sModToolSelect = __argv[++i];
             else if (!strcmp(a, "--modtool-row") && i + 1 < __argc) sModToolRow = atoi(__argv[++i]);
             else if (!strcmp(a, "--modtool-shot") && i + 1 < __argc) { sModTool = TRUE; sModToolShot = __argv[++i]; }
+            else if (!strcmp(a, "--modtool-textures")) {   // the game's textures, listed (and written as PNGs to DIR)
+                sModTool = TRUE;
+                sModToolTextures = i + 1 < __argc && strncmp(__argv[i + 1], "--", 2) ? __argv[++i] : "";
+            }
+            else if (!strcmp(a, "--modtool-texcheck") && i + 1 < __argc) { sModTool = TRUE; sModToolTexCheck = __argv[++i]; }
             else if (!strcmp(a, "--no-ini")) {}
             else if (!strcmp(a, "--settings")) {                // open the settings screen at the start, optionally on a page
                 PortGuiSetOpen(TRUE);
@@ -1950,6 +1958,8 @@ static void __cdecl MainOnGameStack(void*) { exit(main(__argc, __argv)); }
 static void __cdecl PortPreMain(void) {
     if (sModToolGo) {
         fflush(stderr);
+        if (sModToolTextures) ExitProcess(PortModToolTextures(sModToolTextures));
+        if (sModToolTexCheck) ExitProcess(PortModToolTexCheck(sModToolTexCheck));
         ExitProcess(sModToolTest ? PortModToolTest(sModToolOpen) : PortModToolRun(sModToolOpen, sModToolSelect, sModToolRow, sModToolShot));
     }
     PortOsStart();

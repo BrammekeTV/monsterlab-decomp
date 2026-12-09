@@ -456,6 +456,37 @@ static void TexTree(const PortMod* m, const char* dir, BOOL add, std::set<std::s
     FindClose(h);
 }
 
+int PortModsTextureKey(const char* file, char* key, u32 keySize, u64* hash, BOOL* wide) {
+    const char* base = strrchr(file, '\\');
+    const char* slash = strrchr(file, '/');
+    if (slash && (!base || slash > base)) base = slash;
+    base = base ? base + 1 : file;
+    if (!IsExt(base, ".png") && !IsExt(base, ".dds")) return PORT_TEXKEY_NONE;
+    char nm[MAX_PATH];
+    snprintf(nm, sizeof(nm), "%s", base);
+    const size_t len = strlen(nm);
+    const BOOL w = len > 9 && !_strnicmp(nm + len - 9, ".wide", 5);
+    if (w) memmove(nm + len - 9, nm + len - 4, 5);
+    if (wide) *wide = w;
+    std::string k;
+    int kind;
+    u64 hv = 0;
+    if (DolphinKey(nm, k)) kind = PORT_TEXKEY_DOLPHIN;
+    else if (NameHash(nm, &hv)) {
+        char b[24];
+        snprintf(b, sizeof(b), "%016llX", (unsigned long long)hv);
+        k = b;
+        kind = PORT_TEXKEY_HASH;
+    } else {
+        k = Lower(nm);
+        k.resize(k.size() - 4);
+        kind = PORT_TEXKEY_NAME;
+    }
+    if (hash) *hash = hv;
+    if (key && keySize) snprintf(key, keySize, "%s", k.c_str());
+    return kind;
+}
+
 // ---- reading the files ----
 // A pack can hold hundreds of large pictures, so they are read and unpacked by worker threads, never by the
 // renderer: it draws the game's own texture until the replacement is there. What was read stays in memory up

@@ -8,9 +8,18 @@ tool headless into a PNG (default: a temporary folder outside the repository; ne
 data). With numpy and Pillow it also builds the black hole head sample (tools/mods/blackhole) into a temporary
 folder and checks the .part viewer on it: the part over its template, its lights, and the reload on a change.
 """
-import os, shutil, subprocess, sys, tempfile
+import os, shutil, struct, subprocess, sys, tempfile, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def png(path, w, h):
+    """A grey RGB PNG of w x h (no Pillow needed)."""
+    row = b"\x00" + bytes([128, 128, 128]) * w
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) +
+                chunk(b"IDAT", zlib.compress(row * h)) + chunk(b"IEND", b""))
 
 
 def main():
@@ -37,6 +46,24 @@ def main():
     shutil.rmtree(work, ignore_errors=True)
     if r.returncode:
         sys.exit("MODTOOL FAIL: --modtool-test")
+    # The texture pack checks (--modtool-texcheck): plain grey pictures named after a game texture, one of them a 16:9
+    # version that is not wide enough, one named after no texture.
+    work = tempfile.mkdtemp(prefix="modtool_tex_")
+    tex = os.path.join(work, "mods", "TexCheck", "textures")
+    os.makedirs(tex)
+    png(os.path.join(tex, "MonsterLab_Logo.png"), 512, 256)
+    png(os.path.join(tex, "MonsterLab_Logo.wide.png"), 300, 128)
+    png(os.path.join(tex, "no_texture_has_this_name.png"), 64, 64)
+    r = subprocess.run([exe, "--mods", os.path.join(work, "mods"), "--modtool-texcheck", "TexCheck"] + data, cwd=ROOT, capture_output=True, text=True, timeout=300)
+    shutil.rmtree(work, ignore_errors=True)
+    out = r.stdout
+    want = ["MonsterLab_Logo.png  512x256 PNG 8-bit RGB -> MonsterLab_Logo 256x128", "ERROR MonsterLab_Logo.wide.png", "Not wide enough", "256x128 at 4:3 becomes 341x128 at 16:9",
+            "WARN  no_texture_has_this_name.png", "TEXCHECK FAIL: 3 pictures, 1 with errors, 1 with warnings"]
+    missing = [w for w in want if w not in out]
+    if r.returncode != 1 or missing:
+        print(out)
+        sys.exit("MODTOOL FAIL: --modtool-texcheck: " + ", ".join(missing or ["exit code %d" % r.returncode]))
+    print("[modtool] texture pack checks: ok")
     r = subprocess.run([exe, "--modtool-open", "streams/global_binary.sir", "--modtool-select", "table 22", "--modtool-row", "5",
                         "--modtool-shot", shot] + data, cwd=ROOT, timeout=300)
     if r.returncode or not os.path.exists(shot) or os.path.getsize(shot) < 10000:
