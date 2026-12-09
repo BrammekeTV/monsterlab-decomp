@@ -16,10 +16,8 @@ extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
 
 extern "C" void World_InitZoneSlot(u8*, s32, s32);
 
-extern "C" u8*  fn_8022E3DC(u8*);
 extern "C" u8*  TimeStamp_SetNow(void*);
 
-extern u8* gSaveSystem;
 extern u8 gStatsTimer[];
 
 extern f32 lbl_805FFD54;
@@ -45,9 +43,6 @@ extern "C" void fn_8004B56C(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // 
 
 // 0x80131A18
 extern "C" void fn_80131A18(u8* a3, s32 a4, s32 a5) { World_InitZoneSlot(a3, a4, a5); }
-
-// 0x80051EFC
-extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
 
 // 0x8016E2FC
 extern "C" u8* fn_8016E2FC(void) { return TimeStamp_SetNow(gStatsTimer); }

@@ -17,9 +17,6 @@ extern void*        gEventMgr;                   // 0x805FB6C8
 extern u8*          gEventTargetList;                // 0x805FB2E8 (list of 0x40 event targets, count at +0x104)
 extern "C" u8           sCombatHudActionReady[];              // 0x805FB09C (per-action "selectable" flags)
 
-extern u8           lbl_8040D4C0[];              // 0x8040D4C0 (OSSemaphore)
-extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
-
 extern "C" {
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
@@ -47,13 +44,6 @@ void EventTargetList_FireNext(void) {
             *(s32*)(list + 0x104) = 0x40;
         }
     }
-}
-
-// 0x8015EA40
-// Blocks until the render command queue semaphore is full again (0x40 free slots).
-void fn_8015EA40(void* unused) {
-    (void)unused;
-    while (OSGetSemaphoreCount((OSSemaphore*)lbl_8040D4C0) < 0x40) OSWaitSemaphore((OSSemaphore*)lbl_8040D4D8);
 }
 
 // 0x8019BF64

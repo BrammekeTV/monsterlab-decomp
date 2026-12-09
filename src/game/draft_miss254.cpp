@@ -22,9 +22,7 @@ extern void*        gScreenSets;     // 0x805FB654
 extern StringTable* gStringTable;    // 0x805FB910
 extern void*        gStringTable2;   // 0x805FB90C
 extern s32          gScreenHeight;   // 0x805F938C
-extern s32          gViewportIndex;  // 0x805FB4BC
-extern s32          gFrameBudget;    // 0x805FB4C8
-extern "C" u8           sRendDLs[];      // 0x80401108 (display-list records, 0x94 bytes each)
+
 }
 
 extern "C" {
@@ -47,7 +45,6 @@ void   QuatGetForward(Vec3* out, Quat* q);
 ScriptValue fn_801A1208(u8* el);                                     // 0x801A1208 (image element -> texture)
 
 s32    VideoGetHeight(RendVideo* video);                             // 0x8015DE50
-s32    VideoGetWidth(RendVideo* video);                              // 0x8015DE48
 
 // entity attach helpers
 void   CombatHud_SetLimbWidgetsFlag(s32 on);                                          // 0x800493A8
@@ -72,18 +69,6 @@ void*  LabUI_GetPartIconTexture(void* def, s32 flag);                           
 
 u8*    fn_80218B8C(void* lab, s32 a);                                // 0x80218B8C
 
-// GX / display list
-void   Rend_NextDisplayList(void);                                            // 0x8014DE68
-void   fn_8014E3EC(s32 n);                                           // 0x8014E3EC
-void   Fog_Disable(void);                                            // 0x801514F0
-void    fn_80151644(s32 a, s32 b, u8* quad);                          // 0x80151644
-void   fn_80154290(void);                                           // 0x80154290
-void   ShadowDepthTest_Disable(void);                                            // 0x801542DC
-void   fn_80154974(void);                                            // 0x80154974
-void   Rend_LoadIdentityMatrix(void);                                            // 0x80155D70
-void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
-s32    DisplayList_BytesWritten(void* p);                                         // 0x8015BA30
-
 extern u8  gWorldState[];           // 0x803E6D00
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (particle effect manager)
 extern u8  gEffectTable[];          // 0x8047C7AC (handle table)
@@ -97,11 +82,6 @@ extern u8  lbl_805F865D;            // 0x805F865D
 extern u32 gLastDisabledHudInput;            // 0x805FB0A0 (last disabled HUD input hash)
 extern s32 lbl_805FB0B8;            // 0x805FB0B8
 
-extern s32 sRendDLCapacity;            // 0x805FB4C4 (display-list capacity)
-extern s32 sRendDLBytesLeft;            // 0x805FB4CC
-extern u8* sRendDLCursor;            // 0x805FB4D0 (display-list write cursor)
-extern u8  gGXShadowFlags;            // 0x805FB50C (GX shadow flags byte)
-extern s32 gGXShadowWord;            // 0x805FB514 (GX shadow word)
 extern s32 gPooledEntitySerial;            // 0x805FB6AC (entity serial counter)
 }
 
@@ -110,20 +90,6 @@ typedef void (*ElementFn)(u8* el, s32 a);
 static const u32 kHashDefault = 0xDC1BFEC5u;   // "default"
 
 static const u32 kHashCombatHud = 0x1B66AC94u; // "UI_MSA_Combat_HUD"
-
-// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
-static void GxBpWrite(u32 value) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = value;
-}
-
-// One XF/CP load (opcode 0x10, two halfwords, one data word).
-static void GxXfWrite(u16 count, u16 addr, u32 value) {
-    GXWGFifo._u8  = 0x10;
-    GXWGFifo._u16 = count;
-    GXWGFifo._u16 = addr;
-    GXWGFifo._u32 = value;
-}
 
 // Localized string for a text hash (as inlined in the HUD callbacks): "Not found" when the hash is
 // unknown, otherwise the entry of the matching string table (empty string when out of range).
@@ -149,179 +115,7 @@ static inline BOOL NearZero3(f32 x, f32 y, f32 z) {
            z <= 0.0001f && z >= -0.0001f;
 }
 
-static inline s32 ClampByte(s32 v) {
-    if (v < 0) return 0;
-    if (v > 0xFF) return 0xFF;
-    return v;
-}
-
 extern "C" {
-
-// 0x80011C90
-// Draws one fullscreen textured quad: sets up the GX state, programs the BP registers for texture
-// `tex` (or switches the texture stage off when NULL), reserves 0x60 bytes in the display list for
-// the four vertices (corners -1..1, aspect-ratio U), and submits them.
-void DrawFullscreenTexture(void* tex) {
-    f32 col[4];
-
-    ShadowDepthTest_Disable();
-    Rend_LoadIdentityMatrix();
-    fn_80154974();
-    Rend_SetOrthoProjection(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
-    col[0] = 1.0f;
-    col[1] = 1.0f;
-    col[2] = 1.0f;
-    col[3] = 1.0f;
-    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
-    }
-    if (gGXShadowFlags & 1) {
-        u8 old = gGXShadowFlags;
-        gGXShadowFlags = old & 0xFE;
-        if (old & 2) {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(1);
-            GxXfWrite(0, 0x103F, 1);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x100E, 0x442);
-            GxXfWrite(0, 0x1010, 0x442);
-            GxBpWrite(0x28380040);
-            GxBpWrite(0xC008F8AF);
-            GxBpWrite(0xC108F2F0);
-        } else {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x100E, 0x442);
-            GxXfWrite(0, 0x1010, 0x442);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008FFFA);
-            GxBpWrite(0xC108FFD0);
-        }
-    }
-    // Constant color register (XF 0x100C) from the 0..1 color, clamped to bytes.
-    s32 r = ClampByte((s32)(255.0f * col[0]));
-    s32 g = ClampByte((s32)(255.0f * col[1]));
-    s32 b = ClampByte((s32)(255.0f * col[2]));
-    s32 a = ClampByte((s32)(255.0f * col[3]));
-    GxXfWrite(0, 0x100C, (u32)((r << 24) | (g << 16) | (b << 8) | a));
-    if (gGXShadowFlags & 4) {
-        gGXShadowFlags = gGXShadowFlags & ~4;
-        s32 v = gGXShadowWord | 0x40;
-        gGXShadowWord = v;
-        GxBpWrite((u32)v | 0x43000000u);
-        GxBpWrite(0xF33F0000);
-    }
-    Fog_Disable();
-    gGXShadowFlags = gGXShadowFlags & ~8;
-    GxBpWrite(0xFE00C000);
-    GxBpWrite(0);
-    GxBpWrite(0xFE000001);
-    GxBpWrite(0x41000000);
-    fn_80154290();
-    if (tex != NULL) {
-        if (!(gGXShadowFlags & 2)) {
-            u8 flags = gGXShadowFlags | 2;
-            gGXShadowFlags = flags;
-            if (flags & 1) {
-                GxBpWrite(0xFE00000F);
-                GxBpWrite(1);
-                GxXfWrite(0, 0x103F, 1);
-                GxBpWrite(0xFE003C00);
-                GxBpWrite(0x400);
-                GxXfWrite(0, 0x1010, 0x441);
-                GxBpWrite(0x283C0000);
-                GxBpWrite(0xC008F2A4);
-                GxBpWrite(0xC108E6F0);
-                GxBpWrite(0xC208F80F);
-                GxBpWrite(0xC308F070);
-            } else {
-                GxBpWrite(0xFE00000F);
-                GxBpWrite(1);
-                GxXfWrite(0, 0x103F, 1);
-                GxBpWrite(0xFE003C00);
-                GxBpWrite(0);
-                GxXfWrite(0, 0x100E, 0x442);
-                GxXfWrite(0, 0x1010, 0x442);
-                GxBpWrite(0x28380040);
-                GxBpWrite(0xC008F8AF);
-                GxBpWrite(0xC108F2F0);
-            }
-        }
-    } else if (gGXShadowFlags & 2) {
-        u8 old = gGXShadowFlags;
-        gGXShadowFlags = old & ~2;
-        if (old & 1) {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x1010, 0x441);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008F2A4);
-            GxBpWrite(0xC108E6F0);
-        } else {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0, 0x100E, 0x442);
-            GxXfWrite(0, 0x1010, 0x442);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008FFFA);
-            GxBpWrite(0xC108FFD0);
-        }
-    }
-    if (sRendDLBytesLeft < 0x60) {
-        fn_8014E3EC(0x60);
-    }
-    s32 cap = sRendDLCapacity;
-    s32 left = sRendDLBytesLeft;
-    u8* base = sRendDLCursor;
-    sRendDLCapacity = cap + 0x60;
-    u8* p = base + cap;
-    sRendDLBytesLeft = left - 0x60;
-
-    // Vertex 0: u, v, color, x, y, z
-    *(f32*)(p + 0x0)  = 0.0f;
-    *(f32*)(p + 0x4)  = 1.0f;
-    *(u32*)(p + 0x8)  = 0xFFFFFFFFu;
-    *(f32*)(p + 0xC)  = -1.0f;
-    *(f32*)(p + 0x10) = 1.0f;
-    *(f32*)(p + 0x14) = -1.0f;
-    // Vertex 1
-    s32 h = VideoGetHeight(&gVideo);
-    s32 ratio = VideoGetWidth(&gVideo) / h;
-    *(f32*)(p + 0x18) = (f32)ratio;
-    *(f32*)(p + 0x1C) = 1.0f;
-    *(u32*)(p + 0x20) = 0xFFFFFFFFu;
-    *(f32*)(p + 0x24) = 1.0f;
-    *(f32*)(p + 0x28) = 1.0f;
-    *(f32*)(p + 0x2C) = -1.0f;
-    // Vertex 2
-    *(f32*)(p + 0x30) = 0.0f;
-    *(f32*)(p + 0x34) = 0.0f;
-    *(u32*)(p + 0x38) = 0xFFFFFFFFu;
-    *(f32*)(p + 0x3C) = -1.0f;
-    *(f32*)(p + 0x40) = -1.0f;
-    *(f32*)(p + 0x44) = -1.0f;
-    // Vertex 3
-    s32 h2 = VideoGetHeight(&gVideo);
-    s32 ratio2 = VideoGetWidth(&gVideo) / h2;
-    *(f32*)(p + 0x48) = (f32)ratio2;
-    *(f32*)(p + 0x4C) = 0.0f;
-    *(u32*)(p + 0x50) = 0xFFFFFFFFu;
-    *(f32*)(p + 0x54) = 1.0f;
-    *(f32*)(p + 0x58) = -1.0f;
-    *(f32*)(p + 0x5C) = -1.0f;
-    fn_80151644(0x98, 4, p);
-}
 
 // 0x80063D6C
 // (Re)initialises a world entity from its definition (arg0+0x9C): releases its effect/handles, copies

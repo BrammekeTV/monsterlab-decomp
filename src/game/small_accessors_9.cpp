@@ -17,18 +17,3 @@ extern "C" u32 fn_8021D318(u8* a3) {
 extern "C" u32 fn_8021EE94(u8* a3) {
     return *(u8*)(a3 + 0x2C);
 }
-
-// 0x802285FC
-extern "C" s32 fn_802285FC(u8* a3) {
-    return *(s32*)(a3 + 0xA00);
-}
-
-// 0x8022CD2C
-extern "C" s32 fn_8022CD2C(u8* a3) {
-    return *(s32*)(a3 + 0x9FC);
-}
-
-// 0x8022DE84
-extern "C" s32 fn_8022DE84(u8* a3) {
-    return *(s32*)(a3 + 0x9D0);
-}
