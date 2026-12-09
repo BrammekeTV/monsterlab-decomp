@@ -3,11 +3,8 @@
 #include "revolution.h"
 
 extern "C" {
-void  BufferFree(void* p);                                                  // 0x801D4980
-void* MemAllocDefault(u32 size);                                            // 0x801D4650
 
 void  RendClear(int flags, int a, int b, f32 depth);                        // 0x801534F0
-void  TextureRelease(void* tex);                                            // 0x80184028
 
 void  Fog_EnableOnce(void);                                                    // 0x801514D4
 void  Fog_Disable(void);                                                    // 0x801514F0
@@ -23,11 +20,6 @@ u8*   fn_801D66B4(void);                                                    // 0
 void  Camera_SetAspect(f32 a, f32 b);                                            // 0x801D66C4
 u8*   fn_801D6D78(void);                                                    // 0x801D6D78
 
-void  fn_801E40DC(void);                                                    // 0x801E40DC
-void  NodePool_FreeBlocks(void* p);                                                 // 0x801EB748
-u8*   NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);                 // 0x801EB7A4
-void  NodePool_FreeItem(void* list, void* item);                                  // 0x801EBA20
-
 extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
 
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
@@ -38,7 +30,7 @@ extern "C" u8*  gMainView;           // 0x805FB75C (main view)
 extern s32  lbl_805FB778;           // 0x805FB778
 extern u8*  gSavedAspectPtr;           // 0x805FB800 (pointer to saved aspect pair)
 extern u8   lbl_805FB858;           // 0x805FB858
-extern s32* lbl_805FB8A0;           // 0x805FB8A0 (pointer to an s32 passed as the 4th arg of NodePool_Construct)
+
 }
 
 // Writes an XF register block header (opcode 0x10): count-1, register.
@@ -171,40 +163,6 @@ void HardwareLights_Reset(u8* arg0) {
     fn_801719DC(*(void**)(arg0 + 0x48));
     Fog_EnableOnce();
     ShadowDepthTest_Enable();
-}
-
-// 0x801E27D0
-// Rebuilds the list object at arg0+4: releases every node's texture reference (freeing at zero),
-// removes the nodes, frees the list, then allocates and initialises a fresh one.
-void fn_801E27D0(u8* arg0) {
-    u8* list = *(u8**)(arg0 + 0x4);
-    if (list != NULL) {
-        u8* head = *(u8**)(list + 0x14);
-        u8* node = head != NULL ? head + 8 : NULL;
-        while (node != NULL) {
-            u8* link = *(u8**)(node - 4);
-            u8* next = link != NULL ? link + 8 : NULL;
-            u8* tex = *(u8**)(node + 0x34);
-            if (tex != NULL) {
-                s32 n = *(s32*)(tex + 0x24) - 1;
-                *(s32*)(tex + 0x24) = n;
-                if (n <= 0 && n == 0) TextureRelease(tex);
-            }
-            NodePool_FreeItem(*(void**)(arg0 + 0x4), node);
-            node = next;
-        }
-        NodePool_FreeBlocks(*(void**)(arg0 + 0x4));
-        BufferFree(*(void**)(arg0 + 0x4));
-        *(void**)(arg0 + 0x4) = NULL;
-    }
-    if (*(void**)(arg0 + 0x4) == NULL) {
-        u8* n = (u8*)MemAllocDefault(0x2C);
-        *(u8**)(arg0 + 0x4) = n;
-        if (n != NULL) {
-            NodePool_Construct(n, 0x20C, 0x10, *lbl_805FB8A0, 0);
-        }
-        fn_801E40DC();
-    }
 }
 
 }  // extern "C"

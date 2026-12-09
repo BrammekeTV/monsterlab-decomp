@@ -2,7 +2,7 @@
 #include "revolution.h"
 
 extern "C" {
-void*  MemAllocDefault(u32 size);                       // 0x801D4650
+
 void*  MemAllocSmall(u32 size);                         // 0x801D41CC
 void   MemFreeSmall(void* p);                           // 0x801D4340
 void   BufferFree(void* p);                             // 0x801D4980
@@ -13,8 +13,7 @@ void   FrameCallbacks_Add(u8* cb);                             // 0x80142878
 void   FrameCallbacks_Remove(u8* cb);                             // 0x80142898
 void   fn_801B327C(void);                               // 0x801B327C
 void   Fog_ApplyRecord(u8* cam);                            // 0x801D7F18
-void   NodePool_FreeBlocks(void* p);                            // 0x801EB748
-u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
+
 void   NodePool_ForEachFree(u8* a, void* fn, u8* entry);         // 0x801EBC74
 s32    NodePool_ForEachUsed(u8* a, void* fn, u8* entry);         // 0x801EBBE0
 void   fn_801CE944(u8* p);                              // 0x801CE944
@@ -111,23 +110,6 @@ void fn_801B31F0(void) {
 // 0x801BC870
 void fn_801BC870(void) {
     memset(lbl_80478470, 0, 0x100);
-}
-
-// 0x801BD97C
-void fn_801BD97C(u8* arg0) {
-    memset(arg0 + 0xC, 0, 0xC);
-    if (*(u8**)(arg0 + 0x4) != NULL) {
-        NodePool_FreeBlocks(*(u8**)(arg0 + 0x4));
-        BufferFree(*(u8**)(arg0 + 0x4));
-        *(u8**)(arg0 + 0x4) = NULL;
-    }
-    if (*(u8**)(arg0 + 0x4) == NULL) {
-        u8* p = (u8*)MemAllocDefault(0x2C);
-        *(u8**)(arg0 + 0x4) = p;
-        if (p != NULL) {
-            NodePool_Construct(p, 0x200, 1, 0x80, 0);
-        }
-    }
 }
 
 // Looks up key in the sorted table (flag at +0x20 set) or scans it linearly; returns the entry or NULL.

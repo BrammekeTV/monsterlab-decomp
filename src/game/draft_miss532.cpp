@@ -5,38 +5,14 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Data labels (global scope, same linkage as the other files that name them).
-extern u8* gEventTargetList;      // list of event targets, written by fn_80126878
-
-extern u8 lbl_803E6CE0[];     // 12-byte float block written by fn_80126878
-extern f32 lbl_805FEE98;      // float constant (fn_80126878)
-extern f32 lbl_805FEEA0;      // float constant (fn_80126878)
 extern f32 lbl_805FFCB0;      // float constant (fn_801C37F4)
 extern f32 lbl_805FFCB4;      // float constant (fn_801C37F4)
 
 extern "C" {
 
-void EventTargetList_Reset(u8* arg0);
-
-void* MemAllocCounted(s32 n);
-
 }
 
 extern "C" {
-
-// 0x80126878
-void fn_80126878(void) {
-    u8* var;
-
-    *(f32*)(lbl_803E6CE0 + 0x0) = lbl_805FEE98;
-    *(f32*)(lbl_803E6CE0 + 0x4) = lbl_805FEEA0;
-    *(f32*)(lbl_803E6CE0 + 0x8) = lbl_805FEE98;
-    var = (u8*)MemAllocCounted(0x150);
-    if (var != NULL) {
-        EventTargetList_Reset(var);
-    }
-    gEventTargetList = var;
-}
 
 // 0x801EFFFC
 // Copies the name in arg1 into a 0x40-byte stack buffer up to NUL or ']', then sets

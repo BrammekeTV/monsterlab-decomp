@@ -8,8 +8,7 @@ extern u8 lbl_805FB868[];   // holds a function pointer (called with the code, s
 extern u8 lbl_805FB900[];   // holds a pointer to an object whose first word is a function pointer
 
 extern "C" {
-void* MemAllocDefault(u32 size);                 // 0x801D4650
-void  BufferFree(void* p);                       // 0x801D4980
+
 s32   fn_801EE38C(u8* a3);                       // 0x801EE38C
 s32   BumpPool_Advance(u8* pool, s32 size);           // 0x801EE334
 
@@ -47,35 +46,6 @@ s32 fn_801DC430(s32 code) {
 void fn_801DFE94(u8* base, u8* table) {
     if (table == NULL) return;
     memcpy(base, table, 0x100);
-}
-
-// 0x801EE1F8
-// Resets the buffer record at `a` (flags at +0 and +0x14, buffer at +0x4, cursor at +0x8,
-// used count at +0xC, capacity at +0x10). Frees any owned buffer, then allocates `n` bytes.
-// Returns 1 on success (or when n is 0), 0 when the allocation failed.
-s32 fn_801EE1F8(u8* a, s32 n) {
-    if (*(u8*)(a + 0x0) != 0) {
-        u8* buf = *(u8**)(a + 0x4);
-        if (buf != NULL && *(u8*)(a + 0x14) != 0) {
-            BufferFree(buf);
-        }
-    }
-    *(u8**)(a + 0x4) = NULL;
-    *(u8*)(a + 0x14) = 0;
-    *(s32*)(a + 0x10) = 0;
-    *(u8*)(a + 0x0) = 0;
-    *(u8**)(a + 0x8) = NULL;
-    *(s32*)(a + 0xC) = 0;
-    if (n == 0) return 1;
-    u8* p = (u8*)MemAllocDefault((u32)n);
-    *(u8**)(a + 0x4) = p;
-    *(u8*)(a + 0x14) = 1;
-    if (p == NULL) return 0;
-    *(u8**)(a + 0x8) = p;
-    *(s32*)(a + 0x10) = n;
-    *(u8*)(a + 0x0) = 1;
-    *(s32*)(a + 0xC) = 0;
-    return 1;
 }
 
 // Shared helper for the pool allocators below: reserves `size` bytes from gBumpPoolBlock so the

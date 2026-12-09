@@ -23,11 +23,8 @@ void   Fog_Disable(void);
 void   ShadowDepthTest_Disable(void);
 void   ShadowDepthWrite_Enable(void);
 
-void   LightningTree_Free(u8* list, u8* item);
-
 void   Camera_SetAspect(f32 a, f32 b);
 void   Camera_RestoreSavedAspect(void);
-void   NodePool_FreeItem(void* list, void* item);
 
 void   fclose(void* obj);
 void*  UTF8ToUCS2String(const char* path, const char* mode);             // 0x80333D50 (fopen)
@@ -58,50 +55,6 @@ static const u32 kHashMatDirt       = 0xAEF20C02u;  // "dirt"
 static const u32 kHashMatDefault    = 0xDC1BFEC5u;  // "default"
 
 extern "C" {
-
-// 0x801BDA0C
-// Walks a four-level tree of 6-slot node tables hanging off the world's list (arg0+4 -> +0x14),
-// handing each leaf item to LightningTree_Free and freeing each table node through its owner's list.
-void fn_801BDA0C(u8* arg0) {
-    u8* root = *(u8**)(*(u8**)(arg0 + 0x4) + 0x14);
-    u8* n = root ? root + 8 : NULL;
-    while (n != NULL) {
-        u8* next = *(u8**)(n - 4);
-        u8* nextN = next ? next + 8 : NULL;
-        u8* p24 = n;
-        for (s32 i = 0; i < 6; i++) {
-            u8* a = *(u8**)(p24 + 0x4);
-            if (a != NULL) {
-                u8* p23 = a;
-                for (s32 j = 0; j < 6; j++) {
-                    u8* b = *(u8**)(p23 + 0x4);
-                    if (b != NULL) {
-                        u8* p22 = b;
-                        for (s32 k = 0; k < 6; k++) {
-                            u8* c = *(u8**)(p22 + 0x4);
-                            if (c != NULL) {
-                                u8* p21 = c;
-                                for (s32 l = 0; l < 6; l++) {
-                                    u8* item = *(u8**)(p21 + 0x4);
-                                    if (item != NULL) LightningTree_Free(arg0, item);
-                                    p21 += 4;
-                                }
-                                NodePool_FreeItem(*(void**)(*(u8**)c + 0x68), c);
-                            }
-                            p22 += 4;
-                        }
-                        NodePool_FreeItem(*(void**)(*(u8**)b + 0x68), b);
-                    }
-                    p23 += 4;
-                }
-                NodePool_FreeItem(*(void**)(*(u8**)a + 0x68), a);
-            }
-            p24 += 4;
-        }
-        NodePool_FreeItem(*(void**)(*(u8**)n + 0x68), n);
-        n = nextN;
-    }
-}
 
 // 0x8012112C
 // Resets the main camera: identity matrix, default projection, clears a view flag, and sends two

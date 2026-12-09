@@ -3,12 +3,6 @@
 #include "engine/math.h"
 
 extern "C" {
-void  BufferFree(void* p);                                             // buffer free
-void* MemAllocDefault(u32 size);                                       // 0x801D4650
-void  NodePool_FreeBlocks(void* p);                                            // 0x801EB748
-u8*  NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);            // 0x801EB7A4
-void  NodePool_FreeItem(void* list, void* item);                             // 0x801EBA20
-void* memset(void* p, int c, unsigned long n);
 
 extern f32 lbl_805FFC30;  // 0x805FFC30 (float constant, zero)
 extern f32 lbl_805FFC70;  // 0x805FFC70 (float constant, zero)
@@ -193,57 +187,6 @@ s32 fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
         }
     }
     return r;
-}
-
-// Clears the 12 bytes at +0x18, frees the two list buffers at +0x10 / +0x14 and allocates
-// fresh ones (0x2C bytes each, initialised with sizes 0x3A0 and 0x68).
-// 0x801C383C
-void fn_801C383C(u8* arg0) {
-    memset(arg0 + 0x18, 0, 0xC);
-    if (*(u8**)(arg0 + 0x10)) {
-        NodePool_FreeBlocks(*(u8**)(arg0 + 0x10));
-        BufferFree(*(u8**)(arg0 + 0x10));
-        *(u8**)(arg0 + 0x10) = 0;
-    }
-    if (*(u8**)(arg0 + 0x14)) {
-        NodePool_FreeBlocks(*(u8**)(arg0 + 0x14));
-        BufferFree(*(u8**)(arg0 + 0x14));
-        *(u8**)(arg0 + 0x14) = 0;
-    }
-    if (*(u8**)(arg0 + 0x10) == 0) {
-        u8* buf = (u8*)MemAllocDefault(0x2C);
-        *(u8**)(arg0 + 0x10) = buf;
-        if (buf) NodePool_Construct(buf, 0x3A0, 1, 0x20, 0);
-    }
-    if (*(u8**)(arg0 + 0x14) == 0) {
-        u8* buf = (u8*)MemAllocDefault(0x2C);
-        *(u8**)(arg0 + 0x14) = buf;
-        if (buf) NodePool_Construct(buf, 0x68, 1, 0x20, 0);
-    }
-}
-
-// For each of the arg0[0x18] entries (0x80 bytes each, array at +0x1C): drains the node list of
-// the object at +0x7C (if entry flag +0x4C is set) or +0x78, calling NodePool_FreeItem per node.
-// Nodes link through the pointer at node-4; a node pointer is that link + 8.
-// 0x801C3924
-void fn_801C3924(u8* arg0) {
-    s32 i = 0;
-    u8* e = *(u8**)(arg0 + 0x1C);
-    while (i < *(s32*)(arg0 + 0x18)) {
-        u8* list = (*(s32*)(e + 0x4C) != 0) ? *(u8**)(e + 0x7C) : *(u8**)(e + 0x78);
-        u8* head = *(u8**)(list + 0x14);
-        u8* cur = head ? head + 8 : 0;
-        while (cur) {
-            u8* nl = *(u8**)(cur - 4);
-            u8* next = nl ? nl + 8 : 0;
-            NodePool_FreeItem(list, cur);
-            if (!next) break;
-            u8* nl2 = *(u8**)(next - 4);
-            cur = nl2 ? nl2 + 8 : 0;
-        }
-        i++;
-        e += 0x80;
-    }
 }
 
 }  // extern "C"
