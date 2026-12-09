@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "23:04",
+   "text": "The Stitch-O-Matic now has proper PC controls: aim with the mouse, turn the staple with the mouse wheel (or Q/E, J/L), and click to fire. On a gamepad, the right stick aims, the shoulders turn and A fires. Twisting the staple with the keyboard now works at all: it used to snap back every frame (#631)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "22:41",
    "text": "Our automated story run wins the later battles again: the mobwon2 fight, the Hyper-Chopper and the second pumpkin stage were re-timed after the weld change shifted the game's random numbers (#630)."
   },
