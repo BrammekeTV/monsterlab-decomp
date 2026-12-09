@@ -8,9 +8,6 @@ extern "C" void UIGroup_EnableHitTest(u32);
 
 extern u8  lbl_805FB069;
 
-extern u8  lbl_805FBB10[];
-extern u8  lbl_805FBB11[];
-
 extern s32 gFrameBufferWidth;
 extern s32 gFrameBufferHeight;
 extern u32 gEngineFrameCounter;
@@ -88,29 +85,12 @@ extern "C" s32 fn_801E23D8(u32 a3) {
     return *(s32*)(gScriptSigs + a3 * 52 + 12);
 }
 
-// 1 when the second signed word is not negative (and the first is).
-// 0x801E4B00
-extern "C" u32 fn_801E4B00(u8* a3) {
-    if (*(s32*)(a3 + 16) < 0) return 0;
-    return *(s32*)(a3 + 20) >= 0;
-}
-
 // 0x801E47BC
 extern "C" u8* fn_801E47BC(void) {
     *(s32*)lbl_805FB8A8 = 0;
     *(s32*)(lbl_805FB8A8 + 4) = 0;
     *(s32*)lbl_805FB8A8 = 1;
     return lbl_805FB8A8;
-}
-
-// 0x802041F4
-extern "C" void fn_802041F4(s32 a3) {
-    if (a3 != -1) {
-        lbl_805FBB10[0] = 0;
-        return;
-    }
-    lbl_805FBB11[0] = 1;
-    lbl_805FBB10[0] = 0;
 }
 
 // Stores its eight arguments into eight consecutive cells.

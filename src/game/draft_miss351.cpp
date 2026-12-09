@@ -2,12 +2,7 @@
 // fixed-block pool. Verified against tools/dump.sh asm.
 #include "types.h"
 
-// Global event manager (C++ linkage, as in ai_states.cpp).
-extern "C++" void* gEventMgr;   // 0x805FB6C8
-
 extern "C" {
-void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-s32     TriggerDoAction(void* action, void* a1, void* a2);                                         // 0x801E0054
 
 void    fn_801B3494(s32 word, f32 t);                                                              // 0x801B3494
 
@@ -21,26 +16,6 @@ extern void*  lbl_805FB6A0;          // 0x805FB6A0 (list head)
 }
 
 extern "C" {
-
-// 0x8006D774
-// Walks five 8-byte slots at +0x1D4. Each pending entry is cleared, its owner/self action
-// bits (+0xA4 of the owner at +0x9C, and +0x74) are checked and TriggerDoAction runs,
-// then the entity gets event 0xA29C69BA.
-void fn_8006D774(u8* p) {
-    for (u32 i = 0; i < 5; i++) {
-        u8* entry = *(u8**)(p + 0x1D4 + i * 8);
-        if (entry == NULL) continue;
-        *(void**)(p + 0x1D4 + i * 8) = NULL;
-        u8* owner = *(u8**)(p + 0x9C);
-        if (owner != NULL && ((*(u32*)(owner + 0xA4) >> 27) & 0xF) != 0) {
-            TriggerDoAction(owner + 0xA4, entry, p);
-        }
-        if (((*(u32*)(p + 0x74) >> 27) & 0xF) != 0) {
-            TriggerDoAction(p + 0x74, entry, p);
-        }
-        EventSend(gEventMgr, p, p, 0xA29C69BAu, 0, 0, 1, 0);
-    }
-}
 
 // 0x801A9114
 // Calls the getter at slot +0x40 of the object at +0x138, scales the result by the float at +0x74

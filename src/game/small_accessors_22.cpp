@@ -55,16 +55,6 @@ extern "C" void ChunkReader_Next(u8* a3) {
     *(u8**)(a3 + 0x4) = cur + 4 + size;
 }
 
-// 0x8019552C
-// Returns the address of entry [index] (stride at +0x8) of the table at +0x10, where index is a4; 0 when the
-// index is negative or not below the count at +0x4.
-extern "C" u8* StridedArray_GetAt(u8* a3, s32 a4) {
-    if (a4 >= 0 && a4 < *(s32*)(a3 + 0x4)) {
-        return (*(u8**)(a3 + 0x10) + a4 * *(s32*)(a3 + 0x8));
-    }
-    return 0;
-}
-
 // 0x801A1208
 // Returns the word at +0x144 when it is set. Otherwise returns the word that the pointer at +0x140 refers
 // to, or 0 when that pointer is NULL.

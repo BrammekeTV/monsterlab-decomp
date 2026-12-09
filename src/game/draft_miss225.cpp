@@ -424,25 +424,6 @@ void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     Image_SetupTexture(dst, 0x10060, 0);
 }
 
-// 0x80158D58
-// Sends one packed BP register word built from twelve fields (a3 is unused). The bit layout
-// depends on bit 1 of a9.
-void fn_80158D58(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
-                 u32 a11, u32 a12, u32 a13, u32 a14, u32 a15) {
-    (void)a3;
-    u32 v;
-    if (a9 & 2) {
-        v = a14 | ((a15 * 4) | ((a8 * 0x10) | (a7 << 7))) |
-            ((a6 << 10) | ((a5 << 13) | (((a12 << 19) & ~0x40000u) | ((a9 << 18) & 0x40000) | 0x30000))) |
-            (((a9 << 18) & 0xFFF00000u) | (a13 << 22) | (((a4 * 2) + 0xC1) << 24));
-    } else {
-        v = a14 | ((a15 * 4) | ((a8 * 0x10) | ((a7 << 7) | (a6 << 10)))) |
-            ((a5 << 13) | ((a10 << 16) | ((a9 << 18) | (a12 << 19))) |
-             ((a11 << 20) | (a13 << 22) | (((a4 * 2) + 0xC1) << 24)));
-    }
-    GxBp(v);
-}
-
 // 0x801590A0
 // One-shot: when flag bit 1 of gGXShadowFlags is clear, sets it and sends the vertex descriptor
 // setup (variant chosen by bit 0).

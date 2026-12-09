@@ -13,8 +13,6 @@ void*   UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);  // 0x80
 
 s32     UIHashTree_InsertNode(u8* list, u8* node);                        // 0x8018E0CC
 
-void    HudSendEvent(void* mgr, s32 id, s32 a, s32 b);           // 0x801BBB68
-
 extern char  lbl_80381410[];            // 0x80381410 debug message block
 
 extern s32   lbl_805F9370;              // 0x805F9370 allocation tag
@@ -150,25 +148,6 @@ s32 EventTargetAccepts(u8* arg0, u32 arg1) {
             return 1;
         }
         return (flags & 1) ^ 1;
-    }
-    return 1;
-}
-
-// 0x801BB3D4
-// When the object at +0x4 of arg0 has none of the flags 0x20500 set, and arg4 has bit 1 set at
-// +0x28, forwards arg4 with the caller's arguments to HudSendEvent. Returns 0 when flagged,
-// otherwise 1.
-s32 fn_801BB3D4(u8* arg0, s32 arg1, s32 arg2, s32 arg3, u8* arg4) {
-    u8* obj;
-
-    if (arg0 != NULL) {
-        obj = *(u8**)(arg0 + 0x4);
-        if (*(s32*)(obj + 0x20) & 0x20500) {
-            return 0;
-        }
-        if (*(s32*)(arg4 + 0x28) & 2) {
-            HudSendEvent(arg4, arg1, arg2, arg3);
-        }
     }
     return 1;
 }

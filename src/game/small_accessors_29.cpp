@@ -12,7 +12,7 @@ extern s32 lbl_805FB9D0;
 
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
-extern u8 lbl_805FB6E0[];
+
 extern u8 lbl_805FB6E8[];
 extern u8 lbl_805FB6F0[];
 extern u8 gFaderTexture[];
@@ -54,11 +54,6 @@ extern "C" void fn_801ABD50(s32 a3) {
 // 0x801B432C
 extern "C" void fn_801B432C(s32 a3) {
     *(s32*)lbl_805FB6A8 = a3;
-}
-
-// 0x801BB3CC
-extern "C" void fn_801BB3CC(s32 a3) {
-    *(s32*)lbl_805FB6E0 = a3;
 }
 
 // 0x801BC868
@@ -164,11 +159,6 @@ extern "C" void fn_8014E2D8(void) {
 // 0x8016DAE8
 extern "C" void fn_8016DAE8(void) {
     lbl_805FB630 = -1;
-}
-
-// 0x801D65B4
-extern "C" void fn_801D65B4(void) {
-    lbl_805FB7FC = 1;
 }
 
 // 0x801D65C0

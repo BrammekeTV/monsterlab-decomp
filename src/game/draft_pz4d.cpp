@@ -21,7 +21,7 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                              // 0x80
 s32    fn_8012F59C(void* world, s32 zone);                               // 0x8012F59C
 
 u8*    RenderObjectWorld_FromModelList(u8* p);                                               // 0x801842B0
-void   ScreenText_Printf(const char* fmt, ...);                                // 0x80188F00
+
 void   fn_801B9EAC(void* mgr, u8* obj);                                  // 0x801B9EAC
 void   fn_801BB530(u8* a, u8* b);                                        // 0x801BB530
 void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                   // 0x801C83AC
@@ -46,14 +46,9 @@ extern u8  gParticleEffectMgr[];          // 0x8047C760
 extern u8  gMoviePacketRing[];          // 0x804EC590 (movie packet ring: +8 head, +0xC tail, +0x10 count, +0x14 base)
 extern u8  gMovieLock[];          // 0x804FB5E0
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
-extern s32 lbl_805F954C;            // 0x805F954C (menu text colour)
+
 extern s32 lbl_805F9688;            // 0x805F9688
 extern f32 gMasterVolume;            // 0x805F98C4 (master volume)
-extern s32 lbl_805FB628;            // 0x805FB628
-extern s32 lbl_805FB62C;            // 0x805FB62C
-extern s32 lbl_805FB630;            // 0x805FB630
-extern s32 lbl_805FB640;            // 0x805FB640
-extern s32 lbl_805FB644;            // 0x805FB644
 
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
 extern s32 lbl_805FB970;            // 0x805FB970
@@ -173,67 +168,6 @@ void fn_801EF1A8(u8* heap, u8* arg) {
     *(u32*)(arg + 0x0) = (*(u32*)(arg + 0x0) & 3) | 0x50;
     *(u8**)(arg + 0x30) = arg + 0x38;
     *(s32*)(arg + 0x360) = 0x1000;
-}
-
-// 0x801B3940
-// Debug menu list: writes two GX BP register words, then prints the title (object text at +0) and the
-// visible window of list entries (scroll offset s16 +0x6A, count s16 +0x68, selected node +0x64).
-// The selected line is marked with ">>" and drawn in white.
-void fn_801B3940(void* menu) {
-    u8* obj = (u8*)menu;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE000FE0u;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0x410004A0u;
-
-    // find the last node of the list (nodes link through the base pointer stored at node-4 / node-8)
-    u8* head = *(u8**)(*(u8**)(obj + 0x60) + 0x14);
-    u8* node = (head != NULL) ? head + 8 : NULL;
-    u8* last = node;
-    while (node != NULL) {
-        u8* nb = *(u8**)(node - 4);
-        last = node;
-        node = (nb != NULL) ? nb + 8 : NULL;
-    }
-
-    f32 y = (f32)(lbl_805FB644 * 4);
-    lbl_805FB630 = 0xFFBFBFBF;
-    lbl_805FB62C = (s32)y;
-    lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
-    ScreenText_Printf("%s", (const char*)obj);
-    y = y + (f32)lbl_805FB644;
-
-    // walk back by the scroll offset
-    s16 skipped = 0;
-    u8* cur = last;
-    s32 scroll = *(s16*)(obj + 0x6A);
-    while (skipped < scroll && cur != NULL) {
-        u8* pb = *(u8**)(cur - 8);
-        last = cur;
-        skipped++;
-        cur = (pb != NULL) ? pb + 8 : NULL;
-    }
-
-    s16 shown = 0;
-    while (last != NULL && shown < *(s16*)(obj + 0x68)) {
-        s32 colour = lbl_805F954C;
-        if (last == *(u8**)(obj + 0x64)) {
-            colour = -1;
-            lbl_805FB630 = -1;
-            lbl_805FB62C = (s32)y;
-            f32 h = (f32)lbl_805FB640;
-            lbl_805FB628 = (s32)((f32)(lbl_805FB640 * 8) - 2.5f * h);
-            ScreenText_Printf("%s", ">>");
-        }
-        lbl_805FB630 = colour;
-        lbl_805FB62C = (s32)y;
-        lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
-        ScreenText_Printf("%s", (const char*)(last + 0x60));
-        shown++;
-        u8* pb = *(u8**)(last - 8);
-        y = y + (f32)lbl_805FB644;
-        last = (pb != NULL) ? pb + 8 : NULL;
-    }
 }
 
 // 0x801F487C

@@ -7,28 +7,15 @@
 
 extern u8  gWorldState[];               // 0x803E6D00 (first word points at the world data)
 
-extern u8  gAsyncFileQueue[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
-
 extern u8* lbl_805FB8D8;                // 0x805FB8D8 (table of 0x80-byte nodes)
 
-extern u8  lbl_805FBB10[];              // 0x805FBB10 (flag, see fn_802041F4)
-extern u8  lbl_805FBB11[];              // 0x805FBB11
-
 extern "C" {
-
-s32    DVDGetDriveStatus(void);                                  // 0x8025394C
-s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
 s32    FSMTransition_AllowsState(u8* a, s32 b);                                // 0x801BC4C4
 
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
-
-void   fn_802041F4(s32 a3);                                      // 0x802041F4 (read-done callback)
-
-s32    DVDOpen(char* path, u8* p);                           // 0x8024F1E8
-void   DVDClose(u8* p);                                       // 0x8024F494
 
 void   operator_delete(void* p);                                 // 0x801D426C
 }
@@ -185,67 +172,6 @@ u8* fn_801E7BC4(u8* p, s32 del) {
         if (del > 0) operator_delete(p);
     }
     return p;
-}
-
-// 0x80204210
-// Steps one disc read request e (state at +0, sub-state at +4): state 0 opens the file
-// (DVDOpen), state 1 starts the async read and then polls the drive status (calling the
-// queue's error callbacks at gAsyncFileQueue+0x24 / +0x28), state 3 closes the file. Returns 1 when
-// the request is finished, 0 while pending; a request pending for more than 0x14 steps is
-// aborted through the callback at gAsyncFileQueue+0x24.
-// Callers pass extra (s32, f32) arguments that are ignored.
-s32 DiscRead_StepRequest(u8* e) {
-    typedef void (*CbName)(u8*, s32);
-    typedef void (*CbFile)(u8*, u8*);
-    u8* rec = *(u8**)(e + 0xC);
-    switch (*(s32*)(e + 0x0)) {
-    case 0:
-        if (*(s32*)(e + 0x4) == 1) {
-            if (DVDOpen((char*)(rec + 1), rec + 0x128) != 0) return 1;
-            *(s32*)(e + 0x8) += 1;
-            return 0;
-        }
-        break;
-    case 1:
-        if (*(s32*)(e + 0x4) == 1) {
-            lbl_805FBB11[0] = 0;
-            lbl_805FBB10[0] = 1;
-            if (DVDReadAsync(rec + 0x128, *(void**)(e + 0x10), *(s32*)(e + 0x14),
-                             *(s32*)(e + 0x18) << 11, (void*)fn_802041F4, 2) != 0) {
-                *(s32*)(e + 0x4) = 2;
-            } else {
-                (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
-            }
-        } else if (*(s32*)(e + 0x4) == 2) {
-            if (lbl_805FBB10[0] != 0) {
-                u32 idx = (u32)(DVDGetDriveStatus() + 1);
-                if (idx <= 12) {
-                    if (idx == 0) {
-                        // status -1 (fatal error)
-                        (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
-                    } else if (idx == 5 || idx == 7 || idx == 12) {
-                        // status 4 (no disc), 6 (wrong disc), 11 (retry)
-                        (*(CbFile*)(gAsyncFileQueue + 0x28))(rec + 1, rec + 0x128);
-                    }
-                }
-            }
-            if (lbl_805FBB10[0] == 0) return 1;
-        }
-        break;
-    case 3:
-        if (*(s32*)(e + 0x4) == 1) {
-            DVDClose(rec + 0x128);
-            return 1;
-        }
-        break;
-    default:
-        break;
-    }
-    if (*(s32*)(e + 0x8) > 0x14) {
-        (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
-        return 1;
-    }
-    return 0;
 }
 
 }  // extern "C"

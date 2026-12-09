@@ -22,9 +22,6 @@ extern "C" void* MemAllocDefault(u32);
 extern "C" void BufferFree(void*);
 extern "C" u32 RngNext(void*);
 
-extern u8 lbl_805FB0A8[];
-extern u8 lbl_805FB0A9[];
-
 extern f32 gFaderDuration;
 extern u8 gFaderInitialized;
 extern f32 gFaderElapsed;
@@ -37,15 +34,6 @@ extern "C" void fn_80106884(void) {
 // 0x8010CD18
 extern "C" BOOL fn_8010CD18(s32 a3, s32 a4, u8* a5, u8* a6) {
     return ScriptDispatch(a3, (u32)a4, (u32*)a5, (u32*)a6);
-}
-
-// 0x80048A8C
-void ReleaseHUD(void) {
-    u8 t = lbl_805FB0A9[0];
-    lbl_805FB0A8[0] = 0;
-    if (t == 0) return;
-    lbl_805FB0A9[0] = 0;
-    ShowSelectionHUD();
 }
 
 // Shims.
