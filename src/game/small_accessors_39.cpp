@@ -15,7 +15,6 @@ extern OSSemaphore gVideoDrawDone;
 extern "C" MEMAllocator gSysMEM2Allocator;
 extern u8 lbl_80412BC0[];
 
-extern u8 lbl_80388DB0[];
 extern char gLocalMonsterName[];
 extern char gMonsterNameText[];
 extern u8 gUIRenderMatrix[];
@@ -56,9 +55,6 @@ extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2All
 
 // 0x80173294
 extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3); }
-
-// 0x8020EA84
-extern "C" void XIBasePart_Construct(u8* a3) { *(void**)a3 = lbl_80388DB0; }
 
 // 0x8013E3F0
 extern "C" u8* fn_8013E3F0(void) { return ((u8*)gLocalMonsterName); }

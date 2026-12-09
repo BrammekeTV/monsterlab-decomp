@@ -1,14 +1,9 @@
 // Helpers and small world/zone/record accessors (0x80007C54 .. 0x80083C80). Verified against the asm.
 #include "types.h"
 
-struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
-
-extern ScriptFunc gScriptFuncs[];
-
 extern "C" {
 void* ObjAlloc(u32 size);
 
-void NodePool_FreeItem(void* list, void* item);
 s32 Skeleton_FindBoneByHash(u8* p, s32 key);
 u8* fn_8018A3EC(u8* p);
 void* fn_80070400(u8* obj);
@@ -41,27 +36,6 @@ s32 fn_801B5338(u8* arg0, u8* arg1, u32 arg2, f32* arg3, u8 arg4) {
         return 1;
     }
     return 0;
-}
-
-// 0x801DB398
-void fn_801DB398(u8* arg0, u32 arg1, u8* arg2) {
-    u32 count = *(u32*)(arg0 + 0x4);
-    u8* table = *(u8**)arg0;
-    u8* hit = NULL;
-    for (u32 i = 0; i < count; i++) {
-        if (*(u32*)(table + i * 0x2C) == arg1) {
-            hit = table + i * 0x2C;
-            break;
-        }
-    }
-    if (hit != NULL && *(u8**)(hit + 0x4) != NULL) {
-        s32 script = *(s32*)(hit + 0x14);
-        if (script != -1) {
-            ScriptFunc* e = &gScriptFuncs[script];
-            ((void (*)(u8*, u8*, ScriptFunc*))e->fn)(arg2, hit, e);
-        }
-        NodePool_FreeItem(*(u8**)(hit + 0x4), arg2);
-    }
 }
 
 // 0x80007C54

@@ -23,9 +23,6 @@ void SupressHUD(void) { lbl_805FB0A8 = 1; }
 // 0x80048AAC
 void SetInTargetedPartTutorial(void) { lbl_805FB0AA = 1; }
 
-// 0x8004FE38
-u32 CreateEntityPartCallback(u32 a3, u32 a4) { return 0; }
-
 // 0x800DD1E4
 void ForceCameraRotateMode(u32 a3) { lbl_805FB1A8 = a3; }
 
