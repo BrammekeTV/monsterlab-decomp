@@ -646,7 +646,11 @@ is entered (and again when the map graph's area changes or the mods are reloaded
 level's own file (`streams/<level>.sir`, a mod's copy first: a mod's changed level shows as changed), and kept: it
 costs nothing per frame but one more textured draw. The surface that is highest at a place wins, except geometry
 more than `ceiling` game units above the map's highest point (high roofs, tree tops, the sky); where the level has no
-geometry the panel's colour shows. The castle has no map graph, so nothing is drawn there. `"terrain"` holds:
+geometry the panel's colour shows. The castle has no map graph, so nothing is drawn there. Meshes the level places
+with an item are drawn where the item puts them, and a mesh without one (the village's ground) at the origin scaled by
+the mesh's own scale, as the game draws it; the picture, the paths and the marks all go through one world -> map
+mapping (world x right, world y up when the map is not turned), so the ground in the picture is under the paths. The
+paths are drawn as the game walks them: through the points each path holds between its two nodes. `"terrain"` holds:
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -660,7 +664,11 @@ geometry the panel's colour shows. The castle has no map graph, so nothing is dr
 
 `PORT_TERRAIN_PNG=<file>` writes each new picture to a PNG; `PORT_TERRAIN_LOG=1` logs the zones read. Without the game
 running, `--selftest` with `PORT_TERRAIN_TEST="village_level -70 -30 54 99 25"` (level, x0 y0 x1 y1, highest point)
-and `PORT_TERRAIN_PNG` draws one such picture, to try a look.
+and `PORT_TERRAIN_PNG` draws one such picture, to try a look. Each new picture is checked against the map: the log's
+`minimap: terrain fits` line says how many nodes and path points have the picture's ground within half a unit of their
+height (`tools/mods/minimap/test_mod.py` wants most of them). `PORT_TERRAIN_MARK=1` puts a small magenta cross into
+the picture under every node, where the picture's own mapping has it, so a capture shows the minimap's and the Map
+screen's marks on top of them.
 
 An unknown key or a value out of range makes the port skip the file, with the line and column in the log. When two
 mods have a `minimap.json`, the later one in the load order is used. The player can switch the minimap off and pick
@@ -688,6 +696,9 @@ built from general pieces that another such feature can use too (`include/port/p
   `conversation`, `challenge`, `paused`, `exploration screen` for battles and menus, `no map node` for the castle),
   the player's position, rotation and heading, and the map node they are at. `PortWorldMap` gives the level's map
   graph from there: each node's id, type, position, challenge and its neighbours through its four exits.
+  `PortWorldMapPath` gives the shape of a path out of a node: the points the game walks through in straight lines
+  (`PathFollowStep`) from that node to the neighbour, so a path that bends on the level is drawn bent.
+  `PortTerrainHeight` gives the top surface's height of the picture at a world point.
 
 All of these only read the game's memory, and a run without mods adds no overlay.
 

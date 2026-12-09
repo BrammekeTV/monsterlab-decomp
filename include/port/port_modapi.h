@@ -64,6 +64,10 @@ typedef struct PortMapNode {
 } PortMapNode;
 // The nodes reachable from the player's node (that one first), at most `max`. 0 when there is no map.
 int  PortWorldMap(PortMapNode* out, int max);
+// The shape of the path out of node `node` (an index of the last PortWorldMap) through `exit` (0-3): the points the
+// game walks through in straight lines (PathFollowStep), from that node's position to the neighbour's; at most `max`
+// (14 always fits). 0 when there is no path there.
+int  PortWorldMapPath(int node, int exit, f32 (*out)[3], int max);
 
 // ---- a top-down picture of the level (port_modterrain.cpp)
 // The level's own geometry seen from straight above with an orthographic camera: its file (streams/<level>.sir, a
@@ -92,6 +96,8 @@ void PortTerrainRequest(const PortTerrainAsk* ask);
 // The picture of the level `level` (NULL: any), when one is ready. FALSE while it is drawn, or for another level.
 BOOL PortTerrainGet(const char* level, PortTerrain* out);
 void PortTerrainForget(void);
+// The height of the shown picture's top surface at world x, y (the pixel there). FALSE: outside it or nothing drawn.
+BOOL PortTerrainHeight(f32 x, f32 y, f32* z);
 // For the renderer: a texture at `addr` that is a terrain picture changes only with its serial; 0 for other addresses.
 u32  PortTerrainTextureGen(u32 addr);
 u8*  PortTerrainHostPtr(u32 phys);

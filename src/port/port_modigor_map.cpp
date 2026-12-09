@@ -119,6 +119,14 @@ void Shape(COLORREF fill, COLORREF line, f32 width, int kind, int x, int y, int 
     DeleteObject(brush);
 }
 
+void Polyline(COLORREF c, f32 width, const POINT* p, int n) {
+    HPEN pen = CreatePen(PS_SOLID, std::max(1, (int)(width * kSS)), c);
+    HGDIOBJ op = SelectObject(sM.dc, pen);
+    ::Polyline(sM.dc, p, n);
+    SelectObject(sM.dc, op);
+    DeleteObject(pen);
+}
+
 void Line(COLORREF c, f32 width, int x0, int y0, int x1, int y1) {
     HPEN pen = CreatePen(PS_SOLID, std::max(1, (int)(width * kSS)), c);
     HGDIOBJ op = SelectObject(sM.dc, pen);
@@ -230,9 +238,9 @@ bool Terrain(const View& v) {
     const f32 du = t.w / (t.hi[0] - t.lo[0]), dv = t.h / (t.hi[1] - t.lo[1]);
     for (int y = 0; y < H; y++) {
         u8* p = sM.bits + (size_t)y * W * 4;
-        const f32 up = (kH * 0.5f * kSS - (y + 0.5f)) * inv;
+        const f32 up = (kH * 0.5f * kSS - y) * inv;          // pixel centres as View::To has them
         for (int x = 0; x < W; x++, p += 4) {
-            const f32 right = ((x + 0.5f) - kW * 0.5f * kSS) * inv;
+            const f32 right = (x - kW * 0.5f * kSS) * inv;
             const f32 wx = v.cx + up * v.sr + right * v.cr, wy = v.cy + up * v.cr - right * v.sr;
             const f32 fx = (wx - t.lo[0]) * du - 0.5f, fy = (t.hi[1] - wy) * dv - 0.5f;
             if (fx < 0 || fy < 0 || fx >= t.w - 1 || fy >= t.h - 1) continue;
@@ -321,10 +329,20 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
         for (int k = 0; k < 4; k++) {
             const int j = nodes[i].next[k];
             if (j < 0 || j >= n || j < i) continue;
-            int x0, y0, x1, y1;
-            v.To(nodes[i].pos[0], nodes[i].pos[1], &x0, &y0);
-            v.To(nodes[j].pos[0], nodes[j].pos[1], &x1, &y1);
-            Line(kLook.path, 2.5f, x0, y0, x1, y1);
+            // Through the points the game walks (PortWorldMapPath), else straight.
+            f32 pts[16][3];
+            int m = PortWorldMapPath(i, k, pts, 16);
+            if (m < 2) {
+                m = 2;
+                for (int c = 0; c < 3; c++) { pts[0][c] = nodes[i].pos[c]; pts[1][c] = nodes[j].pos[c]; }
+            }
+            POINT line[16];
+            for (int q = 0; q < m; q++) {
+                int x, y;
+                v.To(pts[q][0], pts[q][1], &x, &y);
+                line[q].x = x; line[q].y = y;
+            }
+            Polyline(kLook.path, 2.5f, line, m);
         }
     for (int pass = 0; pass < 2; pass++)          // plain nodes first, so the marked ones are on top
         for (int i = 0; i < n; i++) {

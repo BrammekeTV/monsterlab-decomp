@@ -7,6 +7,7 @@
 // arrow (PortWorldGet). Only while the player walks the map (PortWorldView::exploring): not in battles, challenges,
 // conversations, menus, the castle (no map graph) or loading. Nothing of the game is changed.
 #ifdef _WIN32
+#include <algorithm>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -295,10 +296,21 @@ void Draw(const PortGx* g, void*) {
     };
     static f32 sx[1024], sy[1024];
     for (int i = 0; i < n; i++) toScreen(sNodes[i].pos[0], sNodes[i].pos[1], &sx[i], &sy[i]);
-    for (int i = 0; i < n; i++)                                    // each path once
+    for (int i = 0; i < n; i++)                                    // each path once, through the points the game walks
         for (int e = 0; e < 4; e++) {
             const int j = sNodes[i].next[e];
-            if (j > i) Line(sx[i], sy[i], sx[j], sy[j], s.pathWidth, s.path);
+            if (j <= i) continue;
+            f32 pts[16][3];
+            const int m = PortWorldMapPath(i, e, pts, 16);
+            if (m < 2) { Line(sx[i], sy[i], sx[j], sy[j], s.pathWidth, s.path); continue; }
+            f32 ax = sx[i], ay = sy[i];
+            for (int k = 1; k < m; k++) {
+                f32 bx, by;
+                if (k == m - 1) { bx = sx[j]; by = sy[j]; } else toScreen(pts[k][0], pts[k][1], &bx, &by);
+                Line(ax, ay, bx, by, s.pathWidth, s.path);
+                if (k < m - 1) Square(bx, by, s.pathWidth * 0.5f, s.path);   // a joint without a notch
+                ax = bx; ay = by;
+            }
         }
     for (int i = 0; i < n; i++) {
         const u32 t = sNodes[i].type;
@@ -354,6 +366,39 @@ void Draw(const PortGx* g, void*) {
     }
 }
 
+// Does the picture fit the paths? Every node and every point of a path stands on the ground, so the picture's top
+// surface there should be at that point's height. Logged once per picture (test_mod.py checks it): the median height
+// difference and how many points are within half a unit, for the nodes and for the paths' points between them.
+void CheckTerrain(const char* level, const PortMapNode* nodes, int n) {
+    static u32 checked;
+    PortTerrain t;
+    if (!PortTerrainGet(level, &t) || t.serial == checked) return;
+    checked = t.serial;
+    std::vector<f32> d[2];
+    int miss = 0;
+    auto at = [&](int kind, const f32* p) {
+        f32 z;
+        if (PortTerrainHeight(p[0], p[1], &z)) d[kind].push_back(fabsf(z - p[2])); else miss++;
+    };
+    for (int i = 0; i < n; i++) {
+        at(0, nodes[i].pos);
+        for (int e = 0; e < 4; e++) {
+            f32 pts[16][3];
+            const int m = nodes[i].next[e] > i ? PortWorldMapPath(i, e, pts, 16) : 0;
+            for (int k = 1; k + 1 < m; k++) at(1, pts[k]);
+        }
+    }
+    f32 med[2];
+    int near[2];
+    for (int k = 0; k < 2; k++) {
+        std::sort(d[k].begin(), d[k].end());
+        med[k] = d[k].empty() ? -1.0f : d[k][d[k].size() / 2];
+        near[k] = (int)(std::lower_bound(d[k].begin(), d[k].end(), 0.5f) - d[k].begin());
+    }
+    PortLog("minimap: terrain fits %s: nodes %d of %zu within 0.5 (median %.2f), path points %d of %zu (median %.2f), %d off the picture",
+            level, near[0], d[0].size(), med[0], near[1], d[1].size(), med[1], miss);
+}
+
 // The level from above: asked for when a level with a map graph runs (again when its graph's box changes, which is a
 // new area), a few times a second; the picture is drawn once on a worker thread and kept (port_modterrain.cpp).
 void AskTerrain(void) {
@@ -386,6 +431,7 @@ void AskTerrain(void) {
     ask.maxSize = (u32)t.size;
     ask.brightness = t.brightness;
     PortTerrainRequest(&ask);
+    CheckTerrain(v.level, nodes, n);
 }
 
 }  // namespace
