@@ -654,7 +654,7 @@ the real-time frames' average, p50, p95, p99 and worst frame time, fps and the a
 decode, the rest of the work per GX draw, batch upload and draw calls, and frame-buffer copies (the display copy's own time counts in the next
 frame). `shader_ms` and `texture_ms` are the time of a frame spent on pixel shaders and textures seen for the first time.
 `cpu_mcycles` is the million cycles all the process's threads took, which other programs on the PC change less than the wall time.
-Compiled shaders are kept in `shadercache` beside the executable (`build\pc\shadercache`, safe to delete; `PORT_NO_SHADER_CACHE=1` turns it off). `--bench menu|village|battle|castle` is a fixed scenario: unpaced to the start of the scene, then 1200 frames of real time, then the
+Compiled shaders are kept in `shadercache` beside the executable (`build\pc\shadercache`, safe to delete; `PORT_NO_SHADER_CACHE=1` turns it off). Next to them, `tev_states.bin` lists every TEV set-up this PC has drawn. At start-up, worker threads make those pixel shaders ahead of time, so a new shader generator or compiler (which misses every cached file) compiles them in the background rather than on the frame that first draws each one. This is off when `[graphics] worker_threads` is off or `PORT_NO_SHADER_WARM=1` is set. `PORT_SHADER_CACHE_DIR=<folder>` moves the cache (for tests). `--bench menu|village|battle|castle` is a fixed scenario: unpaced to the start of the scene, then 1200 frames of real time, then the
 exit; the log goes to `build/pc/bench.csv` unless `--perf-log` says otherwise.
 
 | Scenario | Measured frames |
