@@ -1472,6 +1472,7 @@ static int SelfTest(void) {
     fails += PortSelfTestModRooms();
     fails += PortSelfTestModApi();
     fails += PortSelfTestModMap();
+    fails += PortSelfTestTerrain();
     fails += PortSelfTestModPopup();
     fails += PortSelfTestModIgor();
     fails += PortSelfTestModModels();

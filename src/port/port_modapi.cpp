@@ -80,11 +80,23 @@ void PortDraw2DBegin(PortDraw2D* d, const PortGx* game, u32 group) {
 
 static void PutBe32(u8* p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 
+// The renderer reads a draw's vertices later in the frame (its decoders take the pointer), so each draw's bytes stay
+// where they are until the next frame: an arena emptied once a frame.
+static u8* Scratch(u32 bytes) {
+    static u8 arena[1u << 20];
+    static u32 used, frame = ~0u;
+    if (frame != (u32)PortFrameCount()) { frame = (u32)PortFrameCount(); used = 0; }
+    if (used + bytes > sizeof(arena)) used = 0;          // (more than a megabyte of 2D in a frame: the oldest is reused)
+    u8* p = arena + used;
+    used += (bytes + 31) & ~31u;
+    return p;
+}
+
 void PortDraw2DTris(PortDraw2D* d, const PortVert2D* v, u32 n) {
-    static u8 buf[16 * 3 * 256];                                       // one call to the renderer per 256 triangles
     n -= n % 3;
-    while (n) {
+    while (n) {                                                        // one call to the renderer per 256 triangles
         const u32 k = n > 3 * 256 ? 3 * 256 : n;
+        u8* buf = Scratch(16 * k);
         for (u32 i = 0; i < k; i++) {
             u8* p = buf + i * 16;
             u32 w;
@@ -92,6 +104,51 @@ void PortDraw2DTris(PortDraw2D* d, const PortVert2D* v, u32 n) {
             memcpy(&w, &v[i].y, 4); PutBe32(p + 4, w);
             const f32 z = -0.5f; memcpy(&w, &z, 4); PutBe32(p + 8, w);
             memcpy(p + 12, v[i].rgba, 4);
+        }
+        PortGxDraw(&d->regs, 0x90, &d->layout, k, buf);
+        v += k; n -= k;
+    }
+}
+
+void PortDraw2DImageBegin(PortDraw2D* d, const PortGx* game, u32 group, u32 texAddr, u32 w, u32 h) {
+    PortDraw2DBegin(d, game, group);
+    PortGx* r = &d->regs;
+    // Vertex: position (f32 x y z), colour RGBA8, texture coordinate 0 (f32 s t), all in the vertex; format 0.
+    r->cp[0x50] = (1u << 9) | (1u << 13);
+    r->cp[0x60] = 1u;
+    r->cp[0x70] = 1u | (4u << 1) | (1u << 13) | (5u << 14) | (1u << 21) | (4u << 22);
+    r->xf[0x08] = 1u | (1u << 4);                                     // one colour, one texture coordinate
+    r->xf[0x3F] = 1;                                                  // one texture coordinate made
+    r->bp[0x00] = (r->bp[0x00] & ~0xFu) | 1u;                         // (and in the rasteriser's count)
+    r->xf[0x40] = 5u << 7;                                            // from the vertex's coordinate 0 (s, t, 1, 1), matrix 60
+    r->xf[0x12] &= ~1u;                                               // no post-transform matrices
+    // TEV stage 0: texture map 0 with coordinate 0, colour channel 0; texture times rasterised colour (and alpha).
+    r->bp[0x28] = (r->bp[0x28] & ~0xFFFu) | (1u << 6);
+    r->bp[0xC0] = 0xFu | (0xAu << 4) | (0x8u << 8) | (0xFu << 12) | (1u << 19);
+    r->bp[0xC1] = (7u << 4) | (5u << 7) | (4u << 10) | (7u << 13) | (1u << 19);
+    // Texture map 0: clamped, linear, one level; RGBA8 (format 6) w x h at texAddr.
+    r->bp[0x80] = (1u << 4) | (4u << 5);
+    r->bp[0x84] = 0;
+    r->bp[0x88] = ((w - 1) & 0x3FF) | (((h - 1) & 0x3FF) << 10) | (6u << 20);
+    r->bp[0x94] = (texAddr >> 5) & 0xFFFFFF;
+    PortGxVertexLayout(r, 0, &d->layout);
+}
+
+void PortDraw2DImageTris(PortDraw2D* d, const PortVert2DUV* v, u32 n) {
+    n -= n % 3;
+    while (n) {
+        const u32 k = n > 3 * 128 ? 3 * 128 : n;
+        u8* buf = Scratch(24 * k);
+        for (u32 i = 0; i < k; i++) {
+            u8* p = buf + i * 24;
+            u32 w;
+            const f32 z = -0.5f;
+            memcpy(&w, &v[i].x, 4); PutBe32(p, w);
+            memcpy(&w, &v[i].y, 4); PutBe32(p + 4, w);
+            memcpy(&w, &z, 4); PutBe32(p + 8, w);
+            memcpy(p + 12, v[i].rgba, 4);
+            memcpy(&w, &v[i].u, 4); PutBe32(p + 16, w);
+            memcpy(&w, &v[i].v, 4); PutBe32(p + 20, w);
         }
         PortGxDraw(&d->regs, 0x90, &d->layout, k, buf);
         v += k; n -= k;

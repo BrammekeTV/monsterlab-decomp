@@ -5,8 +5,8 @@
 Builds the mod into a temporary folder and runs the `--bench village` scenario headless (the playthrough's input to
 the village map, idle there from about frame 4735) to frame 4900, three times: 16:9 with the mod, 4:3 with the mod,
 16:9 with --no-mods. Passes when the log says the minimap is shown in village_level, the frame's gold is in the
-top-right corner of the picture where the port puts it (at 16:9: at the edge of the wide picture, as the HUD), and
-the run without mods has none of it there. Pictures and logs go to a temporary folder (--keep keeps it; they show the
+top-right corner of the picture where the port puts it (at 16:9: at the edge of the wide picture, as the HUD), the
+level's top-down picture was made and fills the square with many colours, and the run without mods has none of it there. Pictures and logs go to a temporary folder (--keep keeps it; they show the
 game: never commit them). Needs the game data (MONSTERLAB_DATA or orig/RM7P4F) and Pillow. About two minutes.
 """
 import os, shutil, subprocess, sys, tempfile
@@ -74,6 +74,14 @@ def main():
             bad.append(f"{tag}: the frame is not in the top-right corner ({n} pixels of its colour)")
         elif not (right[0] <= bx[2] <= right[1] and left[0] <= bx[0] <= left[1] and 24 <= bx[1] <= 36):
             bad.append(f"{tag}: the frame is at x {bx[0]}..{bx[2]}, y {bx[1]}; expected x {left}..{right}, y 28-32")
+        # The level from above under the paths: its picture was made, and the square's inside is not one flat colour.
+        if "terrain: village_level:" not in log:
+            bad.append(f"{tag}: no top-down picture of village_level was made")
+        elif n >= 800:
+            colours = len(set(Image.open(shot).convert("RGB").crop((bx[0] + 8, bx[1] + 8, bx[2] - 8, bx[1] + 200)).getdata()))
+            print(f"{tag}: {colours} colours inside the square")
+            if colours < 2000:
+                bad.append(f"{tag}: the square shows {colours} colours: no picture of the level under the paths")
     code, shot, log = run(tmp, "nomods", ["--no-mods"], {})
     n, _ = gold_box(shot, (1600, 0, 1920, 330)) if code == 0 else (0, None)
     if code != 0:
@@ -86,7 +94,7 @@ def main():
     if bad:
         print("MINIMAP FAIL: " + "; ".join(bad))
         sys.exit(1)
-    print("MINIMAP OK: shown in the village, in the top-right corner at 16:9 and 4:3, nothing without the mod")
+    print("MINIMAP OK: shown in the village with the level from above, in the top-right corner at 16:9 and 4:3, nothing without the mod")
 
 
 if __name__ == "__main__":

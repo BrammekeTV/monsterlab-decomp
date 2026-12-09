@@ -597,7 +597,31 @@ corner of the wide picture as the HUD does (*Keep the HUD at the sides*, `[displ
 | `path_width`, `node_size`, `player_size`, `border_width` | in the same pixels (0.5-8, 0-12, 2-24, 0-8); `node_size` 0 hides the points | 2, 3, 7, 1.5 |
 | `colors` | `"#RRGGBB"` or `"#RRGGBBAA"` for `panel`, `border`, `path`, `node` (a plain point), `challenge`, `stop` (a person or place to stop at), `exit`, `landing`, `player`, `outline` (around the player's arrow) | |
 | `levels` | per level file name (`village_level`, `swamp_level`; `PORT_MINIMAP_LOG=1` logs the names): `hide`, `range`, `rotate` | |
+| `terrain` | the level seen from above under the map (below) | shown |
 | `name`, `comment` | free text, not used | |
+
+**The level from above.** Under the paths the minimap shows the level itself: its geometry drawn by the port from
+straight above with an orthographic camera into a picture, centred on the player and turning with the map like the
+rest. The same picture is under the paths of I.G.O.R.'s Map screen ("The map screen"). It is drawn once when a level
+is entered (and again when the map graph's area changes or the mods are reloaded), on a worker thread from the
+level's own file (`streams/<level>.sir`, a mod's copy first: a mod's changed level shows as changed), and kept: it
+costs nothing per frame but one more textured draw. The surface that is highest at a place wins, except geometry
+more than `ceiling` game units above the map's highest point (high roofs, tree tops, the sky); where the level has no
+geometry the panel's colour shows. The castle has no map graph, so nothing is drawn there. `"terrain"` holds:
+
+| Key | Meaning | Default |
+|---|---|---|
+| `show` | `true` / `false`: draw it (false: the panel's colour, as before) | `true` |
+| `zoom` | detail: pixels of the picture per game unit (0.5-16) | 4 |
+| `size` | the picture's longer side at most, in pixels (64-1024): a bigger level gets a lower zoom rather than a bigger picture | 512 |
+| `margin` | game units of the level around the map graph's box that are drawn (0-500; at least what `range` shows around an edge node) | 30 |
+| `ceiling` | game units above the map's highest point; geometry higher than that is left out (0-1000) | 4 |
+| `opacity` | over the panel, 0-1 (on the Map screen too) | 1 |
+| `brightness` | the picture's colours times this (0.25-3) | 1 |
+
+`PORT_TERRAIN_PNG=<file>` writes each new picture to a PNG; `PORT_TERRAIN_LOG=1` logs the zones read. Without the game
+running, `--selftest` with `PORT_TERRAIN_TEST="village_level -70 -30 54 99 25"` (level, x0 y0 x1 y1, highest point)
+and `PORT_TERRAIN_PNG` draws one such picture, to try a look.
 
 An unknown key or a value out of range makes the port skip the file, with the line and column in the log. When two
 mods have a `minimap.json`, the later one in the load order is used. The player can switch the minimap off and pick
@@ -615,6 +639,12 @@ built from general pieces that another such feature can use too (`include/port/p
 - **2D in the game's screen** (`PortDraw2DBegin`, `PortDraw2DTris`): coloured triangles in the 640 x 480 screen the
   game lays its 2D out in. They go through the same widescreen handling as the game's 2D: narrowed in 16:9, and with
   a UI group (`PortDraw2DGroup`) kept at the side of the wide picture they hug, as the HUD is.
+- **Textured 2D** (`PortDraw2DImageBegin`, `PortDraw2DImageTris`): the same, with one RGBA8 GX texture times the
+  vertex colour (u, v 0..1).
+- **The level from above** (`PortTerrainRequest`, `PortTerrainGet`, `port_modterrain.cpp`): a picture of an area of a
+  level's geometry seen from straight above, drawn once on a worker thread from the level's file (the mod tool's mesh
+  reader) and kept, as RGBA for the CPU and as a texture at an address of its own that the renderer reads (it is not
+  hashed again each frame: it changes only with its `serial`).
 - **The world** (`PortWorldGet`): the level's name, whether the player walks its map (`exploring`, and `why` not:
   `conversation`, `challenge`, `paused`, `exploration screen` for battles and menus, `no map node` for the castle),
   the player's position, rotation and heading, and the map node they are at. `PortWorldMap` gives the level's map
@@ -733,7 +763,8 @@ points the way they face. The level's name is at the top, a legend and the contr
 
 `screen` keys it reads: `zoom` (start zoom, default 1: all of the map fits), `rotate` (degrees: the level's direction
 that is up, from +y towards +x, default 0) and `follow` (true: start centred on the player). Outside a level, or in a
-level without a map graph, the screen says so.
+level without a map graph, the screen says so. Under the paths it shows the level from above, the picture the minimap's `terrain` makes
+(with its `show` and `opacity`); without it, a grid every 10 game units.
 
 ## Load order, switching mods on and off
 

@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "port/port.h"
+#include "port/port_modapi.h"
 #include "port/port_gx.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
@@ -1228,7 +1229,8 @@ static ID3D11ShaderResourceView* GetTexture(const PortGx* g, u32 map) {
     BOOL pal = fmt == 8 || fmt == 9 || fmt == 10;
     u64 key = (u64)addr << 16 | (pal ? (tl & 0xFFF) : 0xFFFF);
     // (a palette load changes only the textures that use one: the others are hashed once a frame)
-    const u32 gen = pal ? sTexGen : sFrameGen;
+    u32 gen = pal ? sTexGen : sFrameGen;
+    if (const u32 terrain = PortTerrainTextureGen(addr)) gen = terrain;   // changes only with a new picture: not hashed each frame
     auto it = sTextures.find(key);
     u32 levels = GameMipLevels(g, map, w, h);
     if (it != sTextures.end() && it->second.levels != levels) it->second.hash = 0;   // decode again with the other number of levels

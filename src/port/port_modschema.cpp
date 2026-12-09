@@ -1263,6 +1263,18 @@ std::string JsonMeaning(const std::string& file, const std::string& key, const s
         {"name", "the attack's own name (a new row of the attack type table)"},
         {"data", "texts: description and more"},
     };
+    static const H kTerrain[] = {      // minimap.json "terrain" (port_modmap.h, PortMapTerrain)
+        {"show", "true: the level drawn from above under the paths"},
+        {"zoom", "detail: pixels of the picture per game unit (0.5-16)"},
+        {"size", "the picture's longer side at most, in pixels (64-1024)"},
+        {"margin", "game units of the level drawn around the map graph (0-500)"},
+        {"ceiling", "game units above the map's highest point; higher geometry is left out (0-1000)"},
+        {"opacity", "over the panel, 0-1"},
+        {"brightness", "the picture's colours times this (0.25-3)"},
+    };
+    if (file == "minimap" && parent == "terrain")
+        for (const H& h : kTerrain) if (key == h.key) return h.what;
+    if (file == "minimap" && key == "terrain") return "the level seen from above under the map (once per level, kept)";
     const H* t = NULL;
     size_t n = 0;
     if (file == "rooms") { t = kRooms; n = sizeof(kRooms) / sizeof(*kRooms); }
@@ -1348,6 +1360,7 @@ bool DecodeJson(MsDoc* d) {
     else if (p.find("/patches/") != std::string::npos) d->kind = "patch";
     else if (p.size() >= 10 && !_stricmp(p.c_str() + p.size() - 10, "rooms.json")) d->kind = "rooms";
     else if (p.size() >= 12 && !_stricmp(p.c_str() + p.size() - 12, "strings.json")) d->kind = "strings";
+    else if (p.size() >= 12 && !_stricmp(p.c_str() + p.size() - 12, "minimap.json")) d->kind = "minimap";
     else d->kind = "json";
     std::vector<int> path;
     JsonItems(d, 0, d->json, path, "", "", true);

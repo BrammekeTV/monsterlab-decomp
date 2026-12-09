@@ -14,6 +14,15 @@ struct PortMapLevel {               // "levels": {"<level file name>": {...}}: a
     f32  range = -1;                // game units from the middle of the map to its edge (< 0: the map's)
     f32  rotate = -1000;            // which way of the level is up on the map (< -999: the map's)
 };
+struct PortMapTerrain {             // "terrain": the level drawn from above under the map (PortTerrainRequest)
+    bool show = true;               // "show": draw it
+    f32  zoom = 4;                  // "zoom": picture pixels per game unit (detail; 0.5-16)
+    f32  size = 512;                // "size": the picture's longer side at most (pixels, 64-1024; it lowers the zoom)
+    f32  margin = 30;               // "margin": game units of the level around the map graph's box (0-500)
+    f32  ceiling = 4;               // "ceiling": game units above the map's highest point; higher geometry is left out (0-1000)
+    f32  opacity = 1;               // "opacity": 0-1, over the panel colour
+    f32  brightness = 1;            // "brightness": 0.25-3
+};
 struct PortMapStyle {
     std::string mod;                // the mod the file is from
     int  corner = 2;                // PORT_MINIMAP_TOP_LEFT ... BOTTOM_RIGHT ("corner")
@@ -29,6 +38,7 @@ struct PortMapStyle {
          node[4] = {150, 178, 200, 255}, challenge[4] = {90, 210, 255, 255}, stop[4] = {255, 217, 74, 255},
          exit[4] = {124, 255, 124, 255}, landing[4] = {255, 255, 255, 255}, player[4] = {255, 90, 60, 255},
          outline[4] = {0, 0, 0, 255};  // "colors": {"panel": "#RRGGBBAA", ...}
+    PortMapTerrain terrain;
     std::vector<PortMapLevel> levels;
 };
 // Reads one minimap.json; FALSE with the line and column in *error.
@@ -39,4 +49,6 @@ void PortModMapFrame(void);
 void PortModMapReload(void);
 // The mod whose minimap is used, NULL: none (the settings screen shows the minimap's options only then).
 const char* PortModMapMod(void);
+// The minimap.json in use, NULL: none.
+const PortMapStyle* PortModMapStyle(void);
 int  PortSelfTestModMap(void);

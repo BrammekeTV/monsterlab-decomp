@@ -113,6 +113,18 @@ bool PortMapParse(const char* text, const char* mod, PortMapStyle* out, std::str
                 if (!dst) { Unknown(r, c); return; }
                 Colour(r, dst);
             });
+        } else if (k == "terrain") {
+            PortMapTerrain& t = s.terrain;
+            Object(r, [&](const std::string& tk) {
+                if (tk == "show") Bool(r, &t.show);
+                else if (tk == "zoom") Range(r, &t.zoom, 0.5f, 16, "\"zoom\": 0.5 to 16 pixels per game unit");
+                else if (tk == "size") Range(r, &t.size, 64, 1024, "\"size\": 64 to 1024 pixels");
+                else if (tk == "margin") Range(r, &t.margin, 0, 500, "\"margin\": 0 to 500 game units");
+                else if (tk == "ceiling") Range(r, &t.ceiling, 0, 1000, "\"ceiling\": 0 to 1000 game units");
+                else if (tk == "opacity") Range(r, &t.opacity, 0, 1, "\"opacity\": 0 to 1");
+                else if (tk == "brightness") Range(r, &t.brightness, 0.25f, 3, "\"brightness\": 0.25 to 3");
+                else Unknown(r, tk);
+            });
         } else if (k == "levels") {
             Object(r, [&](const std::string& name) {
                 PortMapLevel l;
@@ -262,6 +274,7 @@ void Draw(const PortGx* g, void*) {
         Rect(x0 + size, y0, x0 + size + bw, y0 + size, s.border);
     }
     sBox[0] = x0 + 1; sBox[1] = y0 + 1; sBox[2] = x0 + size - 1; sBox[3] = y0 + size - 1;
+    const size_t panelTris = sTris.size();
 
     // The view: the middle (the player, or the middle of the map), the scale and which way is up.
     f32 cx = v.pos[0], cy = v.pos[1], range = lv && lv->range > 0 ? lv->range : s.range;
@@ -313,9 +326,66 @@ void Draw(const PortGx* g, void*) {
         Tri(tipx, tipy, px - fx * k * 0.25f, py - fy * k * 0.25f, bx - wx, by - wy, c);
     }
     sOpacity = op;
-    static PortDraw2D d;
+    // Panel and frame; the level from above over the panel (its corners as world points: any turn of the map); the rest.
+    static PortDraw2D d, di, dt;
     PortDraw2DBegin(&d, g, PortDraw2DGroup(1));
-    PortDraw2DTris(&d, sTris.data(), (u32)sTris.size());
+    PortDraw2DTris(&d, sTris.data(), (u32)panelTris);
+    PortTerrain t;
+    if (s.terrain.show && s.terrain.opacity > 0 && PortTerrainGet(v.level, &t)) {
+        const f32 a = sOpacity * s.opacity * s.terrain.opacity;
+        const f32 qx[4] = {sBox[0], sBox[2], sBox[2], sBox[0]}, qy[4] = {sBox[1], sBox[1], sBox[3], sBox[3]};
+        PortVert2DUV q[4];
+        for (int i = 0; i < 4; i++) {
+            const f32 A = (qx[i] - mx) / scale, B = (my - qy[i]) / scale;
+            const f32 wx = cx + A * cu + B * su, wy = cy - A * su + B * cu;
+            q[i].x = qx[i]; q[i].y = qy[i];
+            q[i].u = (wx - t.lo[0]) / (t.hi[0] - t.lo[0]);
+            q[i].v = (t.hi[1] - wy) / (t.hi[1] - t.lo[1]);
+            q[i].rgba[0] = q[i].rgba[1] = q[i].rgba[2] = 255;
+            q[i].rgba[3] = (u8)(a * 255.0f + 0.5f);
+        }
+        const PortVert2DUV tri[6] = {q[0], q[1], q[2], q[0], q[2], q[3]};
+        PortDraw2DImageBegin(&di, g, PortDraw2DGroup(1), t.texAddr, t.w, t.h);
+        PortDraw2DImageTris(&di, tri, 6);
+    }
+    if (sTris.size() > panelTris) {
+        PortDraw2DBegin(&dt, g, PortDraw2DGroup(1));
+        PortDraw2DTris(&dt, sTris.data() + panelTris, (u32)(sTris.size() - panelTris));
+    }
+}
+
+// The level from above: asked for when a level with a map graph runs (again when its graph's box changes, which is a
+// new area), a few times a second; the picture is drawn once on a worker thread and kept (port_modterrain.cpp).
+void AskTerrain(void) {
+    const PortMapTerrain& t = sStyle.terrain;
+    static int tick;
+    static char last[48];
+    PortWorldView v;
+    PortWorldGet(&v);
+    if (!v.inLevel || !v.level[0]) { last[0] = 0; return; }
+    if (!strcmp(last, v.level) && ++tick < 30) return;
+    tick = 0;
+    snprintf(last, sizeof(last), "%s", v.level);
+    static PortMapNode nodes[1024];
+    const int n = PortWorldMap(nodes, 1024);
+    if (n <= 0) return;
+    PortTerrainAsk ask = {};
+    snprintf(ask.level, sizeof(ask.level), "%s", v.level);
+    ask.lo[0] = ask.hi[0] = nodes[0].pos[0]; ask.lo[1] = ask.hi[1] = nodes[0].pos[1]; ask.top = nodes[0].pos[2];
+    for (int i = 1; i < n; i++) {
+        for (int k = 0; k < 2; k++) { ask.lo[k] = fminf(ask.lo[k], nodes[i].pos[k]); ask.hi[k] = fmaxf(ask.hi[k], nodes[i].pos[k]); }
+        ask.top = fmaxf(ask.top, nodes[i].pos[2]);
+    }
+    // (a level without a real map, such as empty_level, can give nodes far apart: no picture then)
+    if (!(ask.hi[0] - ask.lo[0] < 4000 && ask.hi[1] - ask.lo[1] < 4000 && ask.top > -1e5f && ask.top < 1e5f)) return;
+    // Around the graph: the margin, and at least what the minimap shows around a node at the edge.
+    const f32 around = fmaxf(t.margin, sStyle.range * 1.42f + 2);
+    for (int k = 0; k < 2; k++) { ask.lo[k] = floorf(ask.lo[k] - around); ask.hi[k] = ceilf(ask.hi[k] + around); }
+    ask.ceiling = t.ceiling;
+    ask.zoom = t.zoom;
+    ask.maxSize = (u32)t.size;
+    ask.brightness = t.brightness;
+    PortTerrainRequest(&ask);
 }
 
 }  // namespace
@@ -324,22 +394,27 @@ void PortModMapFrame(void) {
     if (!sRead) Read();
     if (sHave && !sAdded) sAdded = PortGxAddOverlay(Draw, NULL) != FALSE;
     else if (!sHave && sAdded) { PortGxRemoveOverlay(Draw, NULL); sAdded = false; }
+    if (sHave && sStyle.terrain.show) AskTerrain();
 }
-void PortModMapReload(void) { sRead = false; }
+void PortModMapReload(void) { sRead = false; PortTerrainForget(); }
 const char* PortModMapMod(void) { return sHave ? sStyle.mod.c_str() : NULL; }
+const PortMapStyle* PortModMapStyle(void) { return sHave ? &sStyle : NULL; }
 
 int PortSelfTestModMap(void) {
     PortMapStyle s;
     std::string error;
     bool ok = PortMapParse("{\"format\": 1, \"corner\": \"bottom-left\", \"size\": 100, \"view\": \"fit\", \"turn\": true,"
                            " \"colors\": {\"panel\": \"#10203080\", \"player\": \"#FF0000\"},"
+                           " \"terrain\": {\"show\": false, \"zoom\": 2, \"size\": 256, \"ceiling\": 10},"
                            " \"levels\": {\"village_level\": {\"range\": 30, \"rotate\": 90}, \"castle_hall\": {\"hide\": true}}}", "m", &s, &error);
     ok = ok && s.corner == PORT_MINIMAP_BOTTOM_LEFT && s.size == 100 && s.fit && s.turn && s.panel[3] == 0x80 && s.player[0] == 255 &&
-         s.player[3] == 255 && s.levels.size() == 2 && s.levels[0].range == 30 && s.levels[0].rotate == 90 && s.levels[1].hide;
+         s.player[3] == 255 && s.levels.size() == 2 && s.levels[0].range == 30 && s.levels[0].rotate == 90 && s.levels[1].hide &&
+         !s.terrain.show && s.terrain.zoom == 2 && s.terrain.size == 256 && s.terrain.ceiling == 10 && s.terrain.margin == 30;
     PortMapStyle t;
     std::string e2;
     ok = ok && !PortMapParse("{\"format\": 1, \"size\": 900}", "m", &t, &e2) && !PortMapParse("{\"corner\": \"top-left\"}", "m", &t, &e2) &&
-         !PortMapParse("{\"format\": 1, \"colour\": {}}", "m", &t, &e2);
+         !PortMapParse("{\"format\": 1, \"colour\": {}}", "m", &t, &e2) &&
+         !PortMapParse("{\"format\": 1, \"terrain\": {\"zoom\": 40}}", "m", &t, &e2);
     // A line is cut to the square; one outside it draws nothing.
     sBox[0] = 0; sBox[1] = 0; sBox[2] = 10; sBox[3] = 10;
     sOpacity = 1;
