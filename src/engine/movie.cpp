@@ -1581,3 +1581,20 @@ void fn_8020574C(void) {
     GXSetProjection(proj, 1);
 }
 }
+
+extern "C" {
+void   BufferFree(void* p);                             // 0x801D4980
+}
+
+extern "C" {
+// 0x801C64E8
+void fn_801C64E8(void) {
+    BufferFree(lbl_805FB700);
+    lbl_805FB700 = NULL;
+    for (s32 i = 0; i < gSubtitleCount; i++) {
+        BufferFree(*(u8**)((u8*)gSubtitleTable + i * 0x10 + 0x8));
+    }
+    BufferFree(gSubtitleTable);
+    gSubtitleTable = NULL;
+}
+}

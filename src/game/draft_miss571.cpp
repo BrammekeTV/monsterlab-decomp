@@ -4,7 +4,6 @@
 
 extern "C" {
 extern u8 lbl_803C6950[];  // 0x803C6950 (3-float record)
-extern u8 lbl_803C6960[];  // 0x803C6960 (3-float record)
 
 extern u8 lbl_803C69D8[];  // 0x803C69D8 (3-float record)
 
@@ -14,8 +13,6 @@ extern u8 lbl_803C6B20[];  // 0x803C6B20 (3-float record)
 
 extern f32 lbl_805FD740;  // 0x805FD740 (float constant)
 extern f32 lbl_805FD744;  // 0x805FD744 (float constant)
-extern f32 lbl_805FD748;  // 0x805FD748 (float constant)
-extern f32 lbl_805FD760;  // 0x805FD760 (float constant)
 
 extern f32 lbl_805FD920;  // 0x805FD920 (float constant)
 extern f32 lbl_805FD924;  // 0x805FD924 (float constant)
@@ -34,13 +31,6 @@ void fn_8007CEB8(void) {
     *(f32*)(lbl_803C6950 + 0x0) = lbl_805FD740;
     *(f32*)(lbl_803C6950 + 0x4) = lbl_805FD744;
     *(f32*)(lbl_803C6950 + 0x8) = lbl_805FD740;
-}
-
-// 0x8007D4BC
-void fn_8007D4BC(void) {
-    *(f32*)(lbl_803C6960 + 0x0) = lbl_805FD748;
-    *(f32*)(lbl_803C6960 + 0x4) = lbl_805FD760;
-    *(f32*)(lbl_803C6960 + 0x8) = lbl_805FD748;
 }
 
 // 0x80086BC8

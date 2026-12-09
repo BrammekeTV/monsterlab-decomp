@@ -158,9 +158,6 @@ extern "C" void fn_801F3578(void) {}
 // 0x801F5524
 extern "C" void fn_801F5524(void) {}
 
-// 0x801F5790
-extern "C" void fn_801F5790(void) {}
-
 // 0x801F5E48
 extern "C" void fn_801F5E48(void*, void*) {}
 

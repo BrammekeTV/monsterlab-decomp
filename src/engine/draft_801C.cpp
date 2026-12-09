@@ -7,8 +7,6 @@ extern "C" {
 extern f32 lbl_805FFC30;  // 0x805FFC30 (float constant, zero)
 
 extern f32 lbl_805FFC80;  // 0x805FFC80 (float constant, zero)
-extern f32 lbl_805FFCA0;  // 0x805FFCA0 (float constant, +epsilon)
-extern f32 lbl_805FFCA4;  // 0x805FFCA4 (float constant, -epsilon)
 
 // Distance from point arg2 to the box centred at arg0 with half extents arg1:
 // negative (largest axis penetration) when inside, else the distance to the box.
@@ -75,29 +73,6 @@ s32 fn_801C2B40(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
         }
     }
     return (dz * dz + (dx * dx + dy * dy)) <= farg0 * farg0;
-}
-
-// Projects point arg0 onto the infinite line arg1 -> arg2. Writes t to *arg3 (if non-null) and the
-// closest point to arg4; returns -1 if the line is degenerate, else 0.
-// 0x801C34CC
-s32 fn_801C34CC(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
-    f32 abx = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
-    f32 aby = *(f32*)(arg2 + 0x4) - *(f32*)(arg1 + 0x4);
-    f32 abz = *(f32*)(arg2 + 0x8) - *(f32*)(arg1 + 0x8);
-    f32 apx = *(f32*)(arg0 + 0x0) - *(f32*)(arg1 + 0x0);
-    f32 apy = *(f32*)(arg0 + 0x4) - *(f32*)(arg1 + 0x4);
-    f32 apz = *(f32*)(arg0 + 0x8) - *(f32*)(arg1 + 0x8);
-    f32 len2 = abz * abz + (abx * abx + aby * aby);
-    if (len2 <= lbl_805FFCA0 && len2 >= lbl_805FFCA4) return -1;
-    f32 t = (apz * abz + (apx * abx + apy * aby)) / len2;
-    f32 cx = *(f32*)(arg1 + 0x0) + abx * t;
-    f32 cy = *(f32*)(arg1 + 0x4) + aby * t;
-    f32 cz = *(f32*)(arg1 + 0x8) + abz * t;
-    if (arg3) *arg3 = t;
-    *(f32*)(arg4 + 0x0) = cx;
-    *(f32*)(arg4 + 0x4) = cy;
-    *(f32*)(arg4 + 0x8) = cz;
-    return 0;
 }
 
 }  // extern "C"

@@ -6,28 +6,9 @@
 
 extern "C" {
 
-extern u8  gSirLoaderThreadBlock[];           // 0x8048A8E0 (thread block)
-
-extern u8  gSirLoader[];                // 0x8048A8F0
-void       __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
-
-u8*        fn_801E73E4(u8* p, s32 del);  // 0x801E73E4
-void*      fn_80330F50(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x80330F50
 }
 
 extern "C" {
-
-// 0x801E73C8
-// Registers the global object gSirLoader with its destructor fn_801E73E4 (tail call).
-void IdPool_StaticInit(void) {
-    __register_global_object(gSirLoader, (void (*)(void*))fn_801E73E4, gSirLoaderThreadBlock);
-}
-
-// 0x801EE140
-// Tail call to fn_80330F50 with the caller's arguments passed on unchanged.
-void* fn_801EE140(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    return fn_80330F50(a0, a1, a2, a3, a4, a5, a6, a7);
-}
 
 // 0x80221280
 // SDK wrapper: tail call to strncpy.

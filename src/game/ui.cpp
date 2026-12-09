@@ -4934,3 +4934,60 @@ void fn_8020A68C(s32 zone) {
     Audio_ReleaseZoneSounds(gAudio, zone);
 }
 }
+
+extern "C++" {
+extern void* gVictoryShotHiddenUI[];
+}
+
+extern "C" {
+void Fader_Start(u8 a, f32 b);
+
+void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
+
+u8*        fn_801E73E4(u8* p, s32 del);  // 0x801E73E4
+}
+
+extern u8   lbl_805FB06A;
+
+extern u8  lbl_805FB069;
+
+// Test-and-set of a once flag: 1 when it was already set, 0 the first time.
+// 0x80042B0C
+extern "C" s32 fn_80042B0C(void) {
+    if (lbl_805FB069 != 0) return 1;
+    lbl_805FB069 = 1;
+    return 0;
+}
+
+extern "C" {
+// 0x80042B30
+void VictoryShot_FlashAndRestoreUI(void) {
+    s32 i;
+    u8* obj;
+
+    FaderSetTargetColour(1.0f, 1.0f, 1.0f);
+    Fader_Start(1, 0.08f);
+    PlaySound(0x4AE3C760u, 0, 0, 0, 0, 0);
+    for (i = 0; i < 0x96; i++) {
+        obj = (u8*)gVictoryShotHiddenUI[i];
+        if (obj != NULL) {
+            ((void (*)(void*, s32))(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 2);
+            gVictoryShotHiddenUI[i] = NULL;
+        }
+    }
+}
+}
+
+// 0x80042BE8
+extern "C" s32 fn_80042BE8(void) {
+    lbl_805FB06A = 1;
+    return 1;
+}
+
+extern "C" {
+// 0x801E73C8
+// Registers the global object gSirLoader with its destructor fn_801E73E4 (tail call).
+void IdPool_StaticInit(void) {
+    __register_global_object(gSirLoader, (void (*)(void*))fn_801E73E4, gSirLoaderThreadBlock);
+}
+}

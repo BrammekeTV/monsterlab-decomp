@@ -6766,3 +6766,470 @@ void TemplateTable_Teardown(u8* arg0) {
     }
 }
 }
+
+#include "engine/view.h"
+
+extern "C" {
+extern u8   lbl_80375E08[];     // 0x80375E08 (stream writer slots: +0 u16, +4 u32, +8 f32)
+}
+
+// Stream writer slots in lbl_80375E08 (called with the stream cursor pointer).
+typedef void (*WrU16Fn)(u8** s, u32 v);
+
+typedef void (*WrU32Fn)(u8** s, u32 v);
+
+typedef void (*WrF32Fn)(u8** s, f32 v);
+
+#define WR_U16(s, v) (*(WrU16Fn*)(lbl_80375E08 + 0x0))((s), (v))
+
+#define WR_U32(s, v) (*(WrU32Fn*)(lbl_80375E08 + 0x4))((s), (v))
+
+#define WR_F32(s, v) (*(WrF32Fn*)(lbl_80375E08 + 0x8))((s), (v))
+
+extern "C" {
+void fn_8018A3E4(void* blk);                               // 0x8018A3E4
+
+void fn_8018C8EC(void* blk);                               // 0x8018C8EC
+
+void fn_801B432C(void* blk);                               // 0x801B432C
+
+void fn_801BB3CC(void* blk);                               // 0x801BB3CC
+
+void fn_801BC868(void* blk);                               // 0x801BC868
+
+void fn_801C37EC(void* blk);                               // 0x801C37EC
+
+void MemPools_Init(void* blk);  // 0x801D2C00
+
+void fn_801D66BC(void* blk);                               // 0x801D66BC
+
+void fn_801E27C8(void* blk);                               // 0x801E27C8
+
+void AsyncFile_InitPools(void* pool);                              // 0x801E47D8
+
+void fn_801E5478(void* pool, void* fn);                    // 0x801E5478
+
+void fn_801E5480(void* pool, void* fn);                    // 0x801E5480
+
+void SirLoader_Startup(void* pool, const char* name, u8* buf, u32 a, u32 size);  // 0x801E54E4
+
+void fn_801EFC74(void* blk);                               // 0x801EFC74
+
+void fn_801ABD50(void* blk);                               // 0x801ABD50
+
+void fn_80204478(void);                                    // 0x80204478
+
+void fn_80208CF0(void* blk);                               // 0x80208CF0
+
+
+extern s32 gDefaultSettings[];             // 0x803C44A0 (default settings, 13 words)
+
+extern const char lbl_8035374C[];      // 0x8035374C ("catalog.sir")
+}
+
+extern "C++" s32  fn_80014328(void);   // 0x80014328
+
+extern "C++" void AudioUpdateListener(void);    // 0x8001011C
+
+extern "C++" void SysRequestReset(void);        // 0x80010FE8
+
+extern "C++" void DiscErrorHandlerExt(void);    // 0x80010FF0
+
+extern "C++" void WorldDataCreate(WorldParams* params);  // 0x801F0704
+
+extern "C++" LoadedBuffer gBuffer803C73EC, gBuffer803C7404, gBuffer803C741C, gBuffer803C7434,
+                          gBuffer803C744C, gBuffer803C7464, gBuffer803C747C;
+
+extern "C" {
+extern u8 lbl_803C4D38[];           // 0x803C4D38
+
+extern f32 lbl_805FE638;  // 0x805FE638 (float constant)
+
+extern f32 lbl_803C6FB0[];  // 0x803C6FB0 (3-float vector)
+
+extern Vec3 lbl_803E6A68;                 // 0x803E6A68
+
+extern f32 lbl_805FEC1C;                  // 0x805FEC1C (float constant)
+
+void* fn_80108FB4(void* p, s32 del);                          // 0x80108FB4
+
+void* fn_80108FF4(void* p, s32 del);                          // 0x80108FF4
+
+void* fn_80109034(void* p, s32 del);                          // 0x80109034
+
+void* fn_80109074(void* p, s32 del);                          // 0x80109074
+
+void* fn_801090B4(void* p, s32 del);                          // 0x801090B4
+
+void* fn_801090F4(void* p, s32 del);                          // 0x801090F4
+
+void* fn_80109134(void* p, s32 del);                          // 0x80109134
+
+void* fn_80109174(void* p, s32 del);                          // 0x80109174
+
+extern f32 lbl_803C75A8[];                                    // 0x803C75A8
+}
+
+static inline void PutByte(u8** s, u8 v) { *(*s)++ = v; }
+
+static inline u8   GetByte(u8** s) { return *(*s)++; }
+
+static inline u16  GetU16(u8** s) { u16 v = *(u16*)*s; *s += 2; return v; }
+
+static inline u32  GetU32(u8** s) { u32 v = *(u32*)*s; *s += 4; return v; }
+
+static inline f32  GetF32(u8** s) { f32 v = *(f32*)*s; *s += 4; return v; }
+
+extern "C" {
+// Sum of the per-category zone counts in the global settings (13 fields), the capacity base
+// for every zone table.
+static inline s32 ZoneTotal(void) {
+    s32 n = *(s32*)(GetGlobalSettings() + 0x80);
+    n = *(s32*)(GetGlobalSettings() + 0x68) + n;
+    n += *(s32*)(GetGlobalSettings() + 0x84);
+    n += *(s32*)(GetGlobalSettings() + 0x88);
+    n += *(s32*)(GetGlobalSettings() + 0x8C);
+    n += *(s32*)(GetGlobalSettings() + 0x90);
+    n += *(s32*)(GetGlobalSettings() + 0x94);
+    n += *(s32*)(GetGlobalSettings() + 0x98);
+    n += *(s32*)(GetGlobalSettings() + 0x6C);
+    n += *(s32*)(GetGlobalSettings() + 0x70);
+    n += *(s32*)(GetGlobalSettings() + 0x74);
+    n += *(s32*)(GetGlobalSettings() + 0x78);
+    n += *(s32*)(GetGlobalSettings() + 0x7C);
+    return n;
+}
+}
+
+extern "C" {
+// 0x8000E488
+// Boot-time engine setup: builds the global settings block (default record plus fixed values),
+// registers a series of small configuration blocks with their setters, initializes the SIR
+// loader ("catalog.sir" at MEM2 0x90400000) and allocates the per-zone tables sized from the
+// settings (the original also had an ObjAlloc branch for buffer kind 2, never taken here).
+void Engine_BootSetup(void) {
+    u8* blk = (u8*)MemAllocDefault(0x9C);
+    for (u32 i = 0; i < 13; i++) {
+        *(s32*)(blk + i * 4) = gDefaultSettings[i];
+    }
+    *(s32*)(blk + 0x34) = 1;
+    *(s32*)(blk + 0x38) = 2;
+    *(s32*)(blk + 0x3C) = 2;
+    *(s32*)(blk + 0x40) = 2;
+    *(s32*)(blk + 0x44) = 2;
+    *(s32*)(blk + 0x48) = 2;
+    *(s32*)(blk + 0x4C) = 1;
+    *(s32*)(blk + 0x50) = 1;
+    *(s32*)(blk + 0x54) = 1;
+    *(s32*)(blk + 0x58) = 0;
+    *(s32*)(blk + 0x5C) = 0;
+    *(s32*)(blk + 0x60) = 0;
+    *(s32*)(blk + 0x64) = 0;
+    *(s32*)(blk + 0x68) = 0x14;
+    *(s32*)(blk + 0x6C) = 0x48;
+    *(s32*)(blk + 0x70) = 0x3C;
+    *(s32*)(blk + 0x74) = 0x78;
+    *(s32*)(blk + 0x78) = 0x78;
+    *(s32*)(blk + 0x7C) = 0x3C;
+    *(s32*)(blk + 0x80) = 0x13;
+    *(s32*)(blk + 0x84) = 9;
+    *(s32*)(blk + 0x88) = 0xC;
+    *(s32*)(blk + 0x8C) = 0;
+    *(s32*)(blk + 0x90) = 0;
+    *(s32*)(blk + 0x94) = 0;
+    *(s32*)(blk + 0x98) = 0;
+    MemPools_Init(blk);
+
+    blk = (u8*)MemAllocDefault(0x14);
+    *(f32*)(blk + 0x8) = 0.4f;
+    *(f32*)(blk + 0xC) = 100.0f;
+    *(f32*)(blk + 0x0) = 0.4f;
+    *(f32*)(blk + 0x4) = 100.0f;
+    *(f32*)(blk + 0x10) = 120000.0f;
+    fn_801D66BC(blk);
+
+    blk = (u8*)MemAllocDefault(4);
+    *(s32*)blk = 4;
+    fn_801E27C8(blk);
+
+    blk = (u8*)MemAllocDefault(2);
+    *(u8*)blk = 1;
+    fn_8018C8EC(blk);
+
+    blk = (u8*)MemAllocDefault(1);
+    *(u8*)blk = 0;
+    fn_801EFC74(blk);
+
+    blk = (u8*)MemAllocDefault(1);
+    *(u8*)blk = 0;
+    fn_801BC868(blk);
+
+    blk = (u8*)MemAllocDefault(1);
+    *(u8*)blk = 0;
+    fn_801B432C(blk);
+
+    blk = (u8*)MemAllocDefault(1);
+    *(u8*)blk = 0;
+    fn_801BB3CC(blk);
+
+    blk = (u8*)MemAllocDefault(1);
+    *(u8*)blk = 0;
+    fn_8018A3E4(blk);
+
+    blk = (u8*)MemAllocDefault(0xC);
+    *(s32*)(blk + 0x0) = 1;
+    *(void**)(blk + 0x8) = (void*)fn_80014328;
+    *(u8*)(blk + 0x4) = 0;
+    fn_801ABD50(blk);
+
+    blk = (u8*)MemAllocDefault(0xC);
+    *(s32*)(blk + 0x4) = 0xC8;
+    *(s32*)(blk + 0x0) = 0x1F4;
+    *(void**)(blk + 0x8) = gWorldState;
+    WorldDataCreate((WorldParams*)blk);
+
+    blk = (u8*)MemAllocDefault(0xC);
+    *(s32*)(blk + 0x0) = 1;
+    *(f32*)(blk + 0x4) = 0.3f;
+    *(void**)(blk + 0x8) = (void*)AudioUpdateListener;
+    fn_80208CF0(blk);
+
+    blk = (u8*)MemAllocDefault(4);
+    *(s32*)blk = 1;
+    fn_801C37EC(blk);
+
+    AsyncFile_InitPools(gAsyncFileQueue);
+    fn_801E5478(gAsyncFileQueue, (void*)SysRequestReset);
+    fn_801E5480(gAsyncFileQueue, (void*)DiscErrorHandlerExt);
+    SirLoader_Startup(gSirLoader, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);
+    fn_80204478();   // the original also passes gMoviePlayer in r3, which the callee ignores
+
+    // Per-zone tables, each {data, count, kind} with count = zones + 1 and kind 1 (owned).
+    s32 n;
+    n = ZoneTotal() + 1;
+    gBuffer803C73EC.kind = 1;
+    gBuffer803C73EC.size = (u32)n;
+    gBuffer803C73EC.data = MemAllocDefault((u32)n * 4);
+
+    n = ZoneTotal() + 1;
+    gBuffer803C741C.kind = 1;
+    gBuffer803C741C.size = (u32)n;
+    gBuffer803C741C.data = MemAllocDefault((u32)n * 4);
+
+    n = ZoneTotal() + 1;
+    gBuffer803C7434.kind = 1;
+    gBuffer803C7434.size = (u32)n;
+    gBuffer803C7434.data = MemAllocDefault((u32)n * 4);
+
+    n = ZoneTotal() + 1;
+    gBuffer803C744C.kind = 1;
+    gBuffer803C744C.size = (u32)n;
+    gBuffer803C744C.data = MemAllocDefault((u32)n);
+
+    n = ZoneTotal() + 1;
+    gBuffer803C7404.kind = 1;
+    gBuffer803C7404.size = (u32)n;
+    gBuffer803C7404.data = MemAllocDefault((u32)n << 5);
+    memset(gBuffer803C7404.data, 0, gBuffer803C7404.size << 5);
+
+    n = ZoneTotal() + 1;
+    gBuffer803C7464.kind = 1;
+    gBuffer803C7464.size = (u32)n;
+    gBuffer803C7464.data = MemAllocDefault((u32)n * 4);
+    memset(gBuffer803C7464.data, 0, gBuffer803C7464.size * 4);
+
+    n = ZoneTotal() + 1;
+    gBuffer803C747C.kind = 1;
+    gBuffer803C747C.size = (u32)n;
+    gBuffer803C747C.data = MemAllocDefault((u32)n * 4);
+    memset(gBuffer803C747C.data, 0, gBuffer803C747C.size * 4);
+}
+
+// 0x8002C61C
+void fn_8002C61C(void) {
+    u8* g = lbl_803C4D38;
+    *(f32*)(g + 0x0) = lbl_805FCB80;
+    *(f32*)(g + 0x4) = lbl_805FCBA0;
+    *(f32*)(g + 0x8) = lbl_805FCB80;
+}
+
+// 0x800D6AEC
+// Resets the default vector lbl_803C6F80.
+void fn_800D6AEC(void) {
+    lbl_803C6F80[0] = lbl_805FE618;
+    lbl_803C6F80[1] = lbl_805FE638;
+    lbl_803C6F80[2] = lbl_805FE618;
+}
+
+// 0x800D9188
+// Resets the default vector lbl_803C6FB0.
+void fn_800D9188(void) {
+    lbl_803C6FB0[0] = lbl_805FE668;
+    lbl_803C6FB0[1] = lbl_805FE66C;
+    lbl_803C6FB0[2] = lbl_805FE668;
+}
+
+// 0x80108CB4
+// Static initializer: sets the global vector (0,1,0), registers the destructors of the static
+// objects in lbl_803C7390 and builds the "PNP0" table at +0xF8 (2 entries of 0x18 bytes, 4 of 0x10).
+void fn_80108CB4(void) {
+    u8* base = lbl_803C7390;
+    lbl_803C75A8[0] = 0.0f;
+    lbl_803C75A8[1] = 1.0f;
+    lbl_803C75A8[2] = 0.0f;
+    __register_global_object(base + 0x5C, (void (*)(void*))fn_80108FF4, base + 0x50);
+    __register_global_object(base + 0x74, (void (*)(void*))fn_80109134, base + 0x68);
+    __register_global_object(base + 0x8C, (void (*)(void*))fn_801090F4, base + 0x80);
+    __register_global_object(base + 0xA4, (void (*)(void*))fn_801090B4, base + 0x98);
+    __register_global_object(base + 0xBC, (void (*)(void*))fn_80109074, base + 0xB0);
+    __register_global_object(base + 0xD4, (void (*)(void*))fn_80109034, base + 0xC8);
+    __register_global_object(base + 0xEC, (void (*)(void*))fn_80109174, base + 0xE0);
+
+    u8* t = base + 0xF8;
+    *(s32*)(t + 0x40) = 0;
+    *(s32*)(t + 0x44) = 0;
+    *(s32*)(t + 0x48) = 0;
+    *(s32*)(t + 0x4C) = 0;
+    // Inlined array-constructor zero fill of t+0x50 .. t+0x80 (unrolled by the compiler).
+    for (u8* p = t + 0x50; p < t + 0x80; p += 4) *(s32*)p = 0;
+
+    *(s32*)(t + 0x0) = 0x504E5030;  // "PNP0"
+    *(s32*)(t + 0x4) = 2;
+    *(s32*)(t + 0x8) = 4;
+    *(s32*)(t + 0xC) = 0;
+    u8* e = t;
+    for (int i = 0; i < 2; i++) {
+        *(s32*)(e + 0x10) = 0;
+        *(s32*)(e + 0x14) = 0;
+        *(s32*)(e + 0x18) = 0;
+        *(s32*)(e + 0x1C) = 0;
+        *(s32*)(e + 0x20) = 0;
+        *(s32*)(e + 0x24) = 0;
+        e += 0x18;
+    }
+    u8* c = t;
+    for (u32 i = 0; i < (u32)*(s32*)(t + 0x8); i++) {
+        *(s32*)(c + 0x40) = 0;
+        *(s32*)(c + 0x44) = 0;
+        *(s32*)(c + 0x48) = 0;
+        *(s32*)(c + 0x4C) = 0;
+        c += 0x10;
+    }
+    __register_global_object(base + 0x20C, (void (*)(void*))fn_80108FB4, base + 0x200);
+}
+
+// 0x8010B14C
+void fn_8010B14C(void) {
+    lbl_803E6A68.x = lbl_805FEC18;
+    lbl_803E6A68.y = lbl_805FEC1C;
+    lbl_803E6A68.z = lbl_805FEC18;
+}
+
+// 0x8012CD90
+// Resets the four flag bytes at +0x120..+0x123 and gives the object two fresh ids from gSirLoader
+// (pointer slots at +0x118 and +0x11C).
+void fn_8012CD90(u8* arg0) {
+    *(u8*)(arg0 + 0x121) = 0;
+    *(u8*)(arg0 + 0x120) = 0;
+    *(u8*)(arg0 + 0x122) = 0;
+    *(u8*)(arg0 + 0x123) = 0;
+    *(void**)(arg0 + 0x118) = IdPoolNext(gSirLoader);
+    *(void**)(arg0 + 0x11c) = IdPoolNext(gSirLoader);
+}
+
+// 0x801787E0
+// Reads a record back from the stream cursor *arg1 (the layout fn_8017A0F4 writes): the state
+// word, three 3-float groups (the last two get an implicit w = 1.0f), eight 0x18-byte sub-records
+// and the trailing parameter block.
+void fn_801787E0(u8* arg0, u8** arg1) {
+    *(u32*)(arg0 + 0x54) = GetU32(arg1);
+    *(f32*)(arg0 + 0x00) = GetF32(arg1);
+    *(f32*)(arg0 + 0x04) = GetF32(arg1);
+    *(f32*)(arg0 + 0x08) = GetF32(arg1);
+    *(f32*)(arg0 + 0x0C) = GetF32(arg1);
+    f32 x = GetF32(arg1);
+    f32 y = GetF32(arg1);
+    f32 z = GetF32(arg1);
+    *(f32*)(arg0 + 0x10) = x;
+    *(f32*)(arg0 + 0x14) = y;
+    *(f32*)(arg0 + 0x18) = z;
+    *(f32*)(arg0 + 0x1C) = 1.0f;
+    x = GetF32(arg1);
+    y = GetF32(arg1);
+    z = GetF32(arg1);
+    *(f32*)(arg0 + 0x20) = x;
+    *(f32*)(arg0 + 0x24) = y;
+    *(f32*)(arg0 + 0x28) = z;
+    *(f32*)(arg0 + 0x2C) = 1.0f;
+    for (s32 off = 0x30; off <= 0x4C; off += 4) *(f32*)(arg0 + off) = GetF32(arg1);
+    u8* p = arg0;
+    for (s32 i = 0; i < 8; i++) {
+        *(u16*)(p + 0x58) = GetU16(arg1);
+        *(u16*)(p + 0x5A) = GetU16(arg1);
+        *(u32*)(p + 0x5C) = GetU32(arg1);
+        *(u16*)(p + 0x60) = GetU16(arg1);
+        for (s32 k = 0x62; k <= 0x6D; k++) *(u8*)(p + k) = GetByte(arg1);
+        p += 0x18;
+        *arg1 += 2;
+    }
+    *(f32*)(arg0 + 0x118) = GetF32(arg1);
+    *(u16*)(arg0 + 0x11C) = GetU16(arg1);
+    *(u16*)(arg0 + 0x11E) = GetU16(arg1);
+    *(u16*)(arg0 + 0x120) = GetU16(arg1);
+    *(u16*)(arg0 + 0x122) = GetU16(arg1);
+    *(u16*)(arg0 + 0x124) = GetU16(arg1);
+    *(u16*)(arg0 + 0x126) = GetU16(arg1);
+    *(u32*)(arg0 + 0x128) = GetU32(arg1);
+    *(u32*)(arg0 + 0x12C) = GetU32(arg1);
+    *(u16*)(arg0 + 0x130) = GetU16(arg1);
+    *(u16*)(arg0 + 0x132) = GetU16(arg1);
+    *(u16*)(arg0 + 0x134) = GetU16(arg1);
+    *(u8*)(arg0 + 0x136) = GetByte(arg1);
+    *(u8*)(arg0 + 0x137) = GetByte(arg1);
+    *(u8*)(arg0 + 0x138) = GetByte(arg1);
+    *(u8*)(arg0 + 0x139) = GetByte(arg1);
+    *arg1 += 2;
+}
+
+// 0x8017A0F4
+// Writes the record to the stream cursor *arg1 through the stream writer slots: the layout
+// fn_801787E0 reads back (state word, floats, eight 0x18-byte sub-records, parameter block).
+void fn_8017A0F4(u8* arg0, u8** arg1) {
+    WR_U32(arg1, *(u32*)(arg0 + 0x54));
+    WR_F32(arg1, *(f32*)(arg0 + 0x00));
+    WR_F32(arg1, *(f32*)(arg0 + 0x04));
+    WR_F32(arg1, *(f32*)(arg0 + 0x08));
+    WR_F32(arg1, *(f32*)(arg0 + 0x0C));
+    WR_F32(arg1, *(f32*)(arg0 + 0x10));
+    WR_F32(arg1, *(f32*)(arg0 + 0x14));
+    WR_F32(arg1, *(f32*)(arg0 + 0x18));
+    WR_F32(arg1, *(f32*)(arg0 + 0x20));
+    WR_F32(arg1, *(f32*)(arg0 + 0x24));
+    WR_F32(arg1, *(f32*)(arg0 + 0x28));
+    for (s32 off = 0x30; off <= 0x4C; off += 4) WR_F32(arg1, *(f32*)(arg0 + off));
+    u8* p = arg0;
+    for (s32 i = 0; i < 8; i++) {
+        WR_U16(arg1, *(u16*)(p + 0x58));
+        WR_U16(arg1, *(u16*)(p + 0x5A));
+        WR_U32(arg1, *(u32*)(p + 0x5C));
+        WR_U16(arg1, *(u16*)(p + 0x60));
+        for (s32 k = 0x62; k <= 0x6D; k++) PutByte(arg1, *(u8*)(p + k));
+        WR_U16(arg1, 0);
+        p += 0x18;
+    }
+    WR_F32(arg1, *(f32*)(arg0 + 0x118));
+    WR_U16(arg1, *(u16*)(arg0 + 0x11C));
+    WR_U16(arg1, *(u16*)(arg0 + 0x11E));
+    WR_U16(arg1, *(u16*)(arg0 + 0x120));
+    WR_U16(arg1, *(u16*)(arg0 + 0x122));
+    WR_U16(arg1, *(u16*)(arg0 + 0x124));
+    WR_U16(arg1, *(u16*)(arg0 + 0x126));
+    WR_U32(arg1, *(u32*)(arg0 + 0x128));
+    WR_U32(arg1, *(u32*)(arg0 + 0x12C));
+    WR_U16(arg1, *(u16*)(arg0 + 0x130));
+    WR_U16(arg1, *(u16*)(arg0 + 0x132));
+    WR_U16(arg1, *(u16*)(arg0 + 0x134));
+    for (s32 k = 0x136; k <= 0x139; k++) PutByte(arg1, *(u8*)(arg0 + k));
+    WR_U16(arg1, 0);
+}
+}

@@ -2583,3 +2583,37 @@ void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
 extern "C" void fn_801FA0A0(u8* a3, f32 f1) {
     *(f32*)(a3 + 0xF8) = f1;
 }
+
+extern "C" {
+extern u8 lbl_803C6D48[];
+
+extern s32 lbl_803C6D78;
+
+extern s32 lbl_803C6D88;
+
+extern f32 lbl_805FE1CC;
+}
+
+extern "C" {
+// 0x800B7914
+void fn_800B7914(void) {
+    f32 x = lbl_805FE178, y = lbl_805FE17C;
+    *(f32*)(lbl_803C6D48 + 0x0) = x;
+    *(f32*)(lbl_803C6D48 + 0x4) = y;
+    *(f32*)(lbl_803C6D48 + 0x8) = x;
+}
+
+// 0x800B8C34
+void fn_800B8C34(void) {
+    *(f32*)((u8*)&lbl_803C6D78 + 0x0) = lbl_805FE1C8;
+    *(f32*)((u8*)&lbl_803C6D78 + 0x4) = lbl_805FE1CC;
+    *(f32*)((u8*)&lbl_803C6D78 + 0x8) = lbl_805FE1C8;
+}
+
+// 0x800B9A80
+void fn_800B9A80(void) {
+    *(f32*)((u8*)&lbl_803C6D88 + 0x0) = lbl_805FE208;
+    *(f32*)((u8*)&lbl_803C6D88 + 0x4) = lbl_805FE20C;
+    *(f32*)((u8*)&lbl_803C6D88 + 0x8) = lbl_805FE208;
+}
+}

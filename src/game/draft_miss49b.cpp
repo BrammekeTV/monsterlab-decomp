@@ -8,23 +8,17 @@ extern u8 gGame[];
 extern u8 gWorldState[];
 
 extern void* gEventMgr;
-extern u8* gBattle;
+
 extern "C" u8 sSirHeader[];
 extern u8 gScriptCtx[];
 extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
 extern u8 gEffectEntryList[];
 
-extern u8 lbl_805FB030;
 extern s32 gScriptResultRegister;
 
 extern void* lbl_805FB010;
 extern void* lbl_805FB6D0;
-
-extern s32 lbl_803582E0[];
-
-extern u32 lbl_80358488[];
-extern void* gVictoryShotHiddenUI[];
 
 }
 
@@ -45,9 +39,6 @@ void FrameFx_RequestStopAll(u8* p);
 void fn_801BB478(u8* p, s32 a1);
 
 void Audio_ResetVoiceRecords(void);
-void Fader_Start(u8 a, f32 b);
-s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
-void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);
 
@@ -109,45 +100,6 @@ void fn_8003E354(void) {
     if (obj != NULL) {
         ((void (*)(void*, s32))(*(void**)(*(u8**)obj + 0x8)))(obj, 1);
         lbl_805FB010 = NULL;
-    }
-}
-
-// 0x8003F858
-u32 fn_8003F858(void) {
-    u32 result = 0;
-    s32 i;
-
-    if (gBattle == NULL) {
-        return 0;
-    }
-    if (((u8*)&lbl_805FB030)[0] != 0) {
-        for (i = 0; i < 6; i++) {
-            if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
-                result = lbl_80358488[i];
-                break;
-            }
-        }
-    }
-    if (result == 0) {
-        return 0x38EE8A9Cu;
-    }
-    return result;
-}
-
-// 0x80042B30
-void VictoryShot_FlashAndRestoreUI(void) {
-    s32 i;
-    u8* obj;
-
-    FaderSetTargetColour(1.0f, 1.0f, 1.0f);
-    Fader_Start(1, 0.08f);
-    PlaySound(0x4AE3C760u, 0, 0, 0, 0, 0);
-    for (i = 0; i < 0x96; i++) {
-        obj = (u8*)gVictoryShotHiddenUI[i];
-        if (obj != NULL) {
-            ((void (*)(void*, s32))(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 2);
-            gVictoryShotHiddenUI[i] = NULL;
-        }
     }
 }
 

@@ -3,56 +3,27 @@
 
 extern "C" {
 
-void*  MemAllocSmall(u32 size);                         // 0x801D41CC
-void   MemFreeSmall(void* p);                           // 0x801D4340
-void   BufferFree(void* p);                             // 0x801D4980
-void   operator_delete(void* p);                        // 0x801D426C
 void*  memset(void* p, int c, unsigned long n);
-void*  MemAllocCounted(s32 n);                              // 0x801D40E0
-void   FrameCallbacks_Add(u8* cb);                             // 0x80142878
-
-void   fn_801B327C(void);                               // 0x801B327C
-void   Fog_ApplyRecord(u8* cam);                            // 0x801D7F18
 
 void   NodePool_ForEachFree(u8* a, void* fn, u8* entry);         // 0x801EBC74
 s32    NodePool_ForEachUsed(u8* a, void* fn, u8* entry);         // 0x801EBBE0
 void   fn_801CE944(u8* p);                              // 0x801CE944
 f32    fn_801A9114(s32 n);                              // 0x801A9114
 
-void   SgLights_Accumulate(s32 h);                              // 0x80184604
 void   SgLight_SetColor(s32 h, u8* a, u8* b, f32 c);         // 0x80184AB0
-void   fn_80185A64(s32 h, s32 b);                       // 0x80185A64
-u8*    fn_8015ECA0(u8* a);                              // 0x8015ECA0
+
 u8*    fn_80183FA0(u8* a);                              // 0x80183FA0
 
 extern u8  lbl_80478470[];
-extern void* lbl_805FB6A0;
-extern void* lbl_805FB700;
-extern void* gSubtitleTable;
-extern s32 gSubtitleCount;
+
 extern u8* lbl_805FB8D8;
-extern u8  gGXShadowFlags;
-extern void* gCurrentCamera;
-extern u8  gGXCopyFilter;
-extern u8  gCamera[];
-extern u8  lbl_8040D500[];
+
 extern u8  lbl_80412B20[];
 
 extern u8  gScriptFuncs[];
 
 extern f32 lbl_80600020;
 
-}
-
-// Frees a slot list: zeroes its pointer array (count at +0, array at +4), then frees array and object.
-static void FreeSlotList(u8* list) {
-    s32 n = *(s32*)(list + 0x0);
-    for (s32 i = 0; i < n; i++) {
-        *(s32*)(*(u8**)(list + 0x4) + i * 4) = 0;
-    }
-    *(s32*)(list + 0x0) = 0;
-    MemFreeSmall(*(u8**)(list + 0x4));
-    operator_delete(list);
 }
 
 // Resets the 0xFF-entry record table at base to its default state and records the table as current.
@@ -78,35 +49,9 @@ static void InitRecordTable(u8* base) {
 
 extern "C" {
 
-// 0x801B313C
-void fn_801B313C(void) {
-    u8* list = (u8*)lbl_805FB6A0;
-    if (list != NULL) {
-        FreeSlotList(list);
-    }
-    list = (u8*)MemAllocCounted(8);
-    if (list != NULL) {
-        *(s32*)(list + 0x0) = 0;
-        *(void**)(list + 0x4) = MemAllocSmall(0x80);
-    }
-    lbl_805FB6A0 = list;
-    FrameCallbacks_Add((u8*)fn_801B327C);
-}
-
 // 0x801BC870
 void fn_801BC870(void) {
     memset(lbl_80478470, 0, 0x100);
-}
-
-// 0x801C64E8
-void fn_801C64E8(void) {
-    BufferFree(lbl_805FB700);
-    lbl_805FB700 = NULL;
-    for (s32 i = 0; i < gSubtitleCount; i++) {
-        BufferFree(*(u8**)((u8*)gSubtitleTable + i * 0x10 + 0x8));
-    }
-    BufferFree(gSubtitleTable);
-    gSubtitleTable = NULL;
 }
 
 // 0x801C767C
@@ -145,24 +90,6 @@ void fn_801DAFEC(u8* arg0, f32* arg1, f32* arg2, u8* arg3) {
             *(f32*)(p + 0x8) = arg1[2];
             SgLight_SetColor(*(s32*)(arg0 + 0x4C), arg3, p, f1);
         }
-    }
-}
-
-// 0x801DB0A0
-void fn_801DB0A0(u8* arg0, s32 arg1, s32 arg2) {
-    if (*(s32*)(arg0 + 0x4C) != 0 && gCurrentCamera != NULL) {
-        if (arg2 != 0) {
-            Fog_ApplyRecord(gCamera);
-        }
-        gGXShadowFlags |= 8;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = 0xFE00C000u;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
-        if (arg1 != 0) {
-            SgLights_Accumulate(*(s32*)(arg0 + 0x4C));
-        }
-        fn_80185A64(*(s32*)(arg0 + 0x4C), *fn_8015ECA0(lbl_8040D500));
     }
 }
 

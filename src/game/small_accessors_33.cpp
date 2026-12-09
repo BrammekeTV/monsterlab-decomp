@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern u8*  gCurrentExperiment;
-extern u8   lbl_805FB06A;
+
 extern u8   lbl_805F8C88[];
 extern u8   gFriendCodeVerified;
 extern u8   lbl_805FB9E0[];
@@ -19,8 +19,6 @@ extern f32  lbl_805FE4B8;
 extern "C" u8   sDisplayFps[];
 extern "C" u8   sGpuFps[];
 
-extern s32  gExperimentGrade;
-extern u8   lbl_805FB128[];
 extern void* lbl_805FB528;
 
 // The same with the first word equal to 1.
@@ -30,12 +28,6 @@ extern "C" u8* fn_8006FBDC(void) {
     if (p == 0) return p;
     if (*(s32*)p == 1) return p;
     return 0;
-}
-
-// 0x80042BE8
-extern "C" s32 fn_80042BE8(void) {
-    lbl_805FB06A = 1;
-    return 1;
 }
 
 // 1 when the second argument equals the cell.
@@ -97,9 +89,6 @@ extern "C" void fn_8015EB28(s32 a3, u8* a4, u8* a5) {
     *(f32*)a4 = *(f32*)sGpuFps;
     *(f32*)a5 = *(f32*)sDisplayFps;
 }
-
-// 0x8007043C
-extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }
 
 // 0x80156AAC
 extern "C" u8* fn_80156AAC(u8* a3) {

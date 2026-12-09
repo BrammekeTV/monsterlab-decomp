@@ -1822,3 +1822,55 @@ extern "C" u8* fn_8018C47C(u8* a3) {
 extern "C" void fn_801DA750(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x50) = a4;
 }
+
+extern "C" {
+extern f32 lbl_803C56C0[];  // 0x803C56C0
+}
+
+extern "C" {
+// 0x8006CCA4
+void fn_8006CCA4(void) {
+    lbl_803C56C0[0] = lbl_805FD4E8;
+    lbl_803C56C0[1] = lbl_805FD508;
+    lbl_803C56C0[2] = lbl_805FD4E8;
+}
+
+// 0x80122220
+// Fills the four 0x1C-byte records at lbl_803E6C20 with per-level values: three floats at
+// +0xC/+0x10/+0x14, a halfword at +0x1A and the constant 0xB at +0x18.
+void fn_80122220(void) {
+    u8* r = lbl_803E6C20;
+    for (s32 i = 0; i < 4; i++) {
+        switch (i + 1) {
+        case 1: *(f32*)(r + 0xC) = 4.0f; break;
+        case 2: *(f32*)(r + 0xC) = 4.0f; break;
+        case 3: *(f32*)(r + 0xC) = 6.0f; break;
+        case 4: *(f32*)(r + 0xC) = 10.0f; break;
+        default: *(f32*)(r + 0xC) = 0.0f; break;
+        }
+        switch (i + 1) {
+        case 1: *(f32*)(r + 0x10) = 5.0f; break;
+        case 2: *(f32*)(r + 0x10) = 8.0f; break;
+        case 3: *(f32*)(r + 0x10) = 20.0f; break;
+        case 4: *(f32*)(r + 0x10) = 30.0f; break;
+        default: *(f32*)(r + 0x10) = 0.0f; break;
+        }
+        switch (i + 1) {
+        case 1: *(f32*)(r + 0x14) = 10.0f; break;
+        case 2: *(f32*)(r + 0x14) = 10.0f; break;
+        case 3: *(f32*)(r + 0x14) = 15.0f; break;
+        case 4: *(f32*)(r + 0x14) = 20.0f; break;
+        default: *(f32*)(r + 0x14) = 0.0f; break;
+        }
+        switch (i + 1) {
+        case 1: *(u16*)(r + 0x1A) = 3; break;
+        case 2: *(u16*)(r + 0x1A) = 2; break;
+        case 3: *(u16*)(r + 0x1A) = 4; break;
+        case 4: *(u16*)(r + 0x1A) = 5; break;
+        default: *(u16*)(r + 0x1A) = 0; break;
+        }
+        *(u16*)(r + 0x18) = 0xB;
+        r += 0x1C;
+    }
+}
+}

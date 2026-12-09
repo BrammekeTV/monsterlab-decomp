@@ -5,16 +5,10 @@
 
 extern u8 lbl_805FB131;
 
-extern s32 gViewportWidth;
-extern s32 gViewportHeight;
-
 extern f32 lbl_805F9820;
 
 extern u8  lbl_806000B4[];
 extern u32 lbl_805FB9DC;
-
-extern s32 lbl_805FB978;
-extern s32 lbl_805FB97C;
 
 extern u32 lbl_805F98E0;
 extern "C" u8  gSysExitEnabled[];
@@ -22,27 +16,11 @@ extern "C" u8  gSysExitEnabled[];
 // 0x80074D50
 extern "C" u32 fn_80074D50(void) { return ((u8*)&lbl_805FB131)[0]; }
 
-// 0x80156A80
-extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
-
-// 0x80156A88
-extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
-
 // 0x801F57B8
 extern "C" void fn_801F57B8(void) { lbl_805F9820 = *(f32*)lbl_806000B4; }
 
 // 0x801F5724
 extern "C" void StatusFlags_Set(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3; }
-
-// Non-zero when any bit of the mask is set in the flag cell.
-// 0x801F56FC
-extern "C" u32 StatusFlags_Test(s32 a3) { return (lbl_805FB9DC & (u32)a3) != 0; }
-
-// 0x801F5794
-extern "C" void fn_801F5794(s32 a3) {
-    lbl_805FB978 = a3;
-    lbl_805FB97C = 0;
-}
 
 // The first argument is not used.
 // 0x801FFC50

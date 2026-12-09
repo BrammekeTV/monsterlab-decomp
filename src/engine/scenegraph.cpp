@@ -2115,3 +2115,140 @@ void fn_80185A64(u8* arg0, s32 arg1) {
     }
 }
 }
+
+// fn_8015490C is defined in src/game/small_8015.cpp with C++ linkage.
+extern "C++" void fn_8015490C(u8* p);                                     // 0x8015490C
+
+extern "C" {
+void Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x80052640
+
+void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                         // 0x800359F4
+
+void fn_800526D0(u8* out);                                                // 0x800526D0
+
+void Mtx34Copy(u8* dst, const u8* src);                                 // 0x8005535C
+
+void fn_800554DC(u8* out, const u8* a, const u8* b);                      // 0x800554DC
+
+u32  fn_8014EACC(void* a3, s32 a4, s32 a5, s32 a6);                       // 0x8014EACC
+
+extern u8   lbl_804010A8[];         // 0x804010A8 (base matrix)
+
+extern s32  lbl_805FB598;           // 0x805FB598
+
+void     fn_80170C28(void* a, void* b, s32 c);                                         // 0x80170C28
+
+extern s32       gViewportIndex;     // 0x805FB4BC
+
+extern s32       gFrameBudget;       // 0x805FB4C8
+}
+
+// Builds a Vec3 through the vector constructor and copies it to dst.
+static inline void SetVec3(u8* dst, f32 x, f32 y, f32 z) {
+    Vec3 t;
+    fn_800359F4((u8*)&t, x, y, z);
+    Vec3Copy((Vec3*)dst, &t);
+}
+
+extern "C" {
+// 0x80154398
+// Builds the six cube-face view matrices (and four scaled variants) and uploads each one with
+// fn_8014EACC / fn_8015490C.
+void fn_80154398(void) {
+    u8 mFaceA[0x30];   // sp368
+    u8 mFaceB[0x30];   // sp338
+    u8 mProj0[0x30];   // sp308
+    u8 mOut[0x30];     // sp2D8
+    u8 mFaceC[0x30];   // sp2A8
+    u8 mProj1[0x30];   // sp278
+    u8 mT0[0x30];      // sp248
+    u8 mT1[0x30];      // sp218
+    u8 mT2[0x30];      // sp1E8
+    u8 mT3[0x30];      // sp1B8
+    u8 mT4[0x30];      // sp188
+
+    fn_800526D0(mFaceA);
+    fn_800526D0(mFaceB);
+    fn_800526D0(mProj0);
+    fn_800526D0(mOut);
+    SetVec3(mFaceB + 0x00, -1.0f, 0.0f, 0.0f);
+    SetVec3(mFaceB + 0x0C, 0.0f, 0.0f, -1.0f);
+    SetVec3(mFaceB + 0x18, 0.0f, 1.0f, 0.0f);
+    SetVec3(mFaceB + 0x24, 0.0f, 0.0f, 1.0f);
+    SetVec3(mFaceA + 0x00, 1.0f, 0.0f, 0.0f);
+    SetVec3(mFaceA + 0x0C, 0.0f, 0.0f, 1.0f);
+    SetVec3(mFaceA + 0x18, 0.0f, 1.0f, 0.0f);
+    SetVec3(mFaceA + 0x24, 0.0f, 0.0f, 1.0f);
+    SetVec3(mProj0 + 0x00, 0.45f, 0.0f, 0.0f);
+    SetVec3(mProj0 + 0x0C, 0.0f, -0.45f, 0.0f);
+    SetVec3(mProj0 + 0x18, 0.5f, 0.5f, 1.0f);
+    SetVec3(mProj0 + 0x24, 0.0f, 0.0f, 0.0f);
+    fn_800554DC(mT1, lbl_804010A8, mFaceA);
+    fn_800554DC(mT0, mT1, mProj0);
+    Mtx34Copy(mOut, mT0);
+    fn_8014EACC(&lbl_805FB598, 0x500, 0xCC, 0xC);
+    fn_8015490C(mOut);
+    fn_800554DC(mT3, lbl_804010A8, mFaceB);
+    fn_800554DC(mT2, mT3, mProj0);
+    Mtx34Copy(mOut, mT2);
+    fn_8014EACC(&lbl_805FB598, 0x500, 0xD8, 0xC);
+    fn_8015490C(mOut);
+    fn_800526D0(mFaceC);
+    fn_800526D0(mProj1);
+    SetVec3(mProj1 + 0x00, 0.5f, 0.0f, 0.0f);
+    SetVec3(mProj1 + 0x0C, 0.0f, -0.5f, 0.0f);
+    SetVec3(mProj1 + 0x18, 0.5f, 0.5f, 1.0f);
+    SetVec3(mProj1 + 0x24, 0.0f, 0.0f, 0.0f);
+    SetVec3(mFaceC + 0x00, 1.0f, 0.0f, 0.0f);
+    SetVec3(mFaceC + 0x0C, 0.0f, 1.0f, 0.0f);
+    SetVec3(mFaceC + 0x18, 0.0f, 0.0f, 0.0f);
+    SetVec3(mFaceC + 0x24, 0.0f, 0.0f, 1.0f);
+    fn_800554DC(mT4, mFaceC, mProj1);
+    Mtx34Copy(mOut, mT4);
+    fn_8014EACC(&lbl_805FB598, 0x500, 0xE4, 0xC);
+    fn_8015490C(mOut);
+    SetVec3(mOut + 0x00, 0.125f, 0.0f, 0.0f);
+    SetVec3(mOut + 0x0C, 0.0f, 0.125f, 0.0f);
+    SetVec3(mOut + 0x18, 0.0f, 0.0f, 0.0f);
+    SetVec3(mOut + 0x24, 0.0f, 0.0f, 1.0f);
+    fn_8014EACC(&lbl_805FB598, 0x500, 0xA8, 0xC);
+    fn_8015490C(mOut);
+    SetVec3(mOut + 0x00, 0.25f, 0.0f, 0.0f);
+    SetVec3(mOut + 0x0C, 0.0f, 0.25f, 0.0f);
+    SetVec3(mOut + 0x18, 0.0f, 0.0f, 0.0f);
+    SetVec3(mOut + 0x24, 0.0f, 0.0f, 1.0f);
+    fn_8014EACC(&lbl_805FB598, 0x500, 0xB4, 0xC);
+    fn_8015490C(mOut);
+    SetVec3(mOut + 0x00, 0.5f, 0.0f, 0.0f);
+    SetVec3(mOut + 0x0C, 0.0f, 0.5f, 0.0f);
+    SetVec3(mOut + 0x18, 0.0f, 0.0f, 0.0f);
+    SetVec3(mOut + 0x24, 0.0f, 0.0f, 1.0f);
+    fn_8014EACC(&lbl_805FB598, 0x500, 0xC0, 0xC);
+    fn_8015490C(mOut);
+}
+
+// 0x801719DC
+// Calls the hook at +0x30 (or treats it as passed when none), then for slots 1..3 that report busy at +0x10
+// runs the three per-slot helpers; finally signals Rend_NextDisplayList when the render budget is exceeded.
+void fn_801719DC(u8* arg0) {
+    s32 ok;
+    void* hook = *(void**)(arg0 + 0x30);
+    if (hook != NULL) {
+        ok = ((s32 (*)(u8*, s32))hook)(arg0, *(s32*)(arg0 + 0x34));
+    } else {
+        ok = 1;
+    }
+    if (ok != 0 && *(void**)(arg0 + 0x10) != NULL) {
+        for (s32 slot = 1; slot <= 3; slot++) {
+            if (fn_80173400(*(void**)(arg0 + 0x10), slot) != 0) {
+                fn_8017514C(slot);
+                fn_80170C28(arg0, *(void**)(arg0 + 0x10), slot);
+                fn_80175C48();
+            }
+        }
+        if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
+            Rend_NextDisplayList();
+        }
+    }
+}
+}

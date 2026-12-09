@@ -5,13 +5,11 @@
 #include "game/script_callbacks.h"
 
 extern "C" void RegisterGameScriptSigs(void);
-extern "C" BOOL ScriptDispatch(s32, u32, u32*, u32*);
 
 extern "C" void SysInit(void);
 extern "C" void DCFlushRange(void*, u32);
 extern "C" void* fn_80330D80(s32);
 extern "C" void fn_80330E20(void*);
-extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
 
 extern "C" BOOL DVDInit(void);
 
@@ -20,18 +18,9 @@ extern "C" void fn_801B6AA4(u8*);
 extern "C" void BufferFree(void*);
 extern "C" u32 RngNext(void*);
 
-extern f32 gFaderDuration;
-extern u8 gFaderInitialized;
-extern f32 gFaderElapsed;
-
 // 0x80106884
 extern "C" void fn_80106884(void) {
     RegisterGameScriptSigs();
-}
-
-// 0x8010CD18
-extern "C" BOOL fn_8010CD18(s32 a3, s32 a4, u8* a5, u8* a6) {
-    return ScriptDispatch(a3, (u32)a4, (u32*)a5, (u32*)a6);
 }
 
 // Shims.
@@ -55,20 +44,9 @@ extern "C" void* fn_801732A4(s32 a3) {
     return fn_80330D80(a3);
 }
 
-// 0x801732A8
-extern "C" void* fn_801732A8(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
-    return fn_80330F50(a3, (u32)a4, a5, a6, a7, a8, a9, a10);
-}
-
 // 0x801732AC
 extern "C" void fn_801732AC(u8* a3) {
     fn_80330E20(a3);
-}
-
-// 0x801D6650
-s32 FaderFinished(void) {
-    if (gFaderInitialized == 0) return 1;
-    return gFaderElapsed >= gFaderDuration;
 }
 
 // 0x801DB4BC

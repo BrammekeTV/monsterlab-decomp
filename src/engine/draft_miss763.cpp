@@ -26,8 +26,6 @@ s32  fn_80178D2C(s32 id);                                               // 0x801
 u16  fn_80178DEC(u32 idx);                                              // 0x80178DEC
 s32  fn_80178E9C(s32 id);                                               // 0x80178E9C
 
-extern u8   lbl_80375E08[];     // 0x80375E08 (stream writer slots: +0 u16, +4 u32, +8 f32)
-
 extern u8   gGXCopyFilter;       // 0x805F9212 (copy filter value)
 
 extern u8   gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
@@ -35,20 +33,6 @@ extern u8   gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern s32  lbl_805FB5C0;       // 0x805FB5C0 (disables the record's pipeline when set)
 extern f32* lbl_805FB5D4;       // 0x805FB5D4 (override matrix block: 20 floats, or NULL)
 }
-
-// Stream writer slots in lbl_80375E08 (called with the stream cursor pointer).
-typedef void (*WrU16Fn)(u8** s, u32 v);
-typedef void (*WrU32Fn)(u8** s, u32 v);
-typedef void (*WrF32Fn)(u8** s, f32 v);
-#define WR_U16(s, v) (*(WrU16Fn*)(lbl_80375E08 + 0x0))((s), (v))
-#define WR_U32(s, v) (*(WrU32Fn*)(lbl_80375E08 + 0x4))((s), (v))
-#define WR_F32(s, v) (*(WrF32Fn*)(lbl_80375E08 + 0x8))((s), (v))
-
-static inline void PutByte(u8** s, u8 v) { *(*s)++ = v; }
-static inline u8   GetByte(u8** s) { return *(*s)++; }
-static inline u16  GetU16(u8** s) { u16 v = *(u16*)*s; *s += 2; return v; }
-static inline u32  GetU32(u8** s) { u32 v = *(u32*)*s; *s += 4; return v; }
-static inline f32  GetF32(u8** s) { f32 v = *(f32*)*s; *s += 4; return v; }
 
 static inline f32 U2F(u32 v) { f32 f; memcpy(&f, &v, 4); return f; }
 static inline u32 F2U(f32 f) { u32 v; memcpy(&v, &f, 4); return v; }
@@ -230,94 +214,6 @@ void fn_80176E20(u8* a, u8* b) {
     default:
         break;
     }
-}
-
-// 0x80178300
-// Writes the record to the stream cursor *arg1: 12 flag bytes, zero padding to 4-byte alignment,
-// then the 12 floats of the transform blocks through the stream's float writer.
-void fn_80178300(u8* arg0, u8** arg1) {
-    PutByte(arg1, *(u8*)(arg0 + 0x04));
-    PutByte(arg1, *(u8*)(arg0 + 0x05));
-    PutByte(arg1, (u8)*(s32*)(arg0 + 0x54));
-    PutByte(arg1, *(u8*)(arg0 + 0x58));
-    PutByte(arg1, *(u8*)(arg0 + 0x64));
-    PutByte(arg1, *(u8*)(arg0 + 0x65));
-    PutByte(arg1, *(u8*)(arg0 + 0x59));
-    PutByte(arg1, *(u8*)(arg0 + 0x5A));
-    PutByte(arg1, (u8)*(s32*)(arg0 + 0x5C));
-    PutByte(arg1, (u8)*(s32*)(arg0 + 0x60));
-    PutByte(arg1, *(u8*)(arg0 + 0x66));
-    PutByte(arg1, *(u8*)(arg0 + 0x67));
-    while (((uintptr_t)*arg1 & 3) != 0) PutByte(arg1, 0);
-    WR_F32(arg1, *(f32*)(arg0 + 0x08));
-    WR_F32(arg1, *(f32*)(arg0 + 0x0C));
-    WR_F32(arg1, *(f32*)(arg0 + 0x10));
-    WR_F32(arg1, *(f32*)(arg0 + 0x18));
-    WR_F32(arg1, *(f32*)(arg0 + 0x1C));
-    WR_F32(arg1, *(f32*)(arg0 + 0x20));
-    WR_F32(arg1, *(f32*)(arg0 + 0x28));
-    WR_F32(arg1, *(f32*)(arg0 + 0x2C));
-    WR_F32(arg1, *(f32*)(arg0 + 0x30));
-    WR_F32(arg1, *(f32*)(arg0 + 0x38));
-    WR_F32(arg1, *(f32*)(arg0 + 0x3C));
-    WR_F32(arg1, *(f32*)(arg0 + 0x40));
-    WR_F32(arg1, *(f32*)(arg0 + 0x48));
-    WR_F32(arg1, *(f32*)(arg0 + 0x4C));
-    WR_F32(arg1, *(f32*)(arg0 + 0x50));
-}
-
-// 0x801787E0
-// Reads a record back from the stream cursor *arg1 (the layout fn_8017A0F4 writes): the state
-// word, three 3-float groups (the last two get an implicit w = 1.0f), eight 0x18-byte sub-records
-// and the trailing parameter block.
-void fn_801787E0(u8* arg0, u8** arg1) {
-    *(u32*)(arg0 + 0x54) = GetU32(arg1);
-    *(f32*)(arg0 + 0x00) = GetF32(arg1);
-    *(f32*)(arg0 + 0x04) = GetF32(arg1);
-    *(f32*)(arg0 + 0x08) = GetF32(arg1);
-    *(f32*)(arg0 + 0x0C) = GetF32(arg1);
-    f32 x = GetF32(arg1);
-    f32 y = GetF32(arg1);
-    f32 z = GetF32(arg1);
-    *(f32*)(arg0 + 0x10) = x;
-    *(f32*)(arg0 + 0x14) = y;
-    *(f32*)(arg0 + 0x18) = z;
-    *(f32*)(arg0 + 0x1C) = 1.0f;
-    x = GetF32(arg1);
-    y = GetF32(arg1);
-    z = GetF32(arg1);
-    *(f32*)(arg0 + 0x20) = x;
-    *(f32*)(arg0 + 0x24) = y;
-    *(f32*)(arg0 + 0x28) = z;
-    *(f32*)(arg0 + 0x2C) = 1.0f;
-    for (s32 off = 0x30; off <= 0x4C; off += 4) *(f32*)(arg0 + off) = GetF32(arg1);
-    u8* p = arg0;
-    for (s32 i = 0; i < 8; i++) {
-        *(u16*)(p + 0x58) = GetU16(arg1);
-        *(u16*)(p + 0x5A) = GetU16(arg1);
-        *(u32*)(p + 0x5C) = GetU32(arg1);
-        *(u16*)(p + 0x60) = GetU16(arg1);
-        for (s32 k = 0x62; k <= 0x6D; k++) *(u8*)(p + k) = GetByte(arg1);
-        p += 0x18;
-        *arg1 += 2;
-    }
-    *(f32*)(arg0 + 0x118) = GetF32(arg1);
-    *(u16*)(arg0 + 0x11C) = GetU16(arg1);
-    *(u16*)(arg0 + 0x11E) = GetU16(arg1);
-    *(u16*)(arg0 + 0x120) = GetU16(arg1);
-    *(u16*)(arg0 + 0x122) = GetU16(arg1);
-    *(u16*)(arg0 + 0x124) = GetU16(arg1);
-    *(u16*)(arg0 + 0x126) = GetU16(arg1);
-    *(u32*)(arg0 + 0x128) = GetU32(arg1);
-    *(u32*)(arg0 + 0x12C) = GetU32(arg1);
-    *(u16*)(arg0 + 0x130) = GetU16(arg1);
-    *(u16*)(arg0 + 0x132) = GetU16(arg1);
-    *(u16*)(arg0 + 0x134) = GetU16(arg1);
-    *(u8*)(arg0 + 0x136) = GetByte(arg1);
-    *(u8*)(arg0 + 0x137) = GetByte(arg1);
-    *(u8*)(arg0 + 0x138) = GetByte(arg1);
-    *(u8*)(arg0 + 0x139) = GetByte(arg1);
-    *arg1 += 2;
 }
 
 // 0x80178FC0
@@ -548,48 +444,6 @@ u32 fn_801799BC(u8* obj, s32 idx) {
     default: break;
     }
     return r;
-}
-
-// 0x8017A0F4
-// Writes the record to the stream cursor *arg1 through the stream writer slots: the layout
-// fn_801787E0 reads back (state word, floats, eight 0x18-byte sub-records, parameter block).
-void fn_8017A0F4(u8* arg0, u8** arg1) {
-    WR_U32(arg1, *(u32*)(arg0 + 0x54));
-    WR_F32(arg1, *(f32*)(arg0 + 0x00));
-    WR_F32(arg1, *(f32*)(arg0 + 0x04));
-    WR_F32(arg1, *(f32*)(arg0 + 0x08));
-    WR_F32(arg1, *(f32*)(arg0 + 0x0C));
-    WR_F32(arg1, *(f32*)(arg0 + 0x10));
-    WR_F32(arg1, *(f32*)(arg0 + 0x14));
-    WR_F32(arg1, *(f32*)(arg0 + 0x18));
-    WR_F32(arg1, *(f32*)(arg0 + 0x20));
-    WR_F32(arg1, *(f32*)(arg0 + 0x24));
-    WR_F32(arg1, *(f32*)(arg0 + 0x28));
-    for (s32 off = 0x30; off <= 0x4C; off += 4) WR_F32(arg1, *(f32*)(arg0 + off));
-    u8* p = arg0;
-    for (s32 i = 0; i < 8; i++) {
-        WR_U16(arg1, *(u16*)(p + 0x58));
-        WR_U16(arg1, *(u16*)(p + 0x5A));
-        WR_U32(arg1, *(u32*)(p + 0x5C));
-        WR_U16(arg1, *(u16*)(p + 0x60));
-        for (s32 k = 0x62; k <= 0x6D; k++) PutByte(arg1, *(u8*)(p + k));
-        WR_U16(arg1, 0);
-        p += 0x18;
-    }
-    WR_F32(arg1, *(f32*)(arg0 + 0x118));
-    WR_U16(arg1, *(u16*)(arg0 + 0x11C));
-    WR_U16(arg1, *(u16*)(arg0 + 0x11E));
-    WR_U16(arg1, *(u16*)(arg0 + 0x120));
-    WR_U16(arg1, *(u16*)(arg0 + 0x122));
-    WR_U16(arg1, *(u16*)(arg0 + 0x124));
-    WR_U16(arg1, *(u16*)(arg0 + 0x126));
-    WR_U32(arg1, *(u32*)(arg0 + 0x128));
-    WR_U32(arg1, *(u32*)(arg0 + 0x12C));
-    WR_U16(arg1, *(u16*)(arg0 + 0x130));
-    WR_U16(arg1, *(u16*)(arg0 + 0x132));
-    WR_U16(arg1, *(u16*)(arg0 + 0x134));
-    for (s32 k = 0x136; k <= 0x139; k++) PutByte(arg1, *(u8*)(arg0 + k));
-    WR_U16(arg1, 0);
 }
 
 }  // extern "C"

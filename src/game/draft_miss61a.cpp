@@ -10,9 +10,6 @@ void TextureRelease(void* tex);         // 0x80184028
 
 }
 
-typedef u8* (*VGetObjFn)(u8* self);
-typedef void (*VSetupFn)(u8* self, u8* a, u8* b, u8* c);
-
 extern "C" {
 
 // 0x8016B724
@@ -26,22 +23,6 @@ u8* ChunkReader_ReadTexture(u8* arg0, u8* arg1, s32 arg2) {
         if (refs == 0) TextureRelease(tex);
     }
     return tex;
-}
-
-// 0x801B4EA4
-void fn_801B4EA4(u8* arg0, u8* arg1) {
-    u8* obj = (*(VGetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
-    u8* sub = *(u8**)(arg0 + 0x4);
-    *(u32*)(sub + 0x20) &= 0xFFFF7FFFu;
-    if (arg1 == NULL) {
-        if (obj != NULL) {
-            u8* pa = *(u8**)(arg0 + 0x4);
-            (*(VSetupFn*)(*(u8**)obj + 0x14))(obj, pa, arg0 + 0x8, pa + 0xC);
-        }
-    } else if (obj != NULL) {
-        u8* pa = *(u8**)(arg0 + 0x4);
-        (*(VSetupFn*)(*(u8**)obj + 0x14))(obj, pa, arg1, pa + 0xC);
-    }
 }
 
 }  // extern "C"

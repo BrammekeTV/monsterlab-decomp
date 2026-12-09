@@ -161,3 +161,16 @@ void CIAnimatedPropUpdateInfluenceBlendByProp(u32 /*0x31*/ a0) {
     UpdateInfluenceBlend(FindAnimatedPropByProp(a0));
 }
 }
+
+extern "C" {
+extern u8 lbl_803C70E0[];  // 0x803C70E0 (3-float record)
+}
+
+extern "C" {
+// 0x800E5530
+void fn_800E5530(void) {
+    *(f32*)(lbl_803C70E0 + 0x0) = lbl_805FEA54;
+    *(f32*)(lbl_803C70E0 + 0x4) = lbl_805FEA50;
+    *(f32*)(lbl_803C70E0 + 0x8) = lbl_805FEA54;
+}
+}

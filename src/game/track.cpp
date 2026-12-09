@@ -2018,3 +2018,27 @@ extern "C" u8* fn_800CD778(u8* a3) {
 extern "C" u8* fn_800CD780(u8* a3) {
     return TrackPieceGroups_PickFree((u8**)a3, 4);
 }
+
+extern "C" {
+extern s32 lbl_803C6E48;
+
+extern s32 lbl_803C6E58;
+
+extern f32 lbl_805FE3EC;
+}
+
+extern "C" {
+// 0x800C5294
+void fn_800C5294(void) {
+    *(f32*)((u8*)&lbl_803C6E48 + 0x0) = lbl_805FE3B0;
+    *(f32*)((u8*)&lbl_803C6E48 + 0x4) = lbl_805FE3B4;
+    *(f32*)((u8*)&lbl_803C6E48 + 0x8) = lbl_805FE3B0;
+}
+
+// 0x800C5E70
+void fn_800C5E70(void) {
+    *(f32*)((u8*)&lbl_803C6E58 + 0x0) = lbl_805FE3E0;
+    *(f32*)((u8*)&lbl_803C6E58 + 0x4) = lbl_805FE3EC;
+    *(f32*)((u8*)&lbl_803C6E58 + 0x8) = lbl_805FE3E0;
+}
+}

@@ -3,20 +3,11 @@
 #include "types.h"
 #include "game/part.h"
 
-extern "C++" void* gScreenSets;   // 0x805FB654
-extern u8 gGame[];                // 0x803B53A0
 extern u32 lbl_805FAEB8;          // pad channel
-extern u8 lbl_805FB0E4;           // flag
-
-extern u8* gSaveSystem;         // save block pointer (holds a pointer)
 
 extern "C" {
 
-s32   WorldGetPhase(void* world);                   // 0x800D83A8
 u32   PadGetButtons(s32 chan);
-
-void* ScreenSetsCurrent(void* sets);                // 0x8018D1E4
-void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34
 
 void  ListMenu_HandleInput(u8* a, u8* b);                    // 0x801B3C20
 void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
@@ -51,20 +42,6 @@ void fn_801B420C(u8* arg0) {
             }
         }
     }
-}
-
-// 0x80050F88
-// True when the screen set has the widget 0xBEF77BAE, the save block's +0xA1C field is zero, the
-// lbl_805FB0E4 flag is set and the world phase is not 4.
-BOOL fn_80050F88(void) {
-    BOOL result = FALSE;
-    if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL &&
-        *(s32*)(*(u8**)((u8*)&gSaveSystem) + 0xA1C) == 0 &&
-        lbl_805FB0E4 != 0 &&
-        WorldGetPhase(gGame + 0xD5F0) != 4) {
-        result = TRUE;
-    }
-    return result;
 }
 
 }  // extern "C"

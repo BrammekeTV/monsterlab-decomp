@@ -826,3 +826,35 @@ void EventTargetList_FireNext(void) {
     }
 }
 }
+
+extern "C" {
+extern u8 lbl_803C53D8[];  // 0x803C53D8 (3-float record)
+
+extern f32 lbl_805FD2DC;  // 0x805FD2DC
+}
+
+extern "C" {
+// 0x80050F88
+// True when the screen set has the widget 0xBEF77BAE, the save block's +0xA1C field is zero, the
+// lbl_805FB0E4 flag is set and the world phase is not 4.
+BOOL fn_80050F88(void) {
+    BOOL result = FALSE;
+    if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL &&
+        *(s32*)(*(u8**)((u8*)&gSaveSystem) + 0xA1C) == 0 &&
+        lbl_805FB0E4 != 0 &&
+        WorldGetPhase(gGame + 0xD5F0) != 4) {
+        result = TRUE;
+    }
+    return result;
+}
+
+// 0x80051ECC
+// Sets the record {a, b, a} from two constants.
+void fn_80051ECC(void) {
+    f32 a = lbl_805FD2B8;
+    f32 b = lbl_805FD2DC;
+    *(f32*)(lbl_803C53D8 + 0x0) = a;
+    *(f32*)(lbl_803C53D8 + 0x4) = b;
+    *(f32*)(lbl_803C53D8 + 0x8) = a;
+}
+}

@@ -590,3 +590,17 @@ extern u8 lbl_80357FF0[];
 extern "C" s32 ChestSmash_RegisterScriptFuncs(void) {
     return RegisterScriptFunc((const char*)((char*)lbl_80357FF0), 0x8F, (void*)&ChestSmash_ScriptChestHitTest);
 }
+
+extern "C" {
+extern f32 lbl_803C4DF8[4];
+}
+
+extern "C" {
+// 0x80039CD8
+// Sets the vector at lbl_803C4DF8 to (c0, c1, c0).
+void fn_80039CD8(void) {
+    lbl_803C4DF8[0] = lbl_805FCF00;
+    lbl_803C4DF8[1] = lbl_805FCF5C;
+    lbl_803C4DF8[2] = lbl_805FCF00;
+}
+}

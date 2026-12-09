@@ -386,3 +386,8 @@ extern "C" u8* fn_801B70F8(u8* a3, s32 a4) {
     *(u32*)(obj + 0x2C) = flags;
     return obj;
 }
+
+// 0x8018C8EC
+extern "C" void fn_8018C8EC(s32 a3) {
+    *(s32*)lbl_805FB650 = a3;
+}

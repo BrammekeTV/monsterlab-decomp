@@ -4547,3 +4547,51 @@ void PauseSFX(u32 a3) {
     lbl_805FBBB1 = (u8)a3;
     AudioSetPaused(gAudio, (int)a3);
 }
+
+extern "C" void fn_802041B0(u8* p);
+
+extern "C" {
+void  fn_8020415C(u8* a3);                       // 0x8020415C
+
+void  fn_8020418C(u8* a3);                       // 0x8020418C
+
+extern f32 lbl_80600348;                         // 0x80600348 (float constant)
+}
+
+extern u8 lbl_80412BF8[];
+
+// 0x8018E0C0
+extern "C" u8* fn_8018E0C0(void) { return fn_801EF894(lbl_80412BF8); }
+
+extern "C" {
+// 0x801DDE14
+void PlayLoopingSoundGroupFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
+    if (a0 == NULL) return;
+    (*(SoundGroupFn5*)(*(u8**)a0 + 0xAC))(a0, a1, 1, a2, a3);
+}
+
+// 0x80204080
+// Initializes the global id pool slot and the two 0x20000-byte tables in lbl_804FDAA0 (their
+// element constructors are fn_8020415C, fn_8020418C and fn_802041B0).
+void fn_80204080(void) {
+    u8* base = lbl_804FDAA0;
+    u8* r31 = base + 0x20000;
+
+    lbl_805FBA94 = IdPoolNext(gSirLoader);
+    *(s32*)(r31 + 0x0) = 0;
+    *(s32*)(r31 + 0x4) = 0;
+    *(s32*)(r31 + 0x8) = 0;
+    *(f32*)(r31 + 0xC) = lbl_80600358;
+    *(f32*)(r31 + 0x10) = lbl_80600358;
+    *(s32*)(r31 + 0x14) = 0;
+    *(s32*)(r31 + 0x18) = 0;
+    *(f32*)(r31 + 0x1C) = lbl_80600354;
+    *(u8*)(r31 + 0x20) = 0;
+    *(u8*)(r31 + 0x21) = 0;
+    *(f32*)(r31 + 0x24) = lbl_806003D0;
+    *(f32*)(r31 + 0x28) = lbl_80600348;
+    __construct_array(r31 + 0x30, (void (*)(void))fn_8020415C, (void (*)(void*, s32))0, 0xC0, 2);
+    __construct_array(base + 0x20C08, (void (*)(void))fn_8020418C, (void (*)(void*, s32))0, 0x114, 0x60);
+    __construct_array(base + 0x27388, (void (*)(void))fn_802041B0, (void (*)(void*, s32))0, 0x58, 0x60);
+}
+}

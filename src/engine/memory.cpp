@@ -1364,3 +1364,171 @@ s32 fn_801EE1F8(u8* a, s32 n) {
 extern "C" void* fn_80204470(s32 a3) {
     return MemAllocDefault((u32)a3);
 }
+
+extern "C" {
+extern u32  gFreedBytesHi;          // 0x805FB7C8 (freed bytes, high word)
+
+extern u32  gFreedBytesLo;          // 0x805FB7CC (freed bytes, low word)
+
+void fn_801EF1A8(u8* heap, u8* arg);  // 0x801EF1A8
+}
+
+extern "C" {
+// 0x801D4414
+// Allocates size bytes from the current allocation pool (index gCurrentMemPool, 0x1FF means pool 0);
+// a negative index uses the main heap, then the second heap. Counts the allocation. With
+// lbl_805FB7E1 set it just returns 1 (allocation disabled).
+void* ObjAlloc(u32 size) {
+    s32 idx = gCurrentMemPool;
+    if (idx == 0x1FF) idx = 0;
+    void* r;
+    if (idx >= 0) {
+        if (((u8*)&lbl_805FB7E1)[0] != 0) return (void*)1;
+        gPoolAllocBytes[idx] += (s32)size;
+        r = PoolAlloc(gMemPools + (idx << 5), size);
+    } else {
+        r = Heap_Alloc(gMainHeap, size);
+        if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = Heap_Alloc(gMainHeap + 0x394, size);
+    }
+    Add64(&gAllocCountHi, &gAllocCountLo, 1);
+    Add64(&gAllocBytesHi, &gAllocBytesLo, size);
+    return r;
+}
+
+// 0x801EF070
+// Heap free (dlmalloc style, chunk header 8 bytes before p): counts the freed bytes, puts small
+// chunks on their fast bin, otherwise coalesces with the previous and next free chunks (or the top
+// chunk at +0x30), links the result into the unsorted list at +0x38 and trims the heap when the
+// merged chunk is >= 0x20000 bytes.
+void fn_801EF070(u8* heap, void* p) {
+    if (p == NULL) return;
+    u8* chunk = (u8*)p - 8;
+    u32 size = *(u32*)(chunk + 4) & ~3u;
+    Add64(&gFreedBytesHi, &gFreedBytesLo, size);
+
+    u32 maxFast = *(u32*)heap;
+    if (size <= maxFast) {
+        *(u32*)heap = maxFast | 3;
+        u8* bin = heap + (((size >> 3) - 2) << 2);
+        *(u8**)(chunk + 8) = *(u8**)(bin + 4);
+        *(u8**)(bin + 4) = chunk;
+        return;
+    }
+    if (*(u32*)(chunk + 4) & 2) return;
+    *(u32*)heap = maxFast | 1;
+
+    u8* next = chunk + size;
+    u32 nextSize = *(u32*)(next + 4) & ~3u;
+    if ((*(u32*)(chunk + 4) & 1) == 0) {
+        u32 prevSize = *(u32*)chunk;
+        chunk -= prevSize;
+        size += prevSize;
+        u8* fd = *(u8**)(chunk + 8);
+        u8* bk = *(u8**)(chunk + 0xC);
+        *(u8**)(fd + 0xC) = bk;
+        *(u8**)(bk + 8) = fd;
+    }
+    if (next == *(u8**)(heap + 0x30)) {
+        size += nextSize;
+        *(u32*)(chunk + 4) = size | 1;
+        *(u8**)(heap + 0x30) = chunk;
+    } else {
+        u32 nextInUse = *(u32*)(next + nextSize + 4) & 1;
+        *(u32*)(next + 4) = nextSize;
+        if (!nextInUse) {
+            u8* fd = *(u8**)(next + 8);
+            size += nextSize;
+            u8* bk = *(u8**)(next + 0xC);
+            *(u8**)(fd + 0xC) = bk;
+            *(u8**)(bk + 8) = fd;
+        }
+        u8* first = *(u8**)(heap + 0x40);
+        *(u8**)(chunk + 0xC) = heap + 0x38;
+        *(u8**)(chunk + 8) = first;
+        *(u8**)(heap + 0x40) = chunk;
+        *(u8**)(first + 0xC) = chunk;
+        *(u32*)(chunk + 4) = size | 1;
+        *(u32*)(chunk + size) = size;
+    }
+    if (size < 0x20000) return;
+    if ((*(u32*)heap & 2) == 0) return;
+    fn_801EF1A8(heap, heap);
+}
+
+// 0x801EF1A8
+// Heap consolidation (dlmalloc malloc_consolidate): if the fastbin flag is set, merges every chunk in the
+// fast bins with its free neighbours and files it in the unsorted bin (or makes it the top chunk);
+// otherwise initialises the 95 bin heads and the heap tuning fields.
+void fn_801EF1A8(u8* heap, u8* arg) {
+    s32 flags = *(s32*)(arg + 0x0);
+    if (flags != 0) {
+        *(s32*)(arg + 0x0) = flags & ~2;
+        u8* unsorted = arg + 0x38;
+        u8** bin = (u8**)(arg + 0x4);
+        u8** binEnd = (u8**)(arg + 4 + (((u32)flags >> 3) - 2) * 4);
+        for (;;) {
+            u8* p = *bin;
+            if (p != NULL) {
+                *bin = NULL;
+                do {
+                    u32 psize = *(u32*)(p + 0x4);
+                    u8* next = *(u8**)(p + 0x8);
+                    u32 size = psize & ~1u;
+                    u8* nchunk = p + size;
+                    u32 nsize = *(u32*)(nchunk + 0x4) & ~3u;
+                    if (!(psize & 1)) {
+                        u32 prev = *(u32*)(p + 0x0);
+                        p -= prev;
+                        size += prev;
+                        u8* fd = *(u8**)(p + 0x8);
+                        u8* bk = *(u8**)(p + 0xC);
+                        *(u8**)(fd + 0xC) = bk;
+                        *(u8**)(bk + 0x8) = fd;
+                    }
+                    if (nchunk != *(u8**)(arg + 0x30)) {
+                        u32 nnext = *(u32*)(nchunk + nsize + 0x4);
+                        *(u32*)(nchunk + 0x4) = nsize;
+                        if (!(nnext & 1)) {
+                            u8* fd = *(u8**)(nchunk + 0x8);
+                            u8* bk = *(u8**)(nchunk + 0xC);
+                            size += nsize;
+                            *(u8**)(fd + 0xC) = bk;
+                            *(u8**)(bk + 0x8) = fd;
+                        }
+                        u8* first = *(u8**)(unsorted + 0x8);
+                        *(u8**)(unsorted + 0x8) = p;
+                        *(u8**)(first + 0xC) = p;
+                        *(u32*)(p + 0x4) = size | 1;
+                        *(u8**)(p + 0xC) = unsorted;
+                        *(u8**)(p + 0x8) = first;
+                        *(u32*)(p + size) = size;
+                    } else {
+                        // next chunk is the top chunk: merge into it
+                        *(u32*)(p + 0x4) = (size + nsize) | 1;
+                        *(u8**)(arg + 0x30) = p;
+                    }
+                    p = next;
+                } while (p != NULL);
+            }
+            u8** cur = bin;
+            bin++;
+            if (cur == binEnd) break;
+        }
+        return;
+    }
+    // first use: every bin head points at itself (bins 1..95, 8 bytes apart)
+    for (s32 i = 1; i <= 95; i++) {
+        u8* b = arg + 0x30 + i * 8;
+        *(u8**)(b + 0xC) = b;
+        *(u8**)(b + 0x8) = b;
+    }
+    *(s32*)(arg + 0x34C) = 0;
+    *(s32*)(arg + 0x358) = 0;
+    *(s32*)(arg + 0x350) = 0x40000;
+    *(s32*)(arg + 0x348) = 0x40000;
+    *(u32*)(arg + 0x364) = *(u32*)(arg + 0x364) & ~1u;
+    *(u32*)(arg + 0x0) = (*(u32*)(arg + 0x0) & 3) | 0x50;
+    *(u8**)(arg + 0x30) = arg + 0x38;
+    *(s32*)(arg + 0x360) = 0x1000;
+}
+}

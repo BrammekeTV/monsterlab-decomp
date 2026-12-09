@@ -1817,3 +1817,99 @@ u8* fn_8018A41C(u8* arg0, s32 arg1) {
     return arg0;
 }
 }
+
+extern "C" {
+void  BufferFree(void* p);                                    // 0x801D4980
+
+
+void  fn_80006F40(void* g);                                   // 0x80006F40
+
+void VoiceIdTable_Shutdown(s32 arg5);                                      // 0x80109AE0
+
+void  RumbleShutdown(void);                                      // 0x801B28C4
+
+void  fn_801B31F0(void);                                      // 0x801B31F0
+
+void  fn_801BA424(void* obj);                                 // 0x801BA424
+
+void  fn_801C7874(u8* p);                                     // 0x801C7874
+
+void  fn_801E7574(u8* pool);                                  // 0x801E7574
+
+extern u8   gGame[];                // 0x803B53A0
+
+extern void* lbl_805FB6D0;          // 0x805FB6D0
+
+extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (effect pool)
+}
+
+typedef void (*VFn)(u8*);
+
+extern "C" {
+extern f32 lbl_803C56B0[];  // 0x803C56B0
+}
+
+extern "C" {
+// 0x80008298
+// Shuts the game session down: frees the effect pool, drains the event queue, destroys the
+// per-slot records, the manager objects and the three big buffers, then clears the state flags.
+void GameSession_Shutdown(void* p) {
+    u8* a = (u8*)p;
+    if (lbl_805FB8D8 != NULL) {
+        fn_801E7574(lbl_805FB8D8);
+        BufferFree(lbl_805FB8D8);
+        lbl_805FB8D8 = NULL;
+    }
+    *(s32*)(a + 0x50) = 0;
+    while (!(*(s32*)(a + 0x5C) < 0 || *(s32*)(a + 0x60) < 0)) {
+        s32 head = *(s32*)(a + 0x5C);
+        if (*(s32*)(a + 0x60) == head) {
+            *(s32*)(a + 0x60) = -1;
+            *(s32*)(a + 0x5C) = -1;
+        } else {
+            *(s32*)(a + 0x5C) = (head + 1) % *(s32*)(a + 0x64);
+        }
+    }
+    VoiceIdTable_Shutdown(0);  // arg is the caller's leftover r5
+    for (s32 i = 0; i < 16; i++) {
+        if (gProjectileSlotInUse[i] == 0) fn_8018A41C(gProjectileSlots[i], -1);
+        gProjectileSlotInUse[i] = 0;
+    }
+    BufferFree(gProjectileSlots[0]);
+    memset(gProjectileSlots, 0, 0x40);
+
+    u8* obj = *(u8**)(gScriptCtx + 0x8);
+    if (obj != NULL) {
+        (*(VFn*)(*(u8**)obj + 0x90))(obj);
+        BufferFree(*(u8**)(gScriptCtx + 0x8));
+        *(u8**)(gScriptCtx + 0x8) = NULL;
+    }
+    *(u8**)(gScriptCtx + 0x4) = NULL;
+    if (lbl_805FB6D0 != NULL) {
+        fn_801BA424(lbl_805FB6D0);
+        BufferFree(lbl_805FB6D0);
+        lbl_805FB6D0 = NULL;
+    }
+    fn_801C7874(gParticleEffectMgr);
+    for (s32 off = 0xC; off <= 0x14; off += 4) {
+        if (*(void**)(a + off) != NULL) {
+            BufferFree(*(void**)(a + off));
+            *(void**)(a + off) = NULL;
+        }
+    }
+    RumbleShutdown();
+    fn_801B31F0();
+    fn_80006F40(gGame);
+    *(s32*)(a + 0x3C) = 0;
+    *(u8*)(a + 0x1C) = 0;
+    *(u8*)(a + 0x1D) = 0;
+    *(u8*)(a + 0x1E) = 0;
+}
+
+// 0x80069008
+void fn_80069008(void) {
+    lbl_803C56B0[0] = lbl_805FD468;
+    lbl_803C56B0[1] = lbl_805FD484;
+    lbl_803C56B0[2] = lbl_805FD468;
+}
+}

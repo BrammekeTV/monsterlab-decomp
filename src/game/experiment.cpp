@@ -1451,3 +1451,28 @@ s32 fn_8009F730(u8* p) {
     return 1;
 }
 }
+
+// 0x8007043C
+extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }
+
+extern "C" {
+// Returns 1 when the span length from +0x6C fits the limit at +0xD0, else 0.
+// 0x8009BFE4
+s32 fn_8009BFE4(u8* p) {
+    s32 val = RingLookupEntry(p);
+    s32 last;
+    s32 count = 0;
+
+    if (fn_800C2628(*(s32*)(p + 0x60), val) != 0) {
+        return 0;
+    }
+    if (*(s32*)(p + 0x6C) >= 0 && *(s32*)(p + 0x70) >= 0) {
+        last = *(s32*)(p + 0x70);
+        if (last < *(s32*)(p + 0x6C)) {
+            last += *(s32*)(p + 0x74);
+        }
+        count = (last - *(s32*)(p + 0x6C)) + 1;
+    }
+    return (count <= *(s32*)(p + 0xD0));
+}
+}

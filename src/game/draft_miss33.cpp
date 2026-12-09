@@ -12,7 +12,6 @@ void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);
 }
 
 typedef void (*SoundGroupFn4)(void* self, u32 a1, s32 a2, s32 a3);
-typedef void (*SoundGroupFn5)(void* self, u32 a1, s32 a2, s32 a3, s32 a4);
 
 extern "C" {
 
@@ -28,12 +27,6 @@ void PlayLoopingSoundFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
 void PlayLoopingSoundGroupFX(void* a0, u32 a1, s32 a2) {
     if (a0 == NULL) return;
     (*(SoundGroupFn4*)(*(u8**)a0 + 0xA8))(a0, a1, 1, a2);
-}
-
-// 0x801DDE14
-void PlayLoopingSoundGroupFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
-    if (a0 == NULL) return;
-    (*(SoundGroupFn5*)(*(u8**)a0 + 0xAC))(a0, a1, 1, a2, a3);
 }
 
 }  // extern "C"

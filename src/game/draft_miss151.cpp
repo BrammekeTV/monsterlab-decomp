@@ -6,18 +6,11 @@ void* ObjAlloc(u32 size);                                       // 0x801D4414
 
 void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
 
-extern void*     lbl_805FB6A0;
-
 extern s32       lbl_805FB6B8;
 
 }
 
 extern "C" {
-
-// 0x801B3308
-u8* fn_801B3308(void) {
-    return (u8*)lbl_805FB6A0;
-}
 
 // 0x801ED538
 // The reference word is read as a whole so the code does not depend on byte order.

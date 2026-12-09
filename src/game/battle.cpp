@@ -4772,3 +4772,58 @@ void* fn_8020EA20(s32 unused, s32 arg1) {
 
 // 0x8020EA84
 extern "C" void XIBasePart_Construct(u8* a3) { *(void**)a3 = lbl_80388DB0; }
+
+extern "C++" {
+extern u32 lbl_80358488[];
+}
+
+extern "C" {
+extern f32 lbl_803C4EE0[4];
+
+extern f32 lbl_803C51B8[4];
+}
+
+extern "C" {
+// 0x8003F858
+u32 fn_8003F858(void) {
+    u32 result = 0;
+    s32 i;
+
+    if (gBattle == NULL) {
+        return 0;
+    }
+    if (((u8*)&lbl_805FB030)[0] != 0) {
+        for (i = 0; i < 6; i++) {
+            if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
+                result = lbl_80358488[i];
+                break;
+            }
+        }
+    }
+    if (result == 0) {
+        return 0x38EE8A9Cu;
+    }
+    return result;
+}
+}
+
+// 0x8003F8DC
+s32 GetCombatWinner(void) { return *(s32*)(gBattle + 0xA4C) != *(s32*)(gBattle + 0xA00); }
+
+extern "C" {
+// 0x8003F8FC
+// Sets the vector at lbl_803C4EE0 to (c0, c1, c0).
+void fn_8003F8FC(void) {
+    lbl_803C4EE0[0] = lbl_805FD098;
+    lbl_803C4EE0[1] = lbl_805FD0B4;
+    lbl_803C4EE0[2] = lbl_805FD098;
+}
+
+// 0x80042BF8
+// Sets the vector at lbl_803C51B8 to (c0, c1, c0).
+void fn_80042BF8(void) {
+    lbl_803C51B8[0] = lbl_805FD150;
+    lbl_803C51B8[1] = lbl_805FD160;
+    lbl_803C51B8[2] = lbl_805FD150;
+}
+}

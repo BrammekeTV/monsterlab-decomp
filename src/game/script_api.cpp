@@ -7080,3 +7080,39 @@ void RngSeed(u8* p, s32 seed) {
     *(u32*)(p + 0x9C4) = s + 1;
 }
 }
+
+extern "C" {
+extern u8 lbl_803C70F0[];  // 0x803C70F0 (3-float record)
+}
+
+extern s32 lbl_805FB978;
+
+extern "C" {
+// 0x800E6208
+void fn_800E6208(void) {
+    *(f32*)(lbl_803C70F0 + 0x0) = lbl_805FEA88;
+    *(f32*)(lbl_803C70F0 + 0x4) = lbl_805FEA8C;
+    *(f32*)(lbl_803C70F0 + 0x8) = lbl_805FEA88;
+}
+}
+
+// Non-zero when any bit of the mask is set in the flag cell.
+// 0x801F56FC
+extern "C" u32 StatusFlags_Test(s32 a3) { return (lbl_805FB9DC & (u32)a3) != 0; }
+
+extern "C" {
+// 0x801F5714
+// Clears bits in the flag word.
+void StatusFlags_Clear(u32 mask) {
+    lbl_805FB9DC &= ~mask;
+}
+}
+
+// 0x801F5790
+extern "C" void fn_801F5790(void) {}
+
+// 0x801F5794
+extern "C" void fn_801F5794(s32 a3) {
+    lbl_805FB978 = a3;
+    lbl_805FB97C = 0;
+}

@@ -6,24 +6,17 @@
 #include "engine/rend.h"
 #include "engine/math.h"
 
-// fn_8015490C is defined in src/game/small_8015.cpp with C++ linkage.
-extern "C++" void fn_8015490C(u8* p);                                     // 0x8015490C
-
 extern "C" {
-void Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x80052640
+
 s32  VideoIsPal50(RendVideo* video);                                      // 0x8015DE24
-void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                         // 0x800359F4
-void fn_800526D0(u8* out);                                                // 0x800526D0
-void Mtx34Copy(u8* dst, const u8* src);                                 // 0x8005535C
-void fn_800554DC(u8* out, const u8* a, const u8* b);                      // 0x800554DC
+
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 void Rend_NextDisplayList(void);                                                   // 0x8014DE68
 void fn_8014E3EC(s32 n);                                                  // 0x8014E3EC
-u32  fn_8014EACC(void* a3, s32 a4, s32 a5, s32 a6);                       // 0x8014EACC
+
 void  Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                                 // 0x80151644
 s32  DisplayList_BytesWritten(void* p);                                                // 0x8015BA30
 
-extern u8   lbl_804010A8[];         // 0x804010A8 (base matrix)
 extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   gTexAddressTable[];         // 0x80348950 (texture address table, 0x20 bytes per format)
 extern u8   lbl_80348A10[];         // 0x80348A10
@@ -45,7 +38,6 @@ extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern s32  gGXShadowWord;           // 0x805FB514 (GX shadow word)
 
-extern s32  lbl_805FB598;           // 0x805FB598
 extern s32  lbl_805F921C;           // 0x805F921C
 
 }
@@ -78,13 +70,6 @@ static inline s32 ClampS11(f32 v) {
     if (i < -0x400) return -0x400;
     if (i > 0x3FF) return 0x3FF;
     return i;
-}
-
-// Builds a Vec3 through the vector constructor and copies it to dst.
-static inline void SetVec3(u8* dst, f32 x, f32 y, f32 z) {
-    Vec3 t;
-    fn_800359F4((u8*)&t, x, y, z);
-    Vec3Copy((Vec3*)dst, &t);
 }
 
 // Reads the u16 at p + off.
@@ -159,82 +144,6 @@ void fn_801487CC(const f32* arg0, const f32* arg1, const f32* arg2, const f32* a
     s32 d2 = ClampByte(255.0f * arg1[2]);
     s32 d3 = ClampByte(255.0f * arg1[3]);
     GxXf(0x100C, (u32)d3 | ((u32)d2 << 8) | (((u32)d0 << 24) | ((u32)d1 << 16)) | 0xFF);
-}
-
-// 0x80154398
-// Builds the six cube-face view matrices (and four scaled variants) and uploads each one with
-// fn_8014EACC / fn_8015490C.
-void fn_80154398(void) {
-    u8 mFaceA[0x30];   // sp368
-    u8 mFaceB[0x30];   // sp338
-    u8 mProj0[0x30];   // sp308
-    u8 mOut[0x30];     // sp2D8
-    u8 mFaceC[0x30];   // sp2A8
-    u8 mProj1[0x30];   // sp278
-    u8 mT0[0x30];      // sp248
-    u8 mT1[0x30];      // sp218
-    u8 mT2[0x30];      // sp1E8
-    u8 mT3[0x30];      // sp1B8
-    u8 mT4[0x30];      // sp188
-
-    fn_800526D0(mFaceA);
-    fn_800526D0(mFaceB);
-    fn_800526D0(mProj0);
-    fn_800526D0(mOut);
-    SetVec3(mFaceB + 0x00, -1.0f, 0.0f, 0.0f);
-    SetVec3(mFaceB + 0x0C, 0.0f, 0.0f, -1.0f);
-    SetVec3(mFaceB + 0x18, 0.0f, 1.0f, 0.0f);
-    SetVec3(mFaceB + 0x24, 0.0f, 0.0f, 1.0f);
-    SetVec3(mFaceA + 0x00, 1.0f, 0.0f, 0.0f);
-    SetVec3(mFaceA + 0x0C, 0.0f, 0.0f, 1.0f);
-    SetVec3(mFaceA + 0x18, 0.0f, 1.0f, 0.0f);
-    SetVec3(mFaceA + 0x24, 0.0f, 0.0f, 1.0f);
-    SetVec3(mProj0 + 0x00, 0.45f, 0.0f, 0.0f);
-    SetVec3(mProj0 + 0x0C, 0.0f, -0.45f, 0.0f);
-    SetVec3(mProj0 + 0x18, 0.5f, 0.5f, 1.0f);
-    SetVec3(mProj0 + 0x24, 0.0f, 0.0f, 0.0f);
-    fn_800554DC(mT1, lbl_804010A8, mFaceA);
-    fn_800554DC(mT0, mT1, mProj0);
-    Mtx34Copy(mOut, mT0);
-    fn_8014EACC(&lbl_805FB598, 0x500, 0xCC, 0xC);
-    fn_8015490C(mOut);
-    fn_800554DC(mT3, lbl_804010A8, mFaceB);
-    fn_800554DC(mT2, mT3, mProj0);
-    Mtx34Copy(mOut, mT2);
-    fn_8014EACC(&lbl_805FB598, 0x500, 0xD8, 0xC);
-    fn_8015490C(mOut);
-    fn_800526D0(mFaceC);
-    fn_800526D0(mProj1);
-    SetVec3(mProj1 + 0x00, 0.5f, 0.0f, 0.0f);
-    SetVec3(mProj1 + 0x0C, 0.0f, -0.5f, 0.0f);
-    SetVec3(mProj1 + 0x18, 0.5f, 0.5f, 1.0f);
-    SetVec3(mProj1 + 0x24, 0.0f, 0.0f, 0.0f);
-    SetVec3(mFaceC + 0x00, 1.0f, 0.0f, 0.0f);
-    SetVec3(mFaceC + 0x0C, 0.0f, 1.0f, 0.0f);
-    SetVec3(mFaceC + 0x18, 0.0f, 0.0f, 0.0f);
-    SetVec3(mFaceC + 0x24, 0.0f, 0.0f, 1.0f);
-    fn_800554DC(mT4, mFaceC, mProj1);
-    Mtx34Copy(mOut, mT4);
-    fn_8014EACC(&lbl_805FB598, 0x500, 0xE4, 0xC);
-    fn_8015490C(mOut);
-    SetVec3(mOut + 0x00, 0.125f, 0.0f, 0.0f);
-    SetVec3(mOut + 0x0C, 0.0f, 0.125f, 0.0f);
-    SetVec3(mOut + 0x18, 0.0f, 0.0f, 0.0f);
-    SetVec3(mOut + 0x24, 0.0f, 0.0f, 1.0f);
-    fn_8014EACC(&lbl_805FB598, 0x500, 0xA8, 0xC);
-    fn_8015490C(mOut);
-    SetVec3(mOut + 0x00, 0.25f, 0.0f, 0.0f);
-    SetVec3(mOut + 0x0C, 0.0f, 0.25f, 0.0f);
-    SetVec3(mOut + 0x18, 0.0f, 0.0f, 0.0f);
-    SetVec3(mOut + 0x24, 0.0f, 0.0f, 1.0f);
-    fn_8014EACC(&lbl_805FB598, 0x500, 0xB4, 0xC);
-    fn_8015490C(mOut);
-    SetVec3(mOut + 0x00, 0.5f, 0.0f, 0.0f);
-    SetVec3(mOut + 0x0C, 0.0f, 0.5f, 0.0f);
-    SetVec3(mOut + 0x18, 0.0f, 0.0f, 0.0f);
-    SetVec3(mOut + 0x24, 0.0f, 0.0f, 1.0f);
-    fn_8014EACC(&lbl_805FB598, 0x500, 0xC0, 0xC);
-    fn_8015490C(mOut);
 }
 
 // 0x801578D8

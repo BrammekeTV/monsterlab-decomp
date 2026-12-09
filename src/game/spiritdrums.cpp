@@ -1391,3 +1391,27 @@ s32 fn_80221288(const char* a, const char* b, u32 n) {
     return fn_80338A2C(a, b, n);
 }
 }
+
+extern "C" {
+extern f32 lbl_803C68E0[];  // 0x803C68E0
+
+extern Vec3 lbl_803E6A78;                 // 0x803E6A78
+
+extern f32 lbl_805FEC68;                  // 0x805FEC68 (float constant)
+}
+
+extern "C" {
+// 0x80077B30
+void fn_80077B30(void) {
+    lbl_803C68E0[0] = lbl_805FD670;
+    lbl_803C68E0[1] = lbl_805FD674;
+    lbl_803C68E0[2] = lbl_805FD670;
+}
+
+// 0x8010B48C
+void fn_8010B48C(void) {
+    lbl_803E6A78.x = lbl_805FEC50;
+    lbl_803E6A78.y = lbl_805FEC68;
+    lbl_803E6A78.z = lbl_805FEC50;
+}
+}

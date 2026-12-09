@@ -50,11 +50,6 @@ extern "C" s32 fn_8017A564(void) {
     return 0x13C;
 }
 
-// 0x80182A14
-extern "C" s32 fn_80182A14(void) {
-    return 0xD20;
-}
-
 // 0x801A2380
 extern "C" s32 fn_801A2380(void) {
     return 2;

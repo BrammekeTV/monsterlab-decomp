@@ -3,43 +3,39 @@
 #include "types.h"
 
 extern "C" {
-void  BufferFree(void* p);                                    // 0x801D4980
+
 s32   LoadingScreenTick(int, f32);                            // 0x8000E254
 void* MemAllocDefault(u32 size);                              // 0x801D4650
-void* memset(void* p, int c, unsigned long n);
 
-void  fn_80006F40(void* g);                                   // 0x80006F40
 s32 fn_80007C20(u8* arg0);                                     // 0x80007C20 (event callback)
 void  GameDbRestorePointer(void);                                      // 0x80052384
 u8* GameCamera_Construct(u8* p);                                     // 0x800DB9A4
 void VoiceIdTable_Init(s32 arg5);                                      // 0x80109A20
-void VoiceIdTable_Shutdown(s32 arg5);                                      // 0x80109AE0
+
 void  fn_80122220(void);                                      // 0x80122220
 void  fn_80122B98(u8* p);                                     // 0x80122B98
-u8* fn_8018A41C(u8* arg0, s32 arg1);                            // 0x8018A41C
+
 void  RumbleInit(void);                                      // 0x801B27F4
-void  RumbleShutdown(void);                                      // 0x801B28C4
+
 void  fn_801B313C(void);                                      // 0x801B313C
-void  fn_801B31F0(void);                                      // 0x801B31F0
+
 void* fn_801BA3C4(void* obj);                                 // 0x801BA3C4
-void  fn_801BA424(void* obj);                                 // 0x801BA424
+
 void  fn_801BC870(void);                                      // 0x801BC870
 void  fn_801BD97C(u8* p);                                     // 0x801BD97C
 void  fn_801C383C(u8* p);                                     // 0x801C383C
 void  fn_801C767C(u8* p);                                     // 0x801C767C
 void  fn_801C76FC(u8* p, void* a, u32 aSize, void* b, u32 bSize, void* c, u32 cSize);  // 0x801C76FC
-void  fn_801C7874(u8* p);                                     // 0x801C7874
+
 void  fn_801E27D0(u8* p);                                     // 0x801E27D0
 void  fn_801E74AC(u8* pool);                                  // 0x801E74AC
-void  fn_801E7574(u8* pool);                                  // 0x801E7574
+
 void  fn_801EB6E0(void);                                      // 0x801EB6E0
 void  fn_801EB908(u8* p, u8* src);                            // 0x801EB908
 void  NodePool_ForEachFree(u8* a, void* fn, u8* entry);                // 0x801EBC74
 
-extern u8   gGame[];                // 0x803B53A0
 extern u8   lbl_803C2A00[];         // 0x803C2A00
-extern u8*  gProjectileSlots[16];       // 0x803C4000 (per-slot record pointers)
-extern s32  gProjectileSlotInUse[16];       // 0x803C4040 (per-slot "in use" flags)
+
 extern u8   gScriptCtx[];         // 0x803C4298 (+4 and +8: objects with vtables)
 extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 extern u8   gEffectEntryList[];         // 0x8047C790
@@ -55,8 +51,6 @@ extern f32  lbl_805FC638;           // 0x805FC638 (0.1f)
 }
 
 extern "C++" u8 lbl_8047C730[];     // 0x8047C730 (combat results state)
-
-typedef void (*VFn)(u8*);
 
 extern "C" {
 
@@ -180,62 +174,6 @@ s32 GameSession_Start(void* p) {
     fn_801B313C();
     GameDbRestorePointer();
     return 1;
-}
-
-// 0x80008298
-// Shuts the game session down: frees the effect pool, drains the event queue, destroys the
-// per-slot records, the manager objects and the three big buffers, then clears the state flags.
-void GameSession_Shutdown(void* p) {
-    u8* a = (u8*)p;
-    if (lbl_805FB8D8 != NULL) {
-        fn_801E7574(lbl_805FB8D8);
-        BufferFree(lbl_805FB8D8);
-        lbl_805FB8D8 = NULL;
-    }
-    *(s32*)(a + 0x50) = 0;
-    while (!(*(s32*)(a + 0x5C) < 0 || *(s32*)(a + 0x60) < 0)) {
-        s32 head = *(s32*)(a + 0x5C);
-        if (*(s32*)(a + 0x60) == head) {
-            *(s32*)(a + 0x60) = -1;
-            *(s32*)(a + 0x5C) = -1;
-        } else {
-            *(s32*)(a + 0x5C) = (head + 1) % *(s32*)(a + 0x64);
-        }
-    }
-    VoiceIdTable_Shutdown(0);  // arg is the caller's leftover r5
-    for (s32 i = 0; i < 16; i++) {
-        if (gProjectileSlotInUse[i] == 0) fn_8018A41C(gProjectileSlots[i], -1);
-        gProjectileSlotInUse[i] = 0;
-    }
-    BufferFree(gProjectileSlots[0]);
-    memset(gProjectileSlots, 0, 0x40);
-
-    u8* obj = *(u8**)(gScriptCtx + 0x8);
-    if (obj != NULL) {
-        (*(VFn*)(*(u8**)obj + 0x90))(obj);
-        BufferFree(*(u8**)(gScriptCtx + 0x8));
-        *(u8**)(gScriptCtx + 0x8) = NULL;
-    }
-    *(u8**)(gScriptCtx + 0x4) = NULL;
-    if (lbl_805FB6D0 != NULL) {
-        fn_801BA424(lbl_805FB6D0);
-        BufferFree(lbl_805FB6D0);
-        lbl_805FB6D0 = NULL;
-    }
-    fn_801C7874(gParticleEffectMgr);
-    for (s32 off = 0xC; off <= 0x14; off += 4) {
-        if (*(void**)(a + off) != NULL) {
-            BufferFree(*(void**)(a + off));
-            *(void**)(a + off) = NULL;
-        }
-    }
-    RumbleShutdown();
-    fn_801B31F0();
-    fn_80006F40(gGame);
-    *(s32*)(a + 0x3C) = 0;
-    *(u8*)(a + 0x1C) = 0;
-    *(u8*)(a + 0x1D) = 0;
-    *(u8*)(a + 0x1E) = 0;
 }
 
 }  // extern "C"

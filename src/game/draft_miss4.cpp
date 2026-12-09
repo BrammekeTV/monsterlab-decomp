@@ -42,8 +42,6 @@ extern u8   lbl_805FB0E4;                // 0x805FB0E4
 extern u32  gPendingConversationId;                // 0x805FB0EC (pending conversation id)
 extern u8* gConversationTextWidget;              // 0x805FB0F8 (pointer slot: conversation text widget)
 
-extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
-
 extern u8*  gSaveSystem;                // 0x805FBBE0 (save block pointer)
 
 extern "C" {
@@ -118,12 +116,6 @@ void* fn_801DA758(void* v) {
         return NULL;
     }
     return e;
-}
-
-// 0x801F5714
-// Clears bits in the flag word.
-void StatusFlags_Clear(u32 mask) {
-    lbl_805FB9DC &= ~mask;
 }
 
 }  // extern "C"

@@ -1953,3 +1953,72 @@ extern "C" s32 fn_8007D2C4(s32 a3, f32 f1) {
     (void)f1;
     return a3;
 }
+
+extern f32 lbl_805FF6F8;                 // 0x805FF6F8 (threshold, 1.0f)
+
+extern f32 lbl_805FF6FC;                 // 0x805FF6FC (0.0f)
+
+extern "C" {
+extern f32 lbl_805FD6F4;  // float constant (declared in small_8007c.cpp)
+
+extern f32 lbl_803C6940[];  // 0x803C6940
+
+extern u8 lbl_803C6960[];  // 0x803C6960 (3-float record)
+}
+
+// 0x8007BED8
+extern "C" void fn_8007BED8(u8* a3) {
+    f32 t0 = lbl_805FD6F0;
+    *(f32*)(a3 + 0x390) = t0;
+}
+
+extern "C" {
+// 0x8007C48C
+void fn_8007C48C(void) {
+    lbl_803C6940[0] = lbl_805FD6F0;
+    lbl_803C6940[1] = lbl_805FD6F4;
+    lbl_803C6940[2] = lbl_805FD6F0;
+}
+
+// 0x8007D4BC
+void fn_8007D4BC(void) {
+    *(f32*)(lbl_803C6960 + 0x0) = lbl_805FD748;
+    *(f32*)(lbl_803C6960 + 0x4) = lbl_805FD760;
+    *(f32*)(lbl_803C6960 + 0x8) = lbl_805FD748;
+}
+
+// 0x80176D18
+// Picks the animation class byte at +0xD of the owner record from the state at +0x54 and the
+// owner's byte +0x34, and sets the flag byte at +0xE (moving and byte +5 set).
+void fn_80176D18(u8* arg0) {
+    u8* owner = *(u8**)(arg0 + 0x0);
+    u8* sub = *(u8**)(owner + 0x1C);
+    s32 v = 0;
+    if (sub != NULL) v = *(u8*)(sub + 0x34);
+    s32 state = *(s32*)(arg0 + 0x54);
+    s8 cls;
+    if (state == 7) {
+        cls = (v != 0) ? 2 : 1;
+    } else if (state == 0) {
+        if (*(f32*)(arg0 + 0x4C) < lbl_805FF6F8) {
+            cls = 3;
+        } else if (v == 1) {
+            cls = 2;
+        } else if (v == 2) {
+            cls = 3;
+        } else {
+            cls = 1;
+        }
+    } else {
+        cls = 3;
+    }
+    *(s8*)(owner + 0xD) = cls;
+    f32 x = *(f32*)(arg0 + 0x38);
+    f32 y = *(f32*)(arg0 + 0x3C);
+    f32 z = *(f32*)(arg0 + 0x40);
+    s32 zero = 0;
+    if (lbl_805FF6FC == x && lbl_805FF6FC == y && lbl_805FF6FC == z) zero = 1;
+    u8 flag = *(u8*)(arg0 + 0x5);
+    *(u8*)(*(u8**)(arg0 + 0x0) + 0xE) = (u8)((zero == 0) && (flag != 0));
+}
+}

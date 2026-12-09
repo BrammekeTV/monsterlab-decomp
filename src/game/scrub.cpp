@@ -925,3 +925,17 @@ void ScrubChallenge_AdvanceImage(u8* p) {
     }
 }
 }
+
+extern "C" {
+extern f32 lbl_803C4DE8[4];
+}
+
+extern "C" {
+// 0x80038558
+// Sets the vector at lbl_803C4DE8 to (c0, c1, c0).
+void fn_80038558(void) {
+    lbl_803C4DE8[0] = lbl_805FCEBC;
+    lbl_803C4DE8[1] = lbl_805FCEC0;
+    lbl_803C4DE8[2] = lbl_805FCEBC;
+}
+}

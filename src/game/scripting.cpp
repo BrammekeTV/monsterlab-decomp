@@ -771,3 +771,23 @@ u32 fn_801E2380(u32 value, u32 width, u32 shift) {
     return PpcSrw(value & mask, shift);
 }
 }
+
+// 0x8010CD18
+extern "C" BOOL fn_8010CD18(s32 a3, s32 a4, u8* a5, u8* a6) {
+    return ScriptDispatch(a3, (u32)a4, (u32*)a5, (u32*)a6);
+}
+
+// 0x801DC58C
+extern "C" void fn_801DC58C(s32 a3) {
+    *(s32*)lbl_805FB874 = a3;
+}
+
+// 0x801DC594
+extern "C" void fn_801DC594(s32 a3) {
+    *(s32*)lbl_805FB878 = a3;
+}
+
+// 0x801E0318
+extern "C" void fn_801E0318(s32 a3) {
+    *(s32*)lbl_805FB890 = a3;
+}

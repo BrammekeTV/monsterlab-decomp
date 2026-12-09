@@ -2089,3 +2089,71 @@ void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
 
 // 0x8020EA34
 extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = lbl_80388D98; }
+
+#include "game/fp_convert.h"
+#include "game/part.h"  // GameDb, gGameDb, TextIdFromHash
+
+extern "C" {
+extern f32 lbl_805FD58C;
+
+extern f32 lbl_803C56E0[];  // 0x803C56E0
+
+void   fn_801B1778(void* p, s32 a);  // 0x801B1778
+}
+
+typedef u8* (*VGetObjFn)(u8* self);
+
+typedef void (*VSetupFn)(u8* self, u8* a, u8* b, u8* c);
+
+extern "C" {
+// 0x8006D2B0
+void fn_8006D2B0(void) {
+    lbl_803C56E0[0] = lbl_805FD570;
+    lbl_803C56E0[1] = lbl_805FD58C;
+    lbl_803C56E0[2] = lbl_805FD570;
+}
+
+// 0x801B4EA4
+void fn_801B4EA4(u8* arg0, u8* arg1) {
+    u8* obj = (*(VGetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
+    u8* sub = *(u8**)(arg0 + 0x4);
+    *(u32*)(sub + 0x20) &= 0xFFFF7FFFu;
+    if (arg1 == NULL) {
+        if (obj != NULL) {
+            u8* pa = *(u8**)(arg0 + 0x4);
+            (*(VSetupFn*)(*(u8**)obj + 0x14))(obj, pa, arg0 + 0x8, pa + 0xC);
+        }
+    } else if (obj != NULL) {
+        u8* pa = *(u8**)(arg0 + 0x4);
+        (*(VSetupFn*)(*(u8**)obj + 0x14))(obj, pa, arg1, pa + 0xC);
+    }
+}
+
+// 0x801B6F34
+void fn_801B6F34(u8* p) {
+    if (p == NULL) {
+        return;
+    }
+    if (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x8000u) {
+        u8* t = (*(u8* (**)(void*))(*(u8**)p + 0xC))(p);
+        u8* n = *(u8**)(p + 0x4);
+        *(u32*)(n + 0x20) &= 0xFFFF7FFFu;
+        if (t != NULL) {
+            (*(void (**)(void*, void*, void*, void*))(*(u8**)t + 0x14))(t, n, p + 0x8, n + 0xC);
+        }
+    }
+    u8* w = *(u8**)(p + 0x8C);
+    if (w != NULL && (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x4000u)) {
+        fn_801B1778(w, 0);
+    }
+    for (u8* e = *(u8**)(p + 0xB0); e != NULL; e = *(u8**)(e + 0x8)) {
+        u8* c = *(u8**)(e + 0x4);
+        if (c != NULL) {
+            u8* w2 = *(u8**)(c + 0x8C);
+            if (w2 != NULL && (*(u32*)(*(u8**)(c + 0x4) + 0x20) & 0x4000u)) {
+                fn_801B1778(w2, 0);
+            }
+        }
+    }
+}
+}

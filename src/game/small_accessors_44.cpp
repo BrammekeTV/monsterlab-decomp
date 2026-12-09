@@ -23,12 +23,6 @@ extern "C" void fn_80009738(void) {}
 // 0x80009744
 extern "C" void fn_80009744(void) {}
 
-// 0x8002327C
-extern "C" void fn_8002327C(void) {}
-
-// 0x80023280
-extern "C" void fn_80023280(void) {}
-
 // 0x8002B094
 extern "C" void fn_8002B094(void) {}
 

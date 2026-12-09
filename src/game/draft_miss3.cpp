@@ -11,20 +11,13 @@ extern "C" {
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
-void* MemAllocDefault(u32 size);                                  // 0x801D4650
 BOOL  PathAtWaypoint(void* p);                                    // 0x800D56E0
-
-s32   WorldGetPhase(void* world);                                 // 0x800D83A8
-
-s32   Conversation_IsActive(void);                                          // 0x800517C0
 
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 
 void  EffectItem_Detach(u8* item, u8* mgr);                             // 0x801C7E9C
 
-void* Heap_Alloc(u8* heap, u32 size);                            // 0x801EEB20
 void  NodePool_FreeItem(void* list, void* item);                        // 0x801EBA20
-void  fn_801EF1A8(u8* heap, u8* arg);                             // 0x801EF1A8
 
 // Defined in save.cpp with C++ linkage (r6 = 1 is also passed to the Read/Write calls, unused).
 }
@@ -37,55 +30,7 @@ extern "C++" void* gEventMgr;      // 0x805FB6C8
 extern u8   gGame[];               // 0x803B53A0
 
 extern u8   gParticleEffectMgr[];        // 0x8047C760 (effect manager)
-extern u8   gMainHeap[];        // 0x8047CAC0 (main heap; second heap at +0x394)
-extern u8*  gMemPools;          // 0x803C7404 (allocation pool table, 0x20 bytes each)
-extern s32* gPoolAllocBytes;          // 0x805FB798 (per-pool requested byte counters)
-extern "C" s32  gCurrentMemPool;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
 
-extern u8 gConversationStarted;        // 0x805FB0E0
-extern void* gQuestCounterState;         // 0x805FB1C8 (state record pointer)
-
-extern u8   sMemPoolObj[];        // 0x805FB7A8 (+4: second heap enabled)
-extern u32  gAllocCountHi;          // 0x805FB7B0 (alloc count, high word)
-extern u32  gAllocCountLo;          // 0x805FB7B4 (alloc count, low word)
-extern u32  gAllocBytesHi;          // 0x805FB7C0 (allocated bytes, high word)
-extern u32  gAllocBytesLo;          // 0x805FB7C4 (allocated bytes, low word)
-extern u32  gFreedBytesHi;          // 0x805FB7C8 (freed bytes, high word)
-extern u32  gFreedBytesLo;          // 0x805FB7CC (freed bytes, low word)
-extern u8 lbl_805FB7E1;        // 0x805FB7E1 (nonzero: allocation disabled)
-
-}
-
-// 64-bit counter kept as two big-endian words (hi, lo): *hi:*lo += v.
-static inline void Add64(u32* hi, u32* lo, u32 v) {
-    u32 old = *lo;
-    u32 nw = old + v;
-    *lo = nw;
-    *hi += (nw < old);
-}
-
-// Bump-allocates size bytes (16-byte aligned) from an allocation pool; falls back to a fresh
-// block from the default allocator when the pool is full. Pool: +0xC cursor, +0x10 end,
-// +0x14 bytes used, +0x18 allocation count, +0x1C overflow bytes.
-static inline void* PoolAlloc(u8* pool, u32 size) {
-    u32 end = *(u32*)(pool + 0x10);
-    u32 cur = *(u32*)(pool + 0xC);
-    u32 aligned = (cur + 0xF) & ~0xFu;
-    u32 newCur = aligned + size;
-    uintptr_t result;
-    if (cur < end - 1 && newCur < end) {
-        result = aligned;
-    } else {
-        s32 n = (s32)(size + (aligned - cur));
-        s32 m = (s32)((size + 0x10) & ~0xFu);
-        *(s32*)(pool + 0x1C) += n;
-        if (m > n) n = m;
-        result = ((uintptr_t)MemAllocDefault((u32)n) + 0xF) & ~(uintptr_t)0xF;
-    }
-    *(s32*)(pool + 0x14) += (s32)(aligned - cur);
-    *(u32*)(pool + 0xC) = newCur;
-    *(s32*)(pool + 0x18) += 1;
-    return (void*)result;
 }
 
 extern "C" {
@@ -120,19 +65,6 @@ BOOL PathTakeExit(void* path, s32 exit, s32 allowBlocked) {
     }
     *(u8**)(*(u8**)path + 0x14) = NULL;
     return 1;
-}
-
-// 0x800E6BD4
-// TRUE when the world is in phase 6 and (flag byte or the state record's byte +0x10 is set), or
-// in another phase and (Conversation_IsActive or the state record's byte +0x10 is set).
-BOOL fn_800E6BD4(void) {
-    BOOL r = 0;
-    if (WorldGetPhase(gGame + 0xD5F0) == 6) {
-        if (((u8*)&gConversationStarted)[0] != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) r = 1;
-    } else if (Conversation_IsActive() != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) {
-        r = 1;
-    }
-    return r;
 }
 
 // 0x800F6BBC
@@ -214,87 +146,6 @@ void fn_801C849C(u8* mgr, u8* item) {
     }
     NodePool_FreeItem(*(void**)(mgr + 0xC), item);
     *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
-}
-
-// 0x801D4414
-// Allocates size bytes from the current allocation pool (index gCurrentMemPool, 0x1FF means pool 0);
-// a negative index uses the main heap, then the second heap. Counts the allocation. With
-// lbl_805FB7E1 set it just returns 1 (allocation disabled).
-void* ObjAlloc(u32 size) {
-    s32 idx = gCurrentMemPool;
-    if (idx == 0x1FF) idx = 0;
-    void* r;
-    if (idx >= 0) {
-        if (((u8*)&lbl_805FB7E1)[0] != 0) return (void*)1;
-        gPoolAllocBytes[idx] += (s32)size;
-        r = PoolAlloc(gMemPools + (idx << 5), size);
-    } else {
-        r = Heap_Alloc(gMainHeap, size);
-        if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = Heap_Alloc(gMainHeap + 0x394, size);
-    }
-    Add64(&gAllocCountHi, &gAllocCountLo, 1);
-    Add64(&gAllocBytesHi, &gAllocBytesLo, size);
-    return r;
-}
-
-// 0x801EF070
-// Heap free (dlmalloc style, chunk header 8 bytes before p): counts the freed bytes, puts small
-// chunks on their fast bin, otherwise coalesces with the previous and next free chunks (or the top
-// chunk at +0x30), links the result into the unsorted list at +0x38 and trims the heap when the
-// merged chunk is >= 0x20000 bytes.
-void fn_801EF070(u8* heap, void* p) {
-    if (p == NULL) return;
-    u8* chunk = (u8*)p - 8;
-    u32 size = *(u32*)(chunk + 4) & ~3u;
-    Add64(&gFreedBytesHi, &gFreedBytesLo, size);
-
-    u32 maxFast = *(u32*)heap;
-    if (size <= maxFast) {
-        *(u32*)heap = maxFast | 3;
-        u8* bin = heap + (((size >> 3) - 2) << 2);
-        *(u8**)(chunk + 8) = *(u8**)(bin + 4);
-        *(u8**)(bin + 4) = chunk;
-        return;
-    }
-    if (*(u32*)(chunk + 4) & 2) return;
-    *(u32*)heap = maxFast | 1;
-
-    u8* next = chunk + size;
-    u32 nextSize = *(u32*)(next + 4) & ~3u;
-    if ((*(u32*)(chunk + 4) & 1) == 0) {
-        u32 prevSize = *(u32*)chunk;
-        chunk -= prevSize;
-        size += prevSize;
-        u8* fd = *(u8**)(chunk + 8);
-        u8* bk = *(u8**)(chunk + 0xC);
-        *(u8**)(fd + 0xC) = bk;
-        *(u8**)(bk + 8) = fd;
-    }
-    if (next == *(u8**)(heap + 0x30)) {
-        size += nextSize;
-        *(u32*)(chunk + 4) = size | 1;
-        *(u8**)(heap + 0x30) = chunk;
-    } else {
-        u32 nextInUse = *(u32*)(next + nextSize + 4) & 1;
-        *(u32*)(next + 4) = nextSize;
-        if (!nextInUse) {
-            u8* fd = *(u8**)(next + 8);
-            size += nextSize;
-            u8* bk = *(u8**)(next + 0xC);
-            *(u8**)(fd + 0xC) = bk;
-            *(u8**)(bk + 8) = fd;
-        }
-        u8* first = *(u8**)(heap + 0x40);
-        *(u8**)(chunk + 0xC) = heap + 0x38;
-        *(u8**)(chunk + 8) = first;
-        *(u8**)(heap + 0x40) = chunk;
-        *(u8**)(first + 0xC) = chunk;
-        *(u32*)(chunk + 4) = size | 1;
-        *(u32*)(chunk + size) = size;
-    }
-    if (size < 0x20000) return;
-    if ((*(u32*)heap & 2) == 0) return;
-    fn_801EF1A8(heap, heap);
 }
 
 }  // extern "C"
