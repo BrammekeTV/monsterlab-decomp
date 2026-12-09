@@ -103,30 +103,6 @@ extern "C" void fn_8016F718(u8* dst, u8* a) {
     *(f32*)dst = z * z + (x * x + y * y);
 }
 
-// 0x8007A3F4
-extern "C" void fn_8007A3F4(u8* a3, u8* out1, u8* out2) {
-    f32 v0 = *(f32*)(a3 + 0xC);
-    f32 v1 = *(f32*)(a3 + 0x10);
-    f32 v2 = *(f32*)(a3 + 0x14);
-    f32 v3 = *(f32*)(a3 + 0x18);
-    *(f32*)out1 = v0;
-    *(f32*)(out1 + 0x4) = v1;
-    *(f32*)out2 = v2;
-    *(f32*)(out2 + 0x4) = v3;
-}
-
-// 0x8007C5B4
-extern "C" void fn_8007C5B4(u8* a3, u8* out1, u8* out2) {
-    f32 v0 = *(f32*)(a3 + 0x28);
-    f32 v1 = *(f32*)(a3 + 0x2C);
-    f32 v2 = *(f32*)(a3 + 0x30);
-    f32 v3 = *(f32*)(a3 + 0x34);
-    *(f32*)out1 = v0;
-    *(f32*)(out1 + 0x4) = v1;
-    *(f32*)out2 = v2;
-    *(f32*)(out2 + 0x4) = v3;
-}
-
 // 0x801C911C
 extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
     f32 span = *(f32*)(a3 + 0x8) - *(f32*)(a3 + 0x4);

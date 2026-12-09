@@ -129,11 +129,6 @@ void fn_8007A598(u8* arg0) {
     *(f32*)(arg0 + 0x24) = (f32)*(u16*)(tex + 0x6) / h;
 }
 
-// 0x8007CFAC
-f32 fn_8007CFAC(u8* arg0) {
-    return (f32)*(s32*)(arg0 + 0x10);
-}
-
 // 0x8007CFD8
 f32 fn_8007CFD8(u8* arg0) {
     return (f32)*(s32*)(arg0 + 0xC);

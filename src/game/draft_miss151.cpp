@@ -6,8 +6,7 @@ extern "C++" s32 gZoneResourceSize;   // defined in game_flow.cpp
 extern "C" {
 void* ObjAlloc(u32 size);                                       // 0x801D4414
 u32   StringHash(const char* s);                                // 0x801EB704
-void* fn_80070400(u8* obj);                                     // 0x80070400
-s32   WeldingPlate_ClassifyTexture(u8* p);                  // 0x80079440
+
 void  SegmentPath_Build(u8* p, u8* item);                             // 0x8010B2D8
 void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
 s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
@@ -19,8 +18,7 @@ extern u8        lbl_805FB6B0;
 extern s32       lbl_805FB6B8;
 extern u32       lbl_806010F8;
 extern const char lbl_80383E20[];
-extern f32       lbl_805FD688;
-extern f32       lbl_805FD6C8;
+
 extern f32       lbl_805FFB68;
 extern f32       lbl_805FFB6C;
 }
@@ -79,38 +77,6 @@ void fn_80075E8C(u8* obj) {
         *(s32*)(entry + 0x30) = *(s32*)(entry + 0x30) & ~1;
         entry += 0x4C;
     }
-}
-
-// 0x8007A4B4
-void fn_8007A4B4(u8* obj, u8* src) {
-    u8* tmp;
-    u16 sx;
-    u16 sy;
-    f32 hw;
-    f32 hh;
-    f32 a;
-    f32 b;
-
-    *(void**)(obj + 0x0) = src;
-    tmp = (u8*)fn_80070400(src);
-    *(void**)(obj + 0x4) = tmp;
-
-    hw = *(f32*)(obj + 0x1C);
-    hh = *(f32*)(obj + 0x20);
-    a = lbl_805FD6C8 * hw;
-    b = lbl_805FD6C8 * hh;
-
-    sx = *(u16*)(tmp + 0x4);
-    sy = *(u16*)(tmp + 0x6);
-    *(f32*)(obj + 0x28) = (f32)sx / hw;
-    *(f32*)(obj + 0x24) = (f32)sy / hh;
-
-    WeldingPlate_ClassifyTexture(tmp + 0x4);
-
-    *(f32*)(obj + 0x14) = a * lbl_805FD688;
-    *(f32*)(obj + 0xC) = -a * lbl_805FD688;
-    *(f32*)(obj + 0x10) = -b * lbl_805FD688;
-    *(f32*)(obj + 0x18) = b * lbl_805FD688;
 }
 
 // 0x800C6C88

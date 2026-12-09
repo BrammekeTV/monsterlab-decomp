@@ -47,11 +47,6 @@ extern "C" void fn_800C72B4(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x10) = 2;
 }
 
-// 0x8007D2BC
-extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x0) = f1;
-}
-
 // 0x800C73D0
 extern "C" u8* fn_800C73D0(u8* a3) {
     if (*(s32*)(a3 + 0xC) == 1) {
