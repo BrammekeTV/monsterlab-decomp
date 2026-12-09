@@ -13,16 +13,6 @@ extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
 extern f32 lbl_805FFD54;
 
-// 0x800645AC
-extern "C" void fn_800645AC(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    *(f32*)(dst + 0x20) = v0;
-    *(f32*)(dst + 0x24) = v1;
-    *(f32*)(dst + 0x28) = v2;
-}
-
 // 0x800CA900
 extern "C" void fn_800CA900(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);

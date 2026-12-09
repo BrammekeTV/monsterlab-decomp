@@ -22,12 +22,6 @@ extern "C" u8   sGpuFps[];
 extern s32  gExperimentGrade;
 extern u8   lbl_805FB128[];
 extern void* lbl_805FB528;
-extern s32  lbl_805FB440;
-extern u8   lbl_805FB444;
-extern s32  lbl_805FB448;
-extern s32  lbl_805FB44C;
-extern u8   lbl_805FB450[];
-extern u8   lbl_805FB454;
 
 extern void* gSubtitleTable;
 extern void* gParticlePoolBlock;
@@ -74,14 +68,6 @@ extern "C" s32 Junction_GetCurrentId(void) {
     return *(s32*)(p + 0x108);
 }
 
-// 0x801265F4
-extern "C" u8* fn_801265F4(void) {
-    u8* p = gEventTargetList;
-    if (p == 0) return p;
-    p[0x10C] = 0;
-    return p;
-}
-
 // 0x800DD8A0
 extern "C" void fn_800DD8A0(u8* a3) {
     *(s32*)(a3 + 8) = 0;
@@ -122,17 +108,6 @@ extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }
 extern "C" u8* fn_80156AAC(u8* a3) {
     *(s32*)a3 = 0x30;
     return *(u8**)&lbl_805FB528;
-}
-
-// The next two clear the same six cells; two copies at two addresses.
-// 0x801420EC
-extern "C" void fn_801420EC(void) {
-    lbl_805FB440 = 0;
-    lbl_805FB444 = 0;
-    lbl_805FB448 = 0;
-    lbl_805FB44C = 0;
-    *(s32*)lbl_805FB450 = 0;
-    lbl_805FB454 = 0;
 }
 
 // 0x80225C10

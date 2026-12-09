@@ -40,8 +40,6 @@ u32   EventQueue_InsertSorted(u32 key);                             // 0x801F2C1
 void  WorldTick(u8* world, f32 dt);                     // 0x8012AB00
 void  ZoneEffectsUpdate(void* effects, f32 dt);         // 0x801E97FC
 
-BOOL  MonsterHasPart(u8* m, const PartInstance* p);
-u32    fn_8021EE94(u8* p);                               // 0x8021EE94
 void  Checkpoint_GatherZoneEntities(u8* a, void* world, u8* b, s32 n);    // 0x800126A0
 void  ObjDbClearNodeTexts(void* objDb);                         // 0x800D46B0
 BOOL  RegisterMovingCharacter(u8* chr);                 // 0x80012F78
@@ -59,7 +57,6 @@ extern "C" u8 sSirHeader[];           // 0x803C2A20
 extern u8 lbl_805FB8A8[];           // 0x805FB8A8
 
 extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
-extern u8* lbl_805FAF78;            // 0x805FAF78
 
 extern u8 lbl_805FB130;            // 0x805FB130
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
@@ -71,7 +68,6 @@ extern f32 lbl_805FAE64;            // 0x805FAE64
 extern f32 lbl_805FB314;            // 0x805FB314
 
 extern u8 gScriptCtx[];           // 0x803C4298
-extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 
 extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
 }
@@ -325,39 +321,6 @@ void fn_800195A4(void) {
     RegisterScriptFunc("set_interp_timer", 0x4E, (void*)set_interp_timer);
     RegisterScriptFunc("fixed_camera_return", 0x4E, (void*)fixed_camera_return);
     RegisterScriptFunc("force_fixed_camera_return", 0x4E, (void*)force_fixed_camera_return);
-}
-
-// 0x8001D104
-// Returns 0 when the currently selected part (from the list at +0x8+idx*0x1A4, index into the
-// save block's part table +0xA58) is already equipped in one of the slots +0x944/+0x948/
-// +0x94C/+0x950/+0x954 (compared by id at +0xC); returns 1 when the owning monster already has
-// it, else whether fn_8021EE94 says the part is not usable (== 0).
-s32 fn_8001D104(u8* g) {
-    u8* list = g + *(s32*)(g + 0xA80) * 0x1A4 + 0x8;
-    s32 count = *(s32*)(list + 0x198);
-    s32 sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
-    if (sel < 0) return 1;
-    sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
-    u8* save = gSaveSystem;
-    u8* part = *(u8**)(save + sel * 4 + 0xA58);
-    u32 id = *(u32*)(part + 0xC);
-    u8* slot;
-    slot = *(u8**)(g + 0x944);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x948);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x94C);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x950);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    slot = *(u8**)(g + 0x954);
-    if (slot != NULL && *(u32*)(slot + 0xC) == id) return 0;
-    s32 cur = *(s32*)(lbl_805FAF78 + 0xAD8);
-    if (cur != -1) {
-        u8* mon = *(u8**)(save + cur * 4 + 0xA30);
-        if (mon != NULL && MonsterHasPart(mon, (const PartInstance*)part)) return 1;
-    }
-    return fn_8021EE94(part) == 0;
 }
 
 }  // extern "C"

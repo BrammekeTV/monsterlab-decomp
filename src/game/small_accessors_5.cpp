@@ -8,11 +8,6 @@ extern "C" s32 fn_8000C30C(u8* a3) {
     return *(s32*)(a3 + 0x15C);
 }
 
-// 0x8001B094
-extern "C" s32 fn_8001B094(u8* a3) {
-    return *(s32*)(a3 + 0x42C);
-}
-
 // 0x8004B584
 extern "C" u8* fn_8004B584(u8* a3) {
     return a3 + 0x6D8;
@@ -31,11 +26,6 @@ extern "C" u8* fn_800554D4(u8* a3) {
 // 0x80054A88
 extern "C" u32 fn_80054A88(u8* a3) {
     return *(u8*)(a3 + 0x430);
-}
-
-// 0x80062C38
-extern "C" s32 fn_80062C38(u8* a3) {
-    return *(s32*)(a3 + 0xC3C);
 }
 
 // 0x800655D0

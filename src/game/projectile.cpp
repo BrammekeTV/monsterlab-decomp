@@ -1612,3 +1612,208 @@ void Projectile_Update(u8* arg0, f32 dt) {
     Entity_Dynamic_Update(arg0, dt, 0);
 }
 }
+
+extern "C" {
+}
+
+static const u32 kHashGoo     = 0x1B164D9Cu;  // "goo"
+
+static const u32 kHashGrass   = 0x5F595D43u;  // "grass"
+
+static const u32 kHashWater   = 0x0C67D66Au;  // "water"
+
+static const u32 kHashWood    = 0x0A08F4B9u;  // "wood"
+
+static const u32 kHashMat5    = 0xB5CE36F5u;
+
+static const u32 kHashMetal   = 0x37363679u;  // "metal"
+
+static const u32 kHashTile    = 0x401A44B0u;  // "tile"
+
+static const u32 kHashDirt    = 0xAEF20C02u;  // "dirt"
+
+static const u32 kHashMat9    = 0x1A811CBEu;
+
+static const u32 kHashDefault = 0xDC1BFEC5u;  // "default"
+
+extern "C" {
+void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
+
+void  fn_8017493C(void* p);                                    // 0x8017493C
+
+void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
+
+void  operator_delete(void* p);                                // 0x801D426C
+
+extern u8* gSgMem;     // 0x805FB608 (heap-like object, free function at +4)
+}
+
+typedef void (*HeapFreeFn)(void* p, void* heap);
+
+extern "C" {
+// Releases a counted sub-object at +0x14 of o (calls fn_8016A2B8 when its count at +0x10 reaches
+// zero), clears o+0 and frees o through the heap object.
+static void ReleaseHeapObject(u8* o) {
+    u8* sub = *(u8**)(o + 0x14);
+    if (sub != NULL) {
+        s32 n = *(s32*)(sub + 0x10) - 1;
+        *(s32*)(sub + 0x10) = n;
+        if (n == 0) {
+            fn_8016A2B8(sub);
+        }
+        *(u8**)(o + 0x14) = NULL;
+    }
+    *(s32*)(o + 0x0) = 0;
+    (*(HeapFreeFn*)(gSgMem + 0x4))(o, gSgMem);
+}
+}
+
+// 0x800645AC
+extern "C" void fn_800645AC(u8* dst, u8* src) {
+    f32 v0 = *(f32*)(src + 0x0);
+    f32 v1 = *(f32*)(src + 0x4);
+    f32 v2 = *(f32*)(src + 0x8);
+    *(f32*)(dst + 0x20) = v0;
+    *(f32*)(dst + 0x24) = v1;
+    *(f32*)(dst + 0x28) = v2;
+}
+
+extern "C" {
+// 0x80065F40
+// Returns bit 12 of the word at +0x838 of the world block's +0x8 sub-object. The asm also computes a
+// squared distance from the object's position at +0x4 to a world point, but that result is dead
+// (only cr0 from the final extrwi. is used). The bit is left in cr0 in the original, not in r3.
+s32 fn_80065F40(u8* p) {
+    (void)p;
+    u8* world = *(u8**)gWorldState;
+    u32 flags = *(u32*)(*(u8**)(world + 0x8) + 0x838);
+    return (s32)((flags >> 12) & 1);
+}
+}
+
+// 0x80065FE4
+extern "C" u32 fn_80065FE4(u8* a3) {
+    return *(u32*)(a3 + 0x244) & 0x80u;
+}
+
+// 0x80066960
+extern "C" void fn_80066960(u8* a3) {
+    u8* p = *(u8**)(a3 + 0x0);
+    if (p == 0) {
+        return;
+    }
+    *(u32*)(p + 0x0) = 0;
+    *(u32*)(a3 + 0x0) = 0;
+}
+
+extern "C" {
+// 0x8006784C
+// Traces a short ray along the object's velocity (+0x1AC) and, on a hit, records the ground
+// material hash (+0x14C), the impact point (+0x1B8), normal (+0x1C4) and distance (+0x230).
+void fn_8006784C(u8* p) {
+    u32 flags = *(u32*)(p + 0x244);
+
+    if ((flags & 0x8000) && *(s32*)(p + 0x248) != 0 && (flags & 0x10000)) return;
+
+    {
+        f32 hit[27];
+        f32 start[3];
+        f32 end[3];
+        u8* tr;
+        u8* def;
+        f32 s;
+
+        memset(hit, 0, sizeof(hit));
+        *(s32*)((u8*)hit + 0x54) = 4;
+
+        tr = *(u8**)(p + 0x4);
+        start[0] = *(f32*)(tr + 0x0);
+        start[1] = *(f32*)(tr + 0x4);
+        start[2] = *(f32*)(tr + 0x8);
+        def = *(u8**)(p + 0x228);
+        s = *(f32*)(def + 0xD0);
+        {
+            f32 dx = *(f32*)(p + 0x1AC) * s;
+            f32 dy = *(f32*)(p + 0x1B0) * s;
+            f32 dz = *(f32*)(p + 0x1B4) * s;
+            tr = *(u8**)(p + 0x4);
+            end[0] = *(f32*)(tr + 0x0) + dx;
+            end[1] = *(f32*)(tr + 0x4) + dy;
+            end[2] = *(f32*)(tr + 0x8) + dz;
+        }
+        *(u32*)(p + 0x244) &= 0xFBFFFFFF;
+        if (World_SegmentQuery((u8*)gWorldState, start, end, (u8*)hit, NULL, 0, 0) == 0) return;
+
+        {
+            u32 mat = (*(u32*)((u8*)hit + 0x48) >> 12) & 0xF;
+            u32 hash;
+            switch (mat) {
+            case 1:  hash = kHashGoo;   break;
+            case 2:  hash = kHashGrass; break;
+            case 3:  hash = kHashWater; break;
+            case 4:  hash = kHashWood;  break;
+            case 5:  hash = kHashMat5;  break;
+            case 6:  hash = kHashMetal; break;
+            case 7:  hash = kHashTile;  break;
+            case 8:  hash = kHashDirt;  break;
+            case 9:  hash = kHashMat9;  break;
+            default: hash = kHashDefault; break;
+            }
+            *(u32*)(p + 0x14C) = hash;
+        }
+        {
+            f32 k = 0.1f;
+            f32 ox = hit[3] * k;
+            f32 oy = hit[4] * k;
+            f32 oz = hit[5] * k;
+            u32 f2 = *(u32*)(p + 0x244);
+            *(f32*)(p + 0x1B8) = hit[0] + ox;
+            *(f32*)(p + 0x1BC) = hit[1] + oy;
+            *(f32*)(p + 0x1C0) = hit[2] + oz;
+            *(f32*)(p + 0x1C4) = hit[3];
+            *(f32*)(p + 0x1C8) = hit[4];
+            *(f32*)(p + 0x1CC) = hit[5];
+            *(u32*)(p + 0x244) = f2 | 0x4000000;
+            *(f32*)(p + 0x230) = hit[6] * *(f32*)(*(u8**)(p + 0x228) + 0xD0);
+        }
+    }
+}
+
+// 0x8018A41C
+// Deleting destructor: frees the three 0x24-byte slots' payloads and heap objects, then the three
+// heap objects at +0x74/+0x78/+0x7C, runs the base destructor and frees p if del > 0.
+u8* fn_8018A41C(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        u8* slot = arg0;
+        for (s32 i = 0; i < 3; i++, slot += 0x24) {
+            if (*(u8**)(slot + 0x8) != NULL) {
+                fn_8017493C(*(u8**)(slot + 0x8));
+                *(u8**)(slot + 0x8) = NULL;
+                u8* o = *(u8**)(slot + 0x1C);
+                ReleaseHeapObject(o);
+                *(u8**)(slot + 0x1C) = NULL;
+            }
+        }
+        u8* o = *(u8**)(arg0 + 0x74);
+        if (o != NULL) {
+            ReleaseHeapObject(o);
+            *(u8**)(arg0 + 0x74) = NULL;
+        }
+        o = *(u8**)(arg0 + 0x78);
+        if (o != NULL) {
+            ReleaseHeapObject(o);
+            *(u8**)(arg0 + 0x78) = NULL;
+        }
+        o = *(u8**)(arg0 + 0x7C);
+        if (o != NULL) {
+            ReleaseHeapObject(o);
+            *(u8**)(arg0 + 0x7C) = NULL;
+        }
+        AnimActor_InitSlots(arg0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+}

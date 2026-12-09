@@ -41,7 +41,6 @@ extern f32 lbl_805FE9D0;
 extern f32 lbl_805FE9D8;
 extern f32 lbl_805FE9E0;
 extern f32 lbl_805FEA54;
-extern f32 lbl_805FEA88;
 
 extern f32 lbl_805FF228;
 extern f32 lbl_805FF22C;
@@ -144,11 +143,6 @@ extern "C" f32 fn_800E3C64(void) {
 // 0x800E4BF4
 extern "C" f32 fn_800E4BF4(void) {
     return lbl_805FEA54;
-}
-
-// 0x800E567C
-extern "C" f32 fn_800E567C(void) {
-    return lbl_805FEA88;
 }
 
 // 0x800C8A64

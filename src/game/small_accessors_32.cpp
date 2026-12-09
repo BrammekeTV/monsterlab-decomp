@@ -10,8 +10,7 @@ extern s32 gViewportWidth;
 extern s32 gViewportHeight;
 
 extern f32 lbl_805FE47C;
-extern f32 lbl_805FB424;
-extern u8  lbl_805FEFEC[];
+
 extern f32 lbl_805F9820;
 extern u8  lbl_806000D0[];
 extern u8  lbl_806000B4[];
@@ -44,9 +43,6 @@ extern "C" void fn_800C8320(u8* a3) {
     *(f32*)(a3 + 0x4) = v;
 }
 
-// 0x80140B30
-extern "C" void fn_80140B30(void) { lbl_805FB424 = *(f32*)lbl_805FEFEC; }
-
 // The next two pick one of two constants for the same cell.
 // 0x801F57AC
 extern "C" void fn_801F57AC(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
@@ -69,9 +65,6 @@ extern "C" void fn_801F5794(s32 a3) {
     lbl_805FB978 = a3;
     lbl_805FB97C = 0;
 }
-
-// 0x801F57A4
-extern "C" void fn_801F57A4(s32 a3) { lbl_805FB97C = a3; }
 
 // The first argument is not used.
 // 0x801FFC50

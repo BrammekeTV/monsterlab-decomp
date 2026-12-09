@@ -9,13 +9,12 @@ void  fn_80052638(void);                                    // 0x80052638 (empty
 
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
 
-void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
 void  fn_8016C28C(u8* p, s32 v);                               // 0x8016C28C (empty leaf; leaf file declares void)
 void   fn_8016C290(u8* dst, u8* src);                           // 0x8016C290 (copy vec3)
 void  fn_8016D814(u8* p);                                      // 0x8016D814 (empty leaf; leaf file declares void)
 s32   fn_8016CBC4(u8* ray, u8* a, u8* b);                      // 0x8016CBC4
 s32   fn_8016CD60(u8* ray, u8* a, u8* b, u8* c, f32* t, u8* normal);  // 0x8016CD60
-void  fn_8017493C(void* p);                                    // 0x8017493C
+
 void  fn_8017514C(s32 a);                                      // 0x8017514C
 void fn_80175C48(void);                                      // 0x80175C48
 void  SgDrawQueue_SortByKey(u8* list, u32 count);                        // 0x80182B64
@@ -23,17 +22,11 @@ void  SgDrawQueue_SortByDepth(u8* list, u32 count);                        // 0x
 void  SgDrawQueue_DrawList(u8* self, u8* list, s32 count);              // 0x801833B8
 void  SgDrawQueue_DrawObjects(u8* self, u8* list, s32 count);              // 0x80183BD0
 
-void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
-void  operator_delete(void* p);                                // 0x801D426C
-
 extern u8  gSgDrawStats[];   // 0x804129E8 (draw statistics, 4 counters)
-
-extern u8* gSgMem;     // 0x805FB608 (heap-like object, free function at +4)
 
 }
 
 typedef s32 (*TriCallback)(u8* query, u8* userData);
-typedef void (*HeapFreeFn)(void* p, void* heap);
 
 extern "C" {
 
@@ -139,60 +132,6 @@ void SgDrawQueue_Flush(u8* arg0) {
         fn_80175C48();
     }
     *(s32*)(arg0 + 0x4) = 0;
-}
-
-// Releases a counted sub-object at +0x14 of o (calls fn_8016A2B8 when its count at +0x10 reaches
-// zero), clears o+0 and frees o through the heap object.
-static void ReleaseHeapObject(u8* o) {
-    u8* sub = *(u8**)(o + 0x14);
-    if (sub != NULL) {
-        s32 n = *(s32*)(sub + 0x10) - 1;
-        *(s32*)(sub + 0x10) = n;
-        if (n == 0) {
-            fn_8016A2B8(sub);
-        }
-        *(u8**)(o + 0x14) = NULL;
-    }
-    *(s32*)(o + 0x0) = 0;
-    (*(HeapFreeFn*)(gSgMem + 0x4))(o, gSgMem);
-}
-
-// 0x8018A41C
-// Deleting destructor: frees the three 0x24-byte slots' payloads and heap objects, then the three
-// heap objects at +0x74/+0x78/+0x7C, runs the base destructor and frees p if del > 0.
-u8* fn_8018A41C(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        u8* slot = arg0;
-        for (s32 i = 0; i < 3; i++, slot += 0x24) {
-            if (*(u8**)(slot + 0x8) != NULL) {
-                fn_8017493C(*(u8**)(slot + 0x8));
-                *(u8**)(slot + 0x8) = NULL;
-                u8* o = *(u8**)(slot + 0x1C);
-                ReleaseHeapObject(o);
-                *(u8**)(slot + 0x1C) = NULL;
-            }
-        }
-        u8* o = *(u8**)(arg0 + 0x74);
-        if (o != NULL) {
-            ReleaseHeapObject(o);
-            *(u8**)(arg0 + 0x74) = NULL;
-        }
-        o = *(u8**)(arg0 + 0x78);
-        if (o != NULL) {
-            ReleaseHeapObject(o);
-            *(u8**)(arg0 + 0x78) = NULL;
-        }
-        o = *(u8**)(arg0 + 0x7C);
-        if (o != NULL) {
-            ReleaseHeapObject(o);
-            *(u8**)(arg0 + 0x7C) = NULL;
-        }
-        AnimActor_InitSlots(arg0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 }  // extern "C"

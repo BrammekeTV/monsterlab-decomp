@@ -35,25 +35,6 @@ void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
     }
 }
 
-// 0x80126718
-// Resets the state block: a few counters, the 0x100-byte table at +0x0 and the words at +0x118..+0x13C.
-void EventTargetList_Reset(u8* arg0) {
-    *(s32*)(arg0 + 0x140) = 4;
-    *(s32*)(arg0 + 0x144) = 4;
-    *(s32*)(arg0 + 0x148) = 0;
-    *(s32*)(arg0 + 0x110) = 0;
-    *(s32*)(arg0 + 0x114) = 0;
-    *(s32*)(arg0 + 0x108) = 0;
-    *(s32*)(arg0 + 0x100) = 0;
-    *(s32*)(arg0 + 0x104) = 0x40;
-    for (s32 off = 0; off < 0x100; off += 4) {
-        *(s32*)(arg0 + off) = 0;
-    }
-    for (s32 off = 0x118; off <= 0x13C; off += 4) {
-        *(s32*)(arg0 + off) = 0;
-    }
-}
-
 // 0x802085C8
 // Copies the record arg1 (0x95 bytes) into arg0 at +0xC, sets arg0+4 = 1, copies the word at
 // arg1+0x98 and float at arg1+0x9C to +0xA4 / +0xA8, and sets lbl_805FBB34. Returns 1.

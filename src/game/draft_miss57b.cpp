@@ -17,14 +17,13 @@ BOOL fn_800E6BD4(void);
 u32 Token_IsMoving(u8* a3);                                    // 0x80076B9C
 void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
 void PathCamera_BuildSegments(u8* obj, void* a1, s32 a2);               // 0x800D8D00
-void HudShowConversation(void* hud, s32 conversation);     // 0x8001B0B8
 
 // Globals (addresses as in symbols.txt).
 extern u8 gGame[];
 
 extern u8* lbl_805FAFD8;                                   // global object pointer
 extern u8* gSpawnTable;                                   // global object pointer
-extern u8* gSaveSystem;                                 // save block pointer
+
 extern u8 gScriptCtx[];                                  // level info block
 
 extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
@@ -199,18 +198,6 @@ void fn_800D6E14(f32 farg0) {
         *(s32*)(gScriptCtx + 0x18) == 5 && fn_800E6BD4() == 0) {
         SpawnTableUpdate(gSpawnTable, farg0);
     }
-}
-
-// 0x800D816C
-void fn_800D816C(u8* arg0, s32 arg1) {
-    u8* hud = *(u8**)(arg0 + 0x44);
-
-    if (*(s32*)(hud + 0x42C) == 0 && *(s32*)((u8*)(*(void**)&gSaveSystem) + 0xA1C) == 0 &&
-        *(s32*)(arg0 + 0x28) != 4) {
-        HudShowConversation(hud, arg1);
-        return;
-    }
-    *(s32*)(arg0 + 0x38) = arg1;
 }
 
 // 0x800D85CC

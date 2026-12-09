@@ -14,8 +14,6 @@ extern "C" {
 
 u8*   GetGlobalSettings(void);                                          // 0x801D2BF8
 
-void* World_FindEntityType16(void);                                                // 0x800E60BC
-
 void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);        // 0x801C4B90
 void  EffectTable_FreeTrail(u8* tbl, u8* obj);                                    // 0x801C3E7C
@@ -31,7 +29,6 @@ void  LightDestroy(u8* h);                                               // 0x80
 
 extern u8   gWorldState[];          // 0x803E6D00
 
-extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
 extern u8   gEffectTable[];         // 0x8047C7AC
 
@@ -57,8 +54,6 @@ extern u8   sCombatHudEnabled;           // 0x805F865C
 extern u8 lbl_805F865D;         // 0x805F865D
 
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
-
-extern u8*  gEventTargetList;           // 0x805FB2E8
 
 extern "C++" struct StringTable* gStringTable;           // 0x805FB910
 }
@@ -277,41 +272,6 @@ void fn_80068B50(u8* p, s32 notify) {
     }
     *(s32*)(p + 0x23c) = 0;
     *(s32*)(p + 0x248) = 0;
-}
-
-// 0x8012649C
-// Camera/pose helper: takes the two vectors of the current slot (gEventTargetList +0x118/+0x11C entries,
-// +8..+0x10), lets the entity from World_FindEntityType16 offset the second by its virtual +0xC vector, then
-// hands the pair to the gScriptCtx object (virtual +0x2C, +0xC(6), +0x30(1.5)) and sets flag +0x10C.
-void fn_8012649C(void) {
-    u8* g = gEventTargetList;
-    f32 a[3], b[3];
-    u8* e0 = *(u8**)(g + *(s32*)(g + 0x110) * 8 + 0x118);
-    a[0] = *(f32*)(e0 + 0x8);
-    a[1] = *(f32*)(e0 + 0xc);
-    a[2] = *(f32*)(e0 + 0x10);
-    u8* e1 = *(u8**)(g + *(s32*)(g + 0x110) * 8 + 0x11c);
-    b[0] = *(f32*)(e1 + 0x8);
-    b[1] = *(f32*)(e1 + 0xc);
-    b[2] = *(f32*)(e1 + 0x10);
-    u8* o = (u8*)World_FindEntityType16();
-    if (o != NULL) {
-        u8 saved = *(u8*)(o + 0x54);
-        f32 off[3];
-        *(u8*)(o + 0x54) = 1;
-        (*(void (**)(u8*, f32*, f32*, f32))(*(u8**)o + 0xc))(o, a, off, 0.0f);
-        b[0] = a[0] + off[0];
-        b[1] = a[1] + off[1];
-        b[2] = a[2] + off[2];
-        *(u8*)(o + 0x54) = saved;
-    }
-    u8* q = *(u8**)(gScriptCtx + 4);
-    (*(void (**)(u8*, f32*, f32*))(*(u8**)q + 0x2c))(q, a, b);
-    q = *(u8**)(gScriptCtx + 4);
-    (*(void (**)(u8*, s32))(*(u8**)q + 0xc))(q, 6);
-    q = *(u8**)(gScriptCtx + 4);
-    (*(void (**)(u8*, f32))(*(u8**)q + 0x30))(q, 1.5f);
-    *(u8*)(gEventTargetList + 0x10c) = 1;
 }
 
 }  // extern "C"

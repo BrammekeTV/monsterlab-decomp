@@ -18,7 +18,7 @@ extern "C" void EffectItem_Detach(u8*, u8*);
 extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
-extern "C" void* NodePool_AllocItem(void*);
+
 extern u8 gScriptCtx[];
 
 extern u8 gFlag805FB948;
@@ -92,11 +92,4 @@ extern "C" u8* fn_80183FA0(u8* a3) {
     if (n >= 4096) return 0;
     *(s32*)(a3 + 0x38) = n + 1;
     return *(u8**)(a3 + 0x2C) + n * 28;
-}
-
-// 0x801DB194
-extern "C" void* fn_801DB194(u8* a3) {
-    u8* p = *(u8**)(a3 + 4);
-    if (p == 0) return 0;
-    return NodePool_AllocItem(p);
 }

@@ -4,12 +4,8 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef s32 (*FnObjS32)(u8* obj);
-
 extern "C" {
 
-u32      Crc32_Buffer(u8* data, s32 len);                     // CRC-32
-s32      fn_80220A2C(void);
 u8*      RenderObjectWorld_FromLightList(u8* a);                                 // 0x801842C8
 void     RenderObjectWorld_RemoveLight(u8* a, u8* b);                          // 0x80184590
 
@@ -20,43 +16,10 @@ extern u8   lbl_805FB810;
 
 extern u8   lbl_805FB874[];
 extern u8   lbl_805FB878[];
-extern s32  lbl_805FB970;
-extern s32  lbl_805FB974;
-extern void* lbl_805FB964;
-extern s32  lbl_805F9688;
 
 }
 
 extern "C" {
-
-// 0x8010A49C
-// Tests the record at p against kind (0x32..0x35) and, if it matches, runs Crc32_Buffer over it.
-s32 fn_8010A49C(u8* p, s32 kind) {
-    s32 match = 0;
-    u32 want;
-    s32 saved;
-    s32 result;
-
-    if (*(s32*)(p + 0x4) == fn_80220A2C()) {
-        match = 1;
-    }
-    switch (kind) {
-    case 0x32: want = 0x170; break;
-    case 0x33:
-    case 0x34: want = 0x30; break;
-    case 0x35: want = 0x28; break;
-    default: return 0;
-    }
-    result = 0;
-    if (match != 0 && *(u32*)(p + 0xC) == want) {
-        result = 1;
-    }
-    saved = *(s32*)(p + 0x14);
-    *(s32*)(p + 0x14) = 0;
-    Crc32_Buffer(p, (s32)want);
-    *(s32*)(p + 0x14) = saved;
-    return result;
-}
 
 // 0x801AA79C
 // Copies the record at src into dst (fields +0x4, +0x8..+0x14), clears +0x0 (byte) and +0x18.
@@ -158,24 +121,6 @@ s32 fn_801DC4D4(s32 kind) {
         break;
     }
     return result;
-}
-
-// 0x801DFAE0
-// Returns lbl_805F9688 while the movie player is active and its virtual 0x34 reports ready.
-s32 fn_801DFAE0(void) {
-    s32 active = 0;
-    u8* obj;
-
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0) {
-        obj = (u8*)lbl_805FB964;
-        if (obj != NULL && (*(FnObjS32*)(*(u8**)obj + 0x34))(obj) != 0) {
-            active = 1;
-        }
-    }
-    if (active != 0) {
-        return lbl_805F9688;
-    }
-    return 0;
 }
 
 }  // extern "C"
