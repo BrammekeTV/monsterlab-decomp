@@ -65,4 +65,7 @@ const PortMapStyle* PortModMapStyle(void);
 // points, x y; line i runs from point starts[i] to starts[i + 1] - 1, starts ends with the point count), smoothed, one
 // every `gap` pixels, but none nearer than 0.8 gap to another (where paths meet or run side by side). Out: x y each.
 void PortMapTrail(const std::vector<f32>& xy, const std::vector<int>& starts, f32 gap, std::vector<f32>* dots);
+// Quest markers: where the quest givers are (PortWorldQuestGivers), each at the map node nearest to them when one is
+// within reach (the player talks to them there), else where they stand; one per place. World x y each.
+int  PortMapQuestSpots(const struct PortMapNode* nodes, int n, f32 (*out)[2], int max);
 int  PortSelfTestModMap(void);

@@ -68,6 +68,12 @@ int  PortWorldMap(PortMapNode* out, int max);
 // game walks through in straight lines (PathFollowStep), from that node's position to the neighbour's; at most `max`
 // (14 always fits). 0 when there is no path there.
 int  PortWorldMapPath(int node, int exit, f32 (*out)[3], int max);
+// Where the characters stand that the game marks as quest givers now (the ones with the quest effect over them, who
+// have something for the player): at most `max`, world x y z each. 0 outside a level.
+int  PortWorldQuestGivers(f32 (*out)[3], int max);
+// The quest the player is on (the quest log's name) and what to do now (its step's text, "" when it has none).
+// FALSE when there is none.
+BOOL PortWorldQuest(char* name, int nameSize, char* goal, int goalSize);
 
 // ---- a top-down picture of the level (port_modterrain.cpp)
 // The level's own geometry seen from straight above with an orthographic camera: its file (streams/<level>.sir, a

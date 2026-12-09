@@ -675,7 +675,10 @@ the mesh's own scale, as the game draws it; the picture, the paths and the marks
 mapping (world x right, world y up when the map is not turned), so the ground in the picture is under the paths. The
 paths are drawn as the game walks them, through the points each path holds between its two nodes, as dotted trails:
 a dot every few pixels along the smoothed path, never one on top of another where paths meet or run side by side; the
-marked points are round, in a white ring, and a point the level has twice gets one mark. `"terrain"` holds:
+marked points are round, in a white ring, and a point the level has twice gets one mark. Quest givers (the characters
+the game marks with its "!" quest effect: `PortWorldQuestGivers`) get a gold "!" badge over the nearest point, and the
+Map screen writes the quest the player is on and its current step (`PortWorldQuest`) under the level's name.
+`"terrain"` holds:
 
 | Key | Meaning | Default |
 |---|---|---|

@@ -25,6 +25,9 @@ it on and says how it looks.
   trails: smoothed, a dot every few pixels, never two on top of each other.
 - **Points**: round marks in a white ring: a challenge (a minigame projector: light blue), a stop (a person to talk to
   or a place with a prompt: yellow), an exit (green), the landing point (white, in a dark ring).
+- **Quests**: a gold badge with a "!" over the point where someone has a quest for you (the characters the game
+  itself marks as quest givers, with the "!" over their head, while you have no quest taken). The I.G.O.R. Map
+  screen also shows the quest you are on and what to do now, under the level's name.
 - **You**: a red arrow with a black outline, pointing the way your monster faces.
 
 Shown while you walk a level's map: the village and the towns, the swamp and the other levels. Hidden in battles,

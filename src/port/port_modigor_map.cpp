@@ -151,6 +151,13 @@ int TextW(HFONT f, const char* s) {
     return z.cx;
 }
 
+int FontH(HFONT f) {
+    SelectObject(sM.dc, f);
+    SIZE z = {};
+    GetTextExtentPoint32A(sM.dc, "Ag", 2, &z);
+    return z.cy;
+}
+
 // What kind of mark a node gets: 0 dot, else its PORT_NODE_* class.
 u32 Class(u32 type) {
     if (type & PORT_NODE_CHALLENGE) return PORT_NODE_CHALLENGE;
@@ -178,9 +185,18 @@ void Disc(COLORREF c, f32 x, f32 y, f32 r) {
         }
 }
 
+// A quest marker: a gold badge in a white and a dark ring, with a "!".
+void QuestBadge(f32 x, f32 y, f32 r) {
+    Disc(RGB(60, 34, 8), x, y, r + 1.2f * kSS);
+    Disc(RGB(255, 255, 255), x, y, r + 0.4f * kSS);
+    Disc(RGB(255, 196, 40), x, y, r - 0.4f * kSS);
+    for (int b = 0; b < 6; b++) Disc(RGB(60, 34, 8), x, y - r * 0.55f + b * r * 0.12f, r * (0.17f - b * 0.012f));
+    Disc(RGB(60, 34, 8), x, y + r * 0.45f, r * 0.16f);
+}
+
 // A marked point: a disc of its colour in a white ring (a landing, white itself: a dark one).
 void Mark(u32 cls, f32 x, f32 y, f32 scale) {
-    const f32 r = 4.5f * kSS * scale;
+    const f32 r = 3.7f * kSS * scale;
     COLORREF c;
     switch (cls) {
         case PORT_NODE_CHALLENGE: c = kLook.challenge; break;
@@ -400,6 +416,17 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
         marked.push_back({(LONG)x, (LONG)y});
         Mark(cls, x, y, markScale);
     }
+    // Quest markers: a gold badge with a "!" over the point where someone has something for the player.
+    {
+        f32 spots[32][2];
+        const int q = PortMapQuestSpots(nodes, n, spots, 32);
+        const f32 r = 6.0f * kSS * markScale;
+        for (int k = 0; k < q; k++) {
+            f32 x, y;
+            v.ToF(spots[k][0], spots[k][1], &x, &y);
+            QuestBadge(x, y - r * 1.25f, r);
+        }
+    }
     if (w.hasPlayer) {
         int x, y;
         v.To(w.pos[0], w.pos[1], &x, &y);
@@ -411,6 +438,17 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
     Pretty(w.level, name, sizeof(name));
     Text(sM.font, kLook.outline, 9 * kSS + 2, 6 * kSS + 2, name);
     Text(sM.font, kLook.text, 9 * kSS, 6 * kSS, name);
+    // The quest the player is on, under it.
+    char quest[96], goal[256];
+    if (PortWorldQuest(quest, sizeof(quest), goal, sizeof(goal))) {
+        char line[400];
+        snprintf(line, sizeof(line), goal[0] ? "Quest: %s  -  %s" : "Quest: %s", quest, goal);
+        const int qy = 6 * kSS + FontH(sM.font) + 2 * kSS;
+        Fill(RGB(14, 18, 27), 5 * kSS, qy - 2 * kSS, std::min(W - 5 * kSS, 27 * kSS + TextW(sM.smallFont, line)), qy + FontH(sM.smallFont) + 2 * kSS);
+        QuestBadge(13.0f * kSS, qy + FontH(sM.smallFont) * 0.5f, 4.2f * kSS);
+        Text(sM.smallFont, kLook.outline, 22 * kSS + 2, qy + 2, line);
+        Text(sM.smallFont, RGB(255, 214, 110), 22 * kSS, qy, line);
+    }
     snprintf(zoom, sizeof(zoom), "x%.1f%s", sM.zoom, sM.follow ? "  (on you)" : "");
     Text(sM.smallFont, kLook.dim, W - 9 * kSS, 8 * kSS, zoom, TA_RIGHT);
 
@@ -418,11 +456,12 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
     Fill(RGB(14, 18, 27), 0, H - legend * kSS, W, H);
     struct Item { u32 cls; const char* name; } items[] = {
         {PORT_NODE_CHALLENGE, "Challenge"}, {PORT_NODE_STOP, "Talk / look"}, {PORT_NODE_EXIT, "Exit"},
-        {PORT_NODE_LANDING, "Landing"}, {0xFFFFFFFFu, "You"}};
+        {PORT_NODE_LANDING, "Landing"}, {0xFFFFFFFEu, "Quest"}, {0xFFFFFFFFu, "You"}};
     int x = 12 * kSS;
     const int ym = H - (int)(legend * 0.5f * kSS);
     for (const Item& it : items) {
         if (it.cls == 0xFFFFFFFFu) Arrow(x, ym, 0, 7 * kSS);
+        else if (it.cls == 0xFFFFFFFEu) QuestBadge((f32)x, (f32)ym, 4.2f * kSS);
         else Mark(it.cls, x, ym, 0.8f);
         x += 9 * kSS;
         Text(sM.smallFont, kLook.text, x, ym - 7 * kSS, it.name);

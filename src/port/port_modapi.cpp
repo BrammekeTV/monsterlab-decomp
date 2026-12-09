@@ -23,6 +23,16 @@ void* ScreenSetFindWidget(void* set, u32 hash);          // 0x80198E34
 BOOL  ScreenSetWidgetVisible(void* set, void* widget);   // 0x80198C34
 }
 extern "C++" void* gScreenSets;  // 0x805FB654
+extern u8 gWorldState[];          // 0x803E6D00 (src/game/world_update.cpp)
+extern "C++" s32 gZoneResourceSize;   // 0x805FB94C: bytes of a zone's record
+extern "C" u8* GetGlobalSettings(void);
+extern "C" s32 AttachedEffects_HasEffect(u8* table, u32 key);   // 0x801ED1F8
+extern "C" s32 fn_80222994(u8* save);            // 0x80222994: the quest the player is on, -1 none
+extern "C" s32 fn_80226C24(u8* save);            // 0x80226C24: its current step's text (a hash)
+extern "C" s32 TextIdFromHash(u32 hash);         // 0x80120D34: -1 if unknown
+extern "C" const char* QuestLogBook_GetQuestName(u8* page);          // 0x8011EDE0 (the page is not read)
+extern "C" const char* QuestLogBook_GetQuestDescription(u8* page);   // 0x8011EEF4
+extern u8* gSaveSystem;                          // 0x805FBBE0
 
 // ------------------------------------------------------------------ 2D drawing
 // The registers are the game's with the 2D parts replaced. Each set gets register generations of its own, so that
@@ -282,6 +292,69 @@ int PortWorldMap(PortMapNode* out, int max) {
 // A link is a path record: {+4 one node, +8 the other, +0x18 its waypoints (0x10 bytes: x, y, z, a flag; at most
 // 12), +0xD8 how many}. The walker (PathFollowStep, PathAdvanceWaypoint) goes in straight lines from the node it
 // leaves through the waypoints in order (from +4's end first) to the other node: that is the path's shape.
+// The world's zones (WorldTick's walk, src/game/world_update.cpp): the slot table at gWorldState +0xB0 (0x30 bytes
+// each, +4 type (6: a zone), +8 the zone), as many slots as the 13 counters at +0x34..+0x64 of the global settings
+// plus one (the last is zone 0); a zone's record (gWorldState +0 -> +0x1A4, gZoneResourceSize bytes each) holds its
+// static entities (+0x94 count, records +0x8C, objects +0x120) and dynamic ones (+0x98, +0x90, +0x12C).
+// A character the game marks as a quest giver (SetEntityAsQuestGiver -> CharacterShowQuestGiverEffect) has +0x9FC set
+// to 1 and the quest effect (0x9AD02496) in its attached effects (+0x94); the game shows it while no quest is taken.
+// Only characters whose record's state flags (+0x20) hold 0x200000 or 0xE00 can be one.
+int PortWorldQuestGivers(f32 (*out)[3], int max) {
+    PortWorldView v;
+    PortWorldGet(&v);
+    if (!v.inLevel || max <= 0) return 0;
+    u8* settings = GetGlobalSettings();
+    if (!settings || !Mem((u32)(uintptr_t)settings + 0x34, 0x34)) return 0;
+    s32 slots = 0;
+    for (u32 off = 0x34; off <= 0x64; off += 4) slots += *(s32*)(settings + off);
+    const u32 ws = (u32)(uintptr_t)gWorldState;
+    if (slots < 0 || slots > 256 || !Mem(Word(ws), 0x1A8) || !Mem(Word(ws + 0xB0), 0x30)) return 0;
+    const u32 zones = Word(Word(ws) + 0x1A4), table = Word(ws + 0xB0);
+    if (gZoneResourceSize <= 0 || gZoneResourceSize > 0x10000) return 0;
+    int n = 0;
+    for (s32 slot = 0; slot <= slots && n < max; slot++) {
+        s32 zone = 0;
+        if (slot < slots) {
+            if (Word(table + 0x30 * slot + 4) != 6) continue;
+            zone = (s32)Word(table + 0x30 * slot + 8);
+        }
+        if (zone < 0 || zone > 64) continue;
+        const u32 z = zones + (u32)zone * (u32)gZoneResourceSize;
+        if (!Mem(z, 0x130)) continue;
+        for (int kind = 0; kind < 2; kind++) {
+            const s32 count = (s32)Word(z + (kind ? 0x98 : 0x94));
+            const u32 recs = Word(z + (kind ? 0x90 : 0x8C)), objs = Word(z + (kind ? 0x12C : 0x120));
+            if (count <= 0 || count > 4096 || !Mem(recs, 0x40 * (u32)count) || !Mem(objs, 4 * (u32)count)) continue;
+            for (s32 i = 0; i < count && n < max; i++) {
+                const u32 rec = recs + 0x40 * (u32)i, obj = Word(objs + 4 * (u32)i);
+                const u32 flags = Word(rec + 0x20);
+                // The flag is 1 while the effect is up (other classes use the word for their own), and the effect itself.
+                if (!(flags & (0x200000 | 0xE00)) || !Mem(obj + 0x9FC, 4) || Word(obj + 0x9FC) != 1 || !Mem(obj + 4, 4)) continue;
+                if (!AttachedEffects_HasEffect((u8*)(uintptr_t)obj + 0x94, 0x9AD02496u)) continue;
+                const u32 def = Word(obj + 4);                   // where it stands now (its scene node, as the player's)
+                if (!Mem(def, 0xC)) continue;
+                for (int k = 0; k < 3; k++) out[n][k] = Real(def + 4 * k);
+                n++;
+            }
+        }
+    }
+    return n;
+}
+
+BOOL PortWorldQuest(char* name, int nameSize, char* goal, int goalSize) {
+    if (nameSize > 0) name[0] = 0;
+    if (goalSize > 0) goal[0] = 0;
+    if (!gSaveSystem || fn_80222994(gSaveSystem) < 0) return FALSE;
+    const char* q = QuestLogBook_GetQuestName(NULL);
+    if (!q || !*q) return FALSE;
+    snprintf(name, (size_t)nameSize, "%s", q);
+    if (TextIdFromHash((u32)fn_80226C24(gSaveSystem)) != -1) {
+        const char* d = QuestLogBook_GetQuestDescription(NULL);
+        if (d) snprintf(goal, (size_t)goalSize, "%s", d);
+    }
+    return TRUE;
+}
+
 int PortWorldMapPath(int node, int exit, f32 (*out)[3], int max) {
     if (node < 0 || node >= sMapCount || exit < 0 || exit > 3 || max < 2) return 0;
     const u32 link = sMapLink[node][exit], from = sMapNode[node];

@@ -349,7 +349,7 @@ void Draw(const PortGx* g, void*) {
             const u8* c = t == PORT_NODE_CHALLENGE ? s.challenge : t == PORT_NODE_STOP ? s.stop : t == PORT_NODE_EXIT ? s.exit :
                           t == PORT_NODE_LANDING ? s.landing : NULL;
             if (!c) continue;
-            const f32 r = s.nodeSize * 1.25f;
+            const f32 r = s.nodeSize * 1.0f;
             bool twin = false;                                     // one mark for a point the level has twice
             for (int k = 0; k < i && !twin; k++)
                 twin = sNodes[k].type == t && fabsf(sx[k] - sx[i]) < r * 1.5f && fabsf(sy[k] - sy[i]) < r * 1.5f;
@@ -357,6 +357,24 @@ void Draw(const PortGx* g, void*) {
             if (pass == 0) Disc(sx[i], sy[i], r + 1.6f, t == PORT_NODE_LANDING ? s.outline : kRing);
             else Disc(sx[i], sy[i], r, c);
         }
+    // Quest markers: a gold badge with a "!" where someone has something for the player.
+    {
+        static f32 spots[32][2];
+        const int q = PortMapQuestSpots(sNodes, n, spots, 32);
+        static const u8 kGold[4] = {255, 196, 40, 255}, kInk[4] = {60, 34, 8, 255}, kWhite[4] = {255, 255, 255, 255};
+        const f32 r = std::max(3.0f, s.nodeSize * 1.5f);
+        for (int k = 0; k < q; k++) {
+            f32 x, y;
+            toScreen(spots[k][0], spots[k][1], &x, &y);
+            y -= r * 1.2f;                                         // above the point's own mark
+            if (!Inside(x, y, r + 1)) continue;
+            Disc(x, y, r + 1.0f, kInk);
+            Disc(x, y, r + 0.4f, kWhite);
+            Disc(x, y, r - 0.3f, kGold);
+            Rect(x - r * 0.16f, y - r * 0.62f, x + r * 0.16f, y + r * 0.18f, kInk);
+            Disc(x, y + r * 0.45f, r * 0.17f, kInk);
+        }
+    }
     // The player: an arrow the way they face, with an outline.
     f32 px, py;
     toScreen(v.pos[0], v.pos[1], &px, &py);
@@ -548,6 +566,31 @@ void PortMapTrail(const std::vector<f32>& xy, const std::vector<int>& starts, f3
             at += len;
         }
     }
+}
+
+int PortMapQuestSpots(const PortMapNode* nodes, int n, f32 (*out)[2], int max) {
+    f32 givers[64][3];
+    const int g = PortWorldQuestGivers(givers, 64);
+    int m = 0;
+    for (int i = 0; i < g && m < max; i++) {
+        f32 x = givers[i][0], y = givers[i][1], best = 6.0f * 6.0f;  // (a node within 6 game units)
+        for (int k = 0; k < n; k++) {
+            const f32 dx = nodes[k].pos[0] - givers[i][0], dy = nodes[k].pos[1] - givers[i][1], d2 = dx * dx + dy * dy;
+            if (d2 < best) { best = d2; x = nodes[k].pos[0]; y = nodes[k].pos[1]; }
+        }
+        bool twin = false;
+        for (int k = 0; k < m && !twin; k++) twin = fabsf(out[k][0] - x) < 1 && fabsf(out[k][1] - y) < 1;
+        if (twin) continue;
+        out[m][0] = x; out[m][1] = y;
+        m++;
+    }
+    static int lastCount = -1;
+    if (m != lastCount) {
+        lastCount = m;
+        PortLog("minimap: %d quest marker(s)%s", m, m ? ":" : "");
+        for (int k = 0; k < m; k++) PortLog("minimap:   quest at %.1f %.1f", out[k][0], out[k][1]);
+    }
+    return m;
 }
 
 int PortSelfTestModMap(void) {
