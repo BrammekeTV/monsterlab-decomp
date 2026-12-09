@@ -655,7 +655,7 @@ corner of the wide picture as the HUD does (*Keep the HUD at the sides*, `[displ
 | `turn` | `true`: the map turns so that the player always faces up | `false` |
 | `opacity` | all of it, 0-1 | 1 |
 | `path_width`, `node_size`, `player_size`, `border_width` | in the same pixels (0.5-8, 0-12, 2-24, 0-8); `node_size` 0 hides the points | 2, 3, 7, 1.5 |
-| `colors` | `"#RRGGBB"` or `"#RRGGBBAA"` for `panel`, `border`, `path`, `node` (a plain point), `challenge`, `stop` (a person or place to stop at), `exit`, `landing`, `player`, `outline` (around the player's arrow) | |
+| `colors` | `"#RRGGBB"` or `"#RRGGBBAA"` for `panel`, `border`, `path` (the trail's dots), `node` (unused: plain points are trail dots), `challenge`, `stop` (a person or place to stop at), `exit`, `landing`, `player`, `outline` (around the player's arrow and the trail's dots) | |
 | `levels` | per level file name (`village_level`, `swamp_level`; `PORT_MINIMAP_LOG=1` logs the names): `hide`, `range`, `rotate` | |
 | `terrain` | the level seen from above under the map (below) | shown |
 | `name`, `comment` | free text, not used | |
@@ -666,12 +666,16 @@ rest. The same picture is under the paths of I.G.O.R.'s Map screen ("The map scr
 is entered (and again when the map graph's area changes or the mods are reloaded), on a worker thread from the
 level's own file (`streams/<level>.sir`, a mod's copy first: a mod's changed level shows as changed), and kept: it
 costs nothing per frame but one more textured draw. The surface that is highest at a place wins, except geometry
-more than `ceiling` game units above the map's highest point (high roofs, tree tops, the sky); where the level has no
-geometry the panel's colour shows. The castle has no map graph, so nothing is drawn there. Meshes the level places
+more than `ceiling` game units above the map's highest point (high roofs, tree tops, the sky), unless nothing is
+under it (a cliff top: then it shows); where the level has no geometry the panel's colour shows. It is lit as the game
+lights the level: the light baked into the level's vertex colours (the village at dusk with its lamps), with a sun
+from the upper left on the slopes. See-through surfaces (water) are blended over what lies under them, as in the game. The castle has no map graph, so nothing is drawn there. Meshes the level places
 with an item are drawn where the item puts them, and a mesh without one (the village's ground) at the origin scaled by
 the mesh's own scale, as the game draws it; the picture, the paths and the marks all go through one world -> map
 mapping (world x right, world y up when the map is not turned), so the ground in the picture is under the paths. The
-paths are drawn as the game walks them: through the points each path holds between its two nodes. `"terrain"` holds:
+paths are drawn as the game walks them, through the points each path holds between its two nodes, as dotted trails:
+a dot every few pixels along the smoothed path, never one on top of another where paths meet or run side by side; the
+marked points are round, in a white ring, and a point the level has twice gets one mark. `"terrain"` holds:
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -691,23 +695,24 @@ height (`tools/mods/minimap/test_mod.py` wants most of them). `PORT_TERRAIN_MARK
 the picture under every node, where the picture's own mapping has it, so a capture shows the minimap's and the Map
 screen's marks on top of them.
 
-**Clouds over the unmodelled.** Where the level has no geometry at all, the picture shows the clouds of the
-Trouble-Scope's region map: its cloud mesh (`cloud_g` in `streams/trouble_scope_map.sir`, read from the game's
-files) seen from above, in copies turned and sized at random, faceted and lit like the level, lilac on top and in
-shade below as on the region map. They repeat as a tile, so on the Map screen they also go on beyond the picture.
-Along the level's edge they spill over the ground as far as they are tall there, by a random amount along the edge (up to three times `border`), seen through a
-little (`opacity`), with a soft shadow around them, so the edge follows the clouds rather than the level's straight
-edge. They are drawn into the picture once, on its worker thread (about 0.4 s in the village), so they cost nothing
-per frame. They need the terrain picture. `"fog"` holds:
+**Clouds over what the player never goes near.** Beyond a smooth outline around the paths the player walks (`clear`
+game units around every path, rounded so it bends like a coastline and its edge wanders a little), and over all the
+level does not model, the picture is covered by cumulus clouds seen from above: puffs, big ones deep in and small ones
+at the edge (which reach at most `border` over the clear part), lit from the upper left from `color` to `shadow`, with
+a soft shadow on the ground. The outline comes from the level's own map graph, so it works on every level with no
+setting. The puffs repeat as a tile, so on the Map screen they go on beyond the picture. They are drawn into the
+picture once, on its worker thread (about 0.3-0.5 s in the village), so they cost nothing per frame. They need the
+terrain picture. `"fog"` holds:
 
 | Key | Meaning | Default |
 |---|---|---|
 | `show` | `true` / `false`: draw them | `true` |
-| `scale` | the clouds' size in game units (1-40) | 18 |
-| `border` | game units the clouds spill over the ground's edge, on average (it varies along the edge) (0-20) | 7 |
-| `opacity` | over the ground, 0-1 (what is not modelled is always hidden) | 0.9 |
-| `color` | lit, `"#RRGGBB"` | `"#ECE7F4"` |
-| `shadow` | in shade, `"#RRGGBB"` | `"#68648A"` |
+| `clear` | game units kept clear around every path (2-40), rounded; nothing comes within 0.7 of it | 11 |
+| `scale` | the big puffs' size in game units (1-40) | 8 |
+| `border` | game units the puffs may reach over the clear part (0-20) | 2.2 |
+| `opacity` | over the ground, 0-1 (what is not modelled is always hidden) | 1 |
+| `color` | lit, `"#RRGGBB"` | `"#F6F4FA"` |
+| `shadow` | in shade, `"#RRGGBB"` | `"#706E91"` |
 
 An unknown key or a value out of range makes the port skip the file, with the line and column in the log. When two
 mods have a `minimap.json`, the later one in the load order is used. The player can switch the minimap off and pick
@@ -738,8 +743,9 @@ built from general pieces that another such feature can use too (`include/port/p
   `PortWorldMapPath` gives the shape of a path out of a node: the points the game walks through in straight lines
   (`PathFollowStep`) from that node to the neighbour, so a path that bends on the level is drawn bent.
   `PortTerrainHeight` gives the top surface's height of the picture at a world point.
-- **Clouds** (`PortTerrainAsk::cloud*`, `PortTerrainCloud`): the terrain picture can draw the Trouble-Scope's clouds
-  where the level has no geometry; `PortTerrainCloud` gives their colour at a world point beyond the picture.
+- **Clouds** (`PortTerrainAsk::cloud*`, `keep`, `PortTerrainCloud`): the terrain picture can cover all but a smooth
+  area around the given path segments (`keep`) with clouds; `PortTerrainCloud` gives their colour at a world point
+  beyond the picture.
 
 All of these only read the game's memory, and a run without mods adds no overlay.
 

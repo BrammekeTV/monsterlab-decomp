@@ -34,9 +34,9 @@ const f32 kPanSpeed = 4.0f;            // picture pixels a frame while the D-pad
 struct Look {
     COLORREF panel, grid, path, node, challenge, stop, exit, landing, player, outline, text, dim;
 };
-const Look kLook = {RGB(20, 26, 38),   RGB(34, 44, 62),   RGB(150, 178, 200), RGB(150, 178, 200),
+const Look kLook = {RGB(20, 26, 38),   RGB(34, 44, 62),   RGB(255, 250, 235), RGB(150, 178, 200),
                     RGB(90, 210, 255), RGB(255, 217, 74), RGB(124, 255, 124), RGB(255, 255, 255),
-                    RGB(255, 90, 60),  RGB(0, 0, 0),      RGB(236, 226, 196), RGB(140, 150, 166)};
+                    RGB(255, 90, 60),  RGB(30, 26, 22),   RGB(236, 226, 196), RGB(140, 150, 166)};
 
 struct State {
     bool open = false;
@@ -160,15 +160,30 @@ u32 Class(u32 type) {
     return 0;
 }
 
+// A filled disc with no outline.
+void Disc(COLORREF c, int x, int y, int r) {
+    HPEN pen = (HPEN)GetStockObject(NULL_PEN);
+    HBRUSH brush = CreateSolidBrush(c);
+    HGDIOBJ op = SelectObject(sM.dc, pen), ob = SelectObject(sM.dc, brush);
+    Ellipse(sM.dc, x - r, y - r, x + r + 1, y + r + 1);
+    SelectObject(sM.dc, op);
+    SelectObject(sM.dc, ob);
+    DeleteObject(brush);
+}
+
+// A marked point: a disc of its colour in a white ring (a landing, white itself: a dark one).
 void Mark(u32 cls, int x, int y, f32 scale) {
-    const int r = (int)(5 * kSS * scale);
+    const int r = (int)(4.5f * kSS * scale);
+    COLORREF c;
     switch (cls) {
-        case PORT_NODE_CHALLENGE: Shape(kLook.challenge, kLook.outline, 1.2f, 2, x, y, r); break;
-        case PORT_NODE_EXIT: Shape(kLook.exit, kLook.outline, 1.2f, 2, x, y, r); break;
-        case PORT_NODE_LANDING: Shape(kLook.landing, kLook.outline, 1.2f, 1, x, y, r * 4 / 5); break;
-        case PORT_NODE_STOP: Shape(kLook.stop, kLook.outline, 1.2f, 1, x, y, r * 4 / 5); break;
-        default: Shape(kLook.node, kLook.node, 1, 0, x, y, (int)(2 * kSS * scale)); break;
+        case PORT_NODE_CHALLENGE: c = kLook.challenge; break;
+        case PORT_NODE_EXIT: c = kLook.exit; break;
+        case PORT_NODE_LANDING: c = kLook.landing; break;
+        case PORT_NODE_STOP: c = kLook.stop; break;
+        default: return;                                           // plain points: the trail's dots show them
     }
+    Disc(cls == PORT_NODE_LANDING ? kLook.outline : RGB(255, 255, 255), x, y, r + (int)(1.6f * kSS * scale));
+    Disc(c, x, y, r);
 }
 
 void Arrow(int x, int y, f32 dirRad, f32 size) {
@@ -333,6 +348,8 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
 
     // Paths, then points, then the player.
     const f32 markScale = std::min(1.3f, std::max(0.8f, sqrtf(sM.zoom)));
+    std::vector<f32> xy, dots;
+    std::vector<int> starts;
     for (int i = 0; i < n; i++)
         for (int k = 0; k < 4; k++) {
             const int j = nodes[i].next[k];
@@ -344,22 +361,32 @@ void Draw(const PortWorldView& w, const PortMapNode* nodes, int n) {
                 m = 2;
                 for (int c = 0; c < 3; c++) { pts[0][c] = nodes[i].pos[c]; pts[1][c] = nodes[j].pos[c]; }
             }
-            POINT line[16];
+            starts.push_back((int)(xy.size() / 2));
             for (int q = 0; q < m; q++) {
                 int x, y;
                 v.To(pts[q][0], pts[q][1], &x, &y);
-                line[q].x = x; line[q].y = y;
+                xy.insert(xy.end(), {(f32)x, (f32)y});
             }
-            Polyline(kLook.path, 2.5f, line, m);
         }
-    for (int pass = 0; pass < 2; pass++)          // plain nodes first, so the marked ones are on top
-        for (int i = 0; i < n; i++) {
-            const u32 cls = Class(nodes[i].type);
-            if ((cls != 0) != (pass == 1)) continue;
-            int x, y;
-            v.To(nodes[i].pos[0], nodes[i].pos[1], &x, &y);
-            Mark(cls, x, y, markScale);
-        }
+    starts.push_back((int)(xy.size() / 2));
+    // Dotted trails: a cream dot in a dark ring every few pixels, none on top of another.
+    const f32 dot = 2.2f * kSS * markScale;
+    PortMapTrail(xy, starts, dot * 4.2f, &dots);
+    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(kLook.outline, (int)dots[k], (int)dots[k + 1], (int)(dot + 0.7f * kSS));
+    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(kLook.path, (int)dots[k], (int)dots[k + 1], (int)dot);
+    std::vector<POINT> marked;                                     // one mark for a point the level has twice
+    for (int i = 0; i < n; i++) {
+        const u32 cls = Class(nodes[i].type);
+        if (!cls) continue;
+        int x, y;
+        v.To(nodes[i].pos[0], nodes[i].pos[1], &x, &y);
+        bool twin = false;
+        const int close = (int)(7 * kSS * markScale);
+        for (const POINT& p : marked) twin = twin || (abs(p.x - x) < close && abs(p.y - y) < close && p.x >= 0);
+        if (twin) continue;
+        marked.push_back({x, y});
+        Mark(cls, x, y, markScale);
+    }
     if (w.hasPlayer) {
         int x, y;
         v.To(w.pos[0], w.pos[1], &x, &y);

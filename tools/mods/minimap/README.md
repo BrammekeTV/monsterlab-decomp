@@ -21,9 +21,10 @@ it on and says how it looks.
 
 ## What it shows, and when
 
-- **Paths**: the links between the level's map nodes (the points the player stops at and turns at).
-- **Points**: a challenge (a minigame projector: light blue diamond), a stop (a person to talk to or a place with a
-  prompt: yellow square), an exit (green diamond), the landing point (white square), other nodes as small dots.
+- **Paths**: the links between the level's map nodes (the points the player stops at and turns at), as dotted
+  trails: smoothed, a dot every few pixels, never two on top of each other.
+- **Points**: round marks in a white ring: a challenge (a minigame projector: light blue), a stop (a person to talk to
+  or a place with a prompt: yellow), an exit (green), the landing point (white, in a dark ring).
 - **You**: a red arrow with a black outline, pointing the way your monster faces.
 
 Shown while you walk a level's map: the village and the towns, the swamp and the other levels. Hidden in battles,
@@ -78,7 +79,8 @@ Under the paths the minimap shows the level itself: the port draws the level's g
 orthographic camera into a picture, once when the level is entered (and again when the map graph's area changes),
 on a worker thread from the level's own file, and keeps it. The minimap shows the part around you, turning with the
 map; I.G.O.R.'s Map screen shows all of it under its paths. Geometry more than `ceiling` above the map's highest
-point is left out, so high roofs and tree tops do not hide the paths. The picture and the paths share one world ->
+point is left out, so high roofs and tree tops do not hide the paths (unless nothing is under them). It is lit as the
+game lights the level (its baked vertex light), and water is blended over what lies under it. The picture and the paths share one world ->
 map mapping, and the paths are drawn through the points the game walks between two nodes, so they bend where the
 walk bends and lie on the ground the picture shows. Every key may be left out.
 
@@ -99,21 +101,23 @@ look without playing: `PORT_TERRAIN_TEST="village_level -70 -30 54 99 25" PORT_T
 the picture's ground matches); `PORT_TERRAIN_MARK=1` draws a magenta cross into the picture under every node, to see
 the map's marks land on them.
 
-### `fog`: clouds over the unmodelled
+### `fog`: clouds over what you never go near
 
-Where the level has no geometry at all, the picture shows the clouds of the Trouble-Scope's region map: the game's own
-cloud mesh seen from above, lilac on top and in shade below. Along the level's edge they spill over the ground by a random amount,
-so the edge wanders and follows the clouds. They are drawn into the picture once and cost nothing per
-frame; on I.G.O.R.'s Map screen they go on beyond the picture. They need `terrain`. Every key may be left out.
+Beyond a smooth outline around the paths (`clear` game units around each, rounded), and over all the level does not
+model, cumulus clouds seen from above cover the picture: big puffs deep in, small ones at the edge, lit from the upper
+left, with a soft shadow on the ground. The outline comes from the level's map graph, so every level gets one. They are
+drawn into the picture once and cost nothing per frame; on I.G.O.R.'s Map screen they go on beyond the picture. They
+need `terrain`. Every key may be left out.
 
 | Key | Type | Range | Default | Meaning |
 |---|---|---|---|---|
 | `show` | bool | | `true` | draw them |
-| `scale` | number | 1-40 | 18 | the clouds' size in game units |
-| `border` | number | 0-20 | 7 | game units the clouds spill over the ground's edge, on average (it varies along the edge) |
-| `opacity` | number | 0-1 | 0.9 | over the ground (what is not modelled is always hidden) |
-| `color` | string | | `"#ECE7F4"` | lit |
-| `shadow` | string | | `"#68648A"` | in shade |
+| `clear` | number | 2-40 | 11 | game units kept clear around every path (nothing of the clouds comes within 0.7 of it) |
+| `scale` | number | 1-40 | 8 | the big puffs' size in game units |
+| `border` | number | 0-20 | 2.2 | game units puffs may reach over the clear part |
+| `opacity` | number | 0-1 | 1 | over the ground (what is not modelled is always hidden) |
+| `color` | string | | `"#F6F4FA"` | lit |
+| `shadow` | string | | `"#706E91"` | in shade |
 
 Sizes and widths are in pixels of the 640 x 480 screen. The level names are the level files' names without `.sir`;
 `PORT_MINIMAP_LOG=1` logs the level the player is in and why the map is shown or hidden.

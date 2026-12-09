@@ -9,7 +9,7 @@ top-right corner of the picture where the port puts it (at 16:9: at the edge of 
 level's top-down picture was made and fills the square with many colours, the picture lines up with the paths (its
 ground under the map's nodes and under the points the paths go through is at their height: the port's "terrain fits"
 line), the paths have points between their nodes (they are drawn as the game walks them), clouds cover the
-unmodelled part of the picture only, and the run without mods has
+picture but the part around the paths, and the run without mods has
 none of it there. Pictures and logs go to a temporary folder (--keep keeps it; they show the
 game: never commit them). Needs the game data (MONSTERLAB_DATA or orig/RM7P4F) and Pillow. About two minutes.
 """
@@ -95,11 +95,11 @@ def main():
         # Clouds over what the village does not model: drawn, over part of the picture only.
         m = re.search(r"terrain: village_level: clouds over (\d+)% of the picture", log)
         if not m:
-            bad.append(f"{tag}: no clouds were drawn over the unmodelled area")
+            bad.append(f"{tag}: no clouds were drawn")
         else:
             print(f"{tag}: clouds over {m[1]}% of the picture")
-            if not 10 <= int(m[1]) <= 85 or "Trouble-Scope's clouds: " not in log:
-                bad.append(f"{tag}: clouds over {m[1]}% of the picture: expected only the unmodelled part, with the Trouble-Scope's cloud mesh")
+            if not 30 <= int(m[1]) <= 97:
+                bad.append(f"{tag}: clouds over {m[1]}% of the picture: expected all but the part around the paths")
         if "terrain: village_level:" in log and n >= 800:
             colours = len(set(Image.open(shot).convert("RGB").crop((bx[0] + 8, bx[1] + 8, bx[2] - 8, bx[1] + 200)).getdata()))
             print(f"{tag}: {colours} colours inside the square")

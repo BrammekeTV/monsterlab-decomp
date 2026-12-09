@@ -131,6 +131,7 @@ bool PortMapParse(const char* text, const char* mod, PortMapStyle* out, std::str
             PortMapFog& f = s.fog;
             Object(r, [&](const std::string& fk) {
                 if (fk == "show") Bool(r, &f.show);
+                else if (fk == "clear") Range(r, &f.clear, 2, 40, "\"clear\": 2 to 40 game units");
                 else if (fk == "scale") Range(r, &f.scale, 1, 40, "\"scale\": 1 to 40 game units");
                 else if (fk == "border") Range(r, &f.border, 0, 20, "\"border\": 0 to 20 game units");
                 else if (fk == "opacity") Range(r, &f.opacity, 0, 1, "\"opacity\": 0 to 1");
@@ -224,12 +225,14 @@ void Line(f32 ax, f32 ay, f32 bx, f32 by, f32 w, const u8* c) {
     Tri(x0 + nx, y0 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny, c);
 }
 bool Inside(f32 x, f32 y, f32 r) { return x - r >= sBox[0] && x + r <= sBox[2] && y - r >= sBox[1] && y + r <= sBox[3]; }
-void Diamond(f32 x, f32 y, f32 r, const u8* c) {
+void Disc(f32 x, f32 y, f32 r, const u8* c) {
     if (!Inside(x, y, r)) return;
-    Tri(x, y - r, x + r, y, x, y + r, c);
-    Tri(x, y - r, x, y + r, x - r, y, c);
+    const int n = r < 3 ? 8 : 14;
+    for (int i = 0; i < n; i++) {
+        const f32 a0 = 6.2831853f * i / n, a1 = 6.2831853f * (i + 1) / n;
+        Tri(x, y, x + cosf(a0) * r, y + sinf(a0) * r, x + cosf(a1) * r, y + sinf(a1) * r, c);
+    }
 }
-void Square(f32 x, f32 y, f32 r, const u8* c) { if (Inside(x, y, r)) Rect(x - r, y - r, x + r, y + r, c); }
 
 const PortMapLevel* LevelOf(const char* level) {
     for (size_t i = sStyle.levels.size(); i-- > 0;) if (sStyle.levels[i].level == level) return &sStyle.levels[i];
@@ -308,32 +311,44 @@ void Draw(const PortGx* g, void*) {
     };
     static f32 sx[1024], sy[1024];
     for (int i = 0; i < n; i++) toScreen(sNodes[i].pos[0], sNodes[i].pos[1], &sx[i], &sy[i]);
-    for (int i = 0; i < n; i++)                                    // each path once, through the points the game walks
+    // The paths as dotted trails, through the points the game walks; then the marked points over them.
+    static std::vector<f32> xy, dots;
+    static std::vector<int> starts;
+    xy.clear(); starts.clear();
+    for (int i = 0; i < n; i++)
         for (int e = 0; e < 4; e++) {
             const int j = sNodes[i].next[e];
             if (j <= i) continue;
             f32 pts[16][3];
-            const int m = PortWorldMapPath(i, e, pts, 16);
-            if (m < 2) { Line(sx[i], sy[i], sx[j], sy[j], s.pathWidth, s.path); continue; }
-            f32 ax = sx[i], ay = sy[i];
-            for (int k = 1; k < m; k++) {
+            int m = PortWorldMapPath(i, e, pts, 16);
+            starts.push_back((int)(xy.size() / 2));
+            if (m < 2) { xy.insert(xy.end(), {sx[i], sy[i], sx[j], sy[j]}); continue; }
+            for (int k = 0; k < m; k++) {
                 f32 bx, by;
-                if (k == m - 1) { bx = sx[j]; by = sy[j]; } else toScreen(pts[k][0], pts[k][1], &bx, &by);
-                Line(ax, ay, bx, by, s.pathWidth, s.path);
-                if (k < m - 1) Square(bx, by, s.pathWidth * 0.5f, s.path);   // a joint without a notch
-                ax = bx; ay = by;
+                if (k == 0) { bx = sx[i]; by = sy[i]; } else if (k == m - 1) { bx = sx[j]; by = sy[j]; } else toScreen(pts[k][0], pts[k][1], &bx, &by);
+                xy.insert(xy.end(), {bx, by});
             }
         }
-    for (int i = 0; i < n; i++) {
-        const u32 t = sNodes[i].type;
-        const f32 r = s.nodeSize;
-        if (r <= 0) break;
-        if (t == PORT_NODE_CHALLENGE) Diamond(sx[i], sy[i], r * 1.6f, s.challenge);
-        else if (t == PORT_NODE_STOP) Square(sx[i], sy[i], r * 1.1f, s.stop);
-        else if (t == PORT_NODE_EXIT) Diamond(sx[i], sy[i], r * 1.6f, s.exit);
-        else if (t == PORT_NODE_LANDING) Square(sx[i], sy[i], r * 1.1f, s.landing);
-        else Square(sx[i], sy[i], r * 0.5f, s.node);
-    }
+    starts.push_back((int)(xy.size() / 2));
+    const f32 dot = s.pathWidth * 0.75f;
+    PortMapTrail(xy, starts, dot * 4.2f, &dots);
+    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(dots[k], dots[k + 1], dot + 0.6f, s.outline);
+    for (size_t k = 0; k + 1 < dots.size(); k += 2) Disc(dots[k], dots[k + 1], dot, s.path);
+    static const u8 kRing[4] = {255, 255, 255, 255};
+    for (int pass = 0; pass < 2 && s.nodeSize > 0; pass++)
+        for (int i = 0; i < n; i++) {
+            const u32 t = sNodes[i].type;
+            const u8* c = t == PORT_NODE_CHALLENGE ? s.challenge : t == PORT_NODE_STOP ? s.stop : t == PORT_NODE_EXIT ? s.exit :
+                          t == PORT_NODE_LANDING ? s.landing : NULL;
+            if (!c) continue;
+            const f32 r = s.nodeSize * 1.25f;
+            bool twin = false;                                     // one mark for a point the level has twice
+            for (int k = 0; k < i && !twin; k++)
+                twin = sNodes[k].type == t && fabsf(sx[k] - sx[i]) < r * 1.5f && fabsf(sy[k] - sy[i]) < r * 1.5f;
+            if (twin) continue;
+            if (pass == 0) Disc(sx[i], sy[i], r + 1.6f, t == PORT_NODE_LANDING ? s.outline : kRing);
+            else Disc(sx[i], sy[i], r, c);
+        }
     // The player: an arrow the way they face, with an outline.
     f32 px, py;
     toScreen(v.pos[0], v.pos[1], &px, &py);
@@ -443,9 +458,23 @@ void AskTerrain(void) {
     ask.maxSize = (u32)t.size;
     ask.brightness = t.brightness;
     const PortMapFog& f = sStyle.fog;
+    static std::vector<f32> keep;                               // the paths as walked, for the clouds' clear part
+    keep.clear();
     if (f.show && f.opacity > 0) {
-        ask.cloudScale = f.scale; ask.cloudBorder = f.border; ask.cloudOpacity = f.opacity;
+        ask.cloudScale = f.scale; ask.cloudBorder = f.border; ask.cloudOpacity = f.opacity; ask.cloudClear = f.clear;
         memcpy(ask.cloudColor, f.color, 4); memcpy(ask.cloudShadow, f.shadow, 4);
+        for (int i = 0; i < n; i++)
+            for (int e = 0; e < 4; e++) {
+                const int j = nodes[i].next[e];
+                if (j < 0 || j >= n || j < i) continue;
+                f32 pts[16][3];
+                int m = PortWorldMapPath(i, e, pts, 16);
+                if (m < 2) { m = 2; memcpy(pts[0], nodes[i].pos, 12); memcpy(pts[1], nodes[j].pos, 12); }
+                for (int k = 1; k < m; k++) keep.insert(keep.end(), {pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]});
+            }
+        for (int i = 0; i < n; i++) keep.insert(keep.end(), {nodes[i].pos[0], nodes[i].pos[1], nodes[i].pos[0], nodes[i].pos[1]});
+        ask.keep = keep.data();
+        ask.keepCount = (u32)(keep.size() / 4);
     }
     PortTerrainRequest(&ask);
     CheckTerrain(v.level, nodes, n);
@@ -463,18 +492,68 @@ void PortModMapReload(void) { sRead = false; PortTerrainForget(); }
 const char* PortModMapMod(void) { return sHave ? sStyle.mod.c_str() : NULL; }
 const PortMapStyle* PortModMapStyle(void) { return sHave ? &sStyle : NULL; }
 
+void PortMapTrail(const std::vector<f32>& xy, const std::vector<int>& starts, f32 gap, std::vector<f32>* dots) {
+    dots->clear();
+    if (gap <= 0) return;
+    std::vector<f32> line, next;
+    auto Place = [&](f32 x, f32 y) {
+        const f32 near2 = gap * gap * 0.64f;
+        for (size_t k = 0; k + 1 < dots->size(); k += 2) {
+            const f32 dx = (*dots)[k] - x, dy = (*dots)[k + 1] - y;
+            if (dx * dx + dy * dy < near2) return;
+        }
+        dots->insert(dots->end(), {x, y});
+    };
+    // The lines' ends first (the points), so trails meeting there share one dot.
+    for (size_t l = 0; l + 1 < starts.size(); l++) {
+        const int a = starts[l], b = starts[l + 1];
+        if (b - a < 2) continue;
+        Place(xy[2 * a], xy[2 * a + 1]);
+        Place(xy[2 * (b - 1)], xy[2 * (b - 1) + 1]);
+    }
+    for (size_t l = 0; l + 1 < starts.size(); l++) {
+        const int a = starts[l], b = starts[l + 1];
+        if (b - a < 2) continue;
+        line.assign(xy.begin() + 2 * a, xy.begin() + 2 * b);
+        for (int it = 0; it < 2 && line.size() >= 6; it++) {     // smoothed (Chaikin), the ends kept
+            next.assign(line.begin(), line.begin() + 2);
+            for (size_t k = 0; k + 3 < line.size(); k += 2) {
+                const f32 ax = line[k], ay = line[k + 1], bx = line[k + 2], by = line[k + 3];
+                next.insert(next.end(), {ax * 0.75f + bx * 0.25f, ay * 0.75f + by * 0.25f, ax * 0.25f + bx * 0.75f, ay * 0.25f + by * 0.75f});
+            }
+            next.insert(next.end(), line.end() - 2, line.end());
+            line.swap(next);
+        }
+        // Evenly along it: the dots' spacing fitted to its length, so its two ends get dots of their own.
+        f32 total = 0;
+        for (size_t k = 0; k + 3 < line.size(); k += 2) total += hypotf(line[k + 2] - line[k], line[k + 3] - line[k + 1]);
+        const int count = std::max(1, (int)floorf(total / gap + 0.5f));
+        const f32 step = total / count;
+        f32 want = step, at = 0;
+        for (size_t k = 0; k + 3 < line.size() && want < total - step * 0.5f; k += 2) {
+            const f32 len = hypotf(line[k + 2] - line[k], line[k + 3] - line[k + 1]);
+            while (want <= at + len && want < total - step * 0.5f) {
+                const f32 t = len > 0 ? (want - at) / len : 0;
+                Place(line[k] + (line[k + 2] - line[k]) * t, line[k + 1] + (line[k + 3] - line[k + 1]) * t);
+                want += step;
+            }
+            at += len;
+        }
+    }
+}
+
 int PortSelfTestModMap(void) {
     PortMapStyle s;
     std::string error;
     bool ok = PortMapParse("{\"format\": 1, \"corner\": \"bottom-left\", \"size\": 100, \"view\": \"fit\", \"turn\": true,"
                            " \"colors\": {\"panel\": \"#10203080\", \"player\": \"#FF0000\"},"
                            " \"terrain\": {\"show\": false, \"zoom\": 2, \"size\": 256, \"ceiling\": 10},"
-                           " \"fog\": {\"scale\": 4, \"border\": 2, \"shadow\": \"#808080\"},"
+                           " \"fog\": {\"scale\": 4, \"border\": 2, \"clear\": 12, \"shadow\": \"#808080\"},"
                            " \"levels\": {\"village_level\": {\"range\": 30, \"rotate\": 90}, \"castle_hall\": {\"hide\": true}}}", "m", &s, &error);
     ok = ok && s.corner == PORT_MINIMAP_BOTTOM_LEFT && s.size == 100 && s.fit && s.turn && s.panel[3] == 0x80 && s.player[0] == 255 &&
          s.player[3] == 255 && s.levels.size() == 2 && s.levels[0].range == 30 && s.levels[0].rotate == 90 && s.levels[1].hide &&
          !s.terrain.show && s.terrain.zoom == 2 && s.terrain.size == 256 && s.terrain.ceiling == 10 && s.terrain.margin == 30 &&
-         s.fog.show && s.fog.scale == 4 && s.fog.border == 2 && s.fog.shadow[0] == 0x80 && s.fog.opacity > 0.89f;
+         s.fog.show && s.fog.scale == 4 && s.fog.border == 2 && s.fog.shadow[0] == 0x80 && s.fog.clear == 12 && s.fog.opacity == 1;
     PortMapStyle t;
     std::string e2;
     ok = ok && !PortMapParse("{\"format\": 1, \"size\": 900}", "m", &t, &e2) && !PortMapParse("{\"corner\": \"top-left\"}", "m", &t, &e2) &&

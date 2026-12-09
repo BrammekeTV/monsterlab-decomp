@@ -37,7 +37,7 @@ RANGES = {"size": (64, 200), "margin": (0, 60), "range": (2, 500), "rotate": (-3
           "path_width": (0.5, 8), "node_size": (0, 12), "player_size": (2, 24), "border_width": (0, 8)}
 TERRAIN = {"zoom": (0.5, 16), "size": (64, 1024), "margin": (0, 500), "ceiling": (0, 1000), "opacity": (0, 1),
            "brightness": (0.25, 3)}
-FOG = {"scale": (1, 40), "border": (0, 20), "opacity": (0, 1)}
+FOG = {"clear": (2, 40), "scale": (1, 40), "border": (0, 20), "opacity": (0, 1)}
 
 
 def check(m):
