@@ -87,6 +87,9 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
                                          std::string* error);
 // The window (on) draws the room's glow one frame per tool frame; a headless picture (off) all at once.
 void MtGameViewInteractive(bool on);
+// A level's fog, as Fog_ApplyRecord sets it from the zone's slot (ZoneLightAppend: +0x30 colour, +0x40 / +0x44 range):
+// red, green, blue, alpha, start, end; NULL: none.
+void MtGameViewSetFog(const f32* fog);
 // Around the tool's draw of its window: the shared picture's keyed mutex.
 void MtGameViewSyncBegin(void);
 void MtGameViewSyncEnd(void);

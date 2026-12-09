@@ -108,7 +108,13 @@ void GXSetTevDirect(s32 stage);
 void GXSetNumIndStages(s32 count);
 void GXFlush(void);
 HANDLE PortGfxSharePicture(f32* uv);
-void fn_8016FB20(u8* camera);                                         // 0x8016FB20: makes a camera current (axes, projection, view, frustum)
+void fn_8016FB20(u8* camera);                                         // 0x8016FB20: makes a camera current (axes, projection, view)
+void fn_8016E304(u8* camera);                                         // 0x8016E304: the camera's frustum corners and planes (+0x120, +0xC0)
+void RendSetFog(const f32* colour, f32 start, f32 end);                // 0x8015150C: the fog's colour and range
+void GX_SendFogRange(void);                                           // 0x80151264
+void Fog_EnableOnce(void);                                            // 0x801514D4
+void Fog_Disable(void);                                               // 0x801514F0
+extern u8 gFogEnabled;                                                // 0x805FB524
 void SgLights_Accumulate(u8* list);                                   // 0x80184604: a scene list's ambient and directional lights
 void fn_80185A64(u8* list, s32 bloom);                                // 0x80185A64: draws a scene list (culling, lights per item, the draw queue)
 extern s32 gCameraStackDepth;                                         // 0x805FB600
@@ -588,6 +594,14 @@ static ViewKey sLastKey;
 static bool sHaveKey, sInteractive;
 static int sSettle;              // frames still to draw after a change while the room's glow becomes steady
 void MtGameViewInteractive(bool on) { sInteractive = on; }
+static bool sFogOn;
+static f32 sFog[6];
+void MtGameViewSetFog(const f32* fog) {
+    const bool on = fog != NULL;
+    if (on != sFogOn || (on && memcmp(fog, sFog, sizeof(sFog)) != 0)) sHaveKey = false;   // draw again
+    sFogOn = on;
+    if (on) memcpy(sFog, fog, sizeof(sFog));
+}
 
 // The picture on the tool's device: the renderer's shared copy (PortGfxSharePicture), else read back and uploaded.
 static struct {
@@ -810,8 +824,15 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     Bp(0x20000000u | 342 | (342 << 12));
     Bp(0x21000000u | (342 + 479) | ((342 + 639) << 12));   // bottom, right
     Bp(0x59000000u | 171 | (171 << 10));
-    Bp(0x4F000000u | (dark ? 0 : 0x1C));              // clear colour (a, r), (g, b): the tool's dark grey; black under
-    Bp(0x50000000u | (dark ? 0 : (0x1E << 8) | 0x24));  // the exposure, which would lift the grey with the model
+    // Clear colour (a, r), (g, b): the tool's dark grey; black under the exposure, which would lift the grey with the
+    // model; a level with fog: the fog's colour, as far away as the fog goes (the game's sky beyond it is fog too).
+    u32 clear = dark ? 0 : 0x1C1E24;
+    if (sFogOn && gameScene) {
+        auto c8 = [](f32 v) { return (u32)(v <= 0 ? 0 : v >= 1 ? 255 : v * 255.0f); };
+        clear = c8(sFog[0]) << 16 | c8(sFog[1]) << 8 | c8(sFog[2]);
+    }
+    Bp(0x4F000000u | (clear >> 16 & 0xFF));
+    Bp(0x50000000u | (clear & 0xFFFF));
     Bp(0x51000000u | 0xFFFFFF);
     Copy(true);
     Cp(0x30, 0); Cp(0x40, 0);
@@ -913,6 +934,13 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         u64 fat = MtProfNow();
         if (adapt) SetExposure(frame + 1 < frames ? 1.0f : sLevelExposure >= 0 ? sLevelExposure : 1.0f);
         SdkDefaults();                                // the end of a scene leaves its own state
+        // The state a game frame starts with (RendBeginFrame, fn_80150148): with it the shadow flags the materials'
+        // draws keep (gGXShadowFlags, gGXShadowMask) start over, so a type 0 material sets up its lit colour channel
+        // again (fn_80177940) instead of keeping what the last frame's draws left.
+        gPendingRenderMode = 1;
+        fn_80150148();
+        Xf1(0x1009, 1); Xf1(0x103F, 1);               // one colour channel, one texture coordinate (RendBeginFrame): a type 0
+                                                      // material's draw does not set them, it lights the channel there is
         frameStart();
         if (gameScene) {
             // A level: the game's own draw of its scene lists, from a camera of its own (fn_8016FB20: billboard axes,
@@ -944,12 +972,18 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             if (!gPadRegTable) gPadRegTable = noPad;
             const s32 keepDepth = gCameraStackDepth;
             void* keepCam = gCurrentCamera;
+            fn_8016E304(cam);                         // its frustum, which the scene list's culling reads (as camera.cpp does)
             fn_8016FB20(cam);
+            if (sFogOn) {                             // the zone's fog (Fog_ApplyRecord), from the camera's near and far planes
+                RendSetFog(sFog, sFog[4], sFog[5]);
+                if (gFogEnabled) GX_SendFogRange(); else Fog_EnableOnce();
+            }
             for (u32 list : sSceneLists) {
                 SgLights_Accumulate((u8*)(uintptr_t)list);
                 fn_80185A64((u8*)(uintptr_t)list, 0);
                 GXFlush();
             }
+            Fog_Disable();                            // the end of the scene and the tool's other views have none
             gCameraStackDepth = keepDepth;
             gCurrentCamera = keepCam;
             gSgMem = (u8*)keepMem;
