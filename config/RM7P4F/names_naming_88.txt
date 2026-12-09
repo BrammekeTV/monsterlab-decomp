@@ -1,0 +1,11 @@
+# naming_88: names from reading the code/asm (old new  # evidence)
+fn_801BA3C4 NodePoolHolder_Init  # allocates 0x2C bytes and sets them up with NodePool_Construct; called by GameSession_Start
+fn_801BA424 NodePoolHolder_Release  # frees the pool's blocks (NodePool_FreeBlocks) and the buffer; called by GameSession_Shutdown
+fn_801BA470 NodePool_FreeItemVisitor  # list visitor callback that removes the item with NodePool_FreeItem and returns 1 to continue
+fn_80199100 UIParticleEffect_ReleaseIfDone  # runs UIParticleEffect_Release when the effect is in state 2 with sub-state 3
+Battle_800F4FB0 AttackSequence_RumbleAndRefreshHud  # called by AttackSequence_Update: one-second TimedRumble while the battle state is not ready, then CombatHud_RefreshFighters
+fn_80010FF4 DiscErrorTimer_StaticInit  # static initialiser: fills the float block and calls TimeStamp_SetNow on sDiscErrorTimer
+fn_8018A3EC AnimActor_Construct  # runs AnimActor_InitSlots on the object and returns it
+fn_8015A2E8 Image_RowsToTilesAndFlush  # clears the rows flag, calls Image_RowsToTiles and flushes the cache range of the image data
+fn_8022C2BC Save_AddFieldRepairCount  # adds to the counter at +0x9F8 and unlocks the badges 0x49-0x4B it reaches; called by SetPerformFieldRepair
+fn_801F5E50 World_GetPlayerPositionPlusZ  # copies the position from the gWorldState pointer chain and adds dz to the third component; called by CIFixedPlayerTracking_DJ1_Update

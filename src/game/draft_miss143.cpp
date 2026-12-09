@@ -13,7 +13,7 @@ extern "C" {
 }
 
 // C++ linkage, as in small_8015.cpp which defines them.
-void fn_8015A2E8(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
+void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
 
 extern "C" {
 u8*   GetGlobalSettings(void);
@@ -130,7 +130,7 @@ void Palette_ConvertTables(void) {
             o[2] = (u8)(x >> 8);
             o[3] = (u8)(x >> 16);
         }
-        fn_8015A2E8(block, 0, 1);
+        Image_RowsToTilesAndFlush(block, 0, 1);
         block += 0x20;
     }
 }

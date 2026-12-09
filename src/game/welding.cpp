@@ -76,7 +76,7 @@ u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
 u8*   Image_Lock(u8* p);                                // 0x8015A340
 }
 
-void  fn_8015A2E8(u8* p, u32 unused4, u32 flush);               // 0x8015A2E8 (C++ linkage)
+void  Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);               // 0x8015A2E8 (C++ linkage)
 
 void  Image_Unlock(u8* p, u32 flush);                            // 0x8015A368 (C++ linkage)
 
@@ -804,7 +804,7 @@ s32 WeldingPlate_ClassifyTexture(u8* p) {
             row++;
         }
     }
-    fn_8015A2E8(p, 0, 1);
+    Image_RowsToTilesAndFlush(p, 0, 1);
     return count;
 }
 
@@ -904,8 +904,8 @@ void WeldingPlate_StampMask(u8* self, u8* rect, u8* flag, s32* state) {
             }
         }
     }
-    fn_8015A2E8(srcImg, 0, 0);
-    fn_8015A2E8(dstImg, 0, 1);
+    Image_RowsToTilesAndFlush(srcImg, 0, 0);
+    Image_RowsToTilesAndFlush(dstImg, 0, 1);
 }
 
 // 0x8007A8D0
@@ -1348,7 +1348,7 @@ void WeldLightingStop(u8* arg0) {
 
 // 0x8007C50C
 // Clears bits 0xDD of every byte of the cell table at +0x24 (table base from fn_8015A210),
-// then flags the table dirty through fn_8015A2E8.
+// then flags the table dirty through Image_RowsToTilesAndFlush.
 void WeldingPlate_ClearMask(u8* arg0) {
     s32 stride;
     u8* base = fn_8015A210(*(u8**)(arg0 + 0x24) + 4, 0, &stride, 0);
@@ -1359,7 +1359,7 @@ void WeldingPlate_ClearMask(u8* arg0) {
             ++p;
         }
     }
-    fn_8015A2E8(*(u8**)(arg0 + 0x24) + 4, 0, 1);
+    Image_RowsToTilesAndFlush(*(u8**)(arg0 + 0x24) + 4, 0, 1);
 }
 
 // 0x8007C5FC
@@ -1534,7 +1534,7 @@ void WeldingMeter_TallyCells(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
             p += 1;
         }
     }
-    fn_8015A2E8(arg1, 0, 1);
+    Image_RowsToTilesAndFlush(arg1, 0, 1);
 
     s32 total = *(s32*)(arg0 + 0x4);
     s32 good = *(s32*)(arg0 + 0x8);

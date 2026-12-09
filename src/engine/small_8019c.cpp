@@ -54,7 +54,7 @@ s32 fn_80199094(void* obj) {
 
 // 0x80199100
 // Runs UIParticleEffect_Release when the object is in state 2 with sub-state 3. Returns -2 for NULL, else 0.
-s32 fn_80199100(void* obj) {
+s32 UIParticleEffect_ReleaseIfDone(void* obj) {
     if (obj == NULL) {
         return -2;
     }

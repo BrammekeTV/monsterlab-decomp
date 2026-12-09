@@ -168,7 +168,7 @@ void fn_80158FF4(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 // Clears bit 0x2 of the flags byte at +0xB, calls Image_RowsToTiles (the second argument, the mip
 // level, is passed through in r4), then flushes the cache range (+0x18, size +0x14) when bit 0
 // of flush is set.
-void fn_8015A2E8(u8* p, u32 unused4, u32 flush) {
+void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush) {
     p[0xb] &= ~0x2;
     Image_RowsToTiles(p, (s32)unused4);
     if (flush & 1) {

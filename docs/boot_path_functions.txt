@@ -411,7 +411,7 @@
 0x801B503C fn_801B503C src/engine/small_801Bb.cpp
 - EventMgrCtor src/engine/small_801Bc.cpp
 0x801B8550 fn_801B8550 src/engine/small_801Bc.cpp
-0x801BA3C4 fn_801BA3C4 src/engine/small_801Bc.cpp
+0x801BA3C4 NodePoolHolder_Init src/engine/small_801Bc.cpp
 0x801D8BB4 fn_801D8BB4 src/engine/small_801D.cpp
 0x801DA1CC RenderObjectModel_Construct src/engine/small_801D.cpp
 0x801DA7C8 RenderObjectModel_BindKeyTracks src/engine/small_801D.cpp
@@ -941,7 +941,7 @@
 0x801C763C fn_801C763C src/game/draft_miss542.cpp
 0x801FB058 fn_801FB058 src/game/draft_miss542.cpp
 0x801FCD64 UpdateScreenWidthScale src/game/draft_miss542.cpp
-0x80010FF4 fn_80010FF4 src/game/draft_miss551.cpp
+0x80010FF4 DiscErrorTimer_StaticInit src/game/draft_miss551.cpp
 0x8005CA4C CollisionRefPoints_StaticInit src/game/draft_miss551.cpp
 0x8018D4EC fn_8018D4EC src/game/draft_miss551.cpp
 0x80006B40 fn_80006B40 src/game/draft_miss552.cpp
@@ -1507,7 +1507,7 @@
 0x80158E88 fn_80158E88 src/game/small_8015.cpp
 0x80158FBC fn_80158FBC src/game/small_8015.cpp
 0x80158FF4 fn_80158FF4 src/game/small_8015.cpp
-0x8015A2E8 fn_8015A2E8 src/game/small_8015.cpp
+0x8015A2E8 Image_RowsToTilesAndFlush src/game/small_8015.cpp
 0x8015A368 Image_Unlock src/game/small_8015.cpp
 0x8015B7D4 Rend_ResetTexBindCache src/game/small_8015.cpp
 0x8015D23C Rend_DispatchDrawSync src/game/small_8015.cpp

@@ -32,7 +32,7 @@ extern s32  gTextureLoadCounter;       // 0x805FB4B0
 }
 
 // C++ linkage, as in small_8015.cpp which defines them.
-void fn_8015A2E8(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
+void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
 
 void Image_Unlock(u8* p, u32 flush);                                    // 0x8015A368
 
@@ -820,7 +820,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
         }
         dst = dst + stride;
     }
-    fn_8015A2E8(tex, 0, 3);
+    Image_RowsToTilesAndFlush(tex, 0, 3);
 }
 
 // 0x8014EAF4

@@ -142,7 +142,7 @@ void PlayBossCameraAnimation(u32 a0) {
 // 0x800F4FB0
 // Rumbles the controller for one second when the battle state at +0xA0C is not ready; always
 // runs the per-frame update CombatHud_RefreshFighters afterwards.
-void fn_800F4FB0(void) {
+void AttackSequence_RumbleAndRefreshHud(void) {
     s32 r = fn_80214F50((u8*)*(void**)(gBattle + 0xA0C));
     if (r == 0) {
         TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FEB78, 1);

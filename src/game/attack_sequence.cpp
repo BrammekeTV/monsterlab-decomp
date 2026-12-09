@@ -26,7 +26,7 @@ void* AbilityEffect(void* db, s32 ability);                // 0x8021679C
 u32   EffectEmitter(void* db, s32 effect, s32 limb);       // 0x800523B8
 BOOL  LimbHasEffect(void* limb, u32 effect);               // 0x8005015C
 void  BattleHudSetTurn(s32 side, BOOL on);                 // 0x80048BF4
-void  fn_800F4FB0(void);
+void  AttackSequence_RumbleAndRefreshHud(void);
 BOOL  BattleIsFinalRound(void* battle);                    // 0x80212BE4
 void  BattleHudLimbLost(s32 limb);                         // 0x800477DC
 void  AttackSequence_LoseLimb(void* seq, s32 side, void* part);   // 0x8004A9DC
@@ -222,7 +222,7 @@ void AttackSequence_Update(AttackSequence* a, f32 dt) {
     }
 
     if (!a->shakeDone && shake && frame >= hitFrame) {
-        fn_800F4FB0();
+        AttackSequence_RumbleAndRefreshHud();
         a->shakeDone = 1;
     }
 

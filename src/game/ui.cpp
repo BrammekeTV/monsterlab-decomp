@@ -71,7 +71,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);
 
 s32 fn_80199094(void* obj);   // src/engine/small_8019c.cpp
 
-s32 fn_80199100(void* obj);   // src/engine/small_8019c.cpp
+s32 UIParticleEffect_ReleaseIfDone(void* obj);   // src/engine/small_8019c.cpp
 
 extern void* gUIPadState;
 
@@ -1660,7 +1660,7 @@ s32 ScreenSet_PopScreen(u8* set) {
             fn_801D65C0();
         }
         UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
-        UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+        UIWidgetWalkTree(closing, (void*)UIParticleEffect_ReleaseIfDone, NULL);
         UIScreen_StopLoopingSfx(closing);
         s32 left = *(s32*)(set + 0x60);
         if (left > 0) {
@@ -1675,7 +1675,7 @@ s32 ScreenSet_PopScreen(u8* set) {
 
 // 0x80198C78
 // Closes every widget of the screen set (widget list at +0x40, count at +0x60), topmost first:
-// pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
+// pops it, clears its callbacks (fn_80199094 / UIParticleEffect_ReleaseIfDone / UIScreen_StopLoopingSfx) and calls fn_801D65C0
 // when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
 // child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to gUIPadState. Returns 0.
 s32 UIScreenSet_CloseAllWidgets(u8* set) {
@@ -1701,7 +1701,7 @@ s32 UIScreenSet_CloseAllWidgets(u8* set) {
             }
             if (blocking == 0) fn_801D65C0();
             UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
-            UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+            UIWidgetWalkTree(closing, (void*)UIParticleEffect_ReleaseIfDone, NULL);
             UIScreen_StopLoopingSfx(closing);
             s32 left = *(s32*)(set + 0x60);
             if (left > 0) {

@@ -21,8 +21,8 @@ void  RumbleInit(void);                                      // 0x801B27F4
 void  RumbleShutdown(void);                                      // 0x801B28C4
 void  fn_801B313C(void);                                      // 0x801B313C
 void  fn_801B31F0(void);                                      // 0x801B31F0
-void* fn_801BA3C4(void* obj);                                 // 0x801BA3C4
-void  fn_801BA424(void* obj);                                 // 0x801BA424
+void* NodePoolHolder_Init(void* obj);                                 // 0x801BA3C4
+void  NodePoolHolder_Release(void* obj);                                 // 0x801BA424
 void  fn_801BC870(void);                                      // 0x801BC870
 void  fn_801BD97C(u8* p);                                     // 0x801BD97C
 void  fn_801C383C(u8* p);                                     // 0x801C383C
@@ -101,7 +101,7 @@ s32 GameSession_Start(void* p) {
 
     void* ev = MemAllocDefault(4);
     lbl_805FB6D0 = ev;
-    if (ev != NULL) fn_801BA3C4(ev);
+    if (ev != NULL) NodePoolHolder_Init(ev);
     LoadingScreenTick(0, lbl_805FC638);
     fn_80122220();
     LoadingScreenTick(0, lbl_805FC638);
@@ -218,7 +218,7 @@ void GameSession_Shutdown(void* p) {
     }
     *(u8**)(gScriptCtx + 0x4) = NULL;
     if (lbl_805FB6D0 != NULL) {
-        fn_801BA424(lbl_805FB6D0);
+        NodePoolHolder_Release(lbl_805FB6D0);
         BufferFree(lbl_805FB6D0);
         lbl_805FB6D0 = NULL;
     }

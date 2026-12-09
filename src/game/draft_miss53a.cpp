@@ -5,7 +5,7 @@ extern "C" {
 void* ObjAlloc(u32 size);
 
 s32 Skeleton_FindBoneByHash(u8* p, s32 key);
-u8* fn_8018A3EC(u8* p);
+u8* AnimActor_Construct(u8* p);
 void* fn_80070400(u8* obj);
 s32 Entity_Reset(u8* self, s32 a, s32 b, u8* c);
 void Entity_Activate(u8* self, s32 arg1);
@@ -43,7 +43,7 @@ u8* fn_80007C54(void) {
     for (s32 i = 0; i < 16; i++) {
         if (gProjectileSlotInUse[i] != 0) {
             if (gProjectileSlots[i] != NULL) {
-                fn_8018A3EC(gProjectileSlots[i]);
+                AnimActor_Construct(gProjectileSlots[i]);
             }
             return gProjectileSlots[i];
         }

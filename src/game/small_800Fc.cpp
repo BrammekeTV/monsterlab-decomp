@@ -47,7 +47,7 @@ s32   AttachedEffects_FindRecord(u8* p, u32 hash);                         // 0x
 void  AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);    // 0x801ECDE8
 u32    fn_8004936C(void);                                    // 0x8004936C
 void  SaveCountFieldRepairs(u8* s, s32 a1);                           // 0x80228AFC
-void  fn_8022C2BC(u8* s, s32 a1);                           // 0x8022C2BC
+void  Save_AddFieldRepairCount(u8* s, s32 a1);                           // 0x8022C2BC
 void* ScreenSetsCurrent(void* sets);                        // 0x8018D1E4
 void* ScreenSetFindElement(void* set, u32 hash);            // 0x80198F18
 void  SessionResetUnk204(u8* s);                            // 0x80013684
@@ -231,7 +231,7 @@ void SetPerformFieldRepair(s32 a0) {
     }
     if (fn_8004936C() != 0) {
         if (WorldGetPhase(gGame + 0xD5F0) == 6) {
-            fn_8022C2BC(*(u8**)((u8*)&gSaveSystem), 1);
+            Save_AddFieldRepairCount(*(u8**)((u8*)&gSaveSystem), 1);
         }
     }
 }

@@ -208,7 +208,7 @@ void fn_801894B8(u8* p) {
 
 // 0x8018A3EC
 // Runs AnimActor_InitSlots on p and returns p.
-u8* fn_8018A3EC(u8* p) {
+u8* AnimActor_Construct(u8* p) {
     AnimActor_InitSlots(p);
     return p;
 }

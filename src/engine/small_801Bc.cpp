@@ -239,7 +239,7 @@ void fn_801B9EAC(void* p, u32 value) {
 
 // Initialises an object: clears the buffer pointer at +0x0, allocates 0x2C bytes
 // for it and sets up that buffer with NodePool_Construct. Returns the object.
-void* fn_801BA3C4(void* obj) {
+void* NodePoolHolder_Init(void* obj) {
     u8* o = (u8*)obj;
     *(void**)o = NULL;
     void* buf = MemAllocDefault(0x2c);
@@ -251,7 +251,7 @@ void* fn_801BA3C4(void* obj) {
 // 0x801BA424
 
 // Releases the buffer at +0x0 of an object (through NodePool_FreeBlocks) and clears it.
-void fn_801BA424(void* obj) {
+void NodePoolHolder_Release(void* obj) {
     u8* o = (u8*)obj;
     if (*(void**)o != NULL) {
         NodePool_FreeBlocks(*(void**)o);
@@ -264,7 +264,7 @@ void fn_801BA424(void* obj) {
 
 // List visitor callback: removes item (second argument) from the list given as
 // the first argument via NodePool_FreeItem, then returns 1 to keep iterating.
-s32 fn_801BA470(void* a, void* b) {
+s32 NodePool_FreeItemVisitor(void* a, void* b) {
     NodePool_FreeItem(b, a);
     return 1;
 }
