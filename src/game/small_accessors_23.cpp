@@ -54,60 +54,6 @@ extern "C" u32 fn_801CBCDC(s32 a3, u8* a4) {
     return 0;
 }
 
-// 0x801CE2D4
-// Sets bit 0x4 of the flags at +0x0 when a4 is not 0, clears it otherwise.
-extern "C" void fn_801CE2D4(u8* a3, s32 a4) {
-    u32 flags = *(u32*)(a3 + 0x0);
-    if (a4 != 0) {
-        flags |= 0x4u;
-    } else {
-        flags &= ~0x4u;
-    }
-    *(u32*)(a3 + 0x0) = flags;
-}
-
-// 0x801CE2FC
-// Returns bit 0x4 of the word at +0x0 as 0 or 1.
-extern "C" u32 fn_801CE2FC(u8* a3) {
-    return (*(u32*)(a3 + 0x0) >> 2) & 0x1u;
-}
-
-// 0x801CE488
-// Stores the float at +0x0 of a4 at +0xA8 of a3.
-extern "C" void fn_801CE488(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0xA8) = *(f32*)(a4 + 0x0);
-}
-
-// 0x801CE49C
-// Returns the address of the block at +0xA8.
-extern "C" u8* fn_801CE49C(u8* a3) {
-    return a3 + 0xA8;
-}
-
-// 0x801D050C
-// Stores the float at +0x0 of a4 at +0x0 of a3.
-extern "C" void fn_801D050C(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
-}
-
-// 0x801D0518
-// Stores the float at +0x0 of a4 at +0x4 of a3.
-extern "C" void fn_801D0518(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x0);
-}
-
-// 0x801D0524
-// Stores the float at +0x0 of a4 at +0x8 of a3.
-extern "C" void fn_801D0524(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x0);
-}
-
-// 0x801D08D0
-// Stores the float at +0x0 of a4 at +0xA4 of a3.
-extern "C" void fn_801D08D0(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0xA4) = *(f32*)(a4 + 0x0);
-}
-
 // 0x801D949C
 // Updates the flags at +0x8: bit 0x10 moves to bit 0x20 (set when 0x10 was set, cleared otherwise), then
 // bit 0x10 is cleared.

@@ -11,7 +11,6 @@ extern s32 lbl_805FB9EC;
 
 extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
-extern f32 lbl_805FFD54;
 
 // 0x800645AC
 extern "C" void fn_800645AC(u8* dst, u8* src) {
@@ -125,14 +124,6 @@ extern "C" void fn_8007C5B4(u8* a3, u8* out1, u8* out2) {
     *(f32*)(out1 + 0x4) = v1;
     *(f32*)out2 = v2;
     *(f32*)(out2 + 0x4) = v3;
-}
-
-// 0x801C911C
-extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
-    f32 span = *(f32*)(a3 + 0x8) - *(f32*)(a3 + 0x4);
-    *(f32*)out = span;
-    f32 scale = f1 * *(f32*)a3;
-    *(f32*)out = span * (lbl_805FFD54 / scale);
 }
 
 // 0x8018C8E4

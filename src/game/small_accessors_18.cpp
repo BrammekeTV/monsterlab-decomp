@@ -36,11 +36,6 @@ extern "C" void fn_8016EB40(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x4);
 }
 
-// 0x8016EB60
-extern "C" void fn_8016EB60(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0xC) = *(f32*)(a4 + 0x0);
-}
-
 // 0x8016F6F0
 extern "C" void fn_8016F6F0(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0xC);

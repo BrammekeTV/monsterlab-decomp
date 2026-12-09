@@ -4,8 +4,6 @@
 
 extern "C" {
 
-f32    cosf(f32 x);                                                            // 0x8033EC98 (MSL)
-f32    sinf(f32 x);                                                            // 0x8033F0A4 (MSL)
 s32    World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 
 extern u8 gWorldState[];      // 0x803E6D00
@@ -103,45 +101,6 @@ f32 Actor_GroundHeightBelow(u8* arg0) {
         res = 0.0f;
     }
     return res;
-}
-
-// 0x801A9A94
-// Rotates vector arg2 by the three Euler angles (quarter turns) at arg1+0x17C/0x180/0x184,
-// writing xyz to arg0 and copying w.
-void Emitter_RotateByEuler(f32* arg0, u8* arg1, f32* arg2) {
-    f32 v[3];
-    f32 c, s;
-    f32 ang;
-    f32 x, y, z;
-
-    v[0] = arg2[0];
-    ang = 1.5707964f * *(f32*)(arg1 + 0x17C);
-    v[1] = arg2[1];
-    v[2] = arg2[2];
-    c = cosf(ang);
-    s = sinf(ang);
-    y = v[1] * c + v[2] * -s;
-    z = v[2] * c + v[1] * s;
-    v[2] = z;
-    v[1] = y;
-    ang = 1.5707964f * *(f32*)(arg1 + 0x180);
-    c = cosf(ang);
-    s = sinf(ang);
-    z = v[2] * c + v[0] * -s;
-    x = v[0] * c + v[2] * s;
-    v[0] = x;
-    v[2] = z;
-    ang = 1.5707964f * *(f32*)(arg1 + 0x184);
-    c = cosf(ang);
-    s = sinf(ang);
-    arg0[3] = arg2[3];
-    arg0[2] = v[2];
-    y = v[1] * c + v[0] * s;
-    x = v[0] * c + v[1] * -s;
-    arg0[1] = y;
-    arg0[0] = x;
-    v[1] = y;
-    v[0] = x;
 }
 
 // 0x801CE944
