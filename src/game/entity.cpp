@@ -1890,18 +1890,10 @@ extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 
 extern u32  gHashCompoundTask;                  // 0x806010F0 (hash of "CompoundTask")
 
 extern "C" {
-void Entity_Update(u8* obj, f32 dt);                                             // 0x801B4C6C
+
 }
 
-// Virtual method in vtable slot 0xB8 that returns a u8* (the draft's unkB8).
-typedef u8* (*VFnB8)(u8* self);
-
 extern "C" {
-s32 Entity_Reset(u8* self, s32 a, s32 b, u8* c);
-
-void Entity_Activate(u8* self, s32 arg1);
-
-void Game_RegisterHandle(u8* p, u32 handle);
 
 void  RenderObjectWorld_AddModel(u8* a3, u8* a4);                               // 0x8018430C
 }
@@ -1911,57 +1903,11 @@ extern u8 lbl_80388D98[];
 extern "C" void Entity_StopLoopingSound(u8*);
 
 extern "C" {
-// Clears the 0x42-byte per-object record at p (used by 80062DC4 and 80062EA8).
-static void ClearRecord(u8* p) {
-    for (s32 off = 0; off <= 0x3C; off += 4) {
-        *(s32*)(p + off) = 0;
-    }
-    *(u8*)(p + 0x40) = 0xFF;
-    *(u8*)(p + 0x41) = 0;
-}
+
 }
 
 extern "C" {
-// 0x80062D38
-void GameEntity_Update(u8* obj, f32 dt) {
-    Entity_Update(obj, dt);  // f1 passes through untouched (li r4, 0 is not an argument)
-    u8* t = (*(VFnB8*)(*(u8**)obj + 0xB8))(obj);
-    if (t != NULL) {
-        *(u32*)(t + 0x20) = *(u32*)(t + 0x00);
-        *(u32*)(t + 0x24) = *(u32*)(t + 0x04);
-        *(u32*)(t + 0x28) = *(u32*)(t + 0x08);
-        *(u32*)(t + 0x2C) = *(u32*)(t + 0x0C);
-        *(u32*)(t + 0x30) = *(u32*)(t + 0x10);
-        *(u32*)(t + 0x34) = *(u32*)(t + 0x14);
-        *(u32*)(t + 0x38) = *(u32*)(t + 0x18);
-        *(u32*)(t + 0x3C) = *(u32*)(t + 0x1C);
-    }
-}
 
-// 0x80062DC4
-void GameEntity_Reset(u8* arg0, s32 arg1, s32 arg2) {
-    u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
-    if (rec != NULL) {
-        ClearRecord(rec);
-    }
-    *(u32*)(arg0 + 0x14C) = 0xDC1BFEC5u;
-    u8* owner = *(u8**)(arg0 + 0x4);
-    *(u8*)(arg0 + 0x150) = 1;
-    *(s32*)(arg0 + 0x154) = -1;
-    *(s32*)(owner + 0x20) |= 0x200000;
-    Entity_Reset(arg0, arg1, arg2, owner);
-}
-
-// 0x80062EA8
-s32 GameEntity_Activate(u8* arg0, s32 arg1) {
-    u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
-    if (rec != NULL) {
-        ClearRecord(rec);
-        Game_RegisterHandle(rec, (u32)(uintptr_t)arg0);  // lint:ok 32-bit slot handle compare; revisit with the x64 layout
-    }
-    Entity_Activate(arg0, arg1);
-    return 0;
-}
 }
 
 // 0x800C5F5C
