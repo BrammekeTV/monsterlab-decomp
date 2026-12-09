@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "13:43",
+   "text": "The mod tool has a new Textures page: a texture pack's replacements are shown next to the game's originals, 16:9 .wide textures are checked with suggested sizes, and you can preview them on a 16:9 screen (#589). Behind the scenes, 841 more of the game's functions were sorted into the system they belong to, and 52 session functions moved into their own file (#581, #582)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "01:31",
    "text": "With the minimap mod on, I.G.O.R. gets a Map button that opens a larger map of the area (#580)."
   },
