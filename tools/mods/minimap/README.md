@@ -102,15 +102,15 @@ the map's marks land on them.
 ### `fog`: clouds over the unmodelled
 
 Where the level has no geometry at all, the picture shows the clouds of the Trouble-Scope's region map: the game's own
-cloud mesh seen from above, lilac on top and in shade below. Along the level's edge they spill over the ground as far
-as they are tall there, so the edge follows the clouds. They are drawn into the picture once and cost nothing per
+cloud mesh seen from above, lilac on top and in shade below. Along the level's edge they spill over the ground by a random amount,
+so the edge wanders and follows the clouds. They are drawn into the picture once and cost nothing per
 frame; on I.G.O.R.'s Map screen they go on beyond the picture. They need `terrain`. Every key may be left out.
 
 | Key | Type | Range | Default | Meaning |
 |---|---|---|---|---|
 | `show` | bool | | `true` | draw them |
 | `scale` | number | 1-40 | 18 | the clouds' size in game units |
-| `border` | number | 0-20 | 5 | game units the tallest clouds spill over the ground's edge |
+| `border` | number | 0-20 | 7 | game units the clouds spill over the ground's edge, on average (it varies along the edge) |
 | `opacity` | number | 0-1 | 0.9 | over the ground (what is not modelled is always hidden) |
 | `color` | string | | `"#ECE7F4"` | lit |
 | `shadow` | string | | `"#68648A"` | in shade |

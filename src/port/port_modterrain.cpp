@@ -216,6 +216,16 @@ u32 CloudHash(int x, int y, u32 salt) {
 }
 f32 CloudRand(int x, int y, u32 salt) { return (CloudHash(x, y, salt) & 0xFFFF) / 65535.0f; }
 
+// Smooth value noise, 0..1, varying over `period` game units.
+f32 CloudNoise(f32 x, f32 y, f32 period, u32 salt) {
+    x /= period; y /= period;
+    const int ix = (int)floorf(x), iy = (int)floorf(y);
+    f32 fx = x - ix, fy = y - iy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const f32 a = CloudRand(ix, iy, salt), b = CloudRand(ix + 1, iy, salt), c = CloudRand(ix, iy + 1, salt), d = CloudRand(ix + 1, iy + 1, salt);
+    return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+}
+
 u32 Be32At(const u8* p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3]; }
 
 // cloud_g's triangles, centred, its widest reach across 1 and its bottom at z 0. Empty when the file has no such mesh.
@@ -374,8 +384,13 @@ f32 DrawClouds(Raster& r, const PortTerrainAsk& a, u32 SS, Picture* pic, f32 zoo
             const u32 cloud = TileAt(*pic, wx, wy, &h);
             f32 op = 1;
             if (into[i] > 0) {                                     // over the ground: as far as the cloud is tall there
-                f32 reach = (h - S * 0.05f) / (S * 0.4f);
-                reach = (reach < 0 ? 0 : reach > 1 ? 1 : reach * reach) * a.cloudBorder;
+                // As far as the cloud is tall there, times a smooth random amount along the edge (a little in places,
+                // three times `border` in others), so the edge wanders rather than follows the level's.
+                f32 tall = (h + S * 0.1f) / (S * 0.45f);
+                tall = tall < 0 ? 0 : tall > 1 ? 1 : tall * sqrtf(tall);
+                f32 wander = 3.2f * CloudNoise(wx, wy, S * 0.9f, 50) + 1.2f * CloudNoise(wx, wy, S * 0.3f, 51) - 1.4f;
+                wander = wander < 0.15f ? 0.15f : wander;
+                const f32 reach = tall * wander * a.cloudBorder;
                 if (into[i] > reach) continue;
                 op = a.cloudOpacity;
             }
@@ -591,8 +606,16 @@ BOOL PortTerrainHeight(f32 x, f32 y, f32* z) {
 BOOL PortTerrainCloud(f32 x, f32 y, u8 rgb[3]) {
     const Picture& p = sShown.pic;
     if (!sShown.serial || p.tile.empty()) return FALSE;
-    const u32 c = TileAt(p, x, y);
-    for (int k = 0; k < 3; k++) rgb[k] = (u8)(c >> (8 * k));
+    // As soft as in the picture: its pixels average the tile's (two to a side), the Map screen blends between them.
+    const f32 px = (p.hi[0] - p.lo[0]) / p.w;
+    static const f32 kTap[3] = {-0.5f, 0, 0.5f}, kW[3] = {0.25f, 0.5f, 0.25f};
+    f32 sum[3] = {0, 0, 0};
+    for (int j = 0; j < 3; j++)
+        for (int i = 0; i < 3; i++) {
+            const u32 c = TileAt(p, x + kTap[i] * px, y + kTap[j] * px);
+            for (int k = 0; k < 3; k++) sum[k] += kW[i] * kW[j] * ((c >> (8 * k)) & 0xFF);
+        }
+    for (int k = 0; k < 3; k++) rgb[k] = (u8)(sum[k] + 0.5f);
     return TRUE;
 }
 
@@ -620,7 +643,7 @@ int PortSelfTestTerrain(void) {
         if (sscanf(t, "%47s %f %f %f %f %f", a.level, &a.lo[0], &a.lo[1], &a.hi[0], &a.hi[1], &a.top) == 6) {
             a.ceiling = 4; a.zoom = 4; a.maxSize = 512; a.brightness = 1;
             // With the minimap's clouds as they are by default (PortMapFog).
-            a.cloudScale = 18; a.cloudBorder = 5; a.cloudOpacity = 0.9f;
+            a.cloudScale = 18; a.cloudBorder = 7; a.cloudOpacity = 0.9f;
             const u8 lit[4] = {236, 231, 244, 255}, shade[4] = {104, 100, 138, 255};
             memcpy(a.cloudColor, lit, 4); memcpy(a.cloudShadow, shade, 4);
             std::vector<u8> file;

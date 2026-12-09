@@ -695,7 +695,7 @@ screen's marks on top of them.
 Trouble-Scope's region map: its cloud mesh (`cloud_g` in `streams/trouble_scope_map.sir`, read from the game's
 files) seen from above, in copies turned and sized at random, faceted and lit like the level, lilac on top and in
 shade below as on the region map. They repeat as a tile, so on the Map screen they also go on beyond the picture.
-Along the level's edge they spill over the ground as far as they are tall there (at most `border`), seen through a
+Along the level's edge they spill over the ground as far as they are tall there, by a random amount along the edge (up to three times `border`), seen through a
 little (`opacity`), with a soft shadow around them, so the edge follows the clouds rather than the level's straight
 edge. They are drawn into the picture once, on its worker thread (about 0.4 s in the village), so they cost nothing
 per frame. They need the terrain picture. `"fog"` holds:
@@ -704,7 +704,7 @@ per frame. They need the terrain picture. `"fog"` holds:
 |---|---|---|
 | `show` | `true` / `false`: draw them | `true` |
 | `scale` | the clouds' size in game units (1-40) | 18 |
-| `border` | game units the tallest clouds spill over the ground's edge (0-20) | 5 |
+| `border` | game units the clouds spill over the ground's edge, on average (it varies along the edge) (0-20) | 7 |
 | `opacity` | over the ground, 0-1 (what is not modelled is always hidden) | 0.9 |
 | `color` | lit, `"#RRGGBB"` | `"#ECE7F4"` |
 | `shadow` | in shade, `"#RRGGBB"` | `"#68648A"` |

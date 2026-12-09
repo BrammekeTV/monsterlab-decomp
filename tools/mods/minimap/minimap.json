@@ -38,7 +38,7 @@
   "fog": {
     "show": true,
     "scale": 18,
-    "border": 5,
+    "border": 7,
     "opacity": 0.9,
     "color": "#ECE7F4",
     "shadow": "#68648A"

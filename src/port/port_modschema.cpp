@@ -1275,7 +1275,7 @@ std::string JsonMeaning(const std::string& file, const std::string& key, const s
     static const H kFog[] = {          // minimap.json "fog" (port_modmap.h, PortMapFog)
         {"show", "true: the Trouble-Scope's clouds where the level has no geometry (in the terrain picture)"},
         {"scale", "the clouds' size, game units (1-40)"},
-        {"border", "game units the tallest clouds spill over the ground's edge (0-20)"},
+        {"border", "game units the clouds spill over the ground's edge, on average (0-20)"},
         {"opacity", "over the ground, 0-1 (the unmodelled is always hidden)"},
         {"color", "lit, \"#RRGGBB\""},
         {"shadow", "in shade, \"#RRGGBB\""},

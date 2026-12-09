@@ -26,7 +26,7 @@ struct PortMapTerrain {             // "terrain": the level drawn from above und
 struct PortMapFog {                 // "fog": the Trouble-Scope's clouds over what the level does not model (in the terrain picture)
     bool show = true;               // "show": draw them (they need the terrain picture)
     f32  scale = 18;                // "scale": their size, game units (1-40)
-    f32  border = 5;                // "border": game units they may reach over the ground's edge (0-20)
+    f32  border = 7;                // "border": game units they may reach over the ground's edge (0-20)
     f32  opacity = 0.9f;            // "opacity": over the ground, 0-1 (what is not modelled is always hidden)
     u8   color[4] = {236, 231, 244, 255};   // "color": lit, "#RRGGBB"
     u8   shadow[4] = {104, 100, 138, 255};  // "shadow": in shade, "#RRGGBB"
