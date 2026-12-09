@@ -27,6 +27,8 @@
 #include <atomic>
 #pragma comment(lib, "Synchronization.lib")       // WaitOnAddress
 #include <unordered_map>
+#include <unordered_set>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -425,27 +427,38 @@ extern "C" f32 PortUiRatioFrom3D(f32 r) {
 // code, byte code }: a damaged one is compiled again. PORT_NO_SHADER_CACHE=1 turns the cache off.
 static const UINT kCompileFlags = D3DCOMPILE_OPTIMIZATION_LEVEL1;
 static const u32 kCacheMagic = 0x31435348;                  // "HSC1"
-static u32 sShaderHits, sShaderCompiles;
+static volatile LONG sShaderHits, sShaderCompiles;     // (the warming threads compile too)
 static u64 Fnv64(const void* p, size_t n, u64 h) {
     const u8* b = (const u8*)p;
     for (size_t i = 0; i < n; i++) h = (h ^ b[i]) * 1099511628211ull;
     return h;
 }
-static BOOL ShaderCachePath(const char* src, const char* entry, const char* target, char* path, size_t size) {
+// The cache's folder, or NULL when it is off. PORT_SHADER_CACHE_DIR=<folder> puts it elsewhere (tests).
+static const char* ShaderCacheDir(void) {
     static char dir[MAX_PATH];
     static int on = -1;
     if (on < 0) {
         const char* off = getenv("PORT_NO_SHADER_CACHE");
         on = !(off && *off && *off != '0');
-        DWORD n = GetModuleFileNameA(NULL, dir, MAX_PATH);
-        char* slash = n && n < MAX_PATH ? strrchr(dir, '\\') : NULL;
-        if (!slash || (size_t)(slash - dir) + 16 >= MAX_PATH) on = 0;
-        else {
-            strcpy_s(slash + 1, MAX_PATH - (slash + 1 - dir), "shadercache");
+        const char* own = getenv("PORT_SHADER_CACHE_DIR");
+        if (own && *own && strlen(own) + 32 < MAX_PATH) {
+            strcpy_s(dir, own);
             CreateDirectoryA(dir, NULL);
+        } else {
+            DWORD n = GetModuleFileNameA(NULL, dir, MAX_PATH);
+            char* slash = n && n < MAX_PATH ? strrchr(dir, '\\') : NULL;
+            if (!slash || (size_t)(slash - dir) + 16 >= MAX_PATH) on = 0;
+            else {
+                strcpy_s(slash + 1, MAX_PATH - (slash + 1 - dir), "shadercache");
+                CreateDirectoryA(dir, NULL);
+            }
         }
     }
-    if (!on) return FALSE;
+    return on ? dir : NULL;
+}
+static BOOL ShaderCachePath(const char* src, const char* entry, const char* target, char* path, size_t size) {
+    const char* dir = ShaderCacheDir();
+    if (!dir) return FALSE;
     u64 h = Fnv64(src, strlen(src) + 1, 1469598103934665603ull);
     h = Fnv64(entry, strlen(entry) + 1, h);
     h = Fnv64(target, strlen(target) + 1, h);
@@ -472,7 +485,7 @@ static ID3DBlob* ShaderCacheRead(const char* path) {
 }
 static void ShaderCacheWrite(const char* path, ID3DBlob* code) {
     char tmp[MAX_PATH + 32];                                // written aside, then renamed: runs at the same time never read half a file
-    snprintf(tmp, sizeof(tmp), "%s.%lu.tmp", path, GetCurrentProcessId());
+    snprintf(tmp, sizeof(tmp), "%s.%lu.%lu.tmp", path, GetCurrentProcessId(), GetCurrentThreadId());
     FILE* f = fopen(tmp, "wb");
     if (!f) return;
     const u32 size = (u32)code->GetBufferSize(), head[2] = {kCacheMagic, size};
@@ -485,8 +498,8 @@ static ID3DBlob* Compile(const char* src, const char* entry, const char* target)
     ID3DBlob* code = NULL; ID3DBlob* err = NULL;
     char path[MAX_PATH + 32];
     const BOOL cache = ShaderCachePath(src, entry, target, path, sizeof(path));
-    if (cache && (code = ShaderCacheRead(path)) != NULL) { sShaderHits++; return code; }
-    sShaderCompiles++;
+    if (cache && (code = ShaderCacheRead(path)) != NULL) { InterlockedIncrement(&sShaderHits); return code; }
+    InterlockedIncrement(&sShaderCompiles);
     HRESULT hr = D3DCompile(src, strlen(src), NULL, NULL, NULL, entry, target, kCompileFlags, 0, &code, &err);
     if (FAILED(hr)) {
         PortLog("gfx: shader compile failed: %s", err ? (const char*)err->GetBufferPointer() : "?");
@@ -691,9 +704,8 @@ static std::string KonstAlpha(u32 sel) {
 }
 
 static u32 sUnsupported;               // bit 0: an indirect matrix kind that is not implemented
-static const std::string& TevKey(const PortGx* g, u32* texUsed, u32 hdr) {
+static void TevKeyInto(std::string& key, const PortGx* g, u32* texUsed, u32 hdr) {
     u32 stages = ((g->bp[0x00] >> 10) & 15) + 1;
-    static std::string key;                                 // reused: no allocation per draw
     key.assign((const char*)&stages, 4);
     *texUsed = 0;
     for (u32 n = 0; n < stages; n++) {
@@ -712,7 +724,17 @@ static const std::string& TevKey(const PortGx* g, u32* texUsed, u32 hdr) {
     tail[12] = hdr;                                                      // improved lighting (TevSource)
     for (u32 i = 0; i < tail[9]; i++) *texUsed |= 1u << ((g->bp[0x27] >> (i * 6)) & 7);
     key.append((const char*)tail, sizeof(tail));
+}
+static const std::string& TevKey(const PortGx* g, u32* texUsed, u32 hdr) {
+    static std::string key;                                 // reused: no allocation per draw
+    TevKeyInto(key, g, texUsed, hdr);
     return key;
+}
+static u64 TevKeyHash(const std::string& key) {
+    u64 h = 1469598103934665603ull;
+    const u32* w = (const u32*)key.data();
+    for (size_t i = 0; i < key.size() / 4; i++) h = (h ^ w[i]) * 1099511628211ull;
+    return h;
 }
 
 // hdr (the improved lighting, lit 3D draws only): colour results are not clipped to 1 between the stages (only kept
@@ -849,18 +871,19 @@ static std::string TevSource(const PortGx* g, u32 hdr) {
     return s;
 }
 
-static std::unordered_map<u64, ID3D11PixelShader*> sPsCache;
-static ID3D11PixelShader* GetPixelShader(const PortGx* g, u32* texUsed, u32 hdr) {
-    const std::string& key = TevKey(g, texUsed, hdr);
-    static std::string lastKey; static ID3D11PixelShader* lastPs; static u32 lastTex;
-    if (lastPs && key == lastKey) { *texUsed = lastTex; return lastPs; }   // the draw before had the same TEV set-up
-    u64 h = 1469598103934665603ull;
-    const u32* w = (const u32*)key.data();
-    for (size_t i = 0; i < key.size() / 4; i++) h = (h ^ w[i]) * 1099511628211ull;
-    auto it = sPsCache.find(h);
-    if (it != sPsCache.end()) { lastKey = key; lastPs = it->second; lastTex = *texUsed; return lastPs; }
+// ---- pixel shaders made ahead (warming). Every TEV set-up the game draws with is kept, as the BP registers its shader is
+// made from (TevKey and TevSource read nothing else) and the lighting flag, in tev_states.bin beside the compiled
+// shaders. At the start, worker threads make the shaders of all of them: a changed shader generator or compiler (which
+// misses every cached file) then compiles them in the background, not on the frame that first draws each. The file is
+// the player's own (what this PC has drawn); a run that draws something new adds it. Off with the worker threads.
+struct TevState { u32 magic, hdr, bp[256]; };
+static const u32 kTevStateMagic = 0x31564554;               // "TEV1"
+static std::mutex sWarmLock;
+static std::unordered_map<u64, ID3D11PixelShader*> sWarm;   // made by the warming threads, not yet taken
+static std::unordered_set<u64> sTevKnown;                   // the set-ups in the file (the drawing thread's, after the start)
+static u32 sWarmMade, sWarmUsed, sTevAdded;
+static ID3D11PixelShader* MakePixelShader(const PortGx* g, u32 hdr) {
     ID3D11PixelShader* ps = NULL;
-    const s64 t0 = Ticks();
     std::string src = TevSource(g, hdr);
     ID3DBlob* code = Compile(src.c_str(), "main", "ps_4_0");
     if (code) {
@@ -869,6 +892,85 @@ static ID3D11PixelShader* GetPixelShader(const PortGx* g, u32* texUsed, u32 hdr)
     } else {
         PortLog("gfx: the shader source was:\n%s", src.c_str());
     }
+    return ps;
+}
+static void TevStatesPath(char* path, size_t size) {
+    const char* dir = ShaderCacheDir();
+    if (dir) snprintf(path, size, "%s\\tev_states.bin", dir); else path[0] = 0;
+}
+static void TevStateAdd(const PortGx* g, u32 hdr, u64 h) {
+    if (!sTevKnown.insert(h).second) return;
+    char path[MAX_PATH + 32];
+    TevStatesPath(path, sizeof(path));
+    if (!path[0]) return;
+    TevState t;
+    t.magic = kTevStateMagic; t.hdr = hdr;
+    memcpy(t.bp, g->bp, sizeof(t.bp));
+    if (FILE* f = fopen(path, "ab")) { fwrite(&t, sizeof(t), 1, f); fclose(f); sTevAdded++; }
+}
+static void WarmShaders(BOOL make) {
+    char path[MAX_PATH + 32];
+    TevStatesPath(path, sizeof(path));
+    std::vector<TevState> states;
+    if (path[0]) if (FILE* f = fopen(path, "rb")) {
+        TevState t;
+        while (fread(&t, sizeof(t), 1, f) == 1) if (t.magic == kTevStateMagic) states.push_back(t);
+        fclose(f);
+    }
+    std::vector<std::pair<u64, size_t>> todo;
+    {
+        std::string key;
+        static PortGx g;                                    // (only bp is read)
+        for (size_t i = 0; i < states.size(); i++) {
+            memcpy(g.bp, states[i].bp, sizeof(g.bp));
+            u32 used;
+            TevKeyInto(key, &g, &used, states[i].hdr);
+            const u64 h = TevKeyHash(key);
+            if (sTevKnown.insert(h).second) todo.push_back(std::make_pair(h, i));
+        }
+    }
+    if (!make || todo.empty()) return;
+    const u32 n = std::min<u32>(std::max<u32>(std::thread::hardware_concurrency() / 4, 1), 4);
+    auto shared = std::make_shared<std::pair<std::vector<TevState>, std::vector<std::pair<u64, size_t>>>>(std::move(states), std::move(todo));
+    auto next = std::make_shared<std::atomic<size_t>>(0);
+    for (u32 k = 0; k < n; k++) {
+        std::thread([shared, next]() {
+            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);
+            PortGx* g = (PortGx*)calloc(1, sizeof(PortGx));
+            if (!g) return;
+            for (size_t i; (i = (*next)++) < shared->second.size();) {
+                const TevState& t = shared->first[shared->second[i].second];
+                memcpy(g->bp, t.bp, sizeof(g->bp));
+                ID3D11PixelShader* ps = MakePixelShader(g, t.hdr);
+                if (!ps) continue;
+                std::lock_guard<std::mutex> lk(sWarmLock);
+                ID3D11PixelShader*& slot = sWarm[shared->second[i].first];
+                if (slot) slot->Release();
+                slot = ps;
+                sWarmMade++;
+            }
+            free(g);
+        }).detach();
+    }
+}
+
+static std::unordered_map<u64, ID3D11PixelShader*> sPsCache;
+static ID3D11PixelShader* GetPixelShader(const PortGx* g, u32* texUsed, u32 hdr) {
+    const std::string& key = TevKey(g, texUsed, hdr);
+    static std::string lastKey; static ID3D11PixelShader* lastPs; static u32 lastTex;
+    if (lastPs && key == lastKey) { *texUsed = lastTex; return lastPs; }   // the draw before had the same TEV set-up
+    const u64 h = TevKeyHash(key);
+    auto it = sPsCache.find(h);
+    if (it != sPsCache.end()) { lastKey = key; lastPs = it->second; lastTex = *texUsed; return lastPs; }
+    const s64 t0 = Ticks();
+    ID3D11PixelShader* ps = NULL;
+    {
+        std::lock_guard<std::mutex> lk(sWarmLock);
+        auto w = sWarm.find(h);
+        if (w != sWarm.end()) { ps = w->second; sWarm.erase(w); sWarmUsed++; }
+    }
+    if (!ps) ps = MakePixelShader(g, hdr);
+    TevStateAdd(g, hdr, h);
     sPsCache[h] = ps;
     sShaderTicks += Ticks() - t0;
     sGfxStats.shaders++;
@@ -3383,6 +3485,7 @@ BOOL PortGfxStart(BOOL window) {
     u32 white = 0xFFFFFFFF;
     sWhite = MakeTexture(&white, 1, 1);
     DecStart();
+    WarmShaders(!getenv("PORT_NO_SHADER_WARM") && PortWorkersWanted());   // shaders made ahead (PORT_NO_SHADER_WARM=1: off)
     if (!getenv("PORT_NO_TEXTURE_PREP") && PortWorkersWanted()) {   // textures made ahead of time on a worker (PORT_NO_TEXTURE_PREP=1: off)
         sPrepOn = TRUE;
         std::thread(PrepWorker).detach();
@@ -3403,7 +3506,8 @@ BOOL PortGfxStart(BOOL window) {
 
 const char* PortGfxStatsText(char* buf, u32 n) {
     if (sStarted) PortLog("gfx draws on the fast path (no register written since the draw before): %u", sFastHits);
-    if (sStarted) PortLog("gfx shaders: %u compiled, %u read from the cache on disk", sShaderCompiles, sShaderHits);
+    if (sStarted) PortLog("gfx shaders: %ld compiled, %ld read from the cache on disk; %u made ahead at the start, %u of them used; %u new TEV set-up(s) kept",
+                          sShaderCompiles, sShaderHits, sWarmMade, sWarmUsed, sTevAdded);
     if (sStarted && sPrepOn) PortLog("gfx textures made ahead of time: %u, used %u", sPrepMade, sPrepHits);
     if (sStarted && sDecWorkers) { sDecQuit = true; PortLog("gfx vertex decoding: %llu queue runs, %llu shared with the %u workers", sDecRuns, sDecShared, sDecWorkers); }
     if (sStarted) PortLog("gfx record ring: %u segment changes, %u records started exactly at a segment end (each was a write without a GPU wait, or past the buffer, before the fix)", sRecWraps, sRecExactFits);
