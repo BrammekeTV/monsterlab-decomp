@@ -8,17 +8,12 @@ extern "C++" f32 GetOne(void);  // 0x80014208 (session.cpp defines it with C++ l
 
 extern "C" {
 
-void  MemFreeSmall(void* p);                                            // 0x801D4340
-
 void  CharacterBase_TakeDamage(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC
 void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800C2174
-
-void  operator_delete(void* p);                                         // 0x801D426C
 
 extern u8   gFlag805FB948;              // 0x805FB948
 extern u32  gWorldLockFlag;               // 0x805FB9A4
 
-extern u8   lbl_8035CF68[];             // 0x8035CF68 (vtable)
 extern u32  lbl_8035F640[];             // 0x8035F640 (tag table)
 extern u8   lbl_803C6ED8[];             // 0x803C6ED8
 extern u8   lbl_803C6F00[];             // 0x803C6F00 (three floats)
@@ -43,30 +38,6 @@ void AiCharacter_TakeDamage(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f3
         scale *= GetOne();
     }
     CharacterBase_TakeDamage(arg0, arg1, arg2, arg3, arg4, scale);
-}
-
-// 0x8009F5B0
-// Deleting destructor: resets the vtable at +0 to lbl_8035CF68, frees the buffers at +0x4 and +0x8,
-// clears +0xC, and frees the object when del > 0. Returns the object.
-void* RingBuffer_Vector3_Delete(u8* arg0, s32 del) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x0) = lbl_8035CF68;
-        u8* buf = *(u8**)(arg0 + 0x4);
-        if (buf != NULL) {
-            MemFreeSmall(buf - 0x10);
-            *(void**)(arg0 + 0x4) = NULL;
-        }
-        u8* extra = *(u8**)(arg0 + 0x8);
-        if (extra != NULL) {
-            MemFreeSmall(extra);
-            *(void**)(arg0 + 0x8) = NULL;
-        }
-        *(s32*)(arg0 + 0xC) = 0;
-        if (del > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x800CE3E4

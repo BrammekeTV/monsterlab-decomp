@@ -17,7 +17,7 @@ extern "C" BOOL DVDInit(void);
 
 extern "C" void fn_801B6AA4(u8*);
 extern "C" void Entity_StopLoopingSound(u8*);
-extern "C" void* MemAllocDefault(u32);
+
 extern "C" void BufferFree(void*);
 extern "C" u32 RngNext(void*);
 
@@ -122,24 +122,9 @@ void StopLoopingSoundGroupFX(void* a3) {
     Entity_StopLoopingSound((u8*)a3);
 }
 
-// 0x801EE134
-extern "C" void* fn_801EE134(s32 a3) {
-    return MemAllocDefault((u32)a3);
-}
-
 // 0x801EE138
 extern "C" void fn_801EE138(u8* a3) {
     BufferFree(a3);
-}
-
-// 0x801EE13C
-extern "C" void* fn_801EE13C(s32 a3) {
-    return MemAllocDefault((u32)a3);
-}
-
-// 0x80204470
-extern "C" void* fn_80204470(s32 a3) {
-    return MemAllocDefault((u32)a3);
 }
 
 // 0x80204474

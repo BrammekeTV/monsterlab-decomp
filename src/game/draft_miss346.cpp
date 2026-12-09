@@ -6,10 +6,6 @@
 
 extern "C" {
 void  AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);  // 0x8018B2CC
-void  Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
-u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent);     // 0x801BEDBC
-void* NodePool_AllocItem(void* p);                                         // 0x801EB94C
-u32   RandomU32(void);                                              // 0x80143460
 
 void* ObjAlloc(u32 size);                                          // 0x801D4414
 void  BufferFree(void* p);                                         // 0x801D4980
@@ -19,47 +15,6 @@ void  fn_801EBD1C(u8* node, void* owner);                          // 0x801EBD1C
 
 extern f32 lbl_805FFAA8;  // 0x805FFAA8
 
-}
-
-// Finds the 0x70-byte record with the given key in the table at tbl (+0xC count, +0x10 array,
-// +0x14 sorted flag): binary search when sorted, linear otherwise. NULL if absent.
-static u8* FindRecord(u8* tbl, u32 key) {
-    s32 count = *(s32*)(tbl + 0xC);
-    if (*(u8*)(tbl + 0x14) != 0) {
-        s32 lo = -1;
-        s32 hi = count;
-        while (hi - lo > 1) {
-            s32 mid = (hi + lo) / 2;
-            if (key <= *(u32*)(*(u8**)(tbl + 0x10) + mid * 0x70)) hi = mid;
-            if (key > *(u32*)(*(u8**)(tbl + 0x10) + mid * 0x70)) lo = mid;
-        }
-        u8* e = *(u8**)(tbl + 0x10) + hi * 0x70;
-        if (key == *(u32*)e) return e;
-        return NULL;
-    }
-    for (s32 i = 0; i < count; i++) {
-        u8* base = *(u8**)(tbl + 0x10);
-        if (key == *(u32*)(base + i * 0x70)) return base + i * 0x70;
-    }
-    return NULL;
-}
-
-// Random displacement in [-amp, amp).
-static f32 RandSpread(f32 amp) {
-    return amp * (2.0f * (2.3283064e-10f * (f32)RandomU32())) - amp;
-}
-
-// Sets dst (point +0x4C) to the midpoint of a and b plus a random offset of amplitude amp.
-static void MidDisplace(u8* a, u8* b, u8* dst, f32 amp) {
-    f32 mx = (*(f32*)(a + 0x4C) + *(f32*)(b + 0x4C)) * 0.5f;
-    f32 my = (*(f32*)(a + 0x50) + *(f32*)(b + 0x50)) * 0.5f;
-    f32 mz = (*(f32*)(a + 0x54) + *(f32*)(b + 0x54)) * 0.5f;
-    f32 dx = RandSpread(amp);
-    f32 dy = RandSpread(amp);
-    f32 dz = RandSpread(amp);
-    *(f32*)(dst + 0x4C) = mx + dx;
-    *(f32*)(dst + 0x50) = my + dy;
-    *(f32*)(dst + 0x54) = mz + dz;
 }
 
 extern "C" {
@@ -100,73 +55,6 @@ s32 fn_801AC6B4(u8* arg0, u8* arg1, u8* arg2) {
         return 1;
     }
     return 0;
-}
-
-// 0x801BE620
-// Creates a lightning/rope strand between two points from the record keyed by arg1: allocates
-// the node, fills its end points and length, then midpoint-displaces the interior points.
-u8* Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5) {
-    u8* e1 = FindRecord(arg0, arg1);
-    u8* e2 = NULL;
-    if (arg4 != 0) e2 = FindRecord(arg0, arg4);
-
-    u8* node = NULL;
-    if (e1 == NULL) return node;
-    if (arg5 == 0 && *(s32*)(e1 + 0x60) != 0) return NULL;
-
-    node = (u8*)NodePool_AllocItem(*(void**)(e1 + 0x68));
-    if (node == NULL) return node;
-
-    LightningBolt_Construct(node, e1, arg2, arg3, 1, e2);
-    *(f32*)(node + 0x4C) = arg2[0];
-    *(f32*)(node + 0x50) = arg2[1];
-    *(f32*)(node + 0x54) = arg2[2];
-    s32 n1 = *(s32*)(node + 0x38) - 1;
-    u8* last = node + n1 * 0xC;
-    *(f32*)(last + 0x4C) = arg3[0];
-    *(f32*)(last + 0x50) = arg3[1];
-    *(f32*)(last + 0x54) = arg3[2];
-
-    f32 dx = arg3[0] - arg2[0];
-    f32 dy = arg3[1] - arg2[1];
-    f32 dz = arg3[2] - arg2[2];
-    f32 l2 = dz * dz + (dx * dx + dy * dy);
-    f32 len = 0.0f;
-    if (l2 > 0.0f) len = sqrtf(l2);  // original: frsqrte with two Newton steps
-    *(f32*)(node + 0x34) = len;
-
-    u8* cfg = *(u8**)node;
-    s32 n = *(s32*)(node + 0x38) - 1;
-    f32 f30 = *(f32*)(cfg + 0x48);
-    s32 half = n / 2;
-    if (n > 1) {
-        u8* endp = node + n * 0xC;
-        u8* mid = node + half * 0xC;
-        f32 amp = f30 * *(f32*)(node + 0x34) * *(f32*)(cfg + 0x4C);
-        MidDisplace(node, endp, mid, amp);
-        if (n > 2) {
-            s32 q = half / 2;
-            if (half > 1) {
-                f32 amp2 = 0.5f * f30 * *(f32*)(node + 0x34) * *(f32*)(*(u8**)node + 0x4C);
-                MidDisplace(node, mid, node + q * 0xC, amp2);
-                if (half > 2) {
-                    Lightning_DisplaceBolt(node, 0, q, 0.5f * (0.5f * f30));
-                    Lightning_DisplaceBolt(node, q, half, 0.5f * (0.5f * f30));
-                }
-            }
-            s32 rest = n - half;
-            s32 q2 = half + rest / 2;
-            if (rest > 1) {
-                f32 amp3 = 0.5f * f30 * *(f32*)(node + 0x34) * *(f32*)(*(u8**)node + 0x4C);
-                MidDisplace(mid, endp, node + q2 * 0xC, amp3);
-                if (rest > 2) {
-                    Lightning_DisplaceBolt(node, half, q2, 0.5f * (0.5f * f30));
-                    Lightning_DisplaceBolt(node, q2, n, 0.5f * (0.5f * f30));
-                }
-            }
-        }
-    }
-    return node;
 }
 
 // 0x801C76FC

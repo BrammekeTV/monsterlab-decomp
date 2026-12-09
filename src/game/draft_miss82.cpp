@@ -9,7 +9,6 @@
 #include "system/sys.h"
 
 extern "C" {
-void   NodePool_FreeItem(void* list, void* item);                           // 0x801EBA20
 
 void   operator_delete(void* p);                                      // 0x801D426C
 
@@ -38,43 +37,6 @@ extern s32     sRendDLBalance;               // 0x805FB4EC
 }
 
 extern "C" {
-
-// 0x801BF398
-// Frees a 6-ary tree four levels deep: each node's slots (+4, 6 pointers) are walked recursively,
-// and every node is then released through NodePool_FreeItem on the list at (*node + 0x68).
-void LightningTree_Free(u8* arg0, u8* arg1) {
-    if (arg1 != NULL) {
-        u8* p1 = arg1;
-        for (s32 i1 = 0; i1 < 6; i1++, p1 += 4) {
-            u8* n1 = *(u8**)(p1 + 4);
-            if (n1 != NULL) {
-                u8* p2 = n1;
-                for (s32 i2 = 0; i2 < 6; i2++, p2 += 4) {
-                    u8* n2 = *(u8**)(p2 + 4);
-                    if (n2 != NULL) {
-                        u8* p3 = n2;
-                        for (s32 i3 = 0; i3 < 6; i3++, p3 += 4) {
-                            u8* n3 = *(u8**)(p3 + 4);
-                            if (n3 != NULL) {
-                                u8* p4 = n3;
-                                for (s32 i4 = 0; i4 < 6; i4++, p4 += 4) {
-                                    u8* leaf = *(u8**)(p4 + 4);
-                                    if (leaf != NULL) {
-                                        LightningTree_Free(arg0, leaf);
-                                    }
-                                }
-                                NodePool_FreeItem(*(void**)(*(u8**)n3 + 0x68), n3);
-                            }
-                        }
-                        NodePool_FreeItem(*(void**)(*(u8**)n2 + 0x68), n2);
-                    }
-                }
-                NodePool_FreeItem(*(void**)(*(u8**)n1 + 0x68), n1);
-            }
-        }
-        NodePool_FreeItem(*(void**)(*(u8**)arg1 + 0x68), arg1);
-    }
-}
 
 // 0x80147150
 // Base destructor: when the object (arg0) is live (+4 set), clears +4, sets +8, and if its u16 at +0
