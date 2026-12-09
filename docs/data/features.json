@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "17:09",
+   "text": "Fixed a problem in our own port from the latest file tidy-up: the mayor's conversation in the intro never started, so the story could not get past him. Three of the game's entity functions went back to where they worked (#625)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "16:14",
    "text": "The black hole head's Singularity Beam now has a full animation: a charge-up, a layered beam, a vortex around the whole enemy on impact and a wind-down, and mods can now animate effects this way too (#622). At the Weld-O-Tron the weld now lands right under the pointer at every screen shape, instead of running ahead of it towards the edges (#621). The minimap's level picture now lines up with the paths, which follow the curves your monster actually walks (#620). Mod buttons in I.G.O.R. play the game's hover and click sounds, and the back arrow can be pressed (#619). Behind the scenes, 551 more functions moved into the file for their system (#623)."
   },
