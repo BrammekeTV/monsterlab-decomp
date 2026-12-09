@@ -430,7 +430,10 @@ What it does:
   the whole viewport is widened to 16:9 in `Draw` (same height, more at the sides), so the 3D lines up with
   the narrowed 2D (the main menu's beam and its text). The castle's hover pick takes this into account
   (`PortPointer3DScaleFor`, from the camera's half extents), and so does the view's frustum (`fn_8016E304` builds its
-  corners from `PortCullHalfWidth`): objects near the sides are culled only once they leave the wider picture. `--no-wide-3d` (`[display] wide_3d = 0`)
+  corners from `PortCullHalfWidth`): objects near the sides are culled only once they leave the wider picture. The
+  Weld-O-Tron's gun is aimed so that its weld point is under the pointer at every aspect (`WeldAimUnderPointer`: the point
+  of the gun's plane the view shows there, from `View_ProjectPointRatios`, which measures across that frustum, so across
+  the drawn picture; `PortPointerPictureRatio`), where the console's aim led the pointer by 1/0.7. `--no-wide-3d` (`[display] wide_3d = 0`)
   stretches them as the console does. The playthrough and the tests that replay its pointer positions run
   with `--ui-centred --no-wide-3d`, the layout those positions were recorded in.
   2D the game places over a 3D position goes through `PortUiRatioFrom3D` (the battle's floating numbers).

@@ -1009,6 +1009,56 @@ void Welding_FindGun(u8* self) {
     PtrListAddUnique(fn_801B3308(), self + 0x2A0);
 }
 
+// PC port: the weld lands under the pointer (WeldingGun_GetAimOffset). On the console the aim offset is the remote's
+// pointer times a fixed gain: the gun ends up 1/0.7 as far from the middle as the pointer (the Wii draws no cursor over
+// it), and in widescreen the clamp at 0.7 keeps it from the sides of the picture. With a mouse the cursor is on screen, so
+// the offset is solved for instead: the point of the gun's plane (y 0) that the view shows under the pointer, less where
+// the weld point (the brush, +0x264's object) sat from the gun at the last placement, so that the weld point is under it.
+// View_ProjectPointRatios gives ratios of the drawn picture at every aspect (a widened view's frustum is built widened,
+// PortCullHalfWidth). Not in a savestate: it is set again at the next placement.
+extern "C" void PortPointerPictureRatio(f32 px, f32 py, f32* rx, f32* ry);   // PC port (port_gfx_d3d11.cpp)
+void View_ProjectPointRatios(f32* out, u8* view, const f32* pos);              // 0x8016F854
+extern void* gCurrentCamera;
+static f32 sWeldBrushDx, sWeldBrushDy;   // the weld point's ratios across the picture less the gun's
+static void WeldAimNoteBrush(const f32* brush, f32 gx, f32 gz) {
+    if (!gCurrentCamera) return;
+    f32 g[3] = {gx, 0.0f, gz}, rg[3], rb[3];
+    View_ProjectPointRatios(rg, (u8*)gCurrentCamera, g);
+    View_ProjectPointRatios(rb, (u8*)gCurrentCamera, brush);
+    sWeldBrushDx = rb[0] - rg[0];
+    sWeldBrushDy = rb[1] - rg[1];
+}
+static void WeldAimUnderPointer(f32* off, f32 px, f32 py, const f32* base) {
+    if (!gCurrentCamera || !base) return;
+    f32 tx, ty;
+    PortPointerPictureRatio(px, py, &tx, &ty);
+    if (tx < 0.0f) tx = 0.0f;
+    if (tx > 1.0f) tx = 1.0f;
+    if (ty < 0.0f) ty = 0.0f;
+    if (ty > 1.0f) ty = 1.0f;
+    tx -= sWeldBrushDx;
+    ty -= sWeldBrushDy;
+    f32 ox = off[0], oz = off[2];
+    for (s32 it = 0; it < 6; it++) {                 // Newton's method on the two ratios
+        const f32 h = 0.05f;
+        f32 p0[3] = {base[0] + ox, 0.0f, base[2] + oz}, p1[3] = {p0[0] + h, 0.0f, p0[2]}, p2[3] = {p0[0], 0.0f, p0[2] + h};
+        f32 r0[3], r1[3], r2[3];
+        View_ProjectPointRatios(r0, (u8*)gCurrentCamera, p0);
+        const f32 ex = r0[0] - tx, ey = r0[1] - ty;
+        if (fabsf(ex) < 1e-4f && fabsf(ey) < 1e-4f) break;
+        View_ProjectPointRatios(r1, (u8*)gCurrentCamera, p1);
+        View_ProjectPointRatios(r2, (u8*)gCurrentCamera, p2);
+        const f32 a = (r1[0] - r0[0]) / h, b = (r2[0] - r0[0]) / h, c = (r1[1] - r0[1]) / h, d = (r2[1] - r0[1]) / h;
+        const f32 det = a * d - b * c;
+        if (fabsf(det) < 1e-6f) return;              // (the view does not see the plane: keep the console's aim)
+        ox -= (d * ex - b * ey) / det;
+        oz -= (a * ey - c * ex) / det;
+        if (fabsf(ox) > 10.0f || fabsf(oz) > 10.0f) return;
+    }
+    off[0] = ox;
+    off[2] = oz;
+}
+
 // 0x8007B320
 // Places the linked object (+0x4) at the offset computed by WeldingGun_GetAimOffset plus arg1, sets its
 // orientation block (+0xC..) from WeldingGun_AimToQuat, then moves the secondary object (+0x264->+0x4)
@@ -1041,6 +1091,7 @@ void WeldingGun_PlaceAtAim(u8* arg0, u8* arg1) {
     *(f32*)(o2 + 0x4) = 0.0f + 0.0f;
     *(f32*)(o2 + 0x8) = (rz - oz) + z;
     MarkMoved(o2);
+    WeldAimNoteBrush((f32*)o2, x, z);   // PC port: where the weld point sits from the gun, for the next aim
 }
 
 // 0x8007B560
@@ -1137,6 +1188,7 @@ void WeldingGun_AimToQuat(f32* arg0, u8* arg1, f32 farg0, f32 farg1) {
 void WeldingGun_GetAimOffset(f32* arg0, u8* arg1, u8* arg2) {
     f32 x = PadRegReadFloat((*(s32*)(gScriptCtx + 0x38) * 0x10) + 0x1093);
     f32 y = PadRegReadFloat((*(s32*)(gScriptCtx + 0x38) * 0x10) + 0x1094);
+    const f32 px = x, py = y;    // PC port: the pointer, for WeldAimUnderPointer
     x *= PortPointer3DScale();   // PC port: the pointer's x as on the 3D picture (widescreen narrows only the 2D layer)
     if (x < -0.7f) {
         x = -0.7f;
@@ -1153,6 +1205,7 @@ void WeldingGun_GetAimOffset(f32* arg0, u8* arg1, u8* arg2) {
     arg0[0] = x * -(3.2f / 0.7f);
     arg0[1] = 0.0f;
     arg0[2] = y * -(2.4f / 0.7f);
+    WeldAimUnderPointer(arg0, px, py, (const f32*)arg2);   // PC port: the weld point under the pointer, 1:1
 }
 
 // 0x8007BABC

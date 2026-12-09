@@ -285,6 +285,8 @@ Stage("lab", "walk back to the castle", 23000,                  # key, text, dea
   tiles' cell maps: the brush (0.8 x 0.8 world units, placed at the camera's centre by the pointer at 1020,516) sweeps across
   the trench's width every 28 frames. Welds must cover about two thirds of the trench cells or the meter runs out, and the
   gun heats up while its brush is over plate, so B is only held once the brush has reached the trench.
+  Since the weld lands under the pointer 1:1 (`WeldAimUnderPointer`, welding.cpp), the file holds where the brush went on the
+  picture with the console's aim (it led the pointer by 1/0.7), so that the brush takes the same path as before.
 - Markers: `call(name, after)`, `level(name, after)`, `state(label, regex, after)`. Give an `after` frame so that an
   earlier occurrence does not count. Many script functions (`target_node_selected`, `GetPerformFieldRepair`,
   `character_exploration_move_update`...) are polled every frame and prove nothing; check with `--check-log` on a run
