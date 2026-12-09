@@ -3,6 +3,7 @@
 #include "engine/math.h"
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 #include "game/part.h"
 #include <stddef.h>
 #include "game/clip_ring.h"
@@ -993,7 +994,6 @@ u8* XSpiritDrumSongReader_Construct(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 
 }
 }
 
-#include <string.h>
 #include "game/node_ref.h"
 #include "engine/rend.h"  // gRendMem (C++ linkage, defined in rend_init.cpp)
 
