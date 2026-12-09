@@ -1159,3 +1159,61 @@ void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x270) = 0.0f;
 }
 }
+
+extern "C" {
+void  ReactorHeart_SetTargetLeak(u8* p, u8* b);                               // 0x800995AC (asm passes a pointer)
+
+void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                          // 0x80099874 (asm passes a pointer)
+
+void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                         // 0x800998E4
+
+extern f32 lbl_805FDB6C;
+
+extern f32 lbl_805FDB70;
+}
+
+extern "C" {
+// 0x80096BDC
+void fn_80096BDC(u8* p) {
+    f32 pos[3];
+    u32 n;
+    u32 idx;
+    u8* e;
+    u8* src;
+    u8* cur;
+    s32 slot;
+    u32 t;
+    u32 sgn;
+    u32 r0;
+    u32 bucket;
+
+    n = *(u32*)(p + 0x1B4);
+    do {
+        idx = RandomU32() % n;
+        e = *(u8**)(p + 0x9C + idx * 4);
+    } while (e == NULL || e == *(u8**)(p + 0x1D8) || *(u8*)(e + 0x26E) == 0);
+
+    src = *(u8**)(e + 0x4);
+    pos[0] = *(f32*)(src + 0x0);
+    pos[1] = *(f32*)(src + 0x4);
+    pos[2] = *(f32*)(src + 0x8);
+    slot = ReactorLeakDirectionOctant(pos);
+    ReactorHeart_SetRollAngle(*(u8**)(p + 0x90), lbl_805FDB6C + (lbl_805FDB70 * (f32)slot) * lbl_805FDB74);
+
+    // Table index (slot + 4) mod 8, computed with the sign fixup the compiler emitted.
+    t = (u32)(slot + 4);
+    sgn = t >> 31;
+    r0 = (t << 29) - sgn;
+    bucket = ((r0 << 3) | (r0 >> 29)) + sgn;
+    ReactorHeart_SetMagnetLight(*(u8**)(p + 0x90), *(u8**)(p + 0x194 + bucket * 4));
+
+    ReactorHeart_SetTargetLeak(*(u8**)(p + 0x90), e);
+    cur = *(u8**)(p + 0x1D8);
+    if (cur != NULL) {
+        ReactorLeak_SetLeakEffect(cur, 0);
+        *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
+    }
+    *(u8**)(p + 0x1D8) = NULL;
+    *(u8*)(p + 0x370) = 0;
+}
+}

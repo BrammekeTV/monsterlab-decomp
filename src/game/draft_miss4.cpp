@@ -37,7 +37,6 @@ void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
 
-extern const char gDebugMenuLabelFormat[];        // 0x805F9558 ("%s: %s")
 extern u8 gConversationStarted;              // 0x805FB0E0 (byte flag: set when a conversation starts)
 extern u8   lbl_805FB0E4;                // 0x805FB0E4
 extern u32  gPendingConversationId;                // 0x805FB0EC (pending conversation id)
@@ -125,13 +124,6 @@ void* fn_801DA758(void* v) {
 // Clears bits in the flag word.
 void StatusFlags_Clear(u32 mask) {
     lbl_805FB9DC &= ~mask;
-}
-
-// 0x801B4308
-// Formats "%s: %s" (buffer, text) into the buffer's tail at +0x60 (0x5F bytes) and terminates it.
-void DebugMenu_FormatLabel(u8* arg0, const char* arg1) {
-    *(u8*)(arg0 + 0xBF) = 0;
-    snprintf((char*)(arg0 + 0x60), 0x5F, gDebugMenuLabelFormat, (char*)arg0, arg1);
 }
 
 }  // extern "C"

@@ -1318,3 +1318,507 @@ s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32
     return 1;
 }
 }
+
+extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
+
+extern "C" {
+u8* GetGlobalSettings(void);
+
+s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
+
+extern u8 lbl_803E6C20[];
+
+extern u8 gParticleEffectMgr[];
+}
+
+typedef void (*CamFloatFn)(void*, f32);
+
+typedef void (*HitVFn)(u8* self, u8* other, s16 a, s8 b, f32* dir, f32 force);
+
+extern "C" {
+u8*  fn_801C3DB8(u8* table, u32 key);                                                        // 0x801C3DB8
+
+void* fn_801C3F6C(u8* table, u8* entry);                                                     // 0x801C3F6C
+
+void EffectTrail_Restart(u8* obj);                                                                   // 0x801C42A8
+
+void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);                              // 0x801C4B90
+
+void EffectBeam_Start(u8* a);                                                                     // 0x801C5C60
+}
+
+// Virtual slot call shapes used below (the slot reads the vtable stored at the object's +0 or +0x138).
+typedef s32 (*VFnS32)(u8*);
+
+extern "C" {
+void  EffectTable_FreeTrail(u8* tbl, u8* obj);                                    // 0x801C3E7C
+
+void  SoundVoiceHandle_Release(s32 h);
+
+void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
+
+s32   World_RecordZoneResource(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
+
+void  LightRemoveFromWorld(u8* h);                                               // 0x800634D0
+
+void  LightDestroy(u8* h);                                               // 0x80063520
+}
+
+typedef s32  (*ShapeFn)(u8*, u8*);
+
+extern "C" {
+BOOL   SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
+
+BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
+
+void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
+}
+
+extern f32  gDebrisVolume;               // 0x805FB2E0
+
+extern f32  gDebrisVolumeUnit;           // 0x805FB2DC
+
+extern u8*  gDebrisEffect;               // 0x805FB2E4
+
+extern s32  lbl_805FB2D8;                // 0x805FB2D8
+
+static const u32 kHashBase = 0xF62113D5u;   // "Base"
+
+extern "C++" f32 lbl_805FEE40;
+
+extern "C++" f32 lbl_805FEE60;
+
+extern "C++" f32 lbl_805FEE64;
+
+extern "C++" f32 lbl_805FEE68;
+
+extern "C++" f32 lbl_805FEE6C;
+
+static u8* CamObj(void) { return *(u8**)(gScriptCtx + 0x4); }
+
+// Sum of the 13 per-category entity counters (+0x34..+0x64) of the global settings.
+static s32 SettingsEntityTotal(void) {
+    u8* g = GetGlobalSettings();
+    s32 sum = 0;
+    for (s32 off = 0x34; off <= 0x64; off += 4) sum += *(s32*)(g + off);
+    return sum;
+}
+
+extern "C" {
+// 0x800637AC
+// Sets up the projectile's collision capsule: builds its side vector (+0x188), either from the
+// cross product of the aim direction with the target / launch point or with the up axis, scales
+// it by half the def's width, then registers the capsule with the collision manager.
+// Returns 0 if the def's collision entry is missing, otherwise 1.
+s32 fn_800637AC(u8* p, u8* arg1) {
+    u8* def = *(u8**)(p + 0x228);
+    u32 flags;
+    f32 n[3];
+    f32 len2;
+
+    if (*(s32*)(def + 0xE8) == 0) return 1;
+
+    flags = *(u32*)(p + 0x244);
+    if (flags & 0x2000) {
+        // Direction towards the camera target.
+        u8* tr = *(u8**)(p + 0x4);
+        u8* tgt = *(u8**)(*(u8**)(gScriptCtx + 4) + 4);
+        f32 d[3];
+        f32 v[3];
+        f32 c[3];
+        d[0] = *(f32*)(tgt + 0x0) - *(f32*)(tr + 0x0);
+        d[1] = *(f32*)(tgt + 0x4) - *(f32*)(tr + 0x4);
+        d[2] = *(f32*)(tgt + 0x8) - *(f32*)(tr + 0x8);
+        if (flags & 0x20000) {
+            v[0] = *(f32*)(p + 0x1A0) - *(f32*)(tr + 0x0);
+            v[1] = *(f32*)(p + 0x1A4) - *(f32*)(tr + 0x4);
+            v[2] = *(f32*)(p + 0x1A8) - *(f32*)(tr + 0x8);
+        } else {
+            v[0] = *(f32*)(p + 0x1AC);
+            v[1] = *(f32*)(p + 0x1B0);
+            v[2] = *(f32*)(p + 0x1B4);
+        }
+        c[0] = d[1] * v[2] - d[2] * v[1];
+        c[1] = d[2] * v[0] - d[0] * v[2];
+        c[2] = d[0] * v[1] - d[1] * v[0];
+        len2 = c[2] * c[2] + (c[0] * c[0] + c[1] * c[1]);
+        if (len2 == 0.0f) {
+            n[0] = 0.0f;
+            n[1] = 0.0f;
+            n[2] = 0.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf(len2);
+            n[0] = c[0] * inv;
+            n[1] = c[1] * inv;
+            n[2] = c[2] * inv;
+        }
+        {
+            f32 s = 0.5f * *(f32*)(def + 0xEC);
+            *(f32*)(p + 0x188) = n[0] * s;
+            *(f32*)(p + 0x18C) = n[1] * s;
+            *(f32*)(p + 0x190) = n[2] * s;
+        }
+    } else {
+        // Side vector = v x (0,0,1), normalised, then scaled.
+        f32 v[3];
+        f32 x, y, z;
+        if (flags & 0x20000) {
+            u8* tr = *(u8**)(p + 0x4);
+            v[0] = *(f32*)(p + 0x1A0) - *(f32*)(tr + 0x0);
+            v[1] = *(f32*)(p + 0x1A4) - *(f32*)(tr + 0x4);
+            v[2] = *(f32*)(p + 0x1A8) - *(f32*)(tr + 0x8);
+        } else {
+            v[0] = *(f32*)(p + 0x1AC);
+            v[1] = *(f32*)(p + 0x1B0);
+            v[2] = *(f32*)(p + 0x1B4);
+        }
+        *(f32*)(p + 0x188) = v[1] * 1.0f - v[2] * 0.0f;
+        *(f32*)(p + 0x18C) = v[2] * 0.0f - v[0] * 1.0f;
+        *(f32*)(p + 0x190) = v[0] * 0.0f - v[1] * 0.0f;
+        x = *(f32*)(p + 0x188);
+        y = *(f32*)(p + 0x18C);
+        z = *(f32*)(p + 0x190);
+        len2 = z * z + (x * x + y * y);
+        if (len2 == 0.0f) {
+            n[0] = 0.0f;
+            n[1] = 0.0f;
+            n[2] = 0.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf(len2);
+            n[0] = x * inv;
+            n[1] = y * inv;
+            n[2] = z * inv;
+        }
+        *(f32*)(p + 0x188) = n[0];
+        *(f32*)(p + 0x18C) = n[1];
+        *(f32*)(p + 0x190) = n[2];
+        {
+            f32 s = 0.5f * *(f32*)(*(u8**)(p + 0x228) + 0xEC);
+            *(f32*)(p + 0x188) = n[0] * s;
+            *(f32*)(p + 0x18C) = n[1] * s;
+            *(f32*)(p + 0x190) = n[2] * s;
+        }
+    }
+
+    {
+        u8* entry = fn_801C3DB8(gEffectTable, *(u32*)(*(u8**)(p + 0x228) + 0xE8));
+        if (entry == NULL) return 0;
+        if (*(s32*)(entry + 0x4C) != 0) {
+            *(void**)(p + 0x238) = fn_801C3F6C(gEffectTable, entry);
+        } else {
+            *(void**)(p + 0x234) = fn_801C3F6C(gEffectTable, entry);
+        }
+    }
+
+    if (*(u8**)(p + 0x234) != NULL) {
+        u8* obj = *(u8**)(p + 0x234);
+        u8* tr;
+        f32 hi[3];
+        f32 lo[3];
+        EffectTrail_Restart(obj);
+        tr = *(u8**)(p + 0x4);
+        hi[0] = *(f32*)(tr + 0x0) + *(f32*)(p + 0x188);
+        hi[1] = *(f32*)(tr + 0x4) + *(f32*)(p + 0x18C);
+        hi[2] = *(f32*)(tr + 0x8) + *(f32*)(p + 0x190);
+        tr = *(u8**)(p + 0x4);
+        lo[0] = *(f32*)(tr + 0x0) - *(f32*)(p + 0x188);
+        lo[1] = *(f32*)(tr + 0x4) - *(f32*)(p + 0x18C);
+        lo[2] = *(f32*)(tr + 0x8) - *(f32*)(p + 0x190);
+        obj = *(u8**)(p + 0x234);
+        fn_801C4B90(obj, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)obj + 0x4)));
+    } else if (*(u8**)(p + 0x238) != NULL) {
+        u8* tr;
+        f32 hi[3];
+        f32 lo[3];
+        EffectBeam_Start(*(u8**)(p + 0x238));
+        tr = *(u8**)(p + 0x4);
+        hi[0] = *(f32*)(tr + 0x0) + *(f32*)(p + 0x188);
+        hi[1] = *(f32*)(tr + 0x4) + *(f32*)(p + 0x18C);
+        hi[2] = *(f32*)(tr + 0x8) + *(f32*)(p + 0x190);
+        tr = *(u8**)(p + 0x4);
+        lo[0] = *(f32*)(tr + 0x0) - *(f32*)(p + 0x188);
+        lo[1] = *(f32*)(tr + 0x4) - *(f32*)(p + 0x18C);
+        lo[2] = *(f32*)(tr + 0x8) - *(f32*)(p + 0x190);
+        EffectBeam_SetEndpoints(*(u8**)(p + 0x238), hi, lo);
+    }
+    return 1;
+}
+
+// 0x80068B50
+// Tears down a spawned object's attachments: removes its two possible effect handles (+0x234 /
+// +0x238, with the box centred on its position +/- the offset at +0x188), sound, hooks, zone
+// registrations; if `notify` is set also calls World_RecordZoneResource for the world.
+void fn_80068B50(u8* p, s32 notify) {
+    if (*(u8**)(p + 0x234) != NULL) {
+        u8* pos = *(u8**)(p + 4);
+        f32 hi[3], lo[3];
+        hi[0] = *(f32*)(pos + 0) + *(f32*)(p + 0x188);
+        hi[1] = *(f32*)(pos + 4) + *(f32*)(p + 0x18c);
+        hi[2] = *(f32*)(pos + 8) + *(f32*)(p + 0x190);
+        pos = *(u8**)(p + 4);
+        lo[0] = *(f32*)(pos + 0) - *(f32*)(p + 0x188);
+        lo[1] = *(f32*)(pos + 4) - *(f32*)(p + 0x18c);
+        lo[2] = *(f32*)(pos + 8) - *(f32*)(p + 0x190);
+        u8* h = *(u8**)(p + 0x234);
+        fn_801C4B90(h, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)h + 4)));
+        h = *(u8**)(p + 0x234);
+        fn_801C4B90(h, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)h + 4)));
+        EffectTable_FreeTrail(gEffectTable, *(u8**)(p + 0x234));
+        *(u8**)(p + 0x234) = NULL;
+    } else if (*(u8**)(p + 0x238) != NULL) {
+        u8* pos = *(u8**)(p + 4);
+        f32 hi[3], lo[3];
+        hi[0] = *(f32*)(pos + 0) + *(f32*)(p + 0x188);
+        hi[1] = *(f32*)(pos + 4) + *(f32*)(p + 0x18c);
+        hi[2] = *(f32*)(pos + 8) + *(f32*)(p + 0x190);
+        pos = *(u8**)(p + 4);
+        lo[0] = *(f32*)(pos + 0) - *(f32*)(p + 0x188);
+        lo[1] = *(f32*)(pos + 4) - *(f32*)(p + 0x18c);
+        lo[2] = *(f32*)(pos + 8) - *(f32*)(p + 0x190);
+        fn_801C5CC0(*(u8**)(p + 0x238), hi, lo);
+        EffectTable_FreeBeam(gEffectTable, *(u8**)(p + 0x238));
+        *(u8**)(p + 0x238) = NULL;
+    }
+    if (*(s32*)(p + 0x250) != -1) {
+        SoundVoiceHandle_Release(*(s32*)(p + 0x250));
+        *(s32*)(p + 0x250) = -1;
+    }
+    Entity_UnregisterOnDespawn(p, 0);
+    fn_801E839C(p + 0xfc);
+    u8* q = *(u8**)(p + 0x228);
+    if (q != NULL) {
+        u32 key = *(u32*)(q + 0x104);
+        if (key != 0) {
+            u8* w = *(u8**)(p + 0x254);
+            if (w != NULL) {
+                // r6 (4th arg) was not set before this call in the original: caller leftover
+                fn_801DB398(*(u8**)(*(u8**)gWorldState + 0x1a4) + 0xe4, key, w);
+                *(u8**)(p + 0x254) = NULL;
+            }
+            *(s32*)(p + 0x90) = 0;
+        }
+    }
+    u32 flags = *(u32*)(p + 0xb8);
+    if ((flags & 1) && !(flags & 2)) {
+        fn_801DB398(*(u8**)(*(u8**)gWorldState + 0x1a4) + 0xe4, 0xBE8520ABu, p);
+        *(u32*)(p + 0xb8) |= 2;
+        if (notify != 0) World_RecordZoneResource(gWorldState, p, 0);
+    }
+    u8* hook = *(u8**)(p + 0x25c);
+    if (hook != NULL) {
+        LightRemoveFromWorld(hook);
+        LightDestroy(*(u8**)(p + 0x25c));
+        *(u8**)(p + 0x25c) = NULL;
+    }
+    *(s32*)(p + 0x23c) = 0;
+    *(s32*)(p + 0x248) = 0;
+}
+
+// 0x8006BA90
+// Calls the object's virtual check; if it fails, up to 10 times advances the prop state while it is not busy.
+void fn_8006BA90(u8* arg0) {
+    s32 n = 10;
+    if ((*(VFnS32*)(*(u8**)arg0 + 0x4C))(arg0) == 0) {
+        if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 3)) {
+            return;
+        }
+        for (;;) {
+            if (*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x20) {
+                break;
+            }
+            if (PropIncrementState(arg0) == 0) {
+                break;
+            }
+            n -= 1;
+            if (n == 0) {
+                break;
+            }
+        }
+    }
+}
+
+// 0x801223C0
+// Radial hit callback: for a hit info record (+0x0 other object, +0x4 hit data with position,
+// radius +0xC, strength +0x10/+0x14, values +0x18/+0x1A) builds a push vector falling off with
+// distance and calls the target's virtual +0x50 handler. Always returns 1.
+s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info) {
+    if (self != info[0] && (*(s32(**)(u8*))(*(u8**)self + 0x4C))(self) == 0) {
+        u8* pos = *(u8**)(self + 0x4);
+        if ((*(u32*)(pos + 0x20) >> 1) & 1) {
+            u8* other = info[0];
+            u8* hit = *(u8**)((u8*)info + 0x4);
+            Vec3 d;
+            d.x = *(f32*)(pos + 0x0) - *(f32*)(hit + 0x0);
+            d.y = *(f32*)(pos + 0x4) - *(f32*)(hit + 0x4);
+            d.z = *(f32*)(pos + 0x8) - *(f32*)(hit + 0x8);
+            f32 dist2 = d.z * d.z + (d.x * d.x + d.y * d.y);
+            f32 radius = *(f32*)(hit + 0xC);
+            f32 falloff = 1.0f - dist2 / (radius * radius);
+            f32 force = *(f32*)(hit + 0x10) * falloff;
+            s32 n = (s32)(0.25f + (f32)*(s16*)(hit + 0x1A) * falloff);
+            Vec3 dir = Vec3Normalized(d);
+            f32 s = *(f32*)(hit + 0x14) * falloff;
+            f32 vec[3];
+            vec[0] = dir.x * s;
+            vec[1] = dir.y * s;
+            vec[2] = dir.z * s;
+            if (vec[2] < 1.0f) {
+                vec[2] = 0.0f;
+            } else if (vec[2] < 3.0f) {
+                vec[2] = 3.0f;
+            }
+            if (self == *(u8**)(*(u8**)gWorldState + 0x8) && ((*(u32*)(*(u8**)(other + 0x4) + 0x1C) >> 6) & 1)) {
+                force *= 0.33f;
+            }
+            (*(HitVFn*)(*(u8**)self + 0x50))(self, other, *(s16*)(hit + 0x18), (s8)n, vec, force);
+        }
+    }
+    return 1;
+}
+
+// 0x801225F4
+// Blast at pos: records pos in the 0x1C-byte blast slot lbl_803E6C20[clamp(power)-1] (slot 0 when
+// power is outside 1..4), spawns the effect (when non-zero) and calls PropBlast_HitEntity on every
+// entity (not `self`) of every zone (plus zone 0) whose flags (+0x1C & 0x50, +0x20 & 2) allow
+// it and which is within the slot's radius (+0xC). Finally sets three camera values scaled by power.
+void PropBlast_Trigger(u8* self, u8* pos, s32 effect, s8 power) {
+    u8* slot;
+    if (power > 0 && power <= 4) slot = lbl_803E6C20 + (power - 1) * 0x1C;
+    else slot = lbl_803E6C20;
+    if (slot != NULL) {
+        *(f32*)(slot + 0x0) = *(f32*)(pos + 0x0);
+        *(f32*)(slot + 0x4) = *(f32*)(pos + 0x4);
+        *(f32*)(slot + 0x8) = *(f32*)(pos + 0x8);
+    }
+    if (effect != 0) {
+        f32 fx[4];
+        fx[0] = *(f32*)(pos + 0x0);
+        fx[1] = *(f32*)(pos + 0x4);
+        fx[2] = *(f32*)(pos + 0x8);
+        fx[3] = 0.0f;
+        SpawnEffectAt(gParticleEffectMgr, (u32)effect, fx, 0);
+    }
+    for (s32 zoneIdx = 0, off = 0; zoneIdx < SettingsEntityTotal() + 1; zoneIdx++, off += 0x30) {
+        s32 zone = -1;
+        if (zoneIdx == SettingsEntityTotal()) {
+            zone = 0;
+        } else {
+            u8* e = *(u8**)(gWorldState + 0xB0) + off;
+            if (*(s32*)(e + 0x4) == 6) zone = *(s32*)(e + 0x8);
+        }
+        if (zone < 0) continue;
+        u8* z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+        s32 total = *(s32*)(z + 0x94) + *(s32*)(z + 0x98);
+        for (s32 i = 0, idx = 0; i < total; i++, idx += 4) {
+            z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+            s32 first = *(s32*)(z + 0x94);
+            u8* obj;
+            if (i < first) obj = *(u8**)(*(u8**)(z + 0x120) + idx);
+            else obj = *(u8**)(*(u8**)(z + 0x12C) + (i - first) * 4);
+            if (obj == NULL || self == obj) continue;
+            u8* data = *(u8**)(obj + 0x4);
+            if ((*(u32*)(data + 0x1C) & 0x50) == 0) continue;
+            if ((*(u32*)(data + 0x20) & 2) == 0) continue;
+            f32 dx = *(f32*)(pos + 0x0) - *(f32*)(data + 0x0);
+            f32 dy = *(f32*)(pos + 0x4) - *(f32*)(data + 0x4);
+            f32 dz = *(f32*)(pos + 0x8) - *(f32*)(data + 0x8);
+            f32 radius = *(f32*)(slot + 0xC);
+            if (dz * dz + (dx * dx + dy * dy) < radius * radius) PropBlast_HitEntity(obj, zone, &self);
+        }
+    }
+    (*(CamFloatFn*)(*(u8**)CamObj() + 0xA0))(CamObj(), 0.25f * (f32)power);
+    (*(CamFloatFn*)(*(u8**)CamObj() + 0xA4))(CamObj(), 0.025f);
+    (*(CamFloatFn*)(*(u8**)CamObj() + 0xA8))(CamObj(), 1.0f);
+}
+
+// 0x80124824
+// Adds a volume contribution to gDebrisVolumeUnit depending on the entry type at +0xC
+// (0, 4 or 7), then bumps the counter at lbl_805FB2D8. Always returns 1.
+s32 Debris_AddVolume(u8* p) {
+    s32 type = *(s32*)(p + 0xC);
+    if (type == 4) {
+        f32 t = *(f32*)(p + 0x3C) * *(f32*)(p + 0x40);
+        t = *(f32*)(p + 0x44) * t;
+        gDebrisVolumeUnit = gDebrisVolumeUnit + t;
+    } else if (type == 7) {
+        f32 t = *(f32*)(p + 0x6C) * *(f32*)(p + 0x70);
+        t = *(f32*)(p + 0x74) * t;
+        gDebrisVolumeUnit = gDebrisVolumeUnit + t;
+    } else if (type == 0) {
+        f32 f2 = *(f32*)(p + 0x3C);
+        bool inRange = (f2 > lbl_805FEE60) && (f2 < lbl_805FEE64);
+        if (inRange || !(f2 >= lbl_805FEE40)) f2 = lbl_805FEE68;
+        f32 t = lbl_805FEE6C * f2;
+        t = t * f2;
+        t = f2 * t;
+        gDebrisVolumeUnit = gDebrisVolumeUnit + t;
+    }
+    lbl_805FB2D8 = lbl_805FB2D8 + 1;
+    return 1;
+}
+
+// 0x801254F8
+// Plays the effect with the given key from the effect table (0xEC bytes per record, sorted when the
+// table's flag at +0x14 is set, else searched linearly). Remembers it for the debris code, then spawns
+// it at the prop's collider shapes ("Base" group) or, without collider, at its position.
+void PropPlayFx(void* prop, u32 key) {
+    u8* p = (u8*)prop;
+    lbl_805FB2D8 = 0;
+    gDebrisVolumeUnit = 0.0f;
+    gDebrisVolume = 0.0f;
+
+    u8* table = *(u8**)(gParticleEffectMgr + 0x1C);
+    s32 idx = -1;
+    if (*(u8*)(table + 0x14) != 0) {
+        s32 hi = *(s32*)(table + 0xC);
+        s32 lo = -1;
+        while (hi - lo > 1) {
+            s32 sum = hi + lo;
+            s32 mid = (sum + (s32)((u32)sum >> 31)) >> 1;
+            u32 k = *(u32*)(*(u8**)(table + 0x10) + mid * 0xEC);
+            if (key <= k) hi = mid;
+            if (key > k) lo = mid;
+        }
+        if (key == *(u32*)(*(u8**)(table + 0x10) + hi * 0xEC)) idx = hi;
+    } else {
+        s32 count = *(s32*)(table + 0xC);
+        for (s32 i = 0; i < count; i++) {
+            if (key == *(u32*)(*(u8**)(table + 0x10) + i * 0xEC)) {
+                idx = i;
+                break;
+            }
+        }
+    }
+    u8* effect = NULL;
+    if (idx >= 0) effect = *(u8**)(table + 0x10) + idx * 0xEC;
+    gDebrisEffect = effect;
+    if (effect == NULL) return;
+
+    u8* collider = *(u8**)(p + 0x8C);
+    if (collider != NULL) {
+        if (*(s32*)(effect + 8) == 1) {
+            f32 pos[4] = { *(f32*)(p + 0x18), *(f32*)(p + 0x1C), *(f32*)(p + 0x20), 0.0f };
+            SpawnEffectAtPos(gParticleEffectMgr, effect, pos, NULL);
+            return;
+        }
+        fn_801B154C(collider, kHashBase, (ShapeFn)Debris_AddVolume, NULL);
+        fn_801B154C(*(u8**)(p + 0x8C), kHashBase, (ShapeFn)DebrisSpawnForCollider, NULL);
+    } else {
+        u8* at = *(u8**)(p + 4);
+        f32 pos[4] = { *(f32*)(at + 0), *(f32*)(at + 4), *(f32*)(at + 8), 0.0f };
+        SpawnEffectAtPos(gParticleEffectMgr, effect, pos, NULL);
+    }
+}
+}
+
+// 0x8018C47C
+extern "C" u8* fn_8018C47C(u8* a3) {
+    u8* outer = *(u8**)a3;
+    u8* inner = *(u8**)(outer + 0x14);
+    return *(u8**)(inner + 0x14);
+}
+
+// 0x801DA750
+extern "C" void fn_801DA750(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x50) = a4;
+}

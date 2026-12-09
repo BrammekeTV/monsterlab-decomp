@@ -16,14 +16,6 @@ extern "C" void fn_800DD580(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x1DC) = f1;
 }
 
-// 0x800DE28C
-// Copies two floats of a4 (+0x50, +0x54) to a3 and stores a4's +0x58 plus f1 at +0x8.
-extern "C" void fn_800DE28C(u8* a3, u8* a4, f32 f1) {
-    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x50);
-    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x54);
-    *(f32*)(a3 + 0x8) = f1 + *(f32*)(a4 + 0x58);
-}
-
 // 0x800DE4FC
 extern "C" void fn_800DE4FC(u8* a3, u8* a4) {
     *(u32*)(a3 + 0x1F8) = *(u32*)(a4 + 0x0);
@@ -47,14 +39,6 @@ extern "C" void fn_800C72B4(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x10) = 2;
 }
 
-// 0x800C73D0
-extern "C" u8* fn_800C73D0(u8* a3) {
-    if (*(s32*)(a3 + 0xC) == 1) {
-        return *(u8**)(a3 + 0x4);
-    }
-    return 0;
-}
-
 // 0x800DE55C
 // True when the state word at +0x13C is 2 and the byte at +0xC8 is clear.
 extern "C" s32 fn_800DE55C(u8* a3) {
@@ -62,13 +46,6 @@ extern "C" s32 fn_800DE55C(u8* a3) {
         return 1;
     }
     return 0;
-}
-
-// 0x800A43A8
-// Word at +0x2E8 of entry a5 in the row a4 of the table at a3 (40-byte rows).
-extern "C" u8* fn_800A43A8(u8* a3, s32 a4, s32 a5) {
-    u8* entry = a3 + (u32)a4 * 0x28 + ((u32)a5 << 2);
-    return *(u8**)(entry + 0x2E8);
 }
 
 // 0x800B66E0

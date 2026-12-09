@@ -8,8 +8,6 @@
 #include "engine/engine.h"
 #include "engine/math.h"
 
-extern "C" u8 sRendDLs[];                // 0x80401108 (display-list records, 0x94 bytes each)
-
 extern "C" {
 BOOL PadButtonHeld(s32 button);                                   // 0x801474EC
 Vec3 QuatGetAxisY(const Quat* q);
@@ -42,12 +40,11 @@ void GX_ResendVertexDesc(void);                                           // 0x8
 void Rend_SetAlphaTest(s32 a, s32 b);                                   // 0x8014970C
 void GX_SetCopyFilter(s32 a);                                          // 0x80149744
 void Rend_EnableColorAlphaWrite(void);                                           // 0x80149780
-void Rend_NextDisplayList(void);                                           // 0x8014DE68
+
 void fn_8015428C(s32 a);                                          // 0x8015428C
 void ShadowDepthWrite_Enable(void);                                           // 0x80154318
 void Rend_EnsureDisplayListRoom(s32 extra);                                      // 0x80158BC4
 void GX_SendVertexDescOnce(void);                                           // 0x801590A0
-s32  DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 
 void GX_ClearShadowFlag4(void);                                           // 0x80174A80
 void Rend_DisableColorAlphaWrite(void);                                           // 0x801759A8
@@ -63,32 +60,11 @@ void Rend_WriteLightColor(void* obj, s32 slot, s32 color);                 // 0x
 
 extern s32 lbl_805F9330;       // 0x805F9330
 
-extern u8  lbl_805F9211;       // 0x805F9211
-extern u8  gGXCopyFilter;       // 0x805F9212
-
 extern f32 lbl_805F9208;       // 0x805F9208
-extern s32 sRendCurDL;       // 0x805FB4BC (current viewport index)
-extern s32 sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
-extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
-extern u8  lbl_805FB50E;       // 0x805FB50E
-extern u32 gGXShadowWord;       // 0x805FB514
+
 extern u8  lbl_805FB598[];     // 0x805FB598
 
 extern s32 lbl_805FB614;       // 0x805FB614
-}
-
-// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
-static void GxBpWrite(u32 value) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = value;
-}
-
-// One XF-style write: opcode byte, two halfwords, one word.
-static void GxXfWrite(u8 op, u16 a, u16 b, u32 value) {
-    GXWGFifo._u8  = op;
-    GXWGFifo._u16 = a;
-    GXWGFifo._u16 = b;
-    GXWGFifo._u32 = value;
 }
 
 // Sets the position, direction and attenuation words of light slot `slot` of the light block
@@ -245,131 +221,6 @@ void fn_8017514C(s32 mode) {
     Rend_WriteLightAngleAttn(lbl_805FB598, 0x70, 1.0f, 0.0f, 0.0f);
     Rend_WriteLightDistAttn(lbl_805FB598, 0x70, 1.0f, 0.0f, 0.0f);
     Rend_WriteLightColor(lbl_805FB598, 0x70, color3);
-}
-
-// 0x80175C48
-// Resets the GX pipeline to the full-screen default state: identity position matrix, texture and
-// line-draw flags, then sets the colour register to opaque white (clamped 0..255 per channel).
-void fn_80175C48(void) {
-    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x11DA > sRendDLFlushedEnd) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
-    }
-    lbl_805F9330 = -1;
-    GxBpWrite(0xFE00000E);
-    GxBpWrite(0x40000006);
-    GXWGFifo._u8  = 0x10;
-    GXWGFifo._u16 = 0xB;
-    GXWGFifo._u16 = 0x500;
-    GXWGFifo._u32 = 0x3F800000;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0x3F800000;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0x3F800000;
-    GXWGFifo._u32 = 0;
-    GxBpWrite(0xFE000090);
-    GxBpWrite(0x80000090);
-    GxBpWrite(0xFE00000F);
-    GxBpWrite(0x80000005);
-    if (!(gGXShadowFlags & 4)) {
-        gGXShadowFlags |= 4;
-        u32 r = gGXShadowWord & 0xFFFFFFBFu;
-        gGXShadowWord = r;
-        GxBpWrite(r | 0x43000000u);
-        GxBpWrite((u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16));
-    }
-    GxBpWrite(0xFE000001);
-    GxBpWrite(0x41000001);
-    gGXShadowFlags |= 8;
-    GxBpWrite(0xFE00C000);
-    GxBpWrite((u32)gGXCopyFilter << 14);
-    if (gGXShadowFlags & 2) {
-        u8 old = gGXShadowFlags;
-        gGXShadowFlags = old & 0xFD;
-        if (old & 1) {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0x10, 0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0x10, 0, 0x1010, 0x441);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008F2A4);
-            GxBpWrite(0xC108E6F0);
-        } else {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0x10, 0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0x10, 0, 0x100E, 0x442);
-            GxXfWrite(0x10, 0, 0x1010, 0x442);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008FFFA);
-            GxBpWrite(0xC108FFD0);
-        }
-    }
-    lbl_805F9211 = 6;
-    lbl_805FB50E = 8;
-    if (gGXShadowFlags & 4) {
-        GxBpWrite(0xF33E0008);
-    }
-    GxBpWrite(0xFE000FE0);
-    GxBpWrite(0x410004A0);
-    ShadowDepthWrite_Enable();
-    gGXCopyFilter = 2;
-    if (gGXShadowFlags & 8) {
-        GxBpWrite(0xFE00C000);
-        GxBpWrite(0x8000);
-    }
-    fn_8015428C(1);
-    GxBpWrite(0xFE000018);
-    GxBpWrite(0x41000018);
-    f32 color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1107 > sRendDLFlushedEnd) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
-    }
-    if (gGXShadowFlags & 1) {
-        u8 old = gGXShadowFlags;
-        gGXShadowFlags = old & 0xFE;
-        if (old & 2) {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(1);
-            GxXfWrite(0x10, 0, 0x103F, 1);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0x10, 0, 0x100E, 0x442);
-            GxXfWrite(0x10, 0, 0x1010, 0x442);
-            GxBpWrite(0x28380040);
-            GxBpWrite(0xC008F8AF);
-            GxBpWrite(0xC108F2F0);
-        } else {
-            GxBpWrite(0xFE00000F);
-            GxBpWrite(0);
-            GxXfWrite(0x10, 0, 0x103F, 0);
-            GxBpWrite(0xFE003C00);
-            GxBpWrite(0);
-            GxXfWrite(0x10, 0, 0x100E, 0x442);
-            GxXfWrite(0x10, 0, 0x1010, 0x442);
-            GxBpWrite(0x28380000);
-            GxBpWrite(0xC008FFFA);
-            GxBpWrite(0xC108FFD0);
-        }
-    }
-    s32 c[4];
-    for (s32 i = 0; i < 4; i++) {
-        s32 v = (s32)(255.0f * color[i]);
-        c[i] = v < 0 ? 0 : (v > 0xFF ? 0xFF : v);
-    }
-    GxXfWrite(0x10, 0, 0x100C,
-              (u32)c[3] | ((u32)c[2] << 8) | (((u32)c[0] << 24) | ((u32)c[1] << 16)));
 }
 
 // 0x80185C98

@@ -3,89 +3,17 @@
 #include "types.h"
 #include <math.h>
 
-extern "C++" f32 lbl_805FEB0C;             // float constant
-extern "C++" f32 lbl_805FEB50;             // float constant
-extern "C++" f32 lbl_805FEBAC;             // float constant
-extern "C++" f32 lbl_805FEBB0;             // float constant
-extern "C++" f32 lbl_805FEBB4;             // float constant
 extern "C++" f32 lbl_805FEC10;             // float constant
 
 extern "C++" f32 lbl_803E6A48[];           // float table (4 entries)
 extern "C++" u8* lbl_805FB240;             // pointer to a table with count at +0xC
 extern "C++" u8 gScriptCtx[];            // table, sub-object at +4
 
-extern "C++" s32 lbl_8036CA10[];           // event id table
-extern "C++" const char lbl_805F8DE8[];    // name string
-
 extern "C" {
 
-void*   EventPost(s32 id, void* sender);                                          // 0x801F3918
-u32     StringHash(const char* s);                                                // 0x801EB704
-void    Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);                          // 0x801B6878
-f64     fn_8033E8EC(f64 x);                                                       // 0x8033E8EC
-
 }
-
-typedef void (*VcallObjArgFlag)(u8*, void*, s32, s32);
 
 extern "C" {
-
-// 0x800EF70C
-// Returns a state code for the object's kind byte (+0x7F): 2 for kinds 0x08/0x10/0x40, else 3.
-// Kind 0x20 first calls a vfunc (or Entity_PlayLoopingSound when the name hash at +4 matches).
-s32 ScriptSound_LoopCallback(u8* arg0) {
-    u8 kind = *(u8*)(arg0 + 0x7F);
-    if (kind == 0x20) {
-        u8* obj = *(u8**)(arg0 + 0x68);
-        if (*(u32*)(arg0 + 4) == StringHash(lbl_805F8DE8)) {
-            Entity_PlayLoopingSound(obj, *(void**)arg0, 0, 0);
-        } else {
-            VcallObjArgFlag vf = *(VcallObjArgFlag*)(*(u8**)obj + 0xA4);
-            vf(obj, *(void**)arg0, 0, 0);
-        }
-        return 3;
-    }
-    if (kind == 0x08 || kind == 0x10 || kind == 0x40) {
-        return 2;
-    }
-    return 3;
-}
-
-// 0x800FB5B8
-// Angle-like helper: y = f1, x = f2. Returns a value in a fixed set of constants or
-// a value derived from fn_8033E8EC(y / x) when both magnitudes are large.
-f32 fn_800FB5B8(f32 y, f32 x) {
-    f32 r;
-    if (fabsf(x) >= lbl_805FEBAC) {
-        if (fabsf(y) >= lbl_805FEBAC) {
-            f32 q = (f32)fn_8033E8EC((f64)(y / x));
-            if (y > lbl_805FEB0C) {
-                r = -q;
-            } else {
-                r = lbl_805FEBB0 - q;
-            }
-        } else {
-            r = (x > lbl_805FEB0C) ? lbl_805FEBB4 : lbl_805FEB50;
-        }
-    } else {
-        r = (y > lbl_805FEB0C) ? lbl_805FEB0C : lbl_805FEBB0;
-    }
-    return r;
-}
-
-// 0x8010A578
-// Posts event lbl_8036CA10[idx]; returns the payload + 4 when idx is 0..3 and the event
-// returned a payload, else NULL.
-void* fn_8010A578(s32 arg0) {
-    u8* e = (u8*)EventPost(lbl_8036CA10[arg0], 0);
-    if (e == 0) {
-        return 0;
-    }
-    if (arg0 >= 0 && arg0 <= 3) {
-        return e + 4;
-    }
-    return 0;
-}
 
 // 0x8010A678
 // Adds the offset table lbl_803E6A48 to the vector at (gScriptCtx[1]+4) and writes the

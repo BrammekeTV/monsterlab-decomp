@@ -928,3 +928,18 @@ void DropCatch_UpdateFaceImage(u8* arg0, f32 farg0) {
     }
 }
 }
+
+extern "C" {
+void    GameLog(int level, int category, const char* fmt, ...);             // 0x8000B2F0
+
+extern const char lbl_805F9648[];
+}
+
+extern "C" {
+// 0x801DB498
+// Logs a0 as a string at level 1, category 3. Does nothing if a0 is NULL.
+void Print(u32 a0) {
+    if (a0 == 0) return;
+    GameLog(1, 3, lbl_805F9648, (const char*)(uintptr_t)a0);
+}
+}

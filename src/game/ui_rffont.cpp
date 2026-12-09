@@ -656,3 +656,50 @@ void UIRfFont_DrawString(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, 
     }
 }
 }
+
+#include "engine/rend.h"  // gRendMem (C++ linkage, defined in rend_init.cpp)
+
+extern "C" {
+void   SgList_Remove(void* p);                                                    // 0x801731C8
+}
+
+extern "C" {
+// 0x80169704
+// If the owner of arg1 (its +0x30 pointer minus 4) is arg0, releases arg1's header block and
+// drops its refcount at +0x24, calling TextureRelease when it reaches zero.
+void fn_80169704(void* arg0, void* arg1) {
+    u8* p = (u8*)arg1;
+    u8* data = *(u8**)(p + 0x30);
+    u8* owner = data ? data - 4 : NULL;
+    if (owner == arg0) {
+        SgList_Remove(p + 0x28);
+        s32 rc = *(s32*)(p + 0x24) - 1;
+        *(s32*)(p + 0x24) = rc;
+        if (rc == 0) {
+            TextureRelease(p);
+        }
+    }
+}
+}
+
+// 0x8016B6DC
+// Returns the word that the pointer at +0x4 refers to when the distance from the pointer at +0x0 to it
+// (signed) is below the value at +0x8; otherwise 0.
+extern "C" s32 ChunkReader_CurrentId(u8* a3) {
+    u8* cur = *(u8**)(a3 + 0x4);
+    s32 dist = (s32)(*(u32*)(a3 + 0x4) - *(u32*)(a3 + 0x0));
+    if (dist < *(s32*)(a3 + 0x8)) {
+        return *(s32*)cur;
+    }
+    return 0;
+}
+
+// 0x8016B704
+// Moves the cursor at +0x4 past a 4-byte header and the record it announces: the cursor is advanced by 4,
+// then by 4 plus the word at the new cursor.
+extern "C" void ChunkReader_Next(u8* a3) {
+    u8* cur = *(u8**)(a3 + 0x4) + 4;
+    *(u8**)(a3 + 0x4) = cur;
+    u32 size = *(u32*)cur;
+    *(u8**)(a3 + 0x4) = cur + 4 + size;
+}

@@ -10,8 +10,7 @@ extern "C" {
 
 s32 LoadingScreenTick2(int unused, f32 dt);                             // 0x8000E390
 void* MemAllocDefault(u32 size);                                        // 0x801D4650
-void TextureRelease(void* tex);                                         // 0x80184028
-void* TextureLoadShared(const char* name);                                    // 0x80109330
+
 s32 FileStream_Open(u8* file, const char* name, const char* mode);          // 0x80146808
 s32 FileStream_Read(u8* file, void* buf, s32 size);                         // 0x80146930
 void FileStream_Close(u8* file);                                             // 0x801469FC
@@ -19,14 +18,6 @@ s32 FileStream_GetSize(u8* file);                                              /
 
 u8* SgModel_AllocAxisTable(void);                                                  // 0x801736EC (return type assumed)
 void SgTransform_Init(u8* p);                                         // 0x80174AC4
-void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8018D428 (alloc)
-
-void TextureSlot_Init(void* p);                                              // 0x801BA638
-
-extern u8 gUIReapFontVtable[];              // vtable of the font object
-extern u8 lbl_803821C0[];              // source-file name string
-
-extern s32 lbl_805F93A8;               // heap tag for the font allocation
 
 extern f32 lbl_80600070;               // loading-screen tick delta constant
 
@@ -73,25 +64,6 @@ u8* SgModel_Alloc(s32 arg0) {
     return obj;
 }
 
-// Sets the vtable of a font object, allocates its 0x20-byte payload and runs the
-// font init on it. Returns the object. name and tag are only passed on to the
-// init in the original, and the callee does not read them (see TextureSlot_Init).
-// 0x80196E98
-u8* fn_80196E98(u8* obj, const char* name, void* tag) {
-    u8* p;
-    (void)name;
-    (void)tag;
-
-    *(u8**)obj = gUIReapFontVtable;
-    p = (u8*)UIEngineAlloc(0x20, (const char*)lbl_803821C0, &lbl_805F93A8, 0x1F);
-    *(u8**)(obj + 0x8) = p;
-    if (p != NULL) {
-        TextureSlot_Init(p);
-    }
-    *(u8**)(obj + 0x8) = p;
-    return obj;
-}
-
 // Opens the file, reads its contents into a freshly allocated buffer (arg0+0x4, size at +0x8).
 // Shows the loading ticks in between. Returns 1 when the full size was read.
 // 0x801EE394
@@ -117,33 +89,6 @@ s32 fn_801EE394(u8* arg0, const char* name) {
     LoadingScreenTick2(1, lbl_80600070);
     FileStream_Close(file);
     return *(s32*)(arg0 + 0x8) == got;
-}
-
-// Looks up a cached texture entry by name. If the entry matches the requested
-// size, format and dimensions, copies its data into dst. Drops one reference and
-// releases the entry when the count reaches zero. dst is cleared first.
-// 0x80206E40
-void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
-    u8* ent;
-    s32 refs;
-
-    if (dst == NULL) {
-        return;
-    }
-    memset(dst, 0, (u32)size);
-    ent = (u8*)TextureLoadShared(name);
-    if (ent != NULL) {
-        u8* p = ent + 4;
-        if (p != NULL && *(u32*)(p + 0x14) == (u32)size && w == (s32)*(u16*)(p + 0x4) &&
-            h == (s32)*(u16*)(p + 0x6) && fmt == (s32)*(u8*)(p + 0x9)) {
-            memcpy(dst, *(void**)(p + 0x18), (u32)size);
-        }
-        refs = *(s32*)(ent + 0x24) - 1;
-        *(s32*)(ent + 0x24) = refs;
-        if (refs == 0) {
-            TextureRelease(ent);
-        }
-    }
 }
 
 }  // extern "C"

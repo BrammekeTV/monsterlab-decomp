@@ -33,8 +33,6 @@ s32    fn_8021FAFC(u8* p);                                           // 0x8021FA
 s32    fn_8021FB28(void);                                             // 0x8021FB28
 u8*    XSpiritDrumSongReader_Construct(u8* p, u8* seq, s32 idx, void* cbA, void* cbB, f32 f);  // 0x8021FFA4
 
-extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)
-
 extern f32 lbl_80347230[];
 extern f32 lbl_80347240[];
 extern f32 gSpiritDrumsDifficultyTable[];
@@ -44,8 +42,6 @@ extern void* gVoiceSfxHandle;               // voice SFX handle
 }
 
 typedef u8* (*ObjVFn)(u8* self);
-
-typedef void (*HitVFn)(u8* self, u8* other, s16 a, s8 b, f32* dir, f32 force);
 
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
@@ -144,45 +140,6 @@ void ArmWrestleMechArm_UpdateGauge(u8* self, f32 v) {
             *(s32*)(self + 0x2BC) = PlaySound(0xA939364Fu, 0, 0, 0, 0, 1);
         }
     }
-}
-
-// 0x801223C0
-// Radial hit callback: for a hit info record (+0x0 other object, +0x4 hit data with position,
-// radius +0xC, strength +0x10/+0x14, values +0x18/+0x1A) builds a push vector falling off with
-// distance and calls the target's virtual +0x50 handler. Always returns 1.
-s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info) {
-    if (self != info[0] && (*(s32(**)(u8*))(*(u8**)self + 0x4C))(self) == 0) {
-        u8* pos = *(u8**)(self + 0x4);
-        if ((*(u32*)(pos + 0x20) >> 1) & 1) {
-            u8* other = info[0];
-            u8* hit = *(u8**)((u8*)info + 0x4);
-            Vec3 d;
-            d.x = *(f32*)(pos + 0x0) - *(f32*)(hit + 0x0);
-            d.y = *(f32*)(pos + 0x4) - *(f32*)(hit + 0x4);
-            d.z = *(f32*)(pos + 0x8) - *(f32*)(hit + 0x8);
-            f32 dist2 = d.z * d.z + (d.x * d.x + d.y * d.y);
-            f32 radius = *(f32*)(hit + 0xC);
-            f32 falloff = 1.0f - dist2 / (radius * radius);
-            f32 force = *(f32*)(hit + 0x10) * falloff;
-            s32 n = (s32)(0.25f + (f32)*(s16*)(hit + 0x1A) * falloff);
-            Vec3 dir = Vec3Normalized(d);
-            f32 s = *(f32*)(hit + 0x14) * falloff;
-            f32 vec[3];
-            vec[0] = dir.x * s;
-            vec[1] = dir.y * s;
-            vec[2] = dir.z * s;
-            if (vec[2] < 1.0f) {
-                vec[2] = 0.0f;
-            } else if (vec[2] < 3.0f) {
-                vec[2] = 3.0f;
-            }
-            if (self == *(u8**)(*(u8**)gWorldState + 0x8) && ((*(u32*)(*(u8**)(other + 0x4) + 0x1C) >> 6) & 1)) {
-                force *= 0.33f;
-            }
-            (*(HitVFn*)(*(u8**)self + 0x50))(self, other, *(s16*)(hit + 0x18), (s8)n, vec, force);
-        }
-    }
-    return 1;
 }
 
 }  // extern "C"

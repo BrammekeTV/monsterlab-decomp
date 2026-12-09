@@ -590,3 +590,184 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
     return (ScriptValue) * (u32*)((u8*)&gScriptResultRegister);
 }
 }
+
+extern "C" {
+extern u8   lbl_805FB874[];
+
+extern u8   lbl_805FB878[];
+
+s32   RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
+}
+
+extern "C++" {
+struct ScriptCtx;
+
+void acquire_camera_semaphore(ScriptCtx* ctx);
+
+void release_camera_semaphore(ScriptCtx* ctx);
+
+void set_igc_mode(ScriptCtx* ctx);
+
+void set_igc_mode_from_sensor_param(ScriptCtx* ctx);
+
+void clear_igc_mode(ScriptCtx* ctx);
+
+void SetCameraMode(ScriptCtx* ctx);
+
+void set_camera_mode_from_sensor_type(ScriptCtx* ctx);
+
+void clear_camera_mode(ScriptCtx* ctx);
+
+void set_camera_location(ScriptCtx* ctx);
+
+void end_trigger_camera(ScriptCtx* ctx);
+
+void send_event(ScriptCtx* ctx);
+
+void send_request(ScriptCtx* ctx);
+
+void send_request_complete(ScriptCtx* ctx);
+
+void ping(void);
+
+void broadcast_on_done_event(ScriptCtx* ctx);
+
+void set_camera_location_from_sensor_param(ScriptCtx* ctx);
+
+void set_timeout_from_sensor_param(ScriptCtx* ctx);
+
+BOOL should_igc_abort(ScriptCtx* ctx);
+
+BOOL special_camera_done_slerping(ScriptCtx* ctx);
+
+void set_interp_timer(ScriptCtx* ctx);
+
+void fixed_camera_return(ScriptCtx* ctx);
+
+void force_fixed_camera_return(ScriptCtx* ctx);
+}
+
+extern "C++" const char lbl_805F8DE8[];    // name string
+
+extern "C" {
+void    Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);                          // 0x801B6878
+}
+
+typedef void (*VcallObjArgFlag)(u8*, void*, s32, s32);
+
+extern "C" {
+// 0x800195A4
+// Registers the camera script callbacks (names are the callback identifiers).
+void fn_800195A4(void) {
+    RegisterScriptFunc("acquire_camera_semaphore", 0x4E, (void*)acquire_camera_semaphore);
+    RegisterScriptFunc("release_camera_semaphore", 0x4E, (void*)release_camera_semaphore);
+    RegisterScriptFunc("set_igc_mode", 0x4E, (void*)set_igc_mode);
+    RegisterScriptFunc("set_igc_mode_from_sensor_param", 0x4E, (void*)set_igc_mode_from_sensor_param);
+    RegisterScriptFunc("clear_igc_mode", 0x4E, (void*)clear_igc_mode);
+    RegisterScriptFunc("SetCameraMode", 0x4E, (void*)SetCameraMode);
+    RegisterScriptFunc("set_camera_mode_from_sensor_type", 0x4E, (void*)set_camera_mode_from_sensor_type);
+    RegisterScriptFunc("clear_camera_mode", 0x4E, (void*)clear_camera_mode);
+    RegisterScriptFunc("set_camera_location", 0x4E, (void*)set_camera_location);
+    RegisterScriptFunc("end_trigger_camera", 0x4E, (void*)end_trigger_camera);
+    RegisterScriptFunc("send_event", 0x4E, (void*)send_event);
+    RegisterScriptFunc("send_request", 0x4E, (void*)send_request);
+    RegisterScriptFunc("send_request_complete", 0x4E, (void*)send_request_complete);
+    RegisterScriptFunc("ping", 0x4E, (void*)ping);
+    RegisterScriptFunc("broadcast_on_done_event", 0x4E, (void*)broadcast_on_done_event);
+    RegisterScriptFunc("set_camera_location_from_sensor_param", 0x4E, (void*)set_camera_location_from_sensor_param);
+    RegisterScriptFunc("set_timeout_from_sensor_param", 0x4E, (void*)set_timeout_from_sensor_param);
+    RegisterScriptFunc("should_igc_abort", 0x1D, (void*)should_igc_abort);
+    RegisterScriptFunc("special_camera_done_slerping", 0x1D, (void*)special_camera_done_slerping);
+    RegisterScriptFunc("set_interp_timer", 0x4E, (void*)set_interp_timer);
+    RegisterScriptFunc("fixed_camera_return", 0x4E, (void*)fixed_camera_return);
+    RegisterScriptFunc("force_fixed_camera_return", 0x4E, (void*)force_fixed_camera_return);
+}
+
+// 0x800EF70C
+// Returns a state code for the object's kind byte (+0x7F): 2 for kinds 0x08/0x10/0x40, else 3.
+// Kind 0x20 first calls a vfunc (or Entity_PlayLoopingSound when the name hash at +4 matches).
+s32 ScriptSound_LoopCallback(u8* arg0) {
+    u8 kind = *(u8*)(arg0 + 0x7F);
+    if (kind == 0x20) {
+        u8* obj = *(u8**)(arg0 + 0x68);
+        if (*(u32*)(arg0 + 4) == StringHash(lbl_805F8DE8)) {
+            Entity_PlayLoopingSound(obj, *(void**)arg0, 0, 0);
+        } else {
+            VcallObjArgFlag vf = *(VcallObjArgFlag*)(*(u8**)obj + 0xA4);
+            vf(obj, *(void**)arg0, 0, 0);
+        }
+        return 3;
+    }
+    if (kind == 0x08 || kind == 0x10 || kind == 0x40) {
+        return 2;
+    }
+    return 3;
+}
+
+// Float to its 32-bit pattern (no conversion).
+// 0x801D0340
+u32 fn_801D0340(f32 v) {
+    return *(u32*)&v;
+}
+
+// 32-bit pattern to float (no conversion).
+// 0x801D0354
+f32 fn_801D0354(u32 bits) {
+    return *(f32*)&bits;
+}
+
+// 0x801DC3AC
+// Returns 1 unless kind is not 0xF/0x10 and the hook at lbl_805FB874 rejects it.
+s32 fn_801DC3AC(s32 kind) {
+    s32 result = 1;
+    void* hook;
+
+    if (kind != 0xF && kind != 0x10) {
+        s32 ok = 0;
+        hook = *(void**)lbl_805FB874;
+        if (hook != NULL && ((s32 (*)(s32))hook)(kind) != 0) {
+            ok = 1;
+        }
+        if (ok == 0) {
+            result = 0;
+        }
+    }
+    return result;
+}
+
+// 0x801DC4D4
+// Returns 1 for a fixed set of kinds; any other kind asks the hook at lbl_805FB878.
+s32 fn_801DC4D4(s32 kind) {
+    s32 result = 0;
+
+    switch (kind) {
+    case 0x2: case 0x3: case 0x4: case 0x5: case 0x6:
+    case 0x11: case 0x20: case 0x28: case 0x2A:
+        result = 1;
+        break;
+    default:
+        if (*(void**)lbl_805FB878 != NULL && ((s32 (*)(s32))*(void**)lbl_805FB878)(kind) != 0) {
+            result = 1;
+        }
+        break;
+    }
+    return result;
+}
+}
+
+// 0x801E2368
+// Returns 1 when the low byte of the word at +0x0 is 1, else 0.
+extern "C" u32 fn_801E2368(u8* a3) {
+    return (*(u32*)(a3 + 0x0) & 0xFFu) == 1u ? 1u : 0u;
+}
+
+extern "C" {
+// Extracts a bit field: width bits starting at bit shift, moved down to bit 0.
+// Shift amounts use the PowerPC rules (low 6 bits, 32..63 gives 0).
+// 0x801E2380
+u32 fn_801E2380(u32 value, u32 width, u32 shift) {
+    u32 mask = (PpcSlw(1u, width) - 1u);
+    mask = PpcSlw(mask, shift);
+    return PpcSrw(value & mask, shift);
+}
+}

@@ -9,36 +9,12 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
-
 extern "C" {
-u8* GetGlobalSettings(void);
 
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
-
-s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info);   // 0x801223C0
 u8* fn_801ED684(u8* handle);
 f64 fn_8033F1F8(f64 x);   // 0x8033F1F8, takes the ratio in f1, returns an angle in f1
 f32 fn_8033F1FC(f32 y, f32 x);
 
-extern u8 gWorldState[];
-extern u8 gScriptCtx[];
-
-extern u8 lbl_803E6C20[];
-extern u8 gParticleEffectMgr[];
-
-}
-
-typedef void (*CamFloatFn)(void*, f32);
-
-static u8* CamObj(void) { return *(u8**)(gScriptCtx + 0x4); }
-
-// Sum of the 13 per-category entity counters (+0x34..+0x64) of the global settings.
-static s32 SettingsEntityTotal(void) {
-    u8* g = GetGlobalSettings();
-    s32 sum = 0;
-    for (s32 off = 0x34; off <= 0x64; off += 4) sum += *(s32*)(g + off);
-    return sum;
 }
 
 extern "C" {
@@ -97,61 +73,6 @@ u8* fn_800E5684(u8* p) {
     *(f32*)(p + 0x94) = 0.0f;
     *(f32*)(p + 0xA0) = *(f32*)(p + 0x98);
     return origin;  // r3 is left holding the last lookup result; callers pass it on
-}
-
-// 0x801225F4
-// Blast at pos: records pos in the 0x1C-byte blast slot lbl_803E6C20[clamp(power)-1] (slot 0 when
-// power is outside 1..4), spawns the effect (when non-zero) and calls PropBlast_HitEntity on every
-// entity (not `self`) of every zone (plus zone 0) whose flags (+0x1C & 0x50, +0x20 & 2) allow
-// it and which is within the slot's radius (+0xC). Finally sets three camera values scaled by power.
-void PropBlast_Trigger(u8* self, u8* pos, s32 effect, s8 power) {
-    u8* slot;
-    if (power > 0 && power <= 4) slot = lbl_803E6C20 + (power - 1) * 0x1C;
-    else slot = lbl_803E6C20;
-    if (slot != NULL) {
-        *(f32*)(slot + 0x0) = *(f32*)(pos + 0x0);
-        *(f32*)(slot + 0x4) = *(f32*)(pos + 0x4);
-        *(f32*)(slot + 0x8) = *(f32*)(pos + 0x8);
-    }
-    if (effect != 0) {
-        f32 fx[4];
-        fx[0] = *(f32*)(pos + 0x0);
-        fx[1] = *(f32*)(pos + 0x4);
-        fx[2] = *(f32*)(pos + 0x8);
-        fx[3] = 0.0f;
-        SpawnEffectAt(gParticleEffectMgr, (u32)effect, fx, 0);
-    }
-    for (s32 zoneIdx = 0, off = 0; zoneIdx < SettingsEntityTotal() + 1; zoneIdx++, off += 0x30) {
-        s32 zone = -1;
-        if (zoneIdx == SettingsEntityTotal()) {
-            zone = 0;
-        } else {
-            u8* e = *(u8**)(gWorldState + 0xB0) + off;
-            if (*(s32*)(e + 0x4) == 6) zone = *(s32*)(e + 0x8);
-        }
-        if (zone < 0) continue;
-        u8* z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-        s32 total = *(s32*)(z + 0x94) + *(s32*)(z + 0x98);
-        for (s32 i = 0, idx = 0; i < total; i++, idx += 4) {
-            z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-            s32 first = *(s32*)(z + 0x94);
-            u8* obj;
-            if (i < first) obj = *(u8**)(*(u8**)(z + 0x120) + idx);
-            else obj = *(u8**)(*(u8**)(z + 0x12C) + (i - first) * 4);
-            if (obj == NULL || self == obj) continue;
-            u8* data = *(u8**)(obj + 0x4);
-            if ((*(u32*)(data + 0x1C) & 0x50) == 0) continue;
-            if ((*(u32*)(data + 0x20) & 2) == 0) continue;
-            f32 dx = *(f32*)(pos + 0x0) - *(f32*)(data + 0x0);
-            f32 dy = *(f32*)(pos + 0x4) - *(f32*)(data + 0x4);
-            f32 dz = *(f32*)(pos + 0x8) - *(f32*)(data + 0x8);
-            f32 radius = *(f32*)(slot + 0xC);
-            if (dz * dz + (dx * dx + dy * dy) < radius * radius) PropBlast_HitEntity(obj, zone, &self);
-        }
-    }
-    (*(CamFloatFn*)(*(u8**)CamObj() + 0xA0))(CamObj(), 0.25f * (f32)power);
-    (*(CamFloatFn*)(*(u8**)CamObj() + 0xA4))(CamObj(), 0.025f);
-    (*(CamFloatFn*)(*(u8**)CamObj() + 0xA8))(CamObj(), 1.0f);
 }
 
 }  // extern "C"

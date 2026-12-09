@@ -3,15 +3,13 @@
 // store the low byte of their argument. Pointers are 32-bit in the Win32 build.
 #include "types.h"
 
-extern s32 lbl_805FAFC8;
-
 extern s32 gCameraSetCounter;
-extern s32 lbl_805FB630;
+
 extern s32 lbl_805FB9D0;
 
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
-extern u8 lbl_805FB6E0[];
+
 extern u8 lbl_805FB6E8[];
 extern u8 lbl_805FB6F0[];
 extern u8 gFaderTexture[];
@@ -29,7 +27,6 @@ extern u8 lbl_805FB908[];
 extern u8 lbl_805FB9E0[];
 extern u8 gSaveErrorCallback[];
 
-extern u8 lbl_805FBBD9[];
 extern u8* lbl_805FB648;
 extern u8* gAnimSetTable;
 extern void* lbl_805FB498;
@@ -53,11 +50,6 @@ extern "C" void fn_801ABD50(s32 a3) {
 // 0x801B432C
 extern "C" void fn_801B432C(s32 a3) {
     *(s32*)lbl_805FB6A8 = a3;
-}
-
-// 0x801BB3CC
-extern "C" void fn_801BB3CC(s32 a3) {
-    *(s32*)lbl_805FB6E0 = a3;
 }
 
 // 0x801BC868
@@ -140,29 +132,9 @@ extern "C" void fn_801F5814(s32 a3) {
     *(u8*)lbl_805FB9E0 = (u8)a3;
 }
 
-// 0x80220A1C
-extern "C" void fn_80220A1C(s32 a3) {
-    *(u8*)lbl_805FBBD9 = (u8)a3;
-}
-
-// 0x8002A8CC
-extern "C" void fn_8002A8CC(void) {
-    lbl_805FAFC8 = 5;
-}
-
 // 0x801704E8
 extern "C" void fn_801704E8(void) {
     gCameraSetCounter = 0;
-}
-
-// 0x8016DAE8
-extern "C" void fn_8016DAE8(void) {
-    lbl_805FB630 = -1;
-}
-
-// 0x801D65B4
-extern "C" void fn_801D65B4(void) {
-    lbl_805FB7FC = 1;
 }
 
 // 0x801D65C0

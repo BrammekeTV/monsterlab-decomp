@@ -3,14 +3,6 @@
 // pointers are 32-bit). Constant returns give the value the PowerPC code loads into r3.
 #include "types.h"
 
-// 0x8003CB08
-// Reads the byte at the object's start and clears it.
-extern "C" u32 fn_8003CB08(u8* a3) {
-    u8 v = *(u8*)a3;
-    *(u8*)a3 = 0;
-    return v;
-}
-
 // 0x80044598
 extern "C" s32 NoChargeCallback_Poll(u8* a3) {
     *(u8*)(a3 + 0x44) = 1;
@@ -21,18 +13,6 @@ extern "C" s32 NoChargeCallback_Poll(u8* a3) {
 // 0x800526D4
 extern "C" u8* fn_800526D4(u8* a3) {
     return a3 + 0x24;
-}
-
-// 0x8003CAE0
-// 1 when the flag bits 0xC at +0x1C are set or the byte at +0x2C is nonzero, else 0.
-extern "C" s32 fn_8003CAE0(u8* a3) {
-    if ((*(u32*)(a3 + 0x1C) & 0xC) != 0) {
-        return 1;
-    }
-    if (*(u8*)(a3 + 0x2C) != 0) {
-        return 1;
-    }
-    return 0;
 }
 
 // 0x8000973C
@@ -48,16 +28,6 @@ extern "C" s32 fn_800294B4(void) {
 // 0x8002AC70
 extern "C" s32 fn_8002AC70(void) {
     return 1;
-}
-
-// 0x8004B574
-extern "C" s32 fn_8004B574(void) {
-    return 0;
-}
-
-// 0x8004B57C
-extern "C" s32 fn_8004B57C(void) {
-    return 0;
 }
 
 // 0x8007A2C0

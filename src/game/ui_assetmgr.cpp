@@ -154,3 +154,43 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
     return result;
 }
 }
+
+extern "C" {
+void TextureSlot_Init(void* p);                                              // 0x801BA638
+
+extern u8 gUIReapFontVtable[];              // vtable of the font object
+
+extern u8 lbl_803821C0[];              // source-file name string
+
+extern s32 lbl_805F93A8;               // heap tag for the font allocation
+}
+
+// 0x80196D04
+// Returns no object: the original leaves 0 in r3. The arguments are unused here.
+extern "C" u8* fn_80196D04(void* obj, const char* name, const char* arg) {
+    (void)obj;
+    (void)name;
+    (void)arg;
+    return 0;
+}
+
+extern "C" {
+// Sets the vtable of a font object, allocates its 0x20-byte payload and runs the
+// font init on it. Returns the object. name and tag are only passed on to the
+// init in the original, and the callee does not read them (see TextureSlot_Init).
+// 0x80196E98
+u8* fn_80196E98(u8* obj, const char* name, void* tag) {
+    u8* p;
+    (void)name;
+    (void)tag;
+
+    *(u8**)obj = gUIReapFontVtable;
+    p = (u8*)UIEngineAlloc(0x20, (const char*)lbl_803821C0, &lbl_805F93A8, 0x1F);
+    *(u8**)(obj + 0x8) = p;
+    if (p != NULL) {
+        TextureSlot_Init(p);
+    }
+    *(u8**)(obj + 0x8) = p;
+    return obj;
+}
+}

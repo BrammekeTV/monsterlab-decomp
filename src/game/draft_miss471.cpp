@@ -3,8 +3,6 @@
 
 extern "C" {
 
-void  OSReport(const char* fmt, ...);
-
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                                // 0x801D426C
 void* SegmentPath_Delete(void* p, s32 del);                                          // 0x8010B184
@@ -15,17 +13,9 @@ u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
 u8*   fn_801B3308(void);
 void  PtrArray_Remove(u8* p, u8* key);
 
-void* Heap_AllocAligned(u8* obj, u32 a, u32 v);
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);
 
-void  OSLockMutex(u8* p);
-void  OSUnlockMutex(u8* p);
-
 extern u8 lbl_8035A950[];
-extern const char lbl_80387380[];
-
-extern u8 lbl_80556A98[];
-extern u8 lbl_80556AE0[];
 
 extern u8 gDanceObject[];   // pointer slot
 
@@ -55,19 +45,6 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         }
     }
     return p;
-}
-
-// 0x80207734
-// Runs Heap_AllocAligned on lbl_80556AE0 under the lock at lbl_80556A98 and reports a debug message on
-// failure. Returns the result of Heap_AllocAligned.
-void* WiiDriverHeap_Alloc(s32 /*user*/, s32 arg1, s32 arg2) {
-    OSLockMutex(lbl_80556A98);
-    void* r = Heap_AllocAligned(lbl_80556AE0, arg2, arg1);
-    OSUnlockMutex(lbl_80556A98);
-    if (r == NULL) {
-        OSReport(lbl_80387380);
-    }
-    return r;
 }
 
 }  // extern "C"

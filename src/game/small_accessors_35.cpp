@@ -3,29 +3,15 @@
 // hash (the hashes are left as numbers until the groups are named). The cells keep their lbl_ names.
 #include "types.h"
 
-extern "C" void UIGroup_DisableHitTest(u32);
-extern "C" void UIGroup_EnableHitTest(u32);
-
 extern u8  lbl_805FB069;
-
-extern u8  lbl_805FBB10[];
-extern u8  lbl_805FBB11[];
 
 extern s32 gFrameBufferWidth;
 extern s32 gFrameBufferHeight;
-extern u32 gEngineFrameCounter;
+
 extern u8  lbl_805FB8A8[];
 
 extern u8  gScriptSigs[];
 
-extern s32 gEventFallbackScriptIndex;
-extern s32 lbl_805F9804;
-extern s32 lbl_805F9808;
-extern u8  lbl_805F980C[];
-extern u8  lbl_805F9810[];
-extern u8  lbl_805F9814[];
-extern u8  lbl_805F9818[];
-extern u8  lbl_805F981C[];
 extern u8  lbl_805F98B0;
 extern u8  lbl_805FBA38;
 extern u8* lbl_805FBA3C;
@@ -60,25 +46,11 @@ extern "C" s32 fn_8015DE74(s32 a3, u8* a4, u8* a5, u8* a6) {
     return gFrameBufferHeight;
 }
 
-// 1 when the object's id at +0xBC is the current one.
-// 0x8018C8CC
-extern "C" u32 fn_8018C8CC(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 0xBC); }
-
 // Field at +0xCC of entry a4 - 1 of the pointer table at +0x14 (0 for a4 == 0).
 // 0x8018C9DC
 extern "C" u8* fn_8018C9DC(u8* a3, s32 a4) {
     if (a4 != 0) return *(u8**)(*(u8**)(a3 + (a4 - 1) * 4 + 0x14) + 0xCC);
     return 0;
-}
-
-// The next three enable the group when the argument is 1, else disable it.
-// 0x80139FD0
-extern "C" void fn_80139FD0(s32 a3) {
-    if ((u32)a3 != 1) {
-        UIGroup_DisableHitTest(0x91198EF5);
-        return;
-    }
-    UIGroup_EnableHitTest(0x91198EF5);
 }
 
 // The script signature table has 0x211 entries of 52 bytes; these read one field of an entry.
@@ -88,42 +60,12 @@ extern "C" s32 fn_801E23D8(u32 a3) {
     return *(s32*)(gScriptSigs + a3 * 52 + 12);
 }
 
-// 1 when the second signed word is not negative (and the first is).
-// 0x801E4B00
-extern "C" u32 fn_801E4B00(u8* a3) {
-    if (*(s32*)(a3 + 16) < 0) return 0;
-    return *(s32*)(a3 + 20) >= 0;
-}
-
 // 0x801E47BC
 extern "C" u8* fn_801E47BC(void) {
     *(s32*)lbl_805FB8A8 = 0;
     *(s32*)(lbl_805FB8A8 + 4) = 0;
     *(s32*)lbl_805FB8A8 = 1;
     return lbl_805FB8A8;
-}
-
-// 0x802041F4
-extern "C" void fn_802041F4(s32 a3) {
-    if (a3 != -1) {
-        lbl_805FBB10[0] = 0;
-        return;
-    }
-    lbl_805FBB11[0] = 1;
-    lbl_805FBB10[0] = 0;
-}
-
-// Stores its eight arguments into eight consecutive cells.
-// 0x801F5270
-extern "C" void fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
-    gEventFallbackScriptIndex = a3;
-    lbl_805F9804 = a4;
-    lbl_805F9808 = a5;
-    *(s32*)lbl_805F980C = a6;
-    *(s32*)lbl_805F9810 = a7;
-    *(s32*)lbl_805F9814 = a8;
-    *(s32*)lbl_805F9818 = a9;
-    *(s32*)lbl_805F981C = a10;
 }
 
 // 0x801FBE38

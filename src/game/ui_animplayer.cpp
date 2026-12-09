@@ -256,3 +256,52 @@ void UIAnimPlayer_CreatePools(void) {
     }
 }
 }
+
+#include "game/part.h"
+
+extern "C" {
+// 0x801AA79C
+// Copies the record at src into dst (fields +0x4, +0x8..+0x14), clears +0x0 (byte) and +0x18.
+s32 fn_801AA79C(u8* dst, u8* src) {
+    *(s32*)(dst + 0x8) = *(s32*)(src + 0x8);
+    *(s32*)(dst + 0xC) = *(s32*)(src + 0xC);
+    *(s32*)(dst + 0x10) = *(s32*)(src + 0x10);
+    *(s32*)(dst + 0x14) = *(s32*)(src + 0x14);
+    *(s32*)(dst + 0x18) = 0;
+    *(u8*)(dst + 0x0) = 0;
+    *(s32*)(dst + 0x4) = *(s32*)(src + 0x4);
+    return 0;
+}
+
+// 0x801AA85C
+// Stores the track's value and source pointer; when the flag byte at +0x1C is set, copies
+// four floats from the source into +0x20..+0x2C.
+s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
+    *(s32*)(arg0 + 0x14) = arg2;
+    *(void**)(arg0 + 0x18) = arg1;
+    if (*(u8*)(arg0 + 0x1C) != 0) {
+        *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x0);
+        *(f32*)(arg0 + 0x24) = *(f32*)(arg1 + 0x4);
+        *(f32*)(arg0 + 0x28) = *(f32*)(arg1 + 0x8);
+        *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0xC);
+    }
+    return 0;
+}
+}
+
+// 0x801AAEE4
+// Copies the words at +0x4, +0x8, +0xC and +0x10 of a4 into a3, clears the byte at +0x0 of a3; returns 0.
+extern "C" s32 fn_801AAEE4(u8* a3, u8* a4) {
+    *(s32*)(a3 + 0x8) = *(s32*)(a4 + 0x8);
+    *(s32*)(a3 + 0xC) = *(s32*)(a4 + 0xC);
+    *(s32*)(a3 + 0x10) = *(s32*)(a4 + 0x10);
+    *(u8*)(a3 + 0x0) = 0;
+    *(s32*)(a3 + 0x4) = *(s32*)(a4 + 0x4);
+    return 0;
+}
+
+// 0x801AB818
+// Returns the float at +0x28.
+extern "C" f32 fn_801AB818(u8* a3) {
+    return *(f32*)(a3 + 0x28);
+}

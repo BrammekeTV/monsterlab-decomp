@@ -5,12 +5,10 @@
 extern "C" {
 
 extern f32 lbl_805FFC30;  // 0x805FFC30 (float constant, zero)
-extern f32 lbl_805FFC70;  // 0x805FFC70 (float constant, zero)
+
 extern f32 lbl_805FFC80;  // 0x805FFC80 (float constant, zero)
 extern f32 lbl_805FFCA0;  // 0x805FFCA0 (float constant, +epsilon)
 extern f32 lbl_805FFCA4;  // 0x805FFCA4 (float constant, -epsilon)
-extern f32 lbl_805FFCA8;  // 0x805FFCA8 (float constant, 0.0)
-extern f32 lbl_805FFCAC;  // 0x805FFCAC (float constant, 1.0)
 
 // Distance from point arg2 to the box centred at arg0 with half extents arg1:
 // negative (largest axis penetration) when inside, else the distance to the box.
@@ -53,37 +51,6 @@ s32 fn_801C0830(u8* arg0, u8* arg1, u8* arg2) {
     return r;
 }
 
-// Returns 1 if two boxes (centres arg0/arg2, half extents arg1/arg3) overlap.
-// 0x801C08CC
-s32 fn_801C08CC(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
-    f32 ax = fabsf(*(f32*)(arg0 + 0x0) - *(f32*)(arg2 + 0x0));
-    f32 ay = fabsf(*(f32*)(arg0 + 0x4) - *(f32*)(arg2 + 0x4));
-    f32 az = fabsf(*(f32*)(arg0 + 0x8) - *(f32*)(arg2 + 0x8));
-    f32 sx = *(f32*)(arg1 + 0x0) + *(f32*)(arg3 + 0x0);
-    f32 sy = *(f32*)(arg1 + 0x4) + *(f32*)(arg3 + 0x4);
-    f32 sz = *(f32*)(arg1 + 0x8) + *(f32*)(arg3 + 0x8);
-    s32 r = 0;
-    if (sx >= ax && sy >= ay && sz >= az) r = 1;
-    return r;
-}
-
-// Slab clip helper: narrows the [*arg0, *arg1] parameter range by the constraint
-// farg0 * t >= farg1; returns 0 if the range becomes empty.
-// 0x801C1960
-s32 fn_801C1960(f32* arg0, f32* arg1, f32 farg0, f32 farg1) {
-    if (farg0 > lbl_805FFC70) {
-        if (farg1 > farg0 * *arg1) return 0;
-        if (farg1 > farg0 * *arg0) *arg0 = farg1 / farg0;
-        return 1;
-    }
-    if (farg0 < lbl_805FFC70) {
-        if (farg1 > farg0 * *arg0) return 0;
-        if (farg1 > farg0 * *arg1) *arg1 = farg1 / farg0;
-        return 1;
-    }
-    return farg1 <= lbl_805FFC70;
-}
-
 // Returns 1 if point arg0 is within radius farg0 of the segment arg1 -> arg1+arg2.
 // 0x801C2B40
 s32 fn_801C2B40(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
@@ -110,26 +77,6 @@ s32 fn_801C2B40(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     return (dz * dz + (dx * dx + dy * dy)) <= farg0 * farg0;
 }
 
-// Like fn_801C2B40 but for a ray (no end clamp): 1 if point arg0 is within farg0 of arg1 + t*arg2, t >= 0.
-// 0x801C3074
-s32 fn_801C3074(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    f32 dx = *(f32*)(arg0 + 0x0) - *(f32*)(arg1 + 0x0);
-    f32 dy = *(f32*)(arg0 + 0x4) - *(f32*)(arg1 + 0x4);
-    f32 dz = *(f32*)(arg0 + 0x8) - *(f32*)(arg1 + 0x8);
-    f32 vx = *(f32*)(arg2 + 0x0);
-    f32 vy = *(f32*)(arg2 + 0x4);
-    f32 vz = *(f32*)(arg2 + 0x8);
-    f32 dot = dz * vz + (dx * vx + dy * vy);
-    if (!(dot <= lbl_805FFC80)) {
-        f32 len2 = vz * vz + (vx * vx + vy * vy);
-        f32 t = dot / len2;
-        dx = dx - vx * t;
-        dy = dy - vy * t;
-        dz = dz - vz * t;
-    }
-    return (dz * dz + (dx * dx + dy * dy)) <= farg0 * farg0;
-}
-
 // Projects point arg0 onto the infinite line arg1 -> arg2. Writes t to *arg3 (if non-null) and the
 // closest point to arg4; returns -1 if the line is degenerate, else 0.
 // 0x801C34CC
@@ -151,42 +98,6 @@ s32 fn_801C34CC(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
     *(f32*)(arg4 + 0x4) = cy;
     *(f32*)(arg4 + 0x8) = cz;
     return 0;
-}
-
-// Closest point on the segment arg1 -> arg2 to arg0: projection as in fn_801C34CC, then clamped
-// to the end points by t. Returns -1 if arg3 is null or the segment is degenerate.
-// 0x801C3624
-s32 fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
-    s32 r = -1;
-    if (arg3) {
-        f32 abx = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
-        f32 aby = *(f32*)(arg2 + 0x4) - *(f32*)(arg1 + 0x4);
-        f32 abz = *(f32*)(arg2 + 0x8) - *(f32*)(arg1 + 0x8);
-        f32 apx = *(f32*)(arg0 + 0x0) - *(f32*)(arg1 + 0x0);
-        f32 apy = *(f32*)(arg0 + 0x4) - *(f32*)(arg1 + 0x4);
-        f32 apz = *(f32*)(arg0 + 0x8) - *(f32*)(arg1 + 0x8);
-        f32 len2 = abz * abz + (abx * abx + aby * aby);
-        if (len2 <= lbl_805FFCA0 && len2 >= lbl_805FFCA4) return -1;
-        f32 t = (apz * abz + (apx * abx + apy * aby)) / len2;
-        f32 cx = *(f32*)(arg1 + 0x0) + abx * t;
-        f32 cy = *(f32*)(arg1 + 0x4) + aby * t;
-        f32 cz = *(f32*)(arg1 + 0x8) + abz * t;
-        *arg3 = t;
-        *(f32*)(arg4 + 0x0) = cx;
-        *(f32*)(arg4 + 0x4) = cy;
-        *(f32*)(arg4 + 0x8) = cz;
-        r = 0;
-        if (*arg3 < lbl_805FFCA8) {
-            *(f32*)(arg4 + 0x0) = *(f32*)(arg1 + 0x0);
-            *(f32*)(arg4 + 0x4) = *(f32*)(arg1 + 0x4);
-            *(f32*)(arg4 + 0x8) = *(f32*)(arg1 + 0x8);
-        } else if (*arg3 > lbl_805FFCAC) {
-            *(f32*)(arg4 + 0x0) = *(f32*)(arg2 + 0x0);
-            *(f32*)(arg4 + 0x4) = *(f32*)(arg2 + 0x4);
-            *(f32*)(arg4 + 0x8) = *(f32*)(arg2 + 0x8);
-        }
-    }
-    return r;
 }
 
 }  // extern "C"

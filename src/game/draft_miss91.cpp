@@ -5,7 +5,6 @@
 
 extern "C" {
 
-u32      Crc32CaseFolded(const char* s);                                                   // 0x80143A5C
 void     Image_Init4bppSwapped(void* a, void* b, void* c, s32 w, s32 h, const char* name);       // 0x80149B4C
 void     UIAtlasPool_Init(void* p, s32 a, s32 b);                                           // 0x80187B68
 s32      fn_80173400(void* a, s32 b);                                                  // 0x80173400
@@ -17,8 +16,6 @@ void     UI_ComputeViewport(void* p);                                           
 s32      DisplayList_BytesWritten(void* p);                                                         // 0x8015BA30
 void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
 
-void     fn_8017A614(void);                                                            // 0x8017A614
-void     fn_80182AB8(void);                                                            // 0x80182AB8
 void     UIAtlas_DrawEntry(void* a, void* b, void* c, s32 idx);                              // 0x80187E90
 void     UILayer_DrawRects(void* a, void* b, void* c, s32 idx);                              // 0x80188768
 void     UIOverlay_EndPass(void);                                                            // 0x80188FC0
@@ -52,39 +49,6 @@ extern "C" {
 void VideoMode_Select(void);  // 0x80188C2C
 }
 
-// 0x801E5F48
-// Looks up a named entry: hashes the first 0x37 chars of name, then scans the 0x18-byte entries of the
-// table at obj+0x7B4 (base at +0, count at +4) for one whose key matches and whose hash matches. Returns its value at +8.
-s32 fn_801E5F48(u8* obj, const char* name, u32 key) {
-    char buf[0x38];
-    const char* src = name;
-    u32 n = 0;
-    memset(buf, 0, 0x38);
-    while (*src != '\0' && n < 0x38) {
-        buf[n] = *src;
-        src++;
-        n++;
-    }
-    buf[0x37] = '\0';
-    u32 hash = Crc32CaseFolded(buf);
-
-    u8* tbl = *(u8**)(obj + 0x7B4);
-    u8* base = *(u8**)tbl;
-    u32 count = *(u32*)(tbl + 4);
-    u8* found = NULL;
-    for (u32 i = 0; i < count; i++) {
-        u8* e = base + i * 0x18;
-        if (key == *(u32*)e && hash == *(u32*)(e + 0xC)) {
-            found = e;
-            break;
-        }
-    }
-    if (found == NULL) {
-        return 0;
-    }
-    return *(s32*)(found + 0x8);
-}
-
 // 0x801719DC
 // Calls the hook at +0x30 (or treats it as passed when none), then for slots 1..3 that report busy at +0x10
 // runs the three per-slot helpers; finally signals Rend_NextDisplayList when the render budget is exceeded.
@@ -108,13 +72,6 @@ void fn_801719DC(u8* arg0) {
             Rend_NextDisplayList();
         }
     }
-}
-
-// 0x8017630C
-// Runs the two teardown helpers for the 0x8017Axxx / 0x80182Axx subsystem.
-void fn_8017630C(void) {
-    fn_8017A614();
-    fn_80182AB8();
 }
 
 // 0x801842E0

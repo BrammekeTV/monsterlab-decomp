@@ -842,3 +842,86 @@ void TextureCopyJob_Step(void) {
     lbl_805FBA54 = lbl_805FBA54 + 1;
 }
 }
+
+extern u8 lbl_80348F38[];
+
+extern "C" {
+u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
+
+u32   strlen(const char* s);
+}
+
+extern "C" void RendQueue_WaitIdle(void);
+
+// 0x80151244
+extern "C" void fn_80151244(void) { RendQueue_WaitIdle(); }
+
+extern "C" {
+// 0x8016A324
+// Byte size of a record: string at +0x34 plus a kind-dependent header, rounded to 16 bytes, plus
+// count * 8 entries, and the product of the fields at +0x28 and +0x1C.
+s32 fn_8016A324(u8* p) {
+    s32 kind = *(s32*)(p + 0x14);
+    s32 len = (s32)strlen((const char*)(p + 0x34));
+    s32 a = (len + 0x38) & ~3;
+    s32 k1 = (kind == 1) ? 4 : ((kind == 0) ? 0x18 : 0);
+    s32 b = (a + k1 + 3) & ~3;
+    s32 m = (kind == 1) ? 8 : ((kind == 0) ? 4 : 0);
+    s32 count = *(s32*)(p + 0x18);
+    s32 c = (b + count * m + 3) & ~3;
+    s32 d = c + count * 8;
+    s32 f = (d + 0xF) & ~0xF;
+    return f + *(s32*)(p + 0x28) * *(s32*)(p + 0x1C);
+}
+}
+
+// 0x8016A768
+extern "C" u32 fn_8016A768(u8* a3) {
+    u32 count = *(u32*)(a3 + 0xC);
+    u32 head = ((count << 2) + 0x37) & ~0xFu;
+    return head + *(u32*)(a3 + 0x18) * count;
+}
+
+extern "C" {
+// 0x80173568
+// Serialized size of the record: name length + 0x78 + 4 per entry, plus the first word of each
+// entry's block at +0x74+i*8 (count at +0x6C), the word at *(+0x64) and the size of the block at +0x68.
+s32 fn_80173568(u8* p) {
+    s32 n = *(s32*)(p + 0x6c);
+    s32 size = (s32)strlen(*(const char**)(p + 0x5c)) + ((n - 1) * 4 + 0x78) + 1;
+    for (s32 i = 0; i < n; i++) {
+        size += **(s32**)(p + 0x74 + i * 8);
+    }
+    s32* extra = *(s32**)(p + 0x64);
+    if (extra != NULL) size += *extra;
+    u8* blk = *(u8**)(p + 0x68);
+    if (blk != NULL) size += (s32)fn_80184278(blk);
+    return size;
+}
+
+// 0x80175088
+// Total size: name at +0x80, eight optional slots at +0x3C/+0x5C, the slot at +0x7C, plus a
+// dispatch through the overlay table lbl_80348F38 indexed by the byte at +0xC.
+s32 fn_80175088(u8* p) {
+    typedef s32 (*SizeFn)(u8*);
+    s32 acc = (s32)strlen((const char*)(p + 0x80)) + 0x84;
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        u8* sub;
+        if (*(s32*)(p + 0x3C + i * 4) != 0) acc += 0x30;
+        sub = *(u8**)(p + 0x5C + i * 4);
+        if (sub != NULL) acc += (s32)fn_8016A768(sub);
+    }
+    if (*(u8**)(p + 0x7C) != NULL) acc += (s32)fn_8016A768(*(u8**)(p + 0x7C));
+    {
+        u8 idx = *(u8*)(p + 0xC);
+        SizeFn fn = (SizeFn)*(void**)(lbl_80348F38 + (idx << 2) + 0x6C);
+        return acc + fn(*(u8**)(p + 0x8));
+    }
+}
+}
+
+// 0x801EE4FC
+extern "C" s32 fn_801EE4FC(u8* a3) {
+    return *(s32*)(a3 + 0x4);
+}

@@ -2408,3 +2408,229 @@ void GrowJuiceSeed_Update(u8* arg0, f32 dt) {
     }
 }
 }
+
+#include "engine/engine.h"
+
+extern "C" {
+void* NodePool_AllocItem(void* p);                              // 0x801EB94C
+
+void  EffectBeam_Init(u8* node, u8* src);                    // 0x801C5AAC
+
+extern u8 lbl_805FB6F8;                                  // 0x805FB6F8
+
+extern f32 lbl_805FFCB4;                                 // 0x805FFCB4
+
+extern f32 lbl_805FFCB8;                                 // 0x805FFCB8
+
+extern f32 lbl_805FFCD0;                                 // 0x805FFCD0
+
+extern f32 lbl_805FFCD4;                                 // 0x805FFCD4
+
+extern f32 lbl_805FFCD8;                                 // 0x805FFCD8
+}
+
+extern f32 lbl_80346BD0[];          // 0x80346BD0 (per-ray-result float table)
+
+extern f32 lbl_805FE0B8;            // 0x805FE0B8 (table divisor)
+
+extern "C" {
+
+void  GrowJuiceHeart_UpdateStage(u8* p);                                              // 0x800B1D98
+
+s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
+
+s32  GrowJuice_FindHitPoint(u8* p, u8* q, f32* out);  // 0x800AAAF8
+
+s32  fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  // 0x801C3624
+
+void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);     // 0x801ACCA0
+
+extern u8 lbl_80383A88[];
+}
+
+extern "C" {
+// 0x800AA68C
+// Writes a 3-float output vector: either the interpolated point from fn_801C3624 or a stored default.
+void fn_800AA68C(u8* arg0, u8* arg1, u8* arg2) {
+    u8 blk[0x40];  // stack frame at sp+0x18: name pointer, count, floats, scratch at +0x3C
+    f32 sp8;
+    f32 spC;
+    f32 sp10;
+    f32 sp14;
+
+    *(f32*)(arg0 + 0x8) = lbl_805FDF18;
+    *(f32*)(arg0 + 0x4) = lbl_805FDF18;
+    *(f32*)(arg0 + 0x0) = lbl_805FDF18;
+    *(void**)(blk + 0x0) = lbl_80383A88;
+    *(s32*)(blk + 0x4) = 0;
+    *(f32*)(blk + 0x3C) = *(f32*)(fn_800ABD80(*(u8**)(arg1 + 0xB8)) + 0x3C);
+    *(f32*)(blk + 0x14) = *(f32*)(arg1 + 0x6C4);
+    *(f32*)(blk + 0x18) = *(f32*)(arg1 + 0x6C8);
+    *(f32*)(blk + 0x1C) = *(f32*)(arg1 + 0x6CC);
+    *(f32*)(blk + 0x20) = *(f32*)(arg1 + 0x6B8);
+    *(f32*)(blk + 0x24) = *(f32*)(arg1 + 0x6BC);
+    *(f32*)(blk + 0x28) = *(f32*)(arg1 + 0x6C0);
+
+    if (GrowJuice_FindHitPoint(arg1, blk, (f32*)arg0) != 0) {
+        sp8 = lbl_805FDF18;
+        spC = lbl_805FDF18;
+        sp10 = lbl_805FDF18;
+        sp14 = lbl_805FDF18;
+        fn_801C3624(arg0, arg1 + 0x6B8, arg1 + 0x6C4, &sp8, (u8*)&spC);
+        *(f32*)(arg0 + 0x0) = spC;
+        *(f32*)(arg0 + 0x4) = sp10;
+        *(f32*)(arg0 + 0x8) = sp14;
+    } else {
+        *(f32*)(arg0 + 0x0) = *(f32*)(arg1 + 0x6AC);
+        *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x6B0);
+        *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x6B4);
+    }
+    CollisionPrimitive_Delete(blk, 0);
+}
+
+// 0x800B1A20
+// Adds the table value for the current ray result (lbl_80346BD0 / lbl_805FE0B8) to the float at
+// +0x268, clamps it to [lbl_805FE0B0, lbl_805FE0BC], then runs the two follow-up calls.
+s32 fn_800B1A20(u8* arg0, u8* sphere) {
+    u8* t;
+    f32 v;
+
+    t = (u8*)(intptr_t)GrowJuiceHeart_TestHitPoint(arg0, sphere, NULL); // lint:ok (returns 0/1)
+    if (t != NULL) {
+        v = *(f32*)(arg0 + 0x268) + (lbl_80346BD0[Experiment_GetGrade(t)] / lbl_805FE0B8);
+        if (v < lbl_805FE0B0) {
+            v = lbl_805FE0B0;
+        } else if (v > lbl_805FE0BC) {
+            v = lbl_805FE0BC;
+        }
+        *(f32*)(arg0 + 0x268) = v;
+        GrowJuice_SendEventOnce(arg0, 0xC8F251D4U);
+        GrowJuiceHeart_UpdateStage(arg0);
+        return (s32)0xDC2ED9B5U;
+    }
+    return -1;
+}
+}
+
+// 0x800B1F88
+extern "C" void fn_800B1F88(u8* a3) {
+    *(s32*)(a3 + 0x264) = 0;
+}
+
+extern "C" {
+// Looks up key in the sorted table (flag at +0x20 set) or scans it linearly; returns the entry or NULL.
+// 0x801C3DB8
+u8* fn_801C3DB8(u8* arg0, u32 arg1) {
+    u8* base = *(u8**)(arg0 + 0x1C);
+    if (*(u8*)(arg0 + 0x20) != 0) {
+        s32 lo = -1;
+        s32 hi = *(s32*)(arg0 + 0x18);
+        while (hi - lo > 1) {
+            s32 sum = hi + lo;
+            s32 mid = (sum + (s32)((u32)sum >> 31)) >> 1;
+            if (arg1 <= *(u32*)(base + (mid << 7))) {
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+        if (arg1 == *(u32*)(base + (hi << 7))) {
+            return base + (hi << 7);
+        }
+        return NULL;
+    }
+    s32 count = *(s32*)(arg0 + 0x18);
+    for (s32 i = 0; i < count; i++) {
+        if (arg1 == *(u32*)(base + (i << 7))) {
+            return base + (i << 7);
+        }
+    }
+    return NULL;
+}
+
+// 0x801C3EA4
+// Looks up the entry whose first word equals `key` in a table of 0x80-byte entries
+// (count at +0x18, base at +0x1C; binary search if the byte at +0x20 is set, else linear),
+// then tail-calls fn_801C3F6C(table, entry) (entry is NULL when not found).
+u8* fn_801C3EA4(u8* table, s32 key) {
+    u32 k = (u32)key;
+    u8* entry;
+    if (*(u8*)(table + 0x20) != 0) {
+        s32 hi = *(s32*)(table + 0x18);
+        s32 lo = -1;
+        while (hi - lo > 1) {
+            s32 mid = (hi + lo) / 2;
+            u8* base = *(u8**)(table + 0x1C);
+            if (k <= *(u32*)(base + (mid << 7))) hi = mid;
+            if (k > *(u32*)(*(u8**)(table + 0x1C) + (mid << 7))) lo = mid;
+        }
+        entry = *(u8**)(table + 0x1C) + (hi << 7);
+        if (k != *(u32*)entry) entry = NULL;
+    } else {
+        s32 n = *(s32*)(table + 0x18);
+        s32 i;
+        entry = NULL;
+        for (i = 0; i < n; i++) {
+            u8* base = *(u8**)(table + 0x1C);
+            if (k == *(u32*)(base + i * 0x80)) {
+                entry = base + (i << 7);
+                break;
+            }
+        }
+    }
+    return (u8*)fn_801C3F6C(table, entry);
+}
+
+// 0x801C3F6C
+// Spawns an effect node for def: optionally randomizes the def's colour (+4) with a random unit vector,
+// then allocates from the pool at +0x7C (or +0x78 for plain nodes) and initialises flags.
+void* fn_801C3F6C(u8* self, u8* def) {
+    void* result = 0;
+    if (def == 0) return 0;
+    if (lbl_805FB6F8 != 0) {
+        Vec3 r;
+        r.x = lbl_805FFCB8 * (f32)RandomU32();
+        r.y = lbl_805FFCB8 * (f32)RandomU32();
+        r.z = lbl_805FFCB8 * (f32)RandomU32();
+        Vec3 n = Vec3Normalized(r);
+        s32 c[4];
+        c[0] = (s32)(lbl_805FFCD0 * n.x);
+        c[1] = (s32)(lbl_805FFCD0 * n.y);
+        c[2] = (s32)(lbl_805FFCD0 * n.z);
+        c[3] = (s32)(lbl_805FFCD0 * lbl_805FFCB4);
+        for (s32 i = 0; i < 4; i++) {
+            if (c[i] < 0) c[i] = 0;
+            else if (c[i] > 0xFF) c[i] = 0xFF;
+        }
+        *(u32*)(def + 0x4) = (u32)c[0] | ((u32)c[1] << 8) | ((u32)c[2] << 16) | ((u32)c[3] << 24);
+    }
+    if (*(s32*)(def + 0x4C) != 0) {
+        u8* node = (u8*)NodePool_AllocItem(*(void**)(def + 0x7C));
+        result = node;
+        if (node != 0) EffectBeam_Init(node, def);
+    } else {
+        u8* node = (u8*)NodePool_AllocItem(*(void**)(def + 0x78));
+        result = node;
+        if (node != 0) {
+            *(u32*)(node + 0x4) = 0;
+            *(u8**)(node + 0x0) = def;
+            if (*(s32*)(def + 0x28) != 0) {
+                *(u32*)(node + 0x4) |= 0x4;
+            } else {
+                *(u32*)(node + 0x4) &= ~0x4u;
+            }
+            u8* d = *(u8**)(node + 0x0);
+            f32 a = *(f32*)(d + 0x40);
+            f32 b = *(f32*)(d + 0x44);
+            f32 e = *(f32*)(d + 0x48);
+            if (e * e + (a * a + b * b) > lbl_805FFCD4) {
+                *(u32*)(node + 0x4) |= 0x10;
+            }
+            if (fabsf(*(f32*)(*(u8**)(node + 0x0) + 0x3C)) > lbl_805FFCD8) {
+                *(u32*)(node + 0x4) |= 0x20;
+            }
+        }
+    }
+    return result;
+}
+}

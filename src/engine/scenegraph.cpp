@@ -1698,3 +1698,420 @@ void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x68) = (s32)((rec - *(u8**)(arg0 + 0x5C)) / 32);
 }
 }
+
+#include "engine/rend.h"  // gRendMem (C++ linkage, defined in rend_init.cpp)
+#include "game/fp_convert.h"
+
+extern "C" {
+void SgDrawQueue_Init(u8* p);
+
+void SgDrawQueue_Flush(u8* p);
+
+void SgDrawQueue_Free(u8* p);
+
+void SgScene_BuildDrawArrays(u8* p, s32 b);
+
+void SgLights_SelectForRecords(u8* p);
+
+void fn_80171228(s32 a, s32 b, s32 c, f32 scale);
+
+void fn_8015428C(s32 a);                                          // 0x8015428C
+
+void ShadowDepthWrite_Enable(void);                                           // 0x80154318
+
+extern s32 lbl_805F9330;       // 0x805F9330
+
+extern u8  lbl_805F9211;       // 0x805F9211
+
+extern u8  gGXCopyFilter;       // 0x805F9212
+
+extern u8  lbl_805FB50E;       // 0x805FB50E
+
+extern u32 gGXShadowWord;       // 0x805FB514
+
+void   SgLight_Destroy(void* p);                                                    // 0x80173164
+
+void   fn_80188E14(void);                                                       // 0x80188E14
+
+extern void* gDefaultLight;
+}
+
+extern "C" void* fn_80330D80(s32);
+
+extern "C" void fn_80330E20(void*);
+
+extern "C" void fn_8017A614(void);  // 0x8017A614
+
+extern "C" void fn_80182AB8(void);  // 0x80182AB8
+
+// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
+static void GxBpWrite(u32 value) {
+    GXWGFifo._u8  = 0x61;
+    GXWGFifo._u32 = value;
+}
+
+// One XF-style write: opcode byte, two halfwords, one word.
+static void GxXfWrite(u8 op, u16 a, u16 b, u32 value) {
+    GXWGFifo._u8  = op;
+    GXWGFifo._u16 = a;
+    GXWGFifo._u16 = b;
+    GXWGFifo._u32 = value;
+}
+
+// 0x80142EE8
+extern "C" void fn_80142EE8(void) {}
+
+// 0x80142EEC
+extern "C" void* fn_80142EEC(s32 a3) {
+    return fn_80330D80(a3);
+}
+
+// 0x80142EF0
+extern "C" void fn_80142EF0(u8* a3) {
+    fn_80330E20(a3);
+}
+
+// 0x80142EF4
+extern "C" void fn_80142EF4(void) {}
+
+extern "C" {
+// 0x801697E0
+// If arg1 is owned by arg0 (owner = arg1+0x18 - 0x10), release its sub-object at +0x10 and clear it via fn_80174C2C.
+void fn_801697E0(u8* arg0, u8* arg1) {
+    u8* owner = NULL;
+    if (*(u8**)(arg1 + 0x18) != NULL) {
+        owner = *(u8**)(arg1 + 0x18) - 0x10;
+    }
+    if (owner == arg0) {
+        SgList_Remove(arg1 + 0x10);
+        fn_80174C2C(arg1);
+    }
+}
+
+// 0x80169854
+// If the owner of arg1 (its +0xC pointer minus 0x1C) is arg0, releases arg1's header block and
+// drops its refcount at +0x10, calling fn_8016A2B8 when it reaches zero.
+void fn_80169854(void* arg0, void* arg1) {
+    u8* p = (u8*)arg1;
+    u8* data = *(u8**)(p + 0xC);
+    u8* owner = data ? data - 0x1C : NULL;
+    if (owner == arg0) {
+        SgList_Remove(p + 0x4);
+        s32 rc = *(s32*)(p + 0x10) - 1;
+        *(s32*)(p + 0x10) = rc;
+        if (rc == 0) {
+            fn_8016A2B8(p);
+        }
+    }
+}
+
+// 0x801698C0
+// If arg1 is owned by arg0 (owner = arg1+0xC - 0x28), drop one reference on arg1 and free it at zero.
+void fn_801698C0(u8* arg0, u8* arg1) {
+    u8* owner = NULL;
+    s32 cnt;
+    if (*(u8**)(arg1 + 0xC) != NULL) {
+        owner = *(u8**)(arg1 + 0xC) - 0x28;
+    }
+    if (owner == arg0) {
+        SgList_Remove(arg1 + 0x4);
+        cnt = *(s32*)(arg1 + 0x10) - 1;
+        *(s32*)(arg1 + 0x10) = cnt;
+        if (cnt == 0) {
+            fn_801732B0(arg1);
+        }
+    }
+}
+
+// 0x80169AA8
+// Releases every entry of the four resource lists (+0x28, +0x10, +0x4, +0x1C) that is owned by
+// arg0: unlinks it and drops its refcount, freeing it when the count reaches zero.
+void fn_80169AA8(u8* arg0) {
+    u8* node = *(u8**)(arg0 + 0x28);
+    while (node != NULL) {
+        u8* item = node - 0x4;
+        node = *(u8**)node;
+        if (*(s32*)(item + 0x10) == 1) {
+            u8* o = *(u8**)(item + 0xC);
+            u8* owner = (o != NULL) ? o - 0x28 : NULL;
+            if (owner == arg0) {
+                SgList_Remove(item + 0x4);
+                s32 rc = *(s32*)(item + 0x10) - 1;
+                *(s32*)(item + 0x10) = rc;
+                if (rc == 0) {
+                    fn_801732B0(item);
+                }
+            }
+        }
+    }
+    node = *(u8**)(arg0 + 0x10);
+    while (node != NULL) {
+        u8* item = node - 0x10;
+        node = *(u8**)node;
+        if (*(s32*)(item + 0x4) == 1) {
+            u8* o = *(u8**)(item + 0x18);
+            u8* owner = (o != NULL) ? o - 0x10 : NULL;
+            if (owner == arg0) {
+                SgList_Remove(item + 0x10);
+                fn_80174C2C(item);
+            }
+        }
+    }
+    node = *(u8**)(arg0 + 0x4);
+    while (node != NULL) {
+        u8* item = node - 0x28;
+        node = *(u8**)node;
+        if (*(s32*)(item + 0x24) == 1) {
+            u8* o = *(u8**)(item + 0x30);
+            u8* owner = (o != NULL) ? o - 0x4 : NULL;
+            if (owner == arg0) {
+                SgList_Remove(item + 0x28);
+                s32 rc = *(s32*)(item + 0x24) - 1;
+                *(s32*)(item + 0x24) = rc;
+                if (rc == 0) {
+                    TextureRelease(item);
+                }
+            }
+        }
+    }
+    node = *(u8**)(arg0 + 0x1C);
+    while (node != NULL) {
+        u8* item = node - 0x4;
+        node = *(u8**)node;
+        if (*(s32*)(item + 0x10) == 1) {
+            u8* o = *(u8**)(item + 0xC);
+            u8* owner = (o != NULL) ? o - 0x1C : NULL;
+            if (owner == arg0) {
+                SgList_Remove(item + 0x4);
+                s32 rc = *(s32*)(item + 0x10) - 1;
+                *(s32*)(item + 0x10) = rc;
+                if (rc == 0) {
+                    fn_8016A2B8(item);
+                }
+            }
+        }
+    }
+}
+}
+
+// 0x8016B894
+extern "C" void fn_8016B894(void) {}
+
+extern "C" {
+// 0x8016E2CC
+// Releases the object at gDefaultLight, clears the pointer and runs fn_80188E14.
+void DefaultLight_Release(void) {
+    SgLight_Destroy(gDefaultLight);
+    gDefaultLight = NULL;
+    fn_80188E14();
+}
+}
+
+// 0x801704F4
+extern "C" void fn_801704F4(void) {}
+
+// 0x801731C4
+extern "C" void fn_801731C4(void) {}
+
+// 0x801736E8
+extern "C" void fn_801736E8(void) {}
+
+// 0x80173878
+extern "C" void fn_80173878(void) {}
+
+// 0x80174A20
+extern "C" void fn_80174A20(void) {}
+
+// 0x80175C10
+extern "C" void fn_80175C10(u8* a3, f32 f1, f32 f2, f32 f3, f32 f4) {
+    *(f32*)(a3 + 0x0) = f1;
+    *(f32*)(a3 + 0x4) = f2;
+    *(f32*)(a3 + 0x8) = f3;
+    *(f32*)(a3 + 0xC) = f4;
+}
+
+extern "C" {
+// 0x80175C48
+// Resets the GX pipeline to the full-screen default state: identity position matrix, texture and
+// line-draw flags, then sets the colour register to opaque white (clamped 0..255 per channel).
+void fn_80175C48(void) {
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x11DA > sRendDLFlushedEnd) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
+    }
+    lbl_805F9330 = -1;
+    GxBpWrite(0xFE00000E);
+    GxBpWrite(0x40000006);
+    GXWGFifo._u8  = 0x10;
+    GXWGFifo._u16 = 0xB;
+    GXWGFifo._u16 = 0x500;
+    GXWGFifo._u32 = 0x3F800000;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0x3F800000;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0x3F800000;
+    GXWGFifo._u32 = 0;
+    GxBpWrite(0xFE000090);
+    GxBpWrite(0x80000090);
+    GxBpWrite(0xFE00000F);
+    GxBpWrite(0x80000005);
+    if (!(gGXShadowFlags & 4)) {
+        gGXShadowFlags |= 4;
+        u32 r = gGXShadowWord & 0xFFFFFFBFu;
+        gGXShadowWord = r;
+        GxBpWrite(r | 0x43000000u);
+        GxBpWrite((u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16));
+    }
+    GxBpWrite(0xFE000001);
+    GxBpWrite(0x41000001);
+    gGXShadowFlags |= 8;
+    GxBpWrite(0xFE00C000);
+    GxBpWrite((u32)gGXCopyFilter << 14);
+    if (gGXShadowFlags & 2) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & 0xFD;
+        if (old & 1) {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(0);
+            GxXfWrite(0x10, 0, 0x103F, 0);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0x10, 0, 0x1010, 0x441);
+            GxBpWrite(0x28380000);
+            GxBpWrite(0xC008F2A4);
+            GxBpWrite(0xC108E6F0);
+        } else {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(0);
+            GxXfWrite(0x10, 0, 0x103F, 0);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0x10, 0, 0x100E, 0x442);
+            GxXfWrite(0x10, 0, 0x1010, 0x442);
+            GxBpWrite(0x28380000);
+            GxBpWrite(0xC008FFFA);
+            GxBpWrite(0xC108FFD0);
+        }
+    }
+    lbl_805F9211 = 6;
+    lbl_805FB50E = 8;
+    if (gGXShadowFlags & 4) {
+        GxBpWrite(0xF33E0008);
+    }
+    GxBpWrite(0xFE000FE0);
+    GxBpWrite(0x410004A0);
+    ShadowDepthWrite_Enable();
+    gGXCopyFilter = 2;
+    if (gGXShadowFlags & 8) {
+        GxBpWrite(0xFE00C000);
+        GxBpWrite(0x8000);
+    }
+    fn_8015428C(1);
+    GxBpWrite(0xFE000018);
+    GxBpWrite(0x41000018);
+    f32 color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1107 > sRendDLFlushedEnd) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
+    }
+    if (gGXShadowFlags & 1) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & 0xFE;
+        if (old & 2) {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(1);
+            GxXfWrite(0x10, 0, 0x103F, 1);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0x10, 0, 0x100E, 0x442);
+            GxXfWrite(0x10, 0, 0x1010, 0x442);
+            GxBpWrite(0x28380040);
+            GxBpWrite(0xC008F8AF);
+            GxBpWrite(0xC108F2F0);
+        } else {
+            GxBpWrite(0xFE00000F);
+            GxBpWrite(0);
+            GxXfWrite(0x10, 0, 0x103F, 0);
+            GxBpWrite(0xFE003C00);
+            GxBpWrite(0);
+            GxXfWrite(0x10, 0, 0x100E, 0x442);
+            GxXfWrite(0x10, 0, 0x1010, 0x442);
+            GxBpWrite(0x28380000);
+            GxBpWrite(0xC008FFFA);
+            GxBpWrite(0xC108FFD0);
+        }
+    }
+    s32 c[4];
+    for (s32 i = 0; i < 4; i++) {
+        s32 v = (s32)(255.0f * color[i]);
+        c[i] = v < 0 ? 0 : (v > 0xFF ? 0xFF : v);
+    }
+    GxXfWrite(0x10, 0, 0x100C,
+              (u32)c[3] | ((u32)c[2] << 8) | (((u32)c[0] << 24) | ((u32)c[1] << 16)));
+}
+
+// 0x8017630C
+// Runs the two teardown helpers for the 0x8017Axxx / 0x80182Axx subsystem.
+void fn_8017630C(void) {
+    fn_8017A614();
+    fn_80182AB8();
+}
+}
+
+// 0x8017A614
+extern "C" void fn_8017A614(void) {}
+
+// 0x80182AB8
+extern "C" void fn_80182AB8(void) {}
+
+// 0x80183F60
+extern "C" void fn_80183F60(void) {}
+
+// Hands out the next 28-byte entry of a pool of 4096, or null when it is full.
+// 0x80183FA0
+extern "C" u8* fn_80183FA0(u8* a3) {
+    s32 n = *(s32*)(a3 + 0x38);
+    if (n >= 4096) return 0;
+    *(s32*)(a3 + 0x38) = n + 1;
+    return *(u8**)(a3 + 0x2C) + n * 28;
+}
+
+// 0x80184264
+extern "C" void fn_80184264(void) {}
+
+extern "C" {
+// 0x80185A64
+// Tears down a record: releases each of its 0x20-byte entries, calls the global object's
+// hook with the record's pointer, and clears the record slots.
+void fn_80185A64(u8* arg0, s32 arg1) {
+    s32 temp_r31;
+    s32 i;
+    u8* item;
+
+    temp_r31 = *(s32*)(lbl_80412B20 + 0x30);
+    if (temp_r31 == 0) {
+        SgDrawQueue_Init(lbl_80412B20);
+    }
+    SgScene_BuildDrawArrays(arg0, arg1);
+    SgLights_SelectForRecords(arg0);
+    item = *(u8**)(arg0 + 0x5C);
+    for (i = 0; i < *(s32*)(arg0 + 0x68); i++) {
+        fn_80171228(*(s32*)(item + 0x10), *(s32*)(item + 0x18), *(s32*)(arg0 + 0x58), *(f32*)(item + 0x14));
+        item += 0x20;
+    }
+    (*(void (**)(void*, void*))(gSgMem + 0x10))(*(u8**)(arg0 + 0x5C), gSgMem);
+    *(s32*)(arg0 + 0x5C) = 0;
+    *(s32*)(arg0 + 0x60) = 0;
+    *(s32*)(arg0 + 0x64) = 0;
+    if (temp_r31 == 0) {
+        SgDrawQueue_Flush(lbl_80412B20);
+        SgDrawQueue_Free(lbl_80412B20);
+    }
+}
+}

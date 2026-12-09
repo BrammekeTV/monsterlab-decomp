@@ -4,18 +4,12 @@
 
 #include "types.h"
 
-extern "C++" void* gEventMgr;           // 0x805FB6C8 (ai_states.cpp)
-
-extern f32 lbl_805FE280;                // float constant (zero-like default)
-
 extern f32 lbl_805FE6FC;                // float constant (sign flip)
 extern f32 lbl_805FE700;                // float constant (pi)
 extern f32 lbl_805FE704;                // float constant (2 pi)
 
 extern "C" {
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
-void  fn_800BF180(u8* a3);                                 // 0x800BF180
 f32   DistanceTrackRing_GetRemainingInPiece(u8* p);                                  // 0x800C54A0
 u8*   TrackRing_GetCurrentPiece(u8* p);                                  // 0x800C2FF0
 
@@ -43,12 +37,6 @@ f32 AngleShortestDelta(f32 farg0, f32 farg1) {
     return d;
 }
 
-// 0x80054B38
-// Clears the bits in arg1 from the word at arg0.
-void fn_80054B38(u8* arg0, s32 arg1) {
-    *(s32*)arg0 &= ~arg1;
-}
-
 // 0x8009C1E8
 // Calls virtual slot +0xD8 of the object found from arg1, passing arg0, that object and the
 // float returned by DistanceTrackRing_GetRemainingInPiece(arg1).
@@ -57,47 +45,6 @@ void fn_8009C1E8(u8* arg0, u8* arg1) {
     u8* obj = TrackRing_GetCurrentPiece(arg1);
     void (*slot)(u8*, u8*, f32) = (void (*)(u8*, u8*, f32)) * (void**)(*(u8**)obj + 0xD8);
     slot(arg0, obj, v);
-}
-
-// 0x800BD3D4
-// If arg1 is set, stores it at +0x29C, runs fn_800BF180 on it, zeroes the float at +0x268 and
-// sends the 0x367FA727 event.
-void fn_800BD3D4(u8* arg0, u8* arg1) {
-    if (arg1 != NULL) {
-        *(u8**)(arg0 + 0x29C) = arg1;
-        fn_800BF180(arg1);
-        *(f32*)(arg0 + 0x268) = lbl_805FE280;
-        EventSend(gEventMgr, arg0, NULL, 0x367FA727U, 0, 0, 1, 0);
-    }
-}
-
-// 0x800BD644
-// Walks the chain at +0x8C -> +0xC -> +0x24 (each node tagged 1 at +0x10 / +0x28) to a leaf
-// whose +0xC is 0; when the byte at +0x298 is set its two floats are reset. Returns the leaf or NULL.
-u8* fn_800BD644(u8* arg0) {
-    u8* temp = *(u8**)(arg0 + 0x8C);
-    if (temp == NULL) {
-        return NULL;
-    }
-    if (*(s32*)(temp + 0x10) != 1) {
-        return NULL;
-    }
-    u8* n = *(u8**)(*(u8**)(temp + 0xC));
-    if (n == NULL) {
-        return NULL;
-    }
-    if (*(s32*)(n + 0x28) != 1) {
-        return NULL;
-    }
-    u8* leaf = *(u8**)(*(u8**)(n + 0x24));
-    if (*(s32*)(leaf + 0xC) != 0) {
-        return NULL;
-    }
-    if (*(u8*)(arg0 + 0x298) != 0) {
-        *(f32*)(leaf + 0x24) = lbl_805FE280;
-        *(f32*)(leaf + 0x18) = lbl_805FE280;
-    }
-    return leaf;
 }
 
 }  // extern "C"

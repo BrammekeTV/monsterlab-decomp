@@ -13,7 +13,6 @@ void  fn_80142ED0(u8* base, s32 size);                                          
 
 s32 PlayEffectTask_Update(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
 void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
-s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
 
 s32   ZoneEffectsTask_Callback(u8* p, f32 dt);                                                 // 0x800E2F10
 BOOL  Task_IsValidId(u8* base, u16* id);                                             // 0x801E7460
@@ -53,131 +52,6 @@ extern f32  lbl_805FBAF0;              // 0x805FBAF0
 extern f32  lbl_805FBAF4;              // 0x805FBAF4
 extern s32  lbl_805FBAF8;              // 0x805FBAF8
 extern u32  gHashCompoundTask;              // 0x806010F0 (hash of "CompoundTask")
-
-// Ray vs sphere: sphere centre a, ray origin b, direction c, radius r. *n = number of hits
-// (0, 1 or 2) with ray parameters in dist[] (if non-null) and hit points in pos[] (if non-null,
-// 3 floats each). Only hits with t >= 0 count. Returns 1 if any.
-// 0x801C3170
-s32 fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
-    f32 r2 = r * r;
-    f32 dx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
-    f32 dy = *(f32*)(b + 0x4) - *(f32*)(a + 0x4);
-    f32 dz = *(f32*)(b + 0x8) - *(f32*)(a + 0x8);
-    f32 cx = *(f32*)(c + 0x0);
-    f32 cy = *(f32*)(c + 0x4);
-    f32 cz = *(f32*)(c + 0x8);
-    f32 qa = cz * cz + (cx * cx + cy * cy);
-    f32 qb = dz * cz + (dx * cx + dy * cy);
-    f32 qc = (dz * dz + (dx * dx + dy * dy)) - r2;
-    f32 disc = qb * qb - qa * qc;
-    if (disc < 0.0f) {
-        *n = 0;
-        return 0;
-    }
-    if (disc > 0.0f) {
-        f32 root = sqrtf(disc);  // original: frsqrte with two Newton steps
-        f32 inv = 1.0f / qa;
-        f32 nb = -qb;
-        f32 t1 = (nb - root) * inv;
-        f32 t2 = (nb + root) * inv;
-        if (t1 >= 0.0f) {
-            *n = 2;
-            if (dist) {
-                dist[0] = t1;
-                dist[1] = t2;
-            }
-            if (pos) {
-                pos[0] = *(f32*)(b + 0x0) + cx * t1;
-                pos[1] = *(f32*)(b + 0x4) + cy * t1;
-                pos[2] = *(f32*)(b + 0x8) + cz * t1;
-                pos[3] = *(f32*)(b + 0x0) + cx * t2;
-                pos[4] = *(f32*)(b + 0x4) + cy * t2;
-                pos[5] = *(f32*)(b + 0x8) + cz * t2;
-            }
-            return 1;
-        }
-        if (t2 >= 0.0f) {
-            *n = 1;
-            if (dist) {
-                dist[0] = t2;
-            }
-            if (pos) {
-                pos[0] = *(f32*)(b + 0x0) + cx * t2;
-                pos[1] = *(f32*)(b + 0x4) + cy * t2;
-                pos[2] = *(f32*)(b + 0x8) + cz * t2;
-            }
-            return 1;
-        }
-        *n = 0;
-        return 0;
-    }
-    f32 t = -qb / qa;
-    if (t >= 0.0f) {
-        *n = 1;
-        if (dist) {
-            dist[0] = t;
-        }
-        if (pos) {
-            pos[0] = *(f32*)(b + 0x0) + cx * t;
-            pos[1] = *(f32*)(b + 0x4) + cy * t;
-            pos[2] = *(f32*)(b + 0x8) + cz * t;
-        }
-        return 1;
-    }
-    *n = 0;
-    return 0;
-}
-
-// Ray vs axis-aligned box: box centre a with half extents e, ray origin b, direction c. Clips the
-// parameter range [0, FLT_MAX] with the six slabs (fn_801C1960). *n = 2 (entry and exit, entry
-// > 0), 1 (origin inside: only the exit) or 0; dist[] gets the parameters and pos[] the points.
-// Returns 1 on a hit.
-// 0x801C1E04
-s32 fn_801C1E04(u8* a, u8* e, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
-    f32 tmin = 0.0f;
-    f32 tmax = 3.4028235e38f;
-    f32 dx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
-    f32 dy = *(f32*)(b + 0x4) - *(f32*)(a + 0x4);
-    f32 dz = *(f32*)(b + 0x8) - *(f32*)(a + 0x8);
-    f32 cx = *(f32*)(c + 0x0);
-    f32 cy = *(f32*)(c + 0x4);
-    f32 cz = *(f32*)(c + 0x8);
-    s32 ok = 0;
-    if (fn_801C1960(&tmin, &tmax, cx, -dx - *(f32*)(e + 0x0)) &&
-        fn_801C1960(&tmin, &tmax, -cx, dx - *(f32*)(e + 0x0)) &&
-        fn_801C1960(&tmin, &tmax, cy, -dy - *(f32*)(e + 0x4)) &&
-        fn_801C1960(&tmin, &tmax, -cy, dy - *(f32*)(e + 0x4)) &&
-        fn_801C1960(&tmin, &tmax, cz, -dz - *(f32*)(e + 0x8)) &&
-        fn_801C1960(&tmin, &tmax, -cz, dz - *(f32*)(e + 0x8))) {
-        ok = 1;
-    }
-    s32 hit = 0;
-    if (ok && (tmin != 0.0f || tmax != 3.4028235e38f)) {
-        hit = 1;
-    }
-    if (!hit) {
-        *n = 0;
-        return hit;
-    }
-    if (tmin > 0.0f) {
-        *n = 2;
-        pos[0] = *(f32*)(b + 0x0) + cx * tmin;
-        pos[1] = *(f32*)(b + 0x4) + cy * tmin;
-        pos[2] = *(f32*)(b + 0x8) + cz * tmin;
-        pos[3] = *(f32*)(b + 0x0) + cx * tmax;
-        pos[4] = *(f32*)(b + 0x4) + cy * tmax;
-        pos[5] = *(f32*)(b + 0x8) + cz * tmax;
-        dist[0] = tmin;
-        dist[1] = tmax;
-    } else {
-        *n = 1;
-        pos[0] = *(f32*)(b + 0x0) + cx * tmax;
-        pos[1] = *(f32*)(b + 0x4) + cy * tmax;
-        pos[2] = *(f32*)(b + 0x8) + cz * tmax;
-        dist[0] = tmax;
-    }
-    return hit;
-}
 
 // Spawns the "CompoundTask" effect on obj: builds a position task (obj+4 position -> from, or the
 // origin) in slot of the effect pool, then, with a nonzero extra quaternion, a second task from

@@ -7,31 +7,8 @@
 
 extern u8 lbl_805FB650[];
 
-extern s32 lbl_805FB9EC;
-
 extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
-extern f32 lbl_805FFD54;
-
-// 0x800645AC
-extern "C" void fn_800645AC(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    *(f32*)(dst + 0x20) = v0;
-    *(f32*)(dst + 0x24) = v1;
-    *(f32*)(dst + 0x28) = v2;
-}
-
-// 0x800CA900
-extern "C" void fn_800CA900(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    *(f32*)(dst + 0x0) = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-}
 
 // 0x800C8300
 extern "C" void fn_800C8300(u8* a3) {
@@ -41,16 +18,6 @@ extern "C" void fn_800C8300(u8* a3) {
     *(f32*)a3 = w;
     *(f32*)(a3 + 0x8) = v;
     *(f32*)(a3 + 0x10) = v;
-}
-
-// 0x800C6A0C
-extern "C" void fn_800C6A0C(u8* a3, u8* a4) {
-    f32 x = *(f32*)a4;
-    f32 z = *(f32*)(a4 + 0x8);
-    f32 y = *(f32*)(a3 + 0xCC);
-    *(f32*)(a3 + 0x26C) = x;
-    *(f32*)(a3 + 0x274) = z;
-    *(f32*)(a3 + 0x270) = y;
 }
 
 // 0x8016F75C
@@ -63,38 +30,6 @@ extern "C" void fn_8016F75C(u8* dst, u8* a, u8* b, u8* c) {
     *(f32*)(dst + 0x8) = z;
 }
 
-// 0x800CA98C
-extern "C" void fn_800CA98C(u8* dst, u8* src) {
-    f32 v0 = *(f32*)src;
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    u32 w = *(u32*)(src + 0xC);
-    *(f32*)dst = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-    *(u32*)(dst + 0xC) = w;
-}
-
-// 0x801D7900
-extern "C" void fn_801D7900(u8* dst, u8* src) {
-    u32 w = *(u32*)src;
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(u32*)dst = w;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-    *(f32*)(dst + 0xC) = v3;
-}
-
-// 0x80160030
-extern "C" void fn_80160030(u8* dst, u8* a) {
-    f32 s = *(f32*)a + *(f32*)(a + 0x4);
-    s = *(f32*)(a + 0x8) + s;
-    s = *(f32*)(a + 0xC) + s;
-    *(f32*)dst = s;
-}
-
 // 0x8016F718
 extern "C" void fn_8016F718(u8* dst, u8* a) {
     f32 x = *(f32*)a;
@@ -103,30 +38,7 @@ extern "C" void fn_8016F718(u8* dst, u8* a) {
     *(f32*)dst = z * z + (x * x + y * y);
 }
 
-// 0x801C911C
-extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
-    f32 span = *(f32*)(a3 + 0x8) - *(f32*)(a3 + 0x4);
-    *(f32*)out = span;
-    f32 scale = f1 * *(f32*)a3;
-    *(f32*)out = span * (lbl_805FFD54 / scale);
-}
-
-// 0x8018C8E4
-extern "C" u8* fn_8018C8E4(void) {
-    return *(u8**)lbl_805FB650;
-}
-
-// 0x801F38F0
-extern "C" s32 fn_801F38F0(void) {
-    return lbl_805FB9EC;
-}
-
 // 0x8018C8EC
 extern "C" void fn_8018C8EC(s32 a3) {
     *(s32*)lbl_805FB650 = a3;
-}
-
-// 0x801F38E8
-extern "C" void fn_801F38E8(s32 a3) {
-    lbl_805FB9EC = a3;
 }

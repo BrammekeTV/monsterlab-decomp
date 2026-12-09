@@ -1101,3 +1101,13 @@ f32 RobotEvolution_GetScore(u8* arg0) {
     return (f32)*(s32*)(arg0 + 0x7F4);
 }
 }
+
+// 0x80216C60
+// Sets the words at +0x0 and +0xA8 to -1 and clears the bytes at +0x8, +0x9 and +0xA.
+extern "C" void RobotEvolutionRound_Clear(u8* a3) {
+    *(s32*)(a3 + 0x0) = -1;
+    *(s32*)(a3 + 0xA8) = -1;
+    *(u8*)(a3 + 0x8) = 0;
+    *(u8*)(a3 + 0x9) = 0;
+    *(u8*)(a3 + 0xA) = 0;
+}

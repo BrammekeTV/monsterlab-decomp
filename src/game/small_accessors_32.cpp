@@ -5,19 +5,14 @@
 
 extern u8 lbl_805FB131;
 
-extern u8  lbl_805FB444;
 extern s32 gViewportWidth;
 extern s32 gViewportHeight;
 
-extern f32 lbl_805FE47C;
-extern f32 lbl_805FB424;
-extern u8  lbl_805FEFEC[];
 extern f32 lbl_805F9820;
-extern u8  lbl_806000D0[];
+
 extern u8  lbl_806000B4[];
 extern u32 lbl_805FB9DC;
 
-extern s32 gHomeButtonIconFadeState;
 extern s32 lbl_805FB978;
 extern s32 lbl_805FB97C;
 
@@ -27,29 +22,11 @@ extern "C" u8  gSysExitEnabled[];
 // 0x80074D50
 extern "C" u32 fn_80074D50(void) { return ((u8*)&lbl_805FB131)[0]; }
 
-// 0x80142468
-extern "C" u32 fn_80142468(void) { return lbl_805FB444; }
-
 // 0x80156A80
 extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
 
 // 0x80156A88
 extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
-
-// 0x800C8320
-extern "C" void fn_800C8320(u8* a3) {
-    f32 v = lbl_805FE47C;
-    *(f32*)(a3 + 0xC) = v;
-    *(f32*)(a3 + 0x8) = v;
-    *(f32*)(a3 + 0x4) = v;
-}
-
-// 0x80140B30
-extern "C" void fn_80140B30(void) { lbl_805FB424 = *(f32*)lbl_805FEFEC; }
-
-// The next two pick one of two constants for the same cell.
-// 0x801F57AC
-extern "C" void fn_801F57AC(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
 
 // 0x801F57B8
 extern "C" void fn_801F57B8(void) { lbl_805F9820 = *(f32*)lbl_806000B4; }
@@ -61,17 +38,11 @@ extern "C" void StatusFlags_Set(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3;
 // 0x801F56FC
 extern "C" u32 StatusFlags_Test(s32 a3) { return (lbl_805FB9DC & (u32)a3) != 0; }
 
-// 0x801FCA24
-extern "C" u32 fn_801FCA24(void) { return gHomeButtonIconFadeState != 0; }
-
 // 0x801F5794
 extern "C" void fn_801F5794(s32 a3) {
     lbl_805FB978 = a3;
     lbl_805FB97C = 0;
 }
-
-// 0x801F57A4
-extern "C" void fn_801F57A4(s32 a3) { lbl_805FB97C = a3; }
 
 // The first argument is not used.
 // 0x801FFC50

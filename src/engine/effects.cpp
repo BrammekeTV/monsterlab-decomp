@@ -734,3 +734,369 @@ u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr) {
     return fx;
 }
 }
+
+#include "port/port.h"
+#include "engine/engine.h"
+#include "engine/rend.h"
+
+extern "C" {
+void ParticleEffect_SpawnAlongSegment(u8* obj, s32 count, void* fxMgr);                          // 0x801C85F0 (spawns count particles)
+
+extern f32 lbl_805FF2B4;    // 0x805FF2B4 (0.75)
+
+void* EventPost(s32 id, void* sender);
+
+s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
+
+u32 fn_801F38F8(u8* a3);                             // 0x801F38F8
+
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                   // 0x801C83AC
+
+void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
+
+void   fn_801EBDF0(u8* list, u8* node);                        // 0x801EBDF0
+}
+
+extern "C" void EffectItem_Detach(u8*, u8*);
+
+// Reciprocal square root, refined like the frsqrte + two Newton steps in the original.
+static f32 RSqrtRefined(f32 x) { return (f32)(1.0 / sqrt((f64)x)); }
+
+// Builds the orthonormal frame (w, n, m) around the direction v (n = v normalised, w = n x up with
+// up = +Z, or +Y when n is parallel to it, m = w x n) and applies it to d:
+// out = w * d[0] + n * d[1] + m * d[2].
+static void FrameTransform(const f32* v, const f32* d, f32* out) {
+    f32 len2 = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
+    f32 nx, ny, nz;
+    if (len2 == 0.0f) {
+        nx = 0.0f;
+        ny = 0.0f;
+        nz = 0.0f;
+    } else {
+        f32 r = RSqrtRefined(len2);
+        nx = v[0] * r;
+        ny = v[1] * r;
+        nz = v[2] * r;
+    }
+    f32 ux = 0.0f, uy = 0.0f, uz = 1.0f;
+    f32 dot = fabsf(uz * nz + (ux * nx + uy * ny)) - 1.0f;
+    if (dot > -0.0001f && dot < 0.0001f) {
+        ux = 0.0f;
+        uy = 1.0f;
+        uz = 0.0f;
+    }
+    f32 wx = ny * uz - nz * uy;
+    f32 wy = nz * ux - nx * uz;
+    f32 wz = nx * uy - ny * ux;
+    f32 mx = wy * nz - wz * ny;
+    f32 my = wz * nx - wx * nz;
+    f32 mz = wx * ny - wy * nx;
+    out[0] = 0.0f + (mx * d[2] + (wx * d[0] + nx * d[1]));
+    out[1] = 0.0f + (my * d[2] + (wy * d[0] + ny * d[1]));
+    out[2] = 0.0f + (mz * d[2] + (wz * d[0] + nz * d[1]));
+}
+
+extern "C" {
+// 0x80161464
+// One step of the water height-field simulation: each cell's front-buffer neighbours (and
+// itself) are summed into the back buffer (>>2 minus old value), then the buffers swap and
+// everything is damped by 0.75. Sets the "settled" flag at +0x40BC when all heights are zero
+// and decreases the timer at +0x40C0 by one fixed step.
+void WaterFx_StepHeightField(u8* arg0) {
+    s32 i, j, k;
+    s32 acc = 0;
+    s32 cur;
+    f32 damp;
+
+    for (i = 1; i < 0x13; i++) {
+        u8* row = arg0 + i * 0x44;
+        s32 off = 2;
+        for (j = 0; j < 0x10; j++) {
+            u8* p;
+            u8* q;
+            s32 sum;
+
+            cur = *(s32*)(arg0 + 0x40B8);
+            p = row + off + cur * 0x550;
+            q = row + off + (cur ^ 1) * 0x550;
+            off += 2;
+            sum = *(s16*)(p + 0x3616) + *(s16*)(p + 0x361A) + *(s16*)(p + 0x35D4) + *(s16*)(p + 0x365C);
+            *(s16*)(q + 0x3618) = (s16)((sum >> 2) - *(s16*)(q + 0x3618));
+            acc |= sum;
+
+            cur = *(s32*)(arg0 + 0x40B8);
+            p = row + off + cur * 0x550;
+            q = row + off + (cur ^ 1) * 0x550;
+            sum = *(s16*)(p + 0x3616) + *(s16*)(p + 0x361A) + *(s16*)(p + 0x35D4) + *(s16*)(p + 0x365C);
+            *(s16*)(q + 0x3618) = (s16)((sum >> 2) - *(s16*)(q + 0x3618));
+            acc |= sum;
+            off += 2;
+        }
+    }
+
+    damp = lbl_805FF2B4;
+    *(s32*)(arg0 + 0x40B8) ^= 1;
+
+    for (i = 0; i < 0x14; i++) {
+        u8* row = arg0 + i * 0x44;
+        for (j = 0; j < 4; j++) {
+            u8* base = row + j * 0x10;
+            for (k = 0; k < 8; k++) {
+                u8* p = base + *(s32*)(arg0 + 0x40B8) * 0x550;
+                s32 v = (s32)((f32)*(s16*)(p + 0x3618 + k * 2) * damp);
+                *(s16*)(p + 0x3618 + k * 2) = (s16)v;
+                acc |= v;
+            }
+        }
+        {
+            u8* tail = row + 0x40 + *(s32*)(arg0 + 0x40B8) * 0x550;
+            s32 v;
+
+            v = (s32)((f32)*(s16*)(tail + 0x3618) * damp);
+            *(s16*)(tail + 0x3618) = (s16)v;
+            acc |= v;
+            v = (s32)((f32)*(s16*)(tail + 0x361A) * damp);
+            *(s16*)(tail + 0x361A) = (s16)v;
+            acc |= v;
+        }
+    }
+
+    *(s32*)(arg0 + 0x40BC) = (acc == 0);
+    *(f32*)(arg0 + 0x40C0) = *(f32*)(arg0 + 0x40C0) - lbl_805FF350;
+}
+}
+
+// 0x801C85E0
+extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
+
+extern "C" {
+// 0x801C9178
+// Removes a node from a list. obj holds a count at +0, a table of list pointers at +0xC and
+// a parallel slot table at +8. If list is found in the table, its slot is cleared and every
+// node of list is removed via fn_801EBDF0 (walking the next pointer at node+4).
+void fn_801C9178(u8* obj, u8* list) {
+    s32 count = *(s32*)(obj + 0x0);
+    s32 found = -1;
+    s32 i;
+    for (i = 0; i < count; i++) {
+        if (((u8**)*(u8**)(obj + 0xC))[i] == list) {
+            found = i;
+            break;
+        }
+    }
+    if (found != -1) {
+        ((s32*)*(u8**)(obj + 0x8))[found] = 0;
+        u8* cur = NULL;
+        if (*(u8**)list != NULL) {
+            cur = *(u8**)list + 8;
+        }
+        while (*(u8**)list != NULL) {
+            u8* nextNode = *(u8**)(cur - 4);
+            u8* nextCur = NULL;
+            if (nextNode != NULL) {
+                nextCur = nextNode + 8;
+            }
+            fn_801EBDF0(list, cur);
+            cur = nextCur;
+        }
+    }
+}
+
+// 0x801C9260
+// Emitter step for a particle emitter node (def at +0x5C). Does nothing when the node is disabled
+// (flag 0x4), not active (flag 0x2 clear) or its timer at +0x4 is above zero. Otherwise works out
+// how many spawn intervals (+0xC) fit in the elapsed negative time, rewinds the timer, derives the
+// movement since the previous frame (corrected by frames built around the direction vectors at
+// +0x40 and +0x30 unless the def offsets at +0x3C..0x48 are all near zero), scales the spawn count
+// by how far the emitter moved against def+0x1E0, clamps it to 100 and the def cap (+0x1AC), spawns
+// that many particles with ParticleEffect_SpawnAlongSegment and latches the current position/direction as the previous.
+// arg1 (owner / fxMgr) is forwarded to ParticleEffect_SpawnAlongSegment; farg0 (dt) is unused.
+void fn_801C9260(u8* arg0, u8* arg1, f32 farg0) {
+    u32 flags = *(u32*)arg0;
+    if (flags & 4) return;
+    f32 t = *(f32*)(arg0 + 0x4);
+    if (!(t <= 0.0f)) return;
+    if (!(flags & 2)) return;
+
+    f32 negT = -t;
+    f32 interval = *(f32*)(arg0 + 0xC);
+    s32 n = (s32)(1.0f + negT / interval);
+    u8* def = *(u8**)(arg0 + 0x5C);
+
+    f32 delta[4];
+    delta[0] = *(f32*)(arg0 + 0x10) - *(f32*)(arg0 + 0x20);
+    delta[1] = *(f32*)(arg0 + 0x14) - *(f32*)(arg0 + 0x24);
+    delta[2] = *(f32*)(arg0 + 0x18) - *(f32*)(arg0 + 0x28);
+    delta[3] = *(f32*)(arg0 + 0x1C) - *(f32*)(arg0 + 0x2C);
+    *(f32*)(arg0 + 0x4) = interval - (negT - (f32)(n - 1) * interval);
+
+    f32 o0 = *(f32*)(def + 0x3C);
+    f32 o1 = *(f32*)(def + 0x40);
+    f32 o2 = *(f32*)(def + 0x44);
+    f32 o3 = *(f32*)(def + 0x48);
+    bool offsetZero = o0 <= 0.0001f && o0 >= -0.0001f && o1 <= 0.0001f && o1 >= -0.0001f &&
+                      o2 <= 0.0001f && o2 >= -0.0001f && o3 <= 0.0001f && o3 >= -0.0001f;
+    if (!offsetZero) {
+        f32 d[3];
+        d[0] = *(f32*)(def + 0x2C);
+        d[1] = *(f32*)(def + 0x30);
+        d[2] = *(f32*)(def + 0x34);
+        f32 d3 = *(f32*)(def + 0x38);
+        f32 prev[3];
+        f32 cur[3];
+        FrameTransform((f32*)(arg0 + 0x40), d, prev);
+        FrameTransform((f32*)(arg0 + 0x30), d, cur);
+        f32 p0 = prev[0] + *(f32*)(arg0 + 0x20);
+        f32 p1 = prev[1] + *(f32*)(arg0 + 0x24);
+        f32 p2 = prev[2] + *(f32*)(arg0 + 0x28);
+        f32 p3 = d3 + *(f32*)(arg0 + 0x2C);
+        f32 c0 = cur[0] + *(f32*)(arg0 + 0x10);
+        f32 c1 = cur[1] + *(f32*)(arg0 + 0x14);
+        f32 c2 = cur[2] + *(f32*)(arg0 + 0x18);
+        f32 c3 = d3 + *(f32*)(arg0 + 0x1C);
+        delta[0] = c0 - p0;
+        delta[1] = c1 - p1;
+        delta[2] = c2 - p2;
+        delta[3] = c3 - p3;
+    }
+
+    f32 scale;
+    f32 ref = *(f32*)(def + 0x1E0);
+    if (ref == 0.0f) {
+        scale = 1.0f;
+    } else {
+        f32 dist2 = delta[2] * delta[2] + (delta[0] * delta[0] + delta[1] * delta[1]);
+        if (dist2 < ref * ref) {
+            scale = 1.0f;
+        } else {
+            f32 dist = 0.0f;
+            if (dist2 > 0.0f) dist = (f32)sqrt((f64)dist2);
+            scale = dist / ref;
+            if (!(scale > 1.0f)) scale = 1.0f;
+        }
+    }
+
+    s32 cnt = (s32)((f32)n * scale);
+    s32 cap = *(s32*)(def + 0x1AC);
+    if (cap > 0) {
+        s32 live = *(s32*)(arg0 + 0x64);
+        if (cnt + live > cap) cnt = cap - live;
+    }
+    if (cnt > 0x64) cnt = 0x64;
+    if (cnt < 0) cnt = 0;
+    if (cnt > 0) ParticleEffect_SpawnAlongSegment(arg0, cnt, arg1);  // arg1 (owner / fxMgr) is passed through unchanged
+
+    f32 px = *(f32*)(arg0 + 0x10);
+    *(f32*)(arg0 + 0x20) = px;
+    *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x14);
+    *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x18);
+    *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x1C);
+    *(f32*)(arg0 + 0x40) = *(f32*)(arg0 + 0x30);
+    *(f32*)(arg0 + 0x44) = *(f32*)(arg0 + 0x34);
+    *(f32*)(arg0 + 0x48) = *(f32*)(arg0 + 0x38);
+    *(f32*)(arg0 + 0x4C) = *(f32*)(arg0 + 0x3C);
+    if (*(s32*)(arg0 + 0x78) != 0) {
+        f32 pos[3];
+        pos[0] = px;
+        pos[1] = *(f32*)(arg0 + 0x14);
+        pos[2] = *(f32*)(arg0 + 0x18);
+        EffectHandlePool_Find(gEffectHandlePool, *(s32*)(arg0 + 0x78), pos);
+    }
+}
+
+// 0x801DBF3C
+// Spawns effect a1 attached to an entity (only if it has no owner at +0xA8): posts event 0x6A
+// (or 0x69 with the handle at +0x30) and spawns the effect at the entity (a2 = 0) or its
+// state position (a2 = 1).
+void SpawnAttachedParticle(void* a0, u32 a1, u32 a2) {
+    u8* e = (u8*)a0;
+    if (e == NULL || *(s32*)(e + 0xA8) != 0) return;
+    if (fn_801F38F8(e) != 0) {
+        u8* ev = (u8*)EventPost(0x6A, e);
+        if (ev != NULL) {
+            *(u32*)(ev + 0x4) = a1;
+            *(s32*)(ev + 0x8) = 1;
+            *(u32*)(ev + 0xC) = a2;
+        }
+    } else if (*(s32*)(e + 0x30) != -1) {
+        u8* ev = (u8*)EventPost(0x69, NULL);
+        if (ev != NULL) {
+            *(u32*)(ev + 0x8) = a1;
+            *(s32*)(ev + 0xC) = 1;
+            *(s32*)(ev + 0x4) = *(s32*)(e + 0x30);
+            *(u32*)(ev + 0x10) = a2;
+        }
+    }
+    f32 pos[4];
+    if (a2 == 0) {
+        pos[0] = *(f32*)(e + 0x18);
+        pos[1] = *(f32*)(e + 0x1C);
+        pos[2] = *(f32*)(e + 0x20);
+        pos[3] = 0.0f;
+        SpawnEffectAt(gParticleEffectMgr, a1, pos, (u8**)(e + 0xA8));
+    } else if (a2 == 1) {
+        u8* st = *(u8**)(e + 0x4);
+        pos[0] = *(f32*)(st + 0x0);
+        pos[1] = *(f32*)(st + 0x4);
+        pos[2] = *(f32*)(st + 0x8);
+        pos[3] = 0.0f;
+        SpawnEffectAt(gParticleEffectMgr, a1, pos, (u8**)(e + 0xA8));
+    }
+}
+
+// 0x801DC088
+// Detaches the particle effect stored at +0xA8: posts a stop event (0x6A when fn_801F38F8 says
+// so, else 0x69 if the id at +0x30 is valid) and releases the effect via the manager.
+void UnspawnAttachedParticle(void* a0, u32 a1) {
+    u8* p = (u8*)a0;
+    if (p != NULL && *(s32*)(p + 0xA8) != 0) {
+        if (fn_801F38F8(p) != 0) {
+            u8* ev = (u8*)EventPost(0x6A, p);
+            if (ev != NULL) {
+                *(s32*)(ev + 0x4) = 0;
+                *(s32*)(ev + 0x8) = (a1 != 0) ? 2 : 3;
+            }
+        } else if (*(s32*)(p + 0x30) != -1) {
+            u8* ev = (u8*)EventPost(0x69, NULL);
+            if (ev != NULL) {
+                *(s32*)(ev + 0x8) = 0;
+                *(s32*)(ev + 0xC) = (a1 != 0) ? 2 : 3;
+                *(s32*)(ev + 0x4) = *(s32*)(p + 0x30);
+            }
+        }
+        if (a1 != 0) {
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(p + 0xA8));
+        } else {
+            fn_801C849C(gParticleEffectMgr, *(u8**)(p + 0xA8));
+        }
+        *(s32*)(p + 0xA8) = 0;
+    }
+}
+
+// 0x801ECD1C
+// Entry arg1 (0xC8-byte records) gets its item at +0x88 released via the effect manager (arg2 != 0 selects
+// ParticleEffectMgr_ReleaseGroup, else fn_801C849C) and its slots cleared; if no item is held, clears the +0x68 flag.
+void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
+    if (arg1 >= 0 && arg1 < *(s32*)arg0) {
+        s32 off = arg1 * 0xC8;
+        u8* rec = *(u8**)(arg0 + 0x4) + off;
+        u8* item = *(u8**)(rec + 0x88);
+        if (item != NULL) {
+            if (arg2 != 0) {
+                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
+            } else {
+                fn_801C849C(gParticleEffectMgr, item);
+            }
+            rec = *(u8**)(arg0 + 0x4) + off;
+            *(void**)(rec + 0x88) = NULL;
+            *(s32*)(rec + 0x68) = 0;
+            *(s32*)(rec + 0xA8) = 0;
+            return;
+        }
+        if (*(s32*)(rec + 0x68) != 0) {
+            *(s32*)(rec + 0x68) = 0;
+            *(s32*)(*(u8**)(arg0 + 0x4) + off + 0xA8) = 0;
+        }
+    }
+}
+}

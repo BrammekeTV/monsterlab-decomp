@@ -3,112 +3,19 @@
 #include "game/part.h"
 #include "engine/math.h"
 
-struct StringTable;
-extern u8* gBattle;                       // 0x805FBBB8
-extern "C++" StringTable* gStringTable;   // 0x805FB910
-extern void* gStringTable2;               // 0x805FB90C
-
 extern "C" {
 
 void EulerToQuat(Quat* out, const Vec3* euler);               // 0x80145B00
 
-int SysSprintf(char* buf, const char* fmt, ...);
-
 void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
-u8* fn_801B3938(u8* a);                                       // 0x801B3938
-void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801B4308
-
-char* strcpy(char* d, const char* s);
-
-extern const char gEmptyString[];  // 0x805F8200 (empty string)
-extern const char gStrNotFound[];  // 0x80354800 ("Not found")
-extern const char gStrNotFoundUpper[];  // 0x8035480C ("NOT FOUND")
 
 extern f32 lbl_805FE208;           // 0x805FE208 (0.0f)
 extern f32 lbl_805FE20C;           // 0x805FE20C (1.0f)
 extern f32 lbl_805FE228;           // 0x805FE228 (2/pi)
 }
 
-// String-table lookup by text id: -1 gives the not-found text, the high bit selects the second table.
-static const char* LookupText(s32 id) {
-    if (id == -1) return gStrNotFound;
-    if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** arr = *(const char***)(t + 0x0);
-        u32 idx = (u32)id & 0x7FFFFFFFu;
-        if (arr != NULL && idx < *(u32*)(t + 0xC)) return arr[idx];
-        return gEmptyString;
-    }
-    u8* t = (u8*)gStringTable;
-    const char** arr = *(const char***)(t + 0x0);
-    if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return arr[id];
-    if (id == -1) return gStrNotFoundUpper;
-    return gEmptyString;
-}
-
 extern "C" {
-
-// 0x80043964
-// Battle callback: shows the name of the selected entry. The record (+0xD4) holds the kind at +0x18
-// (1 = part action table +0x3610, -1 = table +0x31E8, 0 = none) and the indices at +0x10/+0x14;
-// when the object at +0 is not the current one the selection is refreshed from the fighter status
-// (+0x28 -> +0x20/+0x24). Formats " %s" with the name ("None" when nothing selected).
-void CombatOMatic_ModItemText(u8* arg0) {
-    char name[0x34];
-    char text[0x90];
-    s32 sel = -1;
-    u8* rec = *(u8**)(arg0 + 0xD4);
-    switch (*(s32*)(rec + 0x18)) {
-    case -1:
-        sel = *(s32*)(rec + 0x14);
-        break;
-    case 0:
-        sel = -1;
-        break;
-    case 1:
-        sel = *(s32*)(rec + 0x10);
-        break;
-    }
-    if (fn_801B3938(*(u8**)(*(u8**)(rec + 0x0) + 0x260)) != arg0) {
-        u8* fighter = *(u8**)(*(u8**)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA00) + *(s32*)(rec + 0x8) * 4);
-        if (fighter != NULL) {
-            u8* status = *(u8**)(fighter + 0x28);
-            sel = *(s32*)(status + 0x20);
-            s32 other = *(s32*)(status + 0x24);
-            if (sel != -1) {
-                *(s32*)(rec + 0x10) = sel;
-                *(s32*)(rec + 0x14) = -1;
-                *(s32*)(rec + 0x18) = 1;
-            } else if (other != -1) {
-                sel = other;
-                *(s32*)(rec + 0x10) = -1;
-                *(s32*)(rec + 0x14) = other;
-                *(s32*)(rec + 0x18) = -1;
-            } else {
-                *(s32*)(rec + 0x10) = -1;
-                sel = -1;
-                *(s32*)(rec + 0x14) = -1;
-                *(s32*)(rec + 0x18) = 0;
-            }
-        }
-    }
-    name[0] = 0;
-    if (sel > -1) {
-        s32 kind = *(s32*)(rec + 0x18);
-        if (kind == 1) {
-            u8* e = *(u8**)(gGameDb->data + 0x3610) + sel * 0x24;
-            SysSprintf(name, "%s", LookupText(TextIdFromHash(*(u32*)(e + 0x4))));
-        } else if (kind == -1) {
-            u8* e = *(u8**)(gGameDb->data + 0x31E8) + (sel << 5);
-            SysSprintf(name, "%s", LookupText(TextIdFromHash(*(u32*)(e + 0x4))));
-        }
-    } else {
-        strcpy(name, "None");
-    }
-    SysSprintf(text, " %s", name);
-    DebugMenu_FormatLabel(arg0, text);
-}
 
 // 0x800B9654
 // Orbit-camera style attachment: builds the rotation quat at +0x27C from the euler angles of the

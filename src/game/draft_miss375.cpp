@@ -29,26 +29,6 @@ static void Mat43Mul(f32* out, const f32* L, const f32* P) {
     }
 }
 
-// Local matrix of a bone: rotation from the quaternion at n+0xC, translation from n+0x0.
-static void BoneLocalMatrix(f32* L, const f32* n) {
-    f32 q0 = n[3], q1 = n[4], q2 = n[5], q3 = n[6];
-    f32 a = 2.0f * q0, b = 2.0f * q1, c = 2.0f * q2;
-    f32 b11 = b * q1, c22 = c * q2, c3 = c * q3, b0 = b * q0, b3 = b * q3;
-    f32 c0 = c * q0, a00 = a * q0, a3 = a * q3, c1 = c * q1;
-    L[0] = 1.0f - (b11 + c22);
-    L[1] = b0 + c3;
-    L[2] = c0 - b3;
-    L[3] = b0 - c3;
-    L[4] = 1.0f - (a00 + c22);
-    L[5] = c1 + a3;
-    L[6] = c0 + b3;
-    L[7] = c1 - a3;
-    L[8] = 1.0f - (a00 + b11);
-    L[9] = n[0];
-    L[10] = n[1];
-    L[11] = n[2];
-}
-
 // Fills a pool record (0x24 bytes) from the draw job fields.
 static void FillRecord(u8* r, f32 t, u8* res, u8* ent, u8* job, void* mtx, s32 flag, f32 sc, s32 a1, s32 a2) {
     *(u8**)(r + 0x8) = res;
@@ -189,108 +169,6 @@ void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     PortModModelsQueued(arg0);
     if (!PortModLevelHidden(arg0)) QueueItem(arg0, arg1, arg2, farg0);
     for (int n = 0; u8* copy = PortModLevelCopy(arg0, &n);) QueueItem(copy, arg1, arg2, farg0);
-}
-
-// 0x80173944
-// Walks the bone table: builds each bone's matrix as (local rotation/translation) * (parent
-// matrix) into arg0+4, with push/pop of the parent per the bone's op (1 push, 2 pop, 3 set).
-void Skeleton_BuildBoneMatrices(u8* arg0) {
-    f32 root[12];
-    f32* stack[65];
-    f32** stk;
-    f32* parent;
-    s32 n;
-    if (*(u8**)(arg0 + 0x1C) != NULL) {
-        const f32* s = *(f32**)(arg0 + 0x1C);
-        for (int i = 0; i < 12; i++) root[i] = s[i];
-    } else {
-        for (int i = 0; i < 12; i++) root[i] = 0.0f;
-        root[0] = root[4] = root[8] = 1.0f;
-    }
-    parent = root;
-    stack[0] = parent;
-    stk = stack + 1;
-    n = *(s32*)(arg0 + 0x8);
-    for (s32 i = 0; i < n; i++) {
-        u8* anim = *(u8**)(arg0 + 0x14);
-        u8* node = anim + *(s32*)(anim + 0x8) + i * *(s32*)(anim + 0x18);
-        f32 L[12];
-        f32* out = (f32*)(*(u8**)(arg0 + 0x4) + i * 0x30);
-        BoneLocalMatrix(L, (const f32*)node);
-        Mat43Mul(out, L, parent);
-        switch (*(s32*)(*(u8**)(arg0 + 0xC) + i * 8 + 4)) {
-        case 1:
-            *stk++ = parent;
-            parent = out;
-            break;
-        case 2:
-            parent = *--stk;
-            break;
-        case 3:
-            parent = out;
-            break;
-        default:
-            break;
-        }
-    }
-}
-
-// 0x80173EB0
-// Same bone walk as Skeleton_BuildBoneMatrices, but bone arg1 uses the supplied matrix arg2 as its local
-// matrix, and only bones from arg1 on are written. Stops early after bone arg1 unless its op
-// has bit 0 set, or when a pop would go below the mark set at bone arg1.
-void Skeleton_BuildBoneMatricesFrom(u8* arg0, s32 arg1, u8* arg2) {
-    f32 root[12];
-    f32* stack[65];
-    f32** stk;
-    f32** mark = NULL;
-    f32* parent;
-    s32 n;
-    if (*(u8**)(arg0 + 0x1C) != NULL) {
-        const f32* s = *(f32**)(arg0 + 0x1C);
-        for (int i = 0; i < 12; i++) root[i] = s[i];
-    } else {
-        for (int i = 0; i < 12; i++) root[i] = 0.0f;
-        root[0] = root[4] = root[8] = 1.0f;
-    }
-    parent = root;
-    stack[0] = parent;
-    stk = stack + 1;
-    n = *(s32*)(arg0 + 0x8);
-    for (s32 i = 0; i < n; i++) {
-        f32 L[12];
-        f32* out = (f32*)(*(u8**)(arg0 + 0x4) + i * 0x30);
-        s32 op = *(s32*)(*(u8**)(arg0 + 0xC) + i * 8 + 4);
-        if (i == arg1) {
-            for (int k = 0; k < 12; k++) L[k] = ((const f32*)arg2)[k];
-        } else {
-            u8* anim = *(u8**)(arg0 + 0x14);
-            u8* node = anim + *(s32*)(anim + 0x8) + i * *(s32*)(anim + 0x18);
-            BoneLocalMatrix(L, (const f32*)node);
-        }
-        if (i >= arg1) {
-            Mat43Mul(out, L, parent);
-            if (i == arg1) {
-                if (!(op & 1)) return;
-                mark = stk;
-            }
-        }
-        switch (op) {
-        case 1:
-            *stk++ = parent;
-            parent = out;
-            break;
-        case 2:
-            if (stk == mark) return;
-            parent = *--stk;
-            break;
-        case 3:
-            parent = out;
-            break;
-        default:
-            break;
-        }
-    }
 }
 
 }  // extern "C"

@@ -4,16 +4,10 @@
 extern "C" {
 extern u8  lbl_80400FF0[];        // 0x80400FF0 (renderer matrix block)
 extern u8* gSgMem;          // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free)
-s32 fn_80332EE0(s32 x);           // 0x80332EE0 (abs)
+
 }
 
 extern "C" {
-
-// 0x800CA934
-// Tail call to abs().
-s32 fn_800CA934(s32 x) {
-    return fn_80332EE0(x);
-}
 
 // 0x80156A90
 // Zeroes the first three floats of the renderer matrix block.

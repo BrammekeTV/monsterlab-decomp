@@ -1855,3 +1855,291 @@ void EntityHandle_Pack(u8* p, u8* target) {
     *w = *w & 0xfff7ffffu;
 }
 }
+
+static const u32 kHashFollowWaypointPath = 0x80B4120Fu;  // "FollowWaypointPath"
+
+extern "C" {
+u32   StringHash(const char* s);                                  // 0x801EB704
+
+s32   ZoneEffectsTask_Callback(u8* p, f32 dt);                                 // 0x800E2F10
+
+s32   Task_IsValidId(u8* table, u16* handle);                        // 0x801E7460 (is the handle live?)
+
+void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+
+s32 fn_801E9678(void* list, void* handle);                           // 0x801E9678
+
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);                   // 0x801E9D18
+
+void  WaypointFollowTask_Init(u8* anim);                                      // 0x801EAA5C
+
+void  fn_801EAAEC(u8* anim, u8* rec, u8* obj, u8* col, s32 a5, s32 a6, s32 a7, s32 a8,
+                  f32 f1, f32 f2, s32 s0, s32 s1, u8* s2, s32 s3, s32 s4, s32 s5);   // 0x801EAAEC
+
+void  fn_801ED554(u8* out, u8* color);                            // 0x801ED554
+}
+
+extern u8   lbl_80413400[];                // 0x80413400 (pointer-sized results)
+
+extern u8   gHashCompoundTaskCached;                  // 0x805FB1B8 (CompoundTask hash cached)
+
+extern u8   gDefaultNodeRef[];                // 0x805FB710 (color)
+
+extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
+
+extern u32  gHashCompoundTask;                  // 0x806010F0 (hash of "CompoundTask")
+
+extern "C" {
+void Entity_Update(u8* obj, f32 dt);                                             // 0x801B4C6C
+}
+
+// Virtual method in vtable slot 0xB8 that returns a u8* (the draft's unkB8).
+typedef u8* (*VFnB8)(u8* self);
+
+extern "C" {
+s32 Entity_Reset(u8* self, s32 a, s32 b, u8* c);
+
+void Entity_Activate(u8* self, s32 arg1);
+
+void Game_RegisterHandle(u8* p, u32 handle);
+
+void  RenderObjectWorld_AddModel(u8* a3, u8* a4);                               // 0x8018430C
+}
+
+extern u8 lbl_80388D98[];
+
+extern "C" void Entity_StopLoopingSound(u8*);
+
+extern "C" {
+// Clears the 0x42-byte per-object record at p (used by 80062DC4 and 80062EA8).
+static void ClearRecord(u8* p) {
+    for (s32 off = 0; off <= 0x3C; off += 4) {
+        *(s32*)(p + off) = 0;
+    }
+    *(u8*)(p + 0x40) = 0xFF;
+    *(u8*)(p + 0x41) = 0;
+}
+}
+
+extern "C" {
+// 0x80062D38
+void GameEntity_Update(u8* obj, f32 dt) {
+    Entity_Update(obj, dt);  // f1 passes through untouched (li r4, 0 is not an argument)
+    u8* t = (*(VFnB8*)(*(u8**)obj + 0xB8))(obj);
+    if (t != NULL) {
+        *(u32*)(t + 0x20) = *(u32*)(t + 0x00);
+        *(u32*)(t + 0x24) = *(u32*)(t + 0x04);
+        *(u32*)(t + 0x28) = *(u32*)(t + 0x08);
+        *(u32*)(t + 0x2C) = *(u32*)(t + 0x0C);
+        *(u32*)(t + 0x30) = *(u32*)(t + 0x10);
+        *(u32*)(t + 0x34) = *(u32*)(t + 0x14);
+        *(u32*)(t + 0x38) = *(u32*)(t + 0x18);
+        *(u32*)(t + 0x3C) = *(u32*)(t + 0x1C);
+    }
+}
+
+// 0x80062DC4
+void GameEntity_Reset(u8* arg0, s32 arg1, s32 arg2) {
+    u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
+    if (rec != NULL) {
+        ClearRecord(rec);
+    }
+    *(u32*)(arg0 + 0x14C) = 0xDC1BFEC5u;
+    u8* owner = *(u8**)(arg0 + 0x4);
+    *(u8*)(arg0 + 0x150) = 1;
+    *(s32*)(arg0 + 0x154) = -1;
+    *(s32*)(owner + 0x20) |= 0x200000;
+    Entity_Reset(arg0, arg1, arg2, owner);
+}
+
+// 0x80062EA8
+s32 GameEntity_Activate(u8* arg0, s32 arg1) {
+    u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
+    if (rec != NULL) {
+        ClearRecord(rec);
+        Game_RegisterHandle(rec, (u32)(uintptr_t)arg0);  // lint:ok 32-bit slot handle compare; revisit with the x64 layout
+    }
+    Entity_Activate(arg0, arg1);
+    return 0;
+}
+}
+
+// 0x800C5F5C
+extern "C" void fn_800C5F5C(void) {}
+
+extern "C" {
+// 0x801B8734
+// Script callback FollowWaypointPath: starts the owner following its waypoint path with a
+// tinted animation. Does nothing but a virtual refresh (slot 0xB0) when the owner is flagged
+// (+0x4 -> +0x20 bit 0x04000000). a1 is a pointer to a color (a pointer in the original
+// 32-bit build, the header types it u32), a2 the speed factor.
+void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
+    u8* obj = (u8*)a0;
+    u8* col = (u8*)(uintptr_t)a1;
+
+    u8 tmpl[0x80];                                 // animation template (cleared, then filled)
+    memset(tmpl, 0, 0x64);
+    *(u32*)(tmpl + 0x64) = 0;
+    *(s32*)(tmpl + 0x68) = 0;
+    *(f32*)(tmpl + 0x70) = 0.0f;
+    *(u16*)(tmpl + 0x78) = 0xFFFF;
+    *(u16*)(tmpl + 0x7A) = 0xFFFF;
+    *(u16*)(tmpl + 0x7C) = 0xFFFF;
+    *(s32*)(tmpl + 0x74) = 0;
+    *(u8*)(tmpl + 0x7E) = 0;
+    *(u8*)(tmpl + 0x7F) = 0;
+    *(void**)(tmpl + 0x6C) = (void*)ZoneEffectsTask_Callback;
+    if ((s8)gHashCompoundTaskCached == 0) {
+        gHashCompoundTask = StringHash("CompoundTask");
+        gHashCompoundTaskCached = 1;
+    }
+    *(u32*)(tmpl + 0x64) = gHashCompoundTask;
+
+    u8 tint[4];
+    fn_801ED554(tint, col);
+    u8 anim[0x80];
+    WaypointFollowTask_Init(anim);
+
+    s32 r0 = *(s32*)(lbl_80413400 + 0x0);
+    s32 r1 = *(s32*)(lbl_80413400 + 0x4);
+    s32 r2 = *(s32*)(lbl_80413400 + 0x8);
+
+    if (*(u32*)(*(u8**)(obj + 4) + 0x20) & 0x04000000u) {
+        (*(VFn*)(*(u8**)obj + 0xB0))(obj);
+        return;
+    }
+
+    u8* entry = (u8*)TaskList_FindByKey(obj + 0xFC, kHashFollowWaypointPath, 0xF8);
+    if (entry != NULL) {
+        u16 v = *(u16*)(entry + 0x7C);
+        fn_801E9678(obj + 0xFC, &v);
+    }
+    *(u32*)(tmpl + 0x64) = kHashFollowWaypointPath;
+    u8 handleBuf[4];
+    TaskList_AddTail(handleBuf, obj + 0xFC, obj, tmpl);
+    u16 handle = *(u16*)handleBuf;
+    u8* table = lbl_805FB8D8;
+    u16 handleCopy = handle;
+    u8* rec = Task_IsValidId(table, &handleCopy) ? table + ((u32)(handle & 0xFF) << 7) : NULL;
+    if (rec == NULL) return;
+
+    u8* sub = *(u8**)(obj + 4);
+    if (col[1] == *(u16*)(sub + 0x32)) {
+        f32 t = 8.0f * a2;
+        sub[0x3A] = (u8) * (u16*)(tint + 2);
+        f32 v = 0.0f;
+        if (!(t < 0.0f)) {
+            v = 255.0f;
+            if (!(t > 255.0f)) v = t;
+        }
+        *(u8*)(*(u8**)(obj + 4) + 0x3B) = (u8)(s32)v;
+    }
+
+    u8 tail[4];
+    tail[0] = gDefaultNodeRef[0];
+    tail[1] = gDefaultNodeRef[1];
+    *(u16*)(tail + 2) = *(u16*)(gDefaultNodeRef + 2);
+    u8 head[4];
+    head[0] = tint[0];
+    head[1] = tint[1];
+    *(u16*)(head + 2) = *(u16*)(tint + 2);
+
+    fn_801EAAEC(anim, rec, obj, head, 1, r0, -1, 2, a2, 0.0f,
+                r1, -1, tail, 1, r2, *(s32*)(lbl_80413400 + 0xC));
+    *(u32*)(anim + 0x64) = 0x9028DA4Eu;
+    u8 handleBuf2[4];
+    TaskList_AddTail(handleBuf2, rec, obj, anim);
+    (*(VFn*)(*(u8**)obj + 0xB0))(obj);
+}
+}
+
+// 0x801D949C
+// Updates the flags at +0x8: bit 0x10 moves to bit 0x20 (set when 0x10 was set, cleared otherwise), then
+// bit 0x10 is cleared.
+extern "C" void fn_801D949C(u8* a3) {
+    u32 flags = *(u32*)(a3 + 0x8);
+    if ((flags & 0x10u) != 0) {
+        flags |= 0x20u;
+    } else {
+        flags &= ~0x20u;
+    }
+    flags &= ~0x10u;
+    *(u32*)(a3 + 0x8) = flags;
+}
+
+extern "C" {
+// 0x801DA91C
+// For a model-like obj (type at +4 == 3) with slot+0x4C set, calls RenderObjectWorld_AddModel(slot+0x4C, item)
+// for every item 0..fn_801DA780(obj)-1.
+void fn_801DA91C(u8* slot, u8* obj) {
+    if (*(s32*)(obj + 0x4) == 3 && *(s32*)(slot + 0x4C) != 0 && obj != NULL && fn_801DA780(obj) > 0) {
+        for (s32 i = 0; i < fn_801DA780(obj); i++) {
+            u8* item = fn_801DA788(obj, i);
+            u8* h = *(u8**)(slot + 0x4C);
+            if (h != NULL) {
+                RenderObjectWorld_AddModel(h, item);
+            }
+        }
+    }
+}
+}
+
+// 0x801DDF38
+void StopLoopingSoundFX(void* a3) {
+    if (a3 == 0) return;
+    Entity_StopLoopingSound((u8*)a3);
+}
+
+// 0x801DDF48
+void StopLoopingSoundGroupFX(void* a3) {
+    if (a3 == 0) return;
+    Entity_StopLoopingSound((u8*)a3);
+}
+
+extern "C" {
+// 0x801E763C
+// Resets a pool-handle list header: first/last handles (+0/+2) = 0xFFFF (none), count (+4), flags (+6)
+// and +8 = 0; returns the list. The original also inlined walks over the effect pool (lbl_805FB8D8) that
+// start from the just-cleared 0xFFFF handle (always invalid) and only read memory, so they have no effect
+// and are omitted.
+u8* HandleList_Reset(u8* arg0) {
+    *(u16*)(arg0 + 0x0) = 0xFFFF;
+    *(u16*)(arg0 + 0x2) = 0xFFFF;
+    *(u16*)(arg0 + 0x6) = 0;
+    *(u16*)(arg0 + 0x4) = 0;
+    *(u16*)(arg0 + 0x0) = 0xFFFF;
+    *(u16*)(arg0 + 0x2) = 0xFFFF;
+    *(s32*)(arg0 + 0x8) = 0;
+    return arg0;
+}
+
+// 0x801EE078
+// Applies the mode nibble of the byte at arg0: modes 6 and 7 reload the word from lbl_805FB6B8
+// through EntityHandle_Pack (child = arg1 for mode 6, arg2 for mode 7) and mark bit 0x80 of the byte.
+void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
+    s32 mode;
+    s32 tmp;
+    u8 b;
+
+    // The reference word is read and written as a whole so the code does not depend on byte order.
+    mode = (s32)NodeRefKind(NodeRefWord(arg0));
+    if (mode == 6) {
+        tmp = lbl_805FB6B8;
+        EntityHandle_Pack((u8*)(&tmp), (u8*)arg1);
+        *(s32*)arg0 = tmp;
+    } else if (mode == 7) {
+        tmp = lbl_805FB6B8;
+        EntityHandle_Pack((u8*)(&tmp), (u8*)arg2);
+        *(s32*)arg0 = tmp;
+    } else {
+        return;
+    }
+    b = NodeRefByte0(NodeRefWord(arg0));
+    if (((b >> 4) & 8) == 0) {
+        NodeRefSetByte0(arg0, (u8)(b | 0x80));
+    }
+}
+}
+
+// 0x8020EA34
+extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = lbl_80388D98; }

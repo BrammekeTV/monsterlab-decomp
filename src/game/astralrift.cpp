@@ -2020,3 +2020,93 @@ s32 AstralAvatar_TestClearance(u8* p, u8* q, f32* out) {
     return result;
 }
 }
+
+static const u32 kHashCastleSaw = 0x5AADD230u;       // "castle_saw"
+
+extern "C" {
+void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);            // 0x8006FA44
+
+extern u8   lbl_803C6BF0[];   // 0x803C6BF0 (block passed to fn_8006FA44)
+
+extern u8   lbl_803C6C08[];   // 0x803C6C08 (three 8-byte pairs)
+
+extern f32  lbl_803C6C2C[];   // 0x803C6C2C (3-float table)
+
+extern u8   lbl_805F8B08[];   // 0x805F8B08 (symbol address used as value)
+
+extern u8   lbl_805F8B0C[];   // 0x805F8B0C
+
+extern u8   lbl_805F8B10[];   // 0x805F8B10
+
+extern f32  lbl_805FDE40;     // 0x805FDE40
+
+extern f32  lbl_805FDE50;     // 0x805FDE50
+}
+
+extern u8 lbl_805FB1A1;
+
+extern f32 lbl_805FEA54;
+
+extern "C" {
+s32 fn_801ED538(u8* p);
+
+void* EntityHandle_Resolve(void* anim, s32 a);
+}
+
+// Clears a field and a byte of the second object of the table at gScriptCtx, returning that object.
+// 0x8009EC0C
+extern "C" u8* fn_8009EC0C(u8* a3) {
+    *(s32*)(a3 + 0x58) = 0;
+    u8* o = *(u8**)(gScriptCtx + 4);
+    o[0xFC] = 0;
+    return o;
+}
+
+extern "C" {
+// 0x800A3418
+// Sets the 3-float table to {a, b, a}, registers the saw hashes, and fills three pointer pairs.
+void fn_800A3418(void) {
+    f32 a = lbl_805FDE40;
+    lbl_803C6C2C[0] = a;
+    lbl_803C6C2C[1] = lbl_805FDE50;
+    lbl_803C6C2C[2] = a;
+    fn_8006FA44(lbl_803C6BF0, 0x27A7F2C6, 3, (s32)kHashCastleSaw, (s32)0x85AB5092u, (s32)0x8D4B9D04u);
+    fn_800C2174(lbl_803C6C08, lbl_805F8B08, 1);
+    fn_800C2174(lbl_803C6C08 + 0x8, lbl_805F8B0C, 1);
+    fn_800C2174(lbl_803C6C08 + 0x10, lbl_805F8B10, 1);
+}
+}
+
+// 0x800C5F44
+extern "C" void ExWorldTrackItem_Init(u8* a3) {
+    *(u8*)(a3 + 0x268) = 0;
+}
+
+// 0x800C5F50
+extern "C" void ExWorldTrackItem_Reset(u8* a3) {
+    *(u8*)(a3 + 0x270) = 0;
+}
+
+extern "C" {
+// 0x800E4CB0
+// Looks up the anim for the handle at +0x58; if an index is set at +0x5C, flags the item and fires the state callbacks.
+void fn_800E4CB0(u8* arg0) {
+    s32 handle;
+    u8* anim;
+    u8* item;
+    u8* b;
+    handle = fn_801ED538(arg0 + 0x58);
+    anim = (u8*)EntityHandle_Resolve(&handle, 0);
+    if (anim != NULL) {
+        if (*(s32*)(arg0 + 0x5C) != 0) {
+            item = AnimDefFindByHandle(*(u8**)(*(u8**)(anim + 0x9C) + 0x48), *(s32*)(arg0 + 0x5C));
+            *(s32*)(item + 0xC) |= 0x10000;
+            (*(void (**)(u8*, s32))(*(u8**)anim + 0x84))(anim, *(s32*)(arg0 + 0x5C));
+            lbl_805FB1A1 = 0;
+            b = *(u8**)(gScriptCtx + 0x4);
+            (*(void (**)(u8*))(*(u8**)b + 0x10))(b);
+        }
+        (*(void (**)(u8*, f32))(*(u8**)anim + 0x90))(anim, lbl_805FEA54);
+    }
+}
+}

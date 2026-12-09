@@ -1422,3 +1422,205 @@ void FrameFx_StepSlot(u8* mgr, s32 type, u8* slot, u8* state, f32* dt, u32 b) {
     }
 }
 }
+
+extern "C" {
+void LightFogParams_Init(u8* p);                                                // 0x8015EB3C
+
+extern f32 lbl_805FF228;                // 0x805FF228
+
+extern f32 lbl_805FF22C;                // 0x805FF22C
+
+extern f32 lbl_805FF250;                // 0x805FF250
+}
+
+extern "C++" f32 lbl_805FF3A0;      // 0x805FF3A0 (float constant)
+
+extern "C++" f32 lbl_805FF3A4;      // 0x805FF3A4 (float constant)
+
+extern "C++" f32 lbl_805FF500;      // 0x805FF500 (float constant)
+
+extern "C++" f32 lbl_805FF504;      // 0x805FF504 (float constant)
+
+extern "C" void FrameFx_InitRecords(u8*);
+
+// 0x80156CD8
+extern "C" void fn_80156CD8(void) {}
+
+extern "C" {
+// 0x801601DC
+// Initialises a camera/light record: copies the 10 floats at +0x78 to +0x118, the bytes at +0/+1 and 29
+// floats at +4..+0x74 to +0xA0/+0xA1/+0xA4.., and sets the default state fields.
+void fn_801601DC(u8* p) {
+    LightFogParams_Init(p);
+    for (s32 i = 0; i < 10; i++) {
+        *(f32*)(p + 0x118 + i * 4) = *(f32*)(p + 0x78 + i * 4);
+    }
+    *(u8*)(p + 0xA0) = *(u8*)(p + 0x0);
+    *(u8*)(p + 0xA1) = *(u8*)(p + 0x1);
+    for (s32 i = 0; i < 29; i++) {
+        *(f32*)(p + 0xA4 + i * 4) = *(f32*)(p + 0x4 + i * 4);
+    }
+    *(f32*)(p + 0x14C) = lbl_805FF228;
+    *(f32*)(p + 0x150) = lbl_805FF228;
+    *(s32*)(p + 0x140) = 1;
+    *(f32*)(p + 0x154) = lbl_805FF250;
+    *(s32*)(p + 0x144) = 0;
+    *(f32*)(p + 0x158) = lbl_805FF22C;
+}
+
+// 0x801608C8
+// Initialises 4 x 8 sixteen-byte-ish entries (stride 0x1C) with an index/link pattern, then
+// resets the trailing fields at +0x36A / +0x380..+0x388.
+void fn_801608C8(u8* arg0) {
+    u8* p = arg0;
+    s32 n = 0;
+    for (s32 blk = 0; blk < 4; blk++) {
+        for (s32 k = 0; k < 8; k++) {
+            *(s32*)(p + k * 0x1C + 0x0) = (n + k) | 0x20;
+            *(s16*)(p + k * 0x1C + 0x4) = 0;
+            *(s16*)(p + k * 0x1C + 0x6) = (s16)(n + k + 1);
+        }
+        n += 8;
+        p += 0xE0;
+    }
+    *(s16*)(arg0 + 0x36A) = -1;
+    *(s32*)(arg0 + 0x380) = 0;
+    *(s32*)(arg0 + 0x384) = 0;
+    *(s32*)(arg0 + 0x388) = 0;
+}
+}
+
+// 0x80162C1C
+extern "C" void fn_80162C1C(void) { FrameFx_InitRecords(gFrameFx); }
+
+extern "C" {
+// 0x8016344C
+// Slot step handler on slot[+0x14], dt divided by slot[+0] (up) or slot[+4] (down).
+void fn_8016344C(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+    switch (*state) {
+    case 1:
+        if (flag != 0) {
+            *state = 3;
+            return;
+        }
+        *(f32*)(slot + 0x14) = *(f32*)(slot + 0x14) + (*dt / *(f32*)(slot + 0x0));
+        *dt = lbl_805FF3A0;
+        if (*(f32*)(slot + 0x14) >= lbl_805FF3A4) {
+            *(f32*)(slot + 0x14) = lbl_805FF3A4;
+            *state = 2;
+        }
+        return;
+    case 2:
+        *state = 3;
+        return;
+    case 3:
+        *(f32*)(slot + 0x14) = *(f32*)(slot + 0x14) - (*dt / *(f32*)(slot + 0x4));
+        *dt = lbl_805FF3A0;
+        if (*(f32*)(slot + 0x14) <= lbl_805FF3A0) {
+            *state = 4;
+        }
+        return;
+    }
+}
+
+// 0x8016633C
+// Normalized 0..1 ramp in +0xC (mirrored to +0x10): 1 ramps up over +0x4 seconds, 2 holds for
+// +0x8 seconds, 3 ramps down over +0x4 to 0 (then 4).
+void fn_8016633C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
+    switch (*state) {
+    case 1:
+        if ((s32)b != 0) {
+            *state = 3;
+            break;
+        }
+        *(f32*)(slot + 0xC) = *(f32*)(slot + 0xC) + *dt / *(f32*)(slot + 0x4);
+        *(f32*)(slot + 0x10) = *(f32*)(slot + 0xC);
+        *dt = 0.0f;
+        if (*(f32*)(slot + 0xC) >= 1.0f) {
+            *(f32*)(slot + 0xC) = 0.0f;
+            *(f32*)(slot + 0x10) = 1.0f;
+            *state = 2;
+        }
+        break;
+    case 2:
+        if ((s32)b != 0) {
+            *(f32*)(slot + 0xC) = 1.0f;
+            *(f32*)(slot + 0x10) = 1.0f;
+            *state = 3;
+            break;
+        }
+        *(f32*)(slot + 0xC) = *(f32*)(slot + 0xC) + *dt / *(f32*)(slot + 0x8);
+        *dt = 0.0f;
+        if (*(f32*)(slot + 0xC) >= 1.0f) {
+            *(f32*)(slot + 0xC) = 1.0f;
+            *state = 3;
+        }
+        break;
+    case 3:
+        *(f32*)(slot + 0xC) = *(f32*)(slot + 0xC) - *dt / *(f32*)(slot + 0x4);
+        *(f32*)(slot + 0x10) = *(f32*)(slot + 0xC);
+        *dt = 0.0f;
+        if (*(f32*)(slot + 0xC) <= 0.0f) {
+            *state = 4;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+// 0x80166EEC
+// Slot step handler on slot[+0x18], capped at slot[+0] (up) and stepping down to lbl_805FF500.
+void fn_80166EEC(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+    switch (*state) {
+    case 1:
+        if (flag != 0) {
+            *state = 3;
+            return;
+        }
+        *(f32*)(slot + 0x18) = *(f32*)(slot + 0x18) + *dt * lbl_805FF504;
+        *dt = lbl_805FF500;
+        if (*(f32*)(slot + 0x18) >= *(f32*)(slot + 0x0)) {
+            *(f32*)(slot + 0x18) = *(f32*)(slot + 0x0);
+            *state = 2;
+        }
+        return;
+    case 2:
+        if (flag != 0) {
+            *state = 3;
+            return;
+        }
+        *dt = lbl_805FF500;
+        return;
+    case 3:
+        *(f32*)(slot + 0x18) = *(f32*)(slot + 0x18) - *dt * lbl_805FF504;
+        *dt = lbl_805FF500;
+        if (*(f32*)(slot + 0x18) <= lbl_805FF500) {
+            *state = 4;
+        }
+        return;
+    }
+}
+
+// 0x801DBBC0
+void StartNISFrameFx(void) {
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+}
+
+// 0x801DBC98
+void StartNISTVStaticFrameFx(void) {
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+}
+}
