@@ -654,22 +654,21 @@ STAGES = [
           [call("PumpkinShakeEntry", 270000), call("QuestCounterUpdateNumber", 270300)],
           press=("RSHAKE@270265-271065", "A@270795", "A@271095", "A@271495"),
           pointer=("1350,855@271640",)),
-    # Waiting out a patrol on the node, a fourth pumpkin walks in.
-    Stage("pumpkin4", "the fourth pumpkin smashed; the patrol on the node meets the monster at once", 273000,
-          [call("PumpkinDeathExit", 270700)],
-          press=("UP@272325-272425", "RSHAKE@270659-270959"),
-          pointer=("1350,855@271890", "1350,855@272290")),
-    # UP meets a patrol: A on the attacks with the stick up.
+    # Since #621's random numbers the patrol on the node reaches the monster before a fourth pumpkin does.
+    Stage("pumpkin4", "the patrol on the node meets the monster: the arena", 270500,
+          [level("village_arena", 269300)]),
+    # The battle driver plays it.
     Stage("patrol7", "a patrol beaten (a long battle, the battle driver), the Victory screen", 290000,
-          [level("village_arena", 270700), state("battle won", r"battle result: victory", 274000)],
+          [state("battle won", r"battle result: victory", 274000)],
           press=("A@273089", "A@273389"), driver=("d@271000-289800",),
           pointer=("1380,720@271791", "1431,939@284250")),
     # The monster is damaged from the patrols: the wrench, the head and the arms repaired.
-    Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 282800,
+    # Since #621 the results take one A more: the awards screen comes with the fourth A.
+    Stage("repair7", "results, the awards screen's wrench: Field Repair, back on the map", 284300,
           [call("StartChallenge", 280000), call("AssignFieldRepairHealthPointsToPlayer", 282000)],
-          press=("A@279677", "A@280027", "A@281027", "A@281277", "STICK_UP@281677-281977",
-                 "SWING@281727-282627", "STICK_LEFT@282177-282327", "STICK_RIGHT@282377-282527"),
-          pointer=("570,849@279977", "1395,786@280997", "1389,936@281177")),
+          press=("A@279677", "A@280027", "A@281027", "A@281337", "A@281437", "A@282437", "A@282687",
+                 "STICK_UP@283087-283387", "SWING@283137-284037", "STICK_LEFT@283587-283737", "STICK_RIGHT@283787-283937"),
+          pointer=("570,849@279977", "570,849@281387", "1395,786@282407", "1389,936@282587")),
     # On the way up the town.
     Stage("pumpkin5", "the fifth pumpkin: 5/8", 284700,
           [call("QuestCounterUpdateNumber", 282600)],
@@ -677,14 +676,13 @@ STAGES = [
     # The last pumpkins: the walk wanders the town with the remote shaking, so that any pumpkin that walks in dies
     # (recorded step by step from savestates; the route goes with the run's random numbers).
     Stage("pumpkin8", "the last pumpkins: the Pumpkin Panic counter is full", 290600,
-          [call("QuestCounterUpdateNumber", 287100), call("AddJournalEntry", 289100), call("QuestCounterCleanUp", 289100)],
+          [call("QuestCounterUpdateNumber", 286300), call("AddJournalEntry", 286300), call("QuestCounterCleanUp", 286300)],
           press=("A@283800", "A@284100", "A@284500", "UP@285009-285109", "RSHAKE@285009-285298", "DOWN@285308-285408",
                  "RSHAKE@285308-285597", "DOWN@285607-285707", "RSHAKE@285607-285896", "LEFT@285906-286006",
                  "RSHAKE@285906-286195", "RIGHT@286205-286305", "RSHAKE@286205-286494", "RIGHT@286504-286604",
                  "RSHAKE@286504-286793", "DOWN@286803-286903", "RSHAKE@286803-287092", "DOWN@287102-287202",
                  "RSHAKE@287102-287391", "DOWN@287401-287501", "RSHAKE@287401-287690", "UP@287700-287800",
-                 "RSHAKE@287700-287989", "A@288289", "A@288589", "A@288989", "LEFT@289198-289298", "RSHAKE@289198-289487",
-                 "UP@289497-289597", "RSHAKE@289497-289786", "LEFT@289796-289896", "RSHAKE@289796-290085", "A@290385",
+                 "RSHAKE@287700-287989", "A@288289", "A@288589", "A@288989", "LEFT@289198-289298", "RSHAKE@289198-289487", "A@290385",
                  "A@290685", "A@291085"),
           driver=("d@283500-291285:2",)),
     # Back to the town gate. A on the Mayor: he admits the Baron made him allow the house on the hill; Fuseless
@@ -746,52 +744,53 @@ STAGES = [
          "354,894@324100", "960,936@325500", "300,450@328000", "1065,900@329300", "1434,954@330900",
          "960,936@327995", "1065,900@329995",
 )),
-    Stage("patrol1", "Patrol battle won (the battle driver), back to the Mayor: he sends you to the house on the hill (StartQuest, journal)", 359621,
-          [state("battle won", r"battle result: victory", 336000), call("SetUpCombatRewardsScreen", 339321), call("StartQuest", 355821), call("AddJournalEntry", 358821)],
+    Stage("patrol1", "Patrol battle won (the battle driver), back to the Mayor: he sends you to the house on the hill (StartQuest, journal)", 361121,
+          [state("battle won", r"battle result: victory", 336000), call("SetUpCombatRewardsScreen", 339321), call("StartQuest", 357321), call("AddJournalEntry", 360321)],
           press=(
          "LEFT@333030-333130", "UP@333530-333630", "RIGHT@334030-334130", "UP@334530-334630", "A@346857", "A@347207",
          "A@348207", "A@348457", "STICK_UP@348857-349157", "SWING@348907-349807", "STICK_LEFT@349357-349507",
-         "STICK_RIGHT@349557-349707", "A@350357", "RIGHT@350887-350987", "UP@351387-351487", "LEFT@351887-351987", "UP@352387-352487", "A@352877", "A@354877",
-         "A@356477", "RIGHT@357087-357187", "RIGHT@357587-357687", "RIGHT@358087-358187", "RIGHT@358587-358687",
-         "A@359077",
+         "STICK_RIGHT@349557-349707", "A@350357", "UP@350887-350987", "RIGHT@351387-351487", "UP@351887-351987",
+         "RIGHT@352387-352487", "UP@352887-352987", "LEFT@353387-353487", "UP@353887-353987", "A@354377", "A@356377",
+         "A@357977", "RIGHT@358587-358687", "RIGHT@359087-359187", "RIGHT@359587-359687", "RIGHT@360087-360187",
+         "A@360577",
 ),
           driver=("d@333000-352000",),
           pointer=(
          "1434,954@332995", "1434,954@333495", "1434,954@333995", "1434,954@334495", "1434,954@334995",
          "1434,954@336131", "1380,720@336136", "1431,939@346657", "570,849@347157", "1395,786@348177",
-         "1389,936@348357", "1350,855@350257", "1350,855@350852", "1350,855@351352", "1350,855@351852", "1350,855@352352", "1350,855@352852",
-         "1350,855@354052", "1260,594@354077", "1260,594@354852", "1260,594@355752", "1260,594@355777",
-         "1260,594@356452", "1260,594@357052", "1260,594@357552", "1260,594@358052", "1260,594@358552",
-         "1260,594@359052",
+         "1389,936@348357", "1350,855@350257", "1350,855@350852", "1350,855@352852", "1350,855@353352", "1350,855@353852", "1350,855@354352",
+         "1350,855@355552", "1260,594@355577", "1260,594@356352", "1260,594@357252", "1260,594@357277",
+         "1260,594@357952", "1260,594@358552", "1260,594@359052", "1260,594@359552", "1260,594@360052",
+         "1260,594@360552",
 )),
     # Three patrols on the way, each won by the battle driver, with the results and a Field Repair after it; the third
     # one adds a journal entry. (Recorded step by step from savestates; the walk goes with the run's random numbers.)
-    Stage("patrols", "Three more patrol battles won (the monster grows), with repairs; the journal entry", 394923,
+    # Since #621 the second patrol reaches the monster on its node after the first repair; the walk then meets the third.
+    Stage("patrols", "Three more patrol battles won (the monster grows), with repairs; the journal entry", 423500,
           [state("battle won", r"battle result: victory", 366123),
            state("battle won", r"battle result: victory", 375123),
            state("battle won", r"battle result: victory", 387123),
-           call("AddJournalEntry", 390123)],
-          press=("DOWN@359933-360033", "DOWN@360232-360332", "UP@360531-360631", "LEFT@360830-360930", "UP@361129-361229",
-                 "RIGHT@361428-361528", "RIGHT@361727-361827", "UP@362026-362126", "UP@362325-362425", "A@369000",
-                 "A@369350", "A@370350", "A@370600", "A@372600", "STICK_UP@371000-371300", "SWING@371050-371950",
-                 "STICK_LEFT@371500-371650", "STICK_RIGHT@371700-371850", "A@378680", "A@379030", "A@380030", "A@380280",
-                 "A@382280", "STICK_UP@380680-380980", "SWING@380730-381630", "STICK_LEFT@381180-381330",
-                 "STICK_RIGHT@381380-381530", "UP@383222-383322", "LEFT@383521-383621", "LEFT@383820-383920", "A@391904",
-                 "A@392254", "A@393254", "A@393504", "STICK_UP@393904-394204", "SWING@393954-394854",
-                 "STICK_LEFT@394404-394554", "STICK_RIGHT@394604-394754"),
+           call("AddJournalEntry", 396000)],
+          press=("DOWN@359933-360033", "DOWN@360232-360332", "UP@360531-360631", "LEFT@360830-360930",
+                 "UP@361129-361229", "RIGHT@361428-361528", "RIGHT@361727-361827", "UP@362026-362126",
+                 "UP@362325-362425", "A@369000", "A@369350", "A@370350", "A@370600", "STICK_UP@371000-371300",
+                 "SWING@371050-371950", "STICK_LEFT@371500-371650", "STICK_RIGHT@371700-371850", "A@372600",
+                 "A@383571", "A@383921", "A@384921", "A@385171", "STICK_UP@385571-385871", "SWING@385621-386521",
+                 "STICK_LEFT@386071-386221", "STICK_RIGHT@386271-386421", "A@387171",
+                 "A@397157", "A@397507", "A@398507", "A@398757",
+                 "STICK_UP@399157-399457", "SWING@399207-400107",
+                 "STICK_LEFT@399657-399807", "STICK_RIGHT@399857-400007", "A@400757", "UP@401700-401800", "UP@402000-402100",
+                 "LEFT@402300-402400", "LEFT@402600-402700",
+                 "A@411787", "A@412137", "A@413137", "A@413387", "STICK_UP@413787-414087", "SWING@413837-414737",
+                 "STICK_LEFT@414287-414437", "STICK_RIGHT@414487-414637", "A@415387"),
           pointer=("1431,939@368800", "570,849@369300", "1395,786@370320", "1389,936@370500", "1350,855@372400",
-                   "1431,939@378480", "570,849@378980", "1395,786@380000", "1389,936@380180", "1350,855@382080",
-                   "1431,939@391704", "570,849@392204", "1395,786@393224", "1389,936@393404"),
-          driver=("d@359923-394922:2",)),
-    # The next one meets the walk below the junction before the house on the hill.
-    Stage("residentula", "The fight at the foot of the hill won by the battle driver, results, Field Repair", 406163,
-          [state("battle won", r"battle result: victory", 398123),
-           call("ExplorationInit", 400123)],
-          press=("A@395504", "A@401631", "A@401981", "A@402981", "A@403231", "A@405231", "STICK_UP@403631-403931",
-                 "SWING@403681-404581", "STICK_LEFT@404131-404281", "STICK_RIGHT@404331-404481"),
-          pointer=("1350,855@395304", "1431,939@401431", "570,849@401931", "1395,786@402951", "1389,936@403131",
-                   "1350,855@405031"),
-          driver=("d@394923-406162:2",)),
+                   "1431,939@383371", "570,849@383871", "1395,786@384891", "1389,936@385071", "1350,855@386971",
+                   "1431,939@396957", "570,849@397457", "1395,786@398477", "1389,936@398657", "1350,855@400557",
+                   "1431,939@411587", "570,849@412087", "1395,786@413107", "1389,936@413287", "1350,855@415187"),
+          driver=("d@359923-423499:2",)),
+    # Since #621 no patrol meets the walk below the junction before the house on the hill.
+    Stage("residentula", "The repair after the last fight of `patrols` ends (since #621 no patrol comes to the foot of the hill)", 406163,
+          [call("AssignFieldRepairHealthPointsToPlayer", 394000)]),
     Stage("mayorback", "The Mayor thanks you; down the map to the castle landing", 413773,
           [call("StartConversationID", 406623),
            call("AddJournalEntry", 407123),
@@ -874,14 +873,14 @@ STAGES = [
     # sweeps the arena while the Nunchuk is swung (the bugs are random but a run is deterministic); the Success screen's A
     # ends it and the map is back.
     # UP onto the Bug Mashing node meets a patrol (Soulcrusher) first: the battle driver wins it (round 21).
-    Stage("bugpatrol", "UP onto the Bug Mashing node meets a patrol (Soulcrusher): won by the battle driver, results, Field Repair", 470850,
+    Stage("bugpatrol", "UP onto the Bug Mashing node meets a patrol (Soulcrusher): won by the battle driver, results, Field Repair", 472461,
           [state("battle won", r"battle result: victory", 459000), call("SetUpCombatRewardsScreen", 465000),
            call("AssignFieldRepairHealthPointsToPlayer", 468000)],
-          press=("UP@459000-459100", "A@467219", "A@467569", "A@468569", "A@468819", "STICK_UP@469219-469519",
-                 "SWING@469269-470169", "STICK_LEFT@469719-469869", "STICK_RIGHT@469919-470069"),
-          driver=("d@459000-470000:2",),
-          pointer=("900,1350@458900", "1431,939@467019", "570,849@467519", "1395,786@468539", "1389,936@468719",
-                   "1350,855@470619")),
+          press=("UP@459000-459100", "A@468830", "A@469180", "A@470180", "A@470430", "STICK_UP@470830-471130",
+                 "SWING@470880-471780", "STICK_LEFT@471330-471480", "STICK_RIGHT@471530-471680"),
+          driver=("d@459000-471611:2",),
+          pointer=("900,1350@458900", "1431,939@468630", "570,849@469130", "1395,786@470150", "1389,936@470330",
+                   "1350,855@472230")),
     Stage("bugmash", "Bug Mashing: the instructions, the bugs swatted, the Success screen", 463100,
           [call("StartChallenge", 459000), call("minigame_gameflow_control_gameplay_entry", 461000),
            call("minigame_gameflow_control_success_outro_entry", 461800), call("minigame_gameflow_control_success_outro_exit", 462300),
@@ -900,7 +899,7 @@ STAGES = [
           path="playthrough_neverglades_trace_path.txt"),
     # The Success screen's A, then UP from the forcefield: another Bug Mashing, played with the first one's input (its frames, moved by SHIFTS).
     Stage("bugmash2", "UP: Bug Mashing again, the bugs swatted, the Success screen", 463100,
-          [call("StartChallenge", 458900), call("minigame_gameflow_control_gameplay_entry", 461000),
+          [call("StartChallenge", 458700), call("minigame_gameflow_control_gameplay_entry", 461000),
            call("minigame_gameflow_control_success_outro_entry", 461800), call("minigame_gameflow_control_success_outro_exit", 462300)],
           press=("A@456964", "UP@458694-458794", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
           pointer=("1320,855@456904", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
@@ -912,11 +911,11 @@ STAGES = [
           pointer=("1401,786@455763", "1401,786@455838", "1401,786@456138", "1401,930@456163", "1401,930@456238",
                    "1401,930@456638"),
           path="playthrough_neverglades_trace_path.txt"),
-    Stage("bugmash3", "LEFT past the forcefield: Bug Mashing, the challenge won", 463100,
-          [call("StartChallenge", 458900), call("minigame_gameflow_control_gameplay_entry", 461000),
+    Stage("bugmash3", "past the forcefield: Bug Mashing (since #621 it starts without the LEFT), the challenge won", 463100,
+          [call("StartChallenge", 458800), call("minigame_gameflow_control_gameplay_entry", 461000),
            call("minigame_gameflow_control_success_outro_entry", 461800), call("minigame_gameflow_control_success_outro_exit", 462300)],
-          press=("LEFT@459048-459148", "A@457328", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
-          pointer=("1320,855@457273", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
+          press=("A@458028", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
+          pointer=("1320,855@457973", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
           path="playthrough_neverglades_bug_path.txt"),
     Stage("trace4", "the next forcefield: Electro-Trace, the challenge won", 458100,
           [call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000),
@@ -1146,12 +1145,13 @@ SHIFTS = [
     ("bugmash6", 13583),   # bugmash6: where the Bug Mashing starts
     ("trace5", 23773),   # the fifth forcefield
     ("bugmash4", -389),  # the moving challenge arrives at 508552
-    ("trace4", 9284),    # the fourth forcefield
-    ("bugmash3", 216),   # this start frame lets the recorded swats win
-    ("trace3", 9441),    # the third forcefield
+    ("trace4", 9287),    # the fourth forcefield (9281, 9287 and 9291 draw the recorded picture since #621)
+    ("bugmash3", -470),  # this start frame lets the recorded swats win (since #621: -440, -470, -500, -560 do)
+    ("trace3", 9447),    # the third forcefield (9442 and 9447 draw the recorded picture since #621)
     ("bugmash2", 572),   # the second Bug Mashing starts at 490000
     ("trace2", 8443),    # the second forcefield: this start frame draws the recorded picture
-    ("zig2", 1),         # the frame picks the Electro-Trace picture: this one draws the recorded spiral and waves
+    ("zig2", 12),        # the frame picks the Electro-Trace picture: this one draws the recorded spiral and waves (7, 12 and 15 since #621)
+    ("bugmash", 1611),   # since #621 the Soulcrusher patrol is won 1611 frames later
     ("fusion", -4023),   # the castle is reached at 320521 since the re-recorded pumpkin hunt
     ("pumpkin4", 850),   # the fourth pumpkin comes later now that patrol6 is short
     ("mayor5", 2700),    # the patrol before it is a nineteen round fight for the battle driver
@@ -1168,6 +1168,10 @@ SHIFTS = [
     ("bugmash", 10900),  # a patrol meets the monster on the Bug Mashing node: battle, results and repair first
     ("mobcount2", -300), # since #621 the second town monster is beaten in round 8, at 178984: the Hyper-Chopper then starts 300 frames earlier
     ("pumpkin2", -80),   # and the second pumpkin comes 80 frames sooner after patrol6
+    ("repair7", -3137),  # patrol7 is met before the fourth pumpkin and won at 291117
+    ("pumpkin5", 1410),  # Field Repair starts with the fourth A on the results
+    ("patrols", 1500),   # the patrol meets the monster at the walk's first step: three more steps to the Mayor
+    ("residentula", 19883), # `patrols` (one fight more, one lost and avoided) ends 19883 frames later than recorded
 ]
 
 

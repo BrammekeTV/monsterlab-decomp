@@ -141,8 +141,9 @@ load messages, never from pictures.
 | pumpkin1 | a pumpkin LEFT of the gate: the remote shaken (`RSHAKE`), it dies (`PumpkinDeathExit`) |
 | patrol6 | a patrol, beaten in round 4; results |
 | pumpkin2 | a pumpkin walks into the monster: smashed, 2/8 |
-| pumpkin3, pumpkin4 | pumpkins walk into the monster waiting on its node: shaken, 3/8 and 4/8 |
-| patrol7, repair7 | a patrol (Eric VonCreepy) beaten by the battle driver (below); the wrench on Combat Awards: Field Repair, then back on the map |
+| pumpkin3 | a pumpkin walks into the monster waiting on its node: shaken, 3/8 |
+| pumpkin4 | since #621 the patrol on the node reaches the monster before a fourth pumpkin: the arena |
+| patrol7, repair7 | a patrol (Eric VonCreepy) beaten by the battle driver (below); the wrench on Combat Awards (since #621 the awards come with the fourth A): Field Repair, then back on the map |
 | pumpkin5 | the fifth pumpkin, shaken as it walks into the monster |
 | pumpkin8 | the town walked with the remote shaking until the counter is full: `AddJournalEntry`, `QuestCounterCleanUp` ("Speak with Mayor Neidervoten") |
 | mayor6 | the Mayor at the town gate: A, his confession, `EndQuest` (Pumpkin Panic) |
@@ -154,8 +155,8 @@ load messages, never from pictures.
 | torsodone | A on SUCCESS!, the Truck Rig page (`GetRewardedItemId`), its arrow, Fuseless's praise, `EndQuest` |
 | tscope | out of the castle through the Trouble-Scope (`Troublescope_Init`), the Cobbleshire map (`ExplorationInit`) |
 | patrol1 | the first patrol battle, the walk to the Mayor: he sends you to the house on the hill (`StartQuest`, `AddJournalEntry`) |
-| patrols | three more patrol battles won by the battle driver, each with the results and a Field Repair; the third adds a journal entry |
-| residentula | the next patrol, below the junction before the house on the hill, won by the battle driver; results, Field Repair |
+| patrols | more patrol battles won by the battle driver, each with the results and a Field Repair; since #621 two patrols come to the monster, and the walk on to the node below the hill (left 600 frames later, where the fight is won) ends in the journal entry |
+| residentula | since #621 no patrol comes to the foot of the hill: the repair after the last fight of `patrols` ends |
 | mayorback | the walk back to the Mayor at node 954463866 (`StartConversationID`, `AddJournalEntry`), then down to the castle landing node |
 | castle6 | A on the landing node, the Grand Hall, the orange door, a click on Fuseless: he talks of the Neverglades (`StartConversationID`) |
 | neverglades | Yes: `StartQuest` (find Dr. Sonderbar), the talk ends (`StopConversation`) |
