@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-12-10",
+   "time": "01:35",
+   "text": "Our automated story run gets further again: it now passes from boot through the pumpkin stages to the fourth Bug Mashing, after re-timing for the weld change's random numbers (#632)."
+  },
+  {
    "date": "2026-12-09",
    "time": "23:04",
    "text": "The Stitch-O-Matic now has proper PC controls: aim with the mouse, turn the staple with the mouse wheel (or Q/E, J/L), and click to fire. On a gamepad, the right stick aims, the shoulders turn and A fires. Twisting the staple with the keyboard now works at all: it used to snap back every frame (#631)."
