@@ -23,12 +23,12 @@ void  operator_delete(void* p);                                  // 0x801D426C
 u32   StringHash(const char* s);                                 // 0x801EB704
 
 extern u8  lbl_803839A8[];      // 0x803839A8 (vtable)
-extern u8  lbl_80383D68[];      // 0x80383D68 (vtable)
+extern u8  gEntityVtable[];      // 0x80383D68 (vtable)
 extern u8  lbl_80383B98[];      // 0x80383B98 (string table base)
 extern const char lbl_80383E20[]; // 0x80383E20 (string)
 extern u8  gRumbleChannels[];      // 0x804133D8 (rumble channel slots, 4 entries)
 extern u32 gRumbleHashes[];      // 0x804133E8 (StringHash results, 5 entries)
-extern u8  lbl_805FB6B0;        // 0x805FB6B0 (hash-resolved flag)
+extern u8  gOverlayAlphaBounceStopped;        // 0x805FB6B0 (hash-resolved flag)
 extern u32 lbl_806010F8;        // 0x806010F8 (cached hash)
 extern f32 lbl_805FFAB8;        // 0x805FFAB8
 extern f32 lbl_805FFAF0;        // 0x805FFAF0
@@ -178,8 +178,8 @@ extern "C" void DebugActionMenu_ReleaseNodes(u8* p) {
 // Deleting destructor: sets the vtable, calls its shutdown slot (+0x40), tears down the member at +0xFC, frees if del > 0.
 extern "C" u8* Entity_Delete(u8* p, s32 del) {
     if (p) {
-        *(u8**)p = lbl_80383D68;
-        (*(void (**)(u8*))(lbl_80383D68 + 0x40))(p);
+        *(u8**)p = gEntityVtable;
+        (*(void (**)(u8*))(gEntityVtable + 0x40))(p);
         TaskList_Delete(p + 0xfc, -1);
         if (del > 0) operator_delete(p);
     }
@@ -278,9 +278,9 @@ u8* Entity_GetBoneCount(u8* p) {
 void StopBouncingOverlayAlpha(void* a0) {
     u8* p = (u8*)a0;
     if (!p) return;
-    if (!lbl_805FB6B0) {
+    if (!gOverlayAlphaBounceStopped) {
         lbl_806010F8 = StringHash(lbl_80383E20);
-        lbl_805FB6B0 = 1;
+        gOverlayAlphaBounceStopped = 1;
     }
     u8* item = (u8*)TaskList_FindByKey(p + 0xfc, lbl_806010F8, 0xf8);
     if (item) {

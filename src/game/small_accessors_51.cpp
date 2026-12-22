@@ -26,7 +26,7 @@ extern u8 gAudio[];
 extern void* gEventMgr;
 extern u8 gStrHanging[];
 
-extern u8 lbl_805FBBB1;
+extern u8 gSfxPaused;
 extern u8 gSfxMuted;
 
 // 0x8001E3A4
@@ -76,7 +76,7 @@ void SetTimeout(ScriptCtx* a3, f32 f1) {
 
 // 0x8020A6B0
 void SuspendSFX(u32 a3) {
-    lbl_805FBBB1 = (u8)a3;
+    gSfxPaused = (u8)a3;
     gSfxMuted = (u8)a3;
     Audio_SetSfxSuspended(gAudio, (s32)a3);
 }

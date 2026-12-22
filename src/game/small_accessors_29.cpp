@@ -5,7 +5,7 @@
 
 extern s32 gCameraSetCounter;
 
-extern s32 lbl_805FB9D0;
+extern s32 gNetDispatchHeld;
 
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
@@ -13,12 +13,12 @@ extern u8 lbl_805FB6A8[];
 extern u8 lbl_805FB6E8[];
 extern u8 lbl_805FB6F0[];
 
-extern u8 lbl_805FB7FC;
+extern u8 gFaderDisabled;
 extern u8 lbl_805FB868[];
 extern u8 lbl_805FB86C[];
 extern u8 lbl_805FB870[];
 
-extern u8 lbl_805FB894[];
+extern u8 gScriptFallbackDispatcher[];
 
 extern u8 lbl_805FB8A0[];
 extern u8 lbl_805FB908[];
@@ -26,7 +26,7 @@ extern u8 lbl_805FB9E0[];
 extern u8 gSaveErrorCallback[];
 
 extern u8* gAnimSetTable;
-extern void* lbl_805FB498;
+extern void* gPadConnectCallback;
 extern void* lbl_805FB898;
 
 // 0x801ABD48
@@ -70,8 +70,8 @@ extern "C" void fn_801DC584(s32 a3) {
 }
 
 // 0x801E0320
-extern "C" void fn_801E0320(s32 a3) {
-    *(s32*)lbl_805FB894 = a3;
+extern "C" void Script_SetFallbackDispatcher(s32 a3) {
+    *(s32*)gScriptFallbackDispatcher = a3;
 }
 
 // 0x801E0328
@@ -95,8 +95,8 @@ extern "C" void fn_80207164(s32 a3) {
 }
 
 // 0x80147988
-extern "C" void fn_80147988(s32 a3) {
-    *(s32*)&lbl_805FB498 = a3;
+extern "C" void Pad_SetConnectCallback(s32 a3) {
+    *(s32*)&gPadConnectCallback = a3;
 }
 
 // 0x801F5814
@@ -110,11 +110,11 @@ extern "C" void fn_801704E8(void) {
 }
 
 // 0x801D65C0
-extern "C" void fn_801D65C0(void) {
-    lbl_805FB7FC = 0;
+extern "C" void Fader_Enable(void) {
+    gFaderDisabled = 0;
 }
 
 // 0x801F5528
-extern "C" void fn_801F5528(void) {
-    lbl_805FB9D0 = 1;
+extern "C" void Net_HoldDispatch(void) {
+    gNetDispatchHeld = 1;
 }

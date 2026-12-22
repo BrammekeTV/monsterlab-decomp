@@ -16,7 +16,7 @@ extern "C" {
 extern void* gActiveConversation;                 // 0x805FB0DC (active conversation object)
 }
 
-extern f32 lbl_805F8738;
+extern f32 gEventPopupTimeLeft;
 
 extern f32 lbl_805FD2B8;
 
@@ -51,7 +51,7 @@ extern u8  gNisFsmActive;
 extern u8 lbl_805FB0E3;
 
 // 0x800508D0
-extern "C" s32 fn_800508D0(void) {
+extern "C" s32 GetConversationNameId(void) {
     return gConversationNameId;
 }
 
@@ -113,7 +113,7 @@ extern "C" s32 Conversation_IsActive(void) {
 extern "C" {
 // 0x80051924
 BOOL IsEventPopupVisible(void) {
-    return lbl_805F8738 >= lbl_805FD2B8;
+    return gEventPopupTimeLeft >= lbl_805FD2B8;
 }
 }
 
@@ -164,7 +164,7 @@ extern void* gQuestCounterState;                   // 0x805FB1C8 (state record p
 extern f32 lbl_805FEAF8;                     // 0x805FEAF8
 }
 
-extern s32 lbl_805FB0E8;
+extern s32 gNpcDefaultAnimation;
 
 extern u8* gConversationTextWidget;
 
@@ -174,7 +174,7 @@ extern "C" void Conversation_ClearState(void) {
     gConversationStarted = 0;
     gNisFsmActive = 0;
     *(s32*)&gConversationTextWidget = 0;
-    lbl_805FB0E8 = 0;
+    gNpcDefaultAnimation = 0;
 }
 
 extern "C" {
@@ -275,7 +275,7 @@ extern "C++" void CharacterSetMode(Character* c, u32 hash);  // 0x80016284
 
 extern u8 lbl_805FB0E4;
 
-extern s32 lbl_805FB02C;
+extern s32 gCurrentTutorialConversation;
 
 extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 
@@ -300,7 +300,7 @@ void SendChatTargetSignal(u32 a3, u32 a4) {}
 
 // 0x80050F80
 void StartCombatConversationID(u32 a3, s32 a4) {
-    lbl_805FB02C = a4;
+    gCurrentTutorialConversation = a4;
     StartConversationID(a3);
 }
 
@@ -308,7 +308,7 @@ void StartCombatConversationID(u32 a3, s32 a4) {
 BOOL NotDebugging(void) { return 1; }
 
 // 0x80051650
-void SetNPCDefaultAnimation(u32 a3) { lbl_805FB0E8 = a3; }
+void SetNPCDefaultAnimation(u32 a3) { gNpcDefaultAnimation = a3; }
 
 // 0x80051EB8
 extern "C" void SetConversationReady(s32 a3) { lbl_805FB0E4 = a3 != 0; }
@@ -541,7 +541,7 @@ void StopConversation(void) {
     u32 flags = gConversationFlags & ~2u;
     (*(s32*)&gConversationTextWidget) = 0;
     gConversationStarted = 0;
-    lbl_805FB0E8 = 0;
+    gNpcDefaultAnimation = 0;
     gConversationFlags = flags;
     if (gActiveConversation != NULL) gActiveConversation = NULL;
     WasButtonPressed(1);
@@ -632,27 +632,27 @@ void ConversationUpdate(f32 dt) {
             UIActivationGrid_SetEnabled(1);
             gPlayerOptionFlag = 0;
         }
-        if (((gConversationFlags >> 1) & 1) && lbl_805FB0E8 != 0 && (*(u8**)&gActiveConversation) != NULL) {
+        if (((gConversationFlags >> 1) & 1) && gNpcDefaultAnimation != 0 && (*(u8**)&gActiveConversation) != NULL) {
             u8* d = (*(u8**)&gActiveConversation);
             f32 len = AnimGetLength((*(void* (**)(u8*))(*(u8**)d + 0x10))(d));
             f32 t = AnimGetTime((*(void* (**)(u8*))(*(u8**)(*(u8**)&gActiveConversation) + 0x10))((*(u8**)&gActiveConversation)));
             if (t / len >= 1.0f) {
                 d = (*(u8**)&gActiveConversation);
                 if (*(u32*)(*(u8**)(d + 0x4) + 0x1C) & 0x10) {
-                    (*(VFnI*)(*(u8**)d + 0x84))(d, lbl_805FB0E8);
+                    (*(VFnI*)(*(u8**)d + 0x84))(d, gNpcDefaultAnimation);
                 } else {
-                    (*(VFnI*)(*(u8**)d + 0x88))(d, lbl_805FB0E8);
+                    (*(VFnI*)(*(u8**)d + 0x88))(d, gNpcDefaultAnimation);
                 }
                 gConversationFlags &= 0xFFFFFFFD;
             }
         }
     }
-    if (lbl_805F8738 >= 0.0f) {
+    if (gEventPopupTimeLeft >= 0.0f) {
         if (UIElement_IsUIAnimPlaying(0x24542991u) == 0) {
-            lbl_805F8738 = lbl_805F8738 - dt;
+            gEventPopupTimeLeft = gEventPopupTimeLeft - dt;
         }
-        if (lbl_805F8738 <= 0.0f) {
-            lbl_805F8738 = -1.0f;
+        if (gEventPopupTimeLeft <= 0.0f) {
+            gEventPopupTimeLeft = -1.0f;
             UIElement_PlayUIAnim(0x24542991u, 0x9C543022u);
         }
     }

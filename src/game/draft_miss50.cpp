@@ -17,7 +17,7 @@ void* ScreenSetsFind(void* sets, s32 zone);
 extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 
 void  QuestCounterState_FrameUpdate(f32 dt);                              // 0x800E6360
-void  fn_8003CF7C(f32 dt);                              // 0x8003CF7C
+void  BattleCamera_Update(f32 dt);                              // 0x8003CF7C
 void  ExplorationMarkers_Update(f32 dt);                              // 0x8012570C
 void  fn_800D3818(u8* objDb, f32 dt);                              // 0x800D3818
 void  fn_800D6E14(f32 dt);                              // 0x800D6E14
@@ -56,8 +56,8 @@ extern u8 lbl_805FB130;            // 0x805FB130
 extern void* gNetDriver;          // 0x805FB964 (network driver)
 extern s32 gNetActive;            // 0x805FB970
 extern s32 gNetEnabled;            // 0x805FB974
-extern s32 lbl_805FB9D0;            // 0x805FB9D0
-extern u32 lbl_805FAE68;            // 0x805FAE68
+extern s32 gNetDispatchHeld;            // 0x805FB9D0
+extern u32 gNetDispatchHeldFrames;            // 0x805FAE68
 extern f32 lbl_805FAE64;            // 0x805FAE64
 extern f32 lbl_805FB314;            // 0x805FB314
 
@@ -137,7 +137,7 @@ void VictoryShot_HideUI(void) {
 
 // True when the network driver exists, is active (gNetActive and gNetEnabled) and its virtual
 // slot 0x34 reports ready.
-static BOOL MoviePlayerReady(void) {
+static BOOL Net_IsDriverReady(void) {
     if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
         typedef BOOL (*Fn)(void*);
         return (*(Fn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0;
@@ -164,7 +164,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
             }
         }
         WorldTick(gWorldState, dt);
-        fn_8003CF7C(dt);
+        BattleCamera_Update(dt);
         ExplorationMarkers_Update(dt);
         u8* mini = gCurrentExperiment;
         if (mini != NULL && lbl_805FB130 == 0) {
@@ -188,12 +188,12 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
         ZoneEffectsUpdate(gScriptCtx + 0x40, dt);
     } else {
         fn_801214D8(sSirHeader + 0x10, f1, dt);
-        if (MoviePlayerReady()) {
-            if (*(s32*)(g + 0x13C) > 0 && lbl_805FB9D0 != 0) {
-                lbl_805FAE68 = lbl_805FAE68 + 1;
-                if (lbl_805FAE68 > 0x1E) EventQueue_InsertSorted(0xFFFA0400u);
+        if (Net_IsDriverReady()) {
+            if (*(s32*)(g + 0x13C) > 0 && gNetDispatchHeld != 0) {
+                gNetDispatchHeldFrames = gNetDispatchHeldFrames + 1;
+                if (gNetDispatchHeldFrames > 0x1E) EventQueue_InsertSorted(0xFFFA0400u);
             } else {
-                lbl_805FAE68 = 0;
+                gNetDispatchHeldFrames = 0;
             }
         }
     }

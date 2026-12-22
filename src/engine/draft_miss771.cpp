@@ -1,4 +1,4 @@
-// GX render-state flush: fn_8017B9BC (0x8017B9BC..0x8017D840).
+// GX render-state flush: Rend_SendPassState (0x8017B9BC..0x8017D840).
 // Takes the wanted render-state record (cur) and the state the GPU already has (prev) and writes
 // only what changed into the GX write-gather pipe: XF matrices, TEV/texture setup, colour
 // channels, light registers, TEV stages, tex-coord generators, fog/alpha-compare/z registers.
@@ -93,7 +93,7 @@ extern "C" {
 // Flushes the render state record `cur` against `prev` (the state last sent to the GPU).
 // `extra` supplies four float colour offsets (+0x20.., stride 0x10) added to the TEV register
 // colours. The second argument is unused. Always returns 1.
-s32 fn_8017B9BC(u8* cur, void* unused, u8* prev, u8* extra) {
+s32 Rend_SendPassState(u8* cur, void* unused, u8* prev, u8* extra) {
     (void)unused;
     s32 i;
 

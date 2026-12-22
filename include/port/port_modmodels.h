@@ -38,7 +38,7 @@ const char* PortMlmCheck(const u8* file, u32 size);
 void PortModModelsApply(const char* level, int zone, const u8* data, u8* place, u32 size);
 // From the item draws (PortModLevelHidden): non-zero when `item` is scenery that a model file replaces.
 int  PortModModelsItem(const u8* item);
-// The level queues `item` to be drawn (fn_80171228): waiting models go on its list.
+// The level queues `item` to be drawn (Sg_QueueModel): waiting models go on its list.
 extern "C" void PortModModelsQueued(const u8* item);
 // Turns the objects whose name begins with `name` by `degrees` about the upright line through `hinge` (a door's
 // leaf; 0 puts them back). How many were turned.

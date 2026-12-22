@@ -35,12 +35,12 @@ extern s32  sRendDeferSubmit;               // 0x805FB4D4 (submissions are being
 extern s32  sRendDeferHead;               // 0x805FB4D8 (first held-back record)
 extern s32  sRendDeferCount;               // 0x805FB4DC (number of held-back records)
 extern s32  sRendKeepDLs;               // 0x805FB4E0
-extern s32  lbl_805FB4E4;               // 0x805FB4E4
+extern s32  sRendKeptDLStart;               // 0x805FB4E4
 extern s32  sRendKeptDLCount;               // 0x805FB4E8
 extern s32  sRendDLBalance;               // 0x805FB4EC (display lists left)
 extern s32  (*gFrameStartCallback)(void);      // 0x805FB4F0 (optional callback asked at frame start)
-extern s32  lbl_805FB500;               // 0x805FB500
-extern s32  lbl_805FB504;               // 0x805FB504
+extern s32  gRendPixelFormat;               // 0x805FB500
+extern s32  gRendDither;               // 0x805FB504
 extern u8   gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;               // 0x805FB50D (GX shadow mask byte)
 extern s32  gGXShadowWord;               // 0x805FB514 (GX shadow word)

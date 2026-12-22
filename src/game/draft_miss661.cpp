@@ -26,7 +26,7 @@ void BugCatchTarget_Setup(u8* lane, void* el, void* e1, void* e2, s32 v);     //
 void BugCatchTarget_SetBounds(u8* lane, u8* p1, u8* p2, u8* box);                 // 0x800296C4
 void fn_8002A178(u8* lane, void* v);                                 // 0x8002A178
 u8*  BugCatchTarget_AddElement(u8* lane, void* el);                                // 0x8002A7F8
-void fn_8002A8CC(void);                                              // 0x8002A8CC
+void BugCatchTarget_InitFramesPerStep(void);                                              // 0x8002A8CC
 u8*  BugCatchHand_Init(u8* obj, void* el, s32 v, u8* p1, u8* p2, u8* box); // 0x8002B58C
 void BugCatchHand_Reset(u8* obj);                                           // 0x8002BD60
 void Vec2Array_PushBack(u8* box, f32* pt);                                  // 0x800311E8
@@ -38,11 +38,11 @@ void* MemAllocCounted(s32 n);                                            // 0x80
 u8*   AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 extern u8  gScriptCtx[];            // 0x803C4298
-extern u8  lbl_805FAFC4;              // 0x805FAFC4
+extern u8  gBugCatchingChatter2Played;              // 0x805FAFC4
 
-extern f32 lbl_805FAFFC;              // 0x805FAFFC
+extern f32 gDropCatchLastDirection;              // 0x805FAFFC
 extern s32 lbl_805FB000;              // 0x805FB000 (frame counter)
-extern f32 lbl_805FB004;              // 0x805FB004
+extern f32 gDropCatchTiltDirection;              // 0x805FB004
 extern void* gVoiceSfxHandle;            // 0x805FBBAC (voice SFX handle)
 
 extern f32 lbl_805FCA38;              // 0x805FCA38 (0.0f)
@@ -105,7 +105,7 @@ void BugCatching_Start(u8* arg0) {
         u8* m = (u8*)ScreenSetFindElement(set, StringHash(name));
         Vec2Array_PushBack(*(u8**)(arg0 + 0xF8), (f32*)(m + 0x68));
     }
-    fn_8002A8CC();
+    BugCatchTarget_InitFramesPerStep();
     u8* shadow = (u8*)MemAllocCounted(0x5BC);
     if (shadow != NULL) {
         void* el = ScreenSetFindElement(set, StringHash("hand_shadow"));
@@ -177,7 +177,7 @@ void BugCatching_Start(u8* arg0) {
     *(f32*)(arg0 + 0x108) = *(f32*)(bk + 0x68);
     *(f32*)(arg0 + 0x10C) = *(f32*)(bk + 0x6C);
     *(f32*)(arg0 + 0x110) = *(f32*)(bk + 0x70);
-    lbl_805FAFC4 = 0;
+    gBugCatchingChatter2Played = 0;
     EventSend(gEventMgr, *(void**)(arg0 + 0x90), NULL, 0xF15918A6u, 0, 0, 1, 0);
     *(s32*)(arg0 + 0x11C) = 1;
 }
@@ -220,12 +220,12 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
         *(s32*)(arg0 + 0x620) = 0;
         dirn = lbl_805FCE20;
     } else if (mag == lbl_805FCDBC) {
-        dirn = lbl_805FAFFC;
+        dirn = gDropCatchLastDirection;
     } else {
         *(s32*)(arg0 + 0x620) = 0;
         dirn = lbl_805FCE14;
     }
-    if (dirn != lbl_805FAFFC) {
+    if (dirn != gDropCatchLastDirection) {
         EnsureVoiceSfx();
         PlaySound(0x72355C38u, 0, 0, 0, 0, 0);
     }
@@ -250,7 +250,7 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
     } else if (spd <= lbl_805FCDBC) {
         dirn = lbl_805FCDBC;
         *(f32*)(arg0 + 0x598) = lbl_805FCDBC;
-        lbl_805FAFFC = lbl_805FCDBC;
+        gDropCatchLastDirection = lbl_805FCDBC;
     }
 
     if (lbl_805FB000 % 30 == 0) {
@@ -279,17 +279,17 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
         f32 ht = *(f32*)(arg0 + 0x5B4);
         tilt = *(f32*)(arg0 + 0x5BC);
         if (ht <= quarter) {
-            if (lbl_805FB004 == lbl_805FCDBC) {
+            if (gDropCatchTiltDirection == lbl_805FCDBC) {
                 if (dirn == lbl_805FCDBC) {
                     f32 z = *(f32*)(*(u8**)(arg0 + 0x59C) + 0x98);
-                    lbl_805FB004 = lbl_805FCE14;
+                    gDropCatchTiltDirection = lbl_805FCE14;
                     if (z < lbl_805FCDBC) z = -z;  // fabs
                     if (z <= lbl_805FCEB0) {
                         f32 pos[3];  // scratch vector (uninitialised in the original)
                         fn_800359F4((u8*)pos, lbl_805FCDBC, lbl_805FCDBC, lbl_805FCDBC);
                     }
                 } else {
-                    lbl_805FB004 = dirn;
+                    gDropCatchTiltDirection = dirn;
                 }
                 *(f32*)(arg0 + 0x598) = *(f32*)(arg0 + 0x594);
             }
@@ -306,9 +306,9 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
                 arcT = phase;
             }
         }
-        lbl_805FAFFC = lbl_805FB004;
+        gDropCatchLastDirection = gDropCatchTiltDirection;
     } else {
-        if (lbl_805FCDBC != lbl_805FB004) lbl_805FB004 = lbl_805FCDBC;
+        if (lbl_805FCDBC != gDropCatchTiltDirection) gDropCatchTiltDirection = lbl_805FCDBC;
         arcT = lbl_805FCDBC;
         phase = *(f32*)(arg0 + 0x598) / *(f32*)(arg0 + 0x594);
     }
@@ -351,7 +351,7 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
     f32 curZ = *(f32*)(tm + 0x98);
     f32 newZ;
     if (*(u8*)(arg0 + 0x5AC) != 0) {
-        newZ = curZ + phase * ((tilt * lbl_805FB004) - curZ);
+        newZ = curZ + phase * ((tilt * gDropCatchTiltDirection) - curZ);
     } else {
         newZ = curZ + farg0 * (*(f32*)(arg0 + 0x5C4) * (target - curZ));
     }
@@ -366,7 +366,7 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
     *(f32*)(tm + 0x98) = newZ;
     tm = *(u8**)(arg0 + 0x59C);
     (*(ElemFn*)(*(u8**)(tm + 0x138) + 0x2C))(tm, 0x18);
-    lbl_805FAFFC = dirn;
+    gDropCatchLastDirection = dirn;
 }
 
 }  // extern "C"

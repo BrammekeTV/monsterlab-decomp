@@ -1,0 +1,107 @@
+# naming_106: names from reading the code/asm (old new  # evidence)
+lbl_805FB160 gSawPathTree  # CastleSaw_Construct stores the path tree of the CastleSaw (+0xCD8); CastleSaw_PickRandomPath reads it
+lbl_805FB164 gSawObstacleTree  # CastleSaw_Construct stores +0xCE8; SawPath_AssignObstacles walks it to hand obstacles to the paths
+lbl_805FB168 gSawBladePowerFraction  # SawBlade_UpdatePower: the blade's power (+0x264) divided by the maximum for the grade
+lbl_80346AB8 kSawBladeMaxPower  # per-grade divisor of the blade's power in SawBlade_UpdatePower and SawBlade_UpdateOnArm
+fn_800A7960 SawBlade_SoundParamCallback  # sound voice callback set by fn_800A660C: base + scale * gSawBladePowerFraction
+lbl_803C5268 gExplorationHudPartSlots  # 5 rows of part slot states reset to -1; ExplorationHudSetFighter indexes them per fighter
+Character_80044F20 ExplorationHud_ResetPartSlots  # sets the 10 entries of gExplorationHudPartSlots to -1
+lbl_805F85F8 kCombatHudActionElements  # the 2 element hashes disabled and enabled in the kHashActions case of CombatHUDDisableInput/EnableInput
+lbl_805F8F80 kStatisticsSlotNameFormat  # the format that builds the row element name (i + 1) in the three StatisticsBook_Setup functions
+lbl_805F865D gCanFieldRepair  # returned by the script function CanDoFieldRepair; cleared by the rewards screen for multiplayer
+fn_8004936C CombatHud_CanFieldRepair  # returns gCanFieldRepair; the body of the script function CanDoFieldRepair
+lbl_80478470 gEffectEntryBufferUsed  # 256 in-use bytes, one for each block of gEffectEntryBuffers
+lbl_80415470 gEffectEntryBuffers  # 256 blocks of 0x21 * 0x30 bytes, one handed to each effect entry
+fn_801BC910 EffectEntryBuffer_Alloc  # claims the first free block of gEffectEntryBuffers
+fn_801BC870 EffectEntryBuffers_Reset  # clears the 256 in-use bytes
+fn_80007C20 EffectEntry_AssignBuffer  # visitor over the free nodes of gEffectEntryList: stores a new buffer at +0x48
+lbl_805FB068 gVictoryShotStarted  # SetupVictoryScreenShot returns when it is set and sets it after starting the copy; cleared by the battle intro
+lbl_805FB069 gVictoryShotFrameWaited  # once flag of the start test of the victory screenshot's texture copy
+lbl_805FB06A gVictoryShotCopied  # cleared when the copy starts, set by its completion callback
+fn_80042B0C VictoryShot_WaitOneFrame  # start test given to TextureCopyJob_Start: 0 the first time, 1 after that
+fn_80042BE8 VictoryShot_OnCopied  # completion callback given to TextureCopyJob_Start: sets gVictoryShotCopied
+lbl_805FAE68 gNetDispatchHeldFrames  # counts frames while gNetDispatchHeld is set; an error event is queued after 30
+lbl_805F8484 gDropCatchStepTimer  # DropCatch_Update: time until the state at +0x17C takes its next step
+lbl_805F8480 gDropCatchStepDirection  # DropCatch_Update: 1 at state 0, -1 at state 4, added to the state at +0x17C
+lbl_805FAFF8 gDropCatchBonusTimer  # DropCatch_Update: accumulated time; each full period spawns one bonus item
+lbl_805F8488 gDropCatchNextBeepSecond  # DropCatch_Update: plays a beep when the time left reaches it, then counts down 4..0
+lbl_805FAFF4 gPickaxePrevSwingState  # Pickaxe_UpdateSwing: compares the state at +0x44 with last frame's
+lbl_805FAFF0 gPickaxeSwingState  # Pickaxe_UpdateSwingState: the state kept between frames and written back to +0x44
+lbl_805FB290 gIngredientSelectionActive  # set by IngredientSelection_Start, cleared by End, tested by IsFinished
+lbl_805FB291 gIngredientSelectionErrorTransition  # set and cleared by IngredientSelection_SetErrorTransition / ClearErrorTransition
+lbl_805FB298 gPartsBookEnhancementImage  # PartsBook_GetInfoImages: texture of the kHashEnhancement element
+lbl_805FB29C gPartsBookDefectImage  # PartsBook_GetInfoImages: texture of the kHashDefect element
+lbl_805FB2A0 gPartsBookInstalledImage  # PartsBook_GetInfoImages: texture of the kHashInstalled element
+lbl_805FB24D gPartInfoRankAllowed  # result of PartAllowedAtRank; PartInfo_PlayerNeedsMoreRanks returns whether it is 0
+lbl_805FB390 gInspectOpponentFilled  # InspectOpponentUpdate fills the health bars once, when it is still 0
+lbl_805FB3E0 gIsPostMatchupScreen  # returned by the script function WeArePostMatchupScreen; 0 in MatchupPreInit, 1 in MatchupInit
+lbl_805F90C0 gNameCursorStartX  # EnterScientistNameInit saves the text field's x; the cursor goes there when the name is empty
+lbl_805F90C4 gNameCursorStartY  # same, y
+lbl_805F90C8 gNameCursorStartZ  # same, z
+lbl_805FB40C gMPNameInputActive  # returned by the script function MPNameInput; 1 in EnterScientistNameInit, 0 in DeInit
+lbl_805FAF90 gChallengeSecondsLeft  # Challenge_StopTimer stores the remaining time (+0x6C) in whole seconds
+fn_80022608 Challenge_GetSecondsLeft  # returns gChallengeSecondsLeft
+lbl_805FAF9A gChallengeLowTimeShown  # ChallengeTickCountdown shows the last-5-seconds display once
+lbl_805FAFA8 gChallengeLastRollSecond  # ChallengeRollTimePressure: the countdown value of the previous call
+lbl_805FAF9B gChallengeTimerStopped  # set by Challenge_StopTimer, cleared by Challenge_ClearResult, stored first in the final result
+lbl_805FB37C gLoginResultHandled  # LoginPoller handles the login result once; cleared by ServerConnect
+lbl_805FB1D4 gSkipRenderFrames  # set by the script function SkipFrameRender, counted down by GameSessionUpdate instead of drawing
+fn_801D5D0C Fader_SetTexture  # stores gFaderTexture
+fn_801D659C Fader_Shutdown  # clears gFaderInitialized
+fn_801D6790 Camera_GetUIRenderMatrix  # returns gUIRenderMatrix
+fn_801D6808 Camera_GetMatrixCopy  # returns gCameraMatrixCopy
+Script_801E0318 ScriptHook_SetFallback  # stores the dispatcher ScriptHook_Run calls when the engine dispatcher does not know the signature
+lbl_805FB890 gScriptHookFallback  # see ScriptHook_SetFallback
+Script_801E0320 Script_SetFallbackDispatcher  # stores the dispatcher Script_Dispatch falls back to
+lbl_805FB894 gScriptFallbackDispatcher  # see Script_SetFallbackDispatcher
+Session_801E0330 Script_Dispatch  # calls ScriptDispatchEngine, then the fallback dispatcher when that does not handle it
+fn_801DFAC0 NetScriptCall_Init  # fills the 0x18-byte call record: script function index, 4 argument words, result 0
+Session_801DFB58 NetScriptCall_Execute  # runs a script call locally and / or posts it as net event 0x66, by mode
+fn_801DFAE0 NetScriptCall_GetMode  # returns gNetScriptCallMode while the network driver is active, else 0
+lbl_805F9688 gNetScriptCallMode  # 0 while a call runs locally, 3 while it runs for the server; restored by NetScriptCall_Execute
+MoviePlayer_QueueCommand NetScriptCall_Queue  # (was MoviePlayer_QueueCommand) server: puts the call record in the ring buffer; otherwise NetScriptCall_Execute mode 2. No movie is involved
+fn_801EB568 PauseAnim_Init  # fills the pause task that PauseFollowingWaypointPath adds: position, rotation, duration, 2 script functions
+fn_801EB5B0 PauseAnim_Callback  # task callback of that pause: applies the held position and rotation, ends after the duration
+fn_801EB6E0 LevelStartHook_Run  # GameSession_Start calls it last: clears the flag and calls the hook when one is set
+lbl_805FB8F0 gLevelStartHookFlag  # cleared by LevelStartHook_Run
+lbl_805FB8F4 gLevelStartHook  # the optional callback LevelStartHook_Run calls
+lbl_805FB8F8 gLevelStartHookArg  # the argument of gLevelStartHook
+fn_801EE160 BumpPool_Dtor  # destructor registered for gBumpPoolBlock
+fn_801EFAA4 BumpPool_AllocByKind  # allocation callback in the table of BumpPool_Startup: kinds 6 and 7 from the pool, others forwarded
+fn_801EFBB8 BumpPool_AllocAlign16  # allocation callback in the same table: PoolAllocAligned(size, 16)
+fn_801F900C MultidirectionalSpikeRecognizer_SetDistances  # copies one float for each direction (count +0x1E0) into the distance table +0x2B4
+fn_801F903C MultidirectionalSpikeRecognizer_SetDistance  # sets the +0x2B4 entry of the given direction, or all 26 for a zero vector
+fn_801F9164 MultidirectionalSpikeRecognizer_SetTimeSpan  # stores +0x3F4, read as the time span by Recognize (default 0.05)
+fn_801FA0A0 CyclicRotationRecognizer_SetMaxAge  # stores +0xF8, the age after which Recognize drops the result (default 1.0)
+fn_80096BDC ReactorLeak_TargetRandomLeak  # picks a random active leak other than the current one and turns the heart and magnet to it
+fn_8020B068 app_SetMusicLoops  # passes its argument to Audio_SetMusicLoops
+fn_801FFC50 Audio_SetMusicLoops  # stores gMusicLoops
+fn_802097E4 Audio_SetMusicDuckLevel  # clamps and stores gMusicDuckLevel
+fn_8020B194 app_SetMusicDuckLevel  # clamps and calls Audio_SetMusicDuckLevel
+lbl_805F996C gMusicDuckLevel  # Audio_UpdateMusicDuck fades the volumes to volume * this and back
+fn_80200F34 Audio_SetDelayPreset  # fills a delay effect record from preset 1..5 and registers AudioFx_DelayAuxCallback
+fn_80201190 Audio_SetChorusPreset  # fills a chorus effect record from preset 1..9 and registers AudioFx_ChorusAuxCallback
+fn_80201AD8 MusicStream_OnBlockRead  # both music stream read callbacks call it for the block that was read
+fn_80202E24 Audio_WpadSpeakerPlayCallback  # WPADControlSpeaker callback: retries command 4 (play) on failure
+fn_80202FA4 Audio_WpadSpeakerOffCallback  # WPADControlSpeaker callback: retries command 0 (off) on failure, state 5 -> 0 on success
+fn_802044C0 Movie_DrawTexturedQuad  # draws a textured, coloured screen-space quad for Movie_DrawSubtitles
+fn_8020574C Movie_SetupDrawState  # GX state and 640x480 projection for Movie_DrawFrameQuad
+fn_80205134 Movie_CopyToTiles  # copies linear rows into 8x4 texture tiles of 32 bytes
+fn_8020E7C8 Limb_GetParentSlot  # CharacterSetLimb links the new limb to the slot it returns
+lbl_80349620 kLimbParentSlots  # slot -> parent slot: 4, -1, 4, 4, 1
+fn_8021FAFC MidiEvent_IsNotSilentNoteOn  # event filter: 0 only for a note-on (status 9) with velocity 0
+Stub_8021FB28 MidiEvent_RejectAll  # event filter that always returns 0
+GetObj_5070_80220170 XSpiritDrumSongReader_GetRowCounter  # returns +0x5070
+fn_80220178 XSpiritDrumSongReader_AdvanceRowCounter  # adds 1 to +0x5070 after a row is selected
+fn_801D9B34 LightFlicker_Update  # per-frame random flicker of a light's colour, intensity and cone angle around base values
+fn_801CA004 ParticleEmitter_SetDirection  # rotates the emitter's local direction (+0x1BC of its description) to a vector, into +0x30
+fn_801CA30C ParticleEmitter_InitDirection  # same, into +0x30 and the previous value +0x40
+fn_80082C04 ParticleEffect_InitDirection  # ParticleEmitter_InitDirection for every emitter of the effect
+fn_80082D88 ParticleEffect_SetDirection  # ParticleEmitter_SetDirection for every emitter of the effect
+fn_801CA624 ParticleEmitter_SetAngles  # rotates the emitter's base direction by three angles, into +0x30
+fn_800C11F0 SinQuarterTurns  # sin(pi/2 * x)
+lbl_803582E0 kBossLevels  # the 6 level indices compared with the current level (gScriptCtx byte +0x1C) in the boss camera functions
+lbl_80358488 kBossCameraAnims  # the ids Battle_GetBossCameraAnim returns for each entry of kBossLevels
+Battle_8003F7DC Battle_GetAttackCameraAnim  # id of the camera animation BattlePresenter_BeginRound plays at the attack start: per boss level, else a default
+lbl_80358470 kBossAttackCameraAnims  # the ids Battle_GetAttackCameraAnim returns for each entry of kBossLevels
+Session_8003CF7C BattleCamera_Update  # builds the battle camera on the first frame, aims it between the fighters and ticks it

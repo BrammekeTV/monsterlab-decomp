@@ -108,7 +108,7 @@ extern s32  gAudioOverride;           // 0x805FBA30
 
 extern void (*lbl_805FBA1C)(void);  // 0x805FBA1C
 
-extern s8   lbl_805FBA34;           // 0x805FBA34
+extern s8   gHomeMenuOpen;           // 0x805FBA34
 }
 
 // Defined in C++ files (no extern "C" there).
@@ -361,9 +361,9 @@ void HomeButton_Check(void) {
     if (lbl_805FBA1C != NULL) lbl_805FBA1C();
     Audio_PauseForHomeMenu();
     for (s32 c = 0; c < 4; c++) PauseRumble(c);
-    lbl_805FBA34 = 1;
+    gHomeMenuOpen = 1;
     HomeMenu_RunLoop();
-    lbl_805FBA34 = 0;
+    gHomeMenuOpen = 0;
     for (s32 c = 0; c < 4; c++) UnpauseRumble(c);
 }
 

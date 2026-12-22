@@ -148,7 +148,7 @@ extern u8 lbl_803839F0[];  // vtable
 
 extern u8 lbl_80383AD0[];  // vtable
 
-u8* fn_801F06FC(void);  // 0x801F06FC
+u8* GetWorldParams(void);  // 0x801F06FC
 
 int    SysSprintf(char* buf, const char* fmt, ...);
 
@@ -308,7 +308,7 @@ f32    cosf(f32 x);                                                 // 0x8033EC9
 
 extern u8   gZoneLightTable[];        // 0x803E9FC8 (light table: array pointers)
 
-extern f32  lbl_805FB320;          // 0x805FB320
+extern f32  gZoneLightWeightTotal;          // 0x805FB320
 
 extern u32  gZoneLightCount;          // 0x805FB324
 
@@ -362,7 +362,7 @@ void     __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
 void     World_ClearZoneSlots(u8* world, u8* data, f32 v);       // 0x801268C8
 
-u8*      fn_801292D4(u8* p, s32 del);                   // 0x801292D4 (deleting dtor)
+u8*      World_Delete(u8* p, s32 del);                   // 0x801292D4 (deleting dtor)
 
 extern f32 lbl_805FEEC8;   // 0x805FEEC8 (float constant)
 
@@ -1774,7 +1774,7 @@ u32 World_CalcDataSize(void) {
     size += (u32)(ZoneCountAll() * 4);
     size += (u32)(ZoneCountAll() * 0xC);
     size += (u32)(ZoneCountAll() * 0x18);
-    u8* params = (u8*)fn_801F06FC();
+    u8* params = (u8*)GetWorldParams();
     s32 slots = (*(s32*)params + *(s32*)(params + 4)) * 4;
     u32 bytes = (u32)((GS(0x68) + 1) * slots);
     // Original also stores bytes to sEntitySlotBytes (0x805FB940, static in world_alloc.cpp; same
@@ -1813,8 +1813,8 @@ void World_LayoutZoneTables(u8* arg0) {
         *(s32*)(slot + 0x11C) = 0;
         cursorA += GS(0x34) * 0x54;
 
-        s32 nFirst = *(s32*)(fn_801F06FC() + 0x4);
-        s32 nSecond = *(s32*)(fn_801F06FC() + 0x0);
+        s32 nFirst = *(s32*)(GetWorldParams() + 0x4);
+        s32 nSecond = *(s32*)(GetWorldParams() + 0x0);
         u8** cursor = &cursorA;
 
         // Slots in these index ranges keep one entry per table (bounds are cumulative counters).
@@ -2366,7 +2366,7 @@ void World_StaticInit(void) {
     *(f32*)(st + 0x4) = lbl_805FEEE0;
     *(f32*)(st + 0x8) = lbl_805FEEC8;
     World_ClearZoneSlots(gWorldState, st, lbl_805FEEC8);
-    __register_global_object(gWorldState, (void (*)(void*))fn_801292D4, lbl_803E6CF0);
+    __register_global_object(gWorldState, (void (*)(void*))World_Delete, lbl_803E6CF0);
 }
 
 // 0x8012F6B0
@@ -3090,7 +3090,7 @@ extern "C" {
 // Appends one light record for the zone object to the gZoneLightTable tables at index
 // gZoneLightCount (colours, directions, weights from the object) and computes a blend weight from
 // the distance to the player: 0 beyond 1.05 * the object's own extent, cosine falloff inside.
-// The weight is stored and added to the running total lbl_805FB320. Returns 1.
+// The weight is stored and added to the running total gZoneLightWeightTotal. Returns 1.
 s32 ZoneLightAppend(u8* o, s32 arg1) {
     if (*(s32*)(o + 0x18) != 0) {
         f32 x = *(f32*)(o + 0xC);
@@ -3137,9 +3137,9 @@ s32 ZoneLightAppend(u8* o, s32 arg1) {
             ((f32*)*(u8**)(gZoneLightTable + 0xB4))[gZoneLightCount] = 0.0f * (1.0f - t2) + 1.0f * t2;
         }
         u32 k = gZoneLightCount;
-        f32 sum = lbl_805FB320 + ((f32*)*(u8**)(gZoneLightTable + 0xB4))[k];
+        f32 sum = gZoneLightWeightTotal + ((f32*)*(u8**)(gZoneLightTable + 0xB4))[k];
         gZoneLightCount = k + 1;
-        lbl_805FB320 = sum;
+        gZoneLightWeightTotal = sum;
     }
     return 1;
 }
@@ -4041,7 +4041,7 @@ extern f32 lbl_805FEF7C;            // 0x805FEF7C (200.0f, ray length)
 
 extern "C" void fn_8000C314(u8*);
 
-extern s32 lbl_805FB9D0;
+extern s32 gNetDispatchHeld;
 
 // Is slot a valid zone-slot index (0 .. total of the 13 global-settings counters)?
 static BOOL SlotInRange(s32 slot) {
@@ -4372,7 +4372,7 @@ s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s3
 }
 
 // 0x801F5534
-extern "C" void WorldIdleTick(void) { lbl_805FB9D0 = 0; }
+extern "C" void WorldIdleTick(void) { gNetDispatchHeld = 0; }
 
 #include "game/fp_convert.h"
 
@@ -4399,7 +4399,7 @@ void fn_801360BC(u8* world, s32 slot, s32 arg);                 // 0x801360BC
 
 s32 fn_801E5E90(u8* pool, void* idp);                           // 0x801E5E90
 
-extern u8 lbl_803C7390[];            // 0x803C7390 (+0x74 ranges, +0xA4 loaded flags, +0xBC valid flags)
+extern u8 gZoneMemory[];            // 0x803C7390 (+0x74 ranges, +0xA4 loaded flags, +0xBC valid flags)
 
 extern u8 gGameRunning;              // 0x805FB211
 
@@ -4409,7 +4409,7 @@ void  WorldReset(u8* w, s32 arg);                                // 0x80128500
 
 void  fn_80132F04(u8* a);                                          // 0x80132F04
 
-extern u8  lbl_805FB2F3;     // 0x805FB2F3
+extern u8  gWorldDrawEnabled;     // 0x805FB2F3
 
 extern s8  lbl_805FB210;     // 0x805FB210
 }
@@ -5082,9 +5082,9 @@ s32 ZoneMemory_ContainsAddress(u8* addrp, s32 idx, s32* out) {
         s32 off = 0;
         for (;;) {
             if (i >= SlotCountPlusOne()) return 0;
-            if (*(s32*)(*(u8**)(lbl_803C7390 + 0xA4) + i * 4) != 0 &&
-                *(u8*)(*(u8**)(lbl_803C7390 + 0xBC) + i) != 0) {
-                u8* ent = *(u8**)(lbl_803C7390 + 0x74) + off;
+            if (*(s32*)(*(u8**)(gZoneMemory + 0xA4) + i * 4) != 0 &&
+                *(u8*)(*(u8**)(gZoneMemory + 0xBC) + i) != 0) {
+                u8* ent = *(u8**)(gZoneMemory + 0x74) + off;
                 if (addr >= *(u32*)ent && addr < *(u32*)(ent + 4)) {
                     if (out != NULL) *out = i;
                     return 1;
@@ -5094,9 +5094,9 @@ s32 ZoneMemory_ContainsAddress(u8* addrp, s32 idx, s32* out) {
             i++;
         }
     }
-    if (idx < SlotCountPlusOne() && *(s32*)(*(u8**)(lbl_803C7390 + 0xA4) + idx * 4) != 0 &&
-        *(u8*)(*(u8**)(lbl_803C7390 + 0xBC) + idx) != 0) {
-        u8* ent = *(u8**)(lbl_803C7390 + 0x74) + (idx << 5);
+    if (idx < SlotCountPlusOne() && *(s32*)(*(u8**)(gZoneMemory + 0xA4) + idx * 4) != 0 &&
+        *(u8*)(*(u8**)(gZoneMemory + 0xBC) + idx) != 0) {
+        u8* ent = *(u8**)(gZoneMemory + 0x74) + (idx << 5);
         if (addr >= *(u32*)ent && addr < *(u32*)(ent + 4)) {
             if (out != NULL) *out = idx;
             return 1;
@@ -5196,7 +5196,7 @@ void World_Teardown(u8* arg0) {
     sWorldReady = 0;
     sReadyPending = 0;
     sReadyRequested = 0;
-    lbl_805FB2F3 = 0;
+    gWorldDrawEnabled = 0;
     lbl_805FB210 = 0;
     *(u8*)(gGame + 0x1C0) = 0;
     for (u8 i = 0; i != 0xFF; i++) ((s32*)(gGame + 0x1C4))[i] = 0;
@@ -5682,7 +5682,7 @@ extern "C" f32 fn_800D8F90(u8* a3) {
 extern "C" {
 // 0x801292D4
 // Teardown: if the flag byte at +0x4 is set, run the cleanup routine, then free if del > 0.
-u8* fn_801292D4(u8* p, s32 del) {
+u8* World_Delete(u8* p, s32 del) {
     if (p != NULL) {
         if (*(u8*)(p + 0x4) != 0) {
             World_Teardown(p);
@@ -5726,7 +5726,7 @@ extern "C" void fn_80132094(void) {}
 
 extern "C" {
 // 0x801C668C
-u8* fn_801C668C(u8* arg0) {
+u8* WaypointRef_Resolve(u8* arg0) {
     s32 loaded = 0;
     if (arg0[0] != 0xFF && ZoneIsLoaded(gWorldState, (s32)arg0[1]) != 0) {
         loaded = 1;
@@ -6017,9 +6017,9 @@ void      WaypointPathTask_SetSpeed(u8* p, f32 v);
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
 
-void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
+void   PauseAnim_Init(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 
-s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
+s32 PauseAnim_Callback(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
 }
 
 static const u32 kHashPause              = 0x20CE505Du;   // "PAUSe"
@@ -6179,7 +6179,7 @@ void fn_8000C314(u8* arg0) {
 void fn_8003DA7C(void) {
     s32 i = 0;
     s32 off = 0;
-    u8* list = **(u8***)(fn_801F06FC() + 0x8);   // the level header: part list at +0x44, count +0x48
+    u8* list = **(u8***)(GetWorldParams() + 0x8);   // the level header: part list at +0x44, count +0x48
     while (i < *(s32*)(list + 0x48) && *(s32*)(*(u8**)(list + 0x44) + off) != 0) {
         u32 id = *(u32*)(*(u8**)(*(u8**)(list + 0x44) + off) + 0xC) & 0xFFFF;
         if (*(s32*)(GetGlobalSettings() + 0x68) + 1 <= (s32)id) {
@@ -6662,7 +6662,7 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     memset(anim, 0, 0x64);
     *(s32*)(anim + 0x64) = 0;
     *(s32*)(anim + 0x68) = 0;
-    *(void**)(anim + 0x6C) = (void*)&fn_801EB5B0;   // lint:ok callback slot (32-bit on the GC layout)
+    *(void**)(anim + 0x6C) = (void*)&PauseAnim_Callback;   // lint:ok callback slot (32-bit on the GC layout)
     *(f32*)(anim + 0x70) = 0.0f;
     *(s32*)(anim + 0x74) = 0;
     *(u16*)(anim + 0x78) = 0xFFFF;
@@ -6688,7 +6688,7 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     v3[0] = *(f32*)(def + 0x0);
     v3[1] = *(f32*)(def + 0x4);
     v3[2] = *(f32*)(def + 0x8);
-    fn_801EB568(anim, *(s32*)(wp + 0x1C), v3, *(s32*)(wp + 0x2C), v4, a1);
+    PauseAnim_Init(anim, *(s32*)(wp + 0x1C), v3, *(s32*)(wp + 0x2C), v4, a1);
     u8 result[0x10];
     TaskList_AddHead(result, slot, obj, anim);
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;
@@ -6817,7 +6817,7 @@ void fn_801EFC74(void* blk);                               // 0x801EFC74
 
 void fn_801ABD50(void* blk);                               // 0x801ABD50
 
-void fn_80204478(void);                                    // 0x80204478
+void Bink_UseAxSound(void);                                    // 0x80204478
 
 void fn_80208CF0(void* blk);                               // 0x80208CF0
 
@@ -7002,7 +7002,7 @@ void Engine_BootSetup(void) {
     fn_801E5478(gAsyncFileQueue, (void*)SysRequestReset);
     fn_801E5480(gAsyncFileQueue, (void*)DiscErrorHandlerExt);
     SirLoader_Startup(gSirLoader, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);
-    fn_80204478();   // the original also passes gMoviePlayer in r3, which the callee ignores
+    Bink_UseAxSound();   // the original also passes gMoviePlayer in r3, which the callee ignores
 
     // Per-zone tables, each {data, count, kind} with count = zones + 1 and kind 1 (owned).
     s32 n;
@@ -7071,9 +7071,9 @@ void fn_800D9188(void) {
 
 // 0x80108CB4
 // Static initializer: sets the global vector (0,1,0), registers the destructors of the static
-// objects in lbl_803C7390 and builds the "PNP0" table at +0xF8 (2 entries of 0x18 bytes, 4 of 0x10).
+// objects in gZoneMemory and builds the "PNP0" table at +0xF8 (2 entries of 0x18 bytes, 4 of 0x10).
 void fn_80108CB4(void) {
-    u8* base = lbl_803C7390;
+    u8* base = gZoneMemory;
     lbl_803C75A8[0] = 0.0f;
     lbl_803C75A8[1] = 1.0f;
     lbl_803C75A8[2] = 0.0f;

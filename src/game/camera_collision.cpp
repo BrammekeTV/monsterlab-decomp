@@ -24,10 +24,10 @@ extern "C++" s32 gZoneResourceSize;            // 0x805FB94C
 extern u8  gCollectedTriangles[];         // 0x803EA0D0 (collected triangles, 0x48 bytes each: three corners first)
 extern s32 gCollectedTriangleCount;           // 0x805FB330 (their count)
 extern u8  lbl_805FB198[];         // 0x805FB198 ([0]: draw the triangles when there are more than 0x40)
-extern u8  lbl_805FB1A4[];         // 0x805FB1A4 ([3]: draw the triangles, each in its own colour)
+extern u8  gCameraControlFlags[];         // 0x805FB1A4 ([3]: draw the triangles, each in its own colour)
 extern u8  gCamera[];         // 0x8047C640
 extern f32 lbl_805FB190;           // 0x805FB190 (radius of the running query)
-extern f32 lbl_805FB194;           // 0x805FB194 (the same: the solver works in units of it)
+extern f32 gCameraCollisionRadius;           // 0x805FB194 (the same: the solver works in units of it)
 extern f32 lbl_8035FCF8[3];        // 0x8035FCF8 (0, 0, 0.1)
 
 typedef u8*  (*ObjGetFn)(u8* obj);
@@ -54,7 +54,7 @@ extern "C" void CameraCollision_CollectTriangles(f32* centre, s32 a, s32 b, f32 
             DebugQuad_Queue(gCamera, p0, p1, p2, 0x8000FFFF);
         }
     }
-    if (lbl_805FB1A4[3] != 0) {
+    if (gCameraControlFlags[3] != 0) {
         f32* tri = (f32*)gCollectedTriangles;
         for (s32 i = 0; i < gCollectedTriangleCount; i++, tri += 0x12) {
             f32 sum = tri[8] + (tri[7] + (tri[6] + (tri[5] + (tri[4] + (tri[3] + (tri[2] + (tri[0] + tri[1])))))));
@@ -80,14 +80,14 @@ static inline f32 Clamp01(f32 t) {
 
 // 0x800D9410
 // Closest point of a triangle to `point`, in units of the query radius (the corners are divided
-// by lbl_805FB194; `point` and `out` are in those units). The point is projected onto the
+// by gCameraCollisionRadius; `point` and `out` are in those units). The point is projected onto the
 // triangle's plane; when the projection lies outside one of the three edges (tested in the
 // order corner 2 -> 1, 1 -> 0, 0 -> 2), the result is the nearest point of that edge to the
 // unprojected point instead. Also writes the triangle's unit normal (+0x24) and half the
 // length of the edge cross product (+0x40).
 extern "C" void CameraCollision_ClosestPointOnTriangle(u8* triRec, f32* point, f32* out) {
     f32* tri = (f32*)triRec;
-    f32 s = 1.0f / lbl_805FB194;
+    f32 s = 1.0f / gCameraCollisionRadius;
     f32 p0x = tri[0] * s, p0y = tri[1] * s, p0z = tri[2] * s;
     f32 p1x = tri[3] * s, p1y = tri[4] * s, p1z = tri[5] * s;
     f32 p2x = tri[6] * s, p2y = tri[7] * s, p2z = tri[8] * s;
@@ -206,8 +206,8 @@ static inline BOOL TriTouches(s32 idx) {
 // touched at all. The first part only draws the segment when a debug byte is set.
 extern "C" void CameraCollision_SolveSphere(u8* query, u8* result) {
     lbl_805FB190 = *(f32*)(query + 0x18);
-    lbl_805FB194 = *(f32*)(query + 0x18);
-    if (lbl_805FB1A4[3] != 0) {
+    gCameraCollisionRadius = *(f32*)(query + 0x18);
+    if (gCameraControlFlags[3] != 0) {
         f32 d[3] = { *(f32*)(query + 0xC) - *(f32*)(query + 0x0), *(f32*)(query + 0x10) - *(f32*)(query + 0x4),
                      *(f32*)(query + 0x14) - *(f32*)(query + 0x8) };
         f32 l2 = d[2] * d[2] + (d[0] * d[0] + d[1] * d[1]);
@@ -222,7 +222,7 @@ extern "C" void CameraCollision_SolveSphere(u8* query, u8* result) {
         Beam_Queue(gCamera, (f32*)query, d, 0x10FF00FF, 1, l, *(f32*)(query + 0x18));
     }
 
-    f32 s = 1.0f / lbl_805FB194;
+    f32 s = 1.0f / gCameraCollisionRadius;
     f32 curX = *(f32*)(query + 0x0) * s, curY = *(f32*)(query + 0x4) * s, curZ = *(f32*)(query + 0x8) * s;
     f32 stepX = *(f32*)(query + 0xC) * s - curX;
     f32 stepY = *(f32*)(query + 0x10) * s - curY;
@@ -326,7 +326,7 @@ extern "C" void CameraCollision_SolveSphere(u8* query, u8* result) {
         curZ = curZ + stepZ;
     }
 
-    f32 unit = lbl_805FB194;
+    f32 unit = gCameraCollisionRadius;
     f32 sx = *(f32*)(result + 0x4) * unit;
     f32 sy = *(f32*)(result + 0x8) * unit;
     f32 sz = *(f32*)(result + 0xC) * unit;
@@ -344,7 +344,7 @@ extern "C" void CameraCollision_SolveSphere(u8* query, u8* result) {
     *(f32*)(result + 0x4) = ux;
     *(f32*)(result + 0x8) = uy;
     *(f32*)(result + 0xC) = uz;
-    unit = lbl_805FB194;
+    unit = gCameraCollisionRadius;
     f32 tx = *(f32*)(result + 0x10) * unit;
     f32 ty = *(f32*)(result + 0x14) * unit;
     f32 tz = *(f32*)(result + 0x18) * unit;

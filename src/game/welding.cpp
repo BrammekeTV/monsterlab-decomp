@@ -71,7 +71,7 @@ extern s32 gExperimentGrade;                  // 0x805FB124 (difficulty index)
 typedef u8*  (*GetSubFn)(u8* self);
 
 extern "C" {
-u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
+u8*   Image_GetLinearLevel(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
 
 u8*   Image_Lock(u8* p);                                // 0x8015A340
 }
@@ -235,7 +235,7 @@ u8*   PathCamera_Create(u8* arg0, u8* arg1, s32 arg2);                          
 
 u8*   PathCamera_GetPosition(u8* a, u8* out);                                                            // 0x800D8F70
 
-f32   fn_801D8AD4(u8* p);                                                                     // 0x801D8AD4
+f32   Camera_GetFov(u8* p);                                                                     // 0x801D8AD4
 
 extern u8  lbl_8035ADA0[];      // 0x8035ADA0 (vtable)
 }
@@ -479,7 +479,7 @@ void Welding_SetupCamera(u8* arg0) {
         *(f32*)(cam + 0x24) = 0.0f;
         *(f32*)(cam + 0x28) = 11.25f;
         *(f32*)(cam + 0x2C) = 0.0f;
-        *(f32*)(cam + 0x3C) = fn_801D8AD4(gCamera);
+        *(f32*)(cam + 0x3C) = Camera_GetFov(gCamera);
         CameraSetFov(gCamera, 1.5707964f * (0.63661975f * (2.0f * (f32)fn_8033E8EC((f64)((0.5f * 4.8f) / *(f32*)(cam + 0x28))))));
         lbl_805FB144 = 90.0f * (0.63661975f * (2.0f * (f32)fn_8033E8EC((f64)((0.5f * 6.4f) / *(f32*)(cam + 0x28)))));
     }
@@ -791,7 +791,7 @@ s32 WeldingPlate_ClassifyTexture(u8* p) {
     Image_Unlock(p, 1);
     s32 count = 0;
     s32 stride;
-    u8* pix = fn_8015A210(p, 0, &stride, 0);
+    u8* pix = Image_GetLinearLevel(p, 0, &stride, 0);
     for (s32 y = 0; y < (s32)*(u16*)(p + 2); y++) {
         u8* row = pix + y * stride;
         for (s32 x = 0; x < (s32)(*(u16*)p >> 1); x++) {
@@ -869,8 +869,8 @@ void WeldingPlate_StampMask(u8* self, u8* rect, u8* flag, s32* state) {
     u8* srcImg = *(u8**)(srcObj + 4) + 4;
     u8* dstImg = *(u8**)(*(u8**)self + 0x24) + 4;
     fn_8007A42C(srcObj, &sx, &sy);
-    u8* src = fn_8015A210(srcImg, 0, &srcStride, 1);
-    u8* dst = fn_8015A210(dstImg, 0, &dstStride, 0);
+    u8* src = Image_GetLinearLevel(srcImg, 0, &srcStride, 1);
+    u8* dst = Image_GetLinearLevel(dstImg, 0, &dstStride, 0);
     s32 rx = *(s32*)(rect + 0x0);
     s32 ry = *(s32*)(rect + 0x4);
     s32 dx = *(s32*)(rect + 0x8);
@@ -1400,11 +1400,11 @@ void WeldLightingStop(u8* arg0) {
 }
 
 // 0x8007C50C
-// Clears bits 0xDD of every byte of the cell table at +0x24 (table base from fn_8015A210),
+// Clears bits 0xDD of every byte of the cell table at +0x24 (table base from Image_GetLinearLevel),
 // then flags the table dirty through Image_RowsToTilesAndFlush.
 void WeldingPlate_ClearMask(u8* arg0) {
     s32 stride;
-    u8* base = fn_8015A210(*(u8**)(arg0 + 0x24) + 4, 0, &stride, 0);
+    u8* base = Image_GetLinearLevel(*(u8**)(arg0 + 0x24) + 4, 0, &stride, 0);
     for (s32 row = 0; row < (s32)*(u16*)(*(u8**)(arg0 + 0x24) + 6); ++row) {
         u8* p = base + row * stride;
         for (s32 col = 0; col < (s32)(*(u16*)(*(u8**)(arg0 + 0x24) + 4) >> 1); ++col) {
@@ -1564,7 +1564,7 @@ void WeldingMeter_TallyCells(u8* arg0, u8* arg1, s32 arg2, s32 arg3) {
     s32 sp8;
     if (arg3 == 0) return;
 
-    u8* base = fn_8015A210(arg1, 0, &sp8, 0);
+    u8* base = Image_GetLinearLevel(arg1, 0, &sp8, 0);
     s32 neg = 0;
     *(s32*)(arg0 + 0x4) = 0;
     *(s32*)(arg0 + 0x8) = 0;

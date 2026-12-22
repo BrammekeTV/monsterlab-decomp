@@ -29,8 +29,8 @@ u8*    MidiFile_Construct(u8* p, u8* seq);                                   // 
 u32    XMidiSongReader_GetDivision(u8* p);                                            // 0x8021F7C0
 u32    XMidiSongReader_GetTicksPerSecond(u8* p);                                            // 0x8021F7E8
 s32    MidiEvent_IsNoteOn(u8* p);                                           // 0x8021FAA8
-s32    fn_8021FAFC(u8* p);                                           // 0x8021FAFC
-s32    fn_8021FB28(void);                                             // 0x8021FB28
+s32    MidiEvent_IsNotSilentNoteOn(u8* p);                                           // 0x8021FAFC
+s32    MidiEvent_RejectAll(void);                                             // 0x8021FB28
 u8*    XSpiritDrumSongReader_Construct(u8* p, u8* seq, s32 idx, void* cbA, void* cbB, f32 f);  // 0x8021FFA4
 
 extern f32 lbl_80347230[];
@@ -81,16 +81,16 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     f32 f30 = f31 + lbl_80347230[Experiment_GetGrade(NULL)];
     f32 f29 = f31 + lbl_80347240[Experiment_GetGrade(NULL)];
     u8* p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FAFC, (void*)fn_8021FAFC, f31);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)MidiEvent_IsNotSilentNoteOn, (void*)MidiEvent_IsNotSilentNoteOn, f31);
     *(u8**)(self + 0x14) = p;
     p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, 0.0f);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)MidiEvent_RejectAll, (void*)MidiEvent_IsNoteOn, 0.0f);
     *(u8**)(self + 0x18) = p;
     p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f30);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)MidiEvent_RejectAll, (void*)MidiEvent_IsNoteOn, f30);
     *(u8**)(self + 0x1C) = p;
     p = (u8*)MemAllocCounted(0x5074);
-    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f29);
+    if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), Experiment_GetGrade(NULL), (void*)MidiEvent_RejectAll, (void*)MidiEvent_IsNoteOn, f29);
     *(u8**)(self + 0x20) = p;
     f32 rate = (f32)XMidiSongReader_GetTicksPerSecond(*(u8**)(self + 0x14));
     *(f32*)(self + 0x4) = rate;

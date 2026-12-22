@@ -22,7 +22,7 @@ f64   fn_8033F1F8(f64 x);                                    // 0x8033F1F8 (MSL 
 
 extern u8  gGame[];          // 0x803B53A0
 extern u8  gScriptCtx[];   // 0x803C4298 (+0x38: pad channel)
-extern f32 lbl_805FB194;     // 0x805FB194
+extern f32 gCameraCollisionRadius;     // 0x805FB194
 }
 extern "C++" f32 GetSign10(u8* p);       // 0x80013F70
 extern "C++" f32 GetSignFlip11(u8* p);   // 0x80013F54

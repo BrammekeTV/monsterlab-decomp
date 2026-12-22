@@ -12,7 +12,7 @@ extern "C" {
 }
 
 extern "C" {
-s32 fn_80031114(void*, f32*);  // 0x80031114
+s32 PointInPolygon(void*, f32*);  // 0x80031114
 
 typedef s32  (*VCall18Fn)(void* obj, s32 a, void* b, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7);
 
@@ -138,7 +138,7 @@ u8*   AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del);                     
 
 void  Challenge_PlayChatter2(void);                                        // 0x80023160
 
-extern u8  lbl_805FAFC4;     // 0x805FAFC4 (flag, byte)
+extern u8  gBugCatchingChatter2Played;     // 0x805FAFC4 (flag, byte)
 
 extern s32 lbl_805FAFD0;     // 0x805FAFD0
 
@@ -158,7 +158,7 @@ u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                  
 
 u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                 // 0x801F8110
 
-void fn_801F903C(u8* obj, f32* dir, f32 v);                     // 0x801F903C
+void MultidirectionalSpikeRecognizer_SetDistance(u8* obj, f32* dir, f32 v);                     // 0x801F903C
 
 extern u8 gScriptCtx[];           // 0x803C4298 (level info block; +0x1C u8 mode, +0x38 pad chan)
 
@@ -173,7 +173,7 @@ extern f32 lbl_805FCB58;            // 0x805FCB58 (25.0f)
 extern f64 lbl_805FCB60;            // 0x805FCB60 (0.6)
 }
 
-extern s32 lbl_805FAFC8;
+extern s32 gBugCatchFramesPerStep;
 
 extern "C" {
 void PathSegment_StepLine(f32* out, u8* p, f32 v);
@@ -267,7 +267,7 @@ static void PickSpawnPoint(u8* arg0, s32 dst, s32 ref) {
                 continue;
             }
         }
-        if (fn_80031114(*(u8**)(arg0 + 0x124), (f32*)(arg0 + dst)) != 0) {
+        if (PointInPolygon(*(u8**)(arg0 + 0x124), (f32*)(arg0 + dst)) != 0) {
             break;
         }
     }
@@ -540,7 +540,7 @@ extern "C" void BugCatching_ClearResult(void) {
 extern "C" {
 // 0x80029334
 // If the float at +0x6C is in (0, 0.5 * (+0x78)) and the count at +0xB4 is below half of +0xCC,
-// fires Challenge_PlayChatter2 once (guarded by lbl_805FAFC4).
+// fires Challenge_PlayChatter2 once (guarded by gBugCatchingChatter2Played).
 void BugCatching_PlayChatter2(u8* arg0) {
     f32 v;
     s32 half;
@@ -550,9 +550,9 @@ void BugCatching_PlayChatter2(u8* arg0) {
     if (v > lbl_805FCA38 && v < *(f32*)(arg0 + 0x78) * lbl_805FCAA0) {
         cap = *(s32*)(arg0 + 0xCC);
         half = (s32)(((u32)cap >> 31) + cap) >> 1;
-        if (*(s32*)(arg0 + 0xB4) < half && lbl_805FAFC4 == 0) {
+        if (*(s32*)(arg0 + 0xB4) < half && gBugCatchingChatter2Played == 0) {
             Challenge_PlayChatter2();
-            lbl_805FAFC4 = 1;
+            gBugCatchingChatter2Played = 1;
         }
     }
 }
@@ -699,8 +699,8 @@ void BugCatchTarget_Update(u8* p, f32 dt) {
         s32 old = *(s32*)(p + 0x10C);
         *(s32*)(p + 0x10C) = old + 1;
         s32 count = (*(s32 (**)(void*, s32))(*(u8**)p + 0x14))(p, old);
-        if (*(s32*)(p + 0x10C) >= lbl_805FAFC8 * count) *(s32*)(p + 0x10C) = 0;
-        idx = *(s32*)(p + 0x10C) / lbl_805FAFC8;
+        if (*(s32*)(p + 0x10C) >= gBugCatchFramesPerStep * count) *(s32*)(p + 0x10C) = 0;
+        idx = *(s32*)(p + 0x10C) / gBugCatchFramesPerStep;
         *(s32*)(p + 0x110) = idx;
         sub = *(u8**)(p + 0x104 + idx * 4);
         (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 2);
@@ -894,10 +894,10 @@ s32 BugCatchCurvedTarget_Respawn(u8* p) {
 // to PathSegment_SetBezier (result at +0xB8) and moves the cursor on, wrapping at 10.
 void BugCatchCurvedTarget_NextSegment(u8* arg0) {
     if (*(s32*)(arg0 + 0xB4) == 5) {
-        if (fn_80031114(*(u8**)(arg0 + 0x124), (f32*)(arg0 + 0x48)) == 0) {
+        if (PointInPolygon(*(u8**)(arg0 + 0x124), (f32*)(arg0 + 0x48)) == 0) {
             PickSpawnPoint(arg0, 0x48, 0x60);
         }
-        if (fn_80031114(*(u8**)(arg0 + 0x124), (f32*)(arg0 + 0x3C)) == 0) {
+        if (PointInPolygon(*(u8**)(arg0 + 0x124), (f32*)(arg0 + 0x3C)) == 0) {
             PickSpawnPoint(arg0, 0x3C, 0x54);
         }
     }
@@ -985,7 +985,7 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
         dir[1] = vy * r;
         dir[2] = vz * r;
     }
-    fn_801F903C(arg0 + 0x54, dir, lbl_805FCB58);
+    MultidirectionalSpikeRecognizer_SetDistance(arg0 + 0x54, dir, lbl_805FCB58);
     PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x54);
 
     set = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -1166,7 +1166,7 @@ void BugCatchHand_ShowSmashDust(u8* arg0) {
 // virtual slot 0x2C, then rebuilds the bounds rect (+0x30..+0x3C) from the radius at +0x18.
 void BugCatchHand_SetMarker(u8* arg0, f32* arg1, u8* el) {
     (void)el;
-    if (fn_80031114(*(void**)(arg0 + 0x2C), arg1) != 0) {
+    if (PointInPolygon(*(void**)(arg0 + 0x2C), arg1) != 0) {
         *(f32*)(arg0 + 0x40) = arg1[0];
         *(f32*)(arg0 + 0x44) = arg1[1];
     }
@@ -1319,7 +1319,7 @@ void BugCatchTarget_SetBounds(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 // 0x80029724
 // Picks the spawn slots of the minigame targets: optionally one random point just outside one
 // of the four edges of the play area (+0x1C..+0x28 bounds, chosen at random), then random points
-// inside the bounds (kept only if fn_80031114 accepts them) until ten are stored at +0x3C (12
+// inside the bounds (kept only if PointInPolygon accepts them) until ten are stored at +0x3C (12
 // bytes each, z from the pointer object's +0x70). Then PathSegment_SetLine on the path at +0xB8, and
 // every child at +0x104 / +0x114 is placed at the first point (+0x3C/+0x40).
 void BugCatchTarget_PickPoints(u8* arg0) {
@@ -1377,7 +1377,7 @@ void BugCatchTarget_PickPoints(u8* arg0) {
         *(f32*)(slot + 0x3C) = x;
         *(f32*)(slot + 0x40) = y;
         *(f32*)(slot + 0x44) = z;
-        if (fn_80031114(*(void**)(arg0 + 0x124), (f32*)(arg0 + *(s32*)(arg0 + 0xB4) * 0xC + 0x3C)) != 0) {
+        if (PointInPolygon(*(void**)(arg0 + 0x124), (f32*)(arg0 + *(s32*)(arg0 + 0xB4) * 0xC + 0x3C)) != 0) {
             *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
         }
     }
@@ -1539,11 +1539,11 @@ void BugCatchCurvedTarget_AdvanceCycle(u8* p) {
     s32 cnt = *(s32*)(p + 0x10C);
     *(s32*)(p + 0x10C) = cnt + 1;
     s32 n = (*(s32 (**)(u8*, s32))(*(u8**)p + 0x14))(p, cnt);
-    if (*(s32*)(p + 0x10C) >= *(s32*)((u8*)&lbl_805FAFC8) * n) {
+    if (*(s32*)(p + 0x10C) >= *(s32*)((u8*)&gBugCatchFramesPerStep) * n) {
         *(s32*)(p + 0x10C) = 0;
     }
 
-    s32 idx = *(s32*)(p + 0x10C) / *(s32*)((u8*)&lbl_805FAFC8);
+    s32 idx = *(s32*)(p + 0x10C) / *(s32*)((u8*)&gBugCatchFramesPerStep);
     *(s32*)(p + 0x110) = idx;
     u8* u = *(u8**)(p + idx * 4 + 0x104);
     (*(void (**)(u8*, s32))(*(u8**)(u + 0x138) + 0x2C))(u, 2);
@@ -1572,15 +1572,15 @@ extern "C" void fn_8002A178(u8* a3, s32 a4) {
 }
 
 // 0x8002A8CC
-extern "C" void fn_8002A8CC(void) {
-    lbl_805FAFC8 = 5;
+extern "C" void BugCatchTarget_InitFramesPerStep(void) {
+    gBugCatchFramesPerStep = 5;
 }
 
 extern "C" {
 // 0x801F903C
 // Sets the 26 floats at +0x2B4..+0x318 to farg0 when the vector arg1 is zero; otherwise sets the
 // entry at +0x2B4 + 4*i to farg0 for every i whose 3-float record at +0xA8 + 12*i equals arg1.
-void fn_801F903C(u8* arg0, f32* arg1, f32 farg0) {
+void MultidirectionalSpikeRecognizer_SetDistance(u8* arg0, f32* arg1, f32 farg0) {
     if (arg1[0] == lbl_806001DC && arg1[1] == lbl_806001DC && arg1[2] == lbl_806001DC) {
         for (s32 off = 0x2B4; off <= 0x318; off += 4) {
             *(f32*)(arg0 + off) = farg0;

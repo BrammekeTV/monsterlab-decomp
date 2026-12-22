@@ -32,14 +32,14 @@ static u8* BigFind(u8* p, s32 h) {
 
 extern "C" {
 u8*  LightFog_GetCurrentParams(u8* a3);                                           // 0x8015ECA0
-void fn_8016B7AC(void);                                             // 0x8016B7AC
+void SgStats_Clear(void);                                             // 0x8016B7AC
 void fn_80174A1C(void);                                             // 0x80174A1C
 void fn_801731C0(void);                                             // 0x801731C0
 void fn_80173874(void);                                             // 0x80173874
 void fn_80184260(void);                                             // 0x80184260
 void fn_801704E8(void);                                             // 0x801704E8
 void TextureCache_Create(void);                                             // 0x8016A14C
-void fn_801762E8(void);                                             // 0x801762E8
+void SgPassRecords_Create(void);                                             // 0x801762E8
 void fn_801736E4(void);                                             // 0x801736E4
 void SgDrawQueue_Reset(void);                                             // 0x80183F20
 void SgInitDefaultLight(void);                                             // 0x8016DFF0
@@ -125,7 +125,7 @@ void FrameFx_RequestStop(u8* p, s32 h) {
 
 // 0x80162B30
 // Returns 1 when handle h names a live record in the 0xD8-byte table, else 0.
-BOOL fn_80162B30(u8* p, s32 h) {
+BOOL FrameFx_IsLive(u8* p, s32 h) {
     return BigFind(p, h) != 0;
 }
 
@@ -286,14 +286,14 @@ void FrameFx_Tint_Init(u8* mgr, u8* dst, u8* src, u8* link) {
 void SgInit(EngineMemCallbacks* mem) {
     if (mem == 0) mem = (EngineMemCallbacks*)gSgDefaultMemCallbacks;
     (*(EngineMemCallbacks**)&gSgMem) = mem;
-    fn_8016B7AC();
+    SgStats_Clear();
     fn_80174A1C();
     fn_801731C0();
     fn_80173874();
     fn_80184260();
     fn_801704E8();
     TextureCache_Create();
-    fn_801762E8();
+    SgPassRecords_Create();
     fn_801736E4();
     SgDrawQueue_Reset();
     SgInitDefaultLight();

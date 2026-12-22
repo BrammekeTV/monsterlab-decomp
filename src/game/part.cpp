@@ -49,7 +49,7 @@ extern const char gDefectTexturePathPieces[];   // 0x8036CF70 (texture path piec
 
 extern u8* gLabBooksSections;            // 0x805FB248 (lab books section table)
 
-extern u8  lbl_805FB24D;            // 0x805FB24D
+extern u8  gPartInfoRankAllowed;            // 0x805FB24D
 
 extern u8* gPartModelTexture;            // 0x805FB250 (model texture)
 
@@ -259,7 +259,7 @@ ScriptValue PartGetSecondaryIngredientName(s32 a0) {
 // Loads the model info shown on the lab part page: finds the selected part (parts page, recipes
 // page, or the operating table's selection), asks the model cache for its texture (gPartModelTexture),
 // and loads the enhancement/defect texture and text (gPartDefectTexture / gDefectText). Also stores
-// whether the part is allowed at its tier in lbl_805FB24D.
+// whether the part is allowed at its tier in gPartInfoRankAllowed.
 void PartInfo_LoadModel(void) {
     s32 partId;
     if (PageActive(0, kHashParts)) {
@@ -299,7 +299,7 @@ void PartInfo_LoadModel(void) {
         }
         s32 tierIndex = (s32)tier - 1;
         PartComputeRequiredRank(gLab, recipePart, tierIndex);
-        lbl_805FB24D = (u8)PartAllowedAtRank(gLab, recipePart, tierIndex);
+        gPartInfoRankAllowed = (u8)PartAllowedAtRank(gLab, recipePart, tierIndex);
         return;
     }
     s32 idx;
@@ -321,7 +321,7 @@ void PartInfo_LoadModel(void) {
         }
     }
     PartComputeRequiredRank(gLab, *(s32*)slot, (s32)*(u8*)(slot + 0x11) - 1);
-    lbl_805FB24D = (u8)PartAllowedAtRank(gLab, *(s32*)slot, (s32)*(u8*)(slot + 0x11) - 1);
+    gPartInfoRankAllowed = (u8)PartAllowedAtRank(gLab, *(s32*)slot, (s32)*(u8*)(slot + 0x11) - 1);
 }
 }
 
@@ -337,7 +337,7 @@ BOOL PartInfo_GetEnhanceDefectTexture(void) {
 
 // 0x80116860
 s32 PartInfo_PlayerNeedsMoreRanks(void) {
-    return lbl_805FB24D == 0;
+    return gPartInfoRankAllowed == 0;
 }
 
 // 0x8021DA80

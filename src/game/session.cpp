@@ -539,7 +539,7 @@ void Lightning_DisplacePath(u8* obj, s32 a, s32 b, f32 f);  // 0x801BC970
 
 void Trail_SmoothPoints(u8* obj, f32 t);                               // 0x801BD828
 
-void  fn_801DFB58(u8* cmd, s32 mode);                              // 0x801DFB58
+void  NetScriptCall_Execute(u8* cmd, s32 mode);                              // 0x801DFB58
 
 void  fn_8012AAD8(void* world);                                    // 0x8012AAD8
 
@@ -633,7 +633,7 @@ extern u8  lbl_805FAE71;               // 0x805FAE71
 
 extern u8  lbl_805FAE78[];             // 0x805FAE78 (timer)
 
-extern u8  lbl_805FB2F3;               // 0x805FB2F3
+extern u8  gWorldDrawEnabled;               // 0x805FB2F3
 
 extern u8  gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
 
@@ -729,7 +729,7 @@ extern u8         lbl_80348AF0[];   // 0x80348AF0 (hex text of the 32x32 film du
 
 extern u8         lbl_80348EF8[];   // 0x80348EF8
 
-extern s32        lbl_80376008[];   // 0x80376008 (random generator index table)
+extern s32        gLaggedFibonacciNextIndex[];   // 0x80376008 (random generator index table)
 
 extern s32        lbl_80376084[];   // 0x80376084 (random generator index table)
 
@@ -769,7 +769,7 @@ extern u8 gLightFogSettings[];                                       // 0x8040D5
 void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);             // 0x8015A2E8
 
 extern "C" {
-u8*  fn_8015A210(u8* p, s32 a, s32* out, s32 b);             // 0x8015A210
+u8*  Image_GetLinearLevel(u8* p, s32 a, s32* out, s32 b);             // 0x8015A210
 
 void   Ribbon_Render(u8* res);                                     // 0x8010AA0C
 
@@ -1268,7 +1268,7 @@ static void FontQueueGlyph(u8* table, u8* g, s32 x, s32 y, s32 tag) {
 
 // True when the network driver exists, is active (gNetActive and gNetEnabled) and its virtual
 // slot 0x34 reports ready.
-static BOOL MoviePlayerReady(void) {
+static BOOL Net_IsDriverReady(void) {
     if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
         typedef BOOL (*Fn)(void*);
         return (*(Fn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0;
@@ -1429,7 +1429,7 @@ void fn_80009BE0(void) {
 void GameSession_DrawWorld(void) {
     u8* sets = gGameSession + 0x20;
     u8* view;
-    if (sWorldReady != 0 && lbl_805FB2F3 != 0) {
+    if (sWorldReady != 0 && gWorldDrawEnabled != 0) {
         if (gViewMatrixMode != 1) {
             f32 m[3][4];
             gViewMatrixMode = 1;
@@ -1622,12 +1622,12 @@ s32 Game_AdjustPauseCounter(u8* p, s32 up, s32 unused, s32 which) {
 
 // 0x8000B0E4
 // Pushes a 0x18-byte command record onto the ring buffer (head +0x5C, tail +0x60, capacity +0x64,
-// records at +0x68) when the movie player is ready; otherwise hands it to fn_801DFB58(cmd, 2).
+// records at +0x68) when the movie player is ready; otherwise hands it to NetScriptCall_Execute(cmd, 2).
 // On success switches the state at +0x18 to 8 (flag +0x50). Returns 1 when queued.
-s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
+s32 NetScriptCall_Queue(u8* q, u8* cmd) {
     s32 queued = 0;
     if (cmd == NULL) return 0;
-    if (MoviePlayerReady()) {
+    if (Net_IsDriverReady()) {
         if (NetDriver_IsServerOrOffline()) {
             s32 pushed = 0;
             if (cmd != NULL) {
@@ -1674,7 +1674,7 @@ s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
                 queued = 1;
             }
         } else {
-            fn_801DFB58(cmd, 2);
+            NetScriptCall_Execute(cmd, 2);
         }
     }
     return queued;
@@ -1718,7 +1718,7 @@ void MovieHandOff_Update(u8* s) {
         u8 cmd[0x18];
         while (!HandoffQueueEmpty(s)) {
             if (HandoffQueuePop(s, cmd)) {
-                fn_801DFB58(cmd, 1);
+                NetScriptCall_Execute(cmd, 1);
                 *(s32*)(s + 0x130) += 1;
                 *(s32*)(s + 0x134) += 1;
             } else {
@@ -2415,8 +2415,8 @@ void FilmDustEffect(u8* arg0, u8* arg1) {
             u32 r[5];
             for (s32 k = 0; k < 5; k++) {
                 u32 i = st[31];
-                st[31] = (u32)lbl_80376008[i];
-                st[lbl_80376008[i]] += st[lbl_80376084[i]];
+                st[31] = (u32)gLaggedFibonacciNextIndex[i];
+                st[gLaggedFibonacciNextIndex[i]] += st[lbl_80376084[i]];
                 r[k] = st[st[31]];
             }
             u32 a = r[0], b = r[1], c = r[2], d = r[3], e = r[4];
@@ -2481,7 +2481,7 @@ void FilmDustEffect(u8* arg0, u8* arg1) {
 void FilmGrain_FillNoise(u8* arg0, u8* arg1) {
     s32 stride = 0;
     u8* tex = arg1 + (*(u32*)(arg1 + 0x24) << 5) + 0x28;
-    u8* row = fn_8015A210(tex, 0, &stride, 6);
+    u8* row = Image_GetLinearLevel(tex, 0, &stride, 6);
     s32 i;
     s32 k;
 
@@ -4347,17 +4347,17 @@ void        fn_801F5E4C(void* a, s32 b);                                        
 
 extern u32 gEventQueueCodes[];          // 0x804DD140 (sorted queue, 10 entries)
 
-extern u8  lbl_804DD168[];          // 0x804DD168 (queue lock object)
+extern u8  gEventQueueLock[];          // 0x804DD168 (queue lock object)
 
 extern s32 gEventQueueCount;            // 0x805FB950 (queue count)
 
-extern s32 lbl_805FB954;            // 0x805FB954
+extern s32 gEventQueueFrontChanged;            // 0x805FB954
 
-extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
+extern s32 gEventQueueSerial;            // 0x805FB958 (queue serial)
 
 extern s32 gNetShutdownRequested;            // 0x805FB9A8
 
-extern u32 lbl_805FB9F0;            // 0x805FB9F0
+extern u32 gEventQueueInvalidCode;            // 0x805FB9F0
 
 
 extern f32  lbl_80600020;          // 0x80600020 (0.0f)
@@ -4827,8 +4827,8 @@ extern "C" void fn_8010FA48(void) {}
 
 // 0x8012AAD8
 extern "C" void fn_8012AAD8(void*) {
-    if (lbl_805FB2F3 != 0) return;
-    lbl_805FB2F3 = 1;
+    if (gWorldDrawEnabled != 0) return;
+    gWorldDrawEnabled = 1;
     fn_8010FA48();
 }
 
@@ -6571,13 +6571,13 @@ extern "C" f32 Game_GetTimeScale(void) {
 extern "C" {
 // 0x801F2C10
 // Inserts a key into the sorted queue (max 10 entries, ordered by byte 2 of the key, then tagged with a serial in
-// the low byte). Returns the stored entry, or lbl_805FB9F0 if the queue is full.
+// the low byte). Returns the stored entry, or gEventQueueInvalidCode if the queue is full.
 u32 EventQueue_InsertSorted(u32 key) {
-    fn_801F5E4C(lbl_804DD168, 0);
+    fn_801F5E4C(gEventQueueLock, 0);
     s32 n = gEventQueueCount;
     if ((u32)n == 0xa) {
-        fn_801F5E48(lbl_804DD168, 0);
-        return lbl_805FB9F0;
+        fn_801F5E48(gEventQueueLock, 0);
+        return gEventQueueInvalidCode;
     }
     s32 idx = n;
     u32 prio = (key >> 16) & 0xff;
@@ -6597,11 +6597,11 @@ u32 EventQueue_InsertSorted(u32 key) {
     for (s32 i = n; i > idx; i--) {
         gEventQueueCodes[i] = gEventQueueCodes[i - 1];
     }
-    u32 serial = (u32)(lbl_805FB958 + 1) & 0xff;
-    lbl_805FB958 = (s32)serial;
+    u32 serial = (u32)(gEventQueueSerial + 1) & 0xff;
+    gEventQueueSerial = (s32)serial;
     gEventQueueCodes[idx] = key | serial;
     if (idx == 0) {
-        lbl_805FB954 = 1;
+        gEventQueueFrontChanged = 1;
     }
     u32 e = gEventQueueCodes[idx];
     u32 k = 0xffffffffu;
@@ -6612,7 +6612,7 @@ u32 EventQueue_InsertSorted(u32 key) {
     if (k & 4) {
         gNetShutdownRequested = 1;
     }
-    fn_801F5E48(lbl_804DD168, 0);
+    fn_801F5E48(gEventQueueLock, 0);
     return gEventQueueCodes[idx];
 }
 }
@@ -6745,7 +6745,7 @@ extern "C" {
 // Sets the shared handle to -1, initializes the three global objects inside lbl_804FB718 and registers
 // their destructors.
 void fn_801F5CAC(void) {
-    lbl_805FB9F0 = (u32)-1;
+    gEventQueueInvalidCode = (u32)-1;
     fn_80146EEC(lbl_804FB718 + 0x10);
     __register_global_object(lbl_804FB718 + 0x10, (void (*)(void*))fn_801F5D34, lbl_804FB718);
     fn_80146FB8(lbl_804FB718 + 0xD4);

@@ -165,7 +165,7 @@ static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     *(s32*)(gSgDrawStats + 0x20) += 1;
 }
 
-void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
+void Sg_QueueModel(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     PortModModelsQueued(arg0);
     if (!PortModLevelHidden(arg0)) QueueItem(arg0, arg1, arg2, farg0);
     for (int n = 0; u8* copy = PortModLevelCopy(arg0, &n);) QueueItem(copy, arg1, arg2, farg0);

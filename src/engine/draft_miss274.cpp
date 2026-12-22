@@ -30,7 +30,7 @@ extern "C" {
 // an angle (+0x14/+0x18 = angle, cos(angle)). The current values are at +0x78 (colour), +0xA4 (intensity)
 // and +0xB4 (angle); the previous ones at +0x68, +0xA0, +0xB0. When the timer runs out, new random targets
 // are picked from the base value +/- the spread; until then the values follow a cosine ease between them.
-void fn_801D9B34(u8* arg0, f32 farg0) {
+void LightFlicker_Update(u8* arg0, f32 farg0) {
     f32 duration = *(f32*)(arg0 + 0xBC);
     if (!(duration > 0.0f)) return;
 

@@ -83,7 +83,7 @@ extern u8   lbl_803F103C[];         // 0x803F103C (global object)
 
 extern u8   lbl_803F2298[];         // 0x803F2298 (own friend code, dashed)
 
-extern s32  lbl_805FAE8C;           // 0x805FAE8C
+extern s32  gQuitToMainMenuRequested;           // 0x805FAE8C
 
 extern s32  gFriendCodeDigitCount;           // 0x805FB338 (typed digit count)
 
@@ -323,7 +323,7 @@ void FriendListInit(void) {
     OSLockMutex(gConnectionLock);
     gConnectionNesting += 1;
     if (AlertGetLastError() != 0xF5F0817Au) {
-        lbl_805FAE8C = 0;
+        gQuitToMainMenuRequested = 0;
         lbl_805FB364 = 1;
         gMatchupRequestPending = 0;
         gFriendListIndex = 0;

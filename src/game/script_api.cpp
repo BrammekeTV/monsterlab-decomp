@@ -52,7 +52,7 @@ s32 WorldGetPhase(void*);  // 0x800D83A8
 
 void  Character_ShowNodePrompt(void* c, int animate);
 
-void  fn_80044F20(void);
+void  ExplorationHud_ResetPartSlots(void);
 
 BOOL CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 
@@ -349,7 +349,7 @@ s32 UISetTexture(u8* el, s32 tex);                              // 0x801A11FC
 
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 
-s32 fn_800508D0(void);                                          // 0x800508D0
+s32 GetConversationNameId(void);                                          // 0x800508D0
 
 void ConversationAimCamera(void);                                         // 0x800508EC
 
@@ -373,7 +373,7 @@ void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                            
 
 void*  FSM_Fixup(void* p);                                          // 0x801BC574
 
-extern u8   lbl_805FB1A4[];         // 0x805FB1A4 ([0] != 0: camera frozen)
+extern u8   gCameraControlFlags[];         // 0x805FB1A4 ([0] != 0: camera frozen)
 }
 
 extern void* gLab;                      // 0x805FBBC8
@@ -573,11 +573,11 @@ void   LimbPlayReaction(void* limb, u8* reaction, BOOL special);      // 0x8004F
 
 void   ReactionBuildHit(void* round, u8* out, s32 side);              // 0x80214F5C
 
-s32    MoviePlayer_QueueCommand(u8* camera, u8* movieArgs);                        // 0x8000B0E4
+s32    NetScriptCall_Queue(u8* camera, u8* movieArgs);                        // 0x8000B0E4
 
-void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DFAC0
+void   NetScriptCall_Init(u8* out, s32 a, s32 b);                            // 0x801DFAC0
 
-s32    fn_801DFAE0(void);                                             // 0x801DFAE0
+s32    NetScriptCall_GetMode(void);                                             // 0x801DFAE0
 
 extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
 }
@@ -806,7 +806,7 @@ extern u8  gLastRandomRoll[];        // 0x805FB1E8 (last random roll)
 
 extern u8  gIsPlaytest[];        // 0x805FB1F4 (playtest flag)
 
-extern s32 lbl_805FB1D4;
+extern s32 gSkipRenderFrames;
 
 extern "C" s32 ChallengeTakeCountdownFlag(void);
 
@@ -816,7 +816,7 @@ extern "C" s32 EventTargetList_Add(u32, u32);
 
 extern "C" s32 WiiSelector_IsActive(void);
 
-extern "C" u32 fn_8004936C(void);
+extern "C" u32 CombatHud_CanFieldRepair(void);
 
 extern "C" void CameraSetFov(void*, f32);
 
@@ -842,7 +842,7 @@ extern "C" void ParticleEffectMgr_DetachAll(u8*);
 
 extern u8* gBattleScene;
 
-extern f32 lbl_805FB300;
+extern f32 gCharacterPerformanceCap;
 
 extern f32 lbl_805FEB68;
 
@@ -852,7 +852,7 @@ extern s32 gAudioOverride;
 
 extern s32 gSaveContinueSlot;
 extern s32 gSaveCurrentSlot;
-extern s32 lbl_805FB02C;
+extern s32 gCurrentTutorialConversation;
 extern s32 gInputGate;
 extern s32 gScriptResultRegister;
 extern s32 lbl_805FB420;
@@ -1453,7 +1453,7 @@ void* GetTHIS(void* a0) {
 // (when NetDriver_IsServerOrOffline) builds a movie request for the PlayMovie script function and hands it to
 // the camera object.
 void PlayMovie(u32 /*0x11*/ a0) {
-    switch (fn_801DFAE0()) {
+    switch (NetScriptCall_GetMode()) {
     case 0:
         QueueMovie(GetText((s32)a0), 0);
         return;
@@ -1463,8 +1463,8 @@ void PlayMovie(u32 /*0x11*/ a0) {
             if (gPlayMovieScriptIndex == 0) {
                 gPlayMovieScriptIndex = fn_801DC9B0((void*)(uintptr_t)kHashPlayMovie);
             }
-            fn_801DFAC0(request, gPlayMovieScriptIndex, (s32)a0);
-            MoviePlayer_QueueCommand(gScriptCtx, request);
+            NetScriptCall_Init(request, gPlayMovieScriptIndex, (s32)a0);
+            NetScriptCall_Queue(gScriptCtx, request);
         }
         return;
     }
@@ -1472,7 +1472,7 @@ void PlayMovie(u32 /*0x11*/ a0) {
 }
 
 // 0x800E7860
-void SkipFrameRender(s32 a3) { lbl_805FB1D4 = a3; }
+void SkipFrameRender(s32 a3) { gSkipRenderFrames = a3; }
 
 extern "C" {
 // 0x800E7868
@@ -3021,14 +3021,14 @@ u32 GetLastMatTypeHit(void* a3) {
 
 // 0x800EF844
 void SetCharacterPerformanceCapToDefault(void) {
-    lbl_805FB300 = lbl_805FEB68;
+    gCharacterPerformanceCap = lbl_805FEB68;
 }
 
 // 0x800EF850
 void SetCharacterPerformanceCap(f32 f1) {
     if (f1 < lbl_805FEB48) f1 = lbl_805FEB48;
     if (f1 > *(f32*)lbl_805FEB6C) f1 = *(f32*)lbl_805FEB6C;
-    lbl_805FB300 = f1;
+    gCharacterPerformanceCap = f1;
 }
 
 // 0x800EF878
@@ -3302,7 +3302,7 @@ void ExplorationPreInit(u32 /*0x4A*/ a0) {
 // Exploration start: commits the queued area, enables every junction at a path junction, and when
 // the player is an animated character prepares the monster party (full health) and idle animation.
 void ExplorationInit(void) {
-    fn_80044F20();
+    ExplorationHud_ResetPartSlots();
     if (gSaveSystem != NULL) {
         s32 queued = *(s32*)(gSaveSystem + 0x104);
         if (queued != -1) {
@@ -3629,7 +3629,7 @@ s32 PartHasEnhancement(s32 a0) {
 
 // 0x800F4558
 s32 CanDoFieldRepair(void) {
-    return fn_8004936C();
+    return CombatHud_CanFieldRepair();
 }
 
 // Save and journal wrappers.
@@ -3954,7 +3954,7 @@ void SetPlayerAvatarRenderFlag(u32 a0) {
 // 0x800F7808
 // Script callback (type 0x67): freezes the camera when a0 > 0 (signed).
 void FreezeCamera(u32 a0) {
-    lbl_805FB1A4[0] = (s32)a0 > 0;
+    gCameraControlFlags[0] = (s32)a0 > 0;
 }
 
 // 0x800F781C
@@ -3998,7 +3998,7 @@ void Wii_PlayConversationIntro(BOOL a0) {
         memcpy(tbl, lbl_80347E10, 0x58);
         s32 row = 0xD;
         for (s32 i = 0; i < 0xB;) {
-            if ((u32)tbl[i * 2] == (u32)fn_800508D0()) {
+            if ((u32)tbl[i * 2] == (u32)GetConversationNameId()) {
                 row = tbl[i * 2 + 1];
                 break;
             }
@@ -4809,7 +4809,7 @@ u32 IsCombatTutorialActive(void) {
 
 // 0x801036D0
 u32 IsCurrentTutorialConversation(s32 a3) {
-    return a3 == lbl_805FB02C;
+    return a3 == gCurrentTutorialConversation;
 }
 
 extern "C" {
@@ -4852,7 +4852,7 @@ void PlayAnimByIDLoop(void* a0, u32 a1) {
 
 // 0x801038E0
 void SetCurrentTutorialConversation(s32 a3) {
-    lbl_805FB02C = a3;
+    gCurrentTutorialConversation = a3;
 }
 
 // 0x801038F4
@@ -6380,7 +6380,7 @@ extern s32  gNetEnabled;
 
 extern void* gNetDriver;
 
-extern s32  lbl_805F9688;
+extern s32  gNetScriptCallMode;
 
 u32   AlertGetLastError(void);                                  // 0x801D3F3C
 
@@ -6432,33 +6432,33 @@ extern u8   gEventQueueCodes[];         // 0x804DD140 (network manager block)
 
 extern u8   gNetReceiveRing[];         // 0x804EC590 (received packet ring)
 
-extern s32  lbl_805F97F8;           // 0x805F97F8
+extern s32  gNetSendSequence;           // 0x805F97F8
 
-extern s32  lbl_805F97FC;           // 0x805F97FC
+extern s32  gNetExpectedSequence;           // 0x805F97FC
 
 extern f32  gEventMgrTimeStep;           // 0x805FB91C
 
 extern s32  gEventQueueCount;           // 0x805FB950
 
-extern s32  lbl_805FB954;           // 0x805FB954
+extern s32  gEventQueueFrontChanged;           // 0x805FB954
 
-extern s32  lbl_805FB958;           // 0x805FB958
+extern s32  gEventQueueSerial;           // 0x805FB958
 
 extern u8*  gNetCurrentPacket;           // 0x805FB95C
 
 extern void* gNetCurrentTarget;          // 0x805FB968
 
-extern u32  lbl_805FB96C;           // 0x805FB96C
+extern u32  gNetEmptyPacketsSkipped;           // 0x805FB96C
 
-extern s32  lbl_805FB980;           // 0x805FB980
+extern s32  gNetPacketsReceived;           // 0x805FB980
 
 extern s32  lbl_805FB984;           // 0x805FB984
 
-extern s32  lbl_805FB988;           // 0x805FB988
+extern s32  gNetBytesReceived;           // 0x805FB988
 
 extern s32  lbl_805FB98C;           // 0x805FB98C
 
-extern s32  lbl_805FB990;           // 0x805FB990
+extern s32  gNetAckCount;           // 0x805FB990
 
 extern s32  gNetThrottled;           // 0x805FB994
 
@@ -6468,21 +6468,21 @@ extern s32  lbl_805FB9AC;           // 0x805FB9AC
 
 extern u32  gEventPostCurrentSize;           // 0x805FB9B0
 
-extern u32  lbl_805FB9B4;           // 0x805FB9B4
+extern u32  gEventReceiveCurrentSize;           // 0x805FB9B4
 
 extern s32  gEventPostTotalSize;           // 0x805FB9B8
 
-extern u32  lbl_805FB9BC;           // 0x805FB9BC
+extern u32  gEventReceiveTotalSize;           // 0x805FB9BC
 
 extern u32  gEventPostPeakSize;           // 0x805FB9C0
 
-extern u32  lbl_805FB9C4;           // 0x805FB9C4
+extern u32  gEventReceivePeakSize;           // 0x805FB9C4
 
 extern u32  lbl_805FB9C8;           // 0x805FB9C8
 
 extern u32  lbl_805FB9CC;           // 0x805FB9CC
 
-extern s32  lbl_805FB9D4;           // 0x805FB9D4
+extern s32  gNetDispatchResumeIndex;           // 0x805FB9D4
 
 extern s32  gLockDepth;           // 0x805FB9D8
 
@@ -6490,9 +6490,9 @@ extern u32  lbl_805FB9DC;           // 0x805FB9DC
 
 extern u8   lbl_805FB9E0[];         // 0x805FB9E0 (byte flag)
 
-extern u32  lbl_805FB9E4;           // 0x805FB9E4
+extern u32  gNetSendsThisSecond;           // 0x805FB9E4
 
-extern s32  lbl_805FB9E8;           // 0x805FB9E8
+extern s32  gNetSendSecondStart;           // 0x805FB9E8
 
 extern s32  lbl_805FB9F4;           // 0x805FB9F4
 
@@ -6904,7 +6904,7 @@ extern "C" void* fn_801DB194(u8* a3) {
 
 // 0x801DFAC0
 // Stores a4 at +0x0, a5 at +0x4, +0x8, +0xC and +0x10, and 0 at +0x14.
-extern "C" void fn_801DFAC0(u8* a3, s32 a4, s32 a5) {
+extern "C" void NetScriptCall_Init(u8* a3, s32 a4, s32 a5) {
     *(s32*)(a3 + 0x0) = a4;
     *(s32*)(a3 + 0x4) = a5;
     *(s32*)(a3 + 0x8) = a5;
@@ -6915,8 +6915,8 @@ extern "C" void fn_801DFAC0(u8* a3, s32 a4, s32 a5) {
 
 extern "C" {
 // 0x801DFAE0
-// Returns lbl_805F9688 while the movie player is active and its virtual 0x34 reports ready.
-s32 fn_801DFAE0(void) {
+// Returns gNetScriptCallMode while the movie player is active and its virtual 0x34 reports ready.
+s32 NetScriptCall_GetMode(void) {
     s32 active = 0;
     u8* obj;
 
@@ -6927,7 +6927,7 @@ s32 fn_801DFAE0(void) {
         }
     }
     if (active != 0) {
-        return lbl_805F9688;
+        return gNetScriptCallMode;
     }
     return 0;
 }
@@ -6958,17 +6958,17 @@ void Net_Init(void) {
     fn_801F5E44();
     ((void (*)(void*, const void*, s32))fn_801F5E3C)(net + 0x28, gStrNetErrorManager, 1);
     gEventQueueCount = 0;
-    lbl_805FB954 = 0;
-    lbl_805FB958 = 0;
-    lbl_805FB980 = 0;
+    gEventQueueFrontChanged = 0;
+    gEventQueueSerial = 0;
+    gNetPacketsReceived = 0;
     lbl_805FB984 = 0;
-    lbl_805FB988 = 0;
+    gNetBytesReceived = 0;
     lbl_805FB98C = 0;
     gNetActive = 1;
-    lbl_805FB990 = 0;
+    gNetAckCount = 0;
     gNetCurrentPacket = NULL;
-    lbl_805F97F8 = 1;
-    lbl_805F97FC = 1;
+    gNetSendSequence = 1;
+    gNetExpectedSequence = 1;
     ((void (*)(void*, const void*, s32))fn_801F5E3C)(sema + 0x3C4, gStrCreatedGameTrackerSema, 1);
     *(s32*)(sema + 0x3C0) = 0;
     fn_801F5E4C(sema + 0x3C4, 0);
@@ -7013,14 +7013,14 @@ void Net_Init(void) {
         }
     }
     lbl_805FB9AC = 0;
-    lbl_805FB96C = 0;
-    lbl_805FB9D4 = 0;
+    gNetEmptyPacketsSkipped = 0;
+    gNetDispatchResumeIndex = 0;
     gEventPostCurrentSize = 0;
-    lbl_805FB9B4 = 0;
+    gEventReceiveCurrentSize = 0;
     gEventPostTotalSize = 0;
-    lbl_805FB9BC = 0;
+    gEventReceiveTotalSize = 0;
     gEventPostPeakSize = 0;
-    lbl_805FB9C4 = 0;
+    gEventReceivePeakSize = 0;
     lbl_805FB9C8 = 0;
     lbl_805FB9CC = 0;
     u8* ringB = base - 0x1B7C;
@@ -7036,8 +7036,8 @@ void Net_Init(void) {
     *(s32*)(ringA + 0x10) = 0;
     gNetThrottled = 0;
     lbl_805FB9DC = 0;
-    lbl_805FB9E4 = 0;
-    lbl_805FB9E8 = (s32)gEventMgrTimeStep;
+    gNetSendsThisSecond = 0;
+    gNetSendSecondStart = (s32)gEventMgrTimeStep;
     *(u8*)misc = 0;
     *(u8*)(misc + 0x80) = 0;
     *(s32*)(misc + 0x98) = 0;

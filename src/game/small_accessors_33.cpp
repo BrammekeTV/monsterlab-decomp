@@ -13,7 +13,7 @@ extern u8   gFaderInitialized;
 extern u8*  gEventTargetList;
 extern u8   lbl_805FB1A0;
 extern u8   gSpecialCameraSlerping;
-extern u8   lbl_805FB1A4[];
+extern u8   gCameraControlFlags[];
 
 extern f32  lbl_805FE4B8;
 extern "C" u8   sDisplayFps[];
@@ -44,7 +44,7 @@ extern "C" u32 FriendCode_IsVerified(void) { return gFriendCodeVerified == 1; }
 extern "C" u32 fn_801F581C(void) { return lbl_805FB9E0[0] == 1; }
 
 // 0x801D659C
-extern "C" void fn_801D659C(void) {
+extern "C" void Fader_Shutdown(void) {
     if (gFaderInitialized == 0) return;
     gFaderInitialized = 0;
 }
@@ -64,15 +64,15 @@ extern "C" void fn_800DD8A0(u8* a3) {
     lbl_805FB1A0 = 0;
 }
 
-// The byte at +1 of the cell lbl_805FB1A4: set (returning the cell) and get.
+// The byte at +1 of the cell gCameraControlFlags: set (returning the cell) and get.
 // 0x800DD3BC
 extern "C" u8* fn_800DD3BC(s32 a3, s32 a4) {
-    lbl_805FB1A4[1] = (u8)a4;
-    return lbl_805FB1A4;
+    gCameraControlFlags[1] = (u8)a4;
+    return gCameraControlFlags;
 }
 
 // 0x800DD3C8
-extern "C" u32 fn_800DD3C8(void) { return lbl_805FB1A4[1]; }
+extern "C" u32 fn_800DD3C8(void) { return gCameraControlFlags[1]; }
 
 // 0x800CAAC4
 extern "C" void fn_800CAAC4(u8* a3) {

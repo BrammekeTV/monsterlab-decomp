@@ -20,11 +20,11 @@ s32 IdNameRecord_Reset(void* h);                                    // 0x801098D
 
 s32 fn_80109A0C(void* h);                                    // 0x80109A0C
 
-extern u8* lbl_805FB298;        // 0x805FB298
+extern u8* gPartsBookEnhancementImage;        // 0x805FB298
 
-extern u8* lbl_805FB29C;        // 0x805FB29C
+extern u8* gPartsBookDefectImage;        // 0x805FB29C
 
-extern u8* lbl_805FB2A0;        // 0x805FB2A0
+extern u8* gPartsBookInstalledImage;        // 0x805FB2A0
 }
 
 extern "C" {
@@ -33,9 +33,9 @@ extern "C" {
 void PartsBook_Close(u8* arg0) {
     s32 i;
     u8* rec = arg0;
-    lbl_805FB298 = NULL;
-    lbl_805FB29C = NULL;
-    lbl_805FB2A0 = NULL;
+    gPartsBookEnhancementImage = NULL;
+    gPartsBookDefectImage = NULL;
+    gPartsBookInstalledImage = NULL;
     for (i = 0; i < *(s32*)(arg0 + 0x25A4); i++) {
         u8* t;
         void* h;
@@ -148,7 +148,7 @@ u8* PartsBook_RemoveCurrentPart(u8* arg0) {
 extern "C" {
 void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
 
-extern u8  lbl_805FB2A4[];       // 0x805FB2A4 (byte flag)
+extern u8  gPartsBookTextureLoaded[];       // 0x805FB2A4 (byte flag)
 }
 
 extern "C" {
@@ -178,7 +178,7 @@ void PartsBook_Open(u8* arg0, s32 arg_sp0) {
     }
     *(s32*)(arg0 + 0x8) = 5;
     *(s32*)(arg0 + 0x25A0) = 0;
-    lbl_805FB2A4[0] = 0;
+    gPartsBookTextureLoaded[0] = 0;
     *(s32*)(arg0 + 0x2DE4) = -1;
 }
 }

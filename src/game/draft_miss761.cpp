@@ -16,10 +16,10 @@ extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 extern u8*  lbl_805FB018;           // 0x805FB018
 extern u8* gStoredFighterA;          // 0x805FB01C
 extern u8* gStoredFighterB;          // 0x805FB020
-extern u8   lbl_805FB024;           // 0x805FB024
-extern u8   lbl_805FB025;           // 0x805FB025
+extern u8   gStoredFightersReapplied;           // 0x805FB024
+extern u8   gStoredFightersSetUp;           // 0x805FB025
 extern s32  gNextCombatType;           // 0x805FB028
-extern s32  lbl_805FB02C;           // 0x805FB02C
+extern s32  gCurrentTutorialConversation;           // 0x805FB02C
 extern u8   gIsBossFight;           // 0x805FB030
 extern s32  gCombatPartZonesRequested;           // 0x805FB034
 extern s32  gCombatPartZonesExpected;           // 0x805FB038 (number of combat part zones)
@@ -58,10 +58,10 @@ u8* CombatContext_Delete(u8* p, s32 del) {
     gCombatContext = NULL;
     (*(void**)&gStoredFighterA) = NULL;
     (*(void**)&gStoredFighterB) = NULL;
-    lbl_805FB024 = 0;
-    lbl_805FB025 = 0;
+    gStoredFightersReapplied = 0;
+    gStoredFightersSetUp = 0;
     gNextCombatType = 0;
-    lbl_805FB02C = 0;
+    gCurrentTutorialConversation = 0;
     gIsBossFight = 0;
     for (s32 i = 0; i < gCombatPartZonesExpected; i++) gCombatPartZoneLoaded[i] = 0;
     gCombatPartZonesExpected = 0;

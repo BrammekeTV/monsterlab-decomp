@@ -25,7 +25,7 @@ s32   GetObj_54_801DA780(u8* a3);                                       // 0x801
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
 s32   fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
 s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
-void  fn_80202E24(s32 chan, s32 result);                         // 0x80202E24
+void  Audio_WpadSpeakerPlayCallback(s32 chan, s32 result);                         // 0x80202E24
 s32   InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg); // 0x801EA7F8
 s32   InterpolateVector3Task_Update_LERP(u8* task, void* arg);     // 0x801EA134
 
@@ -42,9 +42,9 @@ extern s32    gTextTagCount;             // 0x805F9738 (text tag table count)
 extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
 extern void*  gUiRenderModule;             // 0x805FB658 (global render object)
 extern s32    lbl_805FB8E4;             // 0x805FB8E4
-extern s32    lbl_805FBAC8;             // 0x805FBAC8
-extern void*  lbl_805FBACC;             // 0x805FBACC
-extern s32    lbl_805FBAD0;             // 0x805FBAD0
+extern s32    gWpadSpeakerRetryDelay;             // 0x805FBAC8
+extern void*  gWpadSpeakerRetryCallback;             // 0x805FBACC
+extern s32    gWpadSpeakerRetryCommand;             // 0x805FBAD0
 }
 
 static const f32 kInv255 = 0.003921569f;

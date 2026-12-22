@@ -92,7 +92,7 @@ void      DefaultLight_Release(void);
 
 void      TextureCache_Release(void);
 
-void      fn_8017630C(void);
+void      SgPassRecords_Destroy(void);
 
 void      fn_80183F60(void);
 
@@ -373,7 +373,7 @@ void SgShutdown(void) {
     DefaultLight_Release();
     fn_80183F60();
     fn_801736E8();
-    fn_8017630C();
+    SgPassRecords_Destroy();
     TextureCache_Release();
     fn_801704F4();
     fn_80184264();
@@ -1713,7 +1713,7 @@ void SgScene_BuildDrawArrays(u8* p, s32 b);
 
 void SgLights_SelectForRecords(u8* p);
 
-void fn_80171228(s32 a, s32 b, s32 c, f32 scale);
+void Sg_QueueModel(s32 a, s32 b, s32 c, f32 scale);
 
 void fn_8015428C(s32 a);                                          // 0x8015428C
 
@@ -2058,7 +2058,7 @@ void Sg_ResetPipelineState(void) {
 
 // 0x8017630C
 // Runs the two teardown helpers for the 0x8017Axxx / 0x80182Axx subsystem.
-void fn_8017630C(void) {
+void SgPassRecords_Destroy(void) {
     fn_8017A614();
     fn_80182AB8();
 }
@@ -2102,7 +2102,7 @@ void Sg_DrawWorldList(u8* arg0, s32 arg1) {
     SgLights_SelectForRecords(arg0);
     item = *(u8**)(arg0 + 0x5C);
     for (i = 0; i < *(s32*)(arg0 + 0x68); i++) {
-        fn_80171228(*(s32*)(item + 0x10), *(s32*)(item + 0x18), *(s32*)(arg0 + 0x58), *(f32*)(item + 0x14));
+        Sg_QueueModel(*(s32*)(item + 0x10), *(s32*)(item + 0x18), *(s32*)(arg0 + 0x58), *(f32*)(item + 0x14));
         item += 0x20;
     }
     (*(void (**)(void*, void*))(gSgMem + 0x10))(*(u8**)(arg0 + 0x5C), gSgMem);

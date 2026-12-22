@@ -1597,7 +1597,7 @@ extern f32 lbl_80347390[];           // 0x80347390
 
 extern f32 lbl_803473B0[];           // 0x803473B0
 
-extern u8 lbl_8035F7B8[];            // 0x8035F7B8 (vtable)
+extern u8 gStitchingVtable[];            // 0x8035F7B8 (vtable)
 
 extern u8 gCamera[];            // 0x8047C640 (camera)
 
@@ -2420,13 +2420,13 @@ void Stitching_TileGrid_Update(u8* arg0, u8* arg1, u8* arg2) {
 }
 
 // 0x800CE480
-// Constructor: base init (type 9), vtable lbl_8035F7B8, sub-objects at +0xA8/+0xF4/+0x2FFC/+0x3020,
+// Constructor: base init (type 9), vtable gStitchingVtable, sub-objects at +0xA8/+0xF4/+0x2FFC/+0x3020,
 // sets the camera FOV from atan(10 * tan(0.4636) / 70), then (difficulty permitting) picks a random
 // drift speed (+0x94, random sign) and a random timer (+0x98); otherwise +0x98 = 500.
 u8* Stitching_Construct(u8* arg0) {
     f32 lo, hi;
     ExperimentBase_Construct(arg0, 9);
-    *(void**)(arg0 + 0x4) = lbl_8035F7B8;
+    *(void**)(arg0 + 0x4) = gStitchingVtable;
     *(u8*)(arg0 + 0x90) = 0;
     *(f32*)(arg0 + 0x94) = 0.0f;
     *(f32*)(arg0 + 0x98) = 0.0f;
@@ -4235,7 +4235,7 @@ void fn_800CD41C(void) {
 // Builds an orientation from the direction vector v (normalised; the up vector (0,0,1), or (0,1,0) when
 // v is parallel to it): right = dir x up, up' = right x dir. Then stores the offset (right, dir, up')
 // applied to the descriptor's vector at descriptor(+0x5C)+0x1BC into obj+0x30..0x3C (w = 0).
-void fn_801CA004(u8* obj, const f32* v) {
+void ParticleEmitter_SetDirection(u8* obj, const f32* v) {
     f32 vx = v[0], vy = v[1], vz = v[2];
     f32 n2 = vz * vz + (vx * vx + vy * vy);
     f32 ux = 0.0f, uy = 0.0f, uz = 1.0f;

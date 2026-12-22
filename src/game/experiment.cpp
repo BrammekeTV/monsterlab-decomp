@@ -64,7 +64,7 @@ extern f32 lbl_805FD5DC;
 extern "C" {
 u8* Instructions_Construct(u8* p, void* a);
 
-f32 fn_801D8AD4(u8* p);
+f32 Camera_GetFov(u8* p);
 }
 
 extern "C++" u8* gTrackedActor;          // 0x805FB120
@@ -102,7 +102,7 @@ u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
     *(void**)(arg0 + 0x4) = lbl_8035A760;
     *(s32*)(arg0 + 0x68) = arg1;
     *(f32*)(arg0 + 0x6C) = lbl_805FD5D8;
-    *(f32*)(arg0 + 0x70) = fn_801D8AD4(gCamera);
+    *(f32*)(arg0 + 0x70) = Camera_GetFov(gCamera);
     *(f32*)(arg0 + 0x7C) = lbl_805FD5DC;
     *(f32*)(arg0 + 0x80) = lbl_805FD5DC;
     *(f32*)(arg0 + 0x84) = lbl_805FD5DC;

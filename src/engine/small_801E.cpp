@@ -18,7 +18,7 @@ s32     inflateEnd(void* strm);                                          // 0x80
 
 extern "C" int SysSprintf(char* buf, const char* fmt, ...);                         // 0x80142EF8
 
-extern u8  lbl_805FB894[];      // 0x805FB894 (fallback handler pointer for ScriptDispatchEngine)
+extern u8  gScriptFallbackDispatcher[];      // 0x805FB894 (fallback handler pointer for ScriptDispatchEngine)
 extern u8  gZlibStreamActive[];      // 0x805FB8C8 (zlib stream-active flag byte)
 extern s32 lbl_805FB8E8;        // 0x805FB8E8 (script func id)
 extern s32 lbl_805FB8EC;        // 0x805FB8EC (script func id)
@@ -48,10 +48,10 @@ void LevelVars_AddToFloat(u8* p, u32 idx, f32 delta) {
 
 // 0x801E0330
 // Dispatches a script call to the engine dispatcher; if that does not handle the signature,
-// forwards it to the fallback handler stored in lbl_805FB894 (when one is set).
-void fn_801E0330(s32 func, u32 sig, u32* args, u32* result) {
+// forwards it to the fallback handler stored in gScriptFallbackDispatcher (when one is set).
+void Script_Dispatch(s32 func, u32 sig, u32* args, u32* result) {
     if (!ScriptDispatchEngine(func, sig, args, result)) {
-        void* fallback = *(void**)lbl_805FB894;
+        void* fallback = *(void**)gScriptFallbackDispatcher;
         if (fallback) {
             ((void (*)(s32, u32, u32*, u32*))fallback)(func, sig, args, result);
         }
@@ -212,7 +212,7 @@ void RegisterInterpolateToNextWaypointTaskScripts(void) {
 // 0x801EB568
 // Fills a 0x28-byte record: three floats from v3 at +0, four from v4 at +0xC, the scalar f at +0x1C,
 // then the ints a at +0x20 and b at +0x24.
-void fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f) {
+void PauseAnim_Init(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f) {
     *(f32*)(p + 0x0)  = v3[0];
     *(f32*)(p + 0x4)  = v3[1];
     *(f32*)(p + 0x8)  = v3[2];

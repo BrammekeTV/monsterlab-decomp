@@ -8,7 +8,7 @@ extern "C" {
 
 extern u8  gGrowJuiceTentacleVtable[];       // object vtable
 
-extern f32 lbl_805FB168;         // mutable float global
+extern f32 gSawBladePowerFraction;         // mutable float global
 
 extern "C" {
 

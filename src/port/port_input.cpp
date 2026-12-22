@@ -818,7 +818,7 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
         *(f32*)(buf + 0x48) = 1.0f;     // dist: a metre from the sensor bar
         buf[0x5E] = 2;                  // dpd_valid_fg: both points seen
     }
-    // Twisting the remote (Ancient Puzzle turns the held piece by it, fn_801F6610: atan2 of the horizon):
+    // Twisting the remote (Ancient Puzzle turns the held piece by it, WiiInputHistory_GetRoll: atan2 of the horizon):
     // TILT_LEFT / TILT_RIGHT turn the horizon while A or B is held, and it is level again once both are let go.
     // The Stitch-O-Matic's staple turns three times as far as the remote (port_stitch.cpp) and is the same turned half round,
     // so there the twist stays where it is put: TWIST and TILT held turn it, a wheel notch steps it 7.5 degrees of

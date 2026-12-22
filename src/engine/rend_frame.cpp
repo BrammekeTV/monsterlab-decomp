@@ -7,7 +7,7 @@
 // buffer. (Inlined in RendBeginFrame and Rend_ApplyPendingRenderMode.)
 static inline void SetFilterAndViewport(void) {
     const u8* f = gCopyFilterPattern;
-    Bp(((u32)lbl_805FB504 << 2) | 0x41000000 | 0x4B9);
+    Bp(((u32)gRendDither << 2) | 0x41000000 | 0x4B9);
     Bp(0x11);
     Bp(f[0] | (f[1] << 4) | (f[2] << 8) | (f[3] << 12) | (f[4] << 16) | (f[5] << 20) | 0x01000000);
     Bp(f[6] | (f[7] << 4) | (f[8] << 8) | (f[9] << 12) | (f[10] << 16) | (f[11] << 20) | 0x02000000);
@@ -17,7 +17,7 @@ static inline void SetFilterAndViewport(void) {
     Bp(0x0F000000);
     Bp(0xFEFFFF00);
     Bp(0x0F000000);
-    gGXShadowWord = lbl_805FB500 | 0x40;
+    gGXShadowWord = gRendPixelFormat | 0x40;
     Bp((u32)gGXShadowWord | 0x43000000);
     gGXShadowFlags &= ~4;
 
@@ -118,7 +118,7 @@ extern "C" void RendBeginFrame(void) {
             sRendCurDL = 0;
         }
         sRendKeepDLs = 1;
-        lbl_805FB4E4 = next;
+        sRendKeptDLStart = next;
         sRendKeptDLCount = 0;
         sRendDLBalance = 0x11;
         OpenNextDL();

@@ -1,0 +1,188 @@
+# naming_103: names from reading the code/asm (old new  # evidence)
+lbl_805FBA94 gSoundLoadHandle  # handle returned by VoiceLoadShared for the sound file being loaded; the empty id of gSirLoader when none
+lbl_805FBA90 gSoundLoadBuffer  # 0x60000-byte buffer of that load
+lbl_805FBA8C gSoundLoadSoundId  # sound that waits for the load; compared with the id at +0xC of the voice records
+lbl_805FBAB4 gDvdDriveNotReady  # set each frame from gLastDvdDriveStatus (0..2 = ready); stream steps wait while it is set
+lbl_805F98C1 gMusicStreamFromDisc  # set: the music code keeps the file open and reads block by block with DVDReadAsync; clear: whole file in memory
+lbl_805FBB90 gDspBufferSize  # size of the DSP music buffer that is allocated and cleared
+lbl_805FBB94 gVoiceStreamBuffer  # 32-byte aligned address inside gVoiceStreamBufferRaw, used by MusicLoad
+lbl_805FBB98 gVoiceStreamBufferRaw  # 0x10020-byte allocation of MusicLoad
+lbl_805FBB9C gVoiceStreamBufferSize  # 0x10020, size of that allocation
+lbl_805F98E0 gMusicLoops  # written to the loop flag (+0xC) of the DSP header of the music, and passed on as "looped" to DspVoice_SetupFromHeader
+lbl_805FBAEC gMusicDuckSavedSfxScale  # gSfxVolumeScale from before the music was lowered
+lbl_805FBAF0 gMusicDuckSavedMasterVolume  # gMasterVolume from before the music was lowered
+lbl_805FBAC8 gWpadSpeakerRetryDelay  # frames until the speaker command is tried again (set to 5)
+lbl_805FBACC gWpadSpeakerRetryCallback  # callback passed to the repeated WPADControlSpeaker
+lbl_805FBAD0 gWpadSpeakerRetryCommand  # command passed to the repeated WPADControlSpeaker
+lbl_805FBA34 gHomeMenuOpen  # 1 around HomeMenu_RunLoop
+lbl_805FBBB1 gSfxPaused  # set by PauseSFX and SuspendSFX
+lbl_805F9410 gUITextSoundVoice  # voice started by the sound tag in a UI text, released by the next one
+fn_8020B1D4 Sound_ClearReverb  # Audio_ClearReverb on gAudio
+fn_802014D4 Audio_ClearReverb  # sets reverb preset 0 for a bus and clears its entry in the table at 0x8051E5F0
+fn_80204478 Bink_UseAxSound  # BinkSetSoundSystem with BinkOpenAX
+lbl_805FB7E1 gMemAllocDisabled  # while set every allocator returns 1 without allocating
+lbl_805FB7A0 gPoolAllocCounts  # per pool, raised by one for every allocation
+lbl_805FB96C gNetEmptyPacketsSkipped  # packets with only the 0x18-byte header dropped in a row; the 30th is sent anyway
+lbl_805FB990 gNetAckCount  # number of received sequence ranges to acknowledge; Net_FlushPackets sends one event 0x7E for each
+lbl_804FB698 gNetAckSequences  # those sequence numbers
+lbl_805F97F8 gNetSendSequence  # sequence number of the next packet, raised in Net_SubmitCurrentPacket
+lbl_805F97FC gNetExpectedSequence  # next sequence number Net_ReadPackets accepts
+lbl_805FB980 gNetPacketsReceived  # raised once per accepted packet
+lbl_805FB988 gNetBytesReceived  # raised by the size of each accepted packet
+lbl_805FB99C gNetTime  # time given to Net_Update; packets are stamped with it and resent 0.15 later
+lbl_805FB9D0 gNetDispatchHeld  # Net_DispatchPackets returns or breaks off while it is set
+lbl_805FB9D4 gNetDispatchResumeIndex  # event index where Net_DispatchPackets goes on after being held
+fn_801F5528 Net_HoldDispatch  # sets gNetDispatchHeld
+lbl_805FB9E4 gNetSendsThisSecond  # raised by WiiDriver_SendToPeers; Net_FlushPackets stops at 9
+lbl_805FB9E8 gNetSendSecondStart  # time at which gNetSendsThisSecond was cleared
+lbl_805FB9B4 gEventReceiveCurrentSize  # receive twin of gEventPostCurrentSize
+lbl_805FB9BC gEventReceiveTotalSize  # receive twin of gEventPostTotalSize
+lbl_805FB9C4 gEventReceivePeakSize  # receive twin of gEventPostPeakSize
+lbl_80386064 gEventPacketSizes  # size of the event types 0x5F..0x7F
+lbl_804DD168 gEventQueueLock  # lock of the event queue
+lbl_805FB954 gEventQueueFrontChanged  # set when an event becomes the first of the queue
+lbl_805FB958 gEventQueueSerial  # 8-bit serial number added to each queued code
+lbl_805FB9F0 gEventQueueInvalidCode  # -1, returned when the queue is full
+lbl_805FBB3C gNetThrottleTimeLeft  # counts down while gNetThrottled is set and players are connected; at 0 the connection-lost flag is raised
+lbl_805F9820 gNetMatchTimeLeft  # NetMatchTimer_Tick lowers it, -1 = not running
+lbl_80556AE0 gWiiDriverHeap  # heap of the four WiiDriverHeap functions
+lbl_805FB380 gWiiDriverInitDone  # set at the end of the driver thread's initialisation; WiiDriver_Update does nothing before it
+lbl_805FBB44 gWiiDriverPacketCount  # packets in gWiiDriverPacketRing, raised on receipt and lowered by WiiDriver_Receive
+lbl_805FBB4C gSocketInitResult  # result of SOInit
+lbl_805FBB50 gSocketStartupResult  # result of SOStartup
+lbl_805FBB58 gDwcErrorCode  # first output of DWC_GetLastErrorEx
+lbl_805FBB5C gDwcErrorType  # second output of DWC_GetLastErrorEx
+lbl_805FB374 gFriendsLoginFinished  # WiiDriver_LoginFriendsMatch waits for it; set by WiiDriver_OnLoginDone
+lbl_805FB36C gFriendsLoginSucceeded  # 1 when WiiDriver_OnLoginDone got result 0
+lbl_805FB440 gNetErrorType  # error type from the driver's GetErrorState slot; 3..7 pick the alert text
+lbl_805FB444 gNetErrorActive  # result of that slot
+lbl_805FB448 gNetErrorCode  # error code from that slot
+lbl_805FB44C gNetErrorShown  # returned by IsShowingError
+lbl_805FB454 gSpecialAlertBoxGone  # set by SpecialAlertBoxGone
+fn_80142468 NetError_IsActive  # returns gNetErrorActive
+fn_801420EC NetError_Init  # clears the same six values as NetError_ClearState; called by MultiPlayerInit
+lbl_805FB428 gInviteTimeLeft  # set by SetInviteTimeout, lowered in Matchup_UpdateTimers
+lbl_805FB3DD gCreaturePreviewActive  # 1 from CreaturePreview_Enter to CreaturePreview_Leave
+fn_8013E464 CreaturePreview_IsActive  # returns that flag
+lbl_805FB3F4 gMyMonsterEnergy  # set by SetMyMonsterEnergy
+lbl_805FB3F8 gMyMonsterAttack  # set by SetMyMonsterAttack
+lbl_805F90A0 gSelectedMPMonster  # index sent by TransmitMonster; SetCurrentMPMonster selects it again
+lbl_805F90A4 gMonsterSelectPreviewX  # position (+0x68) of the preview element, kept to restore it
+lbl_805F90A8 gMonsterSelectPreviewY  # the same at +0x6C
+lbl_805F90AC gMonsterSelectPreviewZ  # the same at +0x70
+lbl_805FB394 gInspectOpponentHideDelay  # three-frame countdown before the loading element is hidden
+lbl_805FAE8C gQuitToMainMenuRequested  # set by GameFlowQuitToMainMenu
+lbl_805FB500 gRendPixelFormat  # pixel format bits (0-2) of BP register 0x43
+lbl_805FB504 gRendDither  # argument of GXSetDither
+lbl_805FB508 gRendZFormat  # Z format bits (3-5) of BP register 0x43 for 16-bit Z
+lbl_805F9230 gRendProjectionIsPerspective  # 1 in the perspective setter, 0 in the orthographic one
+lbl_805FB4E4 sRendKeptDLStart  # ring index of the first kept display list
+fn_8014E2D8 Rend_StopKeepingDLs  # clears sRendKeepDLs
+lbl_805FB63C gScreenTextLineHeight  # line step for text at the bottom of the screen
+lbl_805FB640 gScreenTextCharWidth  # character width of the chosen font; x = width * 8
+lbl_805FB644 gScreenTextCharHeight  # character height of the chosen font; y = height * 4
+fn_8016DAE8 ScreenText_ResetColor  # colour back to -1 (white)
+lbl_805FB7FC gFaderDisabled  # Fader_Start, Fader_Update and Fader_Draw do nothing while it is 1
+fn_801D65B4 Fader_Disable  # sets that flag
+fn_801D65C0 Fader_Enable  # clears that flag
+lbl_805FB228 gTextureLoadInProgress  # set when SirLoad is started, cleared when the texture is done
+lbl_805FB478 gDvdStreamWindowOwner  # stream whose data is in the shared window
+lbl_805FBB10 gDiscReadPending  # set before DVDReadAsync, cleared by its callback
+lbl_805FBB11 gDiscReadFailed  # set by the callback when the read returned -1
+fn_802041F4 DiscRead_Callback  # callback of the DVDReadAsync in DiscRead_StepRequest
+fn_801E6570 SirZlib_Alloc  # zalloc of the SIR loader: items * size from a fixed block
+fn_801E65A0 SirZlib_Free  # zfree of the SIR loader: starts again at the beginning of the block
+lbl_804CD0C8 gSirZlibHeap  # that block
+lbl_805FB8CC gSirZlibHeapNext  # next free address in it
+lbl_805FB8D0 gSirZlibAllocCount  # allocations made and not freed
+fn_8015A210 Image_GetLinearLevel  # converts an image to rows and returns the address and size of one mip level
+lbl_805FBA58 gTextureCopyJobPixels  # linear pixels of the job's texture
+fn_80171228 Sg_QueueModel  # queues a model for drawing on the item queue (the port adds its level-mod copies here)
+fn_8017B9BC Rend_SendPassState  # sends the difference between a pass state record and the last one sent
+fn_801762E8 SgPassRecords_Create  # creates the pass state records and the default pass parameters
+fn_8017630C SgPassRecords_Destroy  # the matching teardown
+fn_8016B7AC SgStats_Clear  # clears the statistics that DebugDrawStats prints
+fn_8016A324 SgAnimData_CalcSize  # bytes of an animation data record: name, header by kind, 8 bytes per track, keys
+fn_80175088 SgMaterial_CalcSize  # bytes of a material: name, eight texture slots and their extra blocks
+fn_80162B30 FrameFx_IsLive  # whether a handle still names a running effect
+fn_80162C1C FrameFx_Init  # FrameFx_InitRecords on gFrameFx
+fn_8016535C FrameFx_Flicker_Step  # step of effect type 19; runs FlickerTick
+fn_80147988 Pad_SetConnectCallback  # setter of gPadConnectCallback
+fn_80147990 Pad_WpadConnectCallback  # connect callback (channel, status): channel 0 is passed on, other remotes are disconnected
+lbl_805FB498 gPadConnectCallback  # function that Pad_WpadConnectCallback passes channel 0 on to
+fn_80148308 Pad_Shutdown  # removes the pad table swap from the frame callbacks
+fn_801483BC WiiInputHistory_Get  # record n (0x1C bytes) of gWiiInputHistories
+fn_801F6610 WiiInputHistory_GetRoll  # roll angle from the horizon vector (+0x34) of the samples and their acceleration
+fn_801F72F0 MotionDetector_AverageAccel  # mean acceleration of the samples of the remote or the nunchuk, and whether it moved too much
+lbl_805FB1A4 gCameraControlFlags  # [0] frozen (FreezeCamera), [1] stick ignored, [3] draw the collision triangles
+lbl_805FB194 gCameraCollisionRadius  # radius of the collision sphere; the solver works in units of it
+lbl_803C54F0 gAiSteerPoints  # sixteen 0x18-byte records of points to steer to
+Spawn_8005CBC4 AiSteerPoint_Alloc  # first free record of gAiSteerPoints, else one below 100
+fn_80062C40 AiSteerPoints_StaticInit  # constructs those records
+lbl_805FB094 gCombatHudState  # block shared by CombatHudState_AddRef and CombatHudState_Release
+lbl_805FB090 gCombatHudStateRefs  # its use count
+lbl_805FB0A8 gCombatHudSuppressed  # set by SupressHUD, cleared by ReleaseHUD
+lbl_805FB0A9 gCombatHudShowPending  # ShowSelectionHUD was called while suppressed
+lbl_805FB0AA gInTargetedPartTutorial  # set by SetInTargetedPartTutorial
+lbl_805FB098 gPartSelectionLocked  # set by LockPartSelected, returned by isPartLocked
+lbl_805FB0B8 gNextRewardItem  # reward that ShowNextRewardItem shows next
+lbl_805FB070 gCombatOMaticOwnerToggled  # per side, flipped by CombatOMatic_ToggleSideOwner
+lbl_803C51D8 gCombatOMaticOwners  # owners that CombatOMatic hands to the fighters, two per side
+lbl_805FB024 gStoredFightersReapplied  # set by Battle_ReapplyStoredFighters
+lbl_805FB025 gStoredFightersSetUp  # set by Battle_SetupStoredFighters
+lbl_805FB02C gCurrentTutorialConversation  # set by SetCurrentTutorialConversation
+lbl_805FB04C gBattleDebugCameraAxis  # which of gBattleDebugCameraAngles the buttons turn
+lbl_805FB0E8 gNpcDefaultAnimation  # set by SetNPCDefaultAnimation
+lbl_805F8738 gEventPopupTimeLeft  # set by ShowEventPopup, tested by IsEventPopupVisible
+lbl_805FB158 gCastleSaw  # set by CastleSaw_Construct, cleared by CastleSaw_Delete
+lbl_805FB008 gChestSmash  # set by ChestSmash_Construct, cleared by ChestSmash_Delete
+lbl_805FB004 gDropCatchTiltDirection  # direction the catcher tilts to
+lbl_805FAFFC gDropCatchLastDirection  # direction of the last frame; a change plays the voice
+lbl_805FAFC8 gBugCatchFramesPerStep  # game frames per animation step of a bug (5)
+fn_8002A8CC BugCatchTarget_InitFramesPerStep  # sets that value
+lbl_805FAFC4 gBugCatchingChatter2Played  # BugCatching_PlayChatter2 plays once per game
+lbl_805FAFBC gAncientPuzzleChatterState  # which chatter of the ancient puzzle was played last (1, -1 or 0)
+lbl_805F8310 gAncientPuzzleChatter2Allowed  # chatter 2 plays once while it is set
+lbl_805FAF98 gChallengeCountdownFlag  # read and cleared by ChallengeTakeCountdownFlag
+lbl_805FAF99 gChallengeCountdownLatched  # set by Challenge_LatchCountdown at 5 or more seconds
+lbl_805F8A04 gBrazierSpawnSweepDirection  # +1 or -1: which way the spawn angle sweeps between 60 and 120 degrees
+fn_80031114 PointInPolygon  # even-odd test of a 2D point against a list of corners
+LabBooks_8011A04C IngredientSelection_Refresh  # works out texts, icons, grade and quality of the two picked ingredients
+lbl_805FB26C gIngredientKeyTextId  # returned by IngredientSelection_GetKeyIngredient
+lbl_805FB270 gIngredientSecondaryTextId  # returned by IngredientSelection_GetSecondaryIngredient
+lbl_805FB274 gIngredientPartTextId  # returned by IngredientSelection_GetPart
+lbl_805FB27C gIngredientKeyIcon  # icon of the first pick
+lbl_805FB280 gIngredientSecondaryIcon  # icon of the second pick
+lbl_805FB284 gIngredientPartIcon  # icon of the resulting part
+lbl_805F8F24 gIngredientExperimentGrade  # result of LabExperimentGrade for the picks
+lbl_805FB2A4 gPartsBookTextureLoaded  # set for one frame when a page texture has arrived
+lbl_805FB2A8 gBadgesBookTextureLoaded  # the same; returned by BadgesBook_IsTextureAsyncLoaded
+lbl_805FB2B0 gRecipesBookTextureLoaded  # the same for the recipes book
+lbl_805FB2F3 gWorldDrawEnabled  # GameSession_DrawWorld draws only when it is set
+lbl_805FB300 gCharacterPerformanceCap  # set by SetCharacterPerformanceCap
+lbl_805FB320 gZoneLightWeightTotal  # sum of the weights added by ZoneLightAppend
+lbl_803C7390 gZoneMemory  # address ranges and loaded flags of the zones, used by ZoneMemory_ContainsAddress
+lbl_803E6C20 gPropBlasts  # four 0x1C-byte blast records, one per power level
+fn_80122220 PropBlasts_Init  # fills them
+fn_801229D4 PropBlasts_StaticInit  # constructs them
+lbl_80376008 gLaggedFibonacciNextIndex  # (i + 1) mod 31
+fn_801F06FC GetWorldParams  # returns sWorldParams
+fn_800508D0 GetConversationNameId  # returns gConversationNameId
+fn_801D8AD4 Camera_GetFov  # field at +0xAC that Camera_Refresh and StoreFOV read
+fn_801C668C WaypointRef_Resolve  # waypoint record of a (waypoint, zone) byte pair, or null when the zone is not loaded
+fn_8018C8CC AnimRecord_IsCurrentFrame  # frame stamp at +0xBC equals gEngineFrameCounter
+fn_80149094 Vec3SetUnitX  # (1, 0, 0)
+fn_800C09C0 Vec3SetUnitY  # (0, 1, 0)
+fn_8007FD98 Mtx43_Translate  # adds a vector to the translation row
+fn_8007FDCC Mtx43_Copy  # copies the twelve floats
+fn_80123364 SaveFileData_Delete  # deleting destructor of the save file block with its four snapshots
+fn_801292D4 World_Delete  # World_Teardown when loaded, then frees when asked
+lbl_805FB6B0 gOverlayAlphaBounceStopped  # set by StopBouncingOverlayAlpha
+lbl_8035CF68 gRingBufferVector3Vtable  # vtable set by RingBuffer_Vector3_Delete
+lbl_8035F7B8 gStitchingVtable  # vtable set by Stitching_Construct
+lbl_8035FD14 gGameCameraVtable  # vtable set by GameCamera_Construct
+lbl_80383D68 gEntityVtable  # vtable set by Entity_Construct
+lbl_80359038 gCompositeCharacterVtable  # vtable set by Entity_CompositeCharacter_Construct
+lbl_80359180 gCompositeCharacterPartVtable  # vtable set by Entity_CompositeCharacterPart_Construct
+gParticlePoolBlock gWiiInputHistories  # array of four WiiInputHistory objects made in PadInit; was gParticlePoolBlock, but no particle code uses it
+ParticlePool_Alloc WiiInputHistories_Alloc  # makes the four WiiInputHistory objects with room for 100 samples each; was ParticlePool_Alloc

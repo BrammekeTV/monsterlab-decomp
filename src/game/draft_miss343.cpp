@@ -14,7 +14,7 @@ void   SgLight_SetColor(s32 h, u8* a, u8* b, f32 c);         // 0x80184AB0
 
 u8*    SgLightPool_Alloc(u8* a);                              // 0x80183FA0
 
-extern u8  lbl_80478470[];
+extern u8  gEffectEntryBufferUsed[];
 
 extern u8* gTaskTable;
 
@@ -50,8 +50,8 @@ static void InitRecordTable(u8* base) {
 extern "C" {
 
 // 0x801BC870
-void fn_801BC870(void) {
-    memset(lbl_80478470, 0, 0x100);
+void EffectEntryBuffers_Reset(void) {
+    memset(gEffectEntryBufferUsed, 0, 0x100);
 }
 
 // 0x801C767C

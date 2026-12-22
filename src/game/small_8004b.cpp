@@ -56,10 +56,10 @@ extern const char lbl_805F85B8[];                               // 0x805F85B8 (t
 extern const char lbl_805F85C0[];                               // 0x805F85C0 (text)
 
 // Globals owned by this file (first referenced here).
-s32   lbl_803C5268[13]; ORIG(0x803C5268)     // part-slot entries (10 used), reset to -1
-s32   lbl_805FB090;     ORIG(0x805FB090)     // call counter for CombatHudState_AddRef
-void* lbl_805FB094;     ORIG(0x805FB094)     // cached pointer for CombatHudState_AddRef
-u8    lbl_805FB098;     ORIG(0x805FB098) // set once the part selection is locked
+s32   gExplorationHudPartSlots[13]; ORIG(0x803C5268)     // part-slot entries (10 used), reset to -1
+s32   gCombatHudStateRefs;     ORIG(0x805FB090)     // call counter for CombatHudState_AddRef
+void* gCombatHudState;     ORIG(0x805FB094)     // cached pointer for CombatHudState_AddRef
+u8    gPartSelectionLocked;     ORIG(0x805FB098) // set once the part selection is locked
 u8    gParticleLibrary[0x30]; ORIG(0x8047C730)  // combat results state; +0x20 is set by CombatResultsPauseGame
 
 extern "C" {
@@ -164,22 +164,22 @@ u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
 }
 
 // 0x80044F20
-// Resets the 10 part-slot entries at lbl_803C5268 to -1.
-void fn_80044F20(void) {
-    for (s32 i = 0; i < 10; i++) lbl_803C5268[i] = -1;
+// Resets the 10 part-slot entries at gExplorationHudPartSlots to -1.
+void ExplorationHud_ResetPartSlots(void) {
+    for (s32 i = 0; i < 10; i++) gExplorationHudPartSlots[i] = -1;
 }
 
 // 0x80044F54
 // Returns the cached pointer, building it on the first call (MemAllocCounted, then CombatHudState_Init
-// on a non-null result). Each call also bumps the counter in lbl_805FB090.
+// on a non-null result). Each call also bumps the counter in gCombatHudStateRefs.
 void* CombatHudState_AddRef(void) {
-    if (lbl_805FB090 == 0) {
+    if (gCombatHudStateRefs == 0) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = CombatHudState_Init(v);
-        lbl_805FB094 = v;
+        gCombatHudState = v;
     }
-    void* result = lbl_805FB094;
-    lbl_805FB090 = lbl_805FB090 + 1;
+    void* result = gCombatHudState;
+    gCombatHudStateRefs = gCombatHudStateRefs + 1;
     return result;
 }
 
@@ -197,7 +197,7 @@ void CombatHud_RefreshFighters(void) {
 // 0x800450C0
 // Clears the part-slot entries and, while the combat HUD is up, shows the player's first fighter.
 void CombatHUD_UpdatePlayersPaperDoll(void) {
-    fn_80044F20();
+    ExplorationHud_ResetPartSlots();
     if (UIScreen_Is_Pushed(0xCFBD5B9E)) {
         void* set = ScreenSetsCurrent(gScreenSets);
         ExplorationHudSetFighter(set, *(void**)(gBattle + 0xA00), 0);
@@ -208,11 +208,11 @@ void CombatHUD_UpdatePlayersPaperDoll(void) {
 // Locks the part selection on the first call: announces it to the screens, then sends the lock
 // NIS signal. Later calls only send the signal.
 void LockPartSelected(void) {
-    if (lbl_805FB098 == 0) {
+    if (gPartSelectionLocked == 0) {
         UIEvent_SendToAllScreens(0x218664FD);
         UIEvent_SendToAllScreens(0xA60E7C96);
     }
-    lbl_805FB098 = 1;
+    gPartSelectionLocked = 1;
     SendNISSignal(0x3977C22B);
 }
 

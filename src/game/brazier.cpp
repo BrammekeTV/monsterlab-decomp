@@ -105,7 +105,7 @@ void  fn_8008D7B8(u8* p, f32 a);                                  // 0x8008D7B8
 
 void  fn_8008D7C0(u8* p, f32 a);                                  // 0x8008D7C0
 
-extern s32 lbl_805F8A04;           // 0x805F8A04
+extern s32 gBrazierSpawnSweepDirection;           // 0x805F8A04
 
 extern f32 lbl_803467D0[];          // 0x803467D0
 
@@ -177,7 +177,7 @@ void fn_8008CAB8(s32 p);                      // 0x8008CAB8
 
 void PtrArray_Remove(u8* p, u8* key);             // 0x801B3378
 
-void fn_8020B1D4(void* handle, s32 on);       // 0x8020B1D4
+void Sound_ClearReverb(void* handle, s32 on);       // 0x8020B1D4
 
 extern f32 lbl_805FD93C;  // 70.0
 
@@ -450,7 +450,7 @@ static void ResetVoiceHandle(void) {
         if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
 }
 }
 
@@ -1302,15 +1302,15 @@ s32 Brazier_SpawnSymbol(u8* arg0, s32 arg1, s32 arg2) {
         if (Brazier_IsKindBlocked(arg0, arg2) == 0) return 1;
         slot = 4;
         // Sweeping angle in degrees, bounces between 60 and 120.
-        if (lbl_805F8A04 == 1) *(f32*)(arg0 + 0x3bc) = *(f32*)(arg0 + 0x3bc) + 20.0f;
+        if (gBrazierSpawnSweepDirection == 1) *(f32*)(arg0 + 0x3bc) = *(f32*)(arg0 + 0x3bc) + 20.0f;
         else                   *(f32*)(arg0 + 0x3bc) = *(f32*)(arg0 + 0x3bc) - 20.0f;
         f32 ang = *(f32*)(arg0 + 0x3bc);
         if (ang < 60.0f) {
             *(f32*)(arg0 + 0x3bc) = 60.0f;
-            lbl_805F8A04 = 1;
+            gBrazierSpawnSweepDirection = 1;
         } else if (ang > 120.0f) {
             *(f32*)(arg0 + 0x3bc) = 120.0f;
-            lbl_805F8A04 = -1;
+            gBrazierSpawnSweepDirection = -1;
         }
         f32 c = 4.0f * cosf(1.5707964f * (0.011111111f * *(f32*)(arg0 + 0x3bc)));
         f32 s = 4.0f * sinf(1.5707964f * (0.011111111f * *(f32*)(arg0 + 0x3bc)));

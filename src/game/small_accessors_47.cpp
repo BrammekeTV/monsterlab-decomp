@@ -4,21 +4,21 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern u8 lbl_805FB098;
-extern u8 lbl_805FB0A8;
-extern u8 lbl_805FB0AA;
+extern u8 gPartSelectionLocked;
+extern u8 gCombatHudSuppressed;
+extern u8 gInTargetedPartTutorial;
 
 extern s32 lbl_805FB1A8;
 
 // HUD, conversation and experiment flags.
 // 0x80046B9C
-u32 isPartLocked(void) { return lbl_805FB098; }
+u32 isPartLocked(void) { return gPartSelectionLocked; }
 
 // 0x80048A80
-void SupressHUD(void) { lbl_805FB0A8 = 1; }
+void SupressHUD(void) { gCombatHudSuppressed = 1; }
 
 // 0x80048AAC
-void SetInTargetedPartTutorial(void) { lbl_805FB0AA = 1; }
+void SetInTargetedPartTutorial(void) { gInTargetedPartTutorial = 1; }
 
 // 0x800DD1E4
 void ForceCameraRotateMode(u32 a3) { lbl_805FB1A8 = a3; }

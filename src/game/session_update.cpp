@@ -96,7 +96,7 @@ extern u8 lbl_805F81B0;
 extern u8 lbl_805FB308;
 extern u8 gSpecialCameraSlerping;
 extern u8     gGXShadowFlags, lbl_805F9210, gGXCopyFilter;
-extern s32    lbl_805FB1D4, lbl_805FB778, lbl_805F81A0;
+extern s32    gSkipRenderFrames, lbl_805FB778, lbl_805F81A0;
 extern s32    gNetActive, gNetEnabled;
 extern void*  gNetDriver;        // network driver
 extern f32    gScreenWidthScale, lbl_806002D8;
@@ -430,8 +430,8 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
     Net_DispatchPackets();
     CameraStack_Pop(gMainView);
 
-    if (lbl_805FB1D4 > 0) {
-        lbl_805FB1D4--;
+    if (gSkipRenderFrames > 0) {
+        gSkipRenderFrames--;
     } else {
         switch (s->state) {
         case 5: case 7: case 9:

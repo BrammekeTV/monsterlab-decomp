@@ -47,8 +47,8 @@ extern u8*  gTaskTable;              // 0x805FB8D8 (effect pool: 0x80-byte entri
 extern s32  sDiscRetraceFlag;              // 0x805FBA88
 extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
 extern s32  gSoundSlotSerial;              // 0x805FBAE4
-extern f32  lbl_805FBAEC;              // 0x805FBAEC
-extern f32  lbl_805FBAF0;              // 0x805FBAF0
+extern f32  gMusicDuckSavedSfxScale;              // 0x805FBAEC
+extern f32  gMusicDuckSavedMasterVolume;              // 0x805FBAF0
 extern f32  lbl_805FBAF4;              // 0x805FBAF4
 extern s32  gMusicDuckActive;              // 0x805FBAF8
 extern u32  gHashCompoundTask;              // 0x806010F0 (hash of "CompoundTask")
@@ -212,8 +212,8 @@ static void ApplyVoiceScale(f32 f) {
 
 // Audio fade/shutdown step: releases every active entry of the sound table, clears the audio
 // counters at +0x2B0/+0x2B4, then flushes sDiscRetraceFlag and waits (1 ms sleeps) until it becomes
-// nonzero. If a volume change was pending (gMusicDuckActive) the three volumes (lbl_805FBAEC,
-// lbl_805FBAF0, lbl_805FBAF4) are clamped to [0, 1] and applied. Finally clears gSoundSlotSerial.
+// nonzero. If a volume change was pending (gMusicDuckActive) the three volumes (gMusicDuckSavedSfxScale,
+// gMusicDuckSavedMasterVolume, lbl_805FBAF4) are clamped to [0, 1] and applied. Finally clears gSoundSlotSerial.
 // The original returns the leftover r3 (the argument); the value is unused.
 // 0x802000F0
 void Audio_ReleaseAllSounds(u8* audio) {
@@ -236,17 +236,17 @@ void Audio_ReleaseAllSounds(u8* audio) {
     }
     if (gMusicDuckActive != 0) {
         gMusicDuckActive = 0;
-        f32 v = Clamp01(lbl_805FBAEC);
+        f32 v = Clamp01(gMusicDuckSavedSfxScale);
         fn_802044B8(gMoviePlayer, v);
         if (gMusicDuckActive != 0) {
-            lbl_805FBAEC = v;
+            gMusicDuckSavedSfxScale = v;
         } else {
             Audio_SetVoiceVolumeScale(v);
             ApplyVoiceScale(Clamp01(v));
         }
-        f32 v1 = Clamp01(lbl_805FBAF0);
+        f32 v1 = Clamp01(gMusicDuckSavedMasterVolume);
         if (gMusicDuckActive != 0) {
-            lbl_805FBAF0 = v1;
+            gMusicDuckSavedMasterVolume = v1;
         } else {
             Audio_SetMasterVolume(v1);
         }

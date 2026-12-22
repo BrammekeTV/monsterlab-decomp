@@ -22,7 +22,7 @@ u8*   MidiFile_GetChunk(u8* seqData, s32 track);                           // 0x
 void  fn_8021FA50(u8* p);                                           // 0x8021FA50
 s32   MidiEvent_IsTrackName(u8* p);                                           // 0x8021FA80
 s32   MidiEvent_IsTempo(u8* p);                                           // 0x8021FAD4
-void  Stub_8021FB28(void);                                             // 0x8021FB28
+s32  MidiEvent_RejectAll(void);                                             // 0x8021FB28
 void* MidiTrack_Init(u8* p, u8* seqData, s32 idx, void* cb, s32 arg);   // 0x8021FEFC
 void  SetObj_18_8021FF9C(u8* p, u8* q);                                     // 0x8021FF9C
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028

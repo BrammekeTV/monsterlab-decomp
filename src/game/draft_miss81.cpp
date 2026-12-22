@@ -20,7 +20,7 @@ extern "C" {
 
 // 0x8016B7AC
 // Zeroes the 0xC0-byte block at lbl_804128D8, lbl_805FB5B8 and the 16-byte block at lbl_804126D8.
-void fn_8016B7AC(void) {
+void SgStats_Clear(void) {
     s32 i;
     for (i = 0; i < 0x30; i++) {
         *(s32*)(lbl_804128D8 + i * 4) = 0;

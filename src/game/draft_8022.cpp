@@ -4,7 +4,7 @@
 
 extern "C" {
 
-s32   fn_8021FB28(void);                                        // 0x8021FB28: returns 0
+s32   MidiEvent_RejectAll(void);                                        // 0x8021FB28: returns 0
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 
 u64   __shl2i(s32, s32, s32);                                   // 0x8032F9A0
@@ -20,7 +20,7 @@ void XSpiritDrumSongReader_SelectRow(u8* arg0, u32 arg1) {
         u32 j;
         for (j = 0; j < 4; j++, slot += 0xC) {
             if (i == arg1) fn_8021FF94(*(void**)(slot + 0x20), *(void**)(arg0 + 0x54));
-            else           fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
+            else           fn_8021FF94(*(void**)(slot + 0x20), (void*)MidiEvent_RejectAll);
         }
     }
 }

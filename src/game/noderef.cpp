@@ -25,7 +25,7 @@ extern u8   gDefaultNodeRef[];        // 0x805FB710 (3-byte default key)
 
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
-u8*   fn_801C668C(u8* key);                                 // 0x801C668C
+u8*   WaypointRef_Resolve(u8* key);                                 // 0x801C668C
 
 u8*   WaypointRef_GetRecord(u8* key);                                 // 0x801C6BCC
 
@@ -186,7 +186,7 @@ void NodeRef_GetPosition(f32* out, u8* ref) {
             rec.b = NodeRefByte1(w);
             rec.c = (u16)(u8)NodeRefNibble(w);
         }
-        u8* found = fn_801C668C((u8*)&rec);
+        u8* found = WaypointRef_Resolve((u8*)&rec);
         if (found != NULL) {
             out[0] = *(f32*)(found + 0x4);
             out[1] = *(f32*)(found + 0x8);
@@ -260,7 +260,7 @@ f32 NodeRef_GetFloat(u8* ref) {
             k.b = NodeRefByte1(w);
             k.c = (u16)(u8)NodeRefNibble(w);
         }
-        u8* r = fn_801C668C((u8*)&k);
+        u8* r = WaypointRef_Resolve((u8*)&k);
         if (r != NULL) return *(f32*)(r + 0x10);
         return 0.0f;
     }

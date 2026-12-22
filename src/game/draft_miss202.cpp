@@ -1,4 +1,4 @@
-// Object constructors in 0x8002xxxx..0x8003xxxx (UI/minigame controller objects) and fn_801CA30C.
+// Object constructors in 0x8002xxxx..0x8003xxxx (UI/minigame controller objects) and ParticleEmitter_InitDirection.
 #include <math.h>
 
 #include "types.h"
@@ -26,7 +26,7 @@ extern "C" {
 // Builds an orthonormal basis from the direction vector in arg1 (x,y,z,w; normalised, with an
 // up vector of +Z, or +Y when the direction is parallel to it) and uses it to rotate the local
 // offset stored at (obj+0x5C)+0x1BC; the result is written as a position to arg0+0x30 and +0x40.
-void fn_801CA30C(u8* arg0, f32* arg1) {
+void ParticleEmitter_InitDirection(u8* arg0, f32* arg1) {
     f32 x = arg1[0];
     f32 y = arg1[1];
     f32 z = arg1[2];

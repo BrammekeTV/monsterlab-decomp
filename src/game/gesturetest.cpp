@@ -58,7 +58,7 @@ extern f32 lbl_805FE5E0;            // 0x805FE5E0
 
 extern f32 lbl_805FE5F4;            // 0x805FE5F4
 
-void fn_801F9164(u8* p, f32 v);                             // 0x801F9164
+void MultidirectionalSpikeRecognizer_SetTimeSpan(u8* p, f32 v);                             // 0x801F9164
 
 void PtrListAddUnique(u8* p, u8* q);                             // 0x801B3310
 
@@ -414,7 +414,7 @@ void GestureTest_Init(u8* p) {
     *(s32*)(p + 0x1818) = 0;
     *(s32*)(p + 0x18D8) = 0;
     *(s32*)(p + 0x1D5C) = 0;
-    fn_801F9164(p + 0x1CC4, 0.25f);
+    MultidirectionalSpikeRecognizer_SetTimeSpan(p + 0x1CC4, 0.25f);
     s32 idx = *(s32*)(p + 0x184) + 1;
     *(s32*)(p + 0x21E0) = 0;
     *(s32*)(p + 0x2664) = 0;
@@ -815,6 +815,6 @@ void GestureTest_SetOrthogonalDir(u8* p, f32* v) {
 
 // 0x801F9164
 // Stores f1 at +0x3F4.
-extern "C" void fn_801F9164(u8* a3, f32 f1) {
+extern "C" void MultidirectionalSpikeRecognizer_SetTimeSpan(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x3F4) = f1;
 }

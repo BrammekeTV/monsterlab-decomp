@@ -305,7 +305,7 @@ s32 BattleFirstFighterWon(u8* battle);                                     // 0x
 
 extern u8 gCombatHudSelection[];                                        // 0x803C529C (UI state block)
 
-extern u8 lbl_805FB0AA[];                                        // 0x805FB0AA
+extern u8 gInTargetedPartTutorial[];                                        // 0x805FB0AA
 
 
 extern u32 gLastDisabledHudInput;                                         // 0x805FB0A0 (last disabled HUD input hash)
@@ -342,7 +342,7 @@ extern const u32   gCombatRewardsHashes[];        // 0x803589D8 (HUD element has
 
 extern const u32   lbl_80358AD8[];        // 0x80358AD8 (HUD element hashes)
 
-extern const u32   lbl_805F85F8[];        // 0x805F85F8 (HUD element hashes)
+extern const u32   kCombatHudActionElements[];        // 0x805F85F8 (HUD element hashes)
 
 extern u8          sCombatHudEnabled;          // 0x805F865C
 }
@@ -350,7 +350,7 @@ extern u8          sCombatHudEnabled;          // 0x805F865C
 static const u32 kHudSetTag = 0x1B66AC94u;  // value at +0 of the combat HUD screen set
 
 extern "C" {
-void* fn_8003F7DC(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
+void* Battle_GetAttackCameraAnim(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
 
 u32   Battle_GetBossCameraAnim(void);                                    // 0x8003F858
 
@@ -387,7 +387,7 @@ void*   MemAllocCounted(s32 n);                                  // 0x801D40E0
 
 void*   DebugMenu_Construct(void* p);                                // 0x801B373C
 
-extern u8* lbl_803C51D8[];     // 0x803C51D8
+extern u8* gCombatOMaticOwners[];     // 0x803C51D8
 
 extern u8*  lbl_805FB078[];     // 0x805FB078 (pointer table)
 
@@ -471,7 +471,7 @@ static void ObjSetFlags(u8* o, u32 rootBits, u32 childBits, bool set) {
 extern "C" {
 extern void* gLab;                                   // 0x805FBBC8
 
-extern s32 lbl_805FB0B8;
+extern s32 gNextRewardItem;
 
 extern u32 lbl_80358B30[];
 
@@ -485,9 +485,9 @@ void  operator_delete(void* p);                                 // 0x801D426C
 // Globals (C++ linkage, as defined in the other files).
 extern "C++" u8*    gRewardIconTextures[];      // 0x803C5308 (4 cached texture slots)
 
-extern "C++" s32    lbl_805FB090;        // 0x805FB090 (cache use counter)
+extern "C++" s32    gCombatHudStateRefs;        // 0x805FB090 (cache use counter)
 
-extern "C++" void*  lbl_805FB094;        // 0x805FB094 (cached block)
+extern "C++" void*  gCombatHudState;        // 0x805FB094 (cached block)
 
 extern u8 lbl_803C5240[];           // 0x803C5240
 
@@ -511,7 +511,7 @@ extern const u32 lbl_80358A90[];           // 0x80358A90 (exploration HUD elemen
 
 extern const u32 lbl_80358AB8[];           // 0x80358AB8 (exploration HUD animation hashes by state)
 
-extern s32  lbl_803C5268[];                // 0x803C5268 (exploration HUD fighter states, 5 per side)
+extern s32  gExplorationHudPartSlots[];                // 0x803C5268 (exploration HUD fighter states, 5 per side)
 
 extern u8   sCombatHudDefectShown;                  // 0x805FB0BC
 
@@ -557,7 +557,7 @@ u8* CombatOMatic_Init(u8* p) {
 
     *(void**)(p + 0x260) = NULL;
     for (s32 i = 0; i < 6; i++) {
-        ((s32*)lbl_803C51D8)[i] = 0;
+        ((s32*)gCombatOMaticOwners)[i] = 0;
     }
     lbl_805FB078[0] = NULL;
     lbl_805FB080[0] = NULL;
@@ -753,11 +753,11 @@ void CombatOMatic_ForcedChargeStep(u8* arg0) {
 // Drops one use of the cached texture set; on the last use releases the four textures in
 // gRewardIconTextures that reach zero references and frees the cached block.
 void CombatHudState_Release(void) {
-    lbl_805FB090 = lbl_805FB090 - 1;
-    if (lbl_805FB090 != 0) {
+    gCombatHudStateRefs = gCombatHudStateRefs - 1;
+    if (gCombatHudStateRefs != 0) {
         return;
     }
-    void* block = lbl_805FB094;
+    void* block = gCombatHudState;
     if (block == NULL) {
         return;
     }
@@ -783,7 +783,7 @@ void ExplorationHudSetFighter(u8* arg0, u8* arg1, s32 arg2) {
     if (arg1 == NULL || arg0 == NULL) return;
 
     s32 off = arg2 * 0x14;
-    s32* states = (s32*)((u8*)lbl_803C5268 + off);
+    s32* states = (s32*)((u8*)gExplorationHudPartSlots + off);
     const u32* elems = (const u32*)((const u8*)lbl_80358A90 + off);
 
     for (s32 i = 0; i < 5; i++) {
@@ -895,7 +895,7 @@ void UpdateCombatHUD(f32 a0) {
         u8* cam = *(u8**)(gBattleScene + 0x4D4);
         u8* shot = (*(ObjGetFn*)(*(u8**)cam + 0x10))(cam);
         gBattleMirrorX = 1;
-        if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)fn_8003F7DC()) {
+        if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)Battle_GetAttackCameraAnim()) {
             gBattleMirrorY = 1;
             return;
         }
@@ -920,7 +920,7 @@ void SetActionSelected(s32 a0) {
     s32 type = *(s32*)(act + 4);
     u32 targets = *(u32*)(act + 8);
 
-    if (lbl_805FB0AA[0] != 0) {
+    if (gInTargetedPartTutorial[0] != 0) {
         struct { s32 limbs[5]; s32 count; } list;
         TargetListInit(&list);
         u32 mask = targets;
@@ -934,7 +934,7 @@ void SetActionSelected(s32 a0) {
             TargetListDestroy(&list, -1);
             return;
         }
-        lbl_805FB0AA[0] = 0;
+        gInTargetedPartTutorial[0] = 0;
         SendNISSignal(0xA9E9D05B);
         *(s32*)(gBattle + 0xAD4) = 1;
         **(s32**)FighterGetSlot(*(u8**)(gBattle + 0xA04), 3) = 1;
@@ -1209,18 +1209,18 @@ void ShowNextRewardItem(void) {
         start = 0;
         end += 1;
     }
-    if (lbl_805FB0B8 > start && lbl_805FB0B8 < end) {
+    if (gNextRewardItem > start && gNextRewardItem < end) {
         u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
         if (set == NULL) return;
         if (*(u32*)set != 0x1B66AC94u) return;
-        u8* el = (u8*)ScreenSetFindElement(set, lbl_80358B40[lbl_805FB0B8]);
+        u8* el = (u8*)ScreenSetFindElement(set, lbl_80358B40[gNextRewardItem]);
         if (el != NULL) (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 2);
     }
-    s32 cur = lbl_805FB0B8;
+    s32 cur = gNextRewardItem;
     if (cur < end) {
         if (cur >= 4) return;
         UIEvent_SendToScreen(lbl_80358B30[cur], 0xCFBD5B9Eu);
-        lbl_805FB0B8 = cur + 1;
+        gNextRewardItem = cur + 1;
     } else {
         UIEvent_SendToScreen(0x629C1D26u, 0xCFBD5B9Eu);
     }
@@ -1240,7 +1240,7 @@ void CombatHUDDisableInput(u32 a0) {
         sCombatHudEnabled = 0;
         // fall through
     case kHashActions:
-        HudDisableElements(set, lbl_805F85F8, 2);
+        HudDisableElements(set, kCombatHudActionElements, 2);
         break;
     case 0x24E68B02u:
         SetPartSelected(gSelectedPart);
@@ -1282,7 +1282,7 @@ void CombatHUDEnableInput(void) {
         if (el != NULL) UIElement_SetHitTestFlag(el, 1);
     }
     for (s32 i = 0; i < 2; i++) {
-        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
+        void* el = ScreenSetFindElement(set, kCombatHudActionElements[i]);
         if (el != NULL) UIElement_SetHitTestFlag(el, 1);
     }
 }
@@ -1305,7 +1305,7 @@ void CombatHud_SetLimbWidgetsFlag(s32 on) {
         if (el != NULL) UIElement_SetHitTestFlag(el, (u32)on);
     }
     for (s32 i = 0; i < 2; i++) {
-        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
+        void* el = ScreenSetFindElement(set, kCombatHudActionElements[i]);
         if (el != NULL) UIElement_SetHitTestFlag(el, (u32)on);
     }
 }
@@ -1352,7 +1352,7 @@ extern u8 gInputLock[];
 void FreeNodeList(u8* arg0);  // 0x801B4160
 }
 
-extern u8  lbl_805F865D;
+extern u8  gCanFieldRepair;
 
 extern "C" {
 // Gives both fighters a 0x4C-byte owner record and clears the Hit/charge counter of
@@ -1395,7 +1395,7 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
 extern "C" u32 SelectionHud_IsVisible(void) { return gSelectionHudVisible; }
 
 // 0x8004936C
-extern "C" u32 fn_8004936C(void) { return lbl_805F865D; }
+extern "C" u32 CombatHud_CanFieldRepair(void) { return gCanFieldRepair; }
 
 extern "C" void CombatOMatic_ModItemStep(u8*, s32);
 
@@ -1425,7 +1425,7 @@ extern "C" u32 CombatOMatic_NumberItemNext(u8* a3) {
 // 0x8004935C
 extern "C" s32 CombatHud_GetSelectedPart(void) { return gSelectedPart; }
 
-extern "C++" u8 lbl_805FB098;           // part selection lock flag
+extern "C++" u8 gPartSelectionLocked;           // part selection lock flag
 
 extern "C" u8 sCombatHudLocked;
 
@@ -1453,7 +1453,7 @@ extern "C" {
 // Resets the part-selection UI state: sends the UI reset event, clears the lock flags and all 10 part slots, selects slot 4.
 void CombatHud_ResetSelection(void) {
     UIEvent_SendToAllScreens(0xD00B7E35u);
-    lbl_805FB098 = 0;
+    gPartSelectionLocked = 0;
     *(s32*)(gCombatHudSelection + 0x0) = 0x4E;
     *(u8*)(gCombatHudSelection + 0x4) = 0;
     *(s32*)(gCombatHudSelection + 0x8) = 4;
@@ -1545,11 +1545,11 @@ extern "C" {
 void CombatOMatic_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         for (s32 i = 0; i < 6; i++) {
-            u8* p = lbl_803C51D8[i];
+            u8* p = gCombatOMaticOwners[i];
             if (p != NULL) {
                 (*(void (**)(void*, s32))(*(u8**)p + 8))(p, 1);
             }
-            lbl_803C51D8[i] = NULL;
+            gCombatOMaticOwners[i] = NULL;
         }
         for (s32 i = 0; i < 2; i++) {
             u8* p0 = lbl_805FB078[i];
@@ -1579,7 +1579,7 @@ void CombatOMatic_Delete(u8* arg0, s32 arg1) {
 // 0x80042E04
 // Builds the battle debug menu: registers the per-fighter option rows (state, pad, mode, part
 // rows) on the menu at +0x260, then allocates and constructs the HUD/helper objects stored in
-// lbl_803C51D8, lbl_805FB078/80 and lbl_805FB088.
+// gCombatOMaticOwners, lbl_805FB078/80 and lbl_805FB088.
 void DebugCombatOMaticOptionsMenu(u8* p) {
     char buf[0x40];
     u8* menu = *(u8**)(p + 0x260);
@@ -1676,23 +1676,23 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
     u8* f1 = *(u8**)(gBattle + 0xA04);
     u8* o = (u8*)MemAllocCounted(0x54);
     if (o != NULL) o = DebugMenuSelection_Init(o, f0);
-    lbl_803C51D8[0] = o;
+    gCombatOMaticOwners[0] = o;
     o = (u8*)MemAllocCounted(0x50);
     if (o != NULL) o = AiSelectionCallback_Init(o, f0);
-    lbl_803C51D8[1] = o;
+    gCombatOMaticOwners[1] = o;
     o = (u8*)MemAllocCounted(0x54);
     if (o != NULL) o = DebugMenuSelection_Init(o, f1);
-    lbl_803C51D8[2] = o;
+    gCombatOMaticOwners[2] = o;
     o = (u8*)MemAllocCounted(0x50);
     if (o != NULL) o = AiSelectionCallback_Init(o, f1);
-    lbl_803C51D8[3] = o;
+    gCombatOMaticOwners[3] = o;
     o = (u8*)MemAllocCounted(0x50);
     if (o != NULL) o = HudSelection_Init(o, f0);
-    lbl_803C51D8[4] = o;
+    gCombatOMaticOwners[4] = o;
     // The asm stores r3 after the constructor call; the constructor leaves the object in r3.
     o = (u8*)MemAllocCounted(0x6C);
     if (o != NULL) QueuedSelection_Init(o, f1);
-    lbl_803C51D8[5] = o;
+    gCombatOMaticOwners[5] = o;
     for (s32 i = 0; i < 2; i++) {
         o = (u8*)MemAllocCounted(0x4D4);
         if (o != NULL) o = PlayerChargeCallback_Init(o, 0)/*arg1 leftover*/;
@@ -1708,27 +1708,27 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
 }
 
 extern "C" {
-extern u8 lbl_805FB070[];          // 0x805FB070
+extern u8 gCombatOMaticOwnerToggled[];          // 0x805FB070
 }
 
 extern "C" {
 // 0x800436A0
-// Battle callback: toggles lbl_805FB070[side], sets the fighter's owner from lbl_803C51D8
+// Battle callback: toggles gCombatOMaticOwnerToggled[side], sets the fighter's owner from gCombatOMaticOwners
 // (entry side*2+1 when set, side*2 when cleared), points the +0xA54 entry at the matching pointer
 // table and flags every effect record of kind 2.
 void CombatOMatic_ToggleSideOwner(u8* arg0) {
     u8* rec = *(u8**)(arg0 + 0xD4);
     s32 side = *(s32*)(rec + 0x4);
     u8* fighter = *(u8**)(gBattle + side * 4 + 0xA00);
-    lbl_805FB070[side] = (lbl_805FB070[side] == 0);
+    gCombatOMaticOwnerToggled[side] = (gCombatOMaticOwnerToggled[side] == 0);
     side = *(s32*)(rec + 0x4);
-    if (lbl_805FB070[side] != 0) {
-        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2 + 1]);
+    if (gCombatOMaticOwnerToggled[side] != 0) {
+        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)gCombatOMaticOwners)[side * 2 + 1]);
         *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
         s32 s = *(s32*)(rec + 0x4);
         *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB080[s];
     } else {
-        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2]);
+        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)gCombatOMaticOwners)[side * 2]);
         *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
         s32 s = *(s32*)(rec + 0x4);
         *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB078[s];

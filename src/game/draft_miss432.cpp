@@ -1,4 +1,4 @@
-// Flicker / noise effect handlers in 0x8016xxxx (fn_8016535C, FrameFx_Wobble_RandomWalk).
+// Flicker / noise effect handlers in 0x8016xxxx (FrameFx_Flicker_Step, FrameFx_Wobble_RandomWalk).
 #include "types.h"
 #include <math.h>
 
@@ -30,7 +30,7 @@ static void FlickerTick(u8* p, f32 dt) {
 // 0x8016535C
 // Fade state machine (state 1 = fade in, 2 = hold, 3 = fade out, 4 = done) driving the flicker.
 // arg1 = params/data, arg2 = state, arg3 = pending dt (consumed), arg4 = stop request.
-void fn_8016535C(u8* arg0, u8* arg1, s32* arg2, f32* arg3, s32 arg4) {
+void FrameFx_Flicker_Step(u8* arg0, u8* arg1, s32* arg2, f32* arg3, s32 arg4) {
     switch (*arg2) {
     case 1:
         if (arg4 != 0) {

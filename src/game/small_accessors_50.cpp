@@ -4,7 +4,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern s32 lbl_805FB02C;
+extern s32 gCurrentTutorialConversation;
 extern s32 gInputGate;
 extern s32 gScriptResultRegister;
 

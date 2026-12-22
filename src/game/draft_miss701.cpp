@@ -32,8 +32,8 @@ extern u8*  gBattle;                                             // 0x805FBBB8
 extern s32  gCombatPartZoneLoaded[];
 extern s32  gCombatPartZonesRequested;
 extern s32  gCombatPartZonesExpected;
-extern u8   lbl_805FB024;
-extern u8   lbl_805FB025;
+extern u8   gStoredFightersReapplied;
+extern u8   gStoredFightersSetUp;
 extern s32  gNextCombatType;
 extern u8   gConversationStarted;
 extern s32  gNetActive;
@@ -67,8 +67,8 @@ void BattleRoster_CopyActiveNames(void) {
     for (s32 i = 0; i < count; i++) gCombatPartZoneLoaded[i] = 0;
     gCombatPartZonesExpected = 0;
     gCombatPartZonesRequested = 0;
-    lbl_805FB024 = 0;
-    lbl_805FB025 = 0;
+    gStoredFightersReapplied = 0;
+    gStoredFightersSetUp = 0;
     gNextCombatType = 0;
 }
 

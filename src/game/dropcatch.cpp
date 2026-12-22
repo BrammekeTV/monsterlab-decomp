@@ -102,13 +102,13 @@ u32  SoundVoice_IsActive(s32 handle);                                        // 
 
 extern void* gLab;                    // 0x805FBBC8
 
-extern f32 lbl_805FAFF8;              // 0x805FAFF8
+extern f32 gDropCatchBonusTimer;              // 0x805FAFF8
 
-extern s32 lbl_805F8480;              // 0x805F8480
+extern s32 gDropCatchStepDirection;              // 0x805F8480
 
-extern f32 lbl_805F8484;              // 0x805F8484
+extern f32 gDropCatchStepTimer;              // 0x805F8484
 
-extern s32 lbl_805F8488;              // 0x805F8488
+extern s32 gDropCatchNextBeepSecond;              // 0x805F8488
 
 extern f32 lbl_805FCE58;              // 0x805FCE58 (0.1f)
 
@@ -431,17 +431,17 @@ void DropCatch_Update(u8* arg0, f32 farg0) {
         *(u8*)(arg0 + 0x168) = 1;
     }
     if (active != 0 || *(u8*)(arg0 + 0x168) != 0) {
-        if (lbl_805F8484 <= lbl_805FCDBC) {
+        if (gDropCatchStepTimer <= lbl_805FCDBC) {
             s32 st = *(s32*)(arg0 + 0x17C);
-            lbl_805F8484 = lbl_805FCE58;
+            gDropCatchStepTimer = lbl_805FCE58;
             if (st <= 0) {
-                lbl_805F8480 = 1;
+                gDropCatchStepDirection = 1;
             } else if (st == 4) {
-                lbl_805F8480 = -1;
+                gDropCatchStepDirection = -1;
             }
-            *(s32*)(arg0 + 0x17C) = *(s32*)(arg0 + 0x17C) + lbl_805F8480;
+            *(s32*)(arg0 + 0x17C) = *(s32*)(arg0 + 0x17C) + gDropCatchStepDirection;
         } else {
-            lbl_805F8484 = lbl_805F8484 - farg0;
+            gDropCatchStepTimer = gDropCatchStepTimer - farg0;
         }
     } else {
         *(u8*)(arg0 + 0x168) = 0;
@@ -468,10 +468,10 @@ void DropCatch_Update(u8* arg0, f32 farg0) {
         } else {
             *(f32*)(arg0 + 0x16C) = maxv;
         }
-        lbl_805FAFF8 = lbl_805FAFF8 + farg0;
-        while (lbl_805FAFF8 > lbl_805FCDBC) {
+        gDropCatchBonusTimer = gDropCatchBonusTimer + farg0;
+        while (gDropCatchBonusTimer > lbl_805FCDBC) {
             s32 n = (s32)*(f32*)(arg0 + 0x16C);
-            lbl_805FAFF8 = lbl_805FAFF8 - lbl_805FCE5C;
+            gDropCatchBonusTimer = gDropCatchBonusTimer - lbl_805FCE5C;
             DropCatch_SpawnBonusItem(arg0, n);
         }
     } else {
@@ -504,11 +504,11 @@ void DropCatch_Update(u8* arg0, f32 farg0) {
         bar = *(u8**)(arg0 + 0x160);
         (*(ElemFn*)(*(u8**)(bar + 0x138) + 0x2C))(bar, 0x1A);
         CatchMinigame_UpdateBase(arg0, farg0);
-        if (*(f32*)(arg0 + 0x6C) <= (f32)lbl_805F8488) {
+        if (*(f32*)(arg0 + 0x6C) <= (f32)gDropCatchNextBeepSecond) {
             EnsureVoiceSfx();
             PlaySound(0xDD51E007u, 0, 0, 0, 0, 0);
-            lbl_805F8488 = lbl_805F8488 - 1;
-            if (lbl_805F8488 < 0) lbl_805F8488 = 4;
+            gDropCatchNextBeepSecond = gDropCatchNextBeepSecond - 1;
+            if (gDropCatchNextBeepSecond < 0) gDropCatchNextBeepSecond = 4;
         }
     }
 

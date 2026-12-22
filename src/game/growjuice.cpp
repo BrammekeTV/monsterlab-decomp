@@ -142,7 +142,7 @@ void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
 u8*   AudioListeners_Reset(u8* v);                   // 0x80209814
 
-void fn_8020B1D4(void* handle, s32 on);       // 0x8020B1D4
+void Sound_ClearReverb(void* handle, s32 on);       // 0x8020B1D4
 
 extern void* gVoiceSfxHandle;    // 0x805FBBAC (voice SFX handle)
 
@@ -369,7 +369,7 @@ static void ResetVoiceHandle(void) {
         if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
 }
 }
 

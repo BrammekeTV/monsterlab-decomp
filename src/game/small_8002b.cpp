@@ -8,8 +8,8 @@ extern "C" {
 extern "C++" void* gEventMgr;              // 0x805FB6C8
 extern void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 extern void* gSkullPuzzle;           // 0x805FAFB8 (global object, +0x6C / +0x78 floats)
-extern s32   lbl_805FAFBC;           // 0x805FAFBC (toggle counter, -1 or 0)
-extern u8    lbl_805F8310;           // 0x805F8310 (flag byte)
+extern s32   gAncientPuzzleChatterState;           // 0x805FAFBC (toggle counter, -1 or 0)
+extern u8    gAncientPuzzleChatter2Allowed;           // 0x805F8310 (flag byte)
 extern u8    lbl_803573E4[];         // 0x803573E4 (event name string)
 extern f32   lbl_805FC8E0;           // 0x805FC8E0 (float constant)
 extern f32   lbl_805FC8F0;           // 0x805FC8F0 (float constant)
@@ -193,27 +193,27 @@ void SkullPuzzle_Quit(u8* p) {
 }
 
 // 0x80027D60
-// Toggle: if lbl_805FAFBC is 0 or more it becomes -1; otherwise Challenge_PlayChatter1 runs and it becomes 0.
+// Toggle: if gAncientPuzzleChatterState is 0 or more it becomes -1; otherwise Challenge_PlayChatter1 runs and it becomes 0.
 void AncientPuzzle_PlayChatter1(void) {
-    if (lbl_805FAFBC >= 0) {
-        lbl_805FAFBC = -1;
+    if (gAncientPuzzleChatterState >= 0) {
+        gAncientPuzzleChatterState = -1;
     } else {
         Challenge_PlayChatter1();
-        lbl_805FAFBC = 0;
+        gAncientPuzzleChatterState = 0;
     }
 }
 
 // 0x80027DA0
 // Using the global object at gSkullPuzzle: when its float at +0x6C is above lbl_805FC990 and
-// below its float at +0x78 times lbl_805FC99C, and the flag lbl_805F8310 is set, runs Challenge_PlayChatter2
+// below its float at +0x78 times lbl_805FC99C, and the flag gAncientPuzzleChatter2Allowed is set, runs Challenge_PlayChatter2
 // and clears the flag.
 void AncientPuzzle_PlayChatter2(void) {
     u8* g = (u8*)gSkullPuzzle;
     f32 limit = *(f32*)(g + 0x78) * lbl_805FC99C;
     f32 v = *(f32*)(g + 0x6C);
-    if (v > lbl_805FC990 && v < limit && lbl_805F8310 != 0) {
+    if (v > lbl_805FC990 && v < limit && gAncientPuzzleChatter2Allowed != 0) {
         Challenge_PlayChatter2();
-        lbl_805F8310 = 0;
+        gAncientPuzzleChatter2Allowed = 0;
     }
 }
 

@@ -47,7 +47,7 @@ static const u32 kHashQuestLog = 0x0FD3AF4D;  // "QuestLog"
 extern "C" {
 s32 TextureLoadQueue_Poll(void*);  // 0x80109600
 
-extern u8 lbl_805FB2A8;             // 0x805FB2A8 (flag byte)
+extern u8 gBadgesBookTextureLoaded;             // 0x805FB2A8 (flag byte)
 
 void  operator_delete(void* p);
 
@@ -258,19 +258,19 @@ void BadgesBook_Close(u8* arg0) {
 
 // 0x8011CBBC
 // Walks 0x1C-byte slots (count at +0x12F0, id at +0x34 of each slot): a slot whose id fails fn_80109A0C and
-// passes TextureLoadQueue_Poll moves its id to +0x30 and clears +0x34. Sets lbl_805FB2A8 when a slot moved.
+// passes TextureLoadQueue_Poll moves its id to +0x30 and clears +0x34. Sets gBadgesBookTextureLoaded when a slot moved.
 void BadgesBook_Update(u8* arg0) {
     u8* slot = arg0;
     u8* key = arg0 + 0x34;
     s32 i;
 
-    ((u8*)&lbl_805FB2A8)[0] = 0;
+    ((u8*)&gBadgesBookTextureLoaded)[0] = 0;
     for (i = 0; i < *(s32*)(arg0 + 0x12F0); i++) {
         s32 id = *(s32*)(slot + 0x34);
         if (id != 0 && fn_80109A0C(id) == 0 && TextureLoadQueue_Poll(key) != 0) {
             *(s32*)(slot + 0x30) = *(s32*)(slot + 0x34);
             *(s32*)(slot + 0x34) = 0;
-            ((u8*)&lbl_805FB2A8)[0] = 1;
+            ((u8*)&gBadgesBookTextureLoaded)[0] = 1;
         }
         slot += 0x1C;
         key += 0x1C;
@@ -621,12 +621,12 @@ void BadgesBook_Open(u8* arg0) {
         *(s32*)(arg0 + cat * 8 + 0x12F8) = *(s32*)(arg0 + cat * 8 + 0x12F8) + 1;
         *(s32*)(arg0 + 0x1310) = *(s32*)(arg0 + 0x1310) + 1;
     }
-    lbl_805FB2A8 = 0;
+    gBadgesBookTextureLoaded = 0;
 }
 }
 
 // 0x8011CD10
-extern "C" u32 BadgesBook_IsTextureAsyncLoaded(void) { return lbl_805FB2A8; }
+extern "C" u32 BadgesBook_IsTextureAsyncLoaded(void) { return gBadgesBookTextureLoaded; }
 
 extern "C" {
 // 0x8011F1E0

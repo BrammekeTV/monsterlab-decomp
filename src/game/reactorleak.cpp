@@ -160,7 +160,7 @@ void  ReactorHeart_Reset(u8* p);                                                
 
 void  PtrArray_Remove(u8* p, u8* key);                                            // 0x801B3378
 
-void  fn_8020B1D4(void* h, s32 on);                                           // 0x8020B1D4
+void  Sound_ClearReverb(void* h, s32 on);                                           // 0x8020B1D4
 
 s32 ReactorLeakDirectionOctant(f32* dir);                                                                   // 0x80097064
 
@@ -540,7 +540,7 @@ void ReactorLeak_Clear(u8* arg0) {
         if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
 }
 
 // 0x80094E08
@@ -1174,7 +1174,7 @@ extern f32 lbl_805FDB70;
 
 extern "C" {
 // 0x80096BDC
-void fn_80096BDC(u8* p) {
+void ReactorLeak_TargetRandomLeak(u8* p) {
     f32 pos[3];
     u32 n;
     u32 idx;

@@ -314,7 +314,7 @@ u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag) {
 }
 }
 
-extern u8        lbl_805FB890[];      // 0x805FB890 (fallback hook handler pointer)
+extern u8        gScriptHookFallback[];      // 0x805FB890 (fallback hook handler pointer)
 
 extern const char lbl_80385BD8[];     // 0x80385BD8 ("Hook Parameters failed NULL check for HOOK%03d\n")
 
@@ -454,7 +454,7 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
                 continue;
             }
             if (ScriptDispatchEngine((s32)funcIdx, type, args, (u32*)((u8*)&gScriptResultRegister)) == 0) {
-                HookFallbackFn fallback = *(HookFallbackFn*)lbl_805FB890;
+                HookFallbackFn fallback = *(HookFallbackFn*)gScriptHookFallback;
                 if (fallback != NULL) {
                     u32 extra = 0;
                     *(u32*)((u8*)&gScriptResultRegister) = fallback(funcIdx, type, args, &extra);
@@ -788,6 +788,6 @@ extern "C" void fn_801DC594(s32 a3) {
 }
 
 // 0x801E0318
-extern "C" void fn_801E0318(s32 a3) {
-    *(s32*)lbl_805FB890 = a3;
+extern "C" void ScriptHook_SetFallback(s32 a3) {
+    *(s32*)gScriptHookFallback = a3;
 }

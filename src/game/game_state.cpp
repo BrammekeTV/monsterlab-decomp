@@ -19,7 +19,7 @@ extern u8   gWorldState[];                   // 0x803E6D00
 extern u8   gFlag805FB948;                   ORIG(0x805FB948)  // two-player mode?
 extern u8*  gSaveSystem;                     // 0x805FBBE0
 extern u8*  lbl_805FBBC8;
-extern f32  gTimeScale, lbl_805FB314, lbl_805FB300;
+extern f32  gTimeScale, lbl_805FB314, gCharacterPerformanceCap;
 extern u8 gIgcMode;     // gIgcMode: camera_script.cpp
 extern u8 gSpecialCameraSlerping;
 extern u8 lbl_805FB1A0;
@@ -176,5 +176,5 @@ extern "C" void CameraFollowReset(CameraFollow* c) {
     c->unk0C = 0;
     c->unk20 = 0;
     c->target = -1;
-    c->unk00 = lbl_805FB300;
+    c->unk00 = gCharacterPerformanceCap;
 }

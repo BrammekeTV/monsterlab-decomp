@@ -13,7 +13,7 @@ extern "C" {
 void* SysAllocMEM2Block(u32 size);          // 0x801FAEB0
 void  SysFreeMEM2Block(void* ptr);           // 0x801FAEC0
 s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);   // 0x801EF8DC
-void  Thunk_DVDInit(void);  void PadInit(void);  void fn_80148308(void);  void fn_80146A78(void);
+void  Thunk_DVDInit(void);  void PadInit(void);  void Pad_Shutdown(void);  void fn_80146A78(void);
 void  CameraInit(void* camera);              // 0x801D8B50
 void  fn_801B402C(void*); void Audio_Teardown(void*);
 void  Rend_SubmitDLAndWaitIdle(void);  void Rend_WaitIdle(void);
@@ -29,7 +29,7 @@ void  CameraEndFrame(void* camera);          // 0x801D8D48
 void  GameStart(int argc, char** argv);      // 0x8000EF04 (src/game/game_init.cpp)
 void  DebugDrawStats(void);                  // 0x8016DAF4: "FPS=%.1f/%d (%.2fmsec)"
 
-void  fn_80162C1C(void);   void  FrameFx_InitSlots(void);
+void  FrameFx_Init(void);   void  FrameFx_InitSlots(void);
 void  RendBeginFrame(void); // 0x8014F0A0
 void  RendEndFrame(void);   // 0x801508AC: present
 void  Audio_ResetState(void);
@@ -130,7 +130,7 @@ void CoreInit(void* ctx) {
 void CoreShutdown(void* ctx) {
     (void)ctx;
     Audio_Teardown(lbl_8047C7F0);
-    fn_80148308();
+    Pad_Shutdown();
     fn_80146A78();
 }
 
@@ -203,7 +203,7 @@ extern "C" void EngineInit(void) {
     sSgMemCallbacks.allocTemp = EngineMemAllocTemp;
     sSgMemCallbacks.realloc   = EngineMemRealloc;
     sSgMemCallbacks.freeAny   = EngineMemFree;
-    fn_80162C1C();
+    FrameFx_Init();
     SgInit(&sSgMemCallbacks);
 
     gMainView = ViewCreate();

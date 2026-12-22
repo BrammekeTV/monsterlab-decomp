@@ -92,8 +92,8 @@ void fn_80082B20(u8* self, f32* src);                                 // 0x80082
 s32 fn_80082B88(u8* a3);                                              // 0x80082B88
 void BrainChunk_SetState(u8* obj, s32 idx);                                   // 0x80082B90
 void Vec4FromVec3ZeroW(u8* a3, u8* a4);                                      // 0x80082BE0
-void fn_80082C04(u8* obj, f32* v);                                    // 0x80082C04
-void fn_80082D88(u8* obj, f32* v);                                    // 0x80082D88
+void ParticleEffect_InitDirection(u8* obj, f32* v);                                    // 0x80082C04
+void ParticleEffect_SetDirection(u8* obj, f32* v);                                    // 0x80082D88
 void fn_80082F0C(u8* a3, f32 f1);                                     // 0x80082F0C
 void View_80082F20(u8* a3, u8* a4);                                      // 0x80082F20
 u8* fn_80082F3C(u8* a3);                                              // 0x80082F3C
@@ -109,9 +109,9 @@ void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle);               // 0
 void Rend_NextDisplayList(void);                                               // 0x8014DE68
 void Rend_80154398(void);                                               // 0x80154398
 s32 DisplayList_BytesWritten(void* dl);                                            // 0x8015BA30
-s32 fn_8016A324(u8* p);                                              // 0x8016A324
+s32 SgAnimData_CalcSize(u8* p);                                              // 0x8016A324
 s32 fn_80173568(u8* p);                                              // 0x80173568
-s32 fn_80175088(u8* p);                                              // 0x80175088
+s32 SgMaterial_CalcSize(u8* p);                                              // 0x80175088
 u32 Texture_GetMemorySize(u8* p);                                               // 0x8018409C
 void* FSM_Fixup(void* p);                                           // 0x801BC574
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334

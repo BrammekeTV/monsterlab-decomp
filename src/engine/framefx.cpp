@@ -1386,7 +1386,7 @@ void FrameFx_FilmDust_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 
 
 void FrameFx_Wobble_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80165DB4
 
-void fn_8016535C(u8* mgr, u8* slot, u8* state, f32* dt, u32 b);   // 0x8016535C
+void FrameFx_Flicker_Step(u8* mgr, u8* slot, u8* state, f32* dt, u32 b);   // 0x8016535C
 
 void FrameFx_ColorOverride_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166BB4
 }
@@ -1416,7 +1416,7 @@ void FrameFx_StepSlot(u8* mgr, s32 type, u8* slot, u8* state, f32* dt, u32 b) {
     case 16: return fn_80164864(mgr, slot, (s32*)state, dt, b);
     case 17: return FrameFx_FilmDust_Step(mgr, slot, (s32*)state, dt, b);
     case 18: return FrameFx_Wobble_Step(mgr, slot, (s32*)state, dt, b);
-    case 19: return fn_8016535C(mgr, slot, state, dt, b);
+    case 19: return FrameFx_Flicker_Step(mgr, slot, state, dt, b);
     case 20: return FrameFx_ColorOverride_Step(mgr, slot, (s32*)state, dt, b);
     default: return;
     }
@@ -1491,7 +1491,7 @@ void fn_801608C8(u8* arg0) {
 }
 
 // 0x80162C1C
-extern "C" void fn_80162C1C(void) { FrameFx_InitRecords(gFrameFx); }
+extern "C" void FrameFx_Init(void) { FrameFx_InitRecords(gFrameFx); }
 
 extern "C" {
 // 0x8016344C

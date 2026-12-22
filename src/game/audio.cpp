@@ -45,13 +45,13 @@ extern "C" MEMAllocator gSysAllocator;   // 0x803F2870
 
 extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
 
-extern u8   lbl_805F98C1;           // 0x805F98C1
+extern u8   gMusicStreamFromDisc;           // 0x805F98C1
 
 extern s32 gDspDataAligned[2];        // 0x805FBB80 (aligned DSP data per slot)
 
 extern u8*  gDspDataRaw[2];        // 0x805FBB88 (raw DSP allocation per slot)
 
-extern s32  lbl_805FBB90;           // 0x805FBB90
+extern s32  gDspBufferSize;           // 0x805FBB90
 
 u8* fn_80208CE8(void);                                          // 0x80208CE8
 
@@ -94,7 +94,7 @@ extern u8  gListenerForward[];           // 0x8055C9A8 (Vec3 listener forward ve
 
 extern u8  gListenerUp[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
 
-void  fn_8020B068(s32 a3);                                        // 0x8020B068
+void  app_SetMusicLoops(s32 a3);                                        // 0x8020B068
 
 extern f32  gMusicVolumeScale;           // 0x805F81F0 (music volume/scale)
 }
@@ -161,11 +161,11 @@ extern const char lbl_805F98E4[];   // 0x805F98E4 (".dsp")
 
 extern u8  lbl_805FBAA4;            // 0x805FBAA4
 
-extern u8* lbl_805FBB94;            // 0x805FBB94
+extern u8* gVoiceStreamBuffer;            // 0x805FBB94
 
-extern u8* lbl_805FBB98;            // 0x805FBB98
+extern u8* gVoiceStreamBufferRaw;            // 0x805FBB98
 
-extern u32 lbl_805FBB9C;            // 0x805FBB9C
+extern u32 gVoiceStreamBufferSize;            // 0x805FBB9C
 
 s32   CameraObject_GetPosition(f32* out, u8* obj);                           // 0x800DB944
 
@@ -295,7 +295,7 @@ void app_PlayMusic(u32 a0, f32 a1) {
     case 0x06BE5C73: flag = 1; MusicRequest("Sounds/Music/combat_music_Boss", 1); break;
     case 0x98A15A88: flag = 1; MusicRequest("Sounds/Music/combat_music_Gen", 1); break;
     }
-    fn_8020B068(flag);
+    app_SetMusicLoops(flag);
 }
 
 // 0x80109278
@@ -398,7 +398,7 @@ void AudioSetPaused(u8* arg0, s32 arg1) {
 }
 
 // 0x80203664
-// Loads "<name>.dsp" for music stream 'slot' (0/1) into an aligned buffer. With lbl_805F98C1 set the file
+// Loads "<name>.dsp" for music stream 'slot' (0/1) into an aligned buffer. With gMusicStreamFromDisc set the file
 // is opened through DVDOpen instead. Returns 0 on success, -1 on failure.
 s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     char buf[0x80];
@@ -412,7 +412,7 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     GameLog(1, 2, "SOUNDDEBUG: LoadMusicAsync %s\n", buf);
     GameLog(1, 2, "SOUNDDEBUG: Trying to stream %s\n", buf);
     u8* file = NULL;
-    if (lbl_805F98C1 != 0) {
+    if (gMusicStreamFromDisc != 0) {
         if (slot == 0) {
             if (DVDOpen(buf, gMusicStreamBlocks) == 0) return -1;
         } else if (slot == 1) {
@@ -431,17 +431,17 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
         if (size == 0) return -1;
         *(u8*)(file + 0x8) = 1;
     }
-    lbl_805FBB90 = 0x10020;
+    gDspBufferSize = 0x10020;
     u8* mem = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x10020);
     gDspDataRaw[slot] = mem;
     if (mem == NULL) return -1;
-    memset(mem, 0, lbl_805FBB90);
+    memset(mem, 0, gDspBufferSize);
     u8* aligned = (u8*)(((uintptr_t)gDspDataRaw[slot] + 0x1F) & ~(uintptr_t)0x1F);
     *(u8**)(gMusicStreamBlocks + slot * 4 + 0x94) = aligned;
     ((u8**)gDspDataAligned)[slot] = aligned;
     *(u16*)(gMusicStreamBlocks + 0x78) = 0;
     *(s32*)(gMusicStreamBlocks + 0x7C) = 0;
-    if (lbl_805F98C1 != 0) {
+    if (gMusicStreamFromDisc != 0) {
         *(s32*)(gMusicStreamBlocks + 0x80) = *(s32*)(gMusicStreamBlocks + 0x34);
     } else {
         *(s32*)(gMusicStreamBlocks + 0x80) = *(s32*)(file + 0x7C);
@@ -454,7 +454,7 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     u8* dst = *(u8**)(gMusicStreamBlocks + slot * 4 + 0x94);
     memset(dst + head, 0, rest);
     DCFlushRange(dst + head, rest);
-    if (lbl_805F98C1 != 0) {
+    if (gMusicStreamFromDisc != 0) {
         if (slot == 1) {
             *(s32*)(gMusicStreamBlocks + 0xB4) = 7;
         }
@@ -481,14 +481,14 @@ s32 MusicLoad(u8* arg0, u8* arg1) {
     GameLog(1, 2, (const char*)(lbl_803865F0 + 0x5C8), buf);
     GameLog(1, 2, (const char*)(lbl_803865F0 + 0x594), buf);
     if (DVDOpen(buf, gMusicStreamBlocks + 0xC0) == 0) return -1;
-    lbl_805FBB9C = 0x10020;
-    lbl_805FBB98 = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x10020u);
-    if (lbl_805FBB98 == NULL) return -1;
-    memset(lbl_805FBB98, 0, lbl_805FBB9C);
+    gVoiceStreamBufferSize = 0x10020;
+    gVoiceStreamBufferRaw = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x10020u);
+    if (gVoiceStreamBufferRaw == NULL) return -1;
+    memset(gVoiceStreamBufferRaw, 0, gVoiceStreamBufferSize);
     s32 size = *(s32*)(gMusicStreamBlocks + 0xF4);
     *(s16*)(gMusicStreamBlocks + 0x138) = 0;
-    u8* aligned = (u8*)(((uintptr_t)lbl_805FBB98 + 0x1F) & ~(uintptr_t)0x1F);
-    lbl_805FBB94 = aligned;
+    u8* aligned = (u8*)(((uintptr_t)gVoiceStreamBufferRaw + 0x1F) & ~(uintptr_t)0x1F);
+    gVoiceStreamBuffer = aligned;
     *(u8**)(gMusicStreamBlocks + 0x154) = aligned;
     *(s32*)(gMusicStreamBlocks + 0x13C) = 0;
     *(s32*)(gMusicStreamBlocks + 0x140) = size;
@@ -718,8 +718,8 @@ s32 SoundVoiceRecord_Compare(u8* pa, u8* pb) {
 
 // The next four hand the audio system object (gAudio) to an audio routine.
 extern "C" void Audio_StopUnprotectedSlots(u8*);
-extern "C" void fn_801FFC50(u8*, s32);
-extern "C" void fn_802014D4(u8*, s32);
+extern "C" void Audio_SetMusicLoops(u8*, s32);
+extern "C" void Audio_ClearReverb(u8*, s32);
 extern "C" void AudioSystemInit(u8*);
 extern u8 lbl_805FBBA0[];
 
@@ -727,10 +727,10 @@ extern u8 lbl_805FBBA0[];
 extern "C" void fn_8020A680(void) { Audio_StopUnprotectedSlots(gAudio); }
 
 // 0x8020B068
-extern "C" void fn_8020B068(s32 a3) { fn_801FFC50(gAudio, a3); }
+extern "C" void app_SetMusicLoops(s32 a3) { Audio_SetMusicLoops(gAudio, a3); }
 
 // 0x8020B1D4
-extern "C" void fn_8020B1D4(s32 a3, s32 a4) { fn_802014D4(gAudio, a4); }
+extern "C" void Sound_ClearReverb(s32 a3, s32 a4) { Audio_ClearReverb(gAudio, a4); }
 
 // Stores its argument in the cell lbl_805FBBA0 and then runs AudioSystemInit on the audio object.
 // 0x80208CF0
@@ -811,7 +811,7 @@ extern u8   lbl_805F98C0;           // 0x805F98C0
 
 extern f32  gMasterVolume;           // 0x805F98C4
 
-extern u32  lbl_805F98E0;           // 0x805F98E0
+extern u32  gMusicLoops;           // 0x805F98E0
 
 extern const char lbl_805F98EC[];   // 0x805F98EC ("rb")
 
@@ -919,11 +919,11 @@ extern s32  gInvalidEntityHandle;           // 0x805FB6B8
 
 extern s32  sDiscRetraceFlag;           // 0x805FBA88
 
-extern s32  lbl_805FBA8C;           // 0x805FBA8C
+extern s32  gSoundLoadSoundId;           // 0x805FBA8C
 
-extern void* lbl_805FBA90;          // 0x805FBA90
+extern void* gSoundLoadBuffer;          // 0x805FBA90
 
-extern void* lbl_805FBA94;          // 0x805FBA94 (id from gSirLoader)
+extern void* gSoundLoadHandle;          // 0x805FBA94 (id from gSirLoader)
 
 extern s32  lbl_805FBA98;           // 0x805FBA98
 
@@ -931,15 +931,15 @@ extern s32  gLastDvdDriveStatus;           // 0x805FBAA0 (last DVD drive status)
 
 extern s32  gDiscErrorActive;           // 0x805FBAB0
 
-extern s32  lbl_805FBAB4;           // 0x805FBAB4
+extern s32  gDvdDriveNotReady;           // 0x805FBAB4
 
 extern s8   lbl_805FBAC4;           // 0x805FBAC4
 
-extern s32  lbl_805FBAC8;           // 0x805FBAC8
+extern s32  gWpadSpeakerRetryDelay;           // 0x805FBAC8
 
-extern void* lbl_805FBACC;          // 0x805FBACC
+extern void* gWpadSpeakerRetryCallback;          // 0x805FBACC
 
-extern s32  lbl_805FBAD0;           // 0x805FBAD0
+extern s32  gWpadSpeakerRetryCommand;           // 0x805FBAD0
 
 extern s8   lbl_805FBB00;           // 0x805FBB00
 
@@ -959,7 +959,7 @@ extern s32 gNextTextureSlot;
 
 extern s32 gTextureSlotsInUse;
 
-extern u8  lbl_805FB228;
+extern u8  gTextureLoadInProgress;
 
 extern u8* gTextureLoadBuffer;
 
@@ -975,7 +975,7 @@ s32   AXARTRemoveArticulator(u8* list, u8* item);                             //
 
 extern f32 lbl_805F98CC;            // 0x805F98CC
 
-void  fn_80201AD8(u8* audio, u8* state);                        // 0x80201AD8
+void  MusicStream_OnBlockRead(u8* audio, u8* state);                        // 0x80201AD8
 
 s32   AXSetVoiceSrcType(u8* voice, s32 a);                            // 0x8025AC30
 
@@ -1012,7 +1012,7 @@ extern u8  gTextureCopyJobSliceCount[];          // 0x805FBA50
 
 extern u8  gTextureCopyJobSlice[];          // 0x805FBA54
 
-extern s32 lbl_805FBA58;            // 0x805FBA58
+extern s32 gTextureCopyJobPixels;            // 0x805FBA58
 
 extern s32 lbl_805FBA5C;            // 0x805FBA5C
 
@@ -1050,7 +1050,7 @@ extern f32 lbl_805F98D4;            // 0x805F98D4
 
 extern u8 gMoviePlayer[];           // 0x805FB7E8
 
-extern f32 lbl_805FBAEC;            // 0x805FBAEC
+extern f32 gMusicDuckSavedSfxScale;            // 0x805FBAEC
 
 extern s32 gMusicDuckActive;            // 0x805FBAF8
 
@@ -1124,7 +1124,7 @@ static void ResetIdTable(s32 arg5) {
     gNextTextureSlot = 1;
     gTextureLoadSlot = 1;
     gTextureSlotsInUse = 0;
-    lbl_805FB228 = 0;
+    gTextureLoadInProgress = 0;
     do {
         *(void**)(rec + 0x0) = IdPoolNext(gSirLoader);
         *(s32*)(rec + 0x4) = 0;
@@ -1246,7 +1246,7 @@ void Audio_ResetState(void) {
     *(s32*)gTextureCopyJobTexture = 0;
     *(s32*)gTextureCopyJobSliceCount = 0;
     *(s32*)gTextureCopyJobSlice = 0;
-    lbl_805FBA58 = 0;
+    gTextureCopyJobPixels = 0;
     lbl_805FBA5C = 0;
     lbl_805FBA60 = 0;
     lbl_805FBA64 = 0;
@@ -1297,8 +1297,8 @@ void Audio_Teardown(void* arg0) {
     AXQuit();
     BufferFree(lbl_805FBADC);
     lbl_805FBADC = NULL;
-    MEMFreeToAllocator(&gSysAllocator, lbl_805FBA90);
-    lbl_805FBA90 = NULL;
+    MEMFreeToAllocator(&gSysAllocator, gSoundLoadBuffer);
+    gSoundLoadBuffer = NULL;
     *(u8*)(self + 0x2AC) = 0;
     gAudioBusy = prev;
 }
@@ -1317,11 +1317,11 @@ s32 Music_LoadDsp(u8* audio, const char* name, s32 flag) {
     s32 size = FileStream_GetSize(v + 0x1C);
     *(s32*)(v + 0x7C) = size;
     if (size == 0) return -1;
-    lbl_805FBB90 = size + 0x20;
+    gDspBufferSize = size + 0x20;
     u8* mem = (u8*)MEMAllocFromAllocator(&gSysAllocator, (u32)(size + 0x20));
     gDspDataRaw[flag] = mem;
     if (mem == NULL) return -1;
-    memset(mem, 0, lbl_805FBB90);
+    memset(mem, 0, gDspBufferSize);
     ((u8**)gDspDataAligned)[flag] = (u8*)(((uintptr_t)gDspDataRaw[flag] + 0x1F) & ~(uintptr_t)0x1F);
     s32 got = FileStream_Read(v + 0x1C, ((u8**)gDspDataAligned)[flag], size);
     FileStream_Close(v + 0x1C);
@@ -1400,8 +1400,8 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
             *(u8*)(audio + 0x28) = 1;
         }
     } else {
-        *(u16*)(((u8**)gDspDataAligned)[idx] + 0xC) = (u16)lbl_805F98E0;
-        DspVoice_SetupFromHeader(((u8**)gDspDataAligned)[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
+        *(u16*)(((u8**)gDspDataAligned)[idx] + 0xC) = (u16)gMusicLoops;
+        DspVoice_SetupFromHeader(((u8**)gDspDataAligned)[idx], *(u8**)(v + 0x0), gMusicLoops != 0);
         *(u8*)(audio + 0x28) = 1;
         *(u8*)(audio + 0x29) = 1;
     }
@@ -1421,7 +1421,7 @@ void MusicStream_TickDoneTimer(u8* arg0) {
     if (*(s32*)(arg0 + 0x2B4) != 0) {
         return;
     }
-    if (lbl_805F98C1 != 0) {
+    if (gMusicStreamFromDisc != 0) {
         if (*(u32*)(gMusicStreamBlocks + 0xB4) != 2) {
             return;
         }
@@ -1659,7 +1659,7 @@ void Audio_SetVoiceVolumeScale(f32 v) {
 // 0x801FFDB0
 // Sets the master volume fraction (clamped to 0..1): forwards it to fn_802044B8 and, when
 // gMusicDuckActive is clear, to Audio_SetVoiceVolumeScale and every sound voice of type 6/7 (scales its +0x28 from
-// its +0x24); otherwise just remembers it in lbl_805FBAEC.
+// its +0x24); otherwise just remembers it in gMusicDuckSavedSfxScale.
 void Audio_SetMasterVolumeFraction(u8* audio, f32 vol) {
     (void)audio;  // unused by the asm (callers pass the audio manager)
     f32 v = 0.0f;
@@ -1671,7 +1671,7 @@ void Audio_SetMasterVolumeFraction(u8* audio, f32 vol) {
     }
     fn_802044B8(gMoviePlayer, v);
     if (gMusicDuckActive != 0) {
-        lbl_805FBAEC = v;
+        gMusicDuckSavedSfxScale = v;
         return;
     }
     Audio_SetVoiceVolumeScale(v);
@@ -2096,13 +2096,13 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
 
 // 0x80201A94
 // DVD read callback: which of the two music stream blocks was the file info embedded in?
-// Calls fn_80201AD8 for that block; ignores any other file.
+// Calls MusicStream_OnBlockRead for that block; ignores any other file.
 void MusicStream_ReadCallbackA(s32 result, u8* fileInfo) {
     u8* base = gMusicStreamBlocks;
     if (fileInfo == base + 0x3C) {
-        fn_80201AD8(gAudio, base);
+        MusicStream_OnBlockRead(gAudio, base);
     } else if (fileInfo == base + 0xFC) {
-        fn_80201AD8(gAudio, base + 0xC0);
+        MusicStream_OnBlockRead(gAudio, base + 0xC0);
     }
 }
 
@@ -2141,16 +2141,16 @@ void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
         u8* padPtr = dst + len;
         memset(padPtr, 0, pad);
         DCFlushRange(padPtr, pad);
-        if (lbl_805F98C1 != 0) {
+        if (gMusicStreamFromDisc != 0) {
             DVDReadAsync(arg1 + 0x3C, dst, len, *(s32*)(arg1 + 0x84), (void*)MusicStream_ReadCallbackA, 2);
         } else {
             FileStream_Read(arg0 + 0x1E4, dst, len);
             DCFlushRange(dst, (u32)len);
             // Both tests are address-of-member checks in the original and fold to constants.
             if ((gMusicStreamBlocks + 0x3C) == NULL) {
-                fn_80201AD8(gAudio, gMusicStreamBlocks);
+                MusicStream_OnBlockRead(gAudio, gMusicStreamBlocks);
             } else if ((gMusicStreamBlocks + 0xFC) == NULL) {
-                fn_80201AD8(gAudio, gMusicStreamBlocks + 0xC0);
+                MusicStream_OnBlockRead(gAudio, gMusicStreamBlocks + 0xC0);
             }
         }
         *(s32*)(arg1 + 0x80) -= len;
@@ -2163,7 +2163,7 @@ void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
         AXSetVoiceAdpcmLoop(*(u8**)(arg1 + 0x8C), loop);
     }
     if (*(s32*)(arg1 + 0xA0) == 1) {
-        fn_80201AD8(gAudio, arg1);
+        MusicStream_OnBlockRead(gAudio, arg1);
     }
     gAudioBusy = saved;
 }
@@ -2196,7 +2196,7 @@ void MusicStream_RefillNextBlock(u8* arg0, u8* arg1) {
     u8* tail = buf + chunk;
     memset(tail, 0, rest);
     DCFlushRange(tail, rest);
-    if (lbl_805F98C1 != 0) {
+    if (gMusicStreamFromDisc != 0) {
         DVDReadAsync(arg1, buf, chunk, *(s32*)(arg1 + 0x84), (void*)MusicStream_ReadCallbackB, 2);
     } else {
         FileStream_Read(arg0 + 0x3C, buf, chunk);
@@ -2248,17 +2248,17 @@ void Audio_FrameCallback(void) {
             Audio_PollPadConnection();
         }
     }
-    if (lbl_805FBAC8 > 0) {
-        lbl_805FBAC8--;
-    } else if (lbl_805FBACC != NULL) {
-        WPADControlSpeaker(0, lbl_805FBAD0, lbl_805FBACC);
-        lbl_805FBACC = NULL;
+    if (gWpadSpeakerRetryDelay > 0) {
+        gWpadSpeakerRetryDelay--;
+    } else if (gWpadSpeakerRetryCallback != NULL) {
+        WPADControlSpeaker(0, gWpadSpeakerRetryCommand, gWpadSpeakerRetryCallback);
+        gWpadSpeakerRetryCallback = NULL;
     }
 
     // Drive status: 0..2 are the "ready" states (jump table), everything else counts as paused.
     gLastDvdDriveStatus = DVDGetDriveStatus();
     s32 driveBusy = (gLastDvdDriveStatus >= 0 && gLastDvdDriveStatus <= 2) ? 0 : 1;
-    lbl_805FBAB4 = driveBusy;
+    gDvdDriveNotReady = driveBusy;
     gDiscErrorActive = driveBusy;
 
     // The two music streams.
@@ -2272,7 +2272,7 @@ void Audio_FrameCallback(void) {
             break;
         case 7:
             if (*(s32*)(s + 0xB8) != 0) break;
-            if (lbl_805FBAB4 != 0) break;
+            if (gDvdDriveNotReady != 0) break;
             *(s32*)(s + 0x80) = *(s32*)(s + 0x34);
             *(s32*)(s + 0x84) = 0;
             *(s32*)(s + 0xA4) = 0;
@@ -2281,7 +2281,7 @@ void Audio_FrameCallback(void) {
             *(s32*)(s + 0xB4) = 8;
             break;
         case 8:
-            if (lbl_805FBAB4 != 0) {
+            if (gDvdDriveNotReady != 0) {
                 *(s32*)(s + 0xB4) = 7;
                 break;
             }
@@ -2316,14 +2316,14 @@ void Audio_FrameCallback(void) {
             }
             if (hitEnd) {
                 // The stream reached its end mark: stop it.
-                if (lbl_805F98E0 != 0 && *(s32*)(s + 0x9C) == 0) {
+                if (gMusicLoops != 0 && *(s32*)(s + 0x9C) == 0) {
                     if (*(s32*)(s + 0xB8) != 0) {
                         fn_80253A48(s, 0);
                         fn_80253A48(s + 0x3C, 0);
                     }
                     *(s32*)(s + 0xB4) = 5;
                     *(u8*)(gAudio + 0x29) = 0;
-                    if (lbl_805F98C1 != 0) {
+                    if (gMusicStreamFromDisc != 0) {
                         *(s32*)(s + 0x80) = *(s32*)(s + 0x34);
                     } else {
                         *(s32*)(s + 0x80) = *(s32*)(gAudio + 0x9C);
@@ -2345,7 +2345,7 @@ void Audio_FrameCallback(void) {
             if (cur < prev) {
                 // Play position wrapped around the ring buffer: refill the half just played.
                 if (*(s32*)(s + 0xB8) != 0) break;
-                if (lbl_805FBAB4 != 0) break;
+                if (gDvdDriveNotReady != 0) break;
                 *(s32*)(s + 0xA4) = 0x8000;
                 MusicStream_RefillNextBlock(gAudio, s);
                 *(u32*)(s + 0xAC) = *(u32*)(s + 0xB0);
@@ -2354,7 +2354,7 @@ void Audio_FrameCallback(void) {
                 if (prev < half && cur >= half) {
                     // Crossed the half-way mark: refill the first half.
                     if (*(s32*)(s + 0xB8) != 0) break;
-                    if (lbl_805FBAB4 != 0) break;
+                    if (gDvdDriveNotReady != 0) break;
                     *(s32*)(s + 0xA4) = 0;
                     MusicStream_RefillNextBlock(gAudio, s);
                     *(u32*)(s + 0xAC) = *(u32*)(s + 0xB0);
@@ -2366,7 +2366,7 @@ void Audio_FrameCallback(void) {
         }
         case 5:
             if (*(s32*)(s + 0xB8) != 0) break;
-            if (lbl_805FBAB4 != 0) break;
+            if (gDvdDriveNotReady != 0) break;
             if (DVDGetDriveStatus() != 0) break;
             memset(*(u8**)(s + 0x94), 0, 0x10000);
             memset(*(u8**)(s + 0x98), 0, 0x10000);
@@ -2379,7 +2379,7 @@ void Audio_FrameCallback(void) {
             *(s32*)(s + 0xB4) = 6;
             break;
         case 6: {
-            if (lbl_805FBAB4 != 0) {
+            if (gDvdDriveNotReady != 0) {
                 *(s32*)(s + 0xB4) = 5;
                 break;
             }
@@ -2411,8 +2411,8 @@ void Audio_FrameCallback(void) {
             break;
         }
         case 4:
-            if (*(s32*)(s + 0xB8) != 0 && lbl_805FBAB4 == 0) break;
-            if (lbl_805F98C1 != 0) {
+            if (*(s32*)(s + 0xB8) != 0 && gDvdDriveNotReady == 0) break;
+            if (gMusicStreamFromDisc != 0) {
                 DVDClose(s);
                 DVDClose(s + 0x3C);
             } else {
@@ -2426,12 +2426,12 @@ void Audio_FrameCallback(void) {
 
     // Pending sound request: when the queued id changes, hand the new request to the mixer.
     uintptr_t nextId = (uintptr_t)IdPoolNext(gSirLoader);
-    uintptr_t curId = (uintptr_t)lbl_805FBA94;
+    uintptr_t curId = (uintptr_t)gSoundLoadHandle;
     if (curId != nextId) {
         u32 handle = (u32)curId;
         if (SirLoader_IsRequestDone(gSirLoader, &handle) != 0) {
-            *(void**)(*(u8**)(base + 0x0) + 0x4) = lbl_805FBA90;
-            s32 want = lbl_805FBA8C;
+            *(void**)(*(u8**)(base + 0x0) + 0x4) = gSoundLoadBuffer;
+            s32 want = gSoundLoadSoundId;
             if (want != 0) {
                 s32 saved = gAudioBusy;
                 gAudioBusy = 1;
@@ -2446,9 +2446,9 @@ void Audio_FrameCallback(void) {
                 gAudioBusy = saved;
             }
         requestDone:
-            lbl_805FBA8C = *(s32*)(base + 0x0);
+            gSoundLoadSoundId = *(s32*)(base + 0x0);
             Audio_StartSound(gAudio, base, lbl_805FBA98);
-            lbl_805FBA94 = IdPoolNext(gSirLoader);
+            gSoundLoadHandle = IdPoolNext(gSirLoader);
         }
     }
 
@@ -2472,7 +2472,7 @@ void Audio_FrameCallback(void) {
 
     // The first two voices carry the music streams: start or stop their DSP voices.
     if (*(s8*)(gAudio + 0x28) != 0) {
-        if (*(s8*)(gAudio + 0x29) != 0 && lbl_805FBAB4 == 0) {
+        if (*(s8*)(gAudio + 0x29) != 0 && gDvdDriveNotReady == 0) {
             for (s32 i = 0; i < 2; i++) {
                 u8* v = voices + i * 0x114;
                 u8* h = *(u8**)v;
@@ -2481,7 +2481,7 @@ void Audio_FrameCallback(void) {
                     MIXUnMute(h);
                     AXSetVoiceState(*(u8**)v, 1);
                 }
-                if (lbl_805F98E0 != 0) continue;
+                if (gMusicLoops != 0) continue;
                 u8* hh = *(u8**)v;
                 u32 cur = ((u32)*(u16*)(hh + 0xA2) << 16) | *(u16*)(hh + 0xA4);
                 u32 end = ((u32)*(u16*)(hh + 0x9E) << 16) | *(u16*)(hh + 0xA0);
@@ -2594,12 +2594,12 @@ void SoundVoice_OnFinished(u8* arg0) {
 
 // 0x80203184
 // Unpauses the audio; counts down gAudio+0x2B4; at 0 sets the flag byte gAudio+0x29 (when
-// lbl_805F98C1 is set only if gMusicStreamBlocks+0xB4 == 2). Then sets lbl_805FBAC4.
+// gMusicStreamFromDisc is set only if gMusicStreamBlocks+0xB4 == 2). Then sets lbl_805FBAC4.
 void Audio_ResumeFromHomeMenu(void) {
     AudioSetPaused(gAudio, 0);
     if (*(s32*)(gAudio + 0x2B4) > 0) *(s32*)(gAudio + 0x2B4) = *(s32*)(gAudio + 0x2B4) - 1;
     if (*(s32*)(gAudio + 0x2B4) == 0) {
-        if (lbl_805F98C1 != 0) {
+        if (gMusicStreamFromDisc != 0) {
             if (*(u32*)(gMusicStreamBlocks + 0xB4) == 2u) gAudio[0x29] = 1;
         } else {
             gAudio[0x29] = 1;
@@ -3015,7 +3015,7 @@ s32 Music_StartByName(const char* name, s32 flag) {
 }
 }
 
-extern f32          lbl_805FBAF0;                // 0x805FBAF0
+extern f32          gMusicDuckSavedMasterVolume;                // 0x805FBAF0
 
 extern "C" {
 void   Audio_SetMasterVolume(f32 v);                                       // 0x801FF910
@@ -3030,7 +3030,7 @@ extern "C" void Audio_SetSfxSuspended(u8* a3, s32 a4) {
 
 extern "C" {
 // 0x801FFC04
-// Clamps v to [0, 1]; if the gMusicDuckActive flag is set stores it in lbl_805FBAF0, otherwise
+// Clamps v to [0, 1]; if the gMusicDuckActive flag is set stores it in gMusicDuckSavedMasterVolume, otherwise
 // passes it on to Audio_SetMasterVolume.
 void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
     (void)audio;   // r3 is not used by the original
@@ -3039,7 +3039,7 @@ void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
     else if (v <= 1.0f) c = v;
     else c = 1.0f;
     if (gMusicDuckActive != 0) {
-        lbl_805FBAF0 = c;
+        gMusicDuckSavedMasterVolume = c;
         return;
     }
     Audio_SetMasterVolume(c);
@@ -3085,7 +3085,7 @@ void OSReport(const char* fmt, ...);
 
 void WPADSetDataFormat(s32 chan, s32 a);                              // 0x80272AB0
 
-extern s8 lbl_805FBA34;
+extern s8 gHomeMenuOpen;
 
 void  Audio_SetReverbPreset(void* p, s32 a, s32 idx);                                       // 0x80200920
 
@@ -3111,9 +3111,9 @@ void   fn_8025F0CC(u8* p);                                                // 0x8
 
 void   fn_8025F1F4(u8* p);                                                // 0x8025F1F4
 
-void fn_80200F34(void* p, s32 a, s32 idx);  // 0x80200F34
+void Audio_SetDelayPreset(void* p, s32 a, s32 idx);  // 0x80200F34
 
-void fn_80201190(void* p, s32 a, s32 idx);  // 0x80201190
+void Audio_SetChorusPreset(void* p, s32 a, s32 idx);  // 0x80201190
 }
 
 extern "C" {
@@ -3224,7 +3224,7 @@ void AudioSystem_ResetState(u8* arg0) {
         p += 0x8A0;
     }
     lbl_805F98C0 = 1;
-    lbl_805F98C1 = 1;
+    gMusicStreamFromDisc = 1;
     lbl_805FBAA4 = 0;
 }
 
@@ -3253,7 +3253,7 @@ extern "C" f32 AudioSfx_GetVolumeScale(void) {
 
 extern "C" {
 // Sound-name dispatch: maps a name hash to (voice group, index) and starts it with the matching
-// per-group helper (Audio_SetReverbPreset / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
+// per-group helper (Audio_SetReverbPreset / Audio_SetDelayPreset / Audio_SetChorusPreset). Clears the pending flag for slot idx
 // first (starting index 0 with Audio_SetReverbPreset when it was set). Unknown hashes leave group 0 and do nothing.
 // 0x802005EC
 void PlaySoundByHash(u8* p, u32 hash, s32 idx) {
@@ -3288,10 +3288,10 @@ void PlaySoundByHash(u8* p, u32 hash, s32 idx) {
         Audio_SetReverbPreset(p, sub, idx);
         break;
     case 2:
-        fn_80200F34(p, sub, idx);
+        Audio_SetDelayPreset(p, sub, idx);
         break;
     case 3:
-        fn_80201190(p, sub, idx);
+        Audio_SetChorusPreset(p, sub, idx);
         break;
     }
 }
@@ -3300,7 +3300,7 @@ void PlaySoundByHash(u8* p, u32 hash, s32 idx) {
 // Sets the 3D audio/camera parameters of record slot idx (record picked by gSoundMode == 2 and
 // idx) for preset a (1..5; others leave the values alone), then applies them through the
 // platform setup call (a != 0 with the callback, a == 0 with none). p is unused.
-void fn_80200F34(void* p, s32 a, s32 idx) {
+void Audio_SetDelayPreset(void* p, s32 a, s32 idx) {
     u8* r;
     u32 mode = gSoundMode;
     u8* base = lbl_804FDAA0 + 0x20000;
@@ -3342,9 +3342,9 @@ void fn_80200F34(void* p, s32 a, s32 idx) {
 }
 
 // 0x80201190
-// Same as fn_80200F34 for the second record set (+0x80..+0x9C of each record): presets 1..9 fill
+// Same as Audio_SetDelayPreset for the second record set (+0x80..+0x9C of each record): presets 1..9 fill
 // six floats; preset 0 and anything above 9 leave the record alone. p is unused.
-void fn_80201190(void* p, s32 a, s32 idx) {
+void Audio_SetChorusPreset(void* p, s32 a, s32 idx) {
     u8* r;
     u32 mode = gSoundMode;
     u8* base = lbl_804FDAA0 + 0x20000;
@@ -3429,7 +3429,7 @@ void fn_802019C4(u8* arg0) {
 // Audio voice update: while the busy flag is set, pushes the current sample byte of the
 // state's source into the voice (when the state is in mode 2 and not looping), then clears
 // the pending flags of the state.
-void fn_80201AD8(u8* audio, u8* state) {
+void MusicStream_OnBlockRead(u8* audio, u8* state) {
     u16 params[3];
     s32 saved;
     u8* src;
@@ -3460,7 +3460,7 @@ extern "C" void fn_80202CA8(void) {}
 extern "C" {
 // 0x80202E24
 // Audio channel callback: result 0 = finished (restore voice count), otherwise re-arm self.
-void fn_80202E24(s32 chan, s32 result) {
+void Audio_WpadSpeakerPlayCallback(s32 chan, s32 result) {
     if (result == 0) {
         u8* rec = gWpadSpeakerStates + chan * 0x28;
         s32 saved;
@@ -3476,15 +3476,15 @@ void fn_80202E24(s32 chan, s32 result) {
             gAudioBusy = saved;
         }
     } else if (result != -1) {
-        lbl_805FBAC8 = 5;
-        lbl_805FBACC = (void*)fn_80202E24;
-        lbl_805FBAD0 = 4;
+        gWpadSpeakerRetryDelay = 5;
+        gWpadSpeakerRetryCallback = (void*)Audio_WpadSpeakerPlayCallback;
+        gWpadSpeakerRetryCommand = 4;
     }
 }
 
 // 0x80202EFC
 // Pad connect result callback: result 0 resets the channel record (state 1 -> 2) and requests the
-// next step via WPADControlSpeaker; any other result except -1 queues a deferred retry (lbl_805FBAC8..D0).
+// next step via WPADControlSpeaker; any other result except -1 queues a deferred retry (gWpadSpeakerRetryDelay..D0).
 void Audio_WpadSpeakerResultCallback(s32 chan, s32 result) {
     if (result == 0) {
         u8* rec = gWpadSpeakerStates + chan * 0x28;
@@ -3492,23 +3492,23 @@ void Audio_WpadSpeakerResultCallback(s32 chan, s32 result) {
             *(u8*)rec = 1;
             *(s32*)(rec + 0x24) = 2;
             memset(rec + 1, 0, 0x20);
-            WPADControlSpeaker(chan, 4, (void*)fn_80202E24);
+            WPADControlSpeaker(chan, 4, (void*)Audio_WpadSpeakerPlayCallback);
         }
     } else if (result != -1) {
-        lbl_805FBAC8 = 5;
-        lbl_805FBACC = (void*)Audio_WpadSpeakerResultCallback;
-        lbl_805FBAD0 = 1;
+        gWpadSpeakerRetryDelay = 5;
+        gWpadSpeakerRetryCallback = (void*)Audio_WpadSpeakerResultCallback;
+        gWpadSpeakerRetryCommand = 1;
     }
 }
 
 // 0x80202FFC
-// Pad connect callback (chan, status): logs, and on connect (status >= 0) with lbl_805FBA34 clear
+// Pad connect callback (chan, status): logs, and on connect (status >= 0) with gHomeMenuOpen clear
 // resets the channel and requests the connect result via Audio_WpadSpeakerResultCallback.
 void Audio_WpadConnectCallback(s32 chan, s32 status) {
     const char* what = "connect";
     if (status < 0) what = "disconnect";
     OSReport("ConnectCallback(%d) : %s\n", chan, what);
-    if (status >= 0 && lbl_805FBA34 == 0) {
+    if (status >= 0 && gHomeMenuOpen == 0) {
         WPADSetDataFormat(chan, 0);
         u8* rec = gWpadSpeakerStates + chan * 0x28;
         *(s32*)(rec + 0x24) = 0;
@@ -3660,7 +3660,7 @@ OSTime OSGetTime(void);
 
 u32    OSGetBusClock(void);
 
-void   fn_80147988(void* cb);                                    // 0x80147988
+void   Pad_SetConnectCallback(void* cb);                                    // 0x80147988
 
 void   Audio_FrameCallback(void);                                        // 0x80201F38 (callback)
 
@@ -3698,8 +3698,8 @@ void AudioSystemInit(u8* audio) {
         gAudioBusy = saved;
         return;
     }
-    lbl_805FBA8C = 0;
-    lbl_805FBA90 = MEMAllocFromAllocator(&gSysAllocator, 0x60000);
+    gSoundLoadSoundId = 0;
+    gSoundLoadBuffer = MEMAllocFromAllocator(&gSysAllocator, 0x60000);
     lbl_805FBADC = MemAllocDefault(0x100);
     memset(lbl_805FBADC, 0, 0x100);
     DCFlushRange(lbl_805FBADC, 0x100);
@@ -3710,7 +3710,7 @@ void AudioSystemInit(u8* audio) {
     *(s32*)(gMusicStreamBlocks + 0x9C) = 0;
     *(s32*)(gMusicStreamBlocks + 0x15C) = 1;
     *(s32*)(gMusicStreamBlocks + 0x160) = 1;
-    lbl_805FBA94 = IdPoolNext(gSirLoader);
+    gSoundLoadHandle = IdPoolNext(gSirLoader);
     AIInit(NULL);
     AXInit();
     MIXInit();
@@ -3747,7 +3747,7 @@ void AudioSystemInit(u8* audio) {
         OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
         lbl_805FBAB8 = 1;
     }
-    fn_80147988((void*)Audio_WpadConnectCallback);
+    Pad_SetConnectCallback((void*)Audio_WpadConnectCallback);
     AXARTSet3DDopplerScale(20.0f);
     AXARTSet3DDistanceScale(40.0f);
     *(s32*)(audio + 0x2B0) = 0;
@@ -3810,7 +3810,7 @@ void AudioStreams_Shutdown(u8* arg0) {
         *(s32*)(gMusicStreamBlocks + 0x98) = 0;
     }
     gAudioBusy = saved2;
-    lbl_805FBB90 = 0;
+    gDspBufferSize = 0;
 }
 
 // 0x80203220
@@ -4148,7 +4148,7 @@ extern f32 lbl_805FFE98;
 extern f32 lbl_805FFE9C;
 }
 
-extern f32 lbl_805F996C;
+extern f32 gMusicDuckLevel;
 
 extern f32 lbl_80600488;
 
@@ -4159,7 +4159,7 @@ extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
 extern "C" void SoundVoiceHandle_Release(s32);
 
 
-extern u8 lbl_805FBBB1;
+extern u8 gSfxPaused;
 
 extern s32 gLoopingGroupSoundHandle;
 
@@ -4496,18 +4496,18 @@ s32 SoundVoice_UpdatePosition(u8* obj, f32* a, f32* b, f32* c, f32 t) {
 }
 
 // 0x802097E4
-extern "C" void fn_802097E4(f32 f1) {
+extern "C" void Audio_SetMusicDuckLevel(f32 f1) {
     f32 lo = lbl_80600488;
     if (!(f1 < lo)) {
         f32 hi = lbl_8060048C;
         if (!(f1 > hi)) {
-            lbl_805F996C = f1;
+            gMusicDuckLevel = f1;
             return;
         }
-        lbl_805F996C = hi;
+        gMusicDuckLevel = hi;
         return;
     }
-    lbl_805F996C = lo;
+    gMusicDuckLevel = lo;
 }
 
 // 0x80209810
@@ -4544,7 +4544,7 @@ void StopAllSFX(void) {
 
 // 0x8020A69C
 void PauseSFX(u32 a3) {
-    lbl_805FBBB1 = (u8)a3;
+    gSfxPaused = (u8)a3;
     AudioSetPaused(gAudio, (int)a3);
 }
 
@@ -4577,7 +4577,7 @@ void fn_80204080(void) {
     u8* base = lbl_804FDAA0;
     u8* r31 = base + 0x20000;
 
-    lbl_805FBA94 = IdPoolNext(gSirLoader);
+    gSoundLoadHandle = IdPoolNext(gSirLoader);
     *(s32*)(r31 + 0x0) = 0;
     *(s32*)(r31 + 0x4) = 0;
     *(s32*)(r31 + 0x8) = 0;

@@ -29,7 +29,7 @@ extern s32  sRendDeferSubmit;                // 0x805FB4D4 (defer-submit flag)
 extern s32  sRendDeferHead;                // 0x805FB4D8 (defer queue head)
 extern s32  sRendDeferCount;                // 0x805FB4DC (defer queue count)
 extern s32  sRendKeepDLs;                // 0x805FB4E0 (keep-display-lists flag)
-extern s32  lbl_805FB4E4;                // 0x805FB4E4 (kept display-list ring start)
+extern s32  sRendKeptDLStart;                // 0x805FB4E4 (kept display-list ring start)
 extern s32  sRendKeptDLCount;                // 0x805FB4E8 (kept display-list count)
 extern s32  sRendDLBalance;                // 0x805FB4EC (display-list balance)
 
@@ -129,7 +129,7 @@ void DisplayList_DrainDeferred(void) {
     }
     if (sRendDLBalance >= 0) {
         for (s32 i = 0; i < sRendKeptDLCount; i++) {
-            s32 idx = lbl_805FB4E4 + i;
+            s32 idx = sRendKeptDLStart + i;
             if (idx >= 0x11) idx -= 0x11;
             RendThreadSubmitDL(&sRendDLRecords[idx], 1);
         }

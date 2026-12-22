@@ -4,7 +4,7 @@
 
 extern "C" {
 
-u8* fn_801BC910(void);
+u8* EffectEntryBuffer_Alloc(void);
 
 void TextureRelease(void* tex);
 ScriptValue UITextureList_GetTexture(u32 hash, s32 index);
@@ -23,8 +23,8 @@ extern void* gCatchMinigame;
 extern "C" {
 
 // 0x80007C20
-s32 fn_80007C20(u8* arg0) {
-    *(u8**)(arg0 + 0x48) = fn_801BC910();
+s32 EffectEntry_AssignBuffer(u8* arg0) {
+    *(u8**)(arg0 + 0x48) = EffectEntryBuffer_Alloc();
     return 1;
 }
 
@@ -54,7 +54,7 @@ void ChangeVacuumAnim(void) {
 }
 
 // 0x80031114
-s32 fn_80031114(u8* arg0, f32* arg1) {
+s32 PointInPolygon(u8* arg0, f32* arg1) {
     // Even-odd point-in-polygon test: arg0 is {verts, count}, verts are (x, y) pairs.
     s32 count = *(s32*)(arg0 + 0x4);
     u8* verts = *(u8**)arg0;
@@ -105,7 +105,7 @@ void RobotEvolutionRobot_SetTexture(u8* arg0, u8* arg1, u32 color, s32 flags) {
 }
 
 // 0x800C11F0
-f32 fn_800C11F0(f32 farg0) {
+f32 SinQuarterTurns(f32 farg0) {
     return sinf(lbl_805FE380 * farg0);
 }
 

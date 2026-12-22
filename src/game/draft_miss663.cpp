@@ -21,7 +21,7 @@ void  ReactorLeak_SetLeakEffect(u8* p, s32 mode);                               
 void  ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt);                                    // 0x80095BEC
 void  ReactorLeak_UpdateRingLights(u8* p, f32 dt);                                    // 0x80096038
 void  ReactorLeak_UpdateStickTimers(u8* p, f32 dt);                                    // 0x8009677C
-void  fn_80096BDC(u8* p);                                            // 0x80096BDC
+void  ReactorLeak_TargetRandomLeak(u8* p);                                            // 0x80096BDC
 u8*   ReactorLeak_FindTopFastener(u8* p, s32 mode);                                 // 0x800964AC
 void  ReactorLeak_UpdateMeterSounds(u8* p, f32 dt);                                    // 0x80096D60
 s32   ReactorLeakDirectionOctant(f32* pos);                                         // 0x80097064
@@ -125,7 +125,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
         } else if (*(u8**)(p + 0x1D8) != NULL) {
             f32 lvl = *(f32*)(*(u8**)(p + 0x90) + 0x270);
             if (lvl >= lbl_80346FB0[Experiment_GetGrade(NULL)]) {   // r3 left over, callee takes no argument
-                fn_80096BDC(p);
+                ReactorLeak_TargetRandomLeak(p);
             }
         }
     }

@@ -53,7 +53,7 @@ GXFifoObj* GXInit(void* base, u32 size);                             // 0x802488
 void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf);             // 0x80173438: draws a mesh's parts of one pass
 void fn_8017A618(void* p);                                           // 0x8017A618: a GX state record's defaults
 void PassStateRecord_InitDefaults(void* p, s32 idx);                                  // 0x8017ABB8
-s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
+s32  Rend_SendPassState(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
 void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
 void ColorRampFade_BuildTables(u8* p);
 void ColorRampFade_Update(u8* p, f32 dt);                             // 0x8015F224: the exposure follows the last frame's brightness                                              // 0x8015F4CC: the exposure's three colour tables from the settings
@@ -124,7 +124,7 @@ void ParticleEffectMgr_FreePools(u8* mgr);                                      
 s32  SpawnEffectAt(void* mgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
 void fn_801CE7FC(u8* mgr, f32 dt);                                    // 0x801CE7FC: a frame of every running effect
 void ParticleEffects_DrawSorted(u8* mgr, s32 screen);                 // 0x801CB414
-void fn_801CA004(u8* emitter, const f32* dir);                       // 0x801CA004: the way an emitter points
+void ParticleEmitter_SetDirection(u8* emitter, const f32* dir);                       // 0x801CA004: the way an emitter points
 void ShadowDepthTest_Enable(void);
 void ShadowDepthWrite_Enable(void);
 s32  HeapInit(u8* heap, u8* mem, u32 size);                           // memory.cpp: the engine's heap (ObjAlloc, MemAllocDefault)
@@ -222,7 +222,7 @@ void SdkDefaults(void) {
     const f32 ident[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
     XfF(60 * 4, ident, 12);                            // GX_IDENTITY: the texture matrix of texture coordinates the list does not move
     XfF(0x500 + 61 * 4, ident, 12);                    // GX_PTIDENTITY: the post-transform matrix
-    // The material's eight post-transform matrices: a record without one means identity (fn_8017B9BC loads the
+    // The material's eight post-transform matrices: a record without one means identity (Rend_SendPassState loads the
     // identity when the state it replaces had one).
     for (u16 i = 0; i < 8; i++) XfF((u16)(0x500 + i * 12), ident, 12);
     GXFlush();
@@ -345,7 +345,7 @@ void EffectsFollow(const std::vector<MtEffect>& placed) {
         for (s32 k = 0; k < *(const s32*)(fx + 0xC); k++)
             if (u8* emitter = *(u8* const*)(fx + 0x14 + k * 4)) {
                 memcpy(emitter + 0x10, pos, sizeof(pos));
-                if (turned) fn_801CA004(emitter, dir);
+                if (turned) ParticleEmitter_SetDirection(emitter, dir);
             }
     }
 }
@@ -536,7 +536,7 @@ void SendPassState(s32 pass) {
         u16* h = (u16*)(o + off + half); *h = *h == 0 ? 1 : 0;
         for (u32 k = 0; k < 2; k++) o[off + bytes + k] = o[off + bytes + k] == 0 ? 1 : 0;
     }
-    fn_8017B9BC(rec, lbl_805FB598, o, NULL);
+    Rend_SendPassState(rec, lbl_805FB598, o, NULL);
 }
 
 

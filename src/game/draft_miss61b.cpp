@@ -15,7 +15,7 @@ extern const char gStrNotFoundUpper[];               // "NOT FOUND"
 
 extern "C" {
 
-void fn_801F5528(void);
+void Net_HoldDispatch(void);
 
 void ParticleEffectMgr_DetachAll(u8* p);
 void Audio_ResetVoiceRecords(void);
@@ -50,7 +50,7 @@ void fn_80129438(u8* p) {
 
 // 0x8012AAA4
 void fn_8012AAA4(u8* world) {
-    fn_801F5528();
+    Net_HoldDispatch();
     *(s32*)(world + 0x10C) = 1;
 }
 

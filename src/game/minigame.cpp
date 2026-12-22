@@ -83,17 +83,17 @@ extern f32  lbl_805FC8F4;               // 0x805FC8F4
 
 extern f32  lbl_805FC8F8;               // 0x805FC8F8
 
-extern s32  lbl_805FAF90;               // 0x805FAF90
+extern s32  gChallengeSecondsLeft;               // 0x805FAF90
 
 extern s32  gChallengeCountdown;               // 0x805FAF94 (countdown)
 
-extern u8   lbl_805FAF98;               // 0x805FAF98
+extern u8   gChallengeCountdownFlag;               // 0x805FAF98
 
-extern u8   lbl_805FAF99;               // 0x805FAF99
+extern u8   gChallengeCountdownLatched;               // 0x805FAF99
 
-extern u8   lbl_805FAF9A;               // 0x805FAF9A
+extern u8   gChallengeLowTimeShown;               // 0x805FAF9A
 
-extern u8   lbl_805FAF9B;               // 0x805FAF9B
+extern u8   gChallengeTimerStopped;               // 0x805FAF9B
 
 extern s32  lbl_805FAF9C;               // 0x805FAF9C
 
@@ -101,7 +101,7 @@ extern s32  gChallengeMusicHash;               // 0x805FAFA0
 
 extern u32 gCursorElementHash;               // 0x805FAFA4
 
-extern s32  lbl_805FAFA8;               // 0x805FAFA8
+extern s32  gChallengeLastRollSecond;               // 0x805FAFA8
 
 extern u8*  gCurrentExperiment;               // 0x805FB134 (experiment object)
 
@@ -286,9 +286,9 @@ extern "C++" void* gLab;                                        // 0x805FBBC8
 
 
 extern "C" {
-void  fn_801CA004(u8* obj, const f32* v);                             // 0x801CA004
+void  ParticleEmitter_SetDirection(u8* obj, const f32* v);                             // 0x801CA004
 
-void  fn_801CA30C(u8* obj, const f32* v);                             // 0x801CA30C
+void  ParticleEmitter_InitDirection(u8* obj, const f32* v);                             // 0x801CA30C
 
 extern f32 lbl_805FD800;                  // 0x805FD800 (0.0f)
 
@@ -417,9 +417,9 @@ void     Instructions_MarkExited(u8* p);                                        
 
 extern void* gSkullPuzzle;          // 0x805FAFB8 (puzzle object: +0xB8/+0xB9 mirror flags, +0xB4 cursor)
 
-extern s32   lbl_805FAFBC;          // 0x805FAFBC
+extern s32   gAncientPuzzleChatterState;          // 0x805FAFBC
 
-extern u8    lbl_805F8310;          // 0x805F8310
+extern u8    gAncientPuzzleChatter2Allowed;          // 0x805F8310
 
 extern f32   lbl_805FC99C;          // 0x805FC99C (0.5f)
 
@@ -1104,11 +1104,11 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     *(u8*)(p + 0x81) = 0;
     *(u8*)(p + 0x82) = 0;
     *(s32*)(p + 0x84) = 0;
-    lbl_805FAF90 = 0;
+    gChallengeSecondsLeft = 0;
     gChallengeCountdown = 0;
-    lbl_805FAF98 = 0;
-    lbl_805FAF99 = 0;
-    lbl_805FAF9A = 0;
+    gChallengeCountdownFlag = 0;
+    gChallengeCountdownLatched = 0;
+    gChallengeLowTimeShown = 0;
     lbl_805FAF9C = a2;
     gChallengeMusicHash = 0;
     (*(s32*)&gCursorElementHash) = 0;
@@ -1261,11 +1261,11 @@ void ChallengeTickCountdown(f32 farg0) {
         t -= 1;
         gChallengeCountdown = t;
         if (t < 5 && t >= 0) {
-            lbl_805FAF98 = 1;
+            gChallengeCountdownFlag = 1;
         }
     }
-    if (t <= 5 && lbl_805FAF9A == 0) {
-        lbl_805FAF9A = 1;
+    if (t <= 5 && gChallengeLowTimeShown == 0) {
+        gChallengeLowTimeShown = 1;
         void* set = ScreenSetsCurrent(gScreenSets);
         void* grp = 0;
         void* anim = 0;
@@ -1283,13 +1283,13 @@ void ChallengeTickCountdown(f32 farg0) {
 // Returns 1 with ~67% chance when the countdown just hit 5 (or the flag is set), else 0.
 s32 ChallengeRollTimePressure(void) {
     s32 t = gChallengeCountdown;
-    if ((t == 5 && lbl_805FAFA8 != 5) || lbl_805FAF99 != 0) {
-        lbl_805FAFA8 = t;
-        lbl_805FAF99 = 0;
+    if ((t == 5 && gChallengeLastRollSecond != 5) || gChallengeCountdownLatched != 0) {
+        gChallengeLastRollSecond = t;
+        gChallengeCountdownLatched = 0;
         f32 v = lbl_805FC8E0 + lbl_805FC8F4 * (lbl_805FC8F0 * (f32)RandomU32());
         return v < lbl_805FC8F8;
     }
-    lbl_805FAFA8 = t;
+    gChallengeLastRollSecond = t;
     return 0;
 }
 
@@ -1327,9 +1327,9 @@ void Challenge_UpdateHints(u8* arg0, f32 dt) {
 // 0x800222F4
 // Stops the timer: stores the elapsed time and records the best time for the experiment.
 void Challenge_StopTimer(u8* p) {
-    lbl_805FAF9B = 1;
+    gChallengeTimerStopped = 1;
     u8* obj = gCurrentExperiment;
-    lbl_805FAF90 = (s32)*(f32*)(p + 0x6C);
+    gChallengeSecondsLeft = (s32)*(f32*)(p + 0x6C);
     if (obj != 0 && *(s32*)obj != 0) {
         obj = 0;
     }
@@ -1395,7 +1395,7 @@ void CatchMinigame_UpdateBase(void* g, f32 dt) {
                 *(u8*)(a + 0x82) = 1;
                 s32 secs = (s32)t;
                 gChallengeCountdown = secs;
-                if (secs >= 5) lbl_805FAF99 = 1;
+                if (secs >= 5) gChallengeCountdownLatched = 1;
             }
         }
         if (*(u8*)(a + 0x82) != 0) ChallengeTickCountdown(*(f32*)(a + 0x6C));
@@ -1404,8 +1404,8 @@ void CatchMinigame_UpdateBase(void* g, f32 dt) {
 }
 
 // 0x80022608
-extern "C" s32 fn_80022608(void) {
-    return lbl_805FAF90;
+extern "C" s32 Challenge_GetSecondsLeft(void) {
+    return gChallengeSecondsLeft;
 }
 
 extern "C" {
@@ -1874,8 +1874,8 @@ void SkullPuzzle_Setup(u8* p) {
     }
 
     *(void**)(p + 0x188) = ScreenSetFindElement(set, StringHash("InvisibleCursor"));
-    lbl_805F8310 = 1;
-    lbl_805FAFBC = 0;
+    gAncientPuzzleChatter2Allowed = 1;
+    gAncientPuzzleChatterState = 0;
     u32 fingerHash = StringHash("finger1");
     f32* oldPos = NULL;
     if (*(u8**)((u8*)gSkullPuzzle + 0xb4)) {
@@ -2064,13 +2064,13 @@ extern "C" void fn_80027CD8(void) {
 
 // 0x80027D38
 extern "C" void AncientPuzzle_PlayChatter0(void) {
-    s32 n = lbl_805FAFBC;
-    lbl_805F8310 = 0;
+    s32 n = gAncientPuzzleChatterState;
+    gAncientPuzzleChatter2Allowed = 0;
     if (n > 0) {
         Challenge_PlayChatter0();
         return;
     }
-    lbl_805FAFBC = 1;
+    gAncientPuzzleChatterState = 1;
 }
 
 extern "C" {
@@ -2973,7 +2973,7 @@ u8* BrainToss_ActivateFreeChunk(u8* arg0, s32 arg1) {
 }
 
 // 0x8007FD98
-void fn_8007FD98(u8* arg0, u8* arg1) {
+void Mtx43_Translate(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x24) + *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) + *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x2C) + *(f32*)(arg1 + 0x8);
@@ -2981,7 +2981,7 @@ void fn_8007FD98(u8* arg0, u8* arg1) {
 
 // 0x8007FDCC
 // Copies a 12-float block (0x30 bytes) from arg1 to arg0.
-void fn_8007FDCC(u8* arg0, u8* arg1) {
+void Mtx43_Copy(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x0) = *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x8);
@@ -3437,7 +3437,7 @@ extern "C" {
 // 0x80082C04
 // Sets the vector v (+ a 0 w) on every child at +0x14.. (count at +0xC): if v is within epsilon of
 // zero the children get the fixed pair (0,0,1)/(0,0,1), otherwise v itself.
-void fn_80082C04(u8* self, f32* v) {
+void ParticleEffect_InitDirection(u8* self, f32* v) {
     f32 vec[4];
     f32 zero = lbl_805FD800;
     f32 x = v[0], y = v[1], z = v[2];
@@ -3463,7 +3463,7 @@ void fn_80082C04(u8* self, f32* v) {
                 axis[5] = zero;
                 axis[4] = zero;
                 axis[6] = one;
-                fn_801CA30C(*(u8**)(p + 0x14), axis);
+                ParticleEmitter_InitDirection(*(u8**)(p + 0x14), axis);
             }
             p += 4;
         }
@@ -3471,15 +3471,15 @@ void fn_80082C04(u8* self, f32* v) {
         u8* p = self;
         for (s32 i = 0; i < *(s32*)(self + 0xC); i++) {
             u8* child = *(u8**)(p + 0x14);
-            if (child != NULL) fn_801CA30C(child, vec);
+            if (child != NULL) ParticleEmitter_InitDirection(child, vec);
             p += 4;
         }
     }
 }
 
 // 0x80082D88
-// Same as fn_80082C04 but applies the vector with fn_801CA004.
-void fn_80082D88(u8* self, f32* v) {
+// Same as ParticleEffect_InitDirection but applies the vector with ParticleEmitter_SetDirection.
+void ParticleEffect_SetDirection(u8* self, f32* v) {
     f32 vec[4];
     f32 zero = lbl_805FD800;
     f32 x = v[0], y = v[1], z = v[2];
@@ -3505,7 +3505,7 @@ void fn_80082D88(u8* self, f32* v) {
                 axis[5] = zero;
                 axis[4] = zero;
                 axis[6] = one;
-                fn_801CA004(*(u8**)(p + 0x14), axis);
+                ParticleEmitter_SetDirection(*(u8**)(p + 0x14), axis);
             }
             p += 4;
         }
@@ -3513,7 +3513,7 @@ void fn_80082D88(u8* self, f32* v) {
         u8* p = self;
         for (s32 i = 0; i < *(s32*)(self + 0xC); i++) {
             u8* child = *(u8**)(p + 0x14);
-            if (child != NULL) fn_801CA004(child, vec);
+            if (child != NULL) ParticleEmitter_SetDirection(child, vec);
             p += 4;
         }
     }
@@ -4431,7 +4431,7 @@ void BrainToss_Init(u8* self);
 
 void BrainTossResetEntityPose(u8* self);
 
-void fn_8020B1D4(void* handle, s32 a);
+void Sound_ClearReverb(void* handle, s32 a);
 }
 
 extern u8 lbl_8035AFD0[];
@@ -4523,8 +4523,8 @@ static void EnsureVoiceHandle(void) {
 
 // 0x80021DAC
 extern "C" s32 ChallengeTakeCountdownFlag(void) {
-    if (lbl_805FAF98 == 0) return 0;
-    lbl_805FAF98 = 0;
+    if (gChallengeCountdownFlag == 0) return 0;
+    gChallengeCountdownFlag = 0;
     return 1;
 }
 
@@ -4606,7 +4606,7 @@ u8* BrainToss_Delete(u8* p, s32 del) {
 
     PtrArray_Remove(MotionRecognizers_GetList(), p + 0xC8);
     EnsureVoiceHandle();
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
     ThrowRecognizer_Delete(p + 0xC8, -1);
     ExperimentBase_Delete(p, 0);
     if (del > 0) operator_delete(p);
@@ -4866,7 +4866,7 @@ void BrainToss_ResetGame(u8* arg0) {
 
     PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xC8);
     EnsureVoiceHandle();
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
     BrainToss_Init(arg0);
 }
 }
@@ -5158,7 +5158,7 @@ void      fn_80219004(void* p, s32 v);
 
 s32       fn_800D59D4(u8* a3);
 
-s32       fn_80022608(void);
+s32       Challenge_GetSecondsLeft(void);
 
 void      ChallengeRefreshRewardScreen(void);
 
@@ -5304,9 +5304,9 @@ extern "C" {
 void SetFinalChallengeScore(void) {
     // The 0x14-byte battle result: +0 won, +4 and +0xC zero, +0x10 the score (never negative).
     u8 result[0x14] = {0};
-    result[0] = lbl_805FAF9B;
+    result[0] = gChallengeTimerStopped;
     if (gCurrentExperiment != NULL) {
-        s32 score = fn_80022608();                       // stw r3, 0x18(r1): result +0x10
+        s32 score = Challenge_GetSecondsLeft();                       // stw r3, 0x18(r1): result +0x10
         *(s32*)(result + 0x10) = score < 0 ? 0 : score;  // bge, else stw r31 (0)
     }
     LabShowBattleResult(gLab, result);

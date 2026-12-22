@@ -21,7 +21,7 @@ s32   fn_80199094(void* obj);                                    // 0x80199094
 s32   UIParticleEffect_ReleaseIfDone(void* obj);                                    // 0x80199100
 
 s32   MemOwnsPointer(void* p);                                      // 0x801D4790
-void  fn_801D65C0(void);                                         // 0x801D65C0
+void  Fader_Enable(void);                                         // 0x801D65C0
 
 void  Heap_Free(u8* heap, void* p);                            // 0x801EF070
 
@@ -43,7 +43,7 @@ extern "C" {
 // 0x80198A8C
 // Removes widget arg1 from screen set arg0: clears its callbacks, drops it from the set's widget
 // list (list at +0x40, count at +0x60) and, if no remaining widget is a blocking type, calls
-// fn_801D65C0. Returns 0, or -1 if the widget was not in the set.
+// Fader_Enable. Returns 0, or -1 if the widget was not in the set.
 s32 UIScreenSet_RemoveWidget(u8* arg0, u8* arg1) {
     fn_8018DEF4(gScreenSets);
     *(s32*)((u8*)gScreenSets + 0x74) = 0;
@@ -79,7 +79,7 @@ s32 UIScreenSet_RemoveWidget(u8* arg0, u8* arg1) {
         }
         if (found) break;
     }
-    if (found == 0) fn_801D65C0();
+    if (found == 0) Fader_Enable();
     return 0;
 }
 

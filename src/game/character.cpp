@@ -18,7 +18,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8   lbl_803C54F0[];     // 0x803C54F0 (16 records of 0x18 bytes)
+extern u8   gAiSteerPoints[];     // 0x803C54F0 (16 records of 0x18 bytes)
 
 extern f32  lbl_805FD3F0;       // 0x805FD3F0 (0.0f)
 
@@ -50,7 +50,7 @@ s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2);                             // 0x
 
 void FighterDeleteSlotLink(u8* tbl, s32 a, s32 b);                        // 0x8020E668
 
-s32 fn_8020E7C8(s32 i);                                         // 0x8020E7C8
+s32 Limb_GetParentSlot(s32 i);                                         // 0x8020E7C8
 
 void FighterSetSlot(u8* tbl, s32 a, u8* b);                        // 0x8020E610
 
@@ -120,7 +120,7 @@ void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
 
 void* fn_801B50FC(u8* p);                                             // 0x801B50FC (returns the object's transform matrix)
 
-u8*  fn_801C668C(u8* key);
+u8*  WaypointRef_Resolve(u8* key);
 
 void* fn_801DA798(void* p);
 
@@ -565,7 +565,7 @@ extern f32 lbl_805FD37C;              // 0x805FD37C (-0.0001)
 
 u8*    Character_DeletingDtor(u8* p, s32 del);                              // 0x8020EA44
 
-extern u8   lbl_80359038[];           // 0x80359038 (vtable)
+extern u8   gCompositeCharacterVtable[];           // 0x80359038 (vtable)
 }
 
 // Vtable / function-pointer call shapes used below.
@@ -578,7 +578,7 @@ extern u8 gSgDrawQueue[];
 extern "C" {
 void RendClear(int flags, int a, int b, f32 depth);
 
-void fn_80171228(u8* a, u8* b, u8* c, f32 scale);
+void Sg_QueueModel(u8* a, u8* b, u8* c, f32 scale);
 
 void SgDrawQueue_Init(u8* p);
 
@@ -906,8 +906,8 @@ void fn_800163E0(void) {
 // runs the embedded destructors and frees the record if del > 0. Returns p.
 u8* Character_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(u8**)arg0 = lbl_80359038;
-        *(u8**)(arg0 + 0xC48) = lbl_80359038 + 0xDC;
+        *(u8**)arg0 = gCompositeCharacterVtable;
+        *(u8**)(arg0 + 0xC48) = gCompositeCharacterVtable + 0xDC;
         for (s32 i = 0; i < 5; i++) CharacterSetLimb(arg0, i, NULL);
         u8* obj = *(u8**)(arg0 + 0xC4C);
         if (obj != NULL) {
@@ -994,7 +994,7 @@ void Character_DetachLimbs(u8* arg0) {
 
 // 0x8004BB64
 // Scene pass: clears the screen, then for each of five slots (arg0+0xC50 + 4k) pushes the
-// slot's attached records through fn_80171228, and finally resets the static record.
+// slot's attached records through Sg_QueueModel, and finally resets the static record.
 void Entity_CompositeCharacter_DrawToTarget(u8* arg0) {
     s32 vecA[3] = {0, 0, 0};
     f32 vecB[3] = {lbl_805FD240, lbl_805FD240, lbl_805FD248};
@@ -1023,7 +1023,7 @@ void Entity_CompositeCharacter_DrawToTarget(u8* arg0) {
             f32 dot = (f7 * f3) + ((f9 * f5) + (f8 * f4));
             f32 scale = (*(f32*)(cam + 0xDC) - dot) + f6;
             u8* e2 = fn_801DA788((*(GetRecFn*)(*(u8**)r28 + 0xC))(r28), i);
-            fn_80171228(e2, (u8*)vecA, (u8*)vecB, scale);
+            Sg_QueueModel(e2, (u8*)vecA, (u8*)vecB, scale);
         }
 
         rec = (*(GetRecFn*)(*(u8**)r28 + 0xC))(r28);
@@ -1269,11 +1269,11 @@ void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
         }
     } else {
         for (s32 i = 0; i < 5; i++) {
-            if (arg1 == fn_8020E7C8(i)) flags[i] = 1;
+            if (arg1 == Limb_GetParentSlot(i)) flags[i] = 1;
         }
     }
     FighterSetSlot(*(u8**)(arg0 + 0xC4C), arg1, arg2);
-    if (var_r28 == -1) var_r28 = fn_8020E7C8(arg1);
+    if (var_r28 == -1) var_r28 = Limb_GetParentSlot(arg1);
     if (var_r28 != -1) {
         u8* t = *(u8**)(arg0 + 0xC4C);
         u8* a = *(u8**)(t + var_r28 * 4);
@@ -3781,22 +3781,22 @@ void fn_8005CBA4(void) {
 // 0x8005CBC4
 // Picks a slot in the 16-entry table (0x18-byte records, float at +0x10): the first free one
 // (value 0), else the last one whose value is below 100.
-u8* fn_8005CBC4(void) {
+u8* AiSteerPoint_Alloc(void) {
     f32 zero = lbl_805FD3F0;
     f32 limit = lbl_805FD3F4;
-    u8* p = lbl_803C54F0;
+    u8* p = gAiSteerPoints;
     s32 best = 0;
     for (s32 i = 0; i < 16; i++) {
         f32 v = *(f32*)(p + 0x10);
         if (zero == v) {
-            return lbl_803C54F0 + i * 0x18;
+            return gAiSteerPoints + i * 0x18;
         }
         if (v < limit) {
             best = i;
         }
         p += 0x18;
     }
-    return lbl_803C54F0 + best * 0x18;
+    return gAiSteerPoints + best * 0x18;
 }
 
 // 0x8005CC30
@@ -4105,7 +4105,7 @@ void AiCharacterTrackWaypointNode(u8* p) {
         *(u8*)(p + 0xBA1) = tmp[1];
         *(u16*)(p + 0xBA2) = *(u16*)(tmp + 2);
         if (ZoneRef_IsLoaded(p + 0xBA0) != 0) {
-            u8* node = fn_801C668C(p + 0xBA0);
+            u8* node = WaypointRef_Resolve(p + 0xBA0);
             if (node != NULL) {
                 f32 x = *(f32*)(node + 0x4);
                 f32 y = *(f32*)(node + 0x8);
@@ -4136,7 +4136,7 @@ void AiCharacterTrackWaypointNode(u8* p) {
     }
 
     {
-        u8* node = fn_801C668C(p + 0xBA0);
+        u8* node = WaypointRef_Resolve(p + 0xBA0);
         if (node == NULL) return;
         {
             u8* tr = *(u8**)(p + 0x4);
@@ -4168,7 +4168,7 @@ void AiCharacterTrackWaypointNode(u8* p) {
                     *(u16*)(p + 0xBA2) = *(u16*)(res + 2);
                     if (*(u8*)(p + 0xB84) == 2) *(u8*)(p + 0xB85) = 0;
                     if (ZoneRef_IsLoaded(p + 0xBA0) != 0) {
-                        u8* n2 = fn_801C668C(p + 0xBA0);
+                        u8* n2 = WaypointRef_Resolve(p + 0xBA0);
                         if (n2 != NULL) {
                             f32 x = *(f32*)(n2 + 0x4);
                             f32 y = *(f32*)(n2 + 0x8);
@@ -4209,7 +4209,7 @@ s32 AiGoal_PickRandomWaypoint(u8* arg0, u8* arg1) {
                 if (!(ZoneRef_IsLoaded(arg1 + 8) == 0 || (*(s32*)(arg0 + 0xA08) & 2))) {
                     break;
                 }
-                u8* e = fn_801C668C(arg0 + 0xBA0);
+                u8* e = WaypointRef_Resolve(arg0 + 0xBA0);
                 if (e == NULL || *(u8*)(e + 0x14) == 0) {
                     break;
                 }
@@ -4217,7 +4217,7 @@ s32 AiGoal_PickRandomWaypoint(u8* arg0, u8* arg1) {
                 *(u8*)(arg1 + 0x8) = *(u8*)(ent + 0x16);
                 *(u8*)(arg1 + 0x9) = *(u8*)(ent + 0x17);
                 *(u16*)(arg1 + 0xA) = *(u16*)(ent + 0x18);
-                u8* e2 = fn_801C668C(arg0 + 0xBA0);
+                u8* e2 = WaypointRef_Resolve(arg0 + 0xBA0);
                 if (e2 != NULL) {
                     *(f32*)(arg0 + 0xB94) = *(f32*)(e2 + 0x4);
                     *(f32*)(arg0 + 0xB98) = *(f32*)(e2 + 0x8);
@@ -4306,13 +4306,13 @@ s32 AiGoal_PickWaypointTarget(u8* arg0, u8* arg1) {
 }
 
 // 0x8005E96C
-// Walker steering towards a fixed point (record of lbl_803C54F0 or the object at arg1+0x10):
+// Walker steering towards a fixed point (record of gAiSteerPoints or the object at arg1+0x10):
 // counts down the timer at arg1+0x18, then (zone with waypoint data) picks the neighbouring
 // waypoint whose direction best matches the heading to the target, or (no data) aims straight
 // past the target. Returns 1 when a heading was set, 0 when it gave up.
 s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
     f32 tx, ty, tz;
-    u8* e = lbl_803C54F0 + *(u8*)(arg0 + 0xB86) * 0x18;
+    u8* e = gAiSteerPoints + *(u8*)(arg0 + 0xB86) * 0x18;
     if (*(f32*)(e + 0x10) >= *(f32*)(arg1 + 0x1C)) {
         tx = *(f32*)(e + 0x0);
         ty = *(f32*)(e + 0x4);
@@ -4361,7 +4361,7 @@ s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
         if ((f838 & 8) || (f838 & 0x10)) search = 1;
     }
     if (search) {
-        u8* cur = fn_801C668C(arg0 + 0xBA0);
+        u8* cur = WaypointRef_Resolve(arg0 + 0xBA0);
         if (cur != NULL && *(u8*)(cur + 0x14) != 0) {
             u8* p0 = *(u8**)(arg0 + 0x4);
             f32 cx = tx - *(f32*)(p0 + 0x0);
@@ -4373,7 +4373,7 @@ s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
             u8* link = cur;
             u8* key = cur + 0x16;
             for (s32 i = 0; i < (s32)*(u8*)(cur + 0x14); i++) {
-                u8* n = fn_801C668C(key);
+                u8* n = WaypointRef_Resolve(key);
                 u8* p1 = *(u8**)(arg0 + 0x4);
                 f32 dx = *(f32*)(n + 0x4) - *(f32*)(p1 + 0x0);
                 f32 dy = *(f32*)(n + 0x8) - *(f32*)(p1 + 0x4);
@@ -4396,7 +4396,7 @@ s32 AiGoal_SteerToPoint(u8* arg0, u8* arg1) {
                     *(u8*)(arg1 + 0x8) = *(u8*)(link + 0x16);
                     *(u8*)(arg1 + 0x9) = *(u8*)(link + 0x17);
                     *(u16*)(arg1 + 0xA) = *(u16*)(link + 0x18);
-                    u8* c0 = fn_801C668C(arg0 + 0xBA0);
+                    u8* c0 = WaypointRef_Resolve(arg0 + 0xBA0);
                     if (c0 != NULL) {
                         f32 x = *(f32*)(c0 + 0x4);
                         f32 y = *(f32*)(c0 + 0x8);
@@ -4905,7 +4905,7 @@ s32 AiCharacterWithinAngleOfTarget(u8* p, f32 deg) {
 s32 AiCharacterWithinJumpRange(u8* arg0) {
     s32 handle = NodeRef_GetHandle(arg0 + 0xBD0);
     u8* anim = (u8*)EntityHandle_Resolve(&handle, 0);
-    u8* pt = fn_801C668C(arg0 + (*(s32*)(arg0 + 0xBCC)) * 4 + 0xBBC);
+    u8* pt = WaypointRef_Resolve(arg0 + (*(s32*)(arg0 + 0xBCC)) * 4 + 0xBBC);
     if (anim != NULL && pt != NULL) {
         f32 dx = *(f32*)(anim + 0x18) - *(f32*)(pt + 0x4);
         f32 dy = *(f32*)(anim + 0x1C) - *(f32*)(pt + 0x8);
@@ -4994,8 +4994,8 @@ void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
         *(u16*)(col + 2) = *(u16*)(t + 2);
     }
     if (ZoneRef_IsLoaded(col) != 0) {
-        u8* a = (u8*)fn_801C668C(p + 0xba0);
-        u8* b = (u8*)fn_801C668C(p + 0xba4);
+        u8* a = (u8*)WaypointRef_Resolve(p + 0xba0);
+        u8* b = (u8*)WaypointRef_Resolve(p + 0xba4);
         if (a != NULL && b != NULL) {
             u8* pos = *(u8**)(p + 4);
             f32 ax = *(f32*)(a + 4) - *(f32*)(pos + 0);
@@ -5031,7 +5031,7 @@ void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
 // Lobs a shot at the looked-up target point (+0.5 up): picks a launch direction (at least 45 degrees up),
 // computes the speed with ComputeLobSpeed and, if reachable, sets the velocity and resets ground state.
 void AiCharacterJumpToTarget(u8* arg0) {
-    u8* t = fn_801C668C(arg0 + 0xBA8);
+    u8* t = WaypointRef_Resolve(arg0 + 0xBA8);
     if (t == NULL) return;
 
     Vec3 to;

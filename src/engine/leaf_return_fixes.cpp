@@ -78,7 +78,7 @@ extern "C" void fn_800651E4(const f32* src, f32* dst) {
 
 // 0x800C09C0
 // Sets a vector to (g0, g1, g0) from two float constants.
-extern "C" void fn_800C09C0(Vec3* out) {
+extern "C" void Vec3SetUnitY(Vec3* out) {
     f32 t0 = lbl_805FE348;
     f32 t1 = lbl_805FE34C;
     u8* p = (u8*)out;
@@ -103,7 +103,7 @@ extern "C" f32* fn_80148D70(f32* dst, const f32* src) {
 
 // 0x80149094
 // Sets a vector to (g1, g0, g0) from two float constants.
-extern "C" void fn_80149094(Vec3* out) {
+extern "C" void Vec3SetUnitX(Vec3* out) {
     f32 t0 = lbl_805FF0EC;
     f32 t1 = lbl_805FF0E4;
     u8* p = (u8*)out;

@@ -20,7 +20,7 @@ u8*   GetGlobalSettings(void);
 
 s32   PathSegment_Advance(u8* hit, u8* query);                                // 0x80138A88 (query callback)
 
-u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
+u8*   Image_GetLinearLevel(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
 void  TriTree_SegmentQuery(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016BB04
 void  TriTree_SegmentQueryTwoSided(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
@@ -118,7 +118,7 @@ void Palette_ConvertTables(void) {
     u8** tables = (u8**)gRenderTargetTables;
     u8* block = lbl_8040ACB0 + (*(u32*)gRendFrameCount & 1) * 0x60;
     for (s32 t = 0; t < 3; t++) {
-        u32* d = (u32*)fn_8015A210(block, 0, &sp8, 6);
+        u32* d = (u32*)Image_GetLinearLevel(block, 0, &sp8, 6);
         u32* s = (u32*)tables[t];
         for (s32 n = 0; n < 256; n++) {
             u32 x = s[n];

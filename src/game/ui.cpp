@@ -63,7 +63,7 @@ void*       FontDrawText(u8* a0, s32 a1, u8* a2, u32 a3, u32 a4, u32* a5, u32 a6
 
 void fn_8018DEF4(void* sets);
 
-void fn_801D65C0(void);
+void Fader_Enable(void);
 
 void UIScreen_StopLoopingSfx(void* obj);
 
@@ -110,7 +110,7 @@ void PortModIgorAfterScreen(u8* set, s32 index, u8* screen);                    
 
 s32 UIElement_CompareDepth(u8** a, u8** b);                                            // 0x80199540 (sort compare)
 
-void fn_801D65B4(void);                                                     // 0x801D65B4
+void Fader_Disable(void);                                                     // 0x801D65B4
 
 void fn_80336FE0(void* base, s32 n, s32 size, void* cmp);                   // 0x80336FE0 (sort)
 
@@ -1564,7 +1564,7 @@ s32 ScreenSet_Draw(u8* set, s32 pass) {
         *(s32*)(set + 0xC) = 0;
         UIScreen_CollectDrawList(widget, pass, set + 0x8);
         if (WidgetBlocks(*(u8**)(set + 0x40 + w * 4)) == 1) {
-            fn_801D65B4();
+            Fader_Disable();
         }
         s32 mode = 3;
         if (*(s32*)(set + 0xC) != 0) {
@@ -1641,7 +1641,7 @@ s32 UIScreenSet_PushScreen(u8* arg0, u8* arg1) {
 
 // 0x8019892C
 // Pops the top widget of the screen set's stack: runs the UI-engine notification, calls
-// fn_801D65C0 when no remaining widget is a blocking one, clears the popped widget's callbacks,
+// Fader_Enable when no remaining widget is a blocking one, clears the popped widget's callbacks,
 // and hands the new top widget's value at +0x148 to gUIPadState. Returns 0.
 s32 ScreenSet_PopScreen(u8* set) {
     if (*(s32*)(set + 0x60) > 0) {
@@ -1657,7 +1657,7 @@ s32 ScreenSet_PopScreen(u8* set) {
             }
         }
         if (blocking == 0) {
-            fn_801D65C0();
+            Fader_Enable();
         }
         UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
         UIWidgetWalkTree(closing, (void*)UIParticleEffect_ReleaseIfDone, NULL);
@@ -1675,7 +1675,7 @@ s32 ScreenSet_PopScreen(u8* set) {
 
 // 0x80198C78
 // Closes every widget of the screen set (widget list at +0x40, count at +0x60), topmost first:
-// pops it, clears its callbacks (fn_80199094 / UIParticleEffect_ReleaseIfDone / UIScreen_StopLoopingSfx) and calls fn_801D65C0
+// pops it, clears its callbacks (fn_80199094 / UIParticleEffect_ReleaseIfDone / UIScreen_StopLoopingSfx) and calls Fader_Enable
 // when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
 // child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to gUIPadState. Returns 0.
 s32 UIScreenSet_CloseAllWidgets(u8* set) {
@@ -1699,7 +1699,7 @@ s32 UIScreenSet_CloseAllWidgets(u8* set) {
                 }
                 if (blocking) break;
             }
-            if (blocking == 0) fn_801D65C0();
+            if (blocking == 0) Fader_Enable();
             UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
             UIWidgetWalkTree(closing, (void*)UIParticleEffect_ReleaseIfDone, NULL);
             UIScreen_StopLoopingSfx(closing);
@@ -2705,9 +2705,9 @@ extern u32  gViewMatrixMode;             // 0x805F9614
 
 extern "C" View* gMainView;         // 0x805FB75C
 
-u8*   fn_801483BC(s32 idx);                               // 0x801483BC
+u8*   WiiInputHistory_Get(s32 idx);                               // 0x801483BC
 
-f32   fn_801F6610(u8* arg0, s32 arg1);                    // 0x801F6610
+f32   WiiInputHistory_GetRoll(u8* arg0, s32 arg1);                    // 0x801F6610
 
 void   Palette_ConvertTables(void);                        // 0x80157324
 
@@ -2765,7 +2765,7 @@ extern f32 lbl_805FF7FC;   // 0x805FF7FC (float constant, 255.0)
 extern u8 lbl_803589B8[];
 
 extern u8 gInOverwriteScreen;
-extern u8 lbl_805FB24D;
+extern u8 gPartInfoRankAllowed;
 extern u8 lbl_805FB41C;
 extern u8 lbl_805FB41D;
 extern u8 lbl_805FB238;
@@ -3595,14 +3595,14 @@ u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1) {
 // (The asm also converts gScreenWidth/gScreenHeight to float via the 0x4330 idiom, but never
 // reads the result.)
 void ScreenspacePositionDetector_Update(u8* arg0) {
-    u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
+    u8* T = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
     s32 count = *(s32*)(T + 0xC);
     s32 cur = *(s32*)(T + 0x10);
     u8* arr = *(u8**)(T + 0x4);
     if (*(s8*)(arr + (cur % count) * 0x84 + 0x5E) > 0) {
         s32 hasNext = *(s8*)(arr + ((cur + 1) % count) * 0x84 + 0x5E) > 0;
 
-        T = fn_801483BC(*(s32*)(arg0 + 0x4));
+        T = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
         count = *(s32*)(T + 0xC);
         cur = *(s32*)(T + 0x10);
         u8* e = *(u8**)(T + 0x4) + (cur % count) * 0x84;
@@ -3618,10 +3618,10 @@ void ScreenspacePositionDetector_Update(u8* arg0) {
         *(f32*)(arg0 + 0x90) = px;
         *(f32*)(arg0 + 0x94) = py;
         *(f32*)(arg0 + 0x98) = pz;
-        *(f32*)(arg0 + 0x9C) = fn_801F6610(arg0, 0);
+        *(f32*)(arg0 + 0x9C) = WiiInputHistory_GetRoll(arg0, 0);
 
         if (hasNext) {
-            T = fn_801483BC(*(s32*)(arg0 + 0x4));
+            T = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
             count = *(s32*)(T + 0xC);
             s32 nxt = *(s32*)(T + 0x10) + 1;
             u8* e2 = *(u8**)(T + 0x4) + (nxt % count) * 0x84;
@@ -3640,7 +3640,7 @@ void ScreenspacePositionDetector_Update(u8* arg0) {
             *(f32*)(arg0 + 0xA0) = dx;
             *(f32*)(arg0 + 0xA4) = dy;
             *(f32*)(arg0 + 0xA8) = dz;
-            *(f32*)(arg0 + 0xAC) = *(f32*)(arg0 + 0x9C) - fn_801F6610(arg0, 1);
+            *(f32*)(arg0 + 0xAC) = *(f32*)(arg0 + 0x9C) - WiiInputHistory_GetRoll(arg0, 1);
         }
     }
 }
@@ -4334,9 +4334,9 @@ extern f32 lbl_80600128;
 extern f32 lbl_8060012C;
 }
 
-extern u8  lbl_805FBB10[];              // 0x805FBB10 (flag, see fn_802041F4)
+extern u8  gDiscReadPending[];              // 0x805FBB10 (flag, see DiscRead_Callback)
 
-extern u8  lbl_805FBB11[];              // 0x805FBB11
+extern u8  gDiscReadFailed[];              // 0x805FBB11
 
 extern "C" {
 s32    DVDGetDriveStatus(void);                                  // 0x8025394C
@@ -4349,18 +4349,18 @@ void   DVDClose(u8* p);                                       // 0x8024F494
 
 extern s32 lbl_805F954C;            // 0x805F954C (menu text colour)
 
-extern s32 lbl_805FB640;            // 0x805FB640
+extern s32 gScreenTextCharWidth;            // 0x805FB640
 
-extern s32 lbl_805FB644;            // 0x805FB644
+extern s32 gScreenTextCharHeight;            // 0x805FB644
 }
 
 extern u8 lbl_805FB6E0[];
 
-extern u8 lbl_805FB7FC;
+extern u8 gFaderDisabled;
 
-extern u8 lbl_805FB0A8[];
+extern u8 gCombatHudSuppressed[];
 
-extern u8 lbl_805FB0A9[];
+extern u8 gCombatHudShowPending[];
 
 // Resolves a packed action word: type 3 indexes the context's table (ctx+0x54), others pass through.
 static u32 ResolveActionWord(u32 word, u8* ctx) {
@@ -4407,10 +4407,10 @@ static BOOL SlotInRange(s32 slot) {
 
 // 0x80048A8C
 void ReleaseHUD(void) {
-    u8 t = lbl_805FB0A9[0];
-    lbl_805FB0A8[0] = 0;
+    u8 t = gCombatHudShowPending[0];
+    gCombatHudSuppressed[0] = 0;
     if (t == 0) return;
-    lbl_805FB0A9[0] = 0;
+    gCombatHudShowPending[0] = 0;
     ShowSelectionHUD();
 }
 
@@ -4543,12 +4543,12 @@ void fn_801B3940(void* menu) {
         node = (nb != NULL) ? nb + 8 : NULL;
     }
 
-    f32 y = (f32)(lbl_805FB644 * 4);
+    f32 y = (f32)(gScreenTextCharHeight * 4);
     gScreenTextColor = 0xFFBFBFBF;
     gScreenTextY = (s32)y;
-    gScreenTextX = (s32)(f32)(lbl_805FB640 * 8);
+    gScreenTextX = (s32)(f32)(gScreenTextCharWidth * 8);
     ScreenText_Printf("%s", (const char*)obj);
-    y = y + (f32)lbl_805FB644;
+    y = y + (f32)gScreenTextCharHeight;
 
     // walk back by the scroll offset
     s16 skipped = 0;
@@ -4568,17 +4568,17 @@ void fn_801B3940(void* menu) {
             colour = -1;
             gScreenTextColor = -1;
             gScreenTextY = (s32)y;
-            f32 h = (f32)lbl_805FB640;
-            gScreenTextX = (s32)((f32)(lbl_805FB640 * 8) - 2.5f * h);
+            f32 h = (f32)gScreenTextCharWidth;
+            gScreenTextX = (s32)((f32)(gScreenTextCharWidth * 8) - 2.5f * h);
             ScreenText_Printf("%s", ">>");
         }
         gScreenTextColor = colour;
         gScreenTextY = (s32)y;
-        gScreenTextX = (s32)(f32)(lbl_805FB640 * 8);
+        gScreenTextX = (s32)(f32)(gScreenTextCharWidth * 8);
         ScreenText_Printf("%s", (const char*)(last + 0x60));
         shown++;
         u8* pb = *(u8**)(last - 8);
-        y = y + (f32)lbl_805FB644;
+        y = y + (f32)gScreenTextCharHeight;
         last = (pb != NULL) ? pb + 8 : NULL;
     }
 }
@@ -4708,8 +4708,8 @@ BOOL FSMTransition_CheckCondition(u8* arg0, u8* arg1) {
 }
 
 // 0x801D65B4
-extern "C" void fn_801D65B4(void) {
-    lbl_805FB7FC = 1;
+extern "C" void Fader_Disable(void) {
+    gFaderDisabled = 1;
 }
 
 // 1 when the second signed word is not negative (and the first is).
@@ -4815,8 +4815,8 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
 }
 
 // 0x801F6610
-f32 fn_801F6610(u8* arg0, s32 arg1) {
-    u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
+f32 WiiInputHistory_GetRoll(u8* arg0, s32 arg1) {
+    u8* T = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
     s32 n = *(s32*)(T + 0xC);
     s32 s = *(s32*)(T + 0x10) + arg1;
     u8* arr = *(u8**)(T + 0x4);
@@ -4858,13 +4858,13 @@ f32 fn_801F6610(u8* arg0, s32 arg1) {
 }
 
 // 0x802041F4
-extern "C" void fn_802041F4(s32 a3) {
+extern "C" void DiscRead_Callback(s32 a3) {
     if (a3 != -1) {
-        lbl_805FBB10[0] = 0;
+        gDiscReadPending[0] = 0;
         return;
     }
-    lbl_805FBB11[0] = 1;
-    lbl_805FBB10[0] = 0;
+    gDiscReadFailed[0] = 1;
+    gDiscReadPending[0] = 0;
 }
 
 extern "C" {
@@ -4889,16 +4889,16 @@ s32 DiscRead_StepRequest(u8* e) {
         break;
     case 1:
         if (*(s32*)(e + 0x4) == 1) {
-            lbl_805FBB11[0] = 0;
-            lbl_805FBB10[0] = 1;
+            gDiscReadFailed[0] = 0;
+            gDiscReadPending[0] = 1;
             if (DVDReadAsync(rec + 0x128, *(void**)(e + 0x10), *(s32*)(e + 0x14),
-                             *(s32*)(e + 0x18) << 11, (void*)fn_802041F4, 2) != 0) {
+                             *(s32*)(e + 0x18) << 11, (void*)DiscRead_Callback, 2) != 0) {
                 *(s32*)(e + 0x4) = 2;
             } else {
                 (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
             }
         } else if (*(s32*)(e + 0x4) == 2) {
-            if (lbl_805FBB10[0] != 0) {
+            if (gDiscReadPending[0] != 0) {
                 u32 idx = (u32)(DVDGetDriveStatus() + 1);
                 if (idx <= 12) {
                     if (idx == 0) {
@@ -4910,7 +4910,7 @@ s32 DiscRead_StepRequest(u8* e) {
                     }
                 }
             }
-            if (lbl_805FBB10[0] == 0) return 1;
+            if (gDiscReadPending[0] == 0) return 1;
         }
         break;
     case 3:
@@ -4947,15 +4947,15 @@ void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 u8*        fn_801E73E4(u8* p, s32 del);  // 0x801E73E4
 }
 
-extern u8   lbl_805FB06A;
+extern u8   gVictoryShotCopied;
 
-extern u8  lbl_805FB069;
+extern u8  gVictoryShotFrameWaited;
 
 // Test-and-set of a once flag: 1 when it was already set, 0 the first time.
 // 0x80042B0C
-extern "C" s32 fn_80042B0C(void) {
-    if (lbl_805FB069 != 0) return 1;
-    lbl_805FB069 = 1;
+extern "C" s32 VictoryShot_WaitOneFrame(void) {
+    if (gVictoryShotFrameWaited != 0) return 1;
+    gVictoryShotFrameWaited = 1;
     return 0;
 }
 
@@ -4979,8 +4979,8 @@ void VictoryShot_FlashAndRestoreUI(void) {
 }
 
 // 0x80042BE8
-extern "C" s32 fn_80042BE8(void) {
-    lbl_805FB06A = 1;
+extern "C" s32 VictoryShot_OnCopied(void) {
+    gVictoryShotCopied = 1;
     return 1;
 }
 

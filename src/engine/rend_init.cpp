@@ -41,8 +41,8 @@ extern "C" { extern s32  sRendDeferCount; }
 s32  sRendDeferCount;       ORIG(0x805FB4DC)
 extern "C" { extern s32  sRendKeepDLs; }
 s32  sRendKeepDLs;          ORIG(0x805FB4E0) // when set, finished DLs are not returned to the pool
-extern "C" { extern s32  lbl_805FB4E4; }
-s32  lbl_805FB4E4;           ORIG(0x805FB4E4)
+extern "C" { extern s32  sRendKeptDLStart; }
+s32  sRendKeptDLStart;           ORIG(0x805FB4E4)
 extern "C" { extern s32  sRendKeptDLCount; }
 s32  sRendKeptDLCount;      ORIG(0x805FB4E8)
 extern "C" { extern s32  sRendDLBalance; }
@@ -124,7 +124,7 @@ static void RendDLPoolInit(void) {
     sRendCurDL = sRendRecording = 0;
     sRendDLCapacity = sRendDLFlushedEnd = sRendDLBytesLeft = 0;
     sRendDeferSubmit = sRendDeferHead = sRendDeferCount = 0;
-    sRendKeepDLs = lbl_805FB4E4 = sRendKeptDLCount = sRendDLBalance = 0;
+    sRendKeepDLs = sRendKeptDLStart = sRendKeptDLCount = sRendDLBalance = 0;
 }
 
 // 0x8014E664

@@ -66,7 +66,7 @@ extern void* gLab;                           // 0x805FBBC8
 extern void* gObjDb;                         // 0x805FB180
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: pointer to the world block)
-extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
+extern u8 kSawBladeMaxPower[];                    // 0x80346AB8 (f32 table)
 extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
 extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
 extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)

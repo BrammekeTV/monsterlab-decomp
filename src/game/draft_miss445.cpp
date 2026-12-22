@@ -23,7 +23,7 @@ extern s32  lbl_80347DE0[];         // 0x80347DE0 (5 name hashes)
 extern u8   gScriptCtx[];         // 0x803C4298 (level info block; +4 = object)
 extern u8   gCamera[];         // 0x8047C640 (camera)
 extern u8   gSpecialCameraSlerping;           // 0x805FB1A1
-extern u8   lbl_805FB1A4[];         // 0x805FB1A4
+extern u8   gCameraControlFlags[];         // 0x805FB1A4
 extern u8   gBattleMirrorY;           // 0x805FB1C0 (mirror Y)
 extern u8   gBattleMirrorX;           // 0x805FB1C1 (mirror X)
 extern u8*  gLookAtTarget;           // 0x805FB1C4 (optional look-at target object, +4 = position)
@@ -47,8 +47,8 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
     s32 h = NodeRef_GetHandle(arg0 + 0x58);
     u8* o = (u8*)EntityHandle_Resolve(&h, 0);
     if (o == NULL || (*(s32*)(*(u8**)(o + 0x4) + 0x20) & 3) == 0) return 0;
-    lbl_805FB1A4[1] = 0;
-    u8* actor = (*(VFnPtr*)(*(u8**)o + 0x10))(o, lbl_805FB1A4);
+    gCameraControlFlags[1] = 0;
+    u8* actor = (*(VFnPtr*)(*(u8**)o + 0x10))(o, gCameraControlFlags);
     if (actor == NULL || *(s32*)(actor + 0xEC) == 0) {
         if (actor == NULL || *(s32*)(arg0 + 0x5C) == 0) {
             *(u8*)(arg0 + 0x74) = 0;

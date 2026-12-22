@@ -378,7 +378,7 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
     if (out->batches.empty()) { out->error = "no display list could be read"; return false; }
     if (lights) for (const MtLight& l : *lights) out->lightScroll.push_back({l.scroll[0], l.scroll[1]});
     // Scene items: an item points at its mesh (+0x10) and its matrix (+0x04: nine floats of rotation and scale, then
-    // the position; fn_80171228); the mesh lists its parts {material, batch} (+0x6C count, +0x70) and a scale (+0x54).
+    // the position; Sg_QueueModel); the mesh lists its parts {material, batch} (+0x6C count, +0x70) and a scale (+0x54).
     std::unordered_map<u32, size_t> batchIndex;
     for (size_t i = 0; i < out->batches.size(); i++) if (out->batches[i].light < 0) batchIndex[out->batches[i].batch] = i;
     std::unordered_set<u32> meshes;

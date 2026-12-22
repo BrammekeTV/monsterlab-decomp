@@ -22,7 +22,7 @@ extern u8  gDvdReadResult[];     // 0x805FB480 (s32: async read result)
 
 extern u8      gDvdStreamReadBuffer[];             // 0x803F8240 (read buffer)
 
-extern void*   lbl_805FB478;               // 0x805FB478
+extern void*   gDvdStreamWindowOwner;               // 0x805FB478
 }
 
 // 0x80146800
@@ -87,8 +87,8 @@ u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
     if (*arg2 == 0) {
         return NULL;
     }
-    if (lbl_805FB478 != (void*)arg0) {
-        lbl_805FB478 = arg0;
+    if (gDvdStreamWindowOwner != (void*)arg0) {
+        gDvdStreamWindowOwner = arg0;
         *(u32*)(arg0 + 0x48) = 0;
         *(u32*)(arg0 + 0x44) = 0;
     }

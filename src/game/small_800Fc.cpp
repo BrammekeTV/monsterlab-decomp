@@ -13,7 +13,7 @@ extern u8   gGame[];                // 0x803B53A0
 extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world state)
 extern u8   gScriptCtx[];         // 0x803C4298 (level info block)
 extern u8* gSaveSystem;         // 0x805FBBE0 (holds the save/session pointer)
-extern "C" u8   lbl_805FAE8C[];         // 0x805FAE8C (global word, cleared in SetupGame)
+extern "C" u8   gQuitToMainMenuRequested[];         // 0x805FAE8C (global word, cleared in SetupGame)
 extern u8   gNisFsmActive[];         // 0x805FB0E1 (global byte, cleared in StopNISFSM)
 extern s32  gNetActive;           // 0x805FB970
 extern void* gNetDriver;          // 0x805FB964 (network object)
@@ -45,7 +45,7 @@ void  SaveEndQuest(u8* s, BOOL abandon);                    // 0x802229D8
 void  ConversationHud_ShowQuestGiver(void* w);                                 // 0x800D8280
 s32   AttachedEffects_FindRecord(u8* p, u32 hash);                         // 0x801EC880
 void  AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);    // 0x801ECDE8
-u32    fn_8004936C(void);                                    // 0x8004936C
+u32    CombatHud_CanFieldRepair(void);                                    // 0x8004936C
 void  SaveCountFieldRepairs(u8* s, s32 a1);                           // 0x80228AFC
 void  SaveCountSkippedFieldRepairs(u8* s, s32 a1);                           // 0x8022C2BC
 void* ScreenSetsCurrent(void* sets);                        // 0x8018D1E4
@@ -126,7 +126,7 @@ void SetupGame(void) {
     if (save != 0) {
         SaveResetAlias(save);
     }
-    *(s32*)lbl_805FAE8C = 0;
+    *(s32*)gQuitToMainMenuRequested = 0;
     *(s32*)(gGame + 0xFE0) = 0;
 }
 
@@ -229,7 +229,7 @@ void SetPerformFieldRepair(s32 a0) {
         SaveCountFieldRepairs(save, 1);
         return;
     }
-    if (fn_8004936C() != 0) {
+    if (CombatHud_CanFieldRepair() != 0) {
         if (WorldGetPhase(gGame + 0xD5F0) == 6) {
             SaveCountSkippedFieldRepairs(*(u8**)((u8*)&gSaveSystem), 1);
         }

@@ -66,8 +66,8 @@ struct ScreenList {          // SIR_SCREENS
 // ---- data ----
 extern s32   gUiActive;                         ORIG(0x805F81A8)
 s32          gUiQuitRequested;                  ORIG(0x805FAE88)
-extern "C" { extern s32          lbl_805FAE8C; }
-s32          lbl_805FAE8C;                         ORIG(0x805FAE8C)
+extern "C" { extern s32          gQuitToMainMenuRequested; }
+s32          gQuitToMainMenuRequested;                         ORIG(0x805FAE8C)
 void*        gPendingScreens;                   ORIG(0x805FAE90)
 s32          gPendingScreenId;                  ORIG(0x805FAE94)
 s32          gPendingScreenArg1;                ORIG(0x805FAE98)

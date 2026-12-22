@@ -50,7 +50,7 @@ extern "C++" void* gEventMgr;              // 0x805FB6C8
 extern "C++" s32   gZoneResourceSize;      // 0x805FB94C
 extern u8    gFlag805FB948;          // 0x805FB948
 extern f32   gTimeScale;           // time scale (slow motion < 1)
-extern f32   lbl_805FB300;           // cull budget
+extern f32   gCharacterPerformanceCap;           // cull budget
 extern f32   gEventMgrTimeStep;           // event manager time step
 extern void* lbl_805FB6D0;
 extern void* gTextureCacheSecond;           // particle list pending an update outside zones
@@ -375,8 +375,8 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
                 sLastCullTime = w->time;
                 SetActive(c, 0);
             }
-            *(f32*)(gGame + 0x1C) = lbl_805FB300 - f.budget;
-            if (f.budget < lbl_805FB300) sLastCullTime = w->time;
+            *(f32*)(gGame + 0x1C) = gCharacterPerformanceCap - f.budget;
+            if (f.budget < gCharacterPerformanceCap) sLastCullTime = w->time;
         }
 
         // Pass E: entities that walked into another zone.

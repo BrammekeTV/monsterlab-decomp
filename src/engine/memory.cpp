@@ -25,7 +25,7 @@ extern s32* gPoolAllocBytes;      // 0x805FB798 (per-pool requested byte counter
 
 extern s32* lbl_805FB79C;      // 0x805FB79C (per-pool allocation counters)
 
-extern s32* lbl_805FB7A0;      // 0x805FB7A0
+extern s32* gPoolAllocCounts;      // 0x805FB7A0
 
 extern u8  sMemPoolObj[];     // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
 
@@ -61,7 +61,7 @@ extern u32 gAllocCallsHi;                 // 0x805FB7D0 (alloc call counter, hig
 
 extern u32 gAllocCallsLo;                 // 0x805FB7D4 (alloc call counter, low word)
 
-extern u8 lbl_805FB7E1;               // 0x805FB7E1 (nonzero: allocation disabled)
+extern u8 gMemAllocDisabled;               // 0x805FB7E1 (nonzero: allocation disabled)
 
 extern s32  gFreeCountHi;              // 0x805FB7B8 (free count, high word)
 
@@ -143,7 +143,7 @@ void MemPools_Init(u8* arg0) {
             *(s32*)(s + 0x7C) + *(s32*)(s + 0x94) + *(s32*)(s + 0x90) + *(s32*)(s + 0x88) +
             *(s32*)(s + 0x84) + *(s32*)(s + 0x68) + *(s32*)(s + 0x80) + *(s32*)(s + 0x78) +
             *(s32*)(s + 0x6C);
-    lbl_805FB7A0 = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
+    gPoolAllocCounts = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
 
     s = gGlobalSettings;
     u8* end = *(u8**)sMemPoolObj + 0x3380000;
@@ -173,9 +173,9 @@ void MemPools_Init(u8* arg0) {
 void MemPools_Shutdown(void) {
     if (lbl_805FB79C != NULL) BufferFree(lbl_805FB79C);
     if (gPoolAllocBytes != NULL) BufferFree(gPoolAllocBytes);
-    if (lbl_805FB7A0 != NULL) BufferFree(lbl_805FB7A0);
+    if (gPoolAllocCounts != NULL) BufferFree(gPoolAllocCounts);
     u8* settings = gGlobalSettings;
-    lbl_805FB7A0 = NULL;
+    gPoolAllocCounts = NULL;
     gPoolAllocBytes = NULL;
     lbl_805FB79C = NULL;
     if (settings != NULL) BufferFree(settings);
@@ -285,11 +285,11 @@ s32 MemOwnsPointer(u8* p) {
     if (ZoneMemory_ContainsAddress(p, -1, &slot) != 0) {
         if (gGameRunning != 0) {
             if (gCurrentMemPool >= 0 && ZoneMemory_ContainsAddress(p, gCurrentMemPool, NULL) != 0) {
-                lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
+                gPoolAllocCounts[slot] = gPoolAllocCounts[slot] + 1;
                 return 1;
             }
             ZoneMemory_ContainsAddress(p, 0, NULL);
-            lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
+            gPoolAllocCounts[slot] = gPoolAllocCounts[slot] + 1;
             return 1;
         }
         return 0;
@@ -313,7 +313,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     }
     if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
-        if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
+        if (((u8*)&gMemAllocDisabled)[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
         return res;
@@ -325,7 +325,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     }
     if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
-        if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
+        if (((u8*)&gMemAllocDisabled)[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool + 0x20, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
         return res;
@@ -333,9 +333,9 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     s32 slot = 0;
     if (ZoneMemory_ContainsAddress(p, gCurrentMemPool, &slot) != 0) {
         if (gGameRunning != 0) {
-            lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
+            gPoolAllocCounts[slot] = gPoolAllocCounts[slot] + 1;
             u8* pool = gMemPools + (gCurrentMemPool << 5);
-            if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
+            if (((u8*)&gMemAllocDisabled)[0] != 0) res = (void*)1;
             else res = PoolAlloc(pool, size);
             if (res != NULL && p != NULL) memcpy(res, p, size);
         }
@@ -788,7 +788,7 @@ void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
     if (pool >= 0 && (f & 0x180) != 0) {
         gPoolAllocBytes[idx] += size;
         u8* rec = gMemPools + idx * 0x20;
-        if (lbl_805FB7E1 != 0) return (void*)1;
+        if (gMemAllocDisabled != 0) return (void*)1;
         u8* end = *(u8**)(rec + 0x10);
         uintptr_t mask = align - 1;
         u8* cur = *(u8**)(rec + 0xC);
@@ -849,7 +849,7 @@ void  MemFreeSmall(void* p);                                            // 0x801
 
 void  operator_delete(void* p);                                         // 0x801D426C
 
-extern u8   lbl_8035CF68[];             // 0x8035CF68 (vtable)
+extern u8   gRingBufferVector3Vtable[];             // 0x8035CF68 (vtable)
 }
 
 // Data labels (global scope, same linkage as the other files that name them).
@@ -917,11 +917,11 @@ static void MidDisplace(u8* a, u8* b, u8* dst, f32 amp) {
 
 extern "C" {
 // 0x8009F5B0
-// Deleting destructor: resets the vtable at +0 to lbl_8035CF68, frees the buffers at +0x4 and +0x8,
+// Deleting destructor: resets the vtable at +0 to gRingBufferVector3Vtable, frees the buffers at +0x4 and +0x8,
 // clears +0xC, and frees the object when del > 0. Returns the object.
 void* RingBuffer_Vector3_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x0) = lbl_8035CF68;
+        *(void**)(arg0 + 0x0) = gRingBufferVector3Vtable;
         u8* buf = *(u8**)(arg0 + 0x4);
         if (buf != NULL) {
             MemFreeSmall(buf - 0x10);
@@ -1377,13 +1377,13 @@ extern "C" {
 // 0x801D4414
 // Allocates size bytes from the current allocation pool (index gCurrentMemPool, 0x1FF means pool 0);
 // a negative index uses the main heap, then the second heap. Counts the allocation. With
-// lbl_805FB7E1 set it just returns 1 (allocation disabled).
+// gMemAllocDisabled set it just returns 1 (allocation disabled).
 void* ObjAlloc(u32 size) {
     s32 idx = gCurrentMemPool;
     if (idx == 0x1FF) idx = 0;
     void* r;
     if (idx >= 0) {
-        if (((u8*)&lbl_805FB7E1)[0] != 0) return (void*)1;
+        if (((u8*)&gMemAllocDisabled)[0] != 0) return (void*)1;
         gPoolAllocBytes[idx] += (s32)size;
         r = PoolAlloc(gMemPools + (idx << 5), size);
     } else {

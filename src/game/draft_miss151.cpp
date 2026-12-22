@@ -24,7 +24,7 @@ s32 NodeRef_GetHandle(u8* a3) {
 }
 
 // 0x801D8AD4
-f32 fn_801D8AD4(u8* p) {
+f32 Camera_GetFov(u8* p) {
     return *(f32*)(p + 0xAC);
 }
 

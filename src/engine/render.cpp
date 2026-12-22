@@ -43,7 +43,7 @@ void  FlushDataCache(u8* base, s32 size);                                // 0x80
 
 void  Palette_Convert(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x80149E98
 
-u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
+u8*   Image_GetLinearLevel(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
 u8*   Image_Lock(u8* p);                                      // 0x8015A340
 
@@ -87,7 +87,7 @@ extern s32     sRendKeptDLCount;        // 0x805FB4E8
 
 extern s32     sRendDLBalance;        // 0x805FB4EC
 
-extern s32     lbl_805FB508;        // 0x805FB508
+extern s32     gRendZFormat;        // 0x805FB508
 
 extern u8      gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
 
@@ -145,9 +145,9 @@ void GXSetScissor(s32 x, s32 y, s32 w, s32 h);                             // 0x
 
 extern u8   gRendVideoMode[];         // 0x8040AE48 (display copy settings)
 
-extern s32  lbl_805FB500;           // 0x805FB500
+extern s32  gRendPixelFormat;           // 0x805FB500
 
-extern s32  lbl_805FB504;           // 0x805FB504
+extern s32  gRendDither;           // 0x805FB504
 
 extern void* gFrameBuffers[];        // 0x805FB538 (frame buffer pointers)
 
@@ -273,7 +273,7 @@ void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
 void BumpPool_Construct(u8* p);
 
-void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the gBumpPoolBlock pool
+void* BumpPool_Dtor(u8* p, s32 del);       // 0x801EE160, dtor of the gBumpPoolBlock pool
 
 extern u8    gAlphaTestFunc;                                       // 0x805F9211 (GX value byte)
 
@@ -313,7 +313,7 @@ void   DisplayList_End(void);                                                  /
 
 void   DisplayList_Begin(void);                                                  // 0x8014E198
 
-void   fn_8014E2D8(void);                                                  // 0x8014E2D8
+void   Rend_StopKeepingDLs(void);                                                  // 0x8014E2D8
 
 void   DisplayList_DrainDeferred(void);                                                  // 0x8014E2E4
 
@@ -333,7 +333,7 @@ extern s32  gPendingRenderMode;           // 0x805FB520 (pending render-mode cha
 
 extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
 
-extern u8   lbl_805F9230;           // 0x805F9230 (fog type: 0 = linear)
+extern u8   gRendProjectionIsPerspective;           // 0x805F9230 (fog type: 0 = linear)
 
 extern f32  gRendProjectionNear;           // 0x805F9220 (fog near)
 
@@ -810,7 +810,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
     u8* pal = Image_Lock(tex);
     Palette_Convert(pal, 6, palette, 3, 0x10);
     Image_Unlock(tex, 1);
-    u8* dst = fn_8015A210(tex, 0, &stride, 6);
+    u8* dst = Image_GetLinearLevel(tex, 0, &stride, 6);
     s32 half = (s32)(((u32)width >> 31) + width) >> 1;
     for (s32 y = 0; y < height; y++) {
         u8* d = dst;
@@ -837,7 +837,7 @@ void GX_WriteCopyFilterPattern(void) {
     u32 w5 = (u32)t[6] | ((u32)t[7] << 4);
     u32 w6 = ((u32)t[10] << 16) | w3;
     GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)lbl_805FB504 << 2) | 0x41000000 | 0x4B9;
+    GXWGFifo._u32 = ((u32)gRendDither << 2) | 0x41000000 | 0x4B9;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0x11;
     GXWGFifo._u8 = 0x61;
@@ -858,7 +858,7 @@ void GX_WriteCopyFilterPattern(void) {
     GXWGFifo._u32 = 0xFEFFFF00;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0x0F000000;
-    s32 mode = lbl_805FB500 | 0x40;
+    s32 mode = gRendPixelFormat | 0x40;
     gGXShadowWord = mode;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = (u32)mode | 0x43000000;
@@ -929,7 +929,7 @@ void GX_SetupFieldPass(s32 field) {
     GXWGFifo._u32 = ((((u32)(width + 0x155)) << 12) & 0x0FFFF000u) | ((u32)(u16)(bottom - 1) | 0x21000000u);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = ((((u32)top) << 9) & 0x01FFFC00u) | 0x59000000u | 0xABu;
-    s32 reg = lbl_805FB508 | 0x42;
+    s32 reg = gRendZFormat | 0x42;
     gGXShadowWord = reg;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = (u32)reg | 0x43000000u;
@@ -1056,7 +1056,7 @@ void Rend_ApplyPendingMode(void) {
         gPendingRenderMode = 0;
     } else if (gPendingRenderMode >= 1 && gPendingRenderMode < 4) {
         DisplayList_End();
-        fn_8014E2D8();
+        Rend_StopKeepingDLs();
         DisplayList_Begin();
         ScreenCapture_RenderLayersMode(1);
         GX_SetupFieldPass(0);
@@ -1091,7 +1091,7 @@ void GX_SendFogRange(void) {
         GxBpWrite(0xF1000000 | (FloatBits(z) >> 12));
         return;
     }
-    if (lbl_805F9230 != 0) {
+    if (gRendProjectionIsPerspective != 0) {
         f32 a;       // f3
         f32 b;       // f4
         f32 c;       // f30
@@ -1541,7 +1541,7 @@ void Rend_ResetFrameState(s32 clear) {
     GXSetCopyFilter(gRendVideoMode[0x19], gRendVideoMode + 0x1A, 0, gCopyVerticalFilter);
     fn_8024BFB8(0);
     s32 a;
-    switch (lbl_805FB500) {
+    switch (gRendPixelFormat) {
     case 1: a = 1; break;
     case 2: a = 2; break;
     case 3: a = 3; break;
@@ -1550,14 +1550,14 @@ void Rend_ResetFrameState(s32 clear) {
     default: a = 0; break;
     }
     s32 b;
-    switch ((u32)lbl_805FB508) {
+    switch ((u32)gRendZFormat) {
     case 8:  b = 1; break;
     case 16: b = 2; break;
     case 24: b = 3; break;
     default: b = 0; break;
     }
     GXSetPixelFmt(a, b);
-    GXSetDither((u8)lbl_805FB504);
+    GXSetDither((u8)gRendDither);
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xA, 1);
     GXSetVtxDesc(0xB, 1);
@@ -2060,7 +2060,7 @@ s32 BumpPool_Alloc(s32 a0) {
 // Initialises the bump pool at gBumpPoolBlock and registers its destructor.
 void BumpPool_StaticInit(void) {
     BumpPool_Construct(gBumpPoolBlock);
-    __register_global_object(gBumpPoolBlock, (void (*)(void*))fn_801EE160, lbl_804DD0F0);
+    __register_global_object(gBumpPoolBlock, (void (*)(void*))BumpPool_Dtor, lbl_804DD0F0);
 }
 }
 
@@ -2083,11 +2083,11 @@ extern s32       gVideoModeIndex;       // 0x805FB634 (current mode index)
 
 extern u8        gVideoModeSelect[];     // 0x805FB638 (video mode selector, read as s32)
 
-extern s32       lbl_805FB63C;       // 0x805FB63C
+extern s32       gScreenTextLineHeight;       // 0x805FB63C
 
-extern s32       lbl_805FB640;       // 0x805FB640
+extern s32       gScreenTextCharWidth;       // 0x805FB640
 
-extern s32       lbl_805FB644;       // 0x805FB644
+extern s32       gScreenTextCharHeight;       // 0x805FB644
 }
 
 extern "C" void GX_SendFogRange(void);
@@ -2376,9 +2376,9 @@ void VideoMode_Select(void) {
             *(s16*)(gScreenTextAtlas + 0x18) = 0;
         }
         s32 isFirst = ((want - 2) == 0) ? 1 : 0;
-        lbl_805FB63C = (s32)(*(s8*)(rec + 0x2)) - (isFirst + 1);
-        lbl_805FB640 = (s32)(*(s8*)(rec + 0x1));
-        lbl_805FB644 = (s32)(*(s8*)(rec + 0x2));
+        gScreenTextLineHeight = (s32)(*(s8*)(rec + 0x2)) - (isFirst + 1);
+        gScreenTextCharWidth = (s32)(*(s8*)(rec + 0x1));
+        gScreenTextCharHeight = (s32)(*(s8*)(rec + 0x2));
     }
 }
 
@@ -2604,7 +2604,7 @@ void   fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);   //
 
 void   GX_SetClearColor(f32* v);                                // 0x80148D94
 
-void   fn_80149094(Vec3* out);                                   // 0x80149094
+void   Vec3SetUnitX(Vec3* out);                                   // 0x80149094
 
 void   RendSetLight(s32 idx, Vec3* a, Vec3* b, f32 x, f32 y);   // 0x801490AC
 
@@ -2722,7 +2722,7 @@ void RendSetDefaultState(void) {
     fn_80154974();
     Rend_SetOrthoProjection(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
     Vec3SetZero(&zero);
-    fn_80149094(&unit);
+    Vec3SetUnitX(&unit);
     for (s32 i = 0; i < 4; i++) {
         Vec3Assign(&a, &zero);
         Vec3Assign(&b, &zero);
@@ -2807,9 +2807,9 @@ void RendEndFrame(void) {
     void* fb = VideoGetFrameBuffer(&gVideo, parity);
     s32 w = VideoGetWidth(&gVideo);
     s32 h = VideoGetHeight(&gVideo);
-    BPWrite(((u32)(lbl_805FB504 << 2) | 0x41000000u) | 0x4B8u);
+    BPWrite(((u32)(gRendDither << 2) | 0x41000000u) | 0x4B8u);
     BPWrite(0x4000001Fu);
-    BPWrite((u32)((lbl_805FB500 | 0x40) & 0x1F) | 0x43000000u);
+    BPWrite((u32)((gRendPixelFormat | 0x40) & 0x1F) | 0x43000000u);
     u8* t = gTexParamEntries + lbl_805F9218 * 7;
     BPWrite((u32)t[0] | ((u32)t[1] << 6) | ((u32)t[2] << 12) | ((u32)t[3] << 18) | 0x53000000u);
     BPWrite((u32)t[4] | ((u32)t[5] << 6) | ((u32)t[6] << 12) | 0x54000000u);
@@ -2856,13 +2856,13 @@ s32 BumpPool_Init(u8* a, s32 n);                           // 0x801EE1F8
 
 s32 BumpPool_AllocAligned(s32 a0, s32 a1);                                   // 0x801EFA24
 
-s32 fn_801EFAA4(s32 a0, s32 a1, s32 a2);                                   // 0x801EFAA4
+s32 BumpPool_AllocByKind(s32 a0, s32 a1, s32 a2);                                   // 0x801EFAA4
 
 void    fn_801EFB44(void);                                   // 0x801EFB44
 
 s32 BumpPool_Alloc(s32 a0);                                   // 0x801EFB48
 
-s32 fn_801EFBB8(s32 a0, s32 a1);                                   // 0x801EFBB8
+s32 BumpPool_AllocAlign16(s32 a0, s32 a1);                                   // 0x801EFBB8
 
 void    fn_801EFC28(void);                                   // 0x801EFC28
 }
@@ -3036,7 +3036,7 @@ void Image_ComputeSize(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outSt
 }
 
 // 0x8014E2D8
-extern "C" void fn_8014E2D8(void) {
+extern "C" void Rend_StopKeepingDLs(void) {
     sRendKeepDLs = 0;
 }
 
@@ -3082,7 +3082,7 @@ void fn_80157494(void) {
 }
 
 // 0x8015A210
-u8* fn_8015A210(u8* arg0, s32 arg1, s32* arg2, s32 arg3) {
+u8* Image_GetLinearLevel(u8* arg0, s32 arg1, s32* arg2, s32 arg3) {
     s32 sp8;
     s32 total = 0;
     s32 count = arg1;
@@ -3211,7 +3211,7 @@ void Image_AllocData(u8* p, s32 a) {
 
 // 0x801762E8
 // Runs the two teardown helpers for the 0x8018xxxx subsystem.
-void fn_801762E8(void) {
+void SgPassRecords_Create(void) {
     PassStateRecords_Create();
     PassParams_CreateDefaults();
 }
@@ -3368,7 +3368,7 @@ extern "C" void BumpPool_Construct(u8* a3) {
 extern "C" {
 // 0x801EE160
 // Clears a buffer record; frees the buffer first when its flag bytes are set.
-void * fn_801EE160(u8 * p, s32 del) {
+void * BumpPool_Dtor(u8 * p, s32 del) {
     if (p != NULL) {
         if (*(u8*)(p + 0x0) != 0) {
             u8 * buf = *(u8**)(p + 0x4);
@@ -3397,12 +3397,12 @@ void BumpPool_Startup(s32 arg0) {
     *(void**)(base + 0x28) = (void*)BumpPool_AllocAligned;
     *(void**)(base + 0x2C) = (void*)fn_801EFB44;
     *(void**)(base + 0x30) = (void*)BumpPool_Alloc;
-    *(void**)(base + 0x34) = (void*)fn_801EFBB8;
+    *(void**)(base + 0x34) = (void*)BumpPool_AllocAlign16;
     *(void**)(base + 0x38) = (void*)fn_801EFC28;
-    *(void**)(base + 0x3C) = (void*)fn_801EFAA4;
+    *(void**)(base + 0x3C) = (void*)BumpPool_AllocByKind;
     *(void**)(base + 0x40) = (void*)fn_801EFB44;
     *(void**)(base + 0x44) = (void*)BumpPool_Alloc;
-    *(void**)(base + 0x48) = (void*)fn_801EFBB8;
+    *(void**)(base + 0x48) = (void*)BumpPool_AllocAlign16;
     *(void**)(base + 0x4C) = (void*)fn_801EFC28;
 }
 }

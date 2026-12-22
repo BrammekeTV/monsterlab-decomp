@@ -17,7 +17,7 @@ extern "C" {
 }
 
 extern "C" {
-u8*    fn_801483BC(s32 idx);
+u8*    WiiInputHistory_Get(s32 idx);
 
 extern f32  lbl_8060022C;           // 0x8060022C (0.0)
 
@@ -84,7 +84,7 @@ extern f32 lbl_80600150;
 
 extern f32 lbl_80600154;
 
-s32 fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);                           // 0x801F72F0
+s32 MotionDetector_AverageAccel(u8* arg0, f32* arg1, s8* arg2);                           // 0x801F72F0
 
 f64 fn_8033F1F4(f64 x);                                                   // 0x8033F1F4 (MSL acos)
 }
@@ -309,16 +309,16 @@ void TiltDetector_SetReferenceVector(u8* p, f32* v) {
 }
 
 // 0x801F74C8
-// Angle between the vector at +0x90 and the one from fn_801F72F0, stored as acos(cos) in
+// Angle between the vector at +0x90 and the one from MotionDetector_AverageAccel, stored as acos(cos) in
 // (2/pi)*(pi/2) units at +0xA0 (0 if either vector is degenerate); +0xA4 is 1 when a valid
-// vector was found, 0 when fn_801F72F0 flagged it invalid.
+// vector was found, 0 when MotionDetector_AverageAccel flagged it invalid.
 void TiltDetector_Update(u8* arg0) {
     f32 v[3];
     u8 flag = 0;
     v[2] = 0.0f;
     v[1] = 0.0f;
     v[0] = 0.0f;
-    if (fn_801F72F0(arg0, v, (s8*)(&flag)) != 0) {
+    if (MotionDetector_AverageAccel(arg0, v, (s8*)(&flag)) != 0) {
         if (flag != 0) {
             *(u8*)(arg0 + 0xA4) = 0;
             return;
@@ -468,7 +468,7 @@ u8* ThrowRecognizer_Delete(u8* arg0, s32 arg1) {
 // their weighted sum. Otherwise it looks for a downward crossing and starts a new recording
 // (re-creating the sample rings), pre-filling them from the next 99 points.
 void ThrowRecognizer_Recognize(u8* p) {
-    u8* q = fn_801483BC(*(s32*)(p + 0x4));
+    u8* q = WiiInputHistory_Get(*(s32*)(p + 0x4));
     for (s32 i = *(s32*)(q + 0x14) - 1; i >= 0; i--) {
         f32 cur[5];
         u8* curRec;
@@ -685,7 +685,7 @@ void MultidirectionalSpikeRecognizer_Recognize(u8* obj, f32 dt) {
         }
         *(f32*)(p + 0x384) = *(f32*)(p + 0x384) - dt;
     }
-    u8* path = fn_801483BC(*(s32*)(obj + 0x4));
+    u8* path = WiiInputHistory_Get(*(s32*)(obj + 0x4));
     f32 start[3];
     start[0] = *(f32*)(obj + 0x9C) * lbl_806001D4;
     start[1] = *(f32*)(obj + 0xA0) * lbl_806001D4;
@@ -815,7 +815,7 @@ void SpikeRecognizer_Recognize(u8* p, f32 dt) {
     f32 prog = *(f32*)(p + 0xAC);
     if (prog >= lbl_8060022C) *(f32*)(p + 0xAC) = prog + dt;
 
-    u8* path = fn_801483BC(*(s32*)(p + 0x4));
+    u8* path = WiiInputHistory_Get(*(s32*)(p + 0x4));
     s32 i = *(s32*)(path + 0x14) - 1;
     for (; i >= 0; i--) {
         s32 head = *(s32*)(path + 0x10);
@@ -915,7 +915,7 @@ void CyclicRotationRecognizer_Recognize(u8* obj, f32 dt) {
     *(f32*)(obj + 0xFC) = age;
     if (age > *(f32*)(obj + 0xF8) && *(s32*)(obj + 0xCC) != 0) *(s32*)(obj + 0xCC) = 0;
     lbl_805FBA00 = lbl_805FBA00 + dt;
-    u8* path = fn_801483BC(*(s32*)(obj + 0x4));
+    u8* path = WiiInputHistory_Get(*(s32*)(obj + 0x4));
     f32 start[3];
     start[0] = *(f32*)(obj + 0x9C) * lbl_80600270;
     start[1] = *(f32*)(obj + 0xA0) * lbl_80600270;
@@ -985,7 +985,7 @@ void CyclicRotationRecognizer_Recognize(u8* obj, f32 dt) {
 
 // 0x801FA920
 void DirectionalMotionRecognizer_Recognize(u8* arg0) {
-    u8* list = fn_801483BC(*(s32*)(arg0 + 0x4));
+    u8* list = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
     s32 idx = *(s32*)(list + 0x14) - 1;
     f32 thr = lbl_80600280;
     f32 zero = lbl_8060028C;
@@ -1059,12 +1059,12 @@ u8* DrumMotionRecognizer_Delete(u8* arg0, s32 arg1) {
 // +0xAC counting at +0xBC, 2 = cool down until Y drops below +0xB4). Sets the byte at +0x90 when
 // state 2 ends because Y dropped below +0xB4.
 void DrumMotionRecognizer_Recognize(u8* arg0) {
-    u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
+    u8* T = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
     *(u8*)(arg0 + 0x90) = 0;
     for (s32 i = *(s32*)(T + 0x14) - 1; i >= 0; i--) {
         s32 state = *(s32*)(arg0 + 0xA8);
         if (state == 0) {
-            u8* t = fn_801483BC(*(s32*)(arg0 + 0x4));
+            u8* t = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
             u8* e = *(u8**)(t + 0x4) + ((*(s32*)(t + 0x10) + i) % *(s32*)(t + 0xC)) * 0x84;
             f32 y = (*(s32*)(arg0 + 0x98) == 0) ? *(f32*)(e + 0x10) : *(f32*)(e + 0x6C);
             if (y > *(f32*)(arg0 + 0xAC)) {
@@ -1072,7 +1072,7 @@ void DrumMotionRecognizer_Recognize(u8* arg0) {
                 *(s32*)(arg0 + 0xBC) = 0;
             }
         } else if (state == 1) {
-            u8* t = fn_801483BC(*(s32*)(arg0 + 0x4));
+            u8* t = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
             u8* e = *(u8**)(t + 0x4) + ((*(s32*)(t + 0x10) + i) % *(s32*)(t + 0xC)) * 0x84;
             f32 y = (*(s32*)(arg0 + 0x98) == 0) ? *(f32*)(e + 0x10) : *(f32*)(e + 0x6C);
             if (y < *(f32*)(arg0 + 0xAC)) {
@@ -1086,7 +1086,7 @@ void DrumMotionRecognizer_Recognize(u8* arg0) {
                 *(s32*)(arg0 + 0xBC) = *(s32*)(arg0 + 0xBC) + 1;
             }
         } else if (state == 2) {
-            u8* t = fn_801483BC(*(s32*)(arg0 + 0x4));
+            u8* t = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
             u8* e = *(u8**)(t + 0x4) + ((*(s32*)(t + 0x10) + i) % *(s32*)(t + 0xC)) * 0x84;
             f32 y = (*(s32*)(arg0 + 0x98) == 0) ? *(f32*)(e + 0x10) : *(f32*)(e + 0x6C);
             u8 flag;
@@ -1121,7 +1121,7 @@ extern f32 lbl_80600160;
 
 extern "C" {
 // 0x801F6EC4
-// Projects the axis at +0xA8..+0xB0 onto the surface normal from fn_801F72F0 and, when it is
+// Projects the axis at +0xA8..+0xB0 onto the surface normal from MotionDetector_AverageAccel and, when it is
 // not too steep, stores the resulting angle at +0xA0 (flag at +0xA4).
 void PlanarTiltDetector_Update(u8* arg0) {
     f32 v[3];
@@ -1129,7 +1129,7 @@ void PlanarTiltDetector_Update(u8* arg0) {
     v[0] = lbl_80600130;
     v[1] = lbl_80600130;
     v[2] = lbl_80600130;
-    if (fn_801F72F0(arg0, v, (s8*)&flag) != 0) {
+    if (MotionDetector_AverageAccel(arg0, v, (s8*)&flag) != 0) {
         if (flag != 0) {
             *(u8*)(arg0 + 0xA4) = 0;
             return;
@@ -1176,8 +1176,8 @@ extern "C" {
 // Walks the segment list of the object at +0x4 (count at +0x14), sums the offsets of entries
 // (ring buffer starting at +0x10) into arg1, averages them, and flags arg2 when the sum or any
 // entry's weight exceeds 0.5. Returns 1 when there are segments.
-s32 fn_801F72F0(u8* arg0, f32* arg1, s8* arg2) {
-    u8* obj = fn_801483BC(*(s32*)(arg0 + 0x4));
+s32 MotionDetector_AverageAccel(u8* arg0, f32* arg1, s8* arg2) {
+    u8* obj = WiiInputHistory_Get(*(s32*)(arg0 + 0x4));
     *arg2 = 0;
     s32 cnt = *(s32*)(obj + 0x14);
     if (cnt <= 0) {

@@ -10,7 +10,7 @@
 // ---- not yet decompiled ----
 extern "C" {
 void  SysRequestExit(int mode);                 // 0x80142DE8
-void  fn_8020B194(f32);                         // 0x8020B194
+void  app_SetMusicDuckLevel(f32);                         // 0x8020B194
 void  SetCallback_80146800(s32 (*cb)(void));    // 0x80146800: stores to 0x805FB470
 void  SetCallback_80207164(s32 (*cb)(s32 err)); // 0x80207164: stores to 0x805FBB24
 s32   DiscReadErrorCallback(void);
@@ -26,7 +26,7 @@ void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);   // 0x801E6138
 void  SirFinishLoad(void* loader, void** handle);           // 0x801E6C44
 u8*   GetGlobalSettings(void);                // 0x801D2BF8: returns 0x805FB7A4
-void  InputStages_ConstructAll(u32); void HomeButtonIcon_Init(u32); void fn_801D5D0C(u32);
+void  InputStages_ConstructAll(u32); void HomeButtonIcon_Init(u32); void Fader_SetTexture(u32);
 void  fn_80011018(void); void fn_8010F794(void); void EventQueue_MarkPending(void); void UiInit(void);
 void  GameSettings_SetDefaults(void*); void GameSettings_Apply(void*); void GameInitLanguage(void);
 void  StringTableInit(void* table, u32 a, void* b);          // 0x801EFC7C
@@ -130,7 +130,7 @@ extern "C" void GameInit(void) {
     settings->skipDebugOverlay = 1;
 
     gSysEventCallback = GameSysEventCallback;
-    fn_8020B194(0.5f);
+    app_SetMusicDuckLevel(0.5f);
     SetCallback_80146800(DiscReadErrorCallback);
     SetCallback_80207164(SaveErrorCallback);
     EngineSetGameSettings(settings);
@@ -176,7 +176,7 @@ extern "C" void GameStart(int argc, char** argv) {
     gGlobalBinaryField844 = hdr[0x844 / 4];
     InputStages_ConstructAll(hdr[0xDC4 / 4]);
     HomeButtonIcon_Init(hdr[0x824 / 4]);     // texture "Icon-HomeButtonMenu_is_not_available"
-    fn_801D5D0C(hdr[0x828 / 4]);     // fallback model "Generic_box"
+    Fader_SetTexture(hdr[0x828 / 4]);     // fallback model "Generic_box"
 
     fn_80011018();
     fn_8010F794();

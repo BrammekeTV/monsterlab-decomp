@@ -11,7 +11,7 @@ void Image_AllocData(u8* p, s32 a);         // 0x8015A5A4: derives sizes of an i
 extern f32 gRendProjection[6];             // 0x80401030: projection as GX takes it (6 values)
 extern f32 gRendProjectionNear;                // 0x805F9220: projection near
 extern f32 gRendProjectionFar;                // 0x805F9224: projection far
-extern u8  lbl_805F9230;                // 0x805F9230: cleared when the projection changes
+extern u8  gRendProjectionIsPerspective;                // 0x805F9230: cleared when the projection changes
 extern s32 gProjectionType;                // 0x805FB4B8: projection type (1 = orthographic)
 extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 }
@@ -21,7 +21,7 @@ extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 extern "C" void Rend_SetPerspectiveProjection(f32 halfX, f32 halfY, f32 n, f32 f) {
     gRendProjectionNear = n;
     gRendProjectionFar = f;
-    lbl_805F9230 = 1;
+    gRendProjectionIsPerspective = 1;
     gRendProjection[0] = 1.0f / halfX;
     gRendProjection[1] = 0.0f;
     gRendProjection[2] = 1.0f / halfY;
@@ -98,7 +98,7 @@ extern "C" s32 Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b,
 // Orthographic projection: stores it and sends it to GX (XF registers 0x1020-0x1026).
 extern "C" void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     f32 farZ = f * 1.0000153f;
-    lbl_805F9230 = 0;
+    gRendProjectionIsPerspective = 0;
     gRendProjectionNear = n;
     gRendProjectionFar = farZ;
     gProjectionType = 1;

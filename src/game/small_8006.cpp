@@ -45,7 +45,7 @@ BOOL     PropIncrementState(void* prop);                                        
 void     Projectile_ReleaseAttachments(u8* obj, s32 mode);                                        // 0x80068B50
 u8*       Entity_Dynamic_Delete(u8* obj, s32 mode);                                       // 0x8005CAE8
 void     RenderObjectWorld_AddLight(void* owner, u8* attached);                                // 0x80184488
-void     fn_801D9B34(void* a, f32 t);                                           // 0x801D9B34
+void     LightFlicker_Update(void* a, f32 t);                                           // 0x801D9B34
 void*    SgLight_Create(s32 a, const void* b);                                     // 0x80172F70
 void     SgLight_Refresh(u8* obj);                                                  // 0x80172E84
 u8*      RenderObjectWorld_FromLightList(u8* a);                                                    // 0x801842C8
@@ -58,7 +58,7 @@ extern f32 lbl_805FD468;           // 0x805FD468 (float constant, fourth element
 extern f32 lbl_805FD48C;           // 0x805FD48C (lower bound of the range check)
 extern f32 lbl_805FD490;           // 0x805FD490 (upper bound of the range check)
 extern f32 lbl_803C5680[3];        // 0x803C5680
-extern u8  lbl_803C54F0[];         // 0x803C54F0
+extern u8  gAiSteerPoints[];         // 0x803C54F0
 extern u8  lbl_80359BC8[];         // 0x80359BC8 (vtable)
 extern u8  lbl_80359C88[];         // 0x80359C88 (lookup key)
 extern u8  lbl_80359C94[];         // 0x80359C94 (vtable)
@@ -116,11 +116,11 @@ s32 AiCharacterRequestMeleeAttack(u8* p) {
 
 // 0x80062C40
 // Sets three float constants in lbl_803C5680 and tail-calls __construct_array with fn_80062C7C.
-void fn_80062C40(void) {
+void AiSteerPoints_StaticInit(void) {
     lbl_803C5680[0] = lbl_805FD3F0;
     lbl_803C5680[1] = lbl_805FD3FC;
     lbl_803C5680[2] = lbl_805FD3F0;
-    __construct_array(lbl_803C54F0, fn_80062C7C, (void (*)(void*, s32))0, 0x18, 0x10);
+    __construct_array(gAiSteerPoints, fn_80062C7C, (void (*)(void*, s32))0, 0x18, 0x10);
 }
 
 // 0x80062C80
@@ -173,12 +173,12 @@ u8* Entity_Static_Delete(u8* p, s32 del) {
 }
 
 // 0x80063318
-// Per-frame update of the object at +4: when bit 0 of its word at +0x20 is set, calls fn_801D9B34 with the
+// Per-frame update of the object at +4: when bit 0 of its word at +0x20 is set, calls LightFlicker_Update with the
 // object at +0x90 and the world's float at gWorldState+0xC, then Entity_Static_Update(p, t).
 void ZoneEntity_Update(u8* p, f32 t) {
     u8* child = *(u8**)(p + 0x4);
     if (*(u32*)(child + 0x20) & 1) {
-        fn_801D9B34(*(void**)(p + 0x90), *(f32*)(gWorldState + 0xC));
+        LightFlicker_Update(*(void**)(p + 0x90), *(f32*)(gWorldState + 0xC));
         Entity_Static_Update(p, t);
     }
 }

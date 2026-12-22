@@ -5,7 +5,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern u8*  lbl_805FB008;            // 0x805FB008 (global object pointer, +0x68C..+0x698)
+extern u8*  gChestSmash;            // 0x805FB008 (global object pointer, +0x68C..+0x698)
 extern f32  lbl_805FCF00;            // 0x805FCF00 (float constant, 0.0f)
 extern f32  lbl_805FCF40;            // 0x805FCF40 (float constant)
 extern f32  lbl_805FCF44;            // 0x805FCF44 (float constant)
@@ -121,7 +121,7 @@ extern "C" void ChestSmash_ScriptChestHitTest(void);
 // Script callback (id 143): runs once (guarded by the byte at +0x68C). Copies the source record at +0x90
 // into the global object's +0x690..+0x698, adding the constants lbl_805FCF40 / lbl_805FCF44 to x and y.
 void ChestSmash_ScriptChestHitTest(void) {
-    u8* g = lbl_805FB008;
+    u8* g = gChestSmash;
     if (*(u8*)(g + 0x68C) != 0) return;
     *(u8*)(g + 0x68C) = 1;
     u8* src = *(u8**)(g + 0x90);

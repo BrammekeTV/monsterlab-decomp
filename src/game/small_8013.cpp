@@ -40,11 +40,11 @@ extern f32   gFriendListScrollTimer;          // 0x805FB358 (scroll repeat timer
 extern s32   gFriendListIndex;          // 0x805FB35C (list index)
 extern s32   gFriendListScrollOffset;          // 0x805FB360 (list scroll offset)
 extern s32   gConnectionState;          // 0x805FB368 (connection state, cleared on connect)
-extern s32   lbl_805FB36C;          // 0x805FB36C
+extern s32   gFriendsLoginSucceeded;          // 0x805FB36C
 extern s32   lbl_805FB370;          // 0x805FB370
-extern s32   lbl_805FB374;          // 0x805FB374
+extern s32   gFriendsLoginFinished;          // 0x805FB374
 extern s32   gMatchupRequestPending;          // 0x805FB378
-extern s32   lbl_805FB37C;          // 0x805FB37C
+extern s32   gLoginResultHandled;          // 0x805FB37C
 extern s32   lbl_805FB384;          // 0x805FB384
 extern u32   gFriendDisplayOrder[];        // 0x803F0E30 (slot table)
 extern u32   gFriendSlotFlags[];        // 0x803F0F30 (flag table, indexed by slot table value)
@@ -159,11 +159,11 @@ void FriendListUpdate(void) {
 // StatusFlags_Clear) and starts the network.
 void ServerConnect(void) {
     gConnectionState = 0;
-    lbl_805FB36C = 0;
+    gFriendsLoginSucceeded = 0;
     lbl_805FB370 = 0;
-    lbl_805FB374 = 0;
+    gFriendsLoginFinished = 0;
     gMatchupRequestPending = 0;
-    lbl_805FB37C = 0;
+    gLoginResultHandled = 0;
     lbl_805FB384 = 0;
     NetDriver_SetConnected(0);
     NetDriver_SetServerMode(0);
