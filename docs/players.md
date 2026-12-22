@@ -31,7 +31,7 @@ starts where that slot was saved.
 
 Mods change the game without changing your disc. The package has four sample mods in `mods\`:
 
-- **SampleMod** renames "New Game" and paints a new logo.
+- **SampleMod** renames "New Game" and paints a new logo. It is an example for modders and starts switched off.
 - **BlackHoleHead** adds a black hole head part. Nobody is given it at once: it is given to you once you have
   made your first monster.
 - **Midnight Hall** puts one new door in the castle's Grand Hall, which leads to a new room, the Moon Library,

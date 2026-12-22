@@ -135,6 +135,13 @@ def stage(version, out_dir, skip_build):
     # The sample mods, made by their scripts into the release's own mods folder.
     mods = os.path.join(top, "mods")
     run([sys.executable, os.path.join(ROOT, "tools", "make_sample_mod.py"), "--out", mods])
+    ini = os.path.join(mods, "SampleMod", "mod.ini")   # an example for modders: players get the game's own menu and logo
+    with open(ini, encoding="utf-8") as f:
+        text = f.read()
+    if "enabled = 1" not in text:
+        fail("SampleMod's mod.ini has no 'enabled = 1' to switch off")
+    with open(ini, "w", encoding="utf-8") as f:
+        f.write(text.replace("enabled = 1", "enabled = 0"))
     run([sys.executable, os.path.join(ROOT, "tools", "mods", "blackhole", "build_mod.py"),
          "--out", mods, "--assets", os.path.join(out_dir, "_bh_assets")])
     shutil.rmtree(os.path.join(out_dir, "_bh_assets"), ignore_errors=True)
