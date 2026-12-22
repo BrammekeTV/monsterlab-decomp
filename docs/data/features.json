@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "17:42",
+   "text": "In the mod tool, levels now show their doors, characters and machines, and 27 levels that drew with stripes have their proper textures; the Weld-O-Tron room is no longer black (#643). The black hole head's beam and attack animation can now be edited there field by field (#641)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "17:11",
    "text": "In the mod tool, the graveyard now looks as it does in the game, and every level opens with a view from inside instead of behind its walls (#639). Naming batches 97 to 99 named 117 more functions: graphics chip settings, how characters' limbs attach, the matchup screens and the lab books (#640)."
   },
