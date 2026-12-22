@@ -23,7 +23,7 @@ s32   Experiment_GetGrade(void* ray);                                  // 0x8007
 u8* TrackRing_Delete(u8* p, s32 del);                                // 0x800C2720
 extern "C" u8* PathTrackPiece_Delete(u8* p, s32 del);                                // 0x800C40C0
 
-extern u8  lbl_8035ED08[];  // 0x8035ED08 (vtable)
+extern u8  gExWorldTileSetPoolVtable[];  // 0x8035ED08 (vtable)
 extern s32 gSkitterSoundUsers;    // 0x805FB178 (skitter sound user count)
 extern s32 gSkitterSoundHandle;    // 0x805F8C38 (skitter sound handle, -1 = none)
 extern s32 gEatingSoundUsers;    // 0x805FB17C (eating sound user count)
@@ -85,7 +85,7 @@ void TrackPiece_Deactivate(u8* p) {
 // then frees p if del > 0.
 u8* TrackPieceGroups_Delete(u8* p, s32 del) {
     if (p) {
-        *(u8**)(p + 0x0c) = lbl_8035ED08;
+        *(u8**)(p + 0x0c) = gExWorldTileSetPoolVtable;
         void (*vfn)(u8*) = *(void (**)(u8*))(*(u8**)(p + 0x0c) + 0x10);
         vfn(p);
         if (del > 0) operator_delete(p);

@@ -12,9 +12,9 @@ extern f32 lbl_805FD4D8;            // 0x805FD4D8 (threshold for fn_80067BB0)
 extern f32 lbl_805FD4E8;            // 0x805FD4E8 (threshold for Prop_IsDead)
 extern f32 lbl_805FD4EC;            // 0x805FD4EC (float argument for Prop_TriggerExplode)
 extern f32 lbl_805FD568;            // 0x805FD568 (float constant stored into prop fields)
-extern u8  lbl_80383A88[];          // 0x80383A88 (vtable)
-extern u8  lbl_8035A170[];          // 0x8035A170 (vtable)
-extern u8  lbl_8035A268[];          // 0x8035A268 (vtable)
+extern u8  gCollisionPrimitiveSphereVtable[];          // 0x80383A88 (vtable)
+extern u8  gEntityHazardPropVtable[];          // 0x8035A170 (vtable)
+extern u8  gEntityChallengeProjectorVtable[];          // 0x8035A268 (vtable)
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager, see debris.cpp)
 
 // ScopedLock is a 4-byte RAII guard (see props.cpp / small_800Fc.cpp).
@@ -107,14 +107,14 @@ void Projectile_Teardown(u8* obj) {
 
 // 0x80068F78
 // Script callback (type 0x7): calls Entity_ConstructByType(obj, 0, 7); if the record at obj+0x22C exists,
-// clears its +4 word and sets its vtable to lbl_80383A88. Always returns true.
+// clears its +4 word and sets its vtable to gCollisionPrimitiveSphereVtable. Always returns true.
 u32 FixUpProjectileEntityCallback(u32 a0, u32 a1) {
     u8* obj = (u8*)a0;
     Entity_ConstructByType(obj, 0, 7);
     u8* rec = *(u8**)(obj + 0x22c);
     if (rec != 0) {
         *(u32*)(rec + 4) = 0;
-        *(void**)rec = lbl_80383A88;
+        *(void**)rec = gCollisionPrimitiveSphereVtable;
     }
     return 1;
 }
@@ -234,11 +234,11 @@ void EntityReleaseParticleEffect(u8* obj, s32 a1) {
 }
 
 // 0x8006CCC4
-// Init: runs the base init Entity_Prop_Construct(obj, a1, a2, a3), sets the vtable to lbl_8035A170, and if a
+// Init: runs the base init Entity_Prop_Construct(obj, a1, a2, a3), sets the vtable to gEntityHazardPropVtable, and if a
 // sub-object is attached at +4, sets flag 0x8000 in its +0x1C and byte 0x0F at its +0x34. Returns obj.
 u8* Entity_Hazard_Prop_Construct(u8* obj, s32 a1, void* a2, s32 a3) {
     Entity_Prop_Construct(obj, a1, a2, a3);
-    *(void**)obj = lbl_8035A170;
+    *(void**)obj = gEntityHazardPropVtable;
     u8* sub = *(u8**)(obj + 4);
     if (sub != 0) {
         *(u32*)(sub + 0x1c) |= 0x8000;
@@ -338,7 +338,7 @@ u8* Hazard_Delete(u8* obj, s32 del) {
 // effect-attachment mode.
 u8* Entity_Challenge_Projector_Construct(u8* obj, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(obj, a, params, b);
-    *(void**)obj = lbl_8035A268;
+    *(void**)obj = gEntityChallengeProjectorVtable;
     u8* node = *(u8**)(obj + 4);
     if (node != NULL) {
         *(u32*)(node + 0x1C) |= 0x10000;

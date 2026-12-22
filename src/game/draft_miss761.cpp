@@ -9,7 +9,7 @@ void  operator_delete(void* p);                              // 0x801D426C
 
 void* BattleScene_Delete(u8* arg0, s32 arg1);                       // 0x80040A08
 
-extern u8   lbl_803584A0[];         // 0x803584A0 (vtable)
+extern u8   gCombatContextVtable[];         // 0x803584A0 (vtable)
 extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
 extern void* gCombatContext;          // 0x805FB010
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
@@ -40,7 +40,7 @@ extern "C" {
 // the buffer at lbl_805FB018, zeroes the combat part zone flags and frees the object if del > 0.
 u8* CombatContext_Delete(u8* p, s32 del) {
     if (p == NULL) return p;
-    *(u8**)p = lbl_803584A0;
+    *(u8**)p = gCombatContextVtable;
     if (gBattle != NULL) {
         (*(SlotFn*)(*(u8**)gBattle + 8))(gBattle, 1);
         gBattle = NULL;

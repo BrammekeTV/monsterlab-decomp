@@ -5,16 +5,16 @@
 
 extern void* gLab;                   // 0x805FBBC8
 extern "C++" void* gScreenSets;            // 0x805FB654
-extern u8  lbl_803558F8[];           // 0x803558F8 vtable-like table (0x18)
-extern u8  lbl_80355870[];           // 0x80355870
-extern u8  lbl_803558B0[];           // 0x803558B0
-extern u8  lbl_80355828[];           // 0x80355828
-extern u8  lbl_803557E8[];           // 0x803557E8
-extern u8  lbl_803557A8[];           // 0x803557A8
-extern u8  lbl_80355760[];           // 0x80355760
-extern u8  lbl_80355718[];           // 0x80355718
-extern u8  lbl_803556D0[];           // 0x803556D0
-extern u8  lbl_80355690[];           // 0x80355690
+extern u8  gCAbstractInputButtonJustReleasedVtable[];           // 0x803558F8 vtable-like table (0x18)
+extern u8  gCAbstractInputButtonHeldVtable[];           // 0x80355870
+extern u8  gCAbstractInputButtonJustPressedVtable[];           // 0x803558B0
+extern u8  gCAbstractInputTwoButtonToggleVtable[];           // 0x80355828
+extern u8  gCAbstractInputRotateCWVtable[];           // 0x803557E8
+extern u8  gCAbstractInputRotateCCWVtable[];           // 0x803557A8
+extern u8  gCAbstractInputAnyButtonsHeldVtable[];           // 0x80355760
+extern u8  gCAbstractInputAnyButtonsReleasedVtable[];           // 0x80355718
+extern u8  gCAbstractInputAnyButtonsJustPressedVtable[];           // 0x803556D0
+extern u8  gCAbstractInputToggleVtable[];           // 0x80355690
 extern s32 gChallengeCountdown;             // 0x805FAF94
 extern u8  gChallengeCountdownLatched;             // 0x805FAF99
 extern u8  gChallengeTimerStopped;             // 0x805FAF9B
@@ -36,92 +36,92 @@ typedef void (*ScreenElemFn)(void* el, s32 arg);
 extern "C" {
 
 // 0x80020480
-// Calls InputStage_Init(obj), then stores table lbl_803558F8 at obj+0x4C. Returns obj.
+// Calls InputStage_Init(obj), then stores table gCAbstractInputButtonJustReleasedVtable at obj+0x4C. Returns obj.
 void* InputStageReleaseAll_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_803558F8;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputButtonJustReleasedVtable;
     return a0;
 }
 
 // 0x80020590
-// Same as InputStageReleaseAll_Init with table lbl_80355870.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputButtonHeldVtable.
 void* InputStageAnalog_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_80355870;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputButtonHeldVtable;
     return a0;
 }
 
 // 0x80020758
-// Same as InputStageReleaseAll_Init with table lbl_803558B0.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputButtonJustPressedVtable.
 void* InputStagePressAll_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_803558B0;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputButtonJustPressedVtable;
     return a0;
 }
 
 // 0x80020864
-// Same as InputStageReleaseAll_Init with table lbl_80355828.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputTwoButtonToggleVtable.
 void* InputStageAlternate_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_80355828;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputTwoButtonToggleVtable;
     return a0;
 }
 
 // 0x80020A04
-// Same as InputStageReleaseAll_Init with table lbl_803557E8.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputRotateCWVtable.
 void* InputStageRotateA_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_803557E8;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputRotateCWVtable;
     return a0;
 }
 
 // 0x80020D28
-// Same as InputStageReleaseAll_Init with table lbl_803557A8.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputRotateCCWVtable.
 void* InputStageRotateB_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_803557A8;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputRotateCCWVtable;
     return a0;
 }
 
 // 0x8002104C
-// Same as InputStageReleaseAll_Init with table lbl_80355760.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputAnyButtonsHeldVtable.
 void* InputStageAny_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_80355760;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputAnyButtonsHeldVtable;
     return a0;
 }
 
 // 0x8002112C
-// Same as InputStageReleaseAll_Init with table lbl_80355718.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputAnyButtonsReleasedVtable.
 void* InputStageAnyRelease_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_80355718;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputAnyButtonsReleasedVtable;
     return a0;
 }
 
 // 0x80021240
-// Same as InputStageReleaseAll_Init with table lbl_803556D0.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputAnyButtonsJustPressedVtable.
 void* InputStageAnyPress_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_803556D0;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputAnyButtonsJustPressedVtable;
     return a0;
 }
 
 // 0x80021354
-// Same as InputStageReleaseAll_Init with table lbl_80355690.
+// Same as InputStageReleaseAll_Init with table gCAbstractInputToggleVtable.
 void* InputStageToggle_Init(void* a0) {
     u8* p = (u8*)a0;
     InputStage_Init(p);
-    *(void**)(p + 0x4C) = (void*)lbl_80355690;
+    *(void**)(p + 0x4C) = (void*)gCAbstractInputToggleVtable;
     return a0;
 }
 

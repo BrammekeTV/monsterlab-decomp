@@ -30,7 +30,7 @@ void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s
 
 extern u8  gWorldState[];         // 0x803E6D00 (first word = world block pointer)
 
-extern u8  lbl_8035AD08[];        // 0x8035AD08 (vtable)
+extern u8  gWeldingExperimentVtable[];        // 0x8035AD08 (vtable)
 
 extern u8  gWeldingState[];        // 0x805FB140 (welding object pointer slot)
 
@@ -54,7 +54,7 @@ extern "C" {
 u8* Welding_Construct(u8* arg0) {
     ExperimentBase_Construct(arg0, 0);
     *(s32*)(arg0 + 0x8C) = 0;
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035AD08;
+    *(void**)(arg0 + 0x4) = (void*)gWeldingExperimentVtable;
     fn_8007C4AC(arg0 + 0x1D0);
     fn_8007C4AC(arg0 + 0x210);
     *(s32*)(arg0 + 0x250) = 0;

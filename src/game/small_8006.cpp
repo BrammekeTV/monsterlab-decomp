@@ -59,10 +59,10 @@ extern f32 lbl_805FD48C;           // 0x805FD48C (lower bound of the range check
 extern f32 lbl_805FD490;           // 0x805FD490 (upper bound of the range check)
 extern f32 lbl_803C5680[3];        // 0x803C5680
 extern u8  gAiSteerPoints[];         // 0x803C54F0
-extern u8  lbl_80359BC8[];         // 0x80359BC8 (vtable)
+extern u8  gEntityGameVtable[];         // 0x80359BC8 (vtable)
 extern u8  lbl_80359C88[];         // 0x80359C88 (lookup key)
-extern u8  lbl_80359C94[];         // 0x80359C94 (vtable)
-extern u8  lbl_80359ED8[];         // 0x80359ED8 (vtable)
+extern u8  gEntityLightVtable[];         // 0x80359C94 (vtable)
+extern u8  gEntityProjectileVtable[];         // 0x80359ED8 (vtable)
 extern u8  gWorldState[];          // 0x803E6D00
 
 // 0x800609E0
@@ -127,7 +127,7 @@ void AiSteerPoints_StaticInit(void) {
 // Base constructor: calls Entity_Construct, sets the vtable and marks the child at +4 with bits 0x2, state 1.
 u8* Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_Construct(p, type, rec, reset);
-    *(void**)p = lbl_80359BC8;
+    *(void**)p = gEntityGameVtable;
     SetChildStateBits(p, 0x2, 1);
     return p;
 }
@@ -157,7 +157,7 @@ void Entity_UnregisterOnDespawn(u8* p, s32 mode) {
 // Base constructor: calls Entity_Static_Construct, sets the vtable and marks the child at +4 with bits 0x400, state 0xA.
 u8* Entity_Light_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_Static_Construct(p, type, rec, 0);
-    *(void**)p = lbl_80359C94;
+    *(void**)p = gEntityLightVtable;
     SetChildStateBits(p, 0x400, 0xA);
     return p;
 }
@@ -230,7 +230,7 @@ u8* ZoneEntity_Delete(u8* p, s32 del) {
 // Base constructor: calls Entity_Dynamic_Construct, sets the vtable and marks the child at +4 with bits 0x80, state 7.
 u8* Entity_Projectile_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_Dynamic_Construct(p, type, rec, reset);
-    *(void**)p = lbl_80359ED8;
+    *(void**)p = gEntityProjectileVtable;
     SetChildStateBits(p, 0x80, 7);
     return p;
 }
@@ -371,7 +371,7 @@ void LightSetRange(u8* attachment, f32 duration) {
 // Releases the entity's attached resources before invoking its base destructor.
 u8* Entity_Projectile_Delete(u8* obj, s32 del) {
     if (obj != NULL) {
-        *(void**)obj = lbl_80359ED8;
+        *(void**)obj = gEntityProjectileVtable;
         Projectile_ReleaseAttachments(obj, 1);
         void* buffer = *(void**)(obj + 0x22C);
         if (buffer != NULL) {

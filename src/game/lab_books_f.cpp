@@ -14,7 +14,7 @@ extern "C++" StringTable* gStringTable;             // 0x805FB910 (string table 
 extern u8* gSaveSystem;           // 0x805FBBE0 (save block pointer)
 extern const char gEmptyString[];      // 0x805F8200 (default format string)
 extern const char lbl_805F8F54[];      // 0x805F8F54 (format string)
-extern u8    lbl_8036D29C[];           // 0x8036D29C (UI page vtable)
+extern u8    gStatisticsVtable[];           // 0x8036D29C (UI page vtable)
 
 u8*  fn_80116D00(u8* p, s32 del);      // 0x80116D00
 u8*  section_Delete(u8* p, s32 del);      // 0x80116C04
@@ -234,11 +234,11 @@ s32 LabBookSetB_IsPageOpen(u8* p, u32 hash) {
 }
 
 // 0x8011D5C4
-// Constructor: base init, installs the page vtable (lbl_8036D29C) and initialises the
+// Constructor: base init, installs the page vtable (gStatisticsVtable) and initialises the
 // sub-object at +0x24. Returns p.
 u8* StatisticsBook_Init(u8* p) {
     section_Construct(p);
-    *(void**)p = (void*)lbl_8036D29C;
+    *(void**)p = (void*)gStatisticsVtable;
     book_Init(p + 0x24);
     return p;
 }

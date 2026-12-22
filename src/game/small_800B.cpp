@@ -23,8 +23,8 @@ void  ArmWrestle_Init(u8* p);                                               // 0
 
 extern s32 gHeartbeatSoundHandle;            // 0x805F8BB8 (heartbeat sound handle, -1 when stopped)
 extern s32 gGooBubbleSoundHandle;            // 0x805F8BBC (goo bubble sound handle, -1 when stopped)
-extern u8  lbl_8035DF40[];          // 0x8035DF40 (vtable)
-extern u8  lbl_8035E038[];          // 0x8035E038 (vtable)
+extern u8  gEntityGrowJuiceHeartVtable[];          // 0x8035DF40 (vtable)
+extern u8  gEntityGrowJuiceHeartVineVtable[];          // 0x8035E038 (vtable)
 extern f32 lbl_805FE0B0;            // 0x805FE0B0 (float default)
 extern f32 lbl_805FE0B4;            // 0x805FE0B4 (float default)
 extern f32 lbl_805FE108;            // 0x805FE108 (float constant)
@@ -70,11 +70,11 @@ s32 GrowJuiceWeaponBase_AddRound(u8* p, s32 value) {
 }
 
 // 0x800B1498
-// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035DF40, clears +0x264, +0x268 and +0x26C.
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable gEntityGrowJuiceHeartVtable, clears +0x264, +0x268 and +0x26C.
 void* GrowJuiceHeart_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0)   = lbl_8035DF40;
+    *(u8**)(p + 0x0)   = gEntityGrowJuiceHeartVtable;
     *(s32*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = lbl_805FE0B0;
     *(s32*)(p + 0x26c) = -1;
@@ -129,11 +129,11 @@ void GrowJuiceHeart_StartGooBubble(u32 a0) {
 }
 
 // 0x800B1EDC
-// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035E038 and clears +0x264. Returns obj.
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable gEntityGrowJuiceHeartVineVtable and clears +0x264. Returns obj.
 void* Entity_GrowJuiceHeartVine_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0)   = lbl_8035E038;
+    *(u8**)(p + 0x0)   = gEntityGrowJuiceHeartVineVtable;
     *(s32*)(p + 0x264) = 0;
     return p;
 }

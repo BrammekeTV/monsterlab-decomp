@@ -234,11 +234,11 @@ struct ScopedLock { u8 pad[4]; };                       // as in props.cpp
 extern ScriptFunc gScriptFuncs[];                       // 0x80484230
 extern s32 gEventFallbackScriptIndex;                                // script function index for the fallback call
 extern s32 gEventPacketSizes[];                              // 0x80386064 table (read at idx - 0x5F)
-extern u8  lbl_80386338[];                              // 0x80386338 (vtable)
-extern u8  lbl_80386390[];                              // 0x80386390 (vtable)
-extern u8  lbl_803863D8[];                              // 0x803863D8 (vtable)
-extern u8  lbl_80386478[];                              // 0x80386478 (vtable)
-extern u8  lbl_80386490[];                              // 0x80386490 (vtable)
+extern u8  gDirectionalSpikeRecognizerVtable[];                              // 0x80386338 (vtable)
+extern u8  gSpikeRecognizerVtable[];                              // 0x80386390 (vtable)
+extern u8  gShakeRecognizerVtable[];                              // 0x803863D8 (vtable)
+extern u8  gAccelerometerMotionRecognizerVtable[];                              // 0x80386478 (vtable)
+extern u8  gDirectionalMotionRecognizerVtable[];                              // 0x80386490 (vtable)
 extern u8  gNetPacketLock[];                              // 0x804FB5E0 (object passed to fn_801F5E4C / fn_801F5E48)
 extern const char lbl_805F9714[];                       // 0x805F9714 (scan format for fn_8033861C)
 extern u32 gWorldLockFlag;                                // 0x805FB9A4 (lock flag, see world_update.cpp)
@@ -452,14 +452,14 @@ void fn_801F8FA0(u8* p, f32 v) {
 // Base init: runs MultidirectionalSpikeRecognizer_Construct on p (the second argument passes through), then sets the vtable.
 void DirectionalSpikeRecognizer_Construct(u8* p, s32 a4) {
     MultidirectionalSpikeRecognizer_Construct(p, a4);
-    *(void**)p = lbl_80386338;
+    *(void**)p = gDirectionalSpikeRecognizerVtable;
 }
 
 // 0x801F9544
 // Base init: runs AccelerometerMotionRecognizer_Construct, then sets the vtable and three floats at +0xA8..+0xB0.
 u8* SpikeRecognizer_Construct(u8* p, s32 a4) {
     AccelerometerMotionRecognizer_Construct(p, a4);
-    *(void**)p = lbl_80386390;
+    *(void**)p = gSpikeRecognizerVtable;
     *(f32*)(p + 0xa8) = lbl_80600220;
     *(f32*)(p + 0xac) = lbl_80600224;
     *(f32*)(p + 0xb0) = lbl_80600228;
@@ -480,7 +480,7 @@ u8* SpikeRecognizer_Delete(u8* p, s32 del) {
 // Init: runs SpikeRecognizer_Construct, then sets the vtable and two floats at +0xB4 and +0xB8.
 u8* ShakeRecognizer_Construct(u8* p, s32 a4) {
     SpikeRecognizer_Construct(p, a4);
-    *(void**)p = lbl_803863D8;
+    *(void**)p = gShakeRecognizerVtable;
     *(f32*)(p + 0xb4) = lbl_80600248;
     *(f32*)(p + 0xb8) = lbl_8060024C;
     return p;
@@ -521,7 +521,7 @@ u8* CyclicRotationRecognizer_Delete(u8* p, s32 del) {
 // Base init: runs MotionRecognizer_Construct, sets the vtable, clears the int at +0x98 and three floats at +0x9C..+0xA4.
 u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4) {
     MotionRecognizer_Construct(p, a4);
-    *(void**)p = lbl_80386478;
+    *(void**)p = gAccelerometerMotionRecognizerVtable;
     *(s32*)(p + 0x98) = 0;
     *(f32*)(p + 0x9c) = lbl_80600278;
     *(f32*)(p + 0xa0) = lbl_80600278;
@@ -544,7 +544,7 @@ u8* AccelerometerMotionRecognizer_Delete(u8* p, s32 del) {
 u8* DirectionalMotionRecognizer_Construct(u8* p, s32 a4) {
     AccelerometerMotionRecognizer_Construct(p, a4);
     *(s32*)(p + 0xa8) = 0;
-    *(void**)p = lbl_80386490;
+    *(void**)p = gDirectionalMotionRecognizerVtable;
     return p;
 }
 

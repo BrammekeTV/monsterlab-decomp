@@ -26,7 +26,7 @@ extern void* gLab;                   // 0x805FBBC8
 
 extern u8 gScriptCtx[];            // level info block
 
-extern u8 lbl_80357F58[];
+extern u8 gTracingChallengeVtable[];
 
 extern s32 lbl_80347620[];
 
@@ -444,7 +444,7 @@ void ScrubImage_MarkStroke(u8* obj, f32* to, f32* from) {
 // global hash lbl_805FAF9C, and finishes via ScrubChallenge_BuildImageList.
 u8* ScrubChallenge_Construct(u8* p) {
     Challenge_Init(p, 9, 0x8F13FF01);
-    *(void**)(p + 4) = lbl_80357F58;
+    *(void**)(p + 4) = gTracingChallengeVtable;
     ScreenspacePositionDetector_Construct(p + 0x90, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x14C) = 0;
     *(s32*)(p + 0x150) = 0;
@@ -518,7 +518,7 @@ u8* ScrubChallenge_Construct(u8* p) {
 // Deleting destructor for the variant that also clears the global lab's +0x64 field.
 u8 * ScrubChallenge_Delete(u8 * p, s32 del) {
     if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80357F58;
+        *(void**)(p + 0x4) = gTracingChallengeVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x90);
         if (gLab != NULL) {
             *(s32*)((u8*)gLab + 0x64) = -1;

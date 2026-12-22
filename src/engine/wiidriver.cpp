@@ -15,7 +15,7 @@ s32  Heap_CreateFromMain(u8* p, s32 flags);
 
 extern u8  gWiiDriverHeap[];
 
-extern u8  gAudioManagerVtable[];   // vtable of the audio manager
+extern u8  gWiiDriverVtable[];   // vtable of the WiiDriver class
 
 extern s32 lbl_805FBB30;
 
@@ -328,15 +328,15 @@ const char* WiiDriver_GetStateName(void) {
 }
 
 // 0x802080B8
-// Audio manager constructor: installs the vtable, clears the state, runs the base
+// WiiDriver constructor: installs the vtable, clears the state, runs the base
 // initializer (vtable slot 0x60) and sets up the global audio flags. Returns this.
 void* WiiDriver_Construct(void* self) {
     u8* p = (u8*)self;
 
     *(u8*)(p + 0xA0) = 0;
-    *(void**)p = gAudioManagerVtable;
+    *(void**)p = gWiiDriverVtable;
     *(s32*)(p + 0xA4) = 0;
-    (*(void (**)(void*))(gAudioManagerVtable + 0x60))(self);
+    (*(void (**)(void*))(gWiiDriverVtable + 0x60))(self);
     lbl_805FBB30 = 0;
     if (lbl_805FBB60 == 0 && Heap_CreateFromMain(gWiiDriverHeap, 0x80000) != 0) {
         lbl_805FBB60 = 1;

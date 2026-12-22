@@ -38,7 +38,7 @@ extern s32 gInvalidEntityHandle;             // 0x805FB6B8
 extern f32 gMusicLevelClamped;             // 0x805F9978 (last clamped level)
 extern f32 lbl_806004F0;             // 0x806004F0 (lower bound for the clamped levels)
 extern f32 lbl_806004F4;             // 0x806004F4 (upper bound for the clamped levels)
-extern u8  lbl_80387660[];           // 0x80387660 (vtable of the child object)
+extern u8  gXAIActionSelectionCallbackVtable[];           // 0x80387660 (vtable of the child object)
 extern const char lbl_80387640[];    // 0x80387640 (string copied into the object)
 extern const char gStrEnumFallback[];    // 0x80387D40 (fallback string for out-of-range lookups)
 extern u8  lbl_80349314[];           // 0x80349314 (5 string pointers)
@@ -160,7 +160,7 @@ u8* AiSelection_Delete(u8* p, s32 del) {
 // when the allocation succeeds), and copies a name string into +0x0C. Returns p.
 u8* AiSelectionCallback_Init(u8* p, s32 a2) {
     SelectionCallback_Init(p, a2);
-    *(void**)p = lbl_80387660;
+    *(void**)p = gXAIActionSelectionCallbackVtable;
     void* child = MemAllocCounted(0x134);
     if (child) child = AiSelection_Init(child, a2);
     *(void**)(p + 0x4C) = child;
@@ -173,7 +173,7 @@ u8* AiSelectionCallback_Init(u8* p, s32 a2) {
 // Returns p.
 u8* AiSelectionCallback_Delete(u8* p, s32 del) {
     if (p) {
-        *(void**)p = lbl_80387660;
+        *(void**)p = gXAIActionSelectionCallbackVtable;
         AiSelection_Delete(*(u8**)(p + 0x4C), 1);
         SelectionCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);

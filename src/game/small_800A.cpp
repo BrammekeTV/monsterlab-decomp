@@ -25,9 +25,9 @@ extern f32 lbl_80346B48[];          // 0x80346B48 (f32 table indexed by Experime
 extern f32 lbl_805FDE74;            // 0x805FDE74 (upper clamp)
 extern f32 lbl_805FDE8C;            // 0x805FDE8C (threshold)
 extern f32 lbl_805FDEB0;            // 0x805FDEB0 (default float)
-extern u8  lbl_8035D120[];          // 0x8035D120 (vtable)
-extern u8  lbl_8035D280[];          // 0x8035D280 (vtable)
-extern u8  lbl_8035D7C8[];          // 0x8035D7C8 (vtable)
+extern u8  gEntityBuzzsawTileVtable[];          // 0x8035D120 (vtable)
+extern u8  gBuzzsawPathVtable[];          // 0x8035D280 (vtable)
+extern u8  gEntityBuzzSawVtable[];          // 0x8035D7C8 (vtable)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 // 0x800A1758
@@ -101,12 +101,12 @@ u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u
 
 // 0x800A34C0
 // Constructor: base ctor PathTrackPiece_Construct (the remaining arguments pass through), clears the
-// s32 at +0x2A4 and sets the vtable lbl_8035D120.
+// s32 at +0x2A4 and sets the vtable gEntityBuzzsawTileVtable.
 void* SawTrack_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     PathTrackPiece_Construct(p, a, params, b);
     *(s32*)(p + 0x2a4) = 0;
-    *(void**)p = lbl_8035D120;
+    *(void**)p = gEntityBuzzsawTileVtable;
     return p;
 }
 
@@ -122,12 +122,12 @@ u8* SawTrack_Delete(u8* p, s32 del) {
 
 // 0x800A38F4
 // Constructor: base ctor Entity_Prop_Construct (the remaining arguments pass through), clears the byte
-// at +0x364 and the s32s at +0x264, +0x268, +0x26C, and sets the vtable lbl_8035D280.
+// at +0x364 and the s32s at +0x264, +0x268, +0x26C, and sets the vtable gBuzzsawPathVtable.
 void* SawPath_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
     *(u8*)(p + 0x364) = 0;
-    *(void**)p = lbl_8035D280;
+    *(void**)p = gBuzzsawPathVtable;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = 0;
     *(s32*)(p + 0x26c) = 0;
@@ -273,14 +273,14 @@ u8* BuzzsawObstacle_Delete(u8* p, s32 del) {
 
 // 0x800A6538
 // Constructor: base ctor Entity_Prop_Construct (the remaining arguments pass through), then sets the
-// vtable lbl_8035D7C8, four floats at +0x264..+0x270 to lbl_805FDEB0, the byte at +0x274 to 0,
+// vtable gEntityBuzzSawVtable, four floats at +0x264..+0x270 to lbl_805FDEB0, the byte at +0x274 to 0,
 // s32 3 at +0x284 and +0x288, and zeroes the s32s at +0x29C..+0x2A8.
 void* SawBlade_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
     f32 v = lbl_805FDEB0;
     *(f32*)(p + 0x264) = v;
-    *(void**)p = lbl_8035D7C8;
+    *(void**)p = gEntityBuzzSawVtable;
     *(f32*)(p + 0x268) = v;
     *(f32*)(p + 0x26c) = v;
     *(f32*)(p + 0x270) = v;

@@ -2668,7 +2668,7 @@ u32   UISoundList_GetSoundByIndex(void* obj, s32 index);                // 0x801
 void  UIScreen_PlayLoopingSoundFX(void* el, void* obj);                 // 0x80199B68
 }
 
-extern "C++" u8 lbl_803860E8[];     // 0x803860E8: vtable-like object address
+extern "C++" u8 gScreenspacePositionDetectorVtable[];     // 0x803860E8: vtable-like object address
 
 extern "C" {
 u8*    PositionDetector_Construct(u8* p, s32 a);    // 0x801B35C8
@@ -3572,7 +3572,7 @@ void UIWidgetPlayAnimLoop(void* arg0, u32 arg1, s32 arg2) {
 // 0x801F61AC
 u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1) {
     PositionDetector_Construct(arg0, arg1);
-    *(void**)arg0 = lbl_803860E8;
+    *(void**)arg0 = gScreenspacePositionDetectorVtable;
     *(f32*)(arg0 + 0x90) = 0.0f;
     *(f32*)(arg0 + 0x94) = 0.0f;
     *(f32*)(arg0 + 0x98) = 0.0f;

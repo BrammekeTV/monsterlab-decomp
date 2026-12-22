@@ -665,7 +665,7 @@ void  DrumMotionRecognizer_Construct(u8* p, s32 a);                             
 
 void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 
-extern u8  lbl_8035A950[];        // 0x8035A950 (vtable)
+extern u8  gSpiritDrumExperimentVtable[];        // 0x8035A950 (vtable)
 
 extern s32 lbl_8035A938;          // 0x8035A938
 
@@ -684,7 +684,7 @@ extern "C" {
 // zeroed slot tables, a 0x4428-byte helper object, and the "E_instr_haunted_organ" ids.
 u8* SpiritDrums_Construct(u8* arg0) {
     ExperimentBase_Construct(arg0, 1);
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
+    *(void**)(arg0 + 0x4) = (void*)gSpiritDrumExperimentVtable;
     DrumMotionRecognizer_Construct(arg0 + 0x8C, *(s32*)(gScriptCtx + 0x38));
     DrumMotionRecognizer_Construct(arg0 + 0x14C, *(s32*)(gScriptCtx + 0x38));
     __construct_array((u8*)(arg0 + 0x20C), (void (*)(void))fn_8010B16C, (void (*)(void*, s32))((void (*)(void))SegmentPath_Delete), 0xC, 4);
@@ -955,7 +955,7 @@ u8*   MidiEventList_Init(u8* p);                                            // 0
 
 void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, u32 arg);                          // 0x80220188
 
-extern u8 lbl_80389198[];            // 0x80389198 (vtable)
+extern u8 gXSpiritDrumSongReaderVtable[];            // 0x80389198 (vtable)
 
 u8* XMidiSongReader_Construct(u8* arg0, u8* arg1, f32 farg0);  // 0x8021F474
 }
@@ -970,7 +970,7 @@ u8* XSpiritDrumSongReader_Construct(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 
     XMidiSongReader_Construct(arg0, arg1, farg0);
     *(s32*)(arg0 + 0x54) = arg4;
     u8* buf = arg0 + 0x5C;
-    *(u8**)(arg0 + 0x1C) = lbl_80389198;
+    *(u8**)(arg0 + 0x1C) = gXSpiritDrumSongReaderVtable;
     u8* bufEnd = arg0 + 0x406C;
     *(s32*)(arg0 + 0x58) = arg3;
     do {
@@ -1018,7 +1018,7 @@ void* MidiTrack_Init(u8* p, u8* seqData, s32 idx, void* cb, s32 arg);   // 0x802
 
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028
 
-extern u8 lbl_80389160[];            // 0x80389160 (vtable)
+extern u8 gXMidiSongReaderVtable[];            // 0x80389160 (vtable)
 
 extern const char* lbl_805FA0C0;     // 0x805FA0C0 (name string pointer, SDA)
 
@@ -1214,7 +1214,7 @@ extern "C" {
 // Constructor: sets up one track player per track of the sequence (arg1), decodes each
 // track's name into +8/+0xC, scales the length by farg0 and finds the track named lbl_805FA0C0.
 u8* XMidiSongReader_Construct(u8* arg0, u8* arg1, f32 farg0) {
-    *(u8**)(arg0 + 0x1C) = lbl_80389160;
+    *(u8**)(arg0 + 0x1C) = gXMidiSongReaderVtable;
     *(u8**)(arg0 + 0x0) = arg1;
     *(s32*)(arg0 + 0x4) = 0;
     *(s32*)(arg0 + 0x8) = 0;

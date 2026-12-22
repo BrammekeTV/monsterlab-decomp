@@ -21,7 +21,7 @@ extern void* gCurrentCamera;  // 0x805FB5F8 (current camera)
 }
 
 extern "C" {
-extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
+extern u8   gEntityPropVtable[];          // 0x8035A0B4 (vtable)
 
 void*       EventPost(s32 id, void* sender);                                    // 0x801F3918
 
@@ -40,9 +40,9 @@ extern "C" {
 u8*    GetGlobalSettings(void);                                  // 0x801D2BF8
 }
 
-extern u8 lbl_8035A3C8[];
+extern u8 gEntitySensorVtable[];
 
-extern u8 lbl_8035A588[];
+extern u8 gEntityTriggerScriptVtable[];
 
 extern "C" {
 void   fn_801B1988(u8* p);                                            // 0x801B1988
@@ -257,7 +257,7 @@ extern f32 lbl_805FD588;
 
 u8*    Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
 
-extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
+extern u8 gEntityStaticVtable[];                    // 0x8035A4C8 (vtable)
 
 u8*   AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);              // 0x801ABF0C
 }
@@ -625,7 +625,7 @@ extern "C" {
 void Entity_Prop_Construct(u8* p, s32 type, u8* a2, s32 a3) {
     Entity_Static_Construct(p, type, a2, a3);
     u8* child = *(u8**)(p + 0x4);
-    *(void**)(p + 0x0) = lbl_8035A0B4;
+    *(void**)(p + 0x0) = gEntityPropVtable;
     if (child != NULL) {
         *(u32*)(child + 0x1C) |= 0x40;
         *(u8*)(*(u8**)(p + 0x4) + 0x34) = 6;
@@ -706,7 +706,7 @@ u8* Entity_Challenge_Projector_Delete(u8* arg0, s32 arg1) {
 // if the child at +4 exists, sets bit 0x100 on it and its state byte to 8.
 u8* Entity_Sensor_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_Static_Construct(p, type, rec, 0);
-    *(void**)(p + 0x0) = lbl_8035A3C8;
+    *(void**)(p + 0x0) = gEntitySensorVtable;
     *(u16*)(p + 0x1FE) = 0xFFFF;
     *(u8*)(p + 0x1FD) = 0;
     *(u8*)(p + 0x1FC) = 0;
@@ -722,8 +722,8 @@ u8* Entity_Sensor_Construct(u8* p, s32 type, u8* rec, s32 reset) {
 // then base-dtor GameEntity_Delete on arg0, then frees if del > 0.
 u8* Entity_Sensor_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)arg0 = lbl_8035A3C8;
-        ((void (*)(u8*))(*(void**)(lbl_8035A3C8 + 0x40)))(arg0);
+        *(void**)arg0 = gEntitySensorVtable;
+        ((void (*)(u8*))(*(void**)(gEntitySensorVtable + 0x40)))(arg0);
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -738,7 +738,7 @@ u8* Entity_Sensor_Delete(u8* arg0, s32 arg1) {
 u8* Entity_Static_Construct(u8* arg0, s32 type, u8* rec, s32 reset) {
     Entity_Game_Construct(arg0, type, rec, reset);
     u8* child = *(u8**)(arg0 + 0x4);
-    *(void**)arg0 = lbl_8035A4C8;
+    *(void**)arg0 = gEntityStaticVtable;
     if (child != NULL) {
         *(u32*)(child + 0x1C) = *(u32*)(child + 0x1C) | 4;
         *(u8*)(*(u8**)(arg0 + 0x4) + 0x34) = 2;
@@ -766,7 +766,7 @@ extern "C" {
 // and its state byte to 9.
 u8* Entity_Trigger_Script_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_Sensor_Construct(p, type, rec, reset);
-    *(void**)(p + 0x0) = lbl_8035A588;
+    *(void**)(p + 0x0) = gEntityTriggerScriptVtable;
     if (*(u8**)(p + 0x4) != NULL) {
         *(s32*)(*(u8**)(p + 0x4) + 0x1C) |= 0x200;
         *(u8*)(*(u8**)(p + 0x4) + 0x34) = 9;
@@ -1898,7 +1898,7 @@ extern "C" {
 void  RenderObjectWorld_AddModel(u8* a3, u8* a4);                               // 0x8018430C
 }
 
-extern u8 lbl_80388D98[];
+extern u8 gXIBaseEntityVtable[];
 
 extern "C" void Entity_StopLoopingSound(u8*);
 
@@ -2088,7 +2088,7 @@ void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
 }
 
 // 0x8020EA34
-extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = lbl_80388D98; }
+extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = gXIBaseEntityVtable; }
 
 #include "game/fp_convert.h"
 #include "game/part.h"  // GameDb, gGameDb, TextIdFromHash

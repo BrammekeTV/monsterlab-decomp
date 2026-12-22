@@ -30,7 +30,7 @@ extern u8 gWorldState[];             // 0x803E6D00
 
 extern u8 gScriptCtx[];            // level info block
 
-extern u8 lbl_80357880[];
+extern u8 gFieldRepairChallengeFieldRepairVtable[];
 
 extern f32 lbl_80347528[];           // float tables
 
@@ -257,7 +257,7 @@ s32 FieldRepairSlot_GetState(u8* p) {
 u8* FieldRepair_Init(u8* p) {
     Challenge_Init(p, 8, 0xE718CB83);
     *(s32*)(p + 0x9C) = 0;
-    *(void**)(p + 4) = lbl_80357880;
+    *(void**)(p + 4) = gFieldRepairChallengeFieldRepairVtable;
     *(u8*)(p + 0xA0) = 0;
     *(f32*)(p + 0xA4) = 0.0f;
     *(s32*)(p + 0xA8) = 4;
@@ -329,11 +329,11 @@ u8* FieldRepair_Init(u8* p) {
 }
 
 // 0x8002CB58
-// Deleting destructor: stores lbl_80357880 at +0x4, tears down the sub-objects at +0x21C and +0x31C,
+// Deleting destructor: stores gFieldRepairChallengeFieldRepairVtable at +0x4, tears down the sub-objects at +0x21C and +0x31C,
 // clears +0x9C and gFieldRepair, runs Challenge_Delete on the object, frees if del > 0. Returns p.
 u8* FieldRepair_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        *(u8**)(p + 0x4) = lbl_80357880;
+        *(u8**)(p + 0x4) = gFieldRepairChallengeFieldRepairVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x21C);
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x31C);
         *(s32*)(p + 0x9C) = 0;

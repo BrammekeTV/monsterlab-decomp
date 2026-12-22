@@ -904,7 +904,7 @@ s32 UISliderEased_Update(u8* arg0, f32 farg0) {
 }
 
 // 0x801A46B4
-// A method (vtable lbl_80383278 +0x10): passes its object (r3) and float (f1) through to UISlider_Update
+// A method (vtable gUISliderPalleteMapTypeVtable +0x10): passes its object (r3) and float (f1) through to UISlider_Update
 // untouched, then returns 0.
 s32 UISliderPlain_Update(u8* self, f32 f) {
     UISlider_Update(self, f);

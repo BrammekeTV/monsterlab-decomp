@@ -19,7 +19,7 @@ typedef f32  (*SrcValueFn)(void* src);
 #define SRC_VT(src, off, T) (*(T*)(*(u8**)(src) + (off)))
 
 // Slot 0xC of a source. The PowerPC passes (this, r4 = pos, r5 = dir, f1 = dt) and each class reads
-// what it needs. Four classes read only this and dt: the base source (CameraMode_Update, vtable lbl_8035FDF8)
+// what it needs. Four classes read only this and dt: the base source (CameraMode_Update, vtable gCIDynamicVtable)
 // and the zone source types 5, 4 and 8 (CIDist_Update, CIPitch_Update, CITrackTarget_Update). Arguments are positional
 // here, so those are called with their own (this, dt) signature; with (this, pos, dir, dt) they took
 // the `pos` pointer for dt and their timers never ran. Vtables hold the original addresses.

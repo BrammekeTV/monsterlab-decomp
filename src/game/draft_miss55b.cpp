@@ -8,7 +8,7 @@ void fn_801B6F34(u8* p);                           // 0x801B6F34
 
 }
 
-extern u8  lbl_8035EC08[];          // 0x8035EC08 (vtable)
+extern u8  gEntityMysticBrewVortexVtable[];          // 0x8035EC08 (vtable)
 
 extern "C" {
 
@@ -31,7 +31,7 @@ s32 MysticBrewProjectile_Hide(u8* arg0) {
 void* Entity_MysticBrewVortex_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035EC08;
+    *(u8**)(p + 0x0) = gEntityMysticBrewVortexVtable;
     *(f32*)(p + 0x264) = 50.0f;
     *(f32*)(p + 0x268) = 50.0f;
     return arg0;

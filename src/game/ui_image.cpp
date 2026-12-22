@@ -75,7 +75,7 @@ void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line); // 0x8018D
 
 void  UIElement_InitBase(void* obj);                                    // 0x8019B2F4 (UI element base init)
 
-extern u8     lbl_80382E2C[];           // 0x80382E2C (vtable)
+extern u8     gUIImageVtable[];           // 0x80382E2C (vtable)
 
 extern const char gStrUIImageCpp[];       // 0x80382E20 ("UIImage.cpp")
 
@@ -229,7 +229,7 @@ u8* UIImage_Create(s32 x, s32 y, u32 color) {
     f32 col[16];
     u8* o = (u8*)UIEngineAlloc(0x294, gStrUIImageCpp, &lbl_805F9438, 0x2A);
     if (o != NULL) {
-        *(u8**)(o + 0x138) = lbl_80382E2C;
+        *(u8**)(o + 0x138) = gUIImageVtable;
     }
     UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;

@@ -68,8 +68,8 @@ extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: pointer to the world block)
 extern u8 kSawBladeMaxPower[];                    // 0x80346AB8 (f32 table)
 extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
-extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
-extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
+extern u8 gEntityStaticVtable[];                    // 0x8035A4C8 (vtable)
+extern u8 gCIDynamicVtable[];                    // 0x8035FDF8 (vtable)
 extern u8 gScriptCtx[];                    // 0x803C4298
 extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
 extern u8 gParticleEffectMgr[];                    // 0x8047C760 (effect manager)

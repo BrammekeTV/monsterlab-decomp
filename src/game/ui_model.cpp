@@ -16,7 +16,7 @@ s32    UIElement_ApplyBlendMode(void* obj);                                  // 
 
 extern const char gStrUIModelCpp[];   // 0x80382F10 ("UIModel.cpp")
 
-extern u8 lbl_80382F1C[];           // 0x80382F1C (vtable)
+extern u8 gUIModelVtable[];           // 0x80382F1C (vtable)
 
 extern s32 lbl_805F9460;            // 0x805F9460
 
@@ -47,7 +47,7 @@ void UIModel_SetModel(u32 a0, BOOL a1) {
 void* UIModel_Create(void) {
     u8* o = (u8*)UIEngineAlloc(0x188, gStrUIModelCpp, &lbl_805F9460, 0x26);
     if (o != NULL) {
-        *(void**)(o + 0x138) = lbl_80382F1C;
+        *(void**)(o + 0x138) = gUIModelVtable;
     }
     UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;

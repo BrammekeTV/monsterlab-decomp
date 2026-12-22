@@ -36,7 +36,7 @@ u8*   SegmentRing_Fill(u8* p, u8* src);                                // 0x8010
 
 }
 
-extern u8  lbl_8035EE00[];          // 0x8035EE00 (vtable)
+extern u8  gExWorldTrackVtable[];          // 0x8035EE00 (vtable)
 
 extern "C" {
 typedef u8* (*VCallRetPtr)(u8* self);
@@ -142,7 +142,7 @@ extern "C" {
 void   BufferFree(void* p);                                               // 0x801D4980
 }
 
-extern u8 lbl_8035ED08[];
+extern u8 gExWorldTileSetPoolVtable[];
 
 // Returns 1 if the point lies in front of any of the six planes (normal xyz, distance w; 0x10 bytes each).
 static s32 PointOutsideAnyPlane(u8* planes, const f32* p) {
@@ -568,7 +568,7 @@ u8* TrackPieceGroups_PickFreeInEntry(u8* arg0) {
 }
 
 // 0x800C20FC
-extern "C" void TrackPieceGroups_Construct(u8* a3) { *(void**)(a3 + 0xC) = lbl_8035ED08; }
+extern "C" void TrackPieceGroups_Construct(u8* a3) { *(void**)(a3 + 0xC) = gExWorldTileSetPoolVtable; }
 
 extern "C" {
 // 0x800C2180
@@ -693,7 +693,7 @@ extern "C" {
 // points +0x78 at that table and sets the count and index fields.
 void TrackRing_Construct(u8* arg0) {
     *(s32*)(arg0 + 0x0) = 0;
-    *(u8**)(arg0 + 0xD4) = lbl_8035EE00;
+    *(u8**)(arg0 + 0xD4) = gExWorldTrackVtable;
     *(s32*)(arg0 + 0x4) = 0;
     *(s32*)(arg0 + 0x8) = 0;
     *(s32*)(arg0 + 0x60) = 0;

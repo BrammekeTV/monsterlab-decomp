@@ -28,10 +28,10 @@ OK = os.path.join(ROOT, 'tools', 'ui_fields_check_ok.txt')
 BASE = 0x13C
 # (kind, sub-kind) -> vtable, as UIScreen_FixupNode installs them (kinds 2 and 3 have the sub-kind at +0x13C).
 CLASSES = {
-    (0, -1): 'lbl_80382C78', (1, -1): 'lbl_80382DA4',
-    (2, 0): 'lbl_80382E2C', (2, 1): 'lbl_803830B4', (2, 2): 'lbl_80382F1C', (2, 3): 'gUIParticleEffectVtable', (2, 4): 'lbl_80382EA0',
-    (3, 0): 'lbl_8038336C', (3, 1): 'lbl_803832F4', (3, 2): 'lbl_80383278',
-    (4, -1): 'lbl_803835E8', (5, -1): 'lbl_80383638', (6, -1): 'lbl_80383790',
+    (0, -1): 'gUIElementGroupVtable', (1, -1): 'gUITextVtable',
+    (2, 0): 'gUIImageVtable', (2, 1): 'gUIEntityVtable', (2, 2): 'gUIModelVtable', (2, 3): 'gUIParticleEffectVtable', (2, 4): 'gUISlideshowVtable',
+    (3, 0): 'gUISliderScaledTypeVtable', (3, 1): 'gUISliderIndicatorTypeVtable', (3, 2): 'gUISliderPalleteMapTypeVtable',
+    (4, -1): 'gUIGridVtable', (5, -1): 'gUIGridHighlightVtable', (6, -1): 'gUIGridItemVtable',
 }
 LOAD = {'lwz': 4, 'lhz': 2, 'lha': 2, 'lfs': 4, 'lfd': 8, 'lwzu': 4, 'lmw': 4, 'lwzx': 4}   # lbz: a byte needs no conversion
 VOLATILE = ['r0'] + ['r%d' % i for i in range(3, 13)]

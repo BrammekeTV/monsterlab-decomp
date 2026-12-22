@@ -45,11 +45,11 @@ extern "C++" void*  gScreenSets;                                      // 0x805FB
 extern u8*    gBattle;                                          // 0x805FBBB8
 extern f32    lbl_805FD150;                                     // 0x805FD150 (float constant)
 extern u8     gScriptCtx[];                                   // 0x803C4298 (level info block)
-extern u8     lbl_803585E8[];                                   // 0x803585E8 (vtable)
-extern u8     lbl_80358784[];                                   // 0x80358784 (vtable)
-extern u8     lbl_80358920[];                                   // 0x80358920 (vtable)
-extern u8     lbl_80358B78[];                                   // 0x80358B78 (vtable)
-extern u8     lbl_80358BC8[];                                   // 0x80358BC8 (vtable)
+extern u8     gNetworkInputActionSelectionCallbackVtable[];                                   // 0x803585E8 (vtable)
+extern u8     gCombatOMaticBeginEndCallbackVtable[];                                   // 0x80358784 (vtable)
+extern u8     gPlayerInputGestureCallbackVtable[];                                   // 0x80358920 (vtable)
+extern u8     gCharacterPartAttachmentVtable[];                                   // 0x80358B78 (vtable)
+extern u8     gCompositeCharacterActionSelectionCBVtable[];                                   // 0x80358BC8 (vtable)
 extern const u32 gCombatRewardsHashes[];                                // 0x803589D8 (HUD element hashes per limb)
 extern const char lbl_805F85A8[];                               // 0x805F85A8 (text)
 extern const char lbl_805F85B8[];                               // 0x805F85B8 (text)
@@ -69,7 +69,7 @@ extern "C" {
 // (+0x58 for A, +0x68 for B). Both start empty with the default value 0x4E.
 void QueuedSelection_Init(u8* p, s32 a2) {
     SelectionCallback_Init(p, a2);
-    *(void**)p = lbl_803585E8;
+    *(void**)p = gNetworkInputActionSelectionCallbackVtable;
     ChoiceInit(p + 0x4C);
     p[0x58] = 0;
     ChoiceInit(p + 0x5C);
@@ -120,7 +120,7 @@ void QueuedSelection_Update(u8* p) {
 void BattleIntroOutro_Init(u8* p) {
     BattleIntroOutro_BaseInit(p);
     *(f32*)(p + 0x4) = lbl_805FD150;
-    *(void**)p = lbl_80358784;
+    *(void**)p = gCombatOMaticBeginEndCallbackVtable;
     p[0x8] = 0;
     p[0x9] = 0;
     p[0xA] = 0;
@@ -154,7 +154,7 @@ void CombatOMatic_ForcedChargeText(u8* p) {
 // destroys the member at +0x48, runs the base destructor, frees if del > 0.
 u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        *(void**)p = lbl_80358920;
+        *(void**)p = gPlayerInputGestureCallbackVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x48);
         MultidirectionalSpikeRecognizer_Delete(p + 0x48, -1);
         ChargeCallback_Delete(p, 0);
@@ -254,7 +254,7 @@ void CombatResultsResumeGame(void) {
 // Constructor: base constructor, then a vtable.
 u8* LimbLink_Init(u8* p, s32 a2) {
     LimbLink_BaseInit(p, a2);
-    *(void**)p = lbl_80358B78;
+    *(void**)p = gCharacterPartAttachmentVtable;
     return p;
 }
 
@@ -272,7 +272,7 @@ u8* LimbLink_Delete(u8* p, s32 del) {
 // Constructor: base constructor, a vtable, one action-choice slot at +0x4C, pending flag +0x58 clear.
 u8* StoredSelection_Init(u8* p, s32 a2) {
     SelectionCallback_Init(p, a2);
-    *(void**)p = lbl_80358BC8;
+    *(void**)p = gCompositeCharacterActionSelectionCBVtable;
     ChoiceInit(p + 0x4C);
     p[0x58] = 0;
     return p;

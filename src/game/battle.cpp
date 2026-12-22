@@ -1312,7 +1312,7 @@ void* MemAllocSmall(u32 size);                                       // 0x801D41
 
 void  MemFreeSmall(void* p);                                         // 0x801D4340
 
-extern u8 lbl_80389160[];            // 0x80389160 (vtable)
+extern u8 gXMidiSongReaderVtable[];            // 0x80389160 (vtable)
 
 void MidiTrack_Step(u8* p, u32* ticks);
 
@@ -1421,11 +1421,11 @@ void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                            
 
 void    BattleListener_Init(u8* p, s32 a2);
 
-extern u8  lbl_80358C28[];      // 0x80358C28 (vtable)
+extern u8  gCompositeCharacterCombatCBVtable[];      // 0x80358C28 (vtable)
 
 extern f32 lbl_805FD200;        // 0x805FD200
 
-extern u8 lbl_80388EB0[];   // 0x80388EB0 (vtable)
+extern u8 gXBaseGestureCallbackVtable[];   // 0x80388EB0 (vtable)
 
 extern const char lbl_80388E98[];  // 0x80388E98 (string)
 }
@@ -1483,7 +1483,7 @@ extern "C" {
 extern u8   gPrescriptedChoices[];             // 0x8055CAB0 (choice table)
 }
 
-extern u8   lbl_80388E80[];                // 0x80388E80 (vtable)
+extern u8   gXBaseActionSelectionCallbackVtable[];                // 0x80388E80 (vtable)
 
 extern "C" {
 void  PartAnimKey(char* buf, s32 a, s32 b);             // 0x802152FC
@@ -1659,7 +1659,7 @@ extern u8   __files[];               // 0x803B4978
 
 extern s32 kLimbParentSlots[];            // 0x80349620 (s32 table)
 
-extern u8 lbl_80388EE8[];             // 0x80388EE8 (vtable)
+extern u8 gXPresetActionSelectionCallbackVtable[];             // 0x80388EE8 (vtable)
 
 extern const char lbl_80388EC8[];     // 0x80388EC8 (string copied into the object)
 
@@ -1838,7 +1838,7 @@ void fn_800497D4(void) {
 // 0x800497F4
 u8* AttackSequence_Init(u8* arg0) {
     BattleListener_Init(arg0, 3);
-    *(void**)(arg0 + 0x00) = lbl_80358C28;
+    *(void**)(arg0 + 0x00) = gCompositeCharacterCombatCBVtable;
     *(s32*)(arg0 + 0x18) = 0;
     *(s32*)(arg0 + 0x1C) = 4;
     *(u8*)(arg0 + 0x20) = 0;
@@ -2974,7 +2974,7 @@ extern "C" {
 u8* SelectionCallback_Init(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x8) = arg1;
     *(u8*)(arg0 + 0x4) = 0;
-    *(void**)arg0 = lbl_80388E80;
+    *(void**)arg0 = gXBaseActionSelectionCallbackVtable;
     *(u8*)(arg0 + 0x5) = 0;
     StrCopy((char*)(arg0 + 0xC), "NAME THIS CALLBACK!!!");
     return arg0;
@@ -3005,7 +3005,7 @@ extern "C" {
 // Resets the object at arg0 (vtable, timers, 0x1C..0x30 floats) and registers its slots.
 // 0x8020F498
 void ChargeCallback_Init(u8* arg0, s32 arg1) {
-    *(void**)arg0 = lbl_80388EB0;
+    *(void**)arg0 = gXBaseGestureCallbackVtable;
     *(u8*)(arg0 + 0x44) = 0;
     *(u8*)(arg0 + 0x45) = 0;
     *(u8*)(arg0 + 0x46) = 0;
@@ -3039,10 +3039,10 @@ extern "C" void ChargeCallback_Reset(u8* a3) {
 
 extern "C" {
 // 0x8020F564
-// Runs SelectionCallback_Init on the object, installs its vtable at lbl_80388EE8 and copies a name string to +0xC.
+// Runs SelectionCallback_Init on the object, installs its vtable at gXPresetActionSelectionCallbackVtable and copies a name string to +0xC.
 u8* PrescriptedSelection_Init(u8* arg0, s32 arg1) {
     SelectionCallback_Init(arg0, arg1);
-    *(void**)arg0 = lbl_80388EE8;
+    *(void**)arg0 = gXPresetActionSelectionCallbackVtable;
     StrCopy((char*)(arg0 + 0xC), lbl_80388EC8);
     return arg0;
 }
@@ -3196,7 +3196,7 @@ u8* MidiFile_GetChunk(u8* arg0, s32 arg1) {
 u8* XMidiSongReader_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         u8* tracks = *(u8**)(arg0 + 0x4);
-        *(u8**)(arg0 + 0x1C) = lbl_80389160;
+        *(u8**)(arg0 + 0x1C) = gXMidiSongReaderVtable;
         if (tracks != 0) {
             MemFreeSmall(tracks - 0x10);
         }
@@ -3494,13 +3494,13 @@ extern "C" void BattleOnListenerDone(u8*, u32);
 
 extern "C" s32  AttachedEffects_HasEffect(u8*, u32);
 
-extern u8 lbl_80388D88[];
+extern u8 gXCharacterPartAttachmentVtable[];
 
-extern u8 lbl_80388E18[];
+extern u8 gXBaseCombatCallbackVtable[];
 
-extern u8 lbl_80388E30[];
+extern u8 gXBaseBeginAndEndCombatCallbackVtable[];
 
-extern u8 lbl_80388E50[];
+extern u8 gXBaseBeginAndEndCombatRoundCallbackVtable[];
 
 extern "C" s32 MidiEvent_RejectAll(void);
 
@@ -3518,13 +3518,13 @@ extern "C" void FighterSlotSetLink(s32 a3, u8* a4, s32 a5, u8* a6, s32 a7) {
 // 0x8020E9CC
 extern "C" void LimbLink_BaseInit(u8* a3, s32 a4) {
     *(s32*)(a3 + 4) = a4;
-    *(void**)a3 = lbl_80388D88;
+    *(void**)a3 = gXCharacterPartAttachmentVtable;
 }
 
 // 0x8020F228
 extern "C" void BattleListener_Init(u8* a3, s32 a4) {
     *(s32*)(a3 + 8) = a4;
-    *(void**)a3 = lbl_80388E18;
+    *(void**)a3 = gXBaseCombatCallbackVtable;
 }
 
 // 0x8020F290
@@ -3534,10 +3534,10 @@ extern "C" void BattleListener_Done(u8* a3) {
 }
 
 // 0x8020F2A4
-extern "C" void BattleIntroOutro_BaseInit(u8* a3) { *(void**)a3 = lbl_80388E30; }
+extern "C" void BattleIntroOutro_BaseInit(u8* a3) { *(void**)a3 = gXBaseBeginAndEndCombatCallbackVtable; }
 
 // 0x8020F30C
-extern "C" void BattlePresenter_BaseInit(u8* a3) { *(void**)a3 = lbl_80388E50; }
+extern "C" void BattlePresenter_BaseInit(u8* a3) { *(void**)a3 = gXBaseBeginAndEndCombatRoundCallbackVtable; }
 
 // 0x802152CC
 extern "C" void RoundNoteEffectEnd(u8* a3, s32 a4, s32 a5, s32 a6) { *(s32*)(a3 + a4 * 0x14 + a5 * 4 + 0xA8) = a6; }
@@ -3607,7 +3607,7 @@ extern u8 gCameraControlFlags[];
 
 extern void* gCombatContext;
 
-extern u8 lbl_803584A0[];
+extern u8 gCombatContextVtable[];
 }
 
 extern "C" {
@@ -3759,7 +3759,7 @@ void CombatContext_Construct(void) {
     if (gScriptCtx[0x1C] != 0x1C) {
         temp = (u8*)MemAllocCounted(4);
         if (temp != NULL) {
-            *(void**)temp = (void*)lbl_803584A0;
+            *(void**)temp = (void*)gCombatContextVtable;
             old = (u8*)gCombatContext;
             if (old != NULL) {
                 ((void (*)(void*, s32))(*(void**)(*(u8**)old + 0x8)))(old, 1);
@@ -3933,7 +3933,7 @@ void BattleSide_DrawCollapsedModels(s32 arg0) {
 // 0x8003F700
 // Per-frame battle update: runs the battle update and the two Battle_DebugTweakCamera calls while a battle
 // exists, and the camera update when the battle camera object is set.
-// Virtual (CombatContext vtable lbl_803584A0, slot 0xC; called as (context, dt) by fn at draft_miss192.cpp): the
+// Virtual (CombatContext vtable gCombatContextVtable, slot 0xC; called as (context, dt) by fn at draft_miss192.cpp): the
 // PowerPC code never reads r3, but the context pointer is an argument all the same.
 void CombatContext_Update(void* context, f32 farg0) {
     (void)context;
@@ -4010,7 +4010,7 @@ void    PartInit(PartInstance* p);                                      // 0x802
 
 void    PartDestroy(PartInstance* p, s32 del);                          // 0x8021D374
 
-extern u8  lbl_80388DC0[];      // 0x80388DC0 (vtable)
+extern u8  gXNonInventoryMonsterVtable[];      // 0x80388DC0 (vtable)
 
 void  PartCopy(const PartInstance* src, PartInstance* dst);
 
@@ -4077,7 +4077,7 @@ extern "C" {
 // 0x8020EAD4
 u8* XNonInventoryMonster_Construct(u8* arg0) {
     MonsterCtor(arg0);
-    *(void**)arg0 = lbl_80388DC0;
+    *(void**)arg0 = gXNonInventoryMonsterVtable;
     __construct_array((u8*)(arg0 + 0x4C), (void (*)(void))PartInit, (void (*)(void*, s32))((void (*)(void))PartDestroy), 0x30, 5);
     (*(void (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
     return arg0;

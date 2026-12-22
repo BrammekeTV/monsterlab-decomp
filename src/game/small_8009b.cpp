@@ -22,8 +22,8 @@ extern f32 lbl_803C6AB4[3];                                       // 0x803C6AB4
 extern u8  lbl_803C6AA0[];                                        // 0x803C6AA0
 extern u8* gRobotTable[3];                                       // 0x803C6A70 (robot table)
 extern u8* gSmasherTable[3];                                       // 0x803C6A88 (smasher table)
-extern u8  lbl_8035C538[];                                        // 0x8035C538 (vtable)
-extern u8  lbl_8035C638[];                                        // 0x8035C638 (vtable)
+extern u8  gEntityReactorLeakLightVtable[];                                        // 0x8035C538 (vtable)
+extern u8  gEntityReactorLeakHammerVtable[];                                        // 0x8035C638 (vtable)
 extern u8  gScriptCtx[];                                        // 0x803C4298 (level info block)
 
 // 0x800929D8
@@ -171,11 +171,11 @@ void ReactorFastener_Reset(u8* p) {
 }
 
 // 0x80098664
-// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035C538. Returns obj.
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable gEntityReactorLeakLightVtable. Returns obj.
 void* Entity_ReactorLeakLight_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0) = lbl_8035C538;
+    *(u8**)(p + 0x0) = gEntityReactorLeakLightVtable;
     return obj;
 }
 
@@ -190,11 +190,11 @@ u8* Entity_ReactorLeakLight_Delete(u8* p, s32 del) {
 }
 
 // 0x80098BD8
-// Constructor: base ctor Entity_Prop_Construct, vtable lbl_8035C638, clears +0x264, then DirectionalSpikeRecognizer_Construct on +0x268. Returns obj.
+// Constructor: base ctor Entity_Prop_Construct, vtable gEntityReactorLeakHammerVtable, clears +0x264, then DirectionalSpikeRecognizer_Construct on +0x268. Returns obj.
 void* Entity_ReactorLeakHammer_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0) = lbl_8035C638;
+    *(u8**)(p + 0x0) = gEntityReactorLeakHammerVtable;
     *(s32*)(p + 0x264) = 0;
     DirectionalSpikeRecognizer_Construct(p + 0x268, *(s32*)(gScriptCtx + 0x38));
     return obj;

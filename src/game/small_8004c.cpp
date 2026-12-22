@@ -24,8 +24,8 @@ void  LimbStatusInit(u8** field, PartInstance** part);          // 0x80214A58
 s32   PartGetCurrentHealth(u8* p);                              // 0x8021EF68
 BOOL  CharacterOnContact(u8* c, u8* ct);                        // 0x800575E8
 
-extern u8  lbl_80358D18[];   // 0x80358D18 (vtable)
-extern u8  lbl_80358D80[];   // 0x80358D80 (vtable)
+extern u8  gBeginAndEndCombatRoundCallbackVtable[];   // 0x80358D18 (vtable)
+extern u8  gEntityCompositeCharacterEnemyVtable[];   // 0x80358D80 (vtable)
 extern u8  gGame[];          // 0x803B53A0
 extern "C++" s32 gZoneResourceSize;// 0x805FB94C
 extern u8  gWorldState[];    // 0x803E6D00
@@ -57,7 +57,7 @@ u8* AttackSequence_Delete(u8* p, s32 del) {
 void BattlePresenter_Init(u8* p) {
     BattlePresenter_BaseInit(p);
     *(f32*)(p + 0x8)  = lbl_805FD228;
-    *(void**)p        = lbl_80358D18;
+    *(void**)p        = gBeginAndEndCombatRoundCallbackVtable;
     *(f32*)(p + 0xc)  = lbl_805FD228;
     *(s32*)(p + 0x10) = -1;
     *(u8*)(p + 0x14)  = 0;
@@ -82,8 +82,8 @@ u8* BattlePresenter_Delete(u8* p, s32 del) {
 u8* Entity_CompositeCharacterEnemy_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_CompositeCharacter_Construct(p, type, rec, reset);
     u8* obj = *(u8**)(p + 0x4);
-    *(void**)p         = lbl_80358D80;
-    *(void**)(p + 0xc48) = lbl_80358D80 + 0xdc;
+    *(void**)p         = gEntityCompositeCharacterEnemyVtable;
+    *(void**)(p + 0xc48) = gEntityCompositeCharacterEnemyVtable + 0xdc;
     if (obj) {
         *(u32*)(obj + 0x1c) |= 0x4000;
         *(u8*)(obj + 0x34) = 0xE;

@@ -188,7 +188,7 @@ u8*    Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset);              
 
 extern u8          gGame[];                  // 0x803B53A0
 
-extern u8          lbl_80359A28[];           // 0x80359A28 (vtable)
+extern u8          gEntityDynamicVtable[];           // 0x80359A28 (vtable)
 
 extern u8*         gSaveSystem;             // 0x805FBBE0 (save block pointer)
 
@@ -208,7 +208,7 @@ u8*  ExperimentMachine_Construct(u8* p, s32 a, u8* b, s32 c);   // 0x80052530
 
 void CharacterBase_Reset(u8* p, s32 a, s32 b);          // 0x800526E4
 
-extern u8  lbl_80359AE8[];          // 0x80359AE8 (vtable)
+extern u8  gEntityEnemyVtable[];          // 0x80359AE8 (vtable)
 
 extern f32 lbl_805FD3F8;            // 0x805FD3F8 (float constant)
 
@@ -3732,7 +3732,7 @@ void CollisionRefPoints_StaticInit(void) {
 u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset) {
     Entity_Game_Construct(p, type, rec, reset);
     u8* def = *(u8**)(p + 0x4);
-    *(void**)p = lbl_80359A28;
+    *(void**)p = gEntityDynamicVtable;
     if (def != NULL) {
         *(s32*)(def + 0x1C) = *(s32*)(def + 0x1C) | 8;
         *(u8*)(*(u8**)(p + 0x4) + 0x34) = 3;
@@ -3804,7 +3804,7 @@ u8* AiSteerPoint_Alloc(void) {
 // and the colour tables at +0xBA0 (11 x 4), then flag the linked object at +4.
 u8* Entity_Enemy_Construct(u8* p, s32 a, u8* b, s32 c) {
     ExperimentMachine_Construct(p, a, b, c);
-    *(void**)p = lbl_80359AE8;
+    *(void**)p = gEntityEnemyVtable;
     for (int i = 0; i < 8; i++) ResetColorSlot(p + 0xa04 + i * 0x20);
     for (int i = 0; i < 4; i++) ResetColorSlot(p + 0xb04 + i * 0x20);
     for (int i = 0; i < 11; i++) ResetColor4(p + 0xba0 + i * 4);
@@ -5460,7 +5460,7 @@ void CharacterAttachSpawnedLimbs(u8* arg0) {
 // 0x8005DB64
 extern "C" void Entity_Enemy_Activate(u8* a3, s32 a4) { CharacterBase_Activate(a3, a4); }  // lint:ok CharacterBase_Activate is CharacterBase_Activate in the asm
 
-extern u8 lbl_803839F0[];
+extern u8 gCollisionPrimitiveLineSegVtable[];
 
 // 0x8004E2A4
 extern "C" s32 CharacterGetPartHealth(u8* a3, s32 a4) {
@@ -5488,7 +5488,7 @@ extern "C" void CharacterSetRotated(u8* a3) {
 // 0x8005678C
 extern "C" void CollisionPrimitive_LineSeg_ConstructEmpty(u8* a3) {
     *(s32*)(a3 + 4) = 0;
-    *(void**)a3 = lbl_803839F0;
+    *(void**)a3 = gCollisionPrimitiveLineSegVtable;
 }
 
 // 0x800584C8
@@ -6530,7 +6530,7 @@ void* EventPost(s32 id, void* sender);
 
 u8*   Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                           // 0x8005CA88
 
-extern u8   lbl_80359ED8[];                // 0x80359ED8 (vtable)
+extern u8   gEntityProjectileVtable[];                // 0x80359ED8 (vtable)
 
 extern const char lbl_80359ECC[];          // 0x80359ECC ("projectile")
 
@@ -6754,14 +6754,14 @@ s32 ChooseFlailingLand(u32 a3, s32 a4) { return 0; }
 
 extern "C" {
 // 0x80068EE8
-// Script callback (type 0x7): constructs a projectile entity (base ctor, vtable lbl_80359ED8, child
+// Script callback (type 0x7): constructs a projectile entity (base ctor, vtable gEntityProjectileVtable, child
 // flags |= 0x80 and state 7), sets bits 3 of +0xB8 and names it "projectile". Always returns true.
 u32 /*0x06*/ CreateProjectileEntityCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
     u8* obj = (u8*)(uintptr_t)a0;
     if (obj != NULL) {
         Entity_Dynamic_Construct(obj, 7, NULL, 0);
         u8* child = *(u8**)(obj + 0x4);
-        *(void**)obj = lbl_80359ED8;
+        *(void**)obj = gEntityProjectileVtable;
         if (child != NULL) {
             *(u32*)(child + 0x1C) |= 0x80;
             *(u8*)(*(u8**)(obj + 0x4) + 0x34) = 7;

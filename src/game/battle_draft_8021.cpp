@@ -30,8 +30,8 @@ s32   fn_80221288(const char* a, const char* b, u32 n);              // 0x802212
 void* Thunk_memset(void* dst, s32 val, u32 n);                        // 0x802209CC
 void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, u32 arg);                          // 0x80220188
 
-extern u8 lbl_80389160[];            // 0x80389160 (vtable)
-extern u8 lbl_80389198[];            // 0x80389198 (vtable)
+extern u8 gXMidiSongReaderVtable[];            // 0x80389160 (vtable)
+extern u8 gXSpiritDrumSongReaderVtable[];            // 0x80389198 (vtable)
 extern const char* lbl_805FA0C0;     // 0x805FA0C0 (name string pointer, SDA)
 
 u8*  MidiTrack_Construct(u8* p, u8* seqData, s32 track, void* cb, void* user);
