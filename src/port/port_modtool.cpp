@@ -1201,9 +1201,9 @@ void NodeFields(const Tool* t, std::vector<Field>* f) {
             break;
         }
         case K_PBLOCK: {
-            static const char* const kKinds[] = {"0: bytes", "1: addresses", "2: light", "3: an attack's effect", "4: an attack's animation"};
+            static const char* const kKinds[] = {"0: bytes", "1: addresses", "2: light", "3: an attack's effect", "4: an attack's animation", "5: an effect's animation"};
             const u32 kind = Le32(raw + n.off);
-            Push(f, "kind", "u32", kind < 5 ? kKinds[kind] : Int(kind), n.off, 4);
+            Push(f, "kind", "u32", kind < 6 ? kKinds[kind] : Int(kind), n.off, 4);
             Push(f, kind >= 3 ? "attack slot" : "zone offset", "u32", Hex32(Le32(raw + n.off + 4)), n.off + 4, 4);
             Push(f, "size", "u32", Hex32(Le32(raw + n.off + 8)), n.off + 8, 4);
             break;

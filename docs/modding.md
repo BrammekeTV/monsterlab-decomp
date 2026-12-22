@@ -33,7 +33,7 @@ mods\
 The **Mod files** page (`Ctrl+5`, or **Mod > Every file of it, decoded**) lists every file of the mod you work on
 and shows each one as what it means, field by field: models (`.mlm`: pictures, objects, display lists and their
 vertices), parts (`.part`: header, vertex arrays, display lists, pictures, lights, attack effects with their
-timeline), pictures (PNG, DDS), rooms and hotspots, level edits, table patches, texts and `mod.ini`. Numbers show
+timeline and the animations of both), pictures (PNG, DDS), rooms and hotspots, level edits, table patches, texts and `mod.ini`. Numbers show
 their unit, named values are lists, flags are check boxes, colours are colour pickers, positions are x/y/z; a
 picture can be exported to PNG and replaced from a PNG of the same size. Bytes the tool does not understand are
 shown as `unknown +0xNN` with their offset, and kept as they are.

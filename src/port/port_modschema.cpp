@@ -939,16 +939,21 @@ bool DecodePart(MsDoc* d) {
     // The block headers, one schema per kind (the offset means something else in each).
     auto blockHead = [&](u32 kind) {
         MsSchema* s = new MsSchema("block", 12, true);
-        s->Add("kind", 0, MS_U32).Enum({{0, "bytes written over the zone"}, {1, "address fixes"}, {2, "draws of light"}, {3, "an attack's effect"}}).RO();
+        s->Add("kind", 0, MS_U32).Enum({{0, "bytes written over the zone"}, {1, "address fixes"}, {2, "draws of light"}, {3, "an attack's effect"},
+                                         {4, "an attack's animation"}, {5, "an effect's animation"}}).RO();
         if (kind == 0) s->Add("zone offset", 4, MS_U32).View(MSV_HEX).Help("where in the template zone the bytes go");
-        else if (kind == 3) s->Add("attack", 4, MS_U32).Enum({{1, "first attack"}, {2, "second attack"}});
+        else if (kind >= 3) {
+            MsField& a = s->Add("attack", 4, MS_U32).Enum({{1, "first attack"}, {2, "second attack"}});
+            if (kind == 3) a.Help("an effect's animation (kind 5) belongs to the effect of the same attack: change both");
+            if (kind == 5) a.Help("the attack of the effect (kind 3) it animates; without one the game does not load the part");
+        }
         else s->Add("(not used)", 4, MS_U32).View(MSV_HEX);
         s->Add("size", 8, MS_U32).RO().Unit("bytes");
         s->Finish();
         return d->AddSchema(s);
     };
-    int bh[4];
-    for (u32 k = 0; k < 4; k++) bh[k] = blockHead(k);
+    int bh[6];
+    for (u32 k = 0; k < 6; k++) bh[k] = blockHead(k);
 
     struct Blk { u32 kind, zoff, size, at; int item; };
     std::vector<Blk> blocks;
@@ -957,8 +962,8 @@ bool DecodePart(MsDoc* d) {
     for (u32 i = 0; i < count; i++) {
         if (o + 12 > n) { d->error = "the blocks run past the end of the file"; return false; }
         Blk k = {RdU(f + o, 4, true), RdU(f + o + 4, 4, true), RdU(f + o + 8, 4, true), o + 12, -1};
-        if (k.kind > 3 || k.at + k.size > n) { d->error = Fmt("block %u: unknown kind or past the end", i); return false; }
-        static const char* const kk[4] = {"bytes", "address fixes", "light", "attack effect"};
+        if (k.kind > 5 || k.at + k.size > n) { d->error = Fmt("block %u: unknown kind or past the end", i); return false; }
+        static const char* const kk[6] = {"bytes", "address fixes", "light", "attack effect", "attack animation", "effect animation"};
         k.item = d->AddItem(bg, MSI_GROUP, Fmt("block %u: %s", i, kk[k.kind]), o, 12 + ((k.size + 3) & ~3u));
         d->Record(k.item, "block header", bh[k.kind], o);
         if (k.size & 3) Pad(d, k.item, "padding to 4 bytes", k.at + k.size, 4 - (k.size & 3));
@@ -1084,6 +1089,63 @@ bool DecodePart(MsDoc* d) {
             u32 w, hh, lv;
             if (tb && GuessCmpr(tb, &w, &hh, &lv)) Pixels(d, k.item, "effect picture", va + vb, 14, w, hh, lv);
             else if (tb) Bytes(d, k.item, "effect picture", va + vb, tb);
+        } else if (k.kind == 4) {                            // AnimHead, AnimTrack, AnimKey (port_mod_parts.cpp)
+            const u32 nt = k.size >= 16 ? RdU(f + k.at, 4, true) : 0, nk = k.size >= 16 ? RdU(f + k.at + 4, 4, true) : 0;
+            if (k.size < 16 || 16 + 12ull * nt + 28ull * nk != k.size) { Bytes(d, k.item, "animation (its counts do not fit its size)", k.at, k.size); continue; }
+            MsSchema* s = new MsSchema("attack animation", 16, true);
+            s->Add("bone tracks", 0, MS_U32).RO();
+            s->Add("keys", 4, MS_U32).RO();
+            s->Add("flags", 8, MS_U32).Flags({{1, "hold the pose (only these keys move the limb)"}});
+            s->Add("blend", 12, MS_F32).Unit("frames").Help("to blend in at the start and out at the end; 0 or more");
+            s->Finish();
+            d->Record(k.item, "attack animation", d->AddSchema(s), k.at);
+            s = new MsSchema("bone track", 12, true);
+            s->Add("bone", 0, MS_U32).Help("its number in the limb's skeleton, 0-63");
+            s->Add("first key", 4, MS_U32).RO();
+            s->Add("keys", 8, MS_U32).RO();
+            s->Finish();
+            int t = d->AddSchema(s);
+            if (nt) { t = d->AddItem(k.item, MSI_RECORD, Fmt("%u bone tracks", nt), k.at + 16, 12 * nt, t); d->items[t].count = nt; }
+            s = new MsSchema("animation key", 28, true);
+            s->Add("frame", 0, MS_F32).Unit("frames").Help("at 60 per second, 0 is the attack's impact; a track's keys must stay in frame order");
+            s->Add("turn", 4, MS_F32, 3).Unit("degrees").Help("about the bone's own x, y and z, in that order");
+            s->Add("move", 16, MS_F32, 3).View(MSV_POS).Unit("units").Help("along the bone's own x, y and z");
+            s->Finish();
+            t = d->AddSchema(s);
+            if (nk) { t = d->AddItem(k.item, MSI_RECORD, Fmt("%u keys", nk), k.at + 16 + 12 * nt, 28 * nk, t); d->items[t].count = nk; }
+        } else if (k.kind == 5) {                            // FxAnimHead, FxAnimGroup (port_mod_parts.cpp)
+            const u32 ne = k.size >= 48 ? RdU(f + k.at, 4, true) : 0;
+            if (k.size < 48 || 48 + 84ull * ne != k.size) { Bytes(d, k.item, "effect animation (its count does not fit its size)", k.at, k.size); continue; }
+            MsSchema* s = new MsSchema("effect animation", 48, true);
+            s->Add("groups", 0, MS_U32).RO();
+            s->Add("flags", 4, MS_U32).Flags({{1, "solid groups drawn over the light"}});
+            s->Add("shake from, to", 8, MS_F32, 2).Unit("frames").Help("at 60 per second from the effect's start, as every time here");
+            s->Add("shake strength", 16, MS_F32).Unit("x picture height");
+            s->Add("shakes", 20, MS_F32).Unit("per second");
+            s->Add("flash from, peak, to", 24, MS_F32, 3).Unit("frames");
+            s->Add("flash colour", 36, MS_F32, 3).View(MSV_RGB).Help("added to the picture at the peak; much above 0.1 whites the screen out");
+            s->Finish();
+            d->Record(k.item, "effect animation: screen", d->AddSchema(s), k.at);
+            s = new MsSchema("animated group", 84, true);
+            s->Add("group", 0, MS_U32).Help("the group of the attack's effect (block of kind 3), counted from 0");
+            s->Add("anchor", 4, MS_U32).Enum({{0, "beam (stretched to the opponent)"}, {1, "core (the effect's start)"}, {2, "opponent"}});
+            s->Add("particles", 8, MS_U32).Help("0: the group as it is; 1-512: copies of its first strip (at most 8 vertices)");
+            s->Add("motion", 12, MS_U32).Enum({{0, "spiral in"}, {1, "along the beam"}, {2, "burst out"}}).Help("of the particles");
+            s->Add("show from, to", 16, MS_F32, 2).Unit("frames").Help("the end must lie after the start");
+            s->Add("fade in, out", 24, MS_F32, 2).Unit("frames").Help("0 or more");
+            s->Add("size at start, end", 32, MS_F32, 2).Unit("x");
+            s->Add("spin", 40, MS_F32).Unit("turns/s");
+            s->Add("pulse", 44, MS_F32).Unit("per second").Help("a wave in its brightness");
+            s->Add("pulse depth", 48, MS_F32).Help("0-1");
+            s->Add("brightness", 52, MS_F32).Unit("x");
+            s->Add("particle life", 56, MS_F32).Unit("frames").Help("more than 0 when it has particles");
+            s->Add("particle distance at birth, death", 60, MS_F32, 2).Unit("units").Help("from the anchor");
+            s->Add("particle size at birth, death", 68, MS_F32, 2);
+            s->Add("particle turns", 76, MS_F32).Unit("turns").Help("about the anchor over one life");
+            s->Add("seed", 80, MS_U32).Help("another number: other random starts");
+            s->Finish();
+            const int gs = d->AddSchema(s);
+            if (ne) { const int t = d->AddItem(k.item, MSI_RECORD, Fmt("%u animated groups", ne), k.at + 48, 84 * ne, gs); d->items[t].count = ne; }
         } else if (k.kind == 0 && !isList[i]) {
             // A vertex array that a list names (through an address fix), else a picture by its size, else bytes.
             const Array* arr = NULL;
@@ -1682,13 +1744,13 @@ int PortSelfTestModSchema(void) {
         MSCHECK(pics == 1 && draws == 1);
         if (!MsRoundTrip(d).empty()) fprintf(stderr, "selftest modschema: %s\n", MsRoundTrip(d).c_str());
     }
-    // A .part with a light and an effect.
+    // A .part with a light, an effect and the two animations; an edit changes its own bytes only.
     {
         std::vector<u8> f(0x108);
         memcpy(f.data(), "MLP1", 4);
         f[4] = 2;
         memcpy(f.data() + 8, "p_test", 6);
-        f[0x104] = 2;
+        f[0x104] = 4;
         auto le = [&](u32 v) { for (int i = 0; i < 4; i++) f.push_back((u8)(v >> 8 * i)); };
         le(2); le(0); le(56); for (int i = 0; i < 14; i++) le(i == 2 ? 1 : 0);
         le(3); le(1); le(64 + 36 + 8 + 24 + 32);
@@ -1697,6 +1759,14 @@ int PortSelfTestModSchema(void) {
         le(0); le(1);
         for (int i = 0; i < 6; i++) le(0x3F800000);
         for (int i = 0; i < 8; i++) le(0x11223344);
+        le(5); le(1); le(48 + 84);
+        const u32 fxa = (u32)f.size();
+        le(1); for (int i = 1; i < 12; i++) le(0x3F800000);
+        for (int i = 0; i < 21; i++) le(i < 4 ? 1 : i == 20 ? 77 : 0x3F800000);
+        le(4); le(1); le(16 + 12 + 28);
+        le(1); le(1); le(1); le(0x40800000);
+        le(3); le(0); le(1);
+        for (int i = 0; i < 7; i++) le(0x3F800000);
         MsDoc d;
         d.path = "selftest.part";
         d.bytes = d.disk = f;
@@ -1704,6 +1774,20 @@ int PortSelfTestModSchema(void) {
         std::string rt = MsRoundTrip(d);
         MSCHECK(rt.empty());
         if (!rt.empty()) fprintf(stderr, "selftest modschema: %s\n", rt.c_str());
+        int raw = 0, edited = 0;
+        for (const MsItem& it : d.items) {
+            const MsSchema* s = d.SchemaOf(it);
+            raw += it.kind == MSI_BYTES;
+            for (size_t i = 0; s && i < s->fields.size(); i++) {
+                MSCHECK(!s->fields[i].unknown);
+                if (s->name != "animated group" || s->fields[i].name != "seed") continue;
+                MSCHECK(MsGet(*s, s->fields[i], d.bytes.data() + it.off) == 77);
+                MsSet(*s, s->fields[i], d.bytes.data() + it.off, 78);
+                edited++;
+            }
+        }
+        f[fxa + 48 + 80] = 78;
+        MSCHECK(!raw && edited == 1 && d.bytes == f);
     }
     // mod.ini keeps its lines.
     {

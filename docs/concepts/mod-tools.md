@@ -294,7 +294,9 @@ shown as raw bytes where its meaning is known:
   - `.part` parts (`port_mod_parts.cpp`): header, blocks by kind: kind 0 bytes decoded as display lists, as the
     vertex arrays those lists name (through the kind 1 address fixes: position, normal, colour, texture
     coordinates, fixed point scaled), or as CMPR pictures (format from the size); kind 1 address fixes; kind 2
-    draws of light; kind 3 attack effects (timeline in frames, origin, length, groups, strips, vertices, picture).
+    draws of light; kind 3 attack effects (timeline in frames, origin, length, groups, strips, vertices, picture);
+    kind 4 attack animations (bone tracks, keys); kind 5 effect animations (screen shake and flash, and per group its
+    timing, anchor, size, spin, pulse and particles).
   - PNG (chunks, `IHDR`, the picture) and DDS (header) pictures.
   - JSON (`rooms.json`, `levels/*.json`, `patches/*.json`, `data/strings.json`): a tree that keeps every byte
     of the text (`MsJson`): unchanged values are written back as they were read, a changed one fresh. Members are
