@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "20:19",
+   "text": "Our automated story run passes from start to finish again: 174 of 174 stages, from the first boot to the end of Zig's quest. It now plays Bug Mashing by watching the bugs instead of repeating recorded swats. The run still uses the older, slower way of loading castle rooms (#649)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "19:11",
    "text": "Over 1,000 pieces of the game's data now carry the original developers' own class names, which were still stored in the game's program file, and 90 more functions and globals are named. This finishes the big naming round: what is left would mostly be guesswork (#648)."
   },
