@@ -67,7 +67,7 @@ struct MtView;
 MtView* MtViewCreate(ID3D11Device* dev);
 void    MtViewDestroy(MtView* v);
 struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = true, wire = false; f32 time = 0;
-                  bool game = true; bool room = true; bool glow = true;
+                  bool game = true; bool room = true; bool glow = true; bool effects = true;   // effects: a level's flames and smoke
                   int anim = -1; f32 animTime = 0; bool play = false;
                   f32 pivot[3] = {0, 0, 0}; f32 pivotRadius = 0; };   // a radius > 0: turn around pivot (the level editor)   // anim: index into MtZone::anims; -1: the bind pose   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view
 // The orbit camera's eye, the point it looks at and the near and far planes, around the box of what is shown.
@@ -90,6 +90,18 @@ void MtGameViewInteractive(bool on);
 // A level's fog, as Fog_ApplyRecord sets it from the zone's slot (ZoneLightAppend: +0x30 colour, +0x40 / +0x44 range):
 // red, green, blue, alpha, start, end; NULL: none.
 void MtGameViewSetFog(const f32* fog);
+// A level's placed effects (flames, smoke): the shown zone's, from its slot in the level header, and the library their
+// definitions come from, which lies in zone 0. The view spawns, runs and draws them with the game's code. The window
+// lets them play on; a headless picture shows them after a few seconds. NULL: none.
+struct MtEffect { u32 hash; f32 pos[3], dir[3]; };
+struct MtEffects {
+    const u8* zone0 = NULL;   // zone 0 as in the file, its size and its Wii address
+    u32 zone0Size = 0, zone0Base = 0;
+    u32 library = 0, count = 0;   // Wii address and records of the effect library
+    bool sorted = false;          // by their hash (header +0x84)
+    std::vector<MtEffect> placed;
+};
+void MtGameViewSetEffects(const MtEffects* fx);
 // Around the tool's draw of its window: the shared picture's keyed mutex.
 void MtGameViewSyncBegin(void);
 void MtGameViewSyncEnd(void);

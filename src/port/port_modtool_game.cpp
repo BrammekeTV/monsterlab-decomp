@@ -117,6 +117,19 @@ void Fog_Disable(void);                                               // 0x80151
 extern u8 gFogEnabled;                                                // 0x805FB524
 void SgLights_Accumulate(u8* list);                                   // 0x80184604: a scene list's ambient and directional lights
 void fn_80185A64(u8* list, s32 bloom);                                // 0x80185A64: draws a scene list (culling, lights per item, the draw queue)
+// The particle effects (effects.cpp, particle.cpp, session.cpp).
+void fn_801C76FC(u8* mgr, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2);   // 0x801C76FC: the manager's pools
+void fn_801C7874(u8* mgr);                                            // 0x801C7874: and their release
+s32  SpawnEffectAt(void* mgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
+void fn_801CE7FC(u8* mgr, f32 dt);                                    // 0x801CE7FC: a frame of every running effect
+void ParticleEffects_DrawSorted(u8* mgr, s32 screen);                 // 0x801CB414
+void ShadowDepthTest_Enable(void);
+void ShadowDepthWrite_Enable(void);
+s32  HeapInit(u8* heap, u8* mem, u32 size);                           // memory.cpp: the engine's heap (ObjAlloc, MemAllocDefault)
+extern u8  gMainHeap[];                                               // 0x8047CAC0
+extern u8  gParticleEffectMgr[];                                      // 0x8047C760 (0x30 bytes)
+extern u32 gRandomSeed;
+extern s32 gRandomIndex;
 extern s32 gCameraStackDepth;                                         // 0x805FB600
 extern u8* gSgMem;                                                    // 0x805FB608: the scene graph's memory callbacks
 void* SgLight_Create(s32 kind, const void* name);                     // 0x80172F70
@@ -136,6 +149,7 @@ extern s32 sRendDLBytesLeft;      // 0x805FB4CC (display list bytes left)
 extern u8* sRendDLCursor;      // 0x805FB4D0 (base of the open display list)
 extern u8  lbl_805FB618;      // 0x805FB618: type 1 materials put light 4 at the item's light direction
 }
+extern u8 lbl_8047C730[];     // 0x8047C730 (0x30 bytes): the effect library in use (+0x0C count, +0x10 records, +0x14 sorted)
 
 namespace {
 
@@ -284,6 +298,118 @@ void* SgAllocTemp(u32 size) { return fn_80330D80((s32)size); }
 void* SgRealloc(void* p, u32 size) { void* q = fn_80330D80((s32)size); if (p && q) { memcpy(q, p, size); fn_80330E20(p); } return q; }
 EngineMemCallbacks sSgMemTool = {SgAlloc, SgFree, SgAllocTemp, SgRealloc, SgFree};
 
+// A level's placed effects, spawned as WorldOnZoneLoaded spawns them and run by the game's particle code. Zone 0, where
+// their definitions, textures and meshes lie, is at its own address next to the shown zone.
+struct Effects {
+    MtEffects want;              // what MtGameViewSetEffects asked for; no `placed`: none
+    MtEffects have;              // what runs
+    std::vector<u8*> instances;  // the running effects (their owner words: the game clears one when its effect ends)
+    u64 zone0Hash = 0;           // of the zone 0 that lies converted at have.zone0Base; 0: none does
+    u32 zone0Size = 0, zone0Base = 0;
+    u32 generation = ~0u;        // sGeneration when `have` was last checked
+    bool running = false;
+    u64 stepped = 0;             // when they were last moved on (MtProfNow)
+};
+Effects sFx;
+const f32 kEffectsSettle = 5.0f; // seconds run at the start: the longest-lived smoke is there from the first picture
+
+bool SamePlaced(const std::vector<MtEffect>& a, const std::vector<MtEffect>& b) {
+    return a.size() == b.size() && (a.empty() || !memcmp(a.data(), b.data(), a.size() * sizeof(MtEffect)));
+}
+void EffectsStop(void) {
+    if (sFx.running) fn_801C7874(gParticleEffectMgr);
+    sFx.running = false;
+    sFx.instances.clear();
+}
+// The memory of a zone about to be read to [base, base + size): zone 0 of the effects is gone when it lies there.
+void EffectsMakeWay(u32 base, u32 size) {
+    if (!sFx.zone0Hash || base >= sFx.zone0Base + sFx.zone0Size || sFx.zone0Base >= base + size) return;
+    EffectsStop();
+    sFx.zone0Hash = 0;
+}
+u64 HashOf(const u8* p, u32 n) {
+    u64 h = 0xCBF29CE484222325ull ^ n, w;
+    for (u32 i = 0; i + 8 <= n; i += 8) { memcpy(&w, p + i, 8); h = (h ^ w) * 0x100000001B3ull; h ^= h >> 32; }
+    return h ? h : 1;
+}
+// Zone 0 at its address with the effect library converted.
+bool EffectsLoad(const MtEffects& fx) {
+    const u64 hash = HashOf(fx.zone0, fx.zone0Size);
+    if (sFx.zone0Hash == hash && sFx.zone0Base == fx.zone0Base && sFx.zone0Size == fx.zone0Size && sFx.have.library == fx.library &&
+        sFx.have.count == fx.count) return true;
+    EffectsStop();
+    sFx.zone0Hash = 0;
+    if (fx.zone0Base < 0x90000000u || (u64)fx.zone0Base + fx.zone0Size > kScratch) return false;
+    if (fx.zone0Base < sLoadedBase + sLoadedSize && sLoadedBase < fx.zone0Base + fx.zone0Size) return false;   // the shown zone is there
+    u8* at = (u8*)(uintptr_t)fx.zone0Base;
+    memcpy(at, fx.zone0, fx.zone0Size);
+    PortNoteSectionData(at, fx.zone0Size);
+    SirReloc r;
+    SirRelocInit(&r, NULL, NULL);
+    SirRelocAddRange(&r, 0x90000000u, PORT_MEM2_SIZE, (u8*)(uintptr_t)0x90000000u);
+    const SirError e = SirEffectLibraryConvert(&r, at, fx.zone0Size, fx.zone0Base, fx.library, fx.count);
+    if (e != SIR_OK) { fprintf(stderr, "[modtool] the level's effects are not shown: %s\n", SirErrorText(e)); return false; }
+    sFx.zone0Hash = hash;
+    sFx.zone0Base = fx.zone0Base;
+    sFx.zone0Size = fx.zone0Size;
+    return true;
+}
+void EffectsStart(const MtEffects& fx) {
+    EffectsStop();
+    static u8* pools;
+    const u32 kItems = 0x158000, kEmitters = 0x20000, kGroups = 0x6800, kHeap = 4u << 20;   // the pools as in GameSession_Start
+    if (!pools) {
+        pools = (u8*)PortHostAlloc(kItems + kEmitters + kGroups + kHeap);
+        if (!pools) return;
+        HeapInit(gMainHeap, pools + kItems + kEmitters + kGroups, kHeap);
+    }
+    memset(lbl_8047C730, 0, 0x30);
+    *(u32*)(lbl_8047C730 + 0xC) = fx.count;
+    *(u32*)(lbl_8047C730 + 0x10) = fx.library;
+    lbl_8047C730[0x14] = fx.sorted;
+    const u8* rec = (const u8*)(uintptr_t)fx.library;
+    for (u32 i = 0; i < fx.count; i++, rec += 0xEC)            // each emitter's definition names its library (fn_8012FFA4)
+        for (u32 k = 0; k < *(const u32*)(rec + 4); k++) *(u8**)(*(u8* const*)(rec + 0xC + k * 0x1C) + 0x1DC) = lbl_8047C730;
+    memset(gParticleEffectMgr, 0, 0x30);
+    fn_801C76FC(gParticleEffectMgr, pools, kItems, pools + kItems, kEmitters, pools + kItems + kEmitters, kGroups);
+    *(u8**)(gParticleEffectMgr + 0x1C) = lbl_8047C730;
+    sFx.running = true;
+    gRandomSeed = 1;                                          // the same picture each time
+    gRandomIndex = 0x271;
+    sFx.instances.assign(fx.placed.size(), NULL);
+    for (size_t i = 0; i < fx.placed.size(); i++) {
+        const MtEffect& p = fx.placed[i];
+        const f32 pos[4] = {p.pos[0], p.pos[1], p.pos[2], 0};
+        if (!SpawnEffectAt(gParticleEffectMgr, p.hash, pos, &sFx.instances[i]) || !sFx.instances[i]) continue;
+        const bool none = fabsf(p.dir[0]) <= 0.0001f && fabsf(p.dir[1]) <= 0.0001f && fabsf(p.dir[2]) <= 0.0001f;
+        const f32 dir[4] = {none ? 0 : p.dir[0], none ? 0 : p.dir[1], none ? 1 : p.dir[2], 0};
+        for (s32 k = 0; k < *(s32*)(sFx.instances[i] + 0xC); k++)
+            if (u8* emitter = *(u8**)(sFx.instances[i] + 0x14 + k * 4)) memcpy(emitter + 0x30, dir, sizeof(dir));
+    }
+    const f32 dt = 1.0f / 30.0f;
+    for (f32 t = 0; t < kEffectsSettle; t += dt) fn_801CE7FC(gParticleEffectMgr, dt);
+    sFx.stepped = MtProfNow();
+}
+// Before a picture: the effects asked for, moved on by the time since the last one.
+void EffectsUpdate(u32 generation) {
+    const MtEffects& w = sFx.want;
+    if (w.placed.empty()) { EffectsStop(); return; }
+    const bool checked = sFx.running && sFx.generation == generation && w.zone0 == sFx.have.zone0 && w.zone0Size == sFx.have.zone0Size &&
+                         w.library == sFx.have.library && w.count == sFx.have.count;
+    if (!checked) {
+        if (!EffectsLoad(w)) { sFx.have = MtEffects(); return; }
+        if (!SamePlaced(w.placed, sFx.have.placed)) EffectsStop();
+    }
+    if (!sFx.running || !SamePlaced(w.placed, sFx.have.placed)) EffectsStart(w);
+    sFx.have = w;
+    sFx.generation = generation;
+    const u64 now = MtProfNow();
+    f32 dt = (now - sFx.stepped) / 1e6f;
+    if (dt > 1.0f / 15.0f) dt = 1.0f / 15.0f;                 // after a pause they go on from where they were
+    sFx.stepped = now;
+    if (sFx.running && dt > 0) fn_801CE7FC(gParticleEffectMgr, dt);
+}
+
 // The zone at its Wii address, converted as the game converts it when it reads the zone.
 bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char* part, std::string* error) {
     if (sLoadedKey == key && sLoadedBase == z.base && sLoadedSize == size) {
@@ -296,6 +422,7 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char
         sLoadError = "the zone's address is not in the part of MEM2 the view uses";
     } else {
         u8* at = (u8*)(uintptr_t)z.base;
+        EffectsMakeWay(z.base, size);
         memcpy(at, zone, size);
         PortNoteSectionData(at, size);                // its vertex arrays are file data (big-endian), as in the game
         SirReloc r;
@@ -526,18 +653,22 @@ void MeasureExposure(void) {
 // The end of the game's 3D scene (Rend_ApplyPendingMode) over what is in the frame buffer: the blur layers that are on, the
 // copies of the picture (and its quarter, eighth and 48x36 sizes) and the exposure composite. `glow`: the Monster
 // Constructor's blur, the level 3 one, drawn from the last frame's 80x60 copy.
+void FrameVertexState(void) {                                          // as RendBeginFrame sets it
+    Cp(0x70, 0x41377009); Cp(0x80, 0xC8241209); Cp(0x90, 0x04824120);   // vertex format 0
+    Xf1(0x1040, 0x5280); Xf1(0x1050, 0);
+    Cp(0x30, 0x3CF3CF00); Cp(0x40, 0x00F3CF3C);                         // identity texture matrices
+    Xf1(0x1018, 0x3CF3CF00); Xf1(0x1019, 0x00F3CF3C);
+    for (int i = 0; i < 8; i++) gCachedTexImageAddr[i] = gCachedTlutIndex[i] = 0;  // the scene's draws used the samplers
+}
+
 void EndScene(bool glow) {
     sRendDLCapacity = 0;
     sRendDLBytesLeft = (s32)kScratchSize;
     sRendDLCursor = (u8*)(uintptr_t)kScratch;
     gPendingRenderMode = 1;
     Rend_ApplyPendingRenderMode();                                     // the state a frame starts with
-    Cp(0x70, 0x41377009); Cp(0x80, 0xC8241209); Cp(0x90, 0x04824120);   // vertex format 0 (RendBeginFrame)
-    Xf1(0x1040, 0x5280); Xf1(0x1050, 0);
-    Cp(0x30, 0x3CF3CF00); Cp(0x40, 0x00F3CF3C);                         // identity texture matrices
-    Xf1(0x1018, 0x3CF3CF00); Xf1(0x1019, 0x00F3CF3C);
+    FrameVertexState();
     Xf1(0x1009, 1); Xf1(0x103F, 1);
-    for (int i = 0; i < 8; i++) gCachedTexImageAddr[i] = gCachedTlutIndex[i] = 0;  // the scene's draws used the samplers
     for (s32 i = 0; i < 3; i++) fn_80156F58(i);
     if (glow) {
         static u8 mgr[0x3620], rec[0xD8];              // what FrameFx_Flash_Apply reads of the effects and of one effect
@@ -603,6 +734,20 @@ void MtGameViewSetFog(const f32* fog) {
     if (on) memcpy(sFog, fog, sizeof(sFog));
 }
 
+void MtGameViewSetEffects(const MtEffects* fx) {
+    static const MtEffects none;
+    const MtEffects& f = fx && !getenv("PORT_MODTOOL_NOEFFECTS") ? *fx : none;   // (comparisons)
+    if (f.zone0 != sFx.want.zone0 || f.library != sFx.want.library || !SamePlaced(f.placed, sFx.want.placed)) sHaveKey = false;   // draw again
+    sFx.want = f;
+}
+// The effects play on in a view that stands still, about 30 pictures a second, while the tool is the window in front.
+static bool EffectsDue(void) {
+    if (!sInteractive || !sFx.running || MtProfNow() - sFx.stepped < 30000) return false;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    return pid == GetCurrentProcessId();
+}
+
 // The picture on the tool's device: the renderer's shared copy (PortGfxSharePicture), else read back and uploaded.
 static struct {
     HANDLE handle;
@@ -647,7 +792,7 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     k.roomBytes = room; k.part = part;
     ID3D11ShaderResourceView* shown = sShared.srv && sShared.dev == dev ? sShared.srv : sUploaded;
     const bool changed = !sHaveKey || memcmp(&k, &sLastKey, sizeof(k)) != 0;
-    if (!changed && sSettle == 0 && shown) {           // nothing changed: the picture there is
+    if (!changed && sSettle == 0 && shown && !EffectsDue()) {           // nothing changed: the picture there is
         if (shown == sShared.srv) { sShared.used = true; memcpy(uv, sShared.uv, sizeof(sShared.uv)); }
         else { uv[0] = uv[1] = 0; uv[2] = uv[3] = 1; }
         return shown;
@@ -660,7 +805,7 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     if (!glow) sSettle = 0;
     else if (!sInteractive) { frames = level ? 2 : 7; sSettle = 0; }
     else if (changed) sSettle = level ? 1 : 6;
-    else { sSettle--; if (level) frames = 2; }
+    else if (sSettle > 0) { sSettle--; if (level) frames = 2; }   // else only the effects moved on: the exposure stays
     sLastKey = k;
     sHaveKey = true;
     ImGuiContext* tool = ImGui::GetCurrentContext();
@@ -812,6 +957,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     if (room) RoomSettings(room, adapt);
     const f32 proj0 = projX ? projX : 1.0f / tanf(0.4f) / ((f32)w / (f32)h), proj2 = projY ? projY : 1.0f / tanf(0.4f);
     const bool gameScene = only < 0 && !sSceneLists.empty();
+    if (only < 0) EffectsUpdate(sGeneration);
+    const bool effects = only < 0 && sFx.running;
     // The frame: viewport, projection, scissor, pixel engine, clear (the copy clears the frame buffer).
     auto frameStart = [&](void) {
     const f32 W = 640, H = 480;
@@ -942,7 +1089,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         Xf1(0x1009, 1); Xf1(0x103F, 1);               // one colour channel, one texture coordinate (RendBeginFrame): a type 0
                                                       // material's draw does not set them, it lights the channel there is
         frameStart();
-        if (gameScene) {
+        // With the game's camera in place: the scene lists (`scene`) and the placed effects over them.
+        auto gameDraw = [&](bool scene) {
             // A level: the game's own draw of its scene lists, from a camera of its own (View_PushCamera: billboard axes,
             // projection, view, frustum), as fn_801DB0A0 draws a zone: the lists' lights, then each list (items culled
             // by the frustum, three of the scene's lights picked per item, the draw queue sorted by pass and depth).
@@ -974,13 +1122,23 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             void* keepCam = gCurrentCamera;
             fn_8016E304(cam);                         // its frustum, which the scene list's culling reads (as camera.cpp does)
             View_PushCamera(cam);
-            if (sFogOn) {                             // the zone's fog (Fog_ApplyRecord), from the camera's near and far planes
+            if (sFogOn && scene) {                    // the zone's fog (Fog_ApplyRecord), from the camera's near and far planes
                 RendSetFog(sFog, sFog[4], sFog[5]);
                 if (gFogEnabled) GX_SendFogRange(); else Fog_EnableOnce();
             }
-            for (u32 list : sSceneLists) {
+            for (u32 list : scene ? sSceneLists : std::vector<u32>()) {
                 SgLights_Accumulate((u8*)(uintptr_t)list);
                 fn_80185A64((u8*)(uintptr_t)list, 0);
+                GXFlush();
+            }
+            if (effects) {                            // the placed effects over the scene, still in its fog, as the game draws them
+                sRendDLCapacity = 0;                  // their sprites' vertices go to the display list memory
+                sRendDLBytesLeft = (s32)kScratchSize;
+                sRendDLCursor = (u8*)(uintptr_t)kScratch;
+                FrameVertexState();
+                ShadowDepthTest_Enable();
+                ShadowDepthWrite_Enable();
+                ParticleEffects_DrawSorted(gParticleEffectMgr, 0);
                 GXFlush();
             }
             Fog_Disable();                            // the end of the scene and the tool's other views have none
@@ -988,7 +1146,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             gCurrentCamera = keepCam;
             gSgMem = (u8*)keepMem;
             gPadRegTable = keepPad;
-        }
+        };
+        if (gameScene) gameDraw(true);
         for (s32 pass = 0; pass < 4 && !gameScene; pass++) {
             SendPassState(pass);
             for (Draw& d : draws) {
@@ -1003,6 +1162,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
                 GXFlush();
             }
         }
+        if (!gameScene && effects) gameDraw(false);    // a level without a scene list the tool finds (castle_arm_wrestle)
         MtProfAdd(MT_PROF_DRAW, fat);
         fat = MtProfNow();
         if (room) { EndScene(cam.glow); sAdaptPrimed = true; }
