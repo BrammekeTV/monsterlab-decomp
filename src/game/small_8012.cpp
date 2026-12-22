@@ -18,7 +18,7 @@ extern void* lbl_805F8FD0;        // 0x805F8FD0 save-related pointer
 extern u8    gScriptCtx[];      // 0x803C4298 level info block
 extern u8    gGame[];             // 0x803B53A0
 extern "C++" u8    gIgcMode;            // 0x805FAF64 in-game cutscene mode
-extern u8    lbl_803E6C20[];      // 0x803E6C20 object block
+extern u8    gPropBlasts[];      // 0x803E6C20 object block
 extern f32   lbl_803E6C90[];      // 0x803E6C90 three floats
 extern f32   lbl_805FEDB8;        // 0x805FEDB8 float constant
 extern f32   lbl_805FEDD0;        // 0x805FEDD0 float constant
@@ -141,13 +141,13 @@ void fn_80121498(void* member, s32 flags) {
 }
 
 // 0x801229D4
-// Sets three floats at lbl_803E6C90, then starts the 0x1C-byte block at lbl_803E6C20
+// Sets three floats at lbl_803E6C90, then starts the 0x1C-byte block at gPropBlasts
 // with callback fn_801229D0 (tail call).
-void fn_801229D4(void) {
+void PropBlasts_StaticInit(void) {
     lbl_803E6C90[0] = lbl_805FEDB8;
     lbl_803E6C90[1] = lbl_805FEDD0;
     lbl_803E6C90[2] = lbl_805FEDB8;
-    __construct_array(lbl_803E6C20, fn_801229D0, (void (*)(void*, s32))0, 0x1C, 4);
+    __construct_array(gPropBlasts, fn_801229D0, (void (*)(void*, s32))0, 0x1C, 4);
 }
 
 // 0x80122B00
@@ -237,7 +237,7 @@ u32 WasButtonReleased(u32 a0) {
 // 0x80123364
 // Deleting destructor: destroys the 0x988-byte array of 4 entries at +0xB98, then frees the
 // object when del > 0. Returns the object.
-void* fn_80123364(u8* p, s32 del) {
+void* SaveFileData_Delete(u8* p, s32 del) {
     if (p != 0) {
         __destroy_arr(p + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
         if (del > 0) operator_delete(p);

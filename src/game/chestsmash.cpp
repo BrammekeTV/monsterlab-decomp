@@ -53,7 +53,7 @@ extern u8 lbl_80358050[];
 
 extern s32 gChallengeMusicHash;
 
-extern u8* lbl_805FB008;
+extern u8* gChestSmash;
 
 typedef void (*ObjVFn)(void* obj, s32 arg);         // virtual call taking one int argument
 
@@ -69,7 +69,7 @@ void  CatchMinigame_UpdateBase(void* g, f32 dt);                      // 0x80022
 
 void  Challenge_PlayChatter0(void);                                              // 0x80022E10
 
-s32   fn_80031114(void* list, f32* v);                                // 0x80031114
+s32   PointInPolygon(void* list, f32* v);                                // 0x80031114
 
 void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 
@@ -186,11 +186,11 @@ u8* ChestSmash_Construct(u8* p) {
     *(u8*)(p + 0x6DD) = 0;
     *(f32*)(p + 0x6E0) = 0.0f;
     *(f32*)(p + 0x6E4) = 0.0f;
-    if (lbl_805FB008 != NULL) {
-        u8* o = lbl_805FB008;
+    if (gChestSmash != NULL) {
+        u8* o = gChestSmash;
         (*(void (**)(void*, s32))(*(u8**)(o + 4) + 8))(o, 1);
     }
-    lbl_805FB008 = p;
+    gChestSmash = p;
     gChallengeMusicHash = 0xDA5AD4E1;
     // The asm normalises the constant vector (0,-1,0); the result is the unit vector itself.
     f32 dir[3] = {0.0f, -1.0f, 0.0f};
@@ -242,7 +242,7 @@ u8* ChestSmash_Delete(u8* p, s32 del) {
         *(void**)(p + 0x4) = lbl_80358050;
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0xA4);
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x160);
-        lbl_805FB008 = NULL;
+        gChestSmash = NULL;
         __destroy_arr(p + 0x5EC, (void (*)(void*, s32))fn_800385A8, 0x28, 4);
         DirectionalSpikeRecognizer_Delete(p + 0x160, -1);
         ScreenspacePositionDetector_Delete(p + 0xA4, -1);
@@ -303,7 +303,7 @@ void ChestSmash_Update(u8* c, f32 dt) {
         s32 region = 0;
         s32 off = 0;
         for (;;) {
-            if (fn_80031114(lbl_805FB008 + off + 0x5EC, (f32*)(c + 0x690)) != 0) break;
+            if (PointInPolygon(gChestSmash + off + 0x5EC, (f32*)(c + 0x690)) != 0) break;
             region++;
             off += 0x28;
             if (region >= 4) {
@@ -541,7 +541,7 @@ void ChestSmash_FindElements(u8* arg0) {
                 f32 y = loY + (hiY - loY) * RandUnit();
                 cand[0] = x;
                 cand[1] = y;
-                if (fn_80031114(zone + 0x5EC, cand) != 0 && SpawnPointFree(arg0, cand)) break;
+                if (PointInPolygon(zone + 0x5EC, cand) != 0 && SpawnPointFree(arg0, cand)) break;
                 tries++;
                 if (tries >= 1000) break;
             }

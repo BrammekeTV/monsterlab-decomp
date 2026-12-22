@@ -16,7 +16,7 @@ extern u8  lbl_80355718[];           // 0x80355718
 extern u8  lbl_803556D0[];           // 0x803556D0
 extern u8  lbl_80355690[];           // 0x80355690
 extern s32 gChallengeCountdown;             // 0x805FAF94
-extern u8  lbl_805FAF99;             // 0x805FAF99
+extern u8  gChallengeCountdownLatched;             // 0x805FAF99
 extern u8  lbl_805FAF9B;             // 0x805FAF9B
 extern u32 gCursorElementHash;             // 0x805FAFA4 (screen element hash)
 
@@ -146,7 +146,7 @@ void Challenge_ClearResult(void) {
 
 // 0x800225C8
 // Once per object (flag at +0x82): latches flag, stores (s32)obj->f32[+0x6C] in gChallengeCountdown
-// and sets lbl_805FAF99 when that value is >= 5.
+// and sets gChallengeCountdownLatched when that value is >= 5.
 void Challenge_LatchCountdown(void* a0) {
     u8* p = (u8*)a0;
     if (p[0x82] != 0) return;
@@ -154,7 +154,7 @@ void Challenge_LatchCountdown(void* a0) {
     p[0x82] = 1;
     s32 v = (s32)f;
     gChallengeCountdown = v;
-    if (v >= 5) lbl_805FAF99 = 1;
+    if (v >= 5) gChallengeCountdownLatched = 1;
 }
 
 // 0x80022D34

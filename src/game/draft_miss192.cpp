@@ -46,8 +46,8 @@ extern u8* gCombatContext;
 extern u8* gBattleScene;
 extern u8* gStoredFighterA;
 extern u8* gStoredFighterB;
-extern u8 lbl_805FB024;
-extern u8 lbl_805FB025;
+extern u8 gStoredFightersReapplied;
+extern u8 gStoredFightersSetUp;
 extern u8 gIsBossFight;
 extern s32 gCombatPartZonesExpected;
 
@@ -72,7 +72,7 @@ static void ObjTransformDirty(u8* o) {
 // scene is active) on the first frame builds the camera/battle objects, aims the camera at the
 // midpoint of the two fighters, then ticks the camera object with dt.
 void fn_8003CF7C(f32 dt) {
-    if (lbl_805FB025 == 0) {
+    if (gStoredFightersSetUp == 0) {
         return;
     }
     for (s32 i = 0; i < gCombatPartZonesExpected; i++) {
@@ -80,7 +80,7 @@ void fn_8003CF7C(f32 dt) {
             return;
         }
     }
-    if (lbl_805FB024 == 0) {
+    if (gStoredFightersReapplied == 0) {
         Battle_ReapplyStoredFighters();
         u8* g = *(u8**)(gGame + 0xD614);
         if (*(u32*)(g + 0x2C) == 0xC595F858u) {

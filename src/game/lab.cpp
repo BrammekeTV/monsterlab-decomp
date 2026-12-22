@@ -51,7 +51,7 @@ void PartsBook_SetCurrentScience(u8* p, s32 a);           // 0x8011BAB8
 
 void RecipesBook_SetCurrentScience(u8* obj, s32 hash);      // 0x801208F8
 
-void IngredientSelection_ClearPicks(void);                   // 0x80119AE0 (tail calls fn_8011A04C)
+void IngredientSelection_ClearPicks(void);                   // 0x80119AE0 (tail calls IngredientSelection_Refresh)
 
 s32  RecipesBook_GetSelectedRecipeIndex(u8* p);                  // 0x80120504
 
@@ -927,7 +927,7 @@ void*  IdPoolNext(void* pool);                                         // 0x801E
 
 void   SirFinishLoad(void* loader, void** handle);                     // 0x801E6C44
 
-void   fn_8011A04C(void);
+void   IngredientSelection_Refresh(void);
 
 void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                                  // 0x8016964C
 
@@ -960,7 +960,7 @@ extern const char   gIdNameFormat[];           // id-name buffer format
 
 extern u8*          gTextureLoadBuffer;             // texture load buffer
 
-extern u8           lbl_805FB228;
+extern u8           gTextureLoadInProgress;
 
 extern s32          gTextureLoadSlot;
 
@@ -1079,7 +1079,7 @@ extern f32 lbl_80347080[];  // 0x80347080
 
 extern u32 gReactorLeakMeterSounds[];  // 0x80347DA8 (3 sound ids)
 
-extern u8        lbl_805FB2B0[];     // 0x805FB2B0
+extern u8        gRecipesBookTextureLoaded[];     // 0x805FB2B0
 
 u8* Challenge_Delete(u8* p, s32 del);  // 0x800216B8, result unused here
 
@@ -1091,7 +1091,7 @@ u8* ScreenspacePositionDetector_Delete(u8* p, s32 del);
 
 u8* AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del);
 
-extern u8  lbl_805FB2A4[];                  // byte flag
+extern u8  gPartsBookTextureLoaded[];                  // byte flag
 }
 
 extern "C++" s32 RobotEvolutionExperiment_SmasherCheckImpactFrame(u8* obj); // small_8009c.cpp (C++ linkage)
@@ -1155,9 +1155,9 @@ extern u32  gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
 
 s32    AsyncFile_QueueRead(u8* obj, void* a, void* buf, u32 size, s32 b);  // 0x801E4FE0
 
-u8*    fn_801E6570(s32 a, s32 b, s32 c);                        // 0x801E6570
+u8*    SirZlib_Alloc(s32 a, s32 b, s32 c);                        // 0x801E6570
 
-s32    fn_801E65A0(void);                                       // 0x801E65A0
+s32    SirZlib_Free(void);                                       // 0x801E65A0
 
 extern u8   gAsyncFileQueue[];        // 0x8048A8B4
 }
@@ -1178,11 +1178,11 @@ f32 MonsterRateMadness(u8* m);
 f32 PlayerRankFraction(void);
 }
 
-extern s32 lbl_805FB26C;
+extern s32 gIngredientKeyTextId;
 
-extern s32 lbl_805FB270;
+extern s32 gIngredientSecondaryTextId;
 
-extern s32 lbl_805FB274;
+extern s32 gIngredientPartTextId;
 
 extern s32 lbl_805FB278;
 
@@ -7053,14 +7053,14 @@ s32 TextureLoadQueue_Poll(void* slot) {
             if (!idle) break;
             AdvanceIdRecord();
         }
-        if (lbl_805FB228 == 0) {
+        if (gTextureLoadInProgress == 0) {
             u8* tex = TextureCache_FindByName((const char*)(rec + 8));
             if (tex != NULL) {
                 *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
                 *(u8**)slot = tex;
                 ResetIdRecord(gTextureSlots + ((u32)gTextureLoadSlot << 6));
                 AdvanceIdRecord();
-                lbl_805FB228 = 0;
+                gTextureLoadInProgress = 0;
                 gTextureSlotsInUse = gTextureSlotsInUse - 1;
                 return 1;
             }
@@ -7069,7 +7069,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
             char path[0x40];
             SysSprintf(path, gSirNameFormat, gStrSharedTexture);
             void* handle = SirLoad(gSirLoader, path, buf, 0xC0000, mode);
-            lbl_805FB228 = 1;
+            gTextureLoadInProgress = 1;
             *(void**)(gTextureSlots + ((u32)gTextureLoadSlot << 6)) = handle;
         }
     }
@@ -7086,7 +7086,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
     if (tex != NULL) TextureOwner_ReleaseSlot(gTextureCache, tex);
     ResetIdRecord(gTextureSlots + ((u32)gTextureLoadSlot << 6));
     AdvanceIdRecord();
-    lbl_805FB228 = 0;
+    gTextureLoadInProgress = 0;
     gTextureSlotsInUse = gTextureSlotsInUse - 1;
     return 1;
 }
@@ -7116,7 +7116,7 @@ s32 IdNameRecord_Reset(s32 id) {
             SysSprintf((char*)(rec + 8), gIdNameFormat);
             *(s32*)(rec + 0x3C) = 0;
             gTextureSlotsInUse = gTextureSlotsInUse - 1;
-            lbl_805FB228 = 0;
+            gTextureLoadInProgress = 0;
         }
     }
     return 0;
@@ -8155,7 +8155,7 @@ void fn_801196D4(void) {
 // row at data+0x6C18), marks it in gIngredientPickFirst (+4) when its flag byte is set and notifies the
 // lab. If that part tier is then owned, finds the matching row (same tier byte, +0xC, +8 vs the
 // part's +8/+0x14) among the first 0x3C rows at data+0x5328 and does the same for the kind-1
-// slot with that row index in gIngredientPickSecond. Finally calls fn_8011A04C.
+// slot with that row index in gIngredientPickSecond. Finally calls IngredientSelection_Refresh.
 void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
     u8* row = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
     s32 key = *(s32*)(row + 0x10);
@@ -8194,7 +8194,7 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
             i++;
         }
     }
-    fn_8011A04C();
+    IngredientSelection_Refresh();
 }
 
 // 1 when the selected-entry pointer is not the -1 sentinel.
@@ -8217,17 +8217,17 @@ extern "C" s32 IngredientSelection_GetRecipe(void) {
 
 // 0x80119FFC
 extern "C" s32 IngredientSelection_GetKeyIngredient(void) {
-    return lbl_805FB26C;
+    return gIngredientKeyTextId;
 }
 
 // 0x8011A004
 extern "C" s32 IngredientSelection_GetSecondaryIngredient(void) {
-    return lbl_805FB270;
+    return gIngredientSecondaryTextId;
 }
 
 // 0x8011A00C
 extern "C" s32 IngredientSelection_GetPart(void) {
-    return lbl_805FB274;
+    return gIngredientPartTextId;
 }
 
 // 0x8011A014
@@ -8375,7 +8375,7 @@ u8* PartsBook_Init(u8* p) {
 void PartsBook_Update(u8* arg0) {
     u32 i;
     s32 done = 0;
-    lbl_805FB2A4[0] = 0;
+    gPartsBookTextureLoaded[0] = 0;
     *(s32*)(arg0 + 0x2DE0) = 0;
     for (i = 0; i < *(u32*)(arg0 + 0x25A4); i++) {
         u8* p = arg0 + i * 0x60;
@@ -8389,7 +8389,7 @@ void PartsBook_Update(u8* arg0) {
             } else if (i <= *(u32*)(arg0 + 0x2DE0)) {
                 *(s32*)(p + 0x1C) = *(s32*)(p + 0x20);
                 *(s32*)(p + 0x20) = 0;
-                lbl_805FB2A4[0] = 1;
+                gPartsBookTextureLoaded[0] = 1;
             }
         }
         if (done == 0) {
@@ -8402,12 +8402,12 @@ void PartsBook_Update(u8* arg0) {
         if (*(s32*)(p + 0x30) != 0 && fn_80109A0C(*(s32*)(p + 0x30)) == 0 && TextureLoadQueue_Poll(kb) != 0) {
             *(s32*)(p + 0x2C) = *(s32*)(p + 0x30);
             *(s32*)(p + 0x30) = 0;
-            lbl_805FB2A4[0] = 1;
+            gPartsBookTextureLoaded[0] = 1;
         }
         if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && TextureLoadQueue_Poll(kc) != 0) {
             *(s32*)(p + 0x38) = *(s32*)(p + 0x3C);
             *(s32*)(p + 0x3C) = 0;
-            lbl_805FB2A4[0] = 1;
+            gPartsBookTextureLoaded[0] = 1;
         }
     }
 }
@@ -9106,7 +9106,7 @@ u8* RecipesBook_Delete(u8* arg0, s32 arg1) {
 void RecipesBook_Update(u8* arg0) {
     u32 i;
     s32 done = 0;
-    lbl_805FB2B0[0] = 0;
+    gRecipesBookTextureLoaded[0] = 0;
     *(s32*)(arg0 + 0xA684) = 0;
     for (i = 0; i < *(u32*)(arg0 + 0x9260); i++) {
         u8* p = arg0 + i * 0x3C;
@@ -9120,7 +9120,7 @@ void RecipesBook_Update(u8* arg0) {
             } else if (i <= *(u32*)(arg0 + 0xA684)) {
                 *(s32*)(p + 0x1C) = *(s32*)(p + 0x20);
                 *(s32*)(p + 0x20) = 0;
-                lbl_805FB2B0[0] = 1;
+                gRecipesBookTextureLoaded[0] = 1;
             }
         }
         if (done == 0) {
@@ -9133,12 +9133,12 @@ void RecipesBook_Update(u8* arg0) {
         if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && TextureLoadQueue_Poll(kb) != 0) {
             *(s32*)(p + 0x38) = *(s32*)(p + 0x3C);
             *(s32*)(p + 0x3C) = 0;
-            lbl_805FB2B0[0] = 1;
+            gRecipesBookTextureLoaded[0] = 1;
         }
         if (*(s32*)(p + 0x48) != 0 && fn_80109A0C(*(s32*)(p + 0x48)) == 0 && TextureLoadQueue_Poll(kc) != 0) {
             *(s32*)(p + 0x44) = *(s32*)(p + 0x48);
             *(s32*)(p + 0x48) = 0;
-            lbl_805FB2B0[0] = 1;
+            gRecipesBookTextureLoaded[0] = 1;
         }
     }
 }
@@ -9554,7 +9554,7 @@ s32 SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s
 
 // Finds a table entry (in obj+0x7B4: entries of 0x18 bytes) whose key is `key` and whose hash
 // (+0xC) equals the hash of `name`, allocates a handle from the gSirLoader slots (0x88 bytes each),
-// fills it from the entry (state 1, or state 2 with the two callbacks fn_801E6570/fn_801E65A0 when
+// fills it from the entry (state 1, or state 2 with the two callbacks SirZlib_Alloc/SirZlib_Free when
 // the entry has a +0x10 value) and returns the handle (gSirInvalidHandle if no slot was free).
 // As in the original, an entry that is not found is dereferenced (never happens in practice).
 // 0x801E65B8
@@ -9671,8 +9671,8 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
     *(s32*)(rec + 0x18) = user;
     *(s32*)(rec + 0x1C) = *(s32*)(ent + 0x8);
     *(s32*)(rec + 0x20) = 0;
-    *(void**)(rec + 0x2C) = (void*)fn_801E6570;
-    *(void**)(rec + 0x30) = (void*)fn_801E65A0;
+    *(void**)(rec + 0x2C) = (void*)SirZlib_Alloc;
+    *(void**)(rec + 0x30) = (void*)SirZlib_Free;
     *(s32*)(rec + 0x48) = *(s32*)(ent + 0x14);
     return handle;
 }
@@ -9680,7 +9680,7 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
 // 0x801E6934
 // Takes a free slot from the 0x88-byte id pool (gSirLoader), returns its handle
 // ((generation << 7) | index) and fills it with a load request: source a, destination dst,
-// sizes b/c, completion callbacks fn_801E6570/fn_801E65A0 and, unless d is 0, e as the
+// sizes b/c, completion callbacks SirZlib_Alloc/SirZlib_Free and, unless d is 0, e as the
 // immediate size, else starts the read (AsyncFile_QueueRead).
 u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags) {
     u8* slot;
@@ -9745,8 +9745,8 @@ u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, 
         *(s32*)(p + 0x1C) = 0;
         *(s32*)(p + 0x20) = 0;
         *(s32*)(p + 0x14) = 0;
-        *(void**)(p + 0x2C) = (void*)fn_801E6570;
-        *(void**)(p + 0x30) = (void*)fn_801E65A0;
+        *(void**)(p + 0x2C) = (void*)SirZlib_Alloc;
+        *(void**)(p + 0x30) = (void*)SirZlib_Free;
         *(s32*)(p + 0x44) = e;
         *(s32*)(p + 0x48) = f;
         *(s32*)(p + 0x4C) = 0;
@@ -9796,9 +9796,9 @@ extern "C" {
 void LabBooks_IncrementRecipeBodyPart(u8* obj, s32 idx);                                // 0x80120534
 }
 
-extern u8   lbl_805FB8CC[];
+extern u8   gSirZlibHeapNext[];
 
-extern u8   lbl_805FB8D0[];
+extern u8   gSirZlibAllocCount[];
 
 extern f32  lbl_805FE0B4;
 
@@ -9891,7 +9891,7 @@ extern "C" s32 CreaturesBook_MonstersInInventory(void) {
 extern "C" u32 IngredientsBook_IsTextureAsyncLoaded(void) { return lbl_805FB260[0]; }
 
 // 0x8011AEE0
-extern "C" u32 PartsBook_IsTextureAsyncLoaded(void) { return lbl_805FB2A4[0]; }
+extern "C" u32 PartsBook_IsTextureAsyncLoaded(void) { return gPartsBookTextureLoaded[0]; }
 
 extern "C" {
 // 0x8011BB28
@@ -9939,14 +9939,14 @@ extern "C" void StatisticsBook_ExperimentPageDown(u8* a3) {
 }
 
 // 0x80120A84
-extern "C" u32 RecipesBook_IsTextureAsyncLoaded(void) { return lbl_805FB2B0[0]; }
+extern "C" u32 RecipesBook_IsTextureAsyncLoaded(void) { return gRecipesBookTextureLoaded[0]; }
 
 // Returns the old value of the counter and decrements it; the other cell is cleared.
 // 0x801E65A0
-extern "C" s32 fn_801E65A0(void) {
-    s32 old = *(s32*)lbl_805FB8D0;
-    *(s32*)lbl_805FB8CC = 0;
-    *(s32*)lbl_805FB8D0 = old - 1;
+extern "C" s32 SirZlib_Free(void) {
+    s32 old = *(s32*)gSirZlibAllocCount;
+    *(s32*)gSirZlibHeapNext = 0;
+    *(s32*)gSirZlibAllocCount = old - 1;
     return old;
 }
 
@@ -9995,7 +9995,7 @@ extern "C" void IngredientsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { Slide
 extern "C" void IngredientSelection_ClearPicks(void) {
     *(s32*)(gIngredientPickFirst + 4) = -1;
     *(s32*)(gIngredientPickSecond + 4) = -1;
-    fn_8011A04C();
+    IngredientSelection_Refresh();
 }
 
 // 0x8011BA6C
@@ -10019,13 +10019,13 @@ extern "C" void LabOnDiscoveryReward(u8* a3, s32 a4, s32 a5) {
 extern "C" {
 BOOL   EntryAllowedAtRank(u8* e);                                     // rank gate for a lab entry
 
-extern s32 lbl_805F8F24;
+extern s32 gIngredientExperimentGrade;
 
-extern s32 lbl_805FB27C;
+extern s32 gIngredientKeyIcon;
 
-extern s32 lbl_805FB280;
+extern s32 gIngredientSecondaryIcon;
 
-extern void* lbl_805FB284;
+extern void* gIngredientPartIcon;
 
 typedef void (*VCamFn213)(u8* self);
 
@@ -10275,31 +10275,31 @@ s32 LabBooks_SelectCreature(s32 arg0) {
 
 // 0x80119C6C
 // Refreshes the lab menu: texture/placeholder pairs for the three slots, the hit-test group,
-// the rank-gated difficulty meter and the four animations selected by lbl_805F8F24.
+// the rank-gated difficulty meter and the four animations selected by gIngredientExperimentGrade.
 void Lab_RefreshMenu(u8* unused) {
     UIElement_SetVisibleFlag(0xFB02A3B7u, 0);
-    if (lbl_805FB27C != 0) {
-        UIImage_SetTexture(0xB6B6D325u, lbl_805FB27C);
+    if (gIngredientKeyIcon != 0) {
+        UIImage_SetTexture(0xB6B6D325u, gIngredientKeyIcon);
         UIElement_SetVisibleFlag(0x06BE9A4Fu, 0);
     } else {
         UIElement_SetVisibleFlag(0xB6B6D325u, 0);
         UIElement_SetVisibleFlag(0x06BE9A4Fu, 1);
     }
-    if (lbl_805FB280 != 0) {
-        UIImage_SetTexture(0xFF3A8971u, lbl_805FB280);
+    if (gIngredientSecondaryIcon != 0) {
+        UIImage_SetTexture(0xFF3A8971u, gIngredientSecondaryIcon);
         UIElement_SetVisibleFlag(0xB2ACFB4Fu, 0);
     } else {
         UIElement_SetVisibleFlag(0xFF3A8971u, 0);
         UIElement_SetVisibleFlag(0xB2ACFB4Fu, 1);
     }
-    if ((*(s32*)&lbl_805FB284) != 0) {
-        UIImage_SetTexture(0x7F9A9D72u, (*(s32*)&lbl_805FB284));
+    if ((*(s32*)&gIngredientPartIcon) != 0) {
+        UIImage_SetTexture(0x7F9A9D72u, (*(s32*)&gIngredientPartIcon));
         UIElement_SetVisibleFlag(0x96558200u, 0);
     } else {
         UIElement_SetVisibleFlag(0x7F9A9D72u, 0);
         UIElement_SetVisibleFlag(0x96558200u, 1);
     }
-    if (lbl_805FB27C != 0 && lbl_805FB280 != 0) {
+    if (gIngredientKeyIcon != 0 && gIngredientSecondaryIcon != 0) {
         UIEvent_SendToElement(0xEBFC9568u, 0x0165E8A7u);
         UIGroup_EnableHitTest(0x0165E8A7u);
     } else {
@@ -10314,7 +10314,7 @@ void Lab_RefreshMenu(u8* unused) {
         UIEvent_SendToElement(0xE96F9947u, 0x7E1BF2E2u);
         UIElement_PlayUIAnim(0x1C74EC52u, 0xF07F4EDEu);
     }
-    switch (lbl_805F8F24) {
+    switch (gIngredientExperimentGrade) {
     case 0:
         UIElement_PlayUIAnim(0x89CCAE46u, 0x121736A5u);
         UIElement_PlayUIAnim(0x10C5FFFCu, 0x65A15F69u);

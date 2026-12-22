@@ -38,7 +38,7 @@ void   CharacterDamageAllParts(void* mon, s32 kind);         // 0x8004DE74
 void*  MemAllocCounted(s32 n);                       // 0x801D40E0
 u8*    AudioListeners_Reset(u8* v);                     // 0x80209814
 void   AudioPlaySoundByHash(void* h, u32 a1, s32 a2);     // 0x8020B1C8
-void   fn_8020B1D4(void* h, s32 on);             // 0x8020B1D4
+void   Sound_ClearReverb(void* h, s32 on);             // 0x8020B1D4
 }
 
 typedef void* (*VirtGetFn)(void*);
@@ -166,7 +166,7 @@ void StartPrimaryAuxEffect(u32 a0) {
 // Stops the primary aux effect.
 void StopPrimaryAuxEffect(void) {
     void* h = EnsureAuxHandle();
-    fn_8020B1D4(h, 0);
+    Sound_ClearReverb(h, 0);
 }
 
 // 0x800F877C
@@ -180,7 +180,7 @@ void StartSecondaryAuxEffect(u32 a0) {
 // Stops the secondary aux effect.
 void StopSecondaryAuxEffect(void) {
     void* h = EnsureAuxHandle();
-    fn_8020B1D4(h, 1);
+    Sound_ClearReverb(h, 1);
 }
 
 // 0x800F89BC

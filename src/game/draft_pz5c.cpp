@@ -19,12 +19,12 @@ void   fn_801DFE7C(s32 a);                                                // 0x8
 extern u8   gNetOutgoingStream[];          // 0x804FB5A8
 extern u8   gNetIncomingStream[];          // 0x804FB5C4
 
-extern s32  lbl_80386064[];          // 0x80386064
+extern s32  gEventPacketSizes[];          // 0x80386064
 
 extern void* gNetCurrentTarget;           // 0x805FB968
-extern u32  lbl_805FB9B4;            // 0x805FB9B4
-extern u32  lbl_805FB9BC;            // 0x805FB9BC
-extern u32  lbl_805FB9C4;            // 0x805FB9C4
+extern u32  gEventReceiveCurrentSize;            // 0x805FB9B4
+extern u32  gEventReceiveTotalSize;            // 0x805FB9BC
+extern u32  gEventReceivePeakSize;            // 0x805FB9C4
 extern u32  lbl_805FB9CC;            // 0x805FB9CC
 extern s32  lbl_805F9804;            // 0x805F9804
 extern s32  lbl_805F9808;            // 0x805F9808
@@ -64,18 +64,18 @@ void BoundsOfFourPoints(u8* p, f32* center, f32* half) {
 
 // 0x801F4E8C
 // Processes one script/stream command word: bits 5-11 hold an id; its size (table lookup for ids
-// 0x5F-0x7F, else a script function) is added to the running counters lbl_805FB9B4/BC and the
+// 0x5F-0x7F, else a script function) is added to the running counters gEventReceiveCurrentSize/BC and the
 // peak counters B9C4/B9CC. Then ids 0x65/0x66/0x6D-0x70 handle the two stream buffers
 // (gNetIncomingStream / gNetOutgoingStream: start, append, finish) and any other id goes to the generic hook.
 void Net_HandleEvent(u8* p) {
     if (lbl_805F9808 != -1) ((ScriptCbV)gScriptFuncs[lbl_805F9808].fn)(p);
     u32 id = (*(u32*)p >> 20) & 0x7f;
     u32 size = (u32)EventPacket_SizeForType((s32)id);
-    u32 total = lbl_805FB9B4 + size;
-    u32 other = lbl_805FB9BC + size;
-    lbl_805FB9B4 = total;
-    lbl_805FB9BC = other;
-    if (total > lbl_805FB9C4) lbl_805FB9C4 = total;
+    u32 total = gEventReceiveCurrentSize + size;
+    u32 other = gEventReceiveTotalSize + size;
+    gEventReceiveCurrentSize = total;
+    gEventReceiveTotalSize = other;
+    if (total > gEventReceivePeakSize) gEventReceivePeakSize = total;
     if (total > lbl_805FB9CC) lbl_805FB9CC = total;
     switch (id) {
     case 0x70: {   // start buffer: header (id, total size, callbacks) then allocate storage

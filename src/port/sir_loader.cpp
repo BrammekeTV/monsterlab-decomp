@@ -1882,8 +1882,8 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 #define MATERIAL_USED   0x40
 #define MATERIAL_REC0   0x68
 //   material, type 1 (fn_80181DE0 before the batch, fn_80181F80 after it): +0x1C eight textures
-//     and +0x3C eight 3x4 float matrices, one per texture unit (fn_8017B9BC)
-//   record, type 1: the GX state fn_8017B9BC sends when it differs from the last one sent
+//     and +0x3C eight 3x4 float matrices, one per texture unit (Rend_SendPassState)
+//   record, type 1: the GX state Rend_SendPassState sends when it differs from the last one sent
 //     (gPassStateRecords[pass]), SIR_GX_STATE_SIZE bytes of words except where SirGxStateSlot says:
 //     +0x04 colour channels, +0x08 tex-gens, +0x0C TEV stages, +0x10 indirect stages, +0x14 two
 //     colour channels {light enable and address twice, two 0x1C-byte channel blocks}, +0xA4 eight
@@ -1989,8 +1989,8 @@ static const SirField kCountPtrFields[] = {
 };
 
 // What the draw passes read of an item (the culling pass SgScene_BuildDrawArrays with SgNode_UpdateWorldTransform, and
-// fn_80171228, which queues the item's mesh parts), at image offset `item`:
-//   +0x04 its matrix: twelve floats, and behind them twelve more that fn_80171228 writes
+// Sg_QueueModel, which queues the item's mesh parts), at image offset `item`:
+//   +0x04 its matrix: twelve floats, and behind them twelve more that Sg_QueueModel writes
 //   +0x08 scale; +0x10 its mesh; +0x14 seven floats SgNode_UpdateWorldTransform writes (two positions, a radius)
 //   +0x30 callback (a build-time address in the file) and +0x34 its argument
 //   +0x3C four floats the culling pass writes; +0x58 float; +0xB0 pointer (non-null: SgModel_RebuildBoneMatrices)
@@ -3310,7 +3310,7 @@ static const SirField kLevelSlotFields[] = {
     { 0x09C, SIR_U32, 1 },    // code: how many placed effects (WorldOnZoneLoaded)
     { 0x0A0, SIR_PTR, 1 },    // code: the zone's particle systems (0x4C bytes each, SlotRopesPlan), their count in the byte at +0xA4 (fn_800098F4)
     { 0x0A8, SIR_PTR, 1 },    // code: pointers to the zone's objects, their count in the byte at +0xAC (Zone_TeardownObjects)
-    { 0x0BC, SIR_U32, 1 },    // word: fn_801C668C (u8 at +0xC0: AiCharacterTrackWaypointNode)
+    { 0x0BC, SIR_U32, 1 },    // word: WaypointRef_Resolve (u8 at +0xC0: AiCharacterTrackWaypointNode)
     { 0x0CC, SIR_U32, 2 },    // word: WaypointRef_GetRecord, ZoneRefList_PickNext
     { 0x0D4, SIR_PTR, 1 },    // code: the zone's action table (TriggerDoAction)
     { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (Zone_TeardownObjects -> TemplateTable_Teardown),

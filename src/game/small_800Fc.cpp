@@ -13,7 +13,7 @@ extern u8   gGame[];                // 0x803B53A0
 extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world state)
 extern u8   gScriptCtx[];         // 0x803C4298 (level info block)
 extern u8* gSaveSystem;         // 0x805FBBE0 (holds the save/session pointer)
-extern "C" u8   lbl_805FAE8C[];         // 0x805FAE8C (global word, cleared in SetupGame)
+extern "C" u8   gQuitToMainMenuRequested[];         // 0x805FAE8C (global word, cleared in SetupGame)
 extern u8   gNisFsmActive[];         // 0x805FB0E1 (global byte, cleared in StopNISFSM)
 extern s32  gNetActive;           // 0x805FB970
 extern void* gNetDriver;          // 0x805FB964 (network object)
@@ -126,7 +126,7 @@ void SetupGame(void) {
     if (save != 0) {
         SaveResetAlias(save);
     }
-    *(s32*)lbl_805FAE8C = 0;
+    *(s32*)gQuitToMainMenuRequested = 0;
     *(s32*)(gGame + 0xFE0) = 0;
 }
 

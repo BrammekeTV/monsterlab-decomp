@@ -12,7 +12,7 @@ void  GameDbRestorePointer(void);                                      // 0x8005
 u8* GameCamera_Construct(u8* p);                                     // 0x800DB9A4
 void VoiceIdTable_Init(s32 arg5);                                      // 0x80109A20
 
-void  fn_80122220(void);                                      // 0x80122220
+void  PropBlasts_Init(void);                                      // 0x80122220
 void  fn_80122B98(u8* p);                                     // 0x80122B98
 
 void  RumbleInit(void);                                      // 0x801B27F4
@@ -97,7 +97,7 @@ s32 GameSession_Start(void* p) {
     lbl_805FB6D0 = ev;
     if (ev != NULL) NodePoolHolder_Init(ev);
     LoadingScreenTick(0, lbl_805FC638);
-    fn_80122220();
+    PropBlasts_Init();
     LoadingScreenTick(0, lbl_805FC638);
     LineStrips_Reset(gLineStrips);
     LoadingScreenTick(0, lbl_805FC638);

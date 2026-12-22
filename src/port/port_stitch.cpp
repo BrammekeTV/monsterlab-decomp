@@ -6,7 +6,7 @@
 
 BOOL PortInputDriverActive(s32 frame);
 extern u8* gCurrentExperiment;   // 0x805FB134 (src/game/minigame.cpp): the running challenge
-extern u8 lbl_8035F7B8[];        // the Stitch-O-Matic's vtable (src/game/stitching.cpp)
+extern u8 gStitchingVtable[];        // the Stitch-O-Matic's vtable (src/game/stitching.cpp)
 void PortInputDriverStitch(BOOL on, f32 x, f32 y, f32 roll, BOOL swing);
 extern s32 gScreenWidth;         // 0x805F9388
 extern s32 gScreenHeight;        // 0x805F938C
@@ -19,7 +19,7 @@ u8*  StitchingItem_AsStaple(u8* item);         // 0x800C73EC
 // The Stitch-O-Matic's control profile (port_input.cpp) is on while its staple gun is out.
 int PortStitchProfileActive(void) {
     u8* c = gCurrentExperiment;
-    u8* aim = (c != NULL && *(u8**)(c + 4) == lbl_8035F7B8) ? *(u8**)(c + 0xA4) : NULL;
+    u8* aim = (c != NULL && *(u8**)(c + 4) == gStitchingVtable) ? *(u8**)(c + 0xA4) : NULL;
     return aim != NULL && *(u8**)(aim + 0x274) != NULL;
 }
 
@@ -48,7 +48,7 @@ void PortStitchDriver(s32 frame) {
     u8*& sShotLink = mem.s.shotLink;
     s32& sShotFrames = mem.s.shotFrames;
     u8* c = gCurrentExperiment;
-    u8* aim = (c != NULL && *(u8**)(c + 4) == lbl_8035F7B8) ? *(u8**)(c + 0xA4) : NULL;
+    u8* aim = (c != NULL && *(u8**)(c + 4) == gStitchingVtable) ? *(u8**)(c + 0xA4) : NULL;
     u8* gun = aim != NULL ? *(u8**)(aim + 0x274) : NULL;
     u8* cam = aim != NULL ? *(u8**)(aim + 0x7C8) : NULL;
     if (!PortInputDriverActive(frame) || gun == NULL || cam == NULL) {

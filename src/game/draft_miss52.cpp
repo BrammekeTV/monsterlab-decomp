@@ -14,18 +14,18 @@ extern "C" {
 
 extern u8   lbl_803C5240[];         // 0x803C5240
 
-extern "C++" s32  lbl_805FB090;           // 0x805FB090 (call counter, small_8004b.cpp)
-extern "C++" void* lbl_805FB094;          // 0x805FB094 (cached pointer, small_8004b.cpp)
-extern "C++" u8   lbl_805FB098;           // 0x805FB098
+extern "C++" s32  gCombatHudStateRefs;           // 0x805FB090 (call counter, small_8004b.cpp)
+extern "C++" void* gCombatHudState;          // 0x805FB094 (cached pointer, small_8004b.cpp)
+extern "C++" u8   gPartSelectionLocked;           // 0x805FB098
 extern "C" u8   sCombatHudLocked[];         // 0x805FB099
 extern "C" u8   sCombatHudActionReady[];         // 0x805FB09C (per action ready flags)
 extern u32  gLastDisabledHudInput;           // 0x805FB0A0
 extern s32  lbl_805FB0A4;           // 0x805FB0A4
-extern u8   lbl_805FB0A8[];         // 0x805FB0A8
-extern u8   lbl_805FB0A9[];         // 0x805FB0A9
-extern u8   lbl_805FB0AA[];         // 0x805FB0AA
+extern u8   gCombatHudSuppressed[];         // 0x805FB0A8
+extern u8   gCombatHudShowPending[];         // 0x805FB0A9
+extern u8   gInTargetedPartTutorial[];         // 0x805FB0AA
 extern s32  gBattleHudSideHasTurn[];         // 0x805FB0B0
-extern s32  lbl_805FB0B8;           // 0x805FB0B8
+extern s32  gNextRewardItem;           // 0x805FB0B8
 extern u8   sCombatHudDefectShown;           // 0x805FB0BC
 extern u8   sCombatHudEnhancementShown;           // 0x805FB0BD
 extern u8 gSelectionHudVisible;         // 0x805FB0BE
@@ -50,10 +50,10 @@ extern "C" {
 // if the battle camera object has a view record (+0x4D4), copies its two pose triples/quads.
 void* CombatHudState_Init(void* arg) {
     u8* b = lbl_803C5240;
-    lbl_805FB090 = 0;
-    lbl_805FB094 = NULL;
+    gCombatHudStateRefs = 0;
+    gCombatHudState = NULL;
     gSelectedPart = -1;
-    lbl_805FB098 = 0;
+    gPartSelectionLocked = 0;
     *(u8*)(b + 0x60) = 0;
     *(s32*)(b + 0x64) = 4;
     *(s32*)(b + 0x5c) = 0x4e;
@@ -75,11 +75,11 @@ void* CombatHudState_Init(void* arg) {
     gHighlightedAction = -1;
     gLastDisabledHudInput = 0;
     lbl_805FB0A4 = 0;
-    lbl_805FB0A8[0] = 0;
-    lbl_805FB0A9[0] = 0;
-    lbl_805FB0AA[0] = 0;
+    gCombatHudSuppressed[0] = 0;
+    gCombatHudShowPending[0] = 0;
+    gInTargetedPartTutorial[0] = 0;
     lbl_805F8658 = -1;
-    lbl_805FB0B8 = 0;
+    gNextRewardItem = 0;
     sCombatHudDefectShown = 0;
     sCombatHudEnhancementShown = 0;
     sCombatHudEnabled = 1;

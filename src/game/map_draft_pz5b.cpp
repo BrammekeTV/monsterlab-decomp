@@ -42,9 +42,9 @@ extern s32    gTextTagCount;             // 0x805F9738 (text tag table count)
 extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
 extern void*  gUiRenderModule;             // 0x805FB658 (global render object)
 extern s32    lbl_805FB8E4;             // 0x805FB8E4
-extern s32    lbl_805FBAC8;             // 0x805FBAC8
-extern void*  lbl_805FBACC;             // 0x805FBACC
-extern s32    lbl_805FBAD0;             // 0x805FBAD0
+extern s32    gWpadSpeakerRetryDelay;             // 0x805FBAC8
+extern void*  gWpadSpeakerRetryCallback;             // 0x805FBACC
+extern s32    gWpadSpeakerRetryCommand;             // 0x805FBAD0
 }
 
 static const f32 kInv255 = 0.003921569f;

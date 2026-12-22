@@ -26,7 +26,7 @@ s32         fn_80042BE8(void);                                    // 0x80042BE8
 void        VictoryShot_HideUI(void);                                    // 0x800429C0
 BOOL        StatusFlags_Test(s32 flags);                               // 0x801F56FC
 BOOL        fn_80142358(void);                                    // 0x80142358
-u32         fn_80142468(void);                                    // 0x80142468
+u32         NetError_IsActive(void);                                    // 0x80142468
 
 s32         FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);          // 0x8016195C
 

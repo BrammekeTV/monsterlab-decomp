@@ -27,11 +27,11 @@ s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 }
 
 extern u8    gInput[];     // 0x803F22D8 (global object; flags word at +0x308)
-extern void* lbl_805FB478;       // 0x805FB478 (pointer; cleared when freed)
+extern void* gDvdStreamWindowOwner;       // 0x805FB478 (pointer; cleared when freed)
 extern void* lbl_805FB488;       // 0x805FB488 (pointer; set by fn_80146EEC)
 extern u8*   gPadRegTable;       // 0x805FB490 (current register table)
 extern u8*   gPadRegTableSpare;       // 0x805FB494 (spare register table)
-extern void* lbl_805FB498;       // 0x805FB498 (callback pointer)
+extern void* gPadConnectCallback;       // 0x805FB498 (callback pointer)
 extern u8    gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8    gGXShadowMask;       // 0x805FB50D (GX shadow mask byte)
 extern f32   lbl_805FF084;       // 0x805FF084 (float constant)
@@ -107,11 +107,11 @@ void FileStream_Close(u8* p) {
 }
 
 // 0x80146D98
-// Teardown of the inline sub-object: notifies DVDClose and clears the shared pointer lbl_805FB478 if it names p.
+// Teardown of the inline sub-object: notifies DVDClose and clears the shared pointer gDvdStreamWindowOwner if it names p.
 void DvdStream_Close(u8* p) {
     DVDClose(p);
-    if (lbl_805FB478 == p) {
-        lbl_805FB478 = 0;
+    if (gDvdStreamWindowOwner == p) {
+        gDvdStreamWindowOwner = 0;
     }
 }
 
@@ -209,12 +209,12 @@ void PadRegWrite(u8* table, s32 idx, s32 val) {
 }
 
 // 0x80147990
-// Dispatch: with a == 0, clears gPadChannelState when b < 0 and forwards to the callback in lbl_805FB498 if set;
+// Dispatch: with a == 0, clears gPadChannelState when b < 0 and forwards to the callback in gPadConnectCallback if set;
 // with a != 0 and b == 0, forwards to WPADDisconnect.
-void fn_80147990(s32 a, s32 b) {
+void Pad_WpadConnectCallback(s32 a, s32 b) {
     if (a == 0) {
         if (b < 0) (*(s32*)gPadChannelState) = 0;
-        void* cb = lbl_805FB498;
+        void* cb = gPadConnectCallback;
         if (cb != 0) ((void (*)(s32, s32))cb)(a, b);
         return;
     }

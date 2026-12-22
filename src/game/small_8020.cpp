@@ -25,9 +25,9 @@ void  fn_802063E4(...);                                         // 0x802063E4
 
 extern s32 lbl_8051E5F0[];          // 0x8051E5F0 (s32 table)
 extern u8  gWpadSpeakerStates[];          // 0x8051E680 (0x28-byte records)
-extern s32 lbl_805FBAC8;            // 0x805FBAC8
-extern void* lbl_805FBACC;          // 0x805FBACC
-extern s32 lbl_805FBAD0;            // 0x805FBAD0
+extern s32 gWpadSpeakerRetryDelay;            // 0x805FBAC8
+extern void* gWpadSpeakerRetryCallback;          // 0x805FBACC
+extern s32 gWpadSpeakerRetryCommand;            // 0x805FBAD0
 extern f32 lbl_80600354;            // 0x80600354
 extern s32 gInvalidEntityHandle;            // 0x805FB6B8
 extern s32 lbl_806003F8;            // 0x806003F8
@@ -36,10 +36,10 @@ extern void* lbl_805FBB20;          // 0x805FBB20
 extern u8  gSaveErrorMessages[];          // 0x80386C10
 extern u8  gSaveBuffer[];          // 0x80527140 (save buffer, 0x8C bytes)
 extern u8  gWiiDriverHeapLock[];          // 0x80556A98 (lock)
-extern u8  lbl_80556AE0[];          // 0x80556AE0
+extern u8  gWiiDriverHeap[];          // 0x80556AE0
 extern const char lbl_80387380[];   // 0x80387380 (debug message)
-extern s32 lbl_805FB374;            // 0x805FB374
-extern s32 lbl_805FB36C;            // 0x805FB36C
+extern s32 gFriendsLoginFinished;            // 0x805FB374
+extern s32 gFriendsLoginSucceeded;            // 0x805FB36C
 extern s32 lbl_805FBB30;            // 0x805FBB30
 }
 
@@ -47,7 +47,7 @@ extern "C" {
 
 // 0x802014D4
 // Sets the first argument's record through Audio_SetReverbPreset and clears entry [idx] of the s32 table.
-void fn_802014D4(u8* p, s32 idx) {
+void Audio_ClearReverb(u8* p, s32 idx) {
     Audio_SetReverbPreset(p, 0, idx);
     lbl_8051E5F0[idx] = 0;
 }
@@ -62,9 +62,9 @@ void fn_80202FA4(s32 idx, s32 flag) {
         return;
     }
     if (flag == -1) return;
-    lbl_805FBAC8 = 5;
-    lbl_805FBACC = (void*)&fn_80202FA4;
-    lbl_805FBAD0 = 0;
+    gWpadSpeakerRetryDelay = 5;
+    gWpadSpeakerRetryCallback = (void*)&fn_80202FA4;
+    gWpadSpeakerRetryCommand = 0;
 }
 
 // 0x802041B0
@@ -93,7 +93,7 @@ u8* fn_80204430(u8* p, s32 del) {
 
 // 0x80204478
 // Registers BinkOpenAX with a two-word argument block copied from two globals.
-void fn_80204478(void) {
+void Bink_UseAxSound(void) {
     s32 args[2];
     args[0] = lbl_806003F8;
     args[1] = lbl_806003FC;
@@ -164,23 +164,23 @@ s32 SaveClose(s32 handle) {
 }
 
 // 0x802077B8
-// If value != 0, passes it to Heap_Free on the lbl_80556AE0 object, under the lock on gWiiDriverHeapLock.
+// If value != 0, passes it to Heap_Free on the gWiiDriverHeap object, under the lock on gWiiDriverHeapLock.
 void WiiDriverHeap_Free(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
         OSLockMutex(gWiiDriverHeapLock);
-        Heap_Free(lbl_80556AE0, value);
+        Heap_Free(gWiiDriverHeap, value);
         OSUnlockMutex(gWiiDriverHeapLock);
     }
 }
 
 // 0x80207814
-// Calls Heap_AllocAligned (size 0x20, value) on lbl_80556AE0 under the lock; reports a debug message on failure.
+// Calls Heap_AllocAligned (size 0x20, value) on gWiiDriverHeap under the lock; reports a debug message on failure.
 // Returns the call's result.
 void* WiiDriverHeap_AllocAligned(void* unused, s32 value) {
     (void)unused;
     OSLockMutex(gWiiDriverHeapLock);
-    void* r = Heap_AllocAligned(lbl_80556AE0, 0x20, value);
+    void* r = Heap_AllocAligned(gWiiDriverHeap, 0x20, value);
     OSUnlockMutex(gWiiDriverHeapLock);
     if (r == NULL) OSReport(lbl_80387380);
     return r;
@@ -192,24 +192,24 @@ void WiiDriverHeap_FreeAligned(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
         OSLockMutex(gWiiDriverHeapLock);
-        Heap_Free(lbl_80556AE0, value);
+        Heap_Free(gWiiDriverHeap, value);
         OSUnlockMutex(gWiiDriverHeapLock);
     }
 }
 
 // 0x80207BE4
-// Sets the global flag lbl_805FB374 to 1. With flag == 0 registers the three callbacks and sets
-// lbl_805FB36C/lbl_805FBB30 to 1; otherwise clears lbl_805FB36C and sets lbl_805FBB30 to 7.
+// Sets the global flag gFriendsLoginFinished to 1. With flag == 0 registers the three callbacks and sets
+// gFriendsLoginSucceeded/lbl_805FBB30 to 1; otherwise clears gFriendsLoginSucceeded and sets lbl_805FBB30 to 7.
 void WiiDriver_OnLoginDone(s32 flag) {
-    lbl_805FB374 = 1;
+    gFriendsLoginFinished = 1;
     if (flag == 0) {
         DWC_SetConnectionClosedCallback((void*)&WiiDriver_OnConnectionClosed, 0);
         DWC_SetUserSendCallback((void*)&fn_80207A28);
         DWC_SetUserRecvCallback((void*)&WiiDriver_OnPacketReceived);
-        lbl_805FB36C = 1;
+        gFriendsLoginSucceeded = 1;
         lbl_805FBB30 = 1;
     } else {
-        lbl_805FB36C = 0;
+        gFriendsLoginSucceeded = 0;
         lbl_805FBB30 = 7;
     }
 }

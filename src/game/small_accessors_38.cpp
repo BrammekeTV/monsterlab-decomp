@@ -15,7 +15,7 @@ extern u8 lbl_8036D008[];
 extern u8 lbl_80383C68[];
 extern u8 lbl_805FFB08[];
 
-extern u8 lbl_80556AE0[];
+extern u8 gWiiDriverHeap[];
 
 extern u8 gBumpPoolBlock[];
 
@@ -46,7 +46,7 @@ extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
 }
 
 // 0x80208CDC
-extern "C" u8* fn_80208CDC(void) { return fn_801EF894(lbl_80556AE0); }
+extern "C" u8* fn_80208CDC(void) { return fn_801EF894(gWiiDriverHeap); }
 
 // 0x801EFA18
 extern "C" void BumpPool_Shutdown(void* a3) { BumpPool_Free(gBumpPoolBlock); }

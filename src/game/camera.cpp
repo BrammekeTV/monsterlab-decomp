@@ -112,7 +112,7 @@ f32    Actor_GroundHeightBelow(u8* zone);                                       
 
 extern u8   gWorldState[];         // 0x803E6D00 (first word: world block pointer)
 
-extern u8   lbl_8035FD14[];        // 0x8035FD14
+extern u8   gGameCameraVtable[];        // 0x8035FD14
 
 extern u8   lbl_8035FF78[];        // 0x8035FF78
 
@@ -288,7 +288,7 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
 // quaternion 0,0,0,1) and picks up the world's current zone block (0x2C0) with its position and
 // the value from Actor_GroundHeightBelow. Returns the object.
 u8* GameCamera_Construct(u8* p) {
-    *(u8**)(p + 0x0)   = lbl_8035FD14;
+    *(u8**)(p + 0x0)   = gGameCameraVtable;
     *(u8**)(p + 0x68)  = lbl_8035FF78;
     *(s32*)(p + 0x70)  = 6;
     *(u8**)(p + 0x140) = lbl_8035FEF8;
@@ -350,11 +350,11 @@ u8* GameCamera_Construct(u8* p) {
 }
 
 // 0x800DBC64
-// Deleting destructor: sets the vtable to lbl_8035FD14, calls its slot 0x90 with (this, del), frees if del > 0.
+// Deleting destructor: sets the vtable to gGameCameraVtable, calls its slot 0x90 with (this, del), frees if del > 0.
 u8* GameCamera_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)arg0 = lbl_8035FD14;
-        (*(DtorFn*)(lbl_8035FD14 + 0x90))(arg0, arg1);
+        *(void**)arg0 = gGameCameraVtable;
+        (*(DtorFn*)(gGameCameraVtable + 0x90))(arg0, arg1);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

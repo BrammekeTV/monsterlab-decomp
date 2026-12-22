@@ -87,9 +87,9 @@ extern s32  lbl_805FAF90;               // 0x805FAF90
 
 extern s32  gChallengeCountdown;               // 0x805FAF94 (countdown)
 
-extern u8   lbl_805FAF98;               // 0x805FAF98
+extern u8   gChallengeCountdownFlag;               // 0x805FAF98
 
-extern u8   lbl_805FAF99;               // 0x805FAF99
+extern u8   gChallengeCountdownLatched;               // 0x805FAF99
 
 extern u8   lbl_805FAF9A;               // 0x805FAF9A
 
@@ -417,9 +417,9 @@ void     Instructions_MarkExited(u8* p);                                        
 
 extern void* gSkullPuzzle;          // 0x805FAFB8 (puzzle object: +0xB8/+0xB9 mirror flags, +0xB4 cursor)
 
-extern s32   lbl_805FAFBC;          // 0x805FAFBC
+extern s32   gAncientPuzzleChatterState;          // 0x805FAFBC
 
-extern u8    lbl_805F8310;          // 0x805F8310
+extern u8    gAncientPuzzleChatter2Allowed;          // 0x805F8310
 
 extern f32   lbl_805FC99C;          // 0x805FC99C (0.5f)
 
@@ -1106,8 +1106,8 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     *(s32*)(p + 0x84) = 0;
     lbl_805FAF90 = 0;
     gChallengeCountdown = 0;
-    lbl_805FAF98 = 0;
-    lbl_805FAF99 = 0;
+    gChallengeCountdownFlag = 0;
+    gChallengeCountdownLatched = 0;
     lbl_805FAF9A = 0;
     lbl_805FAF9C = a2;
     gChallengeMusicHash = 0;
@@ -1261,7 +1261,7 @@ void ChallengeTickCountdown(f32 farg0) {
         t -= 1;
         gChallengeCountdown = t;
         if (t < 5 && t >= 0) {
-            lbl_805FAF98 = 1;
+            gChallengeCountdownFlag = 1;
         }
     }
     if (t <= 5 && lbl_805FAF9A == 0) {
@@ -1283,9 +1283,9 @@ void ChallengeTickCountdown(f32 farg0) {
 // Returns 1 with ~67% chance when the countdown just hit 5 (or the flag is set), else 0.
 s32 ChallengeRollTimePressure(void) {
     s32 t = gChallengeCountdown;
-    if ((t == 5 && lbl_805FAFA8 != 5) || lbl_805FAF99 != 0) {
+    if ((t == 5 && lbl_805FAFA8 != 5) || gChallengeCountdownLatched != 0) {
         lbl_805FAFA8 = t;
-        lbl_805FAF99 = 0;
+        gChallengeCountdownLatched = 0;
         f32 v = lbl_805FC8E0 + lbl_805FC8F4 * (lbl_805FC8F0 * (f32)RandomU32());
         return v < lbl_805FC8F8;
     }
@@ -1395,7 +1395,7 @@ void CatchMinigame_UpdateBase(void* g, f32 dt) {
                 *(u8*)(a + 0x82) = 1;
                 s32 secs = (s32)t;
                 gChallengeCountdown = secs;
-                if (secs >= 5) lbl_805FAF99 = 1;
+                if (secs >= 5) gChallengeCountdownLatched = 1;
             }
         }
         if (*(u8*)(a + 0x82) != 0) ChallengeTickCountdown(*(f32*)(a + 0x6C));
@@ -1874,8 +1874,8 @@ void SkullPuzzle_Setup(u8* p) {
     }
 
     *(void**)(p + 0x188) = ScreenSetFindElement(set, StringHash("InvisibleCursor"));
-    lbl_805F8310 = 1;
-    lbl_805FAFBC = 0;
+    gAncientPuzzleChatter2Allowed = 1;
+    gAncientPuzzleChatterState = 0;
     u32 fingerHash = StringHash("finger1");
     f32* oldPos = NULL;
     if (*(u8**)((u8*)gSkullPuzzle + 0xb4)) {
@@ -2064,13 +2064,13 @@ extern "C" void fn_80027CD8(void) {
 
 // 0x80027D38
 extern "C" void AncientPuzzle_PlayChatter0(void) {
-    s32 n = lbl_805FAFBC;
-    lbl_805F8310 = 0;
+    s32 n = gAncientPuzzleChatterState;
+    gAncientPuzzleChatter2Allowed = 0;
     if (n > 0) {
         Challenge_PlayChatter0();
         return;
     }
-    lbl_805FAFBC = 1;
+    gAncientPuzzleChatterState = 1;
 }
 
 extern "C" {
@@ -2973,7 +2973,7 @@ u8* BrainToss_ActivateFreeChunk(u8* arg0, s32 arg1) {
 }
 
 // 0x8007FD98
-void fn_8007FD98(u8* arg0, u8* arg1) {
+void Mtx43_Translate(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x24) + *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) + *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x2C) + *(f32*)(arg1 + 0x8);
@@ -2981,7 +2981,7 @@ void fn_8007FD98(u8* arg0, u8* arg1) {
 
 // 0x8007FDCC
 // Copies a 12-float block (0x30 bytes) from arg1 to arg0.
-void fn_8007FDCC(u8* arg0, u8* arg1) {
+void Mtx43_Copy(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x0) = *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x4) = *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x8) = *(f32*)(arg1 + 0x8);
@@ -4431,7 +4431,7 @@ void BrainToss_Init(u8* self);
 
 void BrainTossResetEntityPose(u8* self);
 
-void fn_8020B1D4(void* handle, s32 a);
+void Sound_ClearReverb(void* handle, s32 a);
 }
 
 extern u8 lbl_8035AFD0[];
@@ -4523,8 +4523,8 @@ static void EnsureVoiceHandle(void) {
 
 // 0x80021DAC
 extern "C" s32 ChallengeTakeCountdownFlag(void) {
-    if (lbl_805FAF98 == 0) return 0;
-    lbl_805FAF98 = 0;
+    if (gChallengeCountdownFlag == 0) return 0;
+    gChallengeCountdownFlag = 0;
     return 1;
 }
 
@@ -4606,7 +4606,7 @@ u8* BrainToss_Delete(u8* p, s32 del) {
 
     PtrArray_Remove(MotionRecognizers_GetList(), p + 0xC8);
     EnsureVoiceHandle();
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
     ThrowRecognizer_Delete(p + 0xC8, -1);
     ExperimentBase_Delete(p, 0);
     if (del > 0) operator_delete(p);
@@ -4866,7 +4866,7 @@ void BrainToss_ResetGame(u8* arg0) {
 
     PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xC8);
     EnsureVoiceHandle();
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
     BrainToss_Init(arg0);
 }
 }

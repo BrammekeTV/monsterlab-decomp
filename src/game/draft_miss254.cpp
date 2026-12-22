@@ -51,7 +51,7 @@ s32    VideoGetWidth(RendVideo* video);                              // 0x8015DE
 
 // entity attach helpers
 void   CombatHud_SetLimbWidgetsFlag(s32 on);                                          // 0x800493A8
-u8*    fn_8005CBC4(void);                                            // 0x8005CBC4
+u8*    AiSteerPoint_Alloc(void);                                            // 0x8005CBC4
 u8*    LightCreate(u8* p);                                           // 0x80063388 (returns the lookup result)
 void   LightSetColorRGBA(u8* a, const f32* v);                             // 0x80063530
 void   LightSetRange(u8* attachment, f32 duration);                    // 0x8006359C
@@ -95,7 +95,7 @@ extern const char lbl_805F866C[];   // 0x805F866C ("%d")
 extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 extern u8  lbl_805F865D;            // 0x805F865D
 extern u32 gLastDisabledHudInput;            // 0x805FB0A0 (last disabled HUD input hash)
-extern s32 lbl_805FB0B8;            // 0x805FB0B8
+extern s32 gNextRewardItem;            // 0x805FB0B8
 
 extern s32 sRendDLCapacity;            // 0x805FB4C4 (display-list capacity)
 extern s32 sRendDLBytesLeft;            // 0x805FB4CC
@@ -392,7 +392,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     }
     def = *(u8**)(arg0 + 0x228);
     if (*(f32*)(def + 0xC8) != 0.0f) {
-        u8* e = fn_8005CBC4();
+        u8* e = AiSteerPoint_Alloc();
         def = *(u8**)(arg0 + 0x228);
         *(f32*)(e + 0x10) = *(f32*)(def + 0xC8);
         *(f32*)(e + 0x0) = *(f32*)(arg1 + 0x0);
@@ -589,7 +589,7 @@ void SetUpCombatRewardsScreen(void) {
     }
     if (n > 0) {
         UIEvent_SendToScreen(*(u32*)(((u8*)gCombatRewardsHashes) + 0x128 + (n - 1) * 4), 0xCFBD5B9Eu);
-        lbl_805FB0B8 = 0;
+        gNextRewardItem = 0;
         UIEvent_SendToScreen(0xB2133ED4u, 0xCFBD5B9Eu);
     }
     el = (u8*)ScreenSetFindElement(set, 0x252A1B41u);

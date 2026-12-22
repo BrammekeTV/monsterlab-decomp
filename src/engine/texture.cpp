@@ -20,11 +20,11 @@ s32      fn_8033B1C0(const char* name, u8* entry);                // 0x8033B1C0
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
-s32 fn_8016A324(u8* p);                                              // 0x8016A324
+s32 SgAnimData_CalcSize(u8* p);                                              // 0x8016A324
 
 s32 fn_80173568(u8* p);                                              // 0x80173568
 
-s32 fn_80175088(u8* p);                                              // 0x80175088
+s32 SgMaterial_CalcSize(u8* p);                                              // 0x80175088
 
 u32 Texture_GetMemorySize(u8* p);                                               // 0x8018409C
 
@@ -110,7 +110,7 @@ extern u8*         gTextureLoadBuffer;             // 0x805FB220 (texture load b
 
 extern u8*         lbl_805FB224;             // 0x805FB224
 
-extern u8          lbl_805FB228;             // 0x805FB228
+extern u8          gTextureLoadInProgress;             // 0x805FB228
 
 extern s32         gTextureLoadSlot;             // 0x805FB22C
 
@@ -345,7 +345,7 @@ void* TextureLoadShared(const char* name) {
         u8* rec = gTextureSlots;
         gTextureLoadSlot = 1;
         gTextureSlotsInUse = 0;
-        lbl_805FB228 = 0;
+        gTextureLoadInProgress = 0;
         for (s32 i = 0; i < 0x7D0; i++) {
             *(void**)rec = IdPoolNext(gSirLoader);
             *(s32*)(rec + 0x4) = 0;
@@ -517,7 +517,7 @@ u8* TextureList_FindByName(u8* arg0, const char* name) {
 
 // 0x80169C6C
 // Debug dump of the lists of a resource manager: for each entry of its four lists it runs the
-// per-entry pass (Texture_GetMemorySize / fn_8016A324 / fn_80175088 / fn_80173568) and, when arg1 is 0,
+// per-entry pass (Texture_GetMemorySize / SgAnimData_CalcSize / SgMaterial_CalcSize / fn_80173568) and, when arg1 is 0,
 // formats a description line into a local buffer.
 void TextureDescribe(u8* arg0, s32 arg1) {
     char buf208[0x100];
@@ -583,13 +583,13 @@ void TextureDescribe(u8* arg0, s32 arg1) {
         for (s32 i = 0; i < count; i++) {
             total += *(s32*)(item + *(s32*)(item + 0x24) + i * 8 + 4);
         }
-        fn_8016A324(item);
+        SgAnimData_CalcSize(item);
         if (arg1 == 0) {
             SysSprintf(buf108, lbl_80376850 + 0x78, s, count, total);
         }
     }
     for (u8* n = *(u8**)(arg0 + 0x10); n != NULL; n = *(u8**)n) {
-        fn_80175088(n - 0x10);
+        SgMaterial_CalcSize(n - 0x10);
     }
     for (u8* n = *(u8**)(arg0 + 0x28); n != NULL; n = *(u8**)n) {
         u8* item = n - 0x4;
@@ -747,7 +747,7 @@ void* TextureLoad(const char* name) {
 void   Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);                  // 0x8015A2E8
 
 extern "C" {
-u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
+u8*    Image_GetLinearLevel(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
 
 s32    VideoGX_GetFrameBufferSize(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
 
@@ -773,7 +773,7 @@ extern s32 gTextureCopyJobSliceCount;            // 0x805FBA50
 
 extern s32 gTextureCopyJobSlice;            // 0x805FBA54
 
-extern u8* lbl_805FBA58;            // 0x805FBA58
+extern u8* gTextureCopyJobPixels;            // 0x805FBA58
 
 extern s32 lbl_805FBA5C;            // 0x805FBA5C
 
@@ -787,7 +787,7 @@ extern s32 lbl_805FBA68;            // 0x805FBA68
 extern "C" {
 // 0x801FBE68
 // Incremental texture-copy job (state gTextureCopyJobActive): on the first step runs the optional
-// callbacks and sets up the copy (VideoGX_GetFrameBufferSize / fn_8015A210 / TextureCopyJob_CopySlice), then copies one slice
+// callbacks and sets up the copy (VideoGX_GetFrameBufferSize / Image_GetLinearLevel / TextureCopyJob_CopySlice), then copies one slice
 // of the rows per call (slice gTextureCopyJobSlice of gTextureCopyJobSliceCount) with YuyvRowToRgb, and on the last
 // slice finishes (Image_RowsToTilesAndFlush) and clears the job. A callback returning 0 aborts the step.
 void TextureCopyJob_Step(void) {
@@ -803,8 +803,8 @@ void TextureCopyJob_Step(void) {
         lbl_805FBA60 = fmt;
         s32 sp8 = 0;
         VideoGX_GetFrameBufferSize(&gVideo, &sp8, &lbl_805FBA64, &lbl_805FBA68);
-        lbl_805FBA58 = fn_8015A210(tex, 0, &lbl_805FBA5C, 0);
-        TextureCopyJob_CopySlice(&gVideo, lbl_805FBA58, (u16)lbl_805FBA5C);
+        gTextureCopyJobPixels = Image_GetLinearLevel(tex, 0, &lbl_805FBA5C, 0);
+        TextureCopyJob_CopySlice(&gVideo, gTextureCopyJobPixels, (u16)lbl_805FBA5C);
         if (lbl_805FBA44 != NULL && lbl_805FBA44() == 0) {
             return;
         }
@@ -823,7 +823,7 @@ void TextureCopyJob_Step(void) {
         }
     }
     while (row < end) {
-        u8* p = lbl_805FBA58 + row * lbl_805FBA5C;
+        u8* p = gTextureCopyJobPixels + row * lbl_805FBA5C;
         YuyvRowToRgb(&gVideo, p, p, lbl_805FBA64, lbl_805FBA60);
         row++;
     }
@@ -860,7 +860,7 @@ extern "C" {
 // 0x8016A324
 // Byte size of a record: string at +0x34 plus a kind-dependent header, rounded to 16 bytes, plus
 // count * 8 entries, and the product of the fields at +0x28 and +0x1C.
-s32 fn_8016A324(u8* p) {
+s32 SgAnimData_CalcSize(u8* p) {
     s32 kind = *(s32*)(p + 0x14);
     s32 len = (s32)strlen((const char*)(p + 0x34));
     s32 a = (len + 0x38) & ~3;
@@ -902,7 +902,7 @@ s32 fn_80173568(u8* p) {
 // 0x80175088
 // Total size: name at +0x80, eight optional slots at +0x3C/+0x5C, the slot at +0x7C, plus a
 // dispatch through the overlay table lbl_80348F38 indexed by the byte at +0xC.
-s32 fn_80175088(u8* p) {
+s32 SgMaterial_CalcSize(u8* p) {
     typedef s32 (*SizeFn)(u8*);
     s32 acc = (s32)strlen((const char*)(p + 0x80)) + 0x84;
     s32 i;

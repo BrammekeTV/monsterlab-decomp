@@ -109,9 +109,9 @@ void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle);               // 0
 void Rend_NextDisplayList(void);                                               // 0x8014DE68
 void Rend_80154398(void);                                               // 0x80154398
 s32 DisplayList_BytesWritten(void* dl);                                            // 0x8015BA30
-s32 fn_8016A324(u8* p);                                              // 0x8016A324
+s32 SgAnimData_CalcSize(u8* p);                                              // 0x8016A324
 s32 fn_80173568(u8* p);                                              // 0x80173568
-s32 fn_80175088(u8* p);                                              // 0x80175088
+s32 SgMaterial_CalcSize(u8* p);                                              // 0x80175088
 u32 Texture_GetMemorySize(u8* p);                                               // 0x8018409C
 void* FSM_Fixup(void* p);                                           // 0x801BC574
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334

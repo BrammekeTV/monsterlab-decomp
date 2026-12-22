@@ -266,7 +266,7 @@ void  ArmWrestleLightBase_ReleaseLights(u8* p);                                 
 
 void  PtrArray_Remove(u8* p, u8* key);                                  // 0x801B3378
 
-void  fn_8020B1D4(void* handle, s32 a);                             // 0x8020B1D4
+void  Sound_ClearReverb(void* handle, s32 a);                             // 0x8020B1D4
 
 typedef void (*VCallThis)(u8* self);
 
@@ -721,7 +721,7 @@ void ArmWrestle_SetupHud(u8* arg0) {
 // 0x800B3180
 // Shutdown: sends six events to the event manager, releases the handles in the slot tables
 // (+0x98 x2, +0xA0 x2, +0x94, +0xA8 stride 0x14 x5), clears the state fields and unregisters the
-// five sub-objects, then calls fn_8020B1D4(voice SFX handle, 0) (handle created on first use).
+// five sub-objects, then calls Sound_ClearReverb(voice SFX handle, 0) (handle created on first use).
 void ArmWrestle_Shutdown(u8* arg0) {
     EventSendTo(gEventMgr, 0xB90A07A0u, NULL, 0x9B51AA64u, 0, 0);
     EventSendTo(gEventMgr, 0x8E7FD4E3u, NULL, 0x9B51AA64u, 0, 0);
@@ -777,7 +777,7 @@ void ArmWrestle_Shutdown(u8* arg0) {
         if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(gVoiceSfxHandle, 0);
+    Sound_ClearReverb(gVoiceSfxHandle, 0);
 }
 
 // 0x800B41EC

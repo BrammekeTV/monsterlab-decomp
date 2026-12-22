@@ -1844,7 +1844,7 @@ f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005
 
 f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 
-void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
+void   Vec3SetUnitY(Vec3* out);                                    // 0x800C09C0
 
 s32    SegmentTouchesTaperedCapsule(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
 
@@ -2516,18 +2516,18 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
                 Vec3Sub(&edge, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), (Vec3*)(*(u8**)(ent + 0x0) + 0x14));
                 Vec3NormalizeTo(&edgeDir, &edge);
                 ScalarSet(&sc0, *(f32*)(*(u8**)(ent + 0x0) + 0x3C));
-                fn_800C09C0(&perp);
+                Vec3SetUnitY(&perp);
                 Vec3Cross(&perpDir, &edgeDir, &perp);
                 Vec3MulScalar(&offA, &perpDir, &sc0);
                 ScalarSet(&sc1, *(f32*)(*(u8**)(ent + 0x8) + 0x3C));
                 Vec3Negate(&n0, &edgeDir);
-                fn_800C09C0(&n1);
+                Vec3SetUnitY(&n1);
                 Vec3Cross(&tmp0, &n1, &n0);
                 Vec3MulScalar(&offB, &tmp0, &sc1);
                 Vec3Add(&towardsA, (Vec3*)(*(u8**)(ent + 0x0) + 0x14), &offA);
                 Vec3Add(&towardsB, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), &offB);
                 Vec3Sub(&cross, &towardsB, &towardsA);
-                fn_800C09C0(&tmp1);
+                Vec3SetUnitY(&tmp1);
                 Vec3Cross(&crossN, &cross, &tmp1);
                 Vec3NormalizeTo(&back, &crossN);
                 Vec3Copy(arg3, &back);

@@ -137,7 +137,7 @@ void  SoundVoiceHandle_Release(s32 handle);                                     
 
 void  GameLogDebug(const char* fmt, ...);                                 // 0x8018D1FC
 
-extern s32 lbl_805F9410;
+extern s32 gUITextSoundVoice;
 
 extern f32 lbl_805FF978;
 }
@@ -864,11 +864,11 @@ void UIText_ParseColourTags(u8* arg0, f32 farg0) {
         if (type == 0) {
             GameLogDebug("color tag at index %d\n");
         } else if (type == 1) {
-            if (lbl_805F9410 != -1) {
-                SoundVoiceHandle_Release(lbl_805F9410);
-                lbl_805F9410 = -1;
+            if (gUITextSoundVoice != -1) {
+                SoundVoiceHandle_Release(gUITextSoundVoice);
+                gUITextSoundVoice = -1;
             }
-            lbl_805F9410 = PlaySoundAt((u8*)((void*)(intptr_t)*(s32*)(e + 0x8)), 0, NULL, 0);
+            gUITextSoundVoice = PlaySoundAt((u8*)((void*)(intptr_t)*(s32*)(e + 0x8)), 0, NULL, 0);
         } else if (type == 2) {
             s32 action = *(s32*)(e + 0x8);
             TriggerDoAction(&action, NULL, NULL);

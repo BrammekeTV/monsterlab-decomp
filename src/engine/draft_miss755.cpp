@@ -5,7 +5,7 @@
 
 extern "C" {
 
-s32   fn_8017B9BC(void* a, void* b, void* c, void* d);                  // 0x8017B9BC
+s32   Rend_SendPassState(void* a, void* b, void* c, void* d);                  // 0x8017B9BC
 
 extern u8  gPassStateRecords[];   // 0x80412B10 (4 record pointers)
 extern s32 lbl_805FB598;     // 0x805FB598
@@ -49,7 +49,7 @@ void fn_8017A090(u8* p) {
 
 // 0x80181DE0
 // If lighting is enabled: normalises the vector at arg1+0x68 and writes it (scaled by 1e19) into
-// four XF light/matrix register loads; then draws via fn_8017B9BC with the record for the type.
+// four XF light/matrix register loads; then draws via Rend_SendPassState with the record for the type.
 void fn_80181DE0(u8** arg0, u8* arg1) {
     f32 d[3];
     u8* rec_p = *(u8**)(gPassStateRecords + (*(u8*)(*arg0 + 0xD)) * 4);
@@ -92,13 +92,13 @@ void fn_80181DE0(u8** arg0, u8* arg1) {
         GXWGFifo._f32 = 0.0f;
         GXWGFifo._f32 = 0.0f;
     }
-    fn_8017B9BC(arg0, &lbl_805FB598, rec_p, arg1);
+    Rend_SendPassState(arg0, &lbl_805FB598, rec_p, arg1);
 }
 
 // 0x80181F80
-// Tail call: fn_8017B9BC(record for type at (*p)+0xD, &lbl_805FB598, p, 0).
+// Tail call: Rend_SendPassState(record for type at (*p)+0xD, &lbl_805FB598, p, 0).
 s32 fn_80181F80(u8** p) {
-    return fn_8017B9BC(*(u8**)(gPassStateRecords + (*(u8*)(*p + 0xD)) * 4), &lbl_805FB598, p, 0);
+    return Rend_SendPassState(*(u8**)(gPassStateRecords + (*(u8*)(*p + 0xD)) * 4), &lbl_805FB598, p, 0);
 }
 
 }  // extern "C"

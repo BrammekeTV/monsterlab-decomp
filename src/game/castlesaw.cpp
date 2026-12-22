@@ -129,7 +129,7 @@ extern f32 lbl_805FB168;           // 0x805FB168
 
 extern void* gVoiceSfxHandle;         // 0x805FBBAC (voice SFX handle)
 
-u8*   fn_801483BC(s32 idx);                                      // 0x801483BC
+u8*   WiiInputHistory_Get(s32 idx);                                      // 0x801483BC
 
 extern f32 lbl_80346B68[];     // 0x80346B68 (thresholds)
 
@@ -149,7 +149,7 @@ void  SoundVoiceHandle_Release(s32 handle);                                    /
 
 extern u8  lbl_8035CF88[];          // 0x8035CF88 (vtable)
 
-extern u8* lbl_805FB158;            // 0x805FB158
+extern u8* gCastleSaw;            // 0x805FB158
 }
 
 typedef void (*FreeFieldFn)(u8*, u8*);
@@ -366,7 +366,7 @@ u8* CastleSaw_Delete(u8* arg0, s32 arg1) {
     typedef void (*VFn)(u8*);
     if (arg0 != NULL) {
         *(u8**)(arg0 + 0x4) = lbl_8035CF88;
-        lbl_805FB158 = NULL;
+        gCastleSaw = NULL;
         SoundVoiceHandle_Release(*(s32*)(arg0 + 0xcf8));
         SoundVoiceHandle_Release(*(s32*)(arg0 + 0xcfc));
         if (*(u8**)(arg0 + 0xc8c) != NULL) {
@@ -1437,7 +1437,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 // in lbl_80346B68 that its magnitude exceeds (0 if none). Returns 0 with no history.
 f32 SawBlade_ReadTilt(void) {
     f32 sp[6];
-    u8* ctl = fn_801483BC(*(s32*)(gScriptCtx + 0x38));
+    u8* ctl = WiiInputHistory_Get(*(s32*)(gScriptCtx + 0x38));
     if (*(s32*)(ctl + 0x14) == 0) {
         return 0.0f;
     }
@@ -2170,7 +2170,7 @@ u8* BuzzsawTrack_Delete(u8* arg0, s32 arg1) {
 
 // 0x800A1988
 void PlaceSaw(void) {  // lint:ok the callee is SawBlade_Place in the asm
-    SawBlade_Place(*(u8**)(lbl_805FB158 + 0xC8C), lbl_805FB158 + 0x8C);
+    SawBlade_Place(*(u8**)(gCastleSaw + 0xC8C), gCastleSaw + 0x8C);
 }
 
 extern "C" {
@@ -2476,7 +2476,7 @@ u8* CastleSaw_Construct(u8* p) {
     *(s32*)(p + 0xCEC) = 0;
     *(u8**)(p + 0xCF0) = p + 0xCE8 + 4;
     *(f32*)(p + 0xCF4) = 50.0f;      // lbl_805FDE44
-    lbl_805FB158 = p;
+    gCastleSaw = p;
     lbl_805FB160 = p + 0xCD8;
     lbl_805FB164 = p + 0xCE8;
     CastleSaw_FindProps(p);
@@ -2740,7 +2740,7 @@ extern f32 lbl_805FDEAC;
 }
 
 // 0x800A1998
-void SetSawInput(s32 a3) { lbl_805FB158[0xCC8] = a3 != 0; }
+void SetSawInput(s32 a3) { gCastleSaw[0xCC8] = a3 != 0; }
 
 extern "C" {
 // 0x800A38D4

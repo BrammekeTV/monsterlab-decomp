@@ -56,7 +56,7 @@ extern u8 lbl_805FB130;            // 0x805FB130
 extern void* gNetDriver;          // 0x805FB964 (network driver)
 extern s32 gNetActive;            // 0x805FB970
 extern s32 gNetEnabled;            // 0x805FB974
-extern s32 lbl_805FB9D0;            // 0x805FB9D0
+extern s32 gNetDispatchHeld;            // 0x805FB9D0
 extern u32 lbl_805FAE68;            // 0x805FAE68
 extern f32 lbl_805FAE64;            // 0x805FAE64
 extern f32 lbl_805FB314;            // 0x805FB314
@@ -189,7 +189,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
     } else {
         fn_801214D8(sSirHeader + 0x10, f1, dt);
         if (MoviePlayerReady()) {
-            if (*(s32*)(g + 0x13C) > 0 && lbl_805FB9D0 != 0) {
+            if (*(s32*)(g + 0x13C) > 0 && gNetDispatchHeld != 0) {
                 lbl_805FAE68 = lbl_805FAE68 + 1;
                 if (lbl_805FAE68 > 0x1E) EventQueue_InsertSorted(0xFFFA0400u);
             } else {

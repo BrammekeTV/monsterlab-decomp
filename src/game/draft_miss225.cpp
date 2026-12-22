@@ -31,9 +31,9 @@ extern s32  sRendDLCapacity;           // 0x805FB4C4
 extern s32  gFrameBudget;           // 0x805FB4C8
 extern s32  sRendDLBytesLeft;           // 0x805FB4CC
 extern u8*  sRendDLCursor;           // 0x805FB4D0
-extern s32  lbl_805FB500;           // 0x805FB500
+extern s32  gRendPixelFormat;           // 0x805FB500
 
-extern s32  lbl_805FB508;           // 0x805FB508
+extern s32  gRendZFormat;           // 0x805FB508
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern s32  gGXShadowWord;           // 0x805FB514 (GX shadow word)
@@ -170,19 +170,19 @@ void Image_SetupTexture(u8* p, u32 a, s32 mode) {
     if (mode == 1) {
         sel = 0;
         h = pal == 0 ? h + 2 : 0x106;
-        flags = lbl_805FB508 | 0x42;
+        flags = gRendZFormat | 0x42;
         e = gTexParamEntries + lbl_805F921C * 7;
         fmt = 3;
     } else if (mode == 2) {
         sel = 2;
         h = pal == 0 ? h : 0x104;
-        flags = lbl_805FB508 | 0x42;
+        flags = gRendZFormat | 0x42;
         e = gTexParamEntries + lbl_805F921C * 7;
         fmt = 2;
     } else {
         e = gTexParamEntries;
         sel = 0;
-        flags = lbl_805FB500 | 0x40;
+        flags = gRendPixelFormat | 0x40;
         fmt = 3;
     }
     u32 top = a >> 24;
@@ -220,15 +220,15 @@ void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode) {
     if (mode == 1) {
         sel = 0;
         h2 = pal != 0 ? 0x108 : h2;
-        flags = lbl_805FB508 | 0x42;
+        flags = gRendZFormat | 0x42;
     } else if (mode == 2) {
         sel = pal != 0 ? 6 : 2;
         h2 = pal != 0 ? 0x100 : h2;
-        flags = lbl_805FB508 | 0x42;
+        flags = gRendZFormat | 0x42;
         addr += strideOut * (pal != 0 ? 2 : 0);
     } else {
         sel = 0;
-        flags = lbl_805FB500 | 0x40;
+        flags = gRendPixelFormat | 0x40;
     }
     u32 top = a >> 24;
     u32 lo = flags & 7;

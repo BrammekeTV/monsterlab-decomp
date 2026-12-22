@@ -1,5 +1,5 @@
 // Per-frame step of an entity's children, and the prop's step that runs it (slot 0x74 of the prop
-// vtable lbl_80359180, called for every entity of a zone from WorldTick).
+// vtable gCompositeCharacterPartVtable, called for every entity of a zone from WorldTick).
 // Original addresses: 0x801B512C (entity base), 0x8006B9F4 (prop).
 #include "types.h"
 #include "engine/math.h"

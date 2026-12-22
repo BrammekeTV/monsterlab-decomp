@@ -28,7 +28,7 @@ extern s32   gConversationNameId;            // name id
 extern u8    gGameDbReleased;            // one-shot flag for the GameDb release
 extern u8* gSaveSystem;            // save block pointer
 extern f32   lbl_805FD2D4;            // float constant
-extern f32   lbl_805F8738;            // float global
+extern f32   gEventPopupTimeLeft;            // float global
 
 extern "C" {
 void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
@@ -177,7 +177,7 @@ void ConversationSignal(u32 a0, BOOL a1, BOOL a2) {
 // Shows the event popup: sets the popup float and plays its UI animation. The second text
 // argument (r4) passes through to UIText_SetString_TextID: from a script it is what the dispatcher left there.
 void ShowEventPopup(s32 /*r3: overwritten before use*/, u32 a1) {
-    lbl_805F8738 = lbl_805FD2D4;
+    gEventPopupTimeLeft = lbl_805FD2D4;
     UIText_SetString_TextID(0x1B191FC3, a1);
     UIElement_PlayUIAnim(0x24542991, 0x5C877396);
 }

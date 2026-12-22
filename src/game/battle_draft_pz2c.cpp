@@ -14,7 +14,7 @@ extern const char lbl_80386E80[];     // 0x80386E80 (string appended to the buff
 extern u16 gWiiDriverRingCounter;              // 0x805F9918 (ring counter)
 extern u8 gWiiDriverPacketRing[];             // 0x80536280 (ring buffer, 129 slots of 0x400 bytes)
 extern u8 gWiiDriverRingSync[];             // 0x80556A80 (sync object)
-extern u16 lbl_805FBB44;              // 0x805FBB44 (counter)
+extern u16 gWiiDriverPacketCount;              // 0x805FBB44 (counter)
 extern u8 gAudio[];                   // audio manager object
 extern u8 gSoundVoiceRecords[];             // 0x80559D78 (0x28-byte audio voice records)
 extern f32 lbl_806004F0;              // 0x806004F0 (lower volume bound)

@@ -51,7 +51,7 @@ u8*    HandleList_Reset(u8* p);                                            // 0x
 
 void   TaskList_Release(void* p);                                          // 0x801E7E28
 
-extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
+extern u8  gEntityVtable[];               // 0x80383D68 (vtable)
 
 extern "C" s32 gCurrentMemPool;                 // 0x805F95F8 (current allocation pool index, -1 = main heap)
 }
@@ -174,7 +174,7 @@ void  operator_delete(void* p);                                 // 0x801D426C
 
 extern f32 lbl_805FD240;          // float constant
 
-extern u8 lbl_80359038[];         // vtable / data block
+extern u8 gCompositeCharacterVtable[];         // vtable / data block
 
 extern "C" {
 u8*   Entity_Enemy_Construct(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
@@ -465,8 +465,8 @@ void Entity_CompositeCharacter_Construct(u8* arg0, s32 type, u8* rec, s32 reset)
     Entity_Enemy_Construct(arg0, type, rec, reset);
     XIBaseEntity_Construct(arg0 + 0xC48);
     u8* temp6 = *(u8**)(arg0 + 0x4);
-    *(u8**)(arg0 + 0x0) = (u8*)lbl_80359038;
-    *(u8**)(arg0 + 0xC48) = (u8*)lbl_80359038 + 0xDC;
+    *(u8**)(arg0 + 0x0) = (u8*)gCompositeCharacterVtable;
+    *(u8**)(arg0 + 0xC48) = (u8*)gCompositeCharacterVtable + 0xDC;
     *(s32*)(arg0 + 0xC4C) = 0;
     *(u8*)(arg0 + 0xC82) = 1;
     *(u8*)(arg0 + 0xC83) = 1;
@@ -961,7 +961,7 @@ void Entity_GetOrientationAxes(u8* arg0, f32* arg1, f32* arg2, f32* arg3) {
 // Constructor: sets the vtable, clears the +0x94/+0x98 words when a pool is selected, then attaches the
 // entity record `ent` at +0x4 (optionally resetting it to a unit transform in layer `layer`).
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
-    *(u8**)arg0 = lbl_80383D68;
+    *(u8**)arg0 = gEntityVtable;
     if (gCurrentMemPool != -1) {
         *(s32*)(arg0 + 0x94) = 0;
         *(s32*)(arg0 + 0x98) = 0;

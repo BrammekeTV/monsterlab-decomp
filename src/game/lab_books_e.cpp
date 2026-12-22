@@ -27,13 +27,13 @@ BOOL     LabTakeMaterial(u8* inv, s32 index, s32 kind, u32 amount); // 0x80219ED
 void     LabSetExperimentId(u8* lab, s32 id);       // 0x80218588
 void     fn_802186D0(u8* lab, s32 id);       // 0x802186D0
 void     LabSetExperimentIngredient(u8* lab, u8* entry);    // 0x802188A8
-void     fn_8011A04C(void);                  // 0x8011A04C
+void     IngredientSelection_Refresh(void);                  // 0x8011A04C
 u8*      fn_80116D00(u8* p, s32 del);        // 0x80116D00
 u8*      section_Delete(u8* p, s32 del);        // 0x80116C04
 void     BadgesBook_BadgeList_Generate(u8* p);                 // 0x8011CD18 (badge list rebuild)
 s32      BadgesBook_DoesBadgeExist(u8* p, s32 idx);        // 0x8011CF64 (1 if idx is inside the badge list)
 void     BadgesBook_IncRow(u8* p, s32 row);        // 0x8011CDD4 (row step, then tail call into 0x80116EF0)
-u32       BadgesBook_IsTextureAsyncLoaded(void);                 // 0x8011CD10 (ignores p, returns the byte flag at lbl_805FB2A8)
+u32       BadgesBook_IsTextureAsyncLoaded(void);                 // 0x8011CD10 (ignores p, returns the byte flag at gBadgesBookTextureLoaded)
 s32      DisciplineIndexFromHash(s32 a);                 // 0x8020E4E8 (maps a hash to 0..2, or -1)
 }
 
@@ -168,7 +168,7 @@ void IngredientSelection_Start(u8* p) {
     *(s32*)(gIngredientPickSecond + 0x0) = 1;
     *(u8*)((u8*)&lbl_805FB290) = 1;
     *(u8*)((u8*)&lbl_805FB291) = 0;
-    fn_8011A04C();
+    IngredientSelection_Refresh();
     if (gLab != 0) LabSetExperimentIngredient((u8*)gLab, p);
 }
 

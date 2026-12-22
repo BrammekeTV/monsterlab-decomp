@@ -43,7 +43,7 @@ extern s32 gLockDepth;                                        // 0x805FB9D8
 
 extern s32 lbl_805FB9AC;                                        // 0x805FB9AC
 
-extern s32 lbl_805F97F8;                                        // 0x805F97F8
+extern s32 gNetSendSequence;                                        // 0x805F97F8
 
 extern "C" {
 typedef s32 (*VFn_ret)(void*);
@@ -52,17 +52,17 @@ u32 Crc32Update(s32 seed, void* data, u32 len);
 
 u8* NetPacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);
 
-extern s32 lbl_804FB698[];
+extern s32 gNetAckSequences[];
 
 extern f32 gEventMgrTimeStep;
 
-extern s32 lbl_805FB990;
+extern s32 gNetAckCount;
 
-extern f32 lbl_805FB99C;
+extern f32 gNetTime;
 
-extern u32 lbl_805FB9E4;
+extern u32 gNetSendsThisSecond;
 
-extern s32 lbl_805FB9E8;
+extern s32 gNetSendSecondStart;
 }
 
 typedef s32 (*MovieFn0)(void*);
@@ -170,7 +170,7 @@ extern s32 gScreenTextX;            // 0x805FB628
 
 extern s32 gScreenTextY;            // 0x805FB62C
 
-extern s32 lbl_805FB63C;            // 0x805FB63C
+extern s32 gScreenTextLineHeight;            // 0x805FB63C
 
 extern u8* lbl_805FBA78;            // 0x805FBA78
 
@@ -269,13 +269,13 @@ u8*   NetPacketBuf_Next(u8* p, u8* q);                                     // 0x
 
 extern u8  gNetReceiveRing[];  // 0x804EC590 (received packet ring, same layout, +0 flag)
 
-extern s32 lbl_805F97FC;    // 0x805F97FC
+extern s32 gNetExpectedSequence;    // 0x805F97FC
 
-extern s32 lbl_805FB980;    // 0x805FB980
+extern s32 gNetPacketsReceived;    // 0x805FB980
 
 extern s32 lbl_805FB984;    // 0x805FB984
 
-extern s32 lbl_805FB988;    // 0x805FB988
+extern s32 gNetBytesReceived;    // 0x805FB988
 
 extern s32 lbl_805FB98C;    // 0x805FB98C
 
@@ -287,9 +287,9 @@ void   fn_801F5E44(void);                                         // 0x801F5E44
 
 extern u8   gNetFoundGames[];     // 0x804DD180
 
-extern f32  lbl_805F9820;       // 0x805F9820 (countdown float)
+extern f32  gNetMatchTimeLeft;       // 0x805F9820 (countdown float)
 
-extern u32  lbl_805FB96C;       // 0x805FB96C
+extern u32  gNetEmptyPacketsSkipped;       // 0x805FB96C
 
 extern s32  lbl_805FB978;       // 0x805FB978
 
@@ -590,8 +590,8 @@ void Net_Shutdown(void) {
         gNetActive = 0;
         lbl_805FB978 = 0;
         lbl_805FB97C = 0;
-        lbl_805FB96C = 0;
-        lbl_805F9820 = -1.0f;
+        gNetEmptyPacketsSkipped = 0;
+        gNetMatchTimeLeft = -1.0f;
         gNetThrottled = 0;
     }
     void* mv = gNetDriver;
@@ -677,7 +677,7 @@ void Net_PumpPackets(void) {
     gNetCurrentPacket = slot;
     if (slot != NULL) {
         NetPacketBuf_Reset(slot);
-        *(s32*)(gNetCurrentPacket + 4) = lbl_805F97F8;
+        *(s32*)(gNetCurrentPacket + 4) = gNetSendSequence;
         *(s32*)(gNetCurrentPacket + 0x14) = lbl_805FB9AC;
     }
     s32 m = gLockDepth - 1;
@@ -709,28 +709,28 @@ void Net_FlushPackets(void) {
 
     sent = 0;
     s32 timeStep = (s32)gEventMgrTimeStep;
-    if ((f32)(timeStep - lbl_805FB9E8) >= 1.0f) {
-        lbl_805FB9E4 = 0;
-        lbl_805FB9E8 = timeStep;
+    if ((f32)(timeStep - gNetSendSecondStart) >= 1.0f) {
+        gNetSendsThisSecond = 0;
+        gNetSendSecondStart = timeStep;
     }
 
-    if (lbl_805FB990 != 0 && lbl_805FB9E4 < 9u) {
+    if (gNetAckCount != 0 && gNetSendsThisSecond < 9u) {
         NetPacketBuf_Reset(buf);
-        s32* src = lbl_804FB698;
-        for (u32 i = 0; i < (u32)lbl_805FB990; i++) {
+        s32* src = gNetAckSequences;
+        for (u32 i = 0; i < (u32)gNetAckCount; i++) {
             u8* cmd = NetPacketBuf_Append(buf, 0x7E, 0, 0, 0, 0);
             if (cmd != NULL) *(s32*)(cmd + 0x4) = *src;
             src++;
         }
-        lbl_805FB990 = 0;
+        gNetAckCount = 0;
         *(u32*)(buf + 0x4) = 0;
         *(u32*)(buf + 0x0) = Crc32Update(0, buf + 0x18, *(u32*)(buf + 0x10) - 0x18);
         (*(MovieFnSend*)(*(u8**)gNetDriver + 0x18))(gNetDriver, buf, *(s32*)(buf + 0x10));
     }
 
-    while (cur != NULL && cur != gNetCurrentPacket && lbl_805FB9E4 < 9u) {
-        if ((lbl_805FB99C > 0.15f + *(f32*)(cur + 0x8) && sent < 3) || *(f32*)(cur + 0x8) < 0.0f) {
-            *(f32*)(cur + 0x8) = lbl_805FB99C;
+    while (cur != NULL && cur != gNetCurrentPacket && gNetSendsThisSecond < 9u) {
+        if ((gNetTime > 0.15f + *(f32*)(cur + 0x8) && sent < 3) || *(f32*)(cur + 0x8) < 0.0f) {
+            *(f32*)(cur + 0x8) = gNetTime;
             (*(MovieFnSend*)(*(u8**)gNetDriver + 0x18))(gNetDriver, cur, *(s32*)(cur + 0x10));
             sent++;
         }
@@ -753,7 +753,7 @@ void Net_FlushPackets(void) {
 
 // 0x801F43B0
 // Movie packet reader loop: reads packets from the player (virtual slot 0x1C), drops ring
-// entries the packet list has passed, tracks the sequence numbers (lbl_804FB698) and copies the
+// entries the packet list has passed, tracks the sequence numbers (gNetAckSequences) and copies the
 // packet for the current sequence into the movie packet ring. Runs while lbl_805FB998 is set.
 s32 Net_ReadPackets(void) {
     u8 pkt[0x400];
@@ -761,7 +761,7 @@ s32 Net_ReadPackets(void) {
     lbl_805FB998 = 1;
     while (lbl_805FB998 != 0) {
         lbl_805FB998 = 0;
-        if (gNetActive == 0 || gNetEnabled == 0 || (u32)lbl_805FB990 == 0x20 || gNetCurrentTarget == NULL) continue;
+        if (gNetActive == 0 || gNetEnabled == 0 || (u32)gNetAckCount == 0x20 || gNetCurrentTarget == NULL) continue;
         fn_801F5E4C(gNetPacketLock, 4);
         s32 tries = 2;
         while (tries > 0) {
@@ -801,21 +801,21 @@ s32 Net_ReadPackets(void) {
                     }
                     e = NetPacketBuf_Next(pkt, e);
                 }
-            } else if (seq < (u32)lbl_805F97FC) {
-                u32 idx = (u32)lbl_805FB990;
+            } else if (seq < (u32)gNetExpectedSequence) {
+                u32 idx = (u32)gNetAckCount;
                 s32 added;
                 if (idx < 8u) {
-                    lbl_804FB698[idx] = (s32)seq;
+                    gNetAckSequences[idx] = (s32)seq;
                     added = 1;
-                    lbl_805FB990 += 1;
+                    gNetAckCount += 1;
                 } else {
-                    if (seq > (u32)lbl_804FB698[idx]) lbl_804FB698[idx] = (s32)seq;
+                    if (seq > (u32)gNetAckSequences[idx]) gNetAckSequences[idx] = (s32)seq;
                     added = 0;
                 }
                 if (added == 0) break;
                 continue;
             }
-            if (seq == (u32)lbl_805F97FC) {
+            if (seq == (u32)gNetExpectedSequence) {
                 if (gNetCurrentTarget != NULL) {
                     u8* q = gNetReceiveRing;
                     s32 next = (*(s32*)(q + 0xC) + 1) % *(s32*)(q + 0x10);
@@ -832,19 +832,19 @@ s32 Net_ReadPackets(void) {
                         slot = RingSlot(q, *(s32*)(q + 0xC));
                     }
                     if (slot != NULL) {
-                        u32 idx = (u32)lbl_805FB990;
+                        u32 idx = (u32)gNetAckCount;
                         if (idx < 8u) {
-                            lbl_804FB698[idx] = (s32)seq;
-                            lbl_805FB990 += 1;
-                        } else if (seq > (u32)lbl_804FB698[idx]) {
-                            lbl_804FB698[idx] = (s32)seq;
+                            gNetAckSequences[idx] = (s32)seq;
+                            gNetAckCount += 1;
+                        } else if (seq > (u32)gNetAckSequences[idx]) {
+                            gNetAckSequences[idx] = (s32)seq;
                         }
                         memcpy(slot, pkt, 0x400);
-                        lbl_805F97FC = (s32)(seq + 1);
+                        gNetExpectedSequence = (s32)(seq + 1);
                     }
                 }
-                lbl_805FB980 += 1;
-                lbl_805FB988 += got;
+                gNetPacketsReceived += 1;
+                gNetBytesReceived += got;
             }
         }
         fn_801F5E48(gNetPacketLock, 4);
@@ -930,7 +930,7 @@ void Movie_DrawSubtitles(u8* arg0) {
         const char* text = Subtitles_GetLine(block, i);
         ScreenText_MeasureString(text, &spC, &sp8);
         s32 w = *(s32*)gScreenSize - spC;
-        gScreenTextY = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * lbl_805FB63C;
+        gScreenTextY = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * gScreenTextLineHeight;
         gScreenTextX = (w + (s32)((u32)w >> 31)) >> 1;
         ScreenText_Printf(lbl_805F98F8, text);
     }
@@ -1232,9 +1232,9 @@ u8     SCGetAspectRatio(void);                                     // 0x8026A9D8
 
 void   Net_HandleEvent(u8* p);                                               // 0x801F4E8C
 
-extern s32 lbl_805FB9D0;            // 0x805FB9D0
+extern s32 gNetDispatchHeld;            // 0x805FB9D0
 
-extern s32 lbl_805FB9D4;            // 0x805FB9D4
+extern s32 gNetDispatchResumeIndex;            // 0x805FB9D4
 }
 
 // Smallest power of two above v (v is not a power of two here): 1 << (32 - cntlzw(v)).
@@ -1255,11 +1255,11 @@ extern "C" {
 // Received packet pump: while the network is active and not locked, walks the ring of 1KB packet
 // blocks from head to tail; in each block, calls Net_HandleEvent on every entry of a stream type (ids
 // 0x6D..0x70) or belonging to the current owner (+0x14 == lbl_805FB9AC), resuming at the saved index
-// lbl_805FB9D4 after an interruption. Fully processed blocks are popped off the ring.
+// gNetDispatchResumeIndex after an interruption. Fully processed blocks are popped off the ring.
 void Net_DispatchPackets(void) {
     if (gNetActive == 0) return;
     if (gNetEnabled == 0) return;
-    if (lbl_805FB9D0 != 0) return;
+    if (gNetDispatchHeld != 0) return;
 
     if (gLockDepth == 0) fn_801F5E4C(gNetPacketLock, 5);
     gLockDepth++;
@@ -1286,10 +1286,10 @@ void Net_DispatchPackets(void) {
 
     while (blk != NULL) {
         u8* ent = NetPacketBuf_First(blk);
-        s32 resume = lbl_805FB9D4;
+        s32 resume = gNetDispatchResumeIndex;
         s32 count = 0;
         if (resume > 0) {
-            lbl_805FB9D4 = 0;
+            gNetDispatchResumeIndex = 0;
             count = resume;
             for (s32 i = 0; i < resume; i++) ent = NetPacketBuf_Next(blk, ent);
         }
@@ -1300,13 +1300,13 @@ void Net_DispatchPackets(void) {
             else if (*(s32*)(blk + 0x14) == lbl_805FB9AC) take = 1;
             if (take) Net_HandleEvent(ent);
             count++;
-            if (lbl_805FB9D0 != 0) {
-                lbl_805FB9D4 = count;
+            if (gNetDispatchHeld != 0) {
+                gNetDispatchResumeIndex = count;
                 break;
             }
             ent = NetPacketBuf_Next(blk, ent);
         }
-        s32 locked = lbl_805FB9D0;
+        s32 locked = gNetDispatchHeld;
         if (locked == 0) {
             s32 h = *(s32*)(ring + 0x8);
             if (*(s32*)(ring + 0xC) == h) {

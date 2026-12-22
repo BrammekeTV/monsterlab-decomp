@@ -587,7 +587,7 @@
 0x80156F70 ColorTable_FillRamp src/game/draft_miss143.cpp
 0x80157324 Palette_ConvertTables src/game/draft_miss143.cpp
 0x80058BE8 fn_80058BE8 src/game/draft_miss151.cpp
-0x801D8AD4 fn_801D8AD4 src/game/draft_miss151.cpp
+0x801D8AD4 Camera_GetFov src/game/draft_miss151.cpp
 - RenderCaptureLayers src/game/draft_miss152.cpp
 0x801588D8 ScreenCapture_SetupGX src/game/draft_miss152.cpp
 0x801598AC ScreenCapture_RenderLayers src/game/draft_miss152.cpp
@@ -794,7 +794,7 @@
 0x801E74AC TaskTable_Init src/game/draft_miss343.cpp
 0x8020B548 SoundVoiceRecord_Compare src/game/draft_miss343.cpp
 0x800DB9A4 GameCamera_Construct src/game/draft_miss344.cpp
-0x80122220 fn_80122220 src/game/draft_miss344.cpp
+0x80122220 PropBlasts_Init src/game/draft_miss344.cpp
 0x80133A84 ZoneLightAppend src/game/draft_miss344.cpp
 - PartsZoneEnd src/game/draft_miss345.cpp
 - SlotLimit src/game/draft_miss345.cpp
@@ -1199,7 +1199,7 @@
 - SlotAt src/game/draft_miss603.cpp
 0x8019B4E8 UIElement_RestoreDefaults src/game/draft_miss603.cpp
 0x801FCDE4 AudioSystem_ResetState src/game/draft_miss603.cpp
-0x8015A210 fn_8015A210 src/game/draft_miss61a.cpp
+0x8015A210 Image_GetLinearLevel src/game/draft_miss61a.cpp
 0x8016B5E0 fn_8016B5E0 src/game/draft_miss61a.cpp
 0x8016B724 ChunkReader_ReadTexture src/game/draft_miss61a.cpp
 0x80122A10 Game_RegisterHandle src/game/draft_miss61b.cpp
@@ -1238,8 +1238,8 @@
 0x8006F61C Entity_Static_Construct src/game/draft_miss8.cpp
 0x800D81AC ConversationHud_Tick src/game/draft_miss8.cpp
 0x800D8280 ConversationHud_ShowQuestGiver src/game/draft_miss8.cpp
-0x80148314 ParticlePool_Alloc src/game/draft_miss81.cpp
-0x8016B7AC fn_8016B7AC src/game/draft_miss81.cpp
+0x80148314 WiiInputHistories_Alloc src/game/draft_miss81.cpp
+0x8016B7AC SgStats_Clear src/game/draft_miss81.cpp
 - ClampByte src/game/draft_miss82.cpp
 0x80146C44 DvdStream_GetWindow src/game/draft_miss82.cpp
 0x801472A8 PadReg_ApplyUpdateList src/game/draft_miss82.cpp
@@ -1267,7 +1267,7 @@
 0x8019B6CC UIElement_Update src/game/draft_miss9.cpp
 0x801B94F8 InputButtonMask src/game/draft_miss9.cpp
 0x8017323C SgList_Append src/game/draft_miss91.cpp
-0x801762E8 fn_801762E8 src/game/draft_miss91.cpp
+0x801762E8 SgPassRecords_Create src/game/draft_miss91.cpp
 0x801842E0 fn_801842E0 src/game/draft_miss91.cpp
 0x80184314 RenderObjectWorld_AddModelEx src/game/draft_miss91.cpp
 0x80187DB8 UIAtlas_DrawAll src/game/draft_miss91.cpp
@@ -1452,7 +1452,7 @@
 0x8005535C Mtx34Copy src/game/small_8005c.cpp
 0x800557B4 Mtx43SetIdentity src/game/small_8005c.cpp
 - SetChildStateBits src/game/small_8006.cpp
-0x80062C40 fn_80062C40 src/game/small_8006.cpp
+0x80062C40 AiSteerPoints_StaticInit src/game/small_8006.cpp
 0x80062C80 Entity_Game_Construct src/game/small_8006.cpp
 0x800636BC Entity_Projectile_Construct src/game/small_8006.cpp
 0x800676E0 Vec3NormalizeGetLength src/game/small_8006.cpp
@@ -1485,7 +1485,7 @@
 0x80109BE0 IdNameRecord_Init src/game/small_8010.cpp
 0x8010AB70 GX_EnableCopyFilter src/game/small_8010.cpp
 0x80116CA8 book_Init src/game/small_8011.cpp
-0x801229D4 fn_801229D4 src/game/small_8012.cpp
+0x801229D4 PropBlasts_StaticInit src/game/small_8012.cpp
 0x80122B5C fn_80122B5C src/game/small_8012.cpp
 0x80122B9C fn_80122B9C src/game/small_8012.cpp
 0x801399AC CollectedTriangles_StaticInit src/game/small_8013.cpp
@@ -1514,7 +1514,7 @@
 0x8015E654 RendQueue_PushType1 src/game/small_8015.cpp
 0x801B42B4 MemStats_Reset src/game/small_801B.cpp
 0x802041B0 fn_802041B0 src/game/small_8020.cpp
-0x80204478 fn_80204478 src/game/small_8020.cpp
+0x80204478 Bink_UseAxSound src/game/small_8020.cpp
 0x8020637C fn_8020637C src/game/small_8020.cpp
 - ClampToRange src/game/small_8020b.cpp
 0x8020A958 fn_8020A958 src/game/small_8020b.cpp
@@ -1664,21 +1664,21 @@
 0x80146B18 DvdStream_ReadCallback src/leaf/auto_03_801467F8_text.cpp
 0x80146FB8 fn_80146FB8 src/leaf/auto_03_801467F8_text.cpp
 0x80147130 fn_80147130 src/leaf/auto_03_801467F8_text.cpp
-0x80147988 fn_80147988 src/leaf/auto_03_801467F8_text.cpp
-0x801483BC fn_801483BC src/leaf/auto_03_801467F8_text.cpp
+0x80147988 Pad_SetConnectCallback src/leaf/auto_03_801467F8_text.cpp
+0x801483BC WiiInputHistory_Get src/leaf/auto_03_801467F8_text.cpp
 0x801483CC WiiInputHistory_Construct src/leaf/auto_03_801467F8_text.cpp
 0x80148770 Rend_SetDepthFunc src/leaf/auto_03_801467F8_text.cpp
 0x8014879C Vec4SetOnes src/leaf/auto_03_801467F8_text.cpp
 0x801487B4 Vec4SetZero src/leaf/auto_03_801467F8_text.cpp
 0x80148D70 fn_80148D70 src/leaf/auto_03_801467F8_text.cpp
-0x80149094 fn_80149094 src/leaf/auto_03_801467F8_text.cpp
+0x80149094 Vec3SetUnitX src/leaf/auto_03_801467F8_text.cpp
 0x80149464 fn_80149464 src/leaf/auto_03_801467F8_text.cpp
 0x8014977C fn_8014977C src/leaf/auto_03_801467F8_text.cpp
 0x80149780 Rend_EnableColorAlphaWrite src/leaf/auto_03_801467F8_text.cpp
 0x801497AC fn_801497AC src/leaf/auto_03_801467F8_text.cpp
 0x8014DD74 RendSetCallbackA src/leaf/auto_03_801467F8_text.cpp
 0x8014DD7C RendSetCallbackB src/leaf/auto_03_801467F8_text.cpp
-0x8014E2D8 fn_8014E2D8 src/leaf/auto_03_801467F8_text.cpp
+0x8014E2D8 Rend_StopKeepingDLs src/leaf/auto_03_801467F8_text.cpp
 0x8014EACC fn_8014EACC src/leaf/auto_03_801467F8_text.cpp
 0x8015124C RendSetFlagA src/leaf/auto_03_801467F8_text.cpp
 0x80151258 SetRenderEnabled src/leaf/auto_03_801467F8_text.cpp
@@ -1706,7 +1706,7 @@
 0x8015FD0C Vec4Copy src/leaf/auto_03_80156AAC_text.cpp
 0x8015FD30 Vec4SetAll src/leaf/auto_03_80156AAC_text.cpp
 0x80160030 Vec4SumToScalar src/leaf/auto_03_80156AAC_text.cpp
-0x80162C1C fn_80162C1C src/leaf/auto_03_80160BD4_text.cpp
+0x80162C1C FrameFx_Init src/leaf/auto_03_80160BD4_text.cpp
 0x80169838 ParticleSystemFirst src/leaf/auto_03_80162D4C_text.cpp
 0x8016EB0C Vec3FromXY src/leaf/auto_03_8016E304_text.cpp
 0x8016EB24 ScalarNegate src/leaf/auto_03_8016E304_text.cpp
@@ -1803,7 +1803,7 @@
 0x801EE144 BumpPool_Construct src/leaf/auto_03_801E73E4_text.cpp
 0x801EFC74 fn_801EFC74 src/leaf/auto_03_801EFC74_text.cpp
 0x801EFC7C StringTableInit src/leaf/auto_03_801EFC74_text.cpp
-0x801F06FC fn_801F06FC src/leaf/auto_03_801EFC74_text.cpp
+0x801F06FC GetWorldParams src/leaf/auto_03_801EFC74_text.cpp
 0x801F525C Net_HasCurrentPacket src/leaf/auto_03_801EFC74_text.cpp
 0x801F5384 ScopedLockCtor src/leaf/auto_03_801EFC74_text.cpp
 0x801F5534 WorldIdleTick src/leaf/auto_03_801EFC74_text.cpp
@@ -1813,7 +1813,7 @@
 0x801FF908 Audio_SetSfxSuspended src/leaf/auto_03_801FCD9C_text.cpp
 0x8020415C fn_8020415C src/leaf/auto_03_8020415C_text.cpp
 0x8020418C fn_8020418C src/leaf/auto_03_8020415C_text.cpp
-0x802041F4 fn_802041F4 src/leaf/auto_03_8020415C_text.cpp
+0x802041F4 DiscRead_Callback src/leaf/auto_03_8020415C_text.cpp
 0x8020441C fn_8020441C src/leaf/auto_03_8020415C_text.cpp
 0x802044B8 fn_802044B8 src/leaf/auto_03_8020415C_text.cpp
 0x80207164 fn_80207164 src/leaf/auto_03_8020415C_text.cpp

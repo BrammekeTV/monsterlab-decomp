@@ -32,7 +32,7 @@ void* CharacterFind(s32 id);                          // 0x800E876C
 void  ControlsUnlock(void* player);                   // 0x8004CE44
 s32   fn_80214F50(u8* p);                             // 0x80214F50
 void  CombatHud_RefreshFighters(void);                              // 0x8004504C
-f32   fn_801D8AD4(u8* p);                             // 0x801D8AD4
+f32   Camera_GetFov(u8* p);                             // 0x801D8AD4
 void  fn_8010A374(void);                              // 0x8010A374
 void  Network_RegisterScriptNames(void);                              // 0x8010A28C
 void* fn_8010A578(s32 arg0);                              // 0x8010A578
@@ -151,9 +151,9 @@ void AttackSequence_RumbleAndRefreshHud(void) {
 }
 
 // 0x800F58C0
-// Stores the field of view returned by fn_801D8AD4 for the camera block into the game state at +0x20.
+// Stores the field of view returned by Camera_GetFov for the camera block into the game state at +0x20.
 void StoreFOV(void) {
-    f32 fov = fn_801D8AD4(gCamera);
+    f32 fov = Camera_GetFov(gCamera);
     *(f32*)(gGame + 0x20) = fov;
 }
 

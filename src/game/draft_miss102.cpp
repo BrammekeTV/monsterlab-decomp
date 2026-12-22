@@ -24,14 +24,14 @@ extern void* gLab;                                              // 0x805FBBC8
 extern u8 gIngredientPickFirst[];                                       // 0x803E6B28 (list entry record: +0 kind, +4 index)
 extern u8 gIngredientPickSecond[];                                       // 0x803E6B34 (list entry record: +0 kind, +4 index)
 extern u16 lbl_805FB268;                                        // 0x805FB268
-extern s32 lbl_805F8F24;                                        // 0x805F8F24
-extern s32 lbl_805FB26C;                                        // 0x805FB26C
-extern s32 lbl_805FB270;                                        // 0x805FB270
-extern s32 lbl_805FB274;                                        // 0x805FB274
+extern s32 gIngredientExperimentGrade;                                        // 0x805F8F24
+extern s32 gIngredientKeyTextId;                                        // 0x805FB26C
+extern s32 gIngredientSecondaryTextId;                                        // 0x805FB270
+extern s32 gIngredientPartTextId;                                        // 0x805FB274
 extern s32 lbl_805FB278;                                        // 0x805FB278
-extern s32 lbl_805FB27C;                                        // 0x805FB27C
-extern s32 lbl_805FB280;                                        // 0x805FB280
-extern void* lbl_805FB284;                                      // 0x805FB284
+extern s32 gIngredientKeyIcon;                                        // 0x805FB27C
+extern s32 gIngredientSecondaryIcon;                                        // 0x805FB280
+extern void* gIngredientPartIcon;                                      // 0x805FB284
 extern s32 lbl_805FB288;                                        // 0x805FB288
 extern u8* gSaveSystem;                                        // 0x805FBBE0 (save block pointer)
 
@@ -40,16 +40,16 @@ extern "C" {
 // 0x8011A04C
 // Rebuilds the lab info-panel state for the selected list entries (a part at gIngredientPickFirst and
 // an experiment at gIngredientPickSecond): name text ids, icons, grade, quality percentage, tier text.
-void fn_8011A04C(void) {
+void IngredientSelection_Refresh(void) {
     lbl_805FB268 = 0;
-    lbl_805F8F24 = -1;
-    lbl_805FB26C = 0;
-    lbl_805FB270 = 0;
-    lbl_805FB274 = 0;
+    gIngredientExperimentGrade = -1;
+    gIngredientKeyTextId = 0;
+    gIngredientSecondaryTextId = 0;
+    gIngredientPartTextId = 0;
     lbl_805FB278 = 0;
-    lbl_805FB27C = 0;
-    lbl_805FB280 = 0;
-    lbl_805FB284 = NULL;
+    gIngredientKeyIcon = 0;
+    gIngredientSecondaryIcon = 0;
+    gIngredientPartIcon = NULL;
     lbl_805FB288 = 0;
     s32 idxA = *(s32*)(gIngredientPickFirst + 4);
     if (idxA != -1 && *(s32*)(gIngredientPickSecond + 4) != -1) {
@@ -58,10 +58,10 @@ void fn_8011A04C(void) {
         u32 part = *(u32*)((u8*)gLab + 0x58);
         u8* ea = *(u8**)(data + 0x4F00) + idxA * 0x10;
         u8* eb = *(u8**)(data + 0x5328) + idxB * 0x18;
-        lbl_805FB26C = TextIdFromHash(*(u32*)(ea + 4));
-        lbl_805FB270 = TextIdFromHash(*(u32*)(eb + 4));
-        lbl_805FB27C = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickFirst);  // lint:ok 32-bit slot
-        lbl_805FB280 = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickSecond);  // lint:ok 32-bit slot
+        gIngredientKeyTextId = TextIdFromHash(*(u32*)(ea + 4));
+        gIngredientSecondaryTextId = TextIdFromHash(*(u32*)(eb + 4));
+        gIngredientKeyIcon = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickFirst);  // lint:ok 32-bit slot
+        gIngredientSecondaryIcon = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickSecond);  // lint:ok 32-bit slot
         u8* ep = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
         PartDef def;
         PartDbGetDef(&def, gGameDb, *(s32*)(ep + 0x20));
@@ -74,29 +74,29 @@ void fn_8011A04C(void) {
         pct[3] = *(s16*)def.unk48;
         s16 pv = pct[ti];
         lbl_805FB268 = (u16)(((s8)def.unk4C[0] * pv) / 100);
-        lbl_805F8F24 = LabExperimentGrade((u8*)gLab);
+        gIngredientExperimentGrade = LabExperimentGrade((u8*)gLab);
         if (SavePartTierSeen(gSaveSystem, part, tierRaw) != 0) {
             u32 names[4];
             names[0] = def.tierName[0];
             names[1] = def.tierName[1];
             names[2] = def.tierName[2];
             names[3] = def.tierName[3];
-            lbl_805FB274 = TextIdFromHash(names[ti]);
-            lbl_805FB284 = LabUI_GetPartIconTexture(&def, 0);
+            gIngredientPartTextId = TextIdFromHash(names[ti]);
+            gIngredientPartIcon = LabUI_GetPartIconTexture(&def, 0);
         }
         EntryComputeRequiredRank((u8*)gLab);
         return;
     }
     if (idxA != -1) {
         u8* ea = *(u8**)(gGameDb->data + 0x4F00) + idxA * 0x10;
-        lbl_805FB26C = TextIdFromHash(*(u32*)(ea + 4));
-        lbl_805FB27C = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickFirst);  // lint:ok 32-bit slot
+        gIngredientKeyTextId = TextIdFromHash(*(u32*)(ea + 4));
+        gIngredientKeyIcon = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickFirst);  // lint:ok 32-bit slot
         return;
     }
     if (*(s32*)(gIngredientPickSecond + 4) != -1) {
         u8* eb = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(gIngredientPickSecond + 4) * 0x18;
-        lbl_805FB270 = TextIdFromHash(*(u32*)(eb + 4));
-        lbl_805FB280 = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickSecond);  // lint:ok 32-bit slot
+        gIngredientSecondaryTextId = TextIdFromHash(*(u32*)(eb + 4));
+        gIngredientSecondaryIcon = (s32)(intptr_t)InventoryIcon_Lookup(gIngredientPickSecond);  // lint:ok 32-bit slot
     }
 }
 

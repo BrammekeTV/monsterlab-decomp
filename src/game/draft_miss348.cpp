@@ -20,7 +20,7 @@ extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (audio stream state)
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (voice slot table, 0x114 bytes each)
 
 extern u8  lbl_805F98C0;            // 0x805F98C0
-extern u8  lbl_805F98C1;            // 0x805F98C1
+extern u8  gMusicStreamFromDisc;            // 0x805F98C1
 extern f32 gMasterVolume;            // 0x805F98C4
 extern f32 gSfxVolumeScale;            // 0x805F98C8
 
@@ -34,8 +34,8 @@ extern s32 lbl_805FBAAC;            // 0x805FBAAC
 extern u8  lbl_805FBAD5;            // 0x805FBAD5
 extern s32 gAudioBusy;            // 0x805FBAE0 (critical-section flag)
 extern f32 lbl_805FBAE8;            // 0x805FBAE8
-extern f32 lbl_805FBAEC;            // 0x805FBAEC
-extern f32 lbl_805FBAF0;            // 0x805FBAF0
+extern f32 gMusicDuckSavedSfxScale;            // 0x805FBAEC
+extern f32 gMusicDuckSavedMasterVolume;            // 0x805FBAF0
 extern f32 lbl_805FBAF4;            // 0x805FBAF4
 extern s32 gMusicDuckActive;            // 0x805FBAF8
 extern s32 lbl_805FBAFC;            // 0x805FBAFC
@@ -102,21 +102,21 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
     switch (gMusicDuckActive) {
     case 0:
         if (active != 0) {
-            lbl_805FBAEC = gSfxVolumeScale;
-            lbl_805FBAF0 = gMasterVolume;
+            gMusicDuckSavedSfxScale = gSfxVolumeScale;
+            gMusicDuckSavedMasterVolume = gMasterVolume;
             lbl_805FBAF4 = lbl_805F98D4;
             lbl_805FBAE8 = 0.5f;
             gMusicDuckActive = 1;
         }
         break;
     case 1: {
-        f32 a = lbl_805FBAEC;
+        f32 a = gMusicDuckSavedSfxScale;
         f32 k = lbl_805F996C;
         f32 t = lbl_805FBAE8 - farg1;
         lbl_805FBAE8 = t;
         f32 u = (t - 0.5f) / -0.5f;
         f32 f1 = FadeLerp(a, a * k, u);
-        f32 b = lbl_805FBAF0;
+        f32 b = gMusicDuckSavedMasterVolume;
         f32 f30 = FadeLerp(b, b * lbl_805F996C, u);
         f32 c = lbl_805FBAF4;
         f32 f31 = FadeLerp(c, c * lbl_805F996C, u);
@@ -140,12 +140,12 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         }
         break;
     case 3: {
-        f32 a = lbl_805FBAEC;
+        f32 a = gMusicDuckSavedSfxScale;
         f32 t = lbl_805FBAE8 - farg1;
         lbl_805FBAE8 = t;
         f32 u = (t - 1.5f) / -1.5f;
         f32 f1 = FadeLerp(a * lbl_805F996C, a, u);
-        f32 b = lbl_805FBAF0;
+        f32 b = gMusicDuckSavedMasterVolume;
         f32 f30 = FadeLerp(b * lbl_805F996C, b, u);
         f32 c = lbl_805FBAF4;
         f32 f31 = FadeLerp(c * lbl_805F996C, c, u);
@@ -169,7 +169,7 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
     if ((s8)*(u8*)(arg0 + 0x29) == 0 && (s8)*(u8*)(arg0 + 0x28) != 0) {
         s32 ready;
         if (lbl_805F98C0 != 0) {
-            if (lbl_805F98C1 != 0) {
+            if (gMusicStreamFromDisc != 0) {
                 if (*(s32*)(gMusicStreamBlocks + 0xBC) != 0) {
                     ready = 0;
                     if (*(s32*)(gMusicStreamBlocks + 0x34) != 0 && *(s32*)(gMusicStreamBlocks + 0x70) != 0) ready = 1;

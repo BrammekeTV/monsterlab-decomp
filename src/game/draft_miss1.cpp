@@ -33,7 +33,7 @@ extern ScriptFunc gScriptFuncs[];    // 0x80484230
 
 extern u8   gMainHeap[];          // 0x8047CAC0 (main heap; second heap at +0x394)
 
-extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
+extern s32  gEventPacketSizes[];          // 0x80386064 table (read at idx - 0x5F)
 extern s32  gEventFallbackScriptIndex;            // script function index for the fallback call
 
 extern u8   sMemPoolObj[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
@@ -193,7 +193,7 @@ void* EventPost(s32 id, void* sender) {
     if (gNetCurrentPacket == NULL) return NULL;
     s32 size;
     if ((u32)id >= 0x5F && (u32)id <= 0x7F) {
-        size = lbl_80386064[id - 0x5F];
+        size = gEventPacketSizes[id - 0x5F];
     } else {
         ScriptFunc* f = &gScriptFuncs[gEventFallbackScriptIndex];
         size = ((s32 (*)(s32, ScriptFunc*))f->fn)(id, f);

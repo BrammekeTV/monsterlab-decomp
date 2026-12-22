@@ -5,7 +5,7 @@
 
 #include "types.h"
 
-extern "C" s32  lbl_805FAE8C;               // 0x805FAE8C (quit-to-menu flag)
+extern "C" s32  gQuitToMainMenuRequested;               // 0x805FAE8C (quit-to-menu flag)
 
 extern "C" {
 #include "game/script_callbacks.h"
@@ -17,7 +17,7 @@ extern "C" {
 // 0x8000CDE8
 // Flags that the game should quit to the main menu.
 void GameFlowQuitToMainMenu(void) {
-    lbl_805FAE8C = 1;
+    gQuitToMainMenuRequested = 1;
 }
 
 // 0x801DDD64

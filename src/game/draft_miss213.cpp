@@ -70,7 +70,7 @@ extern u8 gLightFogSettings[];
 
 extern s8 lbl_805FB210;
 extern "C" s32 gCurrentMemPool;
-extern u8 lbl_805FB2F3;
+extern u8 gWorldDrawEnabled;
 extern "C++" u8 sWorldReady;       // 0x805FB2F0
 extern "C++" u8 sReadyPending;     // 0x805FB2F1 (static in world_update.cpp)
 extern "C++" u8 sReadyRequested;   // 0x805FB2F2 (static in world_update.cpp)
@@ -304,7 +304,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
         sWorldReady = 0;
         sReadyPending = 0;
         sReadyRequested = 0;
-        lbl_805FB2F3 = 0;
+        gWorldDrawEnabled = 0;
         sWorldSuspended = 0;
         sLoadFrames = 0;
         if (*(u8*)(self + 0x110) == 0) WorldResetQueues(self);

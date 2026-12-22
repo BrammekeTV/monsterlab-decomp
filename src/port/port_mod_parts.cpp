@@ -30,7 +30,7 @@
 #include "game/part.h"
 
 extern "C" {
-u8*  fn_801F06FC(void);                                            // 0x801F06FC: the world's parameter block; **(+8) is the level header
+u8*  GetWorldParams(void);                                            // 0x801F06FC: the world's parameter block; **(+8) is the level header
 u32  StringHash(const char* s);                                    // 0x80347E68 table: CRC-32 of the upper-cased name
 s32  RoundGetAttacker(void* round);                                // 0x80214F48
 extern u8* gBattle;                                                 // 0x805FBBB8
@@ -444,7 +444,7 @@ BOOL InMemory(const void* p, u32 size) {
 
 // The level's part list: {users, name hash, object, zone} by pointer, at +0x44 of the level header, count at +0x48.
 void AddToList(Pack& p, int pi) {
-    u8* params = fn_801F06FC();
+    u8* params = GetWorldParams();
     u8** pp = params ? *(u8***)(params + 8) : NULL;
     u8* level = pp && InMemory(pp, 4) ? *pp : NULL;
     if (!level || !InMemory(level, 0x4C)) return;

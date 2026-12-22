@@ -42,7 +42,7 @@ extern u8   gSgDrawQueue[];      // 0x80412B20
 extern u8   gCamera[];      // 0x8047C640 (camera)
 extern u8   lbl_805F9000;        // 0x805F9000
 extern u8   gGXCopyFilter;        // 0x805F9212 (copy filter value)
-extern f32  lbl_805FB320;        // 0x805FB320
+extern f32  gZoneLightWeightTotal;        // 0x805FB320
 extern u32  gZoneLightCount;        // 0x805FB324
 extern u8   lbl_805FB328;        // 0x805FB328
 extern u8   gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
@@ -166,7 +166,7 @@ void fn_80133E60(u8* arg0) {
 
     Camera_RestoreSavedAspect();
     gZoneLightCount = 0;
-    lbl_805FB320 = 0.0f;
+    gZoneLightWeightTotal = 0.0f;
     // Find the first zone for which ZoneLightAppend reports 0 (it fills the gZoneLightTable tables).
     for (s32 i = 0; i <= *(s32*)(*(u8**)gWorldState + 0x4); i++) {
         if (ZoneLightAppend(*(u8**)(*(u8**)gWorldState + 0x1A4) + i * gZoneResourceSize, 0) == 0) break;
@@ -189,7 +189,7 @@ void fn_80133E60(u8* arg0) {
     u8* tbl6C = *(u8**)(gZoneLightTable + 0x6C);
     u8* tbl84 = *(u8**)(gZoneLightTable + 0x84);
     u8* tbl9C = *(u8**)(gZoneLightTable + 0x9C);
-    f32 total = lbl_805FB320;
+    f32 total = gZoneLightWeightTotal;
     u32 count = gZoneLightCount;
     for (u32 i = 0; i < count; i++) {
         f32 w;

@@ -54,7 +54,7 @@ void ChangeVacuumAnim(void) {
 }
 
 // 0x80031114
-s32 fn_80031114(u8* arg0, f32* arg1) {
+s32 PointInPolygon(u8* arg0, f32* arg1) {
     // Even-odd point-in-polygon test: arg0 is {verts, count}, verts are (x, y) pairs.
     s32 count = *(s32*)(arg0 + 0x4);
     u8* verts = *(u8**)arg0;

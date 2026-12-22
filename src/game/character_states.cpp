@@ -750,7 +750,7 @@ void  NunchukUpdate(void* nunchuk);                              // 0x80122BD8
 void  NunchukGetStick(void* nunchuk, Vec3* out, f32* deadzone);  // 0x80122E2C
 void  MtxMultVec(const Mtx m, const Vec3* in, Vec3* out);       // 0x801243B8
 }
-extern u8 lbl_805FB1A4[];          // [1] != 0: stick input disabled
+extern u8 gCameraControlFlags[];          // [1] != 0: stick input disabled
 
 #define PAD_LEFT  0x1
 #define PAD_RIGHT 0x2
@@ -799,7 +799,7 @@ BOOL target_node_selected(ScriptCtx* ctx) {
     ((GetViewMtxFn)(*(void***)cam)[0x38 / 4])(cam, view);
 
     Vec3 stick = { 0.0f, 0.0f, 0.0f };
-    if (!lbl_805FB1A4[1]) {
+    if (!gCameraControlFlags[1]) {
         StickRead(chan * 16 + 14, &stick.x, &stick.y);
         if (stick.x > -0.1f && stick.x < 0.1f) stick.x = 0.0f;
         if (stick.y > -0.1f && stick.y < 0.1f) stick.y = 0.0f;
@@ -848,7 +848,7 @@ BOOL target_node_changed(ScriptCtx* ctx) {
 
     Vec3 stick = { 0.0f, 0.0f, 0.0f };
     f32 deadzone = 0.8f;
-    if (!lbl_805FB1A4[1]) {
+    if (!gCameraControlFlags[1]) {
         NunchukUpdate(gScriptCtx + 0x20);
         NunchukGetStick(gScriptCtx + 0x20, &stick, &deadzone);
     }

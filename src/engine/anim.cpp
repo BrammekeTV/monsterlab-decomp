@@ -81,7 +81,7 @@ s32    TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 
 f32    fn_8018C044(u8* anim, f32 fps);                            // 0x8018C044
 
-u32    fn_8018C8CC(u8* anim);                                     // 0x8018C8CC
+u32    AnimRecord_IsCurrentFrame(u8* anim);                                     // 0x8018C8CC
 
 void AnimTrack_Sample(u8* a);  // 0x8016A788
 
@@ -917,7 +917,7 @@ s32 AnimRecord_IsInFrameWindow(u8* rec, u8* anim) {
     if (((*(u32*)(rec + 4) >> 27) & 0xf) != 0) {
         if (TriggerDoAction(rec + 4, NULL, NULL) == 0) return 0;
     }
-    if (fn_8018C8CC(anim) == 0) return 0;
+    if (AnimRecord_IsCurrentFrame(anim) == 0) return 0;
     f32 cur = AnimGetFrame(anim, 1.0f);
     f32 span = *(f32*)(rec + 0xc) - *(f32*)(rec + 0x8);
     if (span > -0.0001f && span < 0.0001f) {
@@ -1700,7 +1700,7 @@ void fn_8018C508(u8* o, f32 dt) {
 
 // 1 when the object's id at +0xBC is the current one.
 // 0x8018C8CC
-extern "C" u32 fn_8018C8CC(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 0xBC); }
+extern "C" u32 AnimRecord_IsCurrentFrame(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 0xBC); }
 
 // 0x8018A3E4
 extern "C" void fn_8018A3E4(s32 a3) {

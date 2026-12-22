@@ -1244,7 +1244,7 @@ extern "C" {
 s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
 
 
-extern u8        lbl_805FB6B0;
+extern u8        gOverlayAlphaBounceStopped;
 
 extern u32       lbl_806010F8;
 
@@ -1277,9 +1277,9 @@ void BounceOverlayAlphaTask_Init(void* anim, s32 mode, f32 rate) {
     *(void**)(obj + 0x6C) = (void*)BounceOverlayAlphaTask_UpdateThunk;
     *(f32*)(obj + 0x0) = scaled;
     *(s32*)(obj + 0x10) = mode;
-    if (lbl_805FB6B0 == 0) {
+    if (gOverlayAlphaBounceStopped == 0) {
         lbl_806010F8 = StringHash(lbl_80383E20);
-        lbl_805FB6B0 = 1;
+        gOverlayAlphaBounceStopped = 1;
     }
     *(u32*)(obj + 0x64) = lbl_806010F8;
 }

@@ -138,7 +138,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   (`PortGfxStart(FALSE)`), so textures, TEV, light channels, blending and the player's graphics settings are the
   game's. The tool sets what the engine's frame would: camera, viewport, scissor, clear, the SDK's `GXInit`
   register defaults the port's `GXInit` leaves out (alpha compare, swap tables, identity texture and post
-  matrices), each pass's state record sent whole (`fn_8017B9BC`), and the game's light rig (`fn_8017514C`: light 4 white,
+  matrices), each pass's state record sent whole (`Rend_SendPassState`), and the game's light rig (`fn_8017514C`: light 4 white,
   turned to the camera by a part's material from the item's +0xA4 as on the constructor, lights 5-7). A
   `.part`'s draws of light go through port_mod_parts.cpp as in the game. Untick it for the flat debug view (first
   texture, lit from the camera, wireframe; `PORT_MODTOOL_FLAT=1` starts there). The flat view is mirrored (it is

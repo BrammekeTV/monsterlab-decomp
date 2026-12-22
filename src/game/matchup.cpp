@@ -353,7 +353,7 @@ extern s32  lbl_805FB3AC;          // 0x805FB3AC
 
 extern s8   lbl_805FB390;          // 0x805FB390
 
-extern s32  lbl_805FB394;          // 0x805FB394
+extern s32  gInspectOpponentHideDelay;          // 0x805FB394
 
 
 
@@ -403,7 +403,7 @@ BOOL  StatusFlags_Test(s32 flags);                                         // 0x
 
 extern f32     gMatchupCleanupTimer;        // 0x805FB424
 
-extern f32     lbl_805FB428;        // 0x805FB428
+extern f32     gInviteTimeLeft;        // 0x805FB428
 
 extern f32     gFrameTime;        // 0x805FB918 (frame time step)
 
@@ -434,7 +434,7 @@ typedef void (*ObjIntFn)(u8*, s32);
 extern "C" {
 s32    Creatures_GetSelectedIndex(void);                                            // 0x801138F8
 
-extern s32  lbl_805F90A0;                  // 0x805F90A0
+extern s32  gSelectedMPMonster;                  // 0x805F90A0
 }
 
 struct StringTable {
@@ -575,11 +575,11 @@ extern char gMonsterNameText[];             // 0x803F2210 (monster name text buf
 
 extern u8 gMatchupMonsterPreset[];               // 0x803F2250 (matchup monster preset copy, 0x45 bytes)
 
-extern f32 lbl_805F90A4;                // 0x805F90A4
+extern f32 gMonsterSelectPreviewX;                // 0x805F90A4
 
-extern f32 lbl_805F90A8;                // 0x805F90A8
+extern f32 gMonsterSelectPreviewY;                // 0x805F90A8
 
-extern f32 lbl_805F90AC;                // 0x805F90AC
+extern f32 gMonsterSelectPreviewZ;                // 0x805F90AC
 
 extern u8 lbl_805FB3B4;                 // 0x805FB3B4
 
@@ -587,15 +587,15 @@ extern u8 sMatchupRemoteReady;                 // 0x805FB3B5
 
 extern u8 gMatchupRemotePartsReceived;                 // 0x805FB3DC
 
-extern u8 lbl_805FB3DD;                 // 0x805FB3DD
+extern u8 gCreaturePreviewActive;                 // 0x805FB3DD
 
 extern u8 sMatchupNamesShown;                 // 0x805FB3DE
 
 extern f32 gSelectedMonsterHealth;                // 0x805FB3F0 (selected monster health)
 
-extern f32 lbl_805FB3F4;                // 0x805FB3F4 (energy)
+extern f32 gMyMonsterEnergy;                // 0x805FB3F4 (energy)
 
-extern f32 lbl_805FB3F8;                // 0x805FB3F8 (attack)
+extern f32 gMyMonsterAttack;                // 0x805FB3F8 (attack)
 
 extern f32 gSelectedMonsterDefense;                // 0x805FB3FC (defense)
 
@@ -609,7 +609,7 @@ extern const f32 lbl_80346008[];        // 0x80346008 (3 floats: 0, 0, -0.2)
 extern u8          lbl_803F2298[];            // 0x803F2298 (empty text)
 
 extern "C" {
-void   fn_801420EC(void);                                             // 0x801420EC
+void   NetError_Init(void);                                             // 0x801420EC
 
 extern s32     gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
 
@@ -811,7 +811,7 @@ void InspectOpponentInit(void) {
 
     if (AlertGetLastError() != 0x7B89ED91U) {
         lbl_805FB390 = 0;
-        lbl_805FB394 = 0;
+        gInspectOpponentHideDelay = 0;
         set = ScreenSetsCurrent(gScreenSets);
         if (set != NULL) {
             w = ScreenSetFindWidget(set, 0xFEE5B157U);
@@ -875,10 +875,10 @@ void InspectOpponentUpdate(void) {
             *(f32*)(el + 0x6C) = pos[1];
             *(f32*)(el + 0x70) = pos[2];
             (*(Fn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
-            if (!(*(s32*)(el + 0x64) & 2) && lbl_805FB394 == 0) lbl_805FB394 = 3;
-            if (lbl_805FB394 > 0) {
-                lbl_805FB394 = lbl_805FB394 - 1;
-                if (lbl_805FB394 == 0) {
+            if (!(*(s32*)(el + 0x64) & 2) && gInspectOpponentHideDelay == 0) gInspectOpponentHideDelay = 3;
+            if (gInspectOpponentHideDelay > 0) {
+                gInspectOpponentHideDelay = gInspectOpponentHideDelay - 1;
+                if (gInspectOpponentHideDelay == 0) {
                     UIElement_SetVisibleFlag(0x379F79BDu, 0);
                     (*(Fn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
                 }
@@ -921,7 +921,7 @@ void MatchupPreInit(void) {
     lbl_805FB3B4 = 0;
     sMatchupRemoteReady = 0;
     gMatchupRemotePartsReceived = 0;
-    lbl_805FB3DD = 0;
+    gCreaturePreviewActive = 0;
     sMatchupNamesShown = 0;
     (*(s32*)&gMatchupRemoteCharacter) = 0;
     lbl_805FB3E0 = 0;
@@ -1165,21 +1165,21 @@ void MonsterSelectInit(void) {
     if ((u32)AlertGetLastError() == 0x13E20C39u) return;
     gMonsterSelectHideCountdown = 0;
     gSelectedMonsterHealth = 0.0f;
-    lbl_805FB3F4 = 0.0f;
-    lbl_805FB3F8 = 0.0f;
+    gMyMonsterEnergy = 0.0f;
+    gMyMonsterAttack = 0.0f;
     gSelectedMonsterDefense = 0.0f;
     gMonsterNameText[0] = 0;
-    if (WeArePostMatchupScreen() == 0) lbl_805F90A0 = -1;
+    if (WeArePostMatchupScreen() == 0) gSelectedMPMonster = -1;
 
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         void* root = ScreenSetFindWidget(set, 0x2C434515u);
         if (root != NULL) {
             u8* preview = (u8*)UIWidgetFindChild(root, 0x60B15D91u);
-            if (preview != NULL && lbl_805F90A4 == -1.0f && lbl_805F90A8 == -1.0f && lbl_805F90AC == -1.0f) {
-                lbl_805F90A4 = *(f32*)(preview + 0x68);
-                lbl_805F90A8 = *(f32*)(preview + 0x6C);
-                lbl_805F90AC = *(f32*)(preview + 0x70);
+            if (preview != NULL && gMonsterSelectPreviewX == -1.0f && gMonsterSelectPreviewY == -1.0f && gMonsterSelectPreviewZ == -1.0f) {
+                gMonsterSelectPreviewX = *(f32*)(preview + 0x68);
+                gMonsterSelectPreviewY = *(f32*)(preview + 0x6C);
+                gMonsterSelectPreviewZ = *(f32*)(preview + 0x70);
             }
             void* bar = UIWidgetFindChild(root, 0x3E22E495u);  // "Health"
             if (bar != NULL) {
@@ -1188,13 +1188,13 @@ void MonsterSelectInit(void) {
             }
             bar = UIWidgetFindChild(root, 0x67E9BE17u);  // "energy"
             if (bar != NULL) {
-                lbl_805FB3F4 = Creatures_GetCurrentEnergy();
-                UISetProgress(bar, lbl_805FB3F4);
+                gMyMonsterEnergy = Creatures_GetCurrentEnergy();
+                UISetProgress(bar, gMyMonsterEnergy);
             }
             bar = UIWidgetFindChild(root, 0xB738EABDu);  // "attack"
             if (bar != NULL) {
-                lbl_805FB3F8 = Creatures_GetCurrentAttack();
-                UISetProgress(bar, lbl_805FB3F8);
+                gMyMonsterAttack = Creatures_GetCurrentAttack();
+                UISetProgress(bar, gMyMonsterAttack);
             }
             bar = UIWidgetFindChild(root, 0xE4E00B6Fu);  // "Defense"
             if (bar != NULL) {
@@ -1238,13 +1238,13 @@ void MonsterSelectUpdate(void) {
     u8* preview = (u8*)UIWidgetFindChild(root, 0x60B15D91u);
     if (preview == NULL) return;
 
-    if (lbl_805F90A4 == -1.0f) {
-        lbl_805F90A4 = *(f32*)(preview + 0x68);
-        lbl_805F90A8 = *(f32*)(preview + 0x6C);
-        lbl_805F90AC = *(f32*)(preview + 0x70);
+    if (gMonsterSelectPreviewX == -1.0f) {
+        gMonsterSelectPreviewX = *(f32*)(preview + 0x68);
+        gMonsterSelectPreviewY = *(f32*)(preview + 0x6C);
+        gMonsterSelectPreviewZ = *(f32*)(preview + 0x70);
     }
     UIEntity_SwapEntity(preview, CharacterFind((s32)0xA9638202u));
-    f32 pos[3] = { lbl_805F90A4, lbl_805F90A8, lbl_805F90AC };
+    f32 pos[3] = { gMonsterSelectPreviewX, gMonsterSelectPreviewY, gMonsterSelectPreviewZ };
     void* anim = EntityHandle_Resolve(preview + 0x140, 0);
     if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
         pos[0] += lbl_80346008[0];
@@ -1267,15 +1267,15 @@ void MonsterSelectUpdate(void) {
 }
 
 // 0x8013EA68
-// Script callback: true when the current lab selection equals lbl_805F90A0.
+// Script callback: true when the current lab selection equals gSelectedMPMonster.
 ScriptValue CurrentlySelected(void) {
-    return Creatures_GetSelectedIndex() == lbl_805F90A0;
+    return Creatures_GetSelectedIndex() == gSelectedMPMonster;
 }
 
 // 0x8013EA98
-// Switches the current MP monster to lbl_805F90A0 when it differs from Creatures_GetSelectedIndex().
+// Switches the current MP monster to gSelectedMPMonster when it differs from Creatures_GetSelectedIndex().
 void SetCurrentMPMonster(void) {
-    s32 idx = lbl_805F90A0;
+    s32 idx = gSelectedMPMonster;
     if (idx != Creatures_GetSelectedIndex()) {
         LabBooks_SelectCreature(idx);
     }
@@ -1433,10 +1433,10 @@ void MultiPlayerInit(void) {
     PauseSFX(1U);
     FriendListPreInit();
     lbl_805F90D0 = 10.0f;
-    fn_801420EC();
+    NetError_Init();
     gPendingResponseId = 0;
     gMatchupCleanupTimer = 0.0f;
-    lbl_805FB428 = 0.0f;
+    gInviteTimeLeft = 0.0f;
     MultiplayerCleanup();
 }
 
@@ -1454,16 +1454,16 @@ void Matchup_UpdateTimers(void) {
             MatchupCleanup();
         }
     }
-    if (lbl_805FB428 > 0.0f) {
+    if (gInviteTimeLeft > 0.0f) {
         if (IsShowingError() == 0 && !MatchupCancelPressed()) {
-            f32 t = lbl_805FB428 - gFrameTime;
-            lbl_805FB428 = t;
+            f32 t = gInviteTimeLeft - gFrameTime;
+            gInviteTimeLeft = t;
             if (t <= 0.0f) {
-                lbl_805FB428 = 0.0f;
+                gInviteTimeLeft = 0.0f;
                 GameFlowSignal((s32)kEventMatchupTimeout, 0, 0);
             }
         } else {
-            lbl_805FB428 = 0.0f;
+            gInviteTimeLeft = 0.0f;
         }
     }
 }
@@ -1693,7 +1693,7 @@ extern "C" u32 Matchup_IsLocalConfirmed(void) { return sMatchupLocalConfirmed; }
 extern "C" s32 Matchup_GetRemoteCharacter(void) { return (*(s32*)&gMatchupRemoteCharacter); }
 
 // 0x8013E464
-extern "C" u32 fn_8013E464(void) { return lbl_805FB3DD; }
+extern "C" u32 CreaturePreview_IsActive(void) { return gCreaturePreviewActive; }
 
 extern s32 gConnectionFlags;               // 0x805FB418
 
@@ -1778,7 +1778,7 @@ extern s32 gNetActive;            // 0x805FB970
 
 extern s32 gNetEnabled;            // 0x805FB974
 
-extern f32 lbl_805FB99C;            // 0x805FB99C
+extern f32 gNetTime;            // 0x805FB99C
 
 extern f32 lbl_805FB9A0;            // 0x805FB9A0
 
@@ -1791,27 +1791,27 @@ extern s32 gWiiDriverThreadStarting;            // 0x805FBB64
 extern s32 gWiiDriverThreadRunning;            // 0x805FBB68
 }
 
-extern s32  lbl_805FB440;
+extern s32  gNetErrorType;
 
-extern u8   lbl_805FB444;
+extern u8   gNetErrorActive;
 
-extern s32  lbl_805FB448;
+extern s32  gNetErrorCode;
 
-extern s32  lbl_805FB44C;
+extern s32  gNetErrorShown;
 
 extern u8   lbl_805FB450[];
 
-extern u8   lbl_805FB454;
+extern u8   gSpecialAlertBoxGone;
 
 // The next two clear the same six cells; two copies at two addresses.
 // 0x801420EC
-extern "C" void fn_801420EC(void) {
-    lbl_805FB440 = 0;
-    lbl_805FB444 = 0;
-    lbl_805FB448 = 0;
-    lbl_805FB44C = 0;
+extern "C" void NetError_Init(void) {
+    gNetErrorType = 0;
+    gNetErrorActive = 0;
+    gNetErrorCode = 0;
+    gNetErrorShown = 0;
     *(s32*)lbl_805FB450 = 0;
-    lbl_805FB454 = 0;
+    gSpecialAlertBoxGone = 0;
 }
 
 extern "C" {
@@ -1827,7 +1827,7 @@ void Net_Update(f32 a0, f32 a1) {
         return;
     }
     lbl_805FB9A0 = a0;
-    lbl_805FB99C = a1;
+    gNetTime = a1;
     if (gNetShutdownPending != 0 && gNetDriver != NULL && gWiiDriverThreadStarting == 0 && gWiiDriverThreadRunning == 0) {
         Net_Shutdown();
         gNetShutdownPending = 0;

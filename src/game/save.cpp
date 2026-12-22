@@ -2539,7 +2539,7 @@ void SaveCountSkippedFieldRepairs(u8* s, s32 amount);  // 0x8022C2BC
 extern "C" {
 void ConversationHud_Tick(void* w);                       // 0x800D81AC
 
-void* fn_80123364(u8* p, s32 del);               // 0x80123364
+void* SaveFileData_Delete(u8* p, s32 del);               // 0x80123364
 
 void fn_8032F358(void* obj, void* cb);           // 0x8032F358
 
@@ -2617,7 +2617,7 @@ void SaveManager_LoadDataToTmp(void) {
     u8* t;
     if (gSaveErrorFlag != 0) return;
     if (gSaveTmpData != NULL) {
-        fn_8032F358(gSaveTmpData, (void*)fn_80123364);
+        fn_8032F358(gSaveTmpData, (void*)SaveFileData_Delete);
     }
     t = (u8*)MemAllocCounted(0x31C0);
     if (t != NULL) {

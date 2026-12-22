@@ -33,7 +33,7 @@ void AnimTrack_SeekKeys(u8* p);                    // 0x8016A43C
 void AnimTrack_Sample(u8* p);                    // 0x8016A788
 BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
-u32 fn_80142468(void);                      // 0x80142468
+u32 NetError_IsActive(void);                      // 0x80142468
 extern u8* gSaveSystem;
 // Generated leaf functions (src/leaf) and lab_books_f.cpp; they receive the page query result.
 s32 LabBooks_GetKeyIngredientImage(s32 a3);  // 0x80120444
@@ -128,7 +128,7 @@ s32 AsyncFileQueue_PushType3(u8* arg0, s32 arg1);                               
 void AsyncFile_DrainFinished(u8* q, s32* handle);                          // 0x801E5220
 extern void* gLab;                                   // 0x805FBBC8
 extern u8 gConversationStarted;
-extern s32 lbl_805FB0B8;
+extern s32 gNextRewardItem;
 extern u32 lbl_80358B30[];
 extern u32 lbl_80358B40[];
 extern const char gStrPageOneOfOne[];                    // "1 / 1"

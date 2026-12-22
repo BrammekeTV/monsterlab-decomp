@@ -31,7 +31,7 @@ u8* SaveGetPlayerName(u8* s);                          // 0x8022E3DC
 u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array ctor)
 u8* SaveSnapshot_Delete(u8* p, s32 del);                 // 0x8022ED98 (slot array dtor)
 void SaveRestoreFromSnapshot(u8* p);                         // 0x8022EDD8
-void* fn_80123364(u8* p, s32 del);               // 0x80123364
+void* SaveFileData_Delete(u8* p, s32 del);               // 0x80123364
 void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 void fn_8032F358(void* obj, void* cb);           // 0x8032F358
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0

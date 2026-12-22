@@ -1326,7 +1326,7 @@ u8* GetGlobalSettings(void);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 
-extern u8 lbl_803E6C20[];
+extern u8 gPropBlasts[];
 
 extern u8 gParticleEffectMgr[];
 }
@@ -1677,14 +1677,14 @@ s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info) {
 }
 
 // 0x801225F4
-// Blast at pos: records pos in the 0x1C-byte blast slot lbl_803E6C20[clamp(power)-1] (slot 0 when
+// Blast at pos: records pos in the 0x1C-byte blast slot gPropBlasts[clamp(power)-1] (slot 0 when
 // power is outside 1..4), spawns the effect (when non-zero) and calls PropBlast_HitEntity on every
 // entity (not `self`) of every zone (plus zone 0) whose flags (+0x1C & 0x50, +0x20 & 2) allow
 // it and which is within the slot's radius (+0xC). Finally sets three camera values scaled by power.
 void PropBlast_Trigger(u8* self, u8* pos, s32 effect, s8 power) {
     u8* slot;
-    if (power > 0 && power <= 4) slot = lbl_803E6C20 + (power - 1) * 0x1C;
-    else slot = lbl_803E6C20;
+    if (power > 0 && power <= 4) slot = gPropBlasts + (power - 1) * 0x1C;
+    else slot = gPropBlasts;
     if (slot != NULL) {
         *(f32*)(slot + 0x0) = *(f32*)(pos + 0x0);
         *(f32*)(slot + 0x4) = *(f32*)(pos + 0x4);
@@ -1836,10 +1836,10 @@ void fn_8006CCA4(void) {
 }
 
 // 0x80122220
-// Fills the four 0x1C-byte records at lbl_803E6C20 with per-level values: three floats at
+// Fills the four 0x1C-byte records at gPropBlasts with per-level values: three floats at
 // +0xC/+0x10/+0x14, a halfword at +0x1A and the constant 0xB at +0x18.
-void fn_80122220(void) {
-    u8* r = lbl_803E6C20;
+void PropBlasts_Init(void) {
+    u8* r = gPropBlasts;
     for (s32 i = 0; i < 4; i++) {
         switch (i + 1) {
         case 1: *(f32*)(r + 0xC) = 4.0f; break;

@@ -9,7 +9,7 @@ u32   RandomU32(void);                                              // 0x8014346
 void  BugCatchTarget_SetXY(u8* p, void* vec);                                // 0x80029F30
 void  PathSegment_SetBezier(u8* a, u8* b, u8* c, u8* d);                      // 0x8002C15C (signature from asm)
 void   fn_8002C428(u8* out, u8* in);                                 // 0x8002C428
-s32   fn_80031114(void* list, f32* v);                              // 0x80031114
+s32   PointInPolygon(void* list, f32* v);                              // 0x80031114
 
 extern f32 lbl_805FCB04;            // 2.3283064e-10 (1 / 2^32)
 extern f32 lbl_805FCB08;            // 10000.0
@@ -23,7 +23,7 @@ extern "C" {
 
 // 0x8002AC78
 // Picks up to 10 random points in the rectangle (+0x1C..+0x24 / +0x20..+0x28): the first two on a
-// random edge just outside it, the rest inside and at least 100 apart, each accepted by fn_80031114.
+// random edge just outside it, the rest inside and at least 100 apart, each accepted by PointInPolygon.
 // Then builds the path data from them.
 void BugCatchCurvedTarget_PickPoints(u8* arg0) {
     f32 sp20[3];
@@ -99,7 +99,7 @@ void BugCatchCurvedTarget_PickPoints(u8* arg0) {
                 f32 dz = *(f32*)(prev + 0x8) - cur[2];
                 if (dz * dz + (dx * dx + dy * dy) < lbl_805FCB08) continue;  // too close to the previous point
             }
-            if (fn_80031114(*(void**)(arg0 + 0x124), cur) != 0) break;
+            if (PointInPolygon(*(void**)(arg0 + 0x124), cur) != 0) break;
         }
         *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
     }

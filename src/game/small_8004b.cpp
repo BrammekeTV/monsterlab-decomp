@@ -57,9 +57,9 @@ extern const char lbl_805F85C0[];                               // 0x805F85C0 (t
 
 // Globals owned by this file (first referenced here).
 s32   lbl_803C5268[13]; ORIG(0x803C5268)     // part-slot entries (10 used), reset to -1
-s32   lbl_805FB090;     ORIG(0x805FB090)     // call counter for CombatHudState_AddRef
-void* lbl_805FB094;     ORIG(0x805FB094)     // cached pointer for CombatHudState_AddRef
-u8    lbl_805FB098;     ORIG(0x805FB098) // set once the part selection is locked
+s32   gCombatHudStateRefs;     ORIG(0x805FB090)     // call counter for CombatHudState_AddRef
+void* gCombatHudState;     ORIG(0x805FB094)     // cached pointer for CombatHudState_AddRef
+u8    gPartSelectionLocked;     ORIG(0x805FB098) // set once the part selection is locked
 u8    gParticleLibrary[0x30]; ORIG(0x8047C730)  // combat results state; +0x20 is set by CombatResultsPauseGame
 
 extern "C" {
@@ -171,15 +171,15 @@ void fn_80044F20(void) {
 
 // 0x80044F54
 // Returns the cached pointer, building it on the first call (MemAllocCounted, then CombatHudState_Init
-// on a non-null result). Each call also bumps the counter in lbl_805FB090.
+// on a non-null result). Each call also bumps the counter in gCombatHudStateRefs.
 void* CombatHudState_AddRef(void) {
-    if (lbl_805FB090 == 0) {
+    if (gCombatHudStateRefs == 0) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = CombatHudState_Init(v);
-        lbl_805FB094 = v;
+        gCombatHudState = v;
     }
-    void* result = lbl_805FB094;
-    lbl_805FB090 = lbl_805FB090 + 1;
+    void* result = gCombatHudState;
+    gCombatHudStateRefs = gCombatHudStateRefs + 1;
     return result;
 }
 
@@ -208,11 +208,11 @@ void CombatHUD_UpdatePlayersPaperDoll(void) {
 // Locks the part selection on the first call: announces it to the screens, then sends the lock
 // NIS signal. Later calls only send the signal.
 void LockPartSelected(void) {
-    if (lbl_805FB098 == 0) {
+    if (gPartSelectionLocked == 0) {
         UIEvent_SendToAllScreens(0x218664FD);
         UIEvent_SendToAllScreens(0xA60E7C96);
     }
-    lbl_805FB098 = 1;
+    gPartSelectionLocked = 1;
     SendNISSignal(0x3977C22B);
 }
 

@@ -34,8 +34,8 @@ u8*   fn_8007DD0C(u8* table, s32 idx);                           // 0x8007DD0C
 s32   fn_8007DD38(u8* table, u32 key);                           // 0x8007DD38
 u8*   fn_8007E0B8(u8* base, s32 idx);                            // 0x8007E0B8
 
-void  fn_8007FD98(u8* mtx, u8* node);                            // 0x8007FD98
-void  fn_8007FDCC(u8* out, u8* mtx);                             // 0x8007FDCC
+void  Mtx43_Translate(u8* mtx, u8* node);                            // 0x8007FD98
+void  Mtx43_Copy(u8* out, u8* mtx);                             // 0x8007FDCC
 
 u8*   BrainTossFindTurntableLocator(void);                                         // 0x80081A34
 
@@ -116,15 +116,15 @@ void BrainToss_SetupCamera(u8* arg0) {
     Vec3Copy((Vec3*)(arg0 + 0x2B0), &sp8);
     fn_800526D0((u8*)mA);
     MtxFromLocatorRotation(mA, ref + 0x14);
-    fn_8007FD98((u8*)mA, ref + 8);
+    Mtx43_Translate((u8*)mA, ref + 8);
     fn_800526D0((u8*)mB);
     MtxFromLocatorRotation(mB, base + 0x14);
-    fn_8007FD98((u8*)mB, base + 8);
+    Mtx43_Translate((u8*)mB, base + 8);
     Mtx34Invert((u8*)mC, (u8*)mA);
     Mtx34Copy((u8*)mA, (u8*)mC);
     fn_800554DC((u8*)mD, (u8*)mA, (u8*)mB);
     Mtx34Copy(arg0 + 0x2BC, (u8*)mD);
-    fn_8007FDCC((u8*)mE, (u8*)fn_801B50FC(*(u8**)(arg0 + 0x1F4)));
+    Mtx43_Copy((u8*)mE, (u8*)fn_801B50FC(*(u8**)(arg0 + 0x1F4)));
     Mtx34Invert((u8*)mF, (u8*)mB);
     Mtx34Copy((u8*)mB, (u8*)mF);
     fn_800554DC((u8*)mG, (u8*)mB, (u8*)mE);

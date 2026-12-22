@@ -19,7 +19,7 @@ void  NetError_ClearState(void);                                        // 0x801
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32 HomeButtonIcon_Show(f32 x, f32 y);                                // 0x801FCA38
 u32   AlertBox_GetPendingResponseId(void);                                        // 0x80140CE0
-BOOL  fn_8013E464(void);                                        // 0x8013E464
+BOOL  CreaturePreview_IsActive(void);                                        // 0x8013E464
 u8*   LogFile_Init(u8* p);                                       // 0x80143158
 u8*   LogFile_Delete(u8* p, s32 del);                                    // 0x8014328C (global destructor)
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);
@@ -161,9 +161,9 @@ u32 Net_IsUiScreenPushed(void) {
 }
 
 // 0x80142080
-// Returns 1 unless the match screen parts check (fn_8013E464) reports true.
+// Returns 1 unless the match screen parts check (CreaturePreview_IsActive) reports true.
 BOOL NotStreamingMatchScreenParts(void) {
-    return fn_8013E464() ? 0 : 1;
+    return CreaturePreview_IsActive() ? 0 : 1;
 }
 
 // 0x8014242C

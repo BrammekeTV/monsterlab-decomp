@@ -1291,7 +1291,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
             L.append('entchild %s entity %s next %s' % (ptr(node), ptr(u(off(node) + 4)), ptr(u(off(node) + 8))))
             add(ents, u(off(node) + 4))
             node = u(off(node) + 8)
-    # What the draw passes read of an item and of its mesh (SgScene_BuildDrawArrays, SgNode_UpdateWorldTransform, fn_80171228).
+    # What the draw passes read of an item and of its mesh (SgScene_BuildDrawArrays, SgNode_UpdateWorldTransform, Sg_QueueModel).
     meshes, mats, mattex = set(), set(), set()
     def mat_texture(t):
         if not inz(t, 0x54) or t in mattex: return
@@ -1311,7 +1311,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
         mat_texture(u(o + 0x20))
         x, r = u(o + 0x3C), u(o + 8)
         if sec[o + 0xC] == 1 and inz(a, 0x5C):
-            # Type 1 (fn_80181DE0 -> fn_8017B9BC): eight textures, eight matrices, the record is a GX state.
+            # Type 1 (fn_80181DE0 -> Rend_SendPassState): eight textures, eight matrices, the record is a GX state.
             L.append('material1 %s tex %s matrices %s' % (ptr(a), ' '.join(ptr(u(o + 0x1C + k * 4)) for k in range(8)),
                 ' '.join(ptr(u(o + 0x3C + k * 4)) for k in range(8))))
             for k in range(2, 8): mat_texture(u(o + 0x1C + k * 4))

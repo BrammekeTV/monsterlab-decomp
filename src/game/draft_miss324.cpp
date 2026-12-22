@@ -36,7 +36,7 @@ extern f32  gMusicLevelClamped;                                       // 0x805F9
 extern f32  gMusicFadeStartLevel;                                       // 0x805F997C
 extern s32  gInvalidEntityHandle;                                       // 0x805FB6B8
 extern u8   lbl_805FBBA8;                                       // 0x805FBBA8
-extern u8   lbl_805FBBB1;                                       // 0x805FBBB1
+extern u8   gSfxPaused;                                       // 0x805FBBB1
 extern u8   gMusicLoaded;                                       // 0x805FBBB3 (music enabled flag)
 }
 
@@ -114,7 +114,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
     for (i = 0; i < 0x100; i++) {
         u8* v = gSoundVoiceRecords + i * 0x28;
         if (*(s32*)v != 0) {
-            if ((*(s32*)(v + 0x24) & 2) && lbl_805FBBB1 == 0) {
+            if ((*(s32*)(v + 0x24) & 2) && gSfxPaused == 0) {
                 u32 w = *(u32*)(v + 0x4);
                 u32 zone = (w >> 16) & 3;
                 if (zone == 3) zone = (w >> 7) & 0x1FF;

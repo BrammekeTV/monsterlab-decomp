@@ -58,7 +58,7 @@ extern f32 lbl_805FD468;           // 0x805FD468 (float constant, fourth element
 extern f32 lbl_805FD48C;           // 0x805FD48C (lower bound of the range check)
 extern f32 lbl_805FD490;           // 0x805FD490 (upper bound of the range check)
 extern f32 lbl_803C5680[3];        // 0x803C5680
-extern u8  lbl_803C54F0[];         // 0x803C54F0
+extern u8  gAiSteerPoints[];         // 0x803C54F0
 extern u8  lbl_80359BC8[];         // 0x80359BC8 (vtable)
 extern u8  lbl_80359C88[];         // 0x80359C88 (lookup key)
 extern u8  lbl_80359C94[];         // 0x80359C94 (vtable)
@@ -116,11 +116,11 @@ s32 AiCharacterRequestMeleeAttack(u8* p) {
 
 // 0x80062C40
 // Sets three float constants in lbl_803C5680 and tail-calls __construct_array with fn_80062C7C.
-void fn_80062C40(void) {
+void AiSteerPoints_StaticInit(void) {
     lbl_803C5680[0] = lbl_805FD3F0;
     lbl_803C5680[1] = lbl_805FD3FC;
     lbl_803C5680[2] = lbl_805FD3F0;
-    __construct_array(lbl_803C54F0, fn_80062C7C, (void (*)(void*, s32))0, 0x18, 0x10);
+    __construct_array(gAiSteerPoints, fn_80062C7C, (void (*)(void*, s32))0, 0x18, 0x10);
 }
 
 // 0x80062C80

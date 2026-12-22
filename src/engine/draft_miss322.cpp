@@ -141,9 +141,9 @@ extern f32  lbl_805F98D4;           // 0x805F98D4
 extern f32  lbl_805F98D8;           // 0x805F98D8
 extern f32  lbl_805F98DC;           // 0x805F98DC
 extern s32  gInvalidEntityHandle;           // 0x805FB6B8
-extern s32  lbl_805FBA8C;           // 0x805FBA8C
-extern void* lbl_805FBA90;          // 0x805FBA90
-extern void* lbl_805FBA94;          // 0x805FBA94 (id from gSirLoader)
+extern s32  gSoundLoadSoundId;           // 0x805FBA8C
+extern void* gSoundLoadBuffer;          // 0x805FBA90
+extern void* gSoundLoadHandle;          // 0x805FBA94 (id from gSirLoader)
 extern s32  lbl_805FBA98;           // 0x805FBA98
 extern u8   lbl_805FBAA4;           // 0x805FBAA4
 extern s32  lbl_805FBAAC;           // 0x805FBAAC
@@ -200,23 +200,23 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
                 SleepMicroseconds(0, 100);
             }
         } else {
-            lbl_805FBA94 = VoiceLoadShared(nameBuf, lbl_805FBA90, 0x60000);
-            if (lbl_805FBA94 == IdPoolNext(gSirLoader)) {
-                lbl_805FBA94 = VoiceLoadShared(*(u8**)(desc + 0x0) + 0x18, lbl_805FBA90, 0x60000);
+            gSoundLoadHandle = VoiceLoadShared(nameBuf, gSoundLoadBuffer, 0x60000);
+            if (gSoundLoadHandle == IdPoolNext(gSirLoader)) {
+                gSoundLoadHandle = VoiceLoadShared(*(u8**)(desc + 0x0) + 0x18, gSoundLoadBuffer, 0x60000);
             }
-            if (lbl_805FBA94 == IdPoolNext(gSirLoader)) return -1;
-            if (lbl_805FBA8C != 0) {
+            if (gSoundLoadHandle == IdPoolNext(gSirLoader)) return -1;
+            if (gSoundLoadSoundId != 0) {
                 // Release the slot that was waiting for this load.
                 s32 saved = gAudioBusy;
                 gAudioBusy = 1;
                 for (s32 i = 0; i < 0x60; i++) {
-                    if (*(u32*)(gSoundTable + i * 0x58 + 0xC) == (u32)lbl_805FBA8C) {
+                    if (*(u32*)(gSoundTable + i * 0x58 + 0xC) == (u32)gSoundLoadSoundId) {
                         Audio_FreeSlotByHandle(audio, *(s32*)(gSoundTable + i * 0x58));
                         break;
                     }
                 }
                 gAudioBusy = saved;
-                lbl_805FBA8C = 0;
+                gSoundLoadSoundId = 0;
             }
             // Remember the request so it can be replayed once the data is loaded.
             *(void**)(state + 0x0) = *(void**)(desc + 0x0);

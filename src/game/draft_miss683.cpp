@@ -26,7 +26,7 @@ u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
 u8* fn_801ACB3C(u8* arg0, s32 arg1);            // destructor registered by fn_801ACB7C
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // small_801Db.cpp
 
-extern u8 lbl_8035F7B8[];
+extern u8 gStitchingVtable[];
 extern u8 gCamera[];                        // camera_collision.cpp
 
 extern u8 lbl_804133C0[];
@@ -42,7 +42,7 @@ extern "C" {
 // sub-objects, and frees arg0 when arg1 > 0. Returns arg0.
 u8* Stitching_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035F7B8;
+        *(void**)(arg0 + 0x4) = gStitchingVtable;
         CameraSetFov(gCamera, lbl_805FE590);
         EventSendTo(gEventMgr, 0x9B50E644u, NULL, 0x9B51AA64u, 0, 0);
         Stitching_TileGrid_Clear(arg0 + 0xA8);

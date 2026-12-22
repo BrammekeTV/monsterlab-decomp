@@ -7,7 +7,7 @@
 // "remove": 1 takes the object away and "add": 1 puts a copy of it beside it; both name in "items" where the scene
 // items that draw the object lie. A copy's "pos" is its offset from its original, and "turn"/"scale" change the
 // original's axes: it follows an original the game moves. These two change no data: the engine's two item draws
-// (fn_80170C28, fn_80171228) ask here, leave a removed item out and draw an item again for each copy of it. A copy
+// (fn_80170C28, Sg_QueueModel) ask here, leave a removed item out and draw an item again for each copy of it. A copy
 // is so drawn when and how its original is, wherever the game keeps it.
 // "lights" changes the zone's lights, in the zone's bytes like a move: "at" is the light's record, "was" the disc's
 // position; "pos", "color" (red, green, blue; 1 is full, more is brighter), "falloff" (a, b, c: the light over the

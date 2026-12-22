@@ -47,7 +47,7 @@ extern u8  gWorldState[];              // 0x803E6D00
 extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by Experiment_GetGrade result)
 extern u32 lbl_80346C90[];             // 0x80346C90
 extern u32 lbl_80346CA0[];             // 0x80346CA0
-extern s32 lbl_805FAE8C;               // 0x805FAE8C
+extern s32 gQuitToMainMenuRequested;               // 0x805FAE8C
 extern s32 gConnectionFlags;               // 0x805FB418 (connection state flags)
 extern s32 gPendingResponseId;               // 0x805FB438 (pending response id)
 extern void* gNetDriver;             // 0x805FB964 (object with a virtual ready check at vtable +0x34)

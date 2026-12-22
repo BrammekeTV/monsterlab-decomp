@@ -32,7 +32,7 @@ extern u8    gFaderInitialized;       // 0x805FB7F0 (fader initialized)
 
 extern u8    gFaderTexture[];     // 0x805FB7F8 (holds a pointer: fader texture/target)
 
-extern u8    lbl_805FB7FC;       // 0x805FB7FC
+extern u8    gFaderDisabled;       // 0x805FB7FC
 
 extern "C" {
 void  NodePool_FreeItem(void* list, void* item);                   // 0x801EBA20
@@ -75,9 +75,9 @@ u8*   fn_800554D4(u8* mtx);                                     // 0x800554D4
 
 void  Mtx43SetIdentity(u8* out);                                     // 0x800557B4
 
-void  fn_8007FD98(u8* mtx, u8* node);                           // 0x8007FD98
+void  Mtx43_Translate(u8* mtx, u8* node);                           // 0x8007FD98
 
-void  fn_800C09C0(Vec3* out);                                   // 0x800C09C0
+void  Vec3SetUnitY(Vec3* out);                                   // 0x800C09C0
 
 void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);     // 0x800C11A4 (cross product)
 
@@ -85,7 +85,7 @@ void  GX_DisableCopyFilter(void);                                        // 0x80
 
 void  GX_EnableCopyFilter(void);                                        // 0x8010AB70
 
-void  fn_80149094(Vec3* out);                                   // 0x80149094
+void  Vec3SetUnitX(Vec3* out);                                   // 0x80149094
 
 void   Rend_DrawColoredVertices(s32 a, s32 b, u8* quad);                      // 0x80152620
 
@@ -125,7 +125,7 @@ u64    TimeStamp_ElapsedMicros(u8* timer);                                      
 
 void   Rend_GetFps(u8* a, f32* outA, f32* outB);                     // 0x8015EB28
 
-void   fn_8016DAE8(void);                                            // 0x8016DAE8
+void   ScreenText_ResetColor(void);                                            // 0x8016DAE8
 
 void   ScreenText_DrawAtlas(u8* p);                                           // 0x80188E5C
 
@@ -163,7 +163,7 @@ extern s32  gScreenTextY;                  // 0x805FB62C
 
 extern s32  gScreenTextColor;                  // 0x805FB630
 
-extern s32  lbl_805FB644;                  // 0x805FB644
+extern s32  gScreenTextCharHeight;                  // 0x805FB644
 
 extern f32  lbl_805FFEA8;
 
@@ -242,7 +242,7 @@ u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 
 void*  NodePool_AllocItem(void* p);
 
-extern s32  lbl_805FB63C;           // 0x805FB63C
+extern s32  gScreenTextLineHeight;           // 0x805FB63C
 
 extern s32  gZcullStats[];         // 0x80412A2C (second stats block)
 
@@ -595,7 +595,7 @@ void DebugDrawZcullStats(void) {
         0x00, 0x14, 0x28, 0x3C, 0x50, 0x64, 0x78, 0x90, 0xA8,
         0xC0, 0xD8, 0xF0, 0x108, 0x11C, 0x130, 0x144, 0x158,
     };
-    s32 step = lbl_805FB63C;
+    s32 step = gScreenTextLineHeight;
     gScreenTextColor = -1;
     for (s32 k = 0; k < 17; k++) {
         gScreenTextX = 0;
@@ -660,14 +660,14 @@ void DebugDrawStats(void) {
         strcat(sp210, sp10);
     }
     if (sp210[0] != 0) {
-        s32 v = lbl_805FB644;
+        s32 v = gScreenTextCharHeight;
         gScreenTextY = 0;
         gScreenTextX = v;
         gScreenTextColor = -1;
         ScreenText_Printf("%s", sp210, v);
     }
     if (lbl_805FB5C8 != 0) DebugDrawZcullStats();
-    if (lbl_805FB5D0 != 0) fn_8016DAE8();
+    if (lbl_805FB5D0 != 0) ScreenText_ResetColor();
     ScreenText_DrawAtlas(NULL);
 }
 
@@ -728,7 +728,7 @@ void Fader_Start(u8 mode, f32 dur) {
         *(f32*)(r + 0x24) = 0.0f * w + 0.0f;
         *(f32*)(r + 0x28) = 0.0f * h + 0.0f;
         *(f32*)(r + 0x2c) = 0.0f * 1.0f + 0.0f;
-        if (lbl_805FB7FC != 1) {
+        if (gFaderDisabled != 1) {
             f32 t = 0.0f + 0.0f;
             f32 d = (f32)dur;
             gFaderElapsed = t;
@@ -777,7 +777,7 @@ void Fader_Update(f32 dt) {
     if (gFaderInitialized == 0) {
         return;
     }
-    if (lbl_805FB7FC == 1) {
+    if (gFaderDisabled == 1) {
         return;
     }
     v = gFaderElapsed + dt;
@@ -807,7 +807,7 @@ void Fader_Update(f32 dt) {
 // Draws the screen fader: when the fader is initialized and its alpha is not ~0, sets up the render
 // state, writes the fader colour into the four vertex colour slots and draws it.
 void Fader_Draw(void) {
-    if (gFaderInitialized == 0 || lbl_805FB7FC == 1) return;
+    if (gFaderInitialized == 0 || gFaderDisabled == 1) return;
     if (*(void**)gFaderTexture == NULL) return;
     f32 alpha = *(f32*)(gFaderColor + 0xC);
     if (alpha > -0.0001f && alpha < 0.0001f) return;     // fully transparent: nothing to draw
@@ -901,17 +901,17 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     f32 ay = FloatAbs(vAxis.y);
     f32 az = FloatAbs(vAxis.z);
     if (ax < ay && ax < az) {
-        fn_80149094(&tmp);
+        Vec3SetUnitX(&tmp);
     } else if (ay < ax && ay < az) {
-        fn_800C09C0(&tmp);
+        Vec3SetUnitY(&tmp);
     } else if (az < ax && az < ay) {
         Vec3SetUnitZ(&tmp);
     } else if (ax > ay && ax > az) {
-        fn_800C09C0(&tmp);
+        Vec3SetUnitY(&tmp);
     } else if (ay > ax && ay > az) {
         Vec3SetUnitZ(&tmp);
     } else if (az > ax && az > ay) {
-        fn_80149094(&tmp);
+        Vec3SetUnitX(&tmp);
     } else {
         Vec3SetUnitZ(&tmp);
     }
@@ -932,7 +932,7 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     Vec3Copy((Vec3*)fn_8016EB4C(m), (const Vec3*)arg2);
     Vec3Copy((Vec3*)fn_800554D4(m), &vUp);
     Mat33_ScaleRows((f32*)m, (f32*)&vScale);
-    fn_8007FD98(m, arg1);
+    Mtx43_Translate(m, arg1);
 
     if (gDebugDrawBufferReady == 0) {
         gDebugDrawBufferReady = 1;
@@ -1021,22 +1021,22 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
 
     // Helper axis for the cross products: the axis along the smallest component first, then the largest.
     if (AbsX(&spA4) < AbsY(&spA4) && AbsX(&spA4) < AbsZ(&spA4)) {
-        fn_80149094(&tmp);
+        Vec3SetUnitX(&tmp);
         Vec3Copy(&spB0, &tmp);
     } else if (AbsY(&spA4) < AbsX(&spA4) && AbsY(&spA4) < AbsZ(&spA4)) {
-        fn_800C09C0(&tmp);
+        Vec3SetUnitY(&tmp);
         Vec3Copy(&spB0, &tmp);
     } else if (AbsZ(&spA4) < AbsX(&spA4) && AbsZ(&spA4) < AbsY(&spA4)) {
         Vec3SetUnitZ(&tmp);
         Vec3Copy(&spB0, &tmp);
     } else if (AbsX(&spA4) > AbsY(&spA4) && AbsX(&spA4) > AbsZ(&spA4)) {
-        fn_800C09C0(&tmp);
+        Vec3SetUnitY(&tmp);
         Vec3Copy(&spB0, &tmp);
     } else if (AbsY(&spA4) > AbsX(&spA4) && AbsY(&spA4) > AbsZ(&spA4)) {
         Vec3SetUnitZ(&tmp);
         Vec3Copy(&spB0, &tmp);
     } else if (AbsZ(&spA4) > AbsX(&spA4) && AbsZ(&spA4) > AbsY(&spA4)) {
-        fn_80149094(&tmp);
+        Vec3SetUnitX(&tmp);
         Vec3Copy(&spB0, &tmp);
     } else {
         Vec3SetUnitZ(&tmp);
@@ -1058,7 +1058,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     Vec3Copy((Vec3*)fn_8016EB4C(sp108), (Vec3*)arg2);
     Vec3Copy((Vec3*)fn_800554D4(sp108), &spB0);
     Mat33_ScaleRows((f32*)sp108, (f32*)&spC8);
-    fn_8007FD98(sp108, arg1);
+    Mtx43_Translate(sp108, arg1);
 
     if (gBeamColorTableReady == 0) {
         gBeamColorTableReady = 1;
@@ -1179,7 +1179,7 @@ extern "C" void Vec4SumToScalar(u8* dst, u8* a) {
 }
 
 // 0x8016DAE8
-extern "C" void fn_8016DAE8(void) {
+extern "C" void ScreenText_ResetColor(void) {
     gScreenTextColor = -1;
 }
 

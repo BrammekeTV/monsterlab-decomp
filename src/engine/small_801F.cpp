@@ -21,18 +21,18 @@ void*   EntityHandle_Resolve(void* words, s32 count);                        // 
 }
 
 extern const char gStrNetErrorManager[];   // 0x80385FD8 (string)
-extern u8  lbl_804DD168[];          // 0x804DD168 (bss object, 0x18 bytes)
+extern u8  gEventQueueLock[];          // 0x804DD168 (bss object, 0x18 bytes)
 extern u8  gEventQueueCodes[];          // 0x804DD140
 extern u8  gNetOutgoingStream[];          // 0x804FB5A8
 extern u8  gWorldState[];           // 0x803E6D00
 extern void* gNetDriver;          // 0x805FB964 network driver
 extern s32 gEventQueueCount;            // 0x805FB950
-extern s32 lbl_805FB954;            // 0x805FB954
-extern s32 lbl_805FB958;            // 0x805FB958
-extern u32 lbl_805FB9F0;            // 0x805FB9F0
+extern s32 gEventQueueFrontChanged;            // 0x805FB954
+extern s32 gEventQueueSerial;            // 0x805FB958
+extern u32 gEventQueueInvalidCode;            // 0x805FB9F0
 extern s32 gNetActive;            // 0x805FB970 (network driver active flag)
 extern s32 lbl_805FB97C;            // 0x805FB97C
-extern f32 lbl_805F9820;            // 0x805F9820 (countdown float)
+extern f32 gNetMatchTimeLeft;            // 0x805F9820 (countdown float)
 extern f32 lbl_806000C0;            // 0x806000C0 (float constant)
 
 extern "C" {
@@ -40,10 +40,10 @@ extern "C" {
 // 0x801F2BCC
 // Starts the setup call with the 0x18-byte object and the string, then clears three counters.
 void EventQueue_Init(void) {
-    ((void (*)(void*, const void*, s32))fn_801F5E3C)(lbl_804DD168, gStrNetErrorManager, 1);
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(gEventQueueLock, gStrNetErrorManager, 1);
     gEventQueueCount = 0;
-    lbl_805FB954 = 0;
-    lbl_805FB958 = 0;
+    gEventQueueFrontChanged = 0;
+    gEventQueueSerial = 0;
 }
 
 // 0x801F3388
@@ -72,9 +72,9 @@ void NetDriver_SetConnected(void* arg) {
 // Countdown: returns 1 while the timer is below the constant. Otherwise subtracts dt and
 // returns 1 if the timer is still above the constant, 0 once it has reached it.
 s32 NetMatchTimer_Tick(f32 dt) {
-    if (!(lbl_805F9820 >= lbl_806000C0)) return 1;
-    lbl_805F9820 = lbl_805F9820 - dt;
-    return !(lbl_805F9820 <= lbl_806000C0);
+    if (!(gNetMatchTimeLeft >= lbl_806000C0)) return 1;
+    gNetMatchTimeLeft = gNetMatchTimeLeft - dt;
+    return !(gNetMatchTimeLeft <= lbl_806000C0);
 }
 
 // 0x801F59B0
@@ -233,7 +233,7 @@ struct ScopedLock { u8 pad[4]; };                       // as in props.cpp
 
 extern ScriptFunc gScriptFuncs[];                       // 0x80484230
 extern s32 gEventFallbackScriptIndex;                                // script function index for the fallback call
-extern s32 lbl_80386064[];                              // 0x80386064 table (read at idx - 0x5F)
+extern s32 gEventPacketSizes[];                              // 0x80386064 table (read at idx - 0x5F)
 extern u8  lbl_80386338[];                              // 0x80386338 (vtable)
 extern u8  lbl_80386390[];                              // 0x80386390 (vtable)
 extern u8  lbl_803863D8[];                              // 0x803863D8 (vtable)
@@ -276,11 +276,11 @@ void fn_801F005C(u8* p, const char* s) {
 }
 
 // 0x801F5294
-// Resolves a 7-bit id: 0x5F-0x7F read the static table at lbl_80386064; anything else calls the
+// Resolves a 7-bit id: 0x5F-0x7F read the static table at gEventPacketSizes; anything else calls the
 // registered script function at index gEventFallbackScriptIndex with idx.
 s32 EventPacket_SizeForType(s32 idx) {
     u32 u = (u32)idx;
-    if (u >= 0x5f && u <= 0x7f) return lbl_80386064[u - 0x5f];
+    if (u >= 0x5f && u <= 0x7f) return gEventPacketSizes[u - 0x5f];
     ScriptFunc* f = &gScriptFuncs[gEventFallbackScriptIndex];
     return ((s32 (*)(s32))f->fn)(idx);
 }
@@ -329,8 +329,8 @@ u8* NetPacketBuf_Next(u8* p, u8* q) {
 // Marks the event queue for processing when it has entries and its saved head differs from the
 // current head word.
 void EventQueue_MarkPending(void) {
-    if (gEventQueueCount != 0 && lbl_805FB9F0 != *(u32*)gEventQueueCodes) {
-        lbl_805FB954 = 1;
+    if (gEventQueueCount != 0 && gEventQueueInvalidCode != *(u32*)gEventQueueCodes) {
+        gEventQueueFrontChanged = 1;
     }
 }
 
@@ -378,7 +378,7 @@ s32 Net_FinishOutgoingStream(void) {
 // 0x801F57C4
 // Tests whether the countdown has reached the threshold.
 s32 NetMatchTimer_IsRunning(void) {
-    return lbl_805F9820 >= lbl_806000C0;
+    return gNetMatchTimeLeft >= lbl_806000C0;
 }
 
 // 0x801F5A90

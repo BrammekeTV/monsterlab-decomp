@@ -15,7 +15,7 @@ BOOL     EntryAllowedAtRank(u8* e);                              // 0x80219030
 BOOL     LabTakeMaterial(u8* inv, s32 index, s32 kind, u32 amount); // 0x80219ED4
 void     LabSetExperimentId(u8* lab, s32 id);                           // 0x80218588
 void     fn_802186D0(u8* lab, s32 id);                           // 0x802186D0
-void     fn_8011A04C(void);                                      // 0x8011A04C
+void     IngredientSelection_Refresh(void);                                      // 0x8011A04C
 void     section_Construct(u8* p);                                     // 0x80116BE8 (base ctor, sets vtable)
 void     IngredientsBook_BuildIconTextures(u8* p);                                     // 0x8011813C
 }
@@ -204,11 +204,11 @@ u8* IngredientSelection_Delete(u8* p, s32 del) {
 
 // 0x80119810
 // Stores the entry's id at +8 into the first list record (gIngredientPickFirst), notifies the lab
-// object when it exists, then runs fn_8011A04C.
+// object when it exists, then runs IngredientSelection_Refresh.
 void IngredientSelection_SetKeyIngredient(u8* s) {
     *(s32*)(gIngredientPickFirst + 0x4) = *(s32*)(s + 0x8);
     if (gLab) LabSetExperimentId((u8*)gLab, *(s32*)(s + 0x8));
-    fn_8011A04C();
+    IngredientSelection_Refresh();
 }
 
 // 0x80119858
@@ -216,7 +216,7 @@ void IngredientSelection_SetKeyIngredient(u8* s) {
 void IngredientSelection_SetSecondaryIngredient(u8* s) {
     *(s32*)(gIngredientPickSecond + 0x4) = *(s32*)(s + 0x8);
     if (gLab) fn_802186D0((u8*)gLab, *(s32*)(s + 0x8));
-    fn_8011A04C();
+    IngredientSelection_Refresh();
 }
 
 // 0x80119B00

@@ -26,16 +26,16 @@ extern u8   gPacketRing[];         // 0x804DD568 (packet ring: +8 head, +0xC tai
 extern u8   gNetOutgoingStream[];         // 0x804FB5A8 (pending receive queue)
 extern u8   gNetIncomingStream[];         // 0x804FB5C4 (pending message)
 extern u8   gNetPacketLock[];         // 0x804FB5E0 (lock)
-extern s32  lbl_80386064[];         // 0x80386064 (thresholds)
+extern s32  gEventPacketSizes[];         // 0x80386064 (thresholds)
 extern u8*  gNetCurrentPacket;           // 0x805FB95C (current packet)
 extern void* gNetDriver;          // 0x805FB964 (link object)
-extern u32  lbl_805FB96C;           // 0x805FB96C (retry counter)
+extern u32  gNetEmptyPacketsSkipped;           // 0x805FB96C (retry counter)
 extern s32  gNetActive;           // 0x805FB970
 extern s32  gNetEnabled;           // 0x805FB974
 extern s32  gNetThrottled;           // 0x805FB994
-extern f32  lbl_805FB99C;           // 0x805FB99C
+extern f32  gNetTime;           // 0x805FB99C
 extern s32  gLockDepth;           // 0x805FB9D8 (lock depth)
-extern s32  lbl_805F97F8;           // 0x805F97F8
+extern s32  gNetSendSequence;           // 0x805F97F8
 
 extern u8   gRendThreadState[];         // 0x805FB594 (render thread state)
 
@@ -121,7 +121,7 @@ void Net_SubmitCurrentPacket(void) {
         return;
     }
     if (*(s32*)(gNetOutgoingStream + 0) != 0 && *(s32*)(gNetOutgoingStream + 4) != 0 && gNetThrottled == 0) {
-        s32 limit = lbl_80386064[0x10];
+        s32 limit = gEventPacketSizes[0x10];
         if (NetPacketBuf_BytesFree(gNetCurrentPacket) > (u32)limit) {
             u8* ev = (u8*)EventPost(0x6f, NULL);
             s32 n = (s32)NetPacketBuf_BytesFree(gNetCurrentPacket);
@@ -144,7 +144,7 @@ void Net_SubmitCurrentPacket(void) {
         }
     }
     {
-        s32 need = lbl_80386064[0xf];
+        s32 need = gEventPacketSizes[0xf];
         if (NetPacketBuf_BytesFree(gNetCurrentPacket) >= (u32)need) {
             u8* msg = gNetIncomingStream;
             if (*(s32*)(msg + 0) != 0 && *(s32*)(msg + 0x10) != 0) {
@@ -177,17 +177,17 @@ void Net_SubmitCurrentPacket(void) {
         return;
     }
     u8* pkt = gNetCurrentPacket;
-    if (*(u32*)(pkt + 0x10) == 0x18 && lbl_805FB96C < 0x1e) {
+    if (*(u32*)(pkt + 0x10) == 0x18 && gNetEmptyPacketsSkipped < 0x1e) {
         PacketRingStepBack();
         gNetCurrentPacket = NULL;
-        lbl_805FB96C += 1;
+        gNetEmptyPacketsSkipped += 1;
         gLockDepth -= 1;
         if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 2);
     } else {
-        lbl_805FB96C = 0;
-        lbl_805F97F8 += 1;
+        gNetEmptyPacketsSkipped = 0;
+        gNetSendSequence += 1;
         *(f32*)(pkt + 0x8) = -1.0f;
-        *(f32*)(gNetCurrentPacket + 0xc) = lbl_805FB99C;
+        *(f32*)(gNetCurrentPacket + 0xc) = gNetTime;
         if (fn_801F5A90(gNetCurrentPacket) == 0) fn_801F5A90(gNetCurrentPacket);
         *(u32*)gNetCurrentPacket = Crc32Update(0, gNetCurrentPacket + 0x18, *(s32*)(gNetCurrentPacket + 0x10) - 0x18);
         gNetCurrentPacket = NULL;

@@ -43,7 +43,7 @@ extern const char gSystemMessageLineSeparator[];          // line separator
 extern const char gSystemMessageLineFormat[];          // line format
 extern f32 lbl_80600078;
 extern "C" s32 gRendFrameOpen;
-extern s32 lbl_805FB63C;
+extern s32 gScreenTextLineHeight;
 extern s32 gScreenTextColor;
 extern s32 gScreenTextX;
 extern s32 gScreenTextY;
@@ -121,7 +121,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         ScreenText_DrawAtlas(NULL);
         strncpy(buf, msg, 0x400);
         buf[0x3FF] = 0;
-        s32 lineH = lbl_805FB63C;
+        s32 lineH = gScreenTextLineHeight;
         s32 lines = 1;
         char* p = buf;
         while (p != NULL) {

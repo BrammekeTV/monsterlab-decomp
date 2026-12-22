@@ -45,7 +45,7 @@ extern char gLocalMonsterName[];
 extern s32 gTextureLoadSlot;
 extern s32 gNextTextureSlot;
 extern s32 gTextureSlotsInUse;
-extern u8  lbl_805FB228;
+extern u8  gTextureLoadInProgress;
 extern u8* gTextureLoadBuffer;
 extern u8* lbl_805FB224;
 extern s32 lbl_805FBB38;
@@ -74,7 +74,7 @@ static void ResetIdTable(s32 arg5) {
     gNextTextureSlot = 1;
     gTextureLoadSlot = 1;
     gTextureSlotsInUse = 0;
-    lbl_805FB228 = 0;
+    gTextureLoadInProgress = 0;
     do {
         *(void**)(rec + 0x0) = IdPoolNext(gSirLoader);
         *(s32*)(rec + 0x4) = 0;

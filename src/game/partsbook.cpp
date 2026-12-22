@@ -148,7 +148,7 @@ u8* PartsBook_RemoveCurrentPart(u8* arg0) {
 extern "C" {
 void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
 
-extern u8  lbl_805FB2A4[];       // 0x805FB2A4 (byte flag)
+extern u8  gPartsBookTextureLoaded[];       // 0x805FB2A4 (byte flag)
 }
 
 extern "C" {
@@ -178,7 +178,7 @@ void PartsBook_Open(u8* arg0, s32 arg_sp0) {
     }
     *(s32*)(arg0 + 0x8) = 5;
     *(s32*)(arg0 + 0x25A0) = 0;
-    lbl_805FB2A4[0] = 0;
+    gPartsBookTextureLoaded[0] = 0;
     *(s32*)(arg0 + 0x2DE4) = -1;
 }
 }

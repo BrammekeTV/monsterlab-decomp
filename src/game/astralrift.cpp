@@ -99,7 +99,7 @@ u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x80
 
 extern u8 lbl_8035CEF8[];           // 0x8035CEF8 (vtable)
 
-extern u8 lbl_8035CF68[];           // 0x8035CF68 (vtable of the subobject at +0x98)
+extern u8 gRingBufferVector3Vtable[];           // 0x8035CF68 (vtable of the subobject at +0x98)
 
 void  fn_8009C1E8(f32* out, u8* p);                               // 0x8009C1E8
 
@@ -224,7 +224,7 @@ extern f32 lbl_805FDC80;       // 0x805FDC80
 
 void  AstralAvatar_UpdateRiftMeter(u8* p, f32 dt);                                    // 0x8009CE40
 
-BOOL  fn_80162B30(u8* p, s32 h);                                     // 0x80162B30
+BOOL  FrameFx_IsLive(u8* p, s32 h);                                     // 0x80162B30
 
 extern f32 lbl_805FDD00;         // 6.0
 
@@ -964,7 +964,7 @@ void AstralAvatar_Update(u8* p, f32 dt) {
 
     if (*(u8*)(p + 0x3F0) != 0) {
         if (*(s32*)(p + 0x3F8) != 0) {
-            if (fn_80162B30(gFrameFx, *(s32*)(p + 0x3F8)) == 0) {
+            if (FrameFx_IsLive(gFrameFx, *(s32*)(p + 0x3F8)) == 0) {
                 *(u8*)(p + 0x3F0) = 0;
                 *(s32*)(p + 0x3F8) = 0;
                 FrameFx_RequestStop(gFrameFx, *(s32*)(p + 0x3FC));
@@ -1311,7 +1311,7 @@ void AstralFollowCamera_Construct(u8* p) {
     CameraMode_Construct(p, 0x11);
     *(void**)p = lbl_8035CEF8;
     *(s32*)(p + 0x58) = 0;
-    *(void**)(p + 0x98) = lbl_8035CF68;
+    *(void**)(p + 0x98) = gRingBufferVector3Vtable;
     *(s32*)(p + 0x9C) = 0;
     *(s32*)(p + 0xA0) = 0;
     *(s32*)(p + 0xA4) = 0;
@@ -1330,7 +1330,7 @@ u8* AstralFollowCamera_Delete(u8* p, s32 del) {
         *(u8*)(*(u8**)(gScriptCtx + 0x4) + 0xFC) = 0;
         if (p + 0x98 != 0) {
             u8* q = *(u8**)(p + 0x9C);
-            *(void**)(p + 0x98) = (void*)lbl_8035CF68;
+            *(void**)(p + 0x98) = (void*)gRingBufferVector3Vtable;
             if (q != 0) {
                 MemFreeSmall(q - 0x10);
             }

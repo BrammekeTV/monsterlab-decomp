@@ -17,7 +17,7 @@ void   UISetText(void* el, const char* text, s32 mode);                     // 0
 BOOL   SavePartTierOwned(u8* s, u32 part, s32 tier);                        // 0x802241F0
 BOOL   SavePartTierSeen(u8* s, u32 part, s32 tier);                         // progress.cpp
 void   Camera_801458B0(f32* quat, f32* a, f32* b);                              // 0x801458B0
-u8*    fn_801483BC(s32 idx);                                                // 0x801483BC
+u8*    WiiInputHistory_Get(s32 idx);                                                // 0x801483BC
 void*  PartLoadIconModel(PartDef* def, s32 a);                                    // 0x8011AE30
 void*  PartTextGetString(u8* out, s32 idx, u8* end);                              // 0x8011AEE8
 u8*    IngredientLoadInventoryIcon(s32 idx);                                                // 0x801189C4
@@ -56,7 +56,7 @@ s32    RaySphereIntersect(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dis
 extern u8        gGame[];            // 0x803B53A0
 extern u8        gScriptCtx[];     // 0x803C4298 (+0x38: pad channel)
 extern u8*       gSaveSystem;       // 0x805FBBE0 (save block pointer)
-extern u8        lbl_805FB2B0[];     // 0x805FB2B0
+extern u8        gRecipesBookTextureLoaded[];     // 0x805FB2B0
 extern void*     gUiRenderModule;       // 0x805FB658 (global render object)
 extern const char gEmptyString[];    // 0x805F8200 (empty string)
 extern const char gStrNotFound[];    // 0x80354800 ("Not found")
@@ -188,7 +188,7 @@ void RecipesBook_Open(u8* p) {
     }
     *(s32*)(p + 0x8) = 5;
     *(s32*)(p + 0xA648) = 0;
-    lbl_805FB2B0[0] = 0;
+    gRecipesBookTextureLoaded[0] = 0;
     s32 filter = *(s32*)(p + 0xA654);
     *(s32*)(p + 0xA688) = -1;
     *(s32*)(p + 0x4) = filter;
