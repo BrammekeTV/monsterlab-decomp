@@ -521,7 +521,7 @@ extern u32  gAlertPlayerWord;           // 0x805F9030
 extern "C" {
 s32    UIElement_SetHitTestFlag(void* el, u32 flag);                              // 0x8019CC7C
 
-s32    fn_801F57C4(void);                                            // 0x801F57C4
+s32    NetMatchTimer_IsRunning(void);                                            // 0x801F57C4
 
 void   StatusFlags_Clear(s32 flags);                                       // 0x801F5714
 
@@ -531,7 +531,7 @@ void   fn_801F5794(s32 a);                                           // 0x801F57
 
 void   NetDriver_SetServerMode(s32 flag);                                        // 0x801F51DC
 
-void   fn_801F57B8(void);                                            // 0x801F57B8
+void   NetMatchTimer_Stop(void);                                            // 0x801F57B8
 
 BOOL    ScreenSet_HasScreen(void* set, void* w);
 }
@@ -681,7 +681,7 @@ extern "C" {
 // Matchup teardown: when no error is up and the movie player is idle, stops it, clears the
 // matchup state words and resets the alert word, then signals the matchup-exit event.
 void MatchupCleanup(void) {
-    if ((fn_801F57C4() == 0) && ((StatusFlags_Test(0x800) == 0) || (IsShowingError() != 0))) {
+    if ((NetMatchTimer_IsRunning() == 0) && ((StatusFlags_Test(0x800) == 0) || (IsShowingError() != 0))) {
         if ((lbl_805FB964 != NULL) && (*(u8*)((u8*)lbl_805FB964 + 0xB0) == 0)) {
             (*(VFnThis*)(*(u8**)lbl_805FB964 + 0x54))(lbl_805FB964);
         }
@@ -689,7 +689,7 @@ void MatchupCleanup(void) {
         NetDriver_SetConnected(NULL);
         fn_801F5794(0);
         NetDriver_SetServerMode(0);
-        fn_801F57B8();
+        NetMatchTimer_Stop();
         gInvitedFriendCodeLo = 0;
         gAlertPlayerWord = 0x40;
         gInvitedFriendCodeHi = 0;

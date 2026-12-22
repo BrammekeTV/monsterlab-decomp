@@ -541,7 +541,7 @@ s32 RandomUpTo(s32 max);   // 0x80220C8C-based helper, see opponent_gen.cpp
 // Pick a random row of the 4-row table at db+0x31E8 that suits the part (`part` is a part
 // instance whose first word is its definition). Torso parts take rows whose byte +0x1A is set,
 // every other slot takes rows whose byte +0x1B is set. Returns the row index, or -1 if none fit.
-s32 fn_8022515C(void* unused, u8* part) {
+s32 PickExperimentRewardRow(void* unused, u8* part) {
     (void)unused;
     PartDef def;
     PartDbGetDef(&def, gGameDb, *(s32*)part);
@@ -762,7 +762,7 @@ void SaveRewardExperiment(SaveProgress* s, s32 quest, s32 quality) {
             PartDbGetDef(&d, gGameDb, def);
             p->enhancement = d.unk20;
         } else if (*(const s32*)(row + 0x18) == kind || *(const s32*)(row + 0x1C) == kind) {
-            p->defect = fn_8022515C(raw, (u8*)p);
+            p->defect = PickExperimentRewardRow(raw, (u8*)p);
         }
         PartSetHealth(p, PartGetMaxHealth(p));
         LabOnPartReward(gLab, p);

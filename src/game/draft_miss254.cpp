@@ -70,7 +70,7 @@ void   SoundVoiceHandle_Release(s32 handle);                                    
 u8*    InventoryIcon_Lookup(u8* rec);                                         // 0x801186FC
 void*  LabUI_GetPartIconTexture(void* def, s32 flag);                             // 0x8011AD88
 
-u8*    fn_80218B8C(void* lab, s32 a);                                // 0x80218B8C
+u8*    LabGetRewardEntry(void* lab, s32 a);                                // 0x80218B8C
 
 // GX / display list
 void   Rend_NextDisplayList(void);                                            // 0x8014DE68
@@ -552,7 +552,7 @@ void SetUpCombatRewardsScreen(void) {
         u8* elName = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x138 + n * 4));
         u8* elTex = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x148 + n * 4));
         if (elName == NULL || elTex == NULL) continue;
-        u8* item = fn_80218B8C(gLab, (s32)idx);
+        u8* item = LabGetRewardEntry(gLab, (s32)idx);
         if (item == NULL) continue;
         u8* elCount = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x178 + n * 4));
         if (elCount != NULL) {

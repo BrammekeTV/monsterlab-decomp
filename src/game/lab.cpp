@@ -9952,7 +9952,7 @@ extern "C" s32 fn_801E65A0(void) {
 
 // Record addresses: base plus index times the record size, plus a header.
 // 0x80218B8C
-extern "C" u8* fn_80218B8C(u8* a3, s32 a4) { return a3 + a4 * 12 + 12; }
+extern "C" u8* LabGetRewardEntry(u8* a3, s32 a4) { return a3 + a4 * 12 + 12; }
 
 // 0x802280B0
 extern "C" s32 SaveGetChallengeWins(u8* a3, s32 a4) {

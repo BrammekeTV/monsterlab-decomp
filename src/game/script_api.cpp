@@ -312,7 +312,7 @@ void   StatusFlags_Set(u32 button);                                       // 0x8
 
 void   fn_801F57A4(s32 v);                                            // 0x801F57A4
 
-void   fn_801F57B8(void);                                             // 0x801F57B8
+void   NetMatchTimer_Stop(void);                                             // 0x801F57B8
 
 void   fn_801F5814(s32 a);                                            // 0x801F5814
 
@@ -5185,7 +5185,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
             SetResponse(0x099E8EEDu);
             HideAlertBox();
         } else {
-            fn_801F57B8();
+            NetMatchTimer_Stop();
             fn_8013A4A0(*(s32*)(msg + 8), *(s32*)(msg + 0xC));
         }
         return 1;
@@ -6147,7 +6147,7 @@ s32    fn_800D5800(u8* p);                                       // 0x800D5800
 
 s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
 
-s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
+s32    GameDb_GetLevelGroundType(GameDb* db, u32 key);                         // 0x80216754
 
 // True when the gesture direction v equals the normalized direction (x, y, z).
 static bool DirMatches(const f32* v, f32 x, f32 y, f32 z) {
@@ -6226,7 +6226,7 @@ void PlayFootStepSound(void* a0) {
     if (def.unk34 == 0xD) return;
     u32 material = (u32)def.unk3C;
 
-    s32 ground = fn_80216754(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
+    s32 ground = GameDb_GetLevelGroundType(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
         u8* ch = *(u8**)(*(u8**)(state + 0x24) + 0x1C);

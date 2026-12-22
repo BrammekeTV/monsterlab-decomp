@@ -1231,7 +1231,7 @@
 0x80149540 GX_SetShadowFlag4 src/game/draft_miss71.cpp
 0x8014970C Rend_SetAlphaTest src/game/draft_miss71.cpp
 0x80149744 GX_SetCopyFilter src/game/draft_miss71.cpp
-0x801497B0 fn_801497B0 src/game/draft_miss71.cpp
+0x801497B0 RendSetLineWidth src/game/draft_miss71.cpp
 0x8020F6A4 PrescriptedChoices_StaticInit src/game/draft_miss712.cpp
 0x80007814 Game_InitState src/game/draft_miss721.cpp
 0x80108CB4 fn_80108CB4 src/game/draft_miss735.cpp

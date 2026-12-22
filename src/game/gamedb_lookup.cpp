@@ -38,7 +38,7 @@ u8* DamageRecordInit(u8* r) {
 
 // 0x80216658
 // Row (0x34 bytes) of the table at db+0x2998 whose first word is `key`, or NULL.
-u8* fn_80216658(GameDb* db, s32 key) {
+u8* GameDb_FindPartLimbRow(GameDb* db, s32 key) {
     u8* d = DbData(db);
     s32 n = *(s32*)(d + 0x299C);
     for (s32 i = 0; i < n; i++) {
@@ -74,7 +74,7 @@ s32 GameDbFindFootstepSound(GameDb* db, s32 a, s32 b) {
 // 0x80216754
 // Table at db+0x46B0 (0xC-byte rows): the first word of the row whose second word is `key`;
 // -1 if none.
-s32 fn_80216754(GameDb* db, u32 key) {
+s32 GameDb_GetLevelGroundType(GameDb* db, u32 key) {
     s32 n = *(s32*)(DbData(db) + 0x46B4);
     for (s32 i = 0; i < n; i++) {
         u8* row = *(u8**)(DbData(db) + 0x46B0) + i * 0xC;

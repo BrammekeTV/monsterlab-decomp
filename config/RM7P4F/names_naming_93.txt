@@ -1,0 +1,12 @@
+# naming_93: names from reading the code/asm (old new  # evidence)
+fn_801F57AC NetMatchTimer_Start  # sets the countdown to its start value; called when the friend slot goes online
+fn_801F57B8 NetMatchTimer_Stop  # sets the countdown to its idle value; called with MatchupCleanup when the slot goes offline
+fn_801F57C4 NetMatchTimer_IsRunning  # true while the countdown is at or above its threshold; checked before every NetMatchTimer_Start
+fn_801F57E0 NetMatchTimer_Tick  # subtracts the frame time while running and returns 0 once it runs out; called by NetError_PollAndAlert
+fn_801D54B0 Heap_CreateFromMain  # takes a block of the given size from the main heap and runs HeapInit on it; called by WiiDriver_Construct
+fn_801497B0 RendSetLineWidth  # clamps the scaled width to 6..255 and writes BP register 0x22 (line and point size); called by RendSetDefaultState
+fn_80216658 GameDb_FindPartLimbRow  # the 0x34-byte row at db+0x2998 whose first word is the part's definition id; used for limb loss and part ability effects
+fn_80216754 GameDb_GetLevelGroundType  # first word of the row at db+0x46B0 whose second word is the world level id at +0x1E4; the footstep functions use it as the ground type
+fn_80218B8C LabGetRewardEntry  # address of reward entry i (0xC bytes each from +0x0C) of the lab object; called by the two reward screens
+Progress_8022515C PickExperimentRewardRow  # random row of the 4-row table at db+0x31E8 that suits the part's slot; only caller is SaveRewardExperiment
+fn_801F6B78 GestureTest_SetOrthogonalDir  # normalises v and, if it is at right angles to the axis at +0x90, stores it at +0xA8 and the cross product at +0xB4

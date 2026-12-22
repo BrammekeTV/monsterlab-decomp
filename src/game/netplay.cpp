@@ -53,11 +53,11 @@ s32 fn_801F525C(void);
 
 void Movie_PumpPackets(void);
 
-s32 fn_801F57C4(void);
+s32 NetMatchTimer_IsRunning(void);
 
-void fn_801F57B8(void);
+void NetMatchTimer_Stop(void);
 
-void fn_801F57AC(void);
+void NetMatchTimer_Start(void);
 
 extern u8 lbl_80375C48[];       // "Match Friend", "Match Anybody", "No idea!" at +0, +0x10, +0x20
 
@@ -384,7 +384,7 @@ s32    UIEntity_SwapEntity(void* obj, void* data);
 
 s32    fn_801F38F0(void);                                           // 0x801F38F0
 
-s32    fn_801F57E0(f32 dt);
+s32    NetMatchTimer_Tick(f32 dt);
 
 void   Opponent_InitPartSlots(u8* dst, u8* src);
 
@@ -796,16 +796,16 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 0:
         SysSprintf(text, gStrOffline);
         gFriendSlotFlags[slot] = 0x10;
-        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
-            fn_801F57B8();
+        if (gAlertPlayerWord == (u32)slot && NetMatchTimer_IsRunning() != 0) {
+            NetMatchTimer_Stop();
             MatchupCleanup();
         }
         break;
     case 1:
         SysSprintf(text, gStrOnline);
         gFriendSlotFlags[slot] = 2;
-        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
-            fn_801F57B8();
+        if (gAlertPlayerWord == (u32)slot && NetMatchTimer_IsRunning() != 0) {
+            NetMatchTimer_Stop();
             MatchupCleanup();
         }
         break;
@@ -833,7 +833,7 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 4:
         SysSprintf(text, (const char*)(lbl_80375C48 + 0x0));
         gFriendSlotFlags[slot] = 4;
-        if (!SessionObjectReady() && lbl_805FB378 == 0 && fn_801F57C4() == 0) {
+        if (!SessionObjectReady() && lbl_805FB378 == 0 && NetMatchTimer_IsRunning() == 0) {
             MatchupStartArg arg;
             arg.state = 0;
             arg.code = 0;
@@ -842,7 +842,7 @@ void GetFriendStatusString(s32 a, s32 b) {
             if (arg.state == 8) DWC_GetFriendStatusData(rec, &arg.code, &arg.state);
             if (arg.code == DWC_CreateFriendKey(gNetPlayerData)) {
                 gAlertPlayerWord = (u32)slot;
-                fn_801F57AC();
+                NetMatchTimer_Start();
                 arg.slot = (u8)slot;
                 fn_802E9AB0((u8*)&arg, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
             }
@@ -1582,8 +1582,8 @@ extern "C" {
 void NetError_PollAndAlert(void) {
     if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
         if (StatusFlags_Test(2) != 0) return;
-        if (fn_801F57E0(gFrameTime) == 0) {
-            fn_801F57B8();
+        if (NetMatchTimer_Tick(gFrameTime) == 0) {
+            NetMatchTimer_Stop();
             MatchupCleanup();
         }
         typedef u8 (*StatusFn)(void* self, s32* mode, s32* code);
@@ -3353,7 +3353,7 @@ extern "C" s32 fn_801F38F0(void) {
 
 // The next two pick one of two constants for the same cell.
 // 0x801F57AC
-extern "C" void fn_801F57AC(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
+extern "C" void NetMatchTimer_Start(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
 
 extern "C" {
 // 0x80204978

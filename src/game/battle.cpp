@@ -1338,7 +1338,7 @@ u32   CharacterHasPart(u8* fighters, s32 slot);                           // 0x8
 
 void  fn_801F0658(f32 t);                                            // 0x801F0658
 
-u8*   fn_80216658(GameDb* db, s32 key);                              // 0x80216658
+u8*   GameDb_FindPartLimbRow(GameDb* db, s32 key);                              // 0x80216658
 
 void  SaveCountFullFieldRepairs(u8* save, s32 n);                                  // 0x80229030
 
@@ -1411,7 +1411,7 @@ void   AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);        
 
 BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
 
-s32    fn_80216754(GameDb* db, u32 key);                              // 0x80216754
+s32    GameDb_GetLevelGroundType(GameDb* db, u32 key);                              // 0x80216754
 
 extern u8  gParticleEffectMgr[];               // 0x8047C760 (effect manager)
 
@@ -2114,7 +2114,7 @@ void Entity_CompositeCharacterPart_PlayAbilityEffects(u8* arg0) {
     typedef u8* (*GetPart)(u8*);
     #define PART() ((*(GetPart*)(*(u8**)arg0 + 0xCC))(arg0))
     if (*(u8*)(arg0 + 0x38F) != 0 && PART() != 0 && *(void**)PART() != NULL && *(u8*)(arg0 + 0x38E) == 0) {
-        u8* list = fn_80216658(gGameDb, **(s32**)PART());
+        u8* list = GameDb_FindPartLimbRow(gGameDb, **(s32**)PART());
         if (list != NULL && *(s32*)((u8*)gGameDb + 0x10) == 1) {
             u8* e = list;
             for (s32 i = 0; i < 3; i++, e += 4) {
@@ -2837,7 +2837,7 @@ void PlayFootStepEffect(void* a0) {
         side = 0x14;
     }
 
-    s32 ground = fn_80216754(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
+    s32 ground = GameDb_GetLevelGroundType(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         u8* obj = (*(GetObjFn*)(*(u8**)p + 0xCC))(p);
         u8* t = *(u8**)(*(u8**)(obj + 0x24) + 0x1C);
