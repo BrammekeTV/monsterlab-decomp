@@ -2519,7 +2519,7 @@ void SaveSetJournalMessage(u8* s, s32 a, s32 b, u8* rec);           // 0x8022274
 
 void SaveCountMerchantTrades(u8* s, s32 n);                                 // 0x8022C7F0
 
-void fn_8022CD54(u8* s, s32 idx, u32 value);                    // 0x8022CD54
+void Save_SetExperimentBestMSP(u8* s, s32 idx, u32 value);                    // 0x8022CD54
 
 void fn_8022D460(u8* s, s32 idx, s32 value);                    // 0x8022D460
 
@@ -2647,7 +2647,7 @@ void SaveRestoreFromSnapshot(u8* snap) {
         fn_80227C20(gSaveSystem, i, snap[0x3B0 + i]);
     }
     for (s32 i = 0; i < 6; i++) SaveRecordBestScore(gSaveSystem, i, *(u32*)(snap + 0x340 + i * 4));
-    for (s32 i = 0; i < 12; i++) fn_8022CD54(gSaveSystem, i, *(u32*)(snap + 0x358 + i * 4));
+    for (s32 i = 0; i < 12; i++) Save_SetExperimentBestMSP(gSaveSystem, i, *(u32*)(snap + 0x358 + i * 4));
 
     g = gSaveSystem;
     for (s32 i = 0; i < 4; i++) *(s32*)(g + 0xF0 + i * 4) = *(s32*)(snap + 0x40 + i * 4);

@@ -196,7 +196,7 @@ BOOL FighterPartIsBroken(u8** slot) {
 
 // 0x80212E50
 // A limb slot is at or below half health (twice hp <= max hp); a missing slot counts too.
-BOOL fn_80212E50(u8** slot) {
+BOOL LimbSlot_IsHalfHealthOrLess(u8** slot) {
     if (slot == NULL) return TRUE;
     s32* st = *(s32**)slot;
     return st[0] * 2 <= st[1];
@@ -236,7 +236,7 @@ void Battle_GetHitAnimNames(char* out, u8* round, void** fighter) {
         FighterPartIsBroken(FighterGetSlot((u8*)fighter, limb))) {
         limb = 4;
     }
-    const char* name = fn_80212E50(FighterGetSlot((u8*)fighter, limb)) ? "injureheavy" : "injurelight";
+    const char* name = LimbSlot_IsHalfHealthOrLess(FighterGetSlot((u8*)fighter, limb)) ? "injureheavy" : "injurelight";
     for (s32 i = 0; i < 5; i++, out += 0x100) ReactionBuildOne(out, limb, fighter[i], name);
     TargetListDestroy(&t, -1);
 }
@@ -251,7 +251,7 @@ void ReactionBuildRecover(char* out, void** fighter) {
         name = "idlehurt";
     } else {
         u8** torso = FighterGetSlot((u8*)fighter, 4);
-        if (torso != NULL && fn_80212E50(torso)) name = "idletired";
+        if (torso != NULL && LimbSlot_IsHalfHealthOrLess(torso)) name = "idletired";
     }
     for (s32 i = 0; i < 5; i++, out += 0x100) ReactionBuildOne(out, 1, fighter[i], name);
 }

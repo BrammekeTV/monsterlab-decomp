@@ -1984,7 +1984,7 @@ f32 Actor_GroundHeightBelow(u8* arg0) {
 // camera target's value (Actor_GroundHeightBelow, over 5), clamps it, blends it with the previous value
 // (+0xCC) by the factor at +0xD0, converts the result to radians (+0x64) and eases the angle at
 // +0x68 towards it.
-void fn_800E0688(u8* arg0, f32 dt) {
+void FollowCamera_UpdateFov(u8* arg0, f32 dt) {
     u8* cam = *(u8**)(gScriptCtx + 0x8);
     if (*(u8**)(cam + 0x2C0) == NULL) {
         return;

@@ -1,0 +1,18 @@
+# naming_89: names from reading the code/asm (old new  # evidence)
+fn_80013D54 GameSettings_SetDefaults  # writes the default music (4), voice (7), master volume (5) and display (5) settings of 0..10 and applies them; called by GameStart
+Session_80013F8C GameSettings_Apply  # clamps the stored 0..10 settings and applies them to the music level, master volume and display curve; called by GameStart and GameSessionUpdate
+Session_8003D964 Battle_StoreTemplateFighters  # builds two fighter records from the game-db template and hands them to Battle_StoreFighters; called by Battle_SetupStoredFighters
+Spawn_8006784C Projectile_TraceImpact  # World_SegmentQuery along the projectile's velocity; stores ground material, impact point, normal and distance
+Spawn_80068B50 Projectile_ReleaseAttachments  # frees the projectile's trail and beam effects, sound and hooks; called by the projectile delete, despawn and teardown functions
+Session_80070FD8 Experiment_UpdateMeterBars  # places and eases the three HUD bar widgets towards the value at +0x84; called by ExperimentBase_Update
+Camera_800DB490 CollisionShapes_SweepSegment  # sweeps a segment against every sub-shape of every shape and returns the hit; called by GameCamera_SegmentHitObject
+GameFlow_800DB944 CameraObject_GetPosition  # copies the position of the current camera object (gScriptCtx+4), beside the two listener axis getters; called by AudioUpdateListener
+Camera_800E0688 FollowCamera_UpdateFov  # moves the follow camera's field of view towards a range chosen by its mode; called by FollowCamera_Step
+fn_800E6BD4 Conversation_IsActiveOrPending  # true when a conversation is active (or started, in world phase 6) or the quest counter state's byte +0x10 is set
+Session_800F058C Junction_SetOccupantsEnabled  # enables or disables the up to three characters of a junction; called by SetJunctionState and SessionDisableFor
+fn_800FB5B8 HeadingFromXY  # heading angle of a direction from atan(y / x) with the axis cases handled; called by SetEntityFacing
+Level_801DFF00 LevelVars_GetBit  # tests bit n (< 0x3FF) of the bitset at +4; called by GetBit and Level_GetBit
+Level_801DFFCC LevelVars_AddToInt  # adds to int slot n (< 0x20); called by AddToInt, Level_AddToInt and FSM_AddToInt
+Level_801E0004 LevelVars_AddToFloat  # adds to float slot n (< 0x20); called by AddToFloat, Level_AddToFloat and FSM_AddToFloat
+Lab_8022CD54 Save_SetExperimentBestMSP  # stores the MSP of the experiment ingredient at +0x928 and awards its badges at four thresholds; LabShowBattleResult passes the ingredient and the msp
+Reaction_80212E50 LimbSlot_IsHalfHealthOrLess  # twice the limb's hp is at most its max hp, or the slot is empty

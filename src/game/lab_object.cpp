@@ -553,7 +553,7 @@ extern "C" {
 void fn_8022CF24(u8* s, s32 amount);          // 0x8022CF24
 void fn_8022D94C(u8* s, s32 amount);          // 0x8022D94C
 u32  fn_8022CD34(u8* s, s32 idx);             // 0x8022CD34: record at +0x928
-void fn_8022CD54(u8* s, s32 idx, u32 value);  // 0x8022CD54
+void Save_SetExperimentBestMSP(u8* s, s32 idx, u32 value);  // 0x8022CD54
 void fn_802276F4(u8* s, s32 amount);          // 0x802276F4
 void fn_8022DE78(u8* s);                      // 0x8022DE78: clears +0x9D0
 void fn_80227C20(u8* s, s32 idx, s32 amount); // 0x80227C20
@@ -582,7 +582,7 @@ void LabShowBattleResult(u8* lab, const u8* r) {
         LabCalcExperimentMSP(lab);
         u32 msp = *(u32*)(lab + 0x78);
         if (fn_8022CD34(gSaveSystem, *(s32*)(lab + 0x48)) < msp)
-            fn_8022CD54(gSaveSystem, *(s32*)(lab + 0x48), msp);
+            Save_SetExperimentBestMSP(gSaveSystem, *(s32*)(lab + 0x48), msp);
     } else if (ing != -1) {
         fn_802276F4(gSaveSystem, 1);
         fn_8022DE78(gSaveSystem);

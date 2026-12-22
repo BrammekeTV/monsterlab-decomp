@@ -39,7 +39,7 @@ extern "C" {
 
 // 0x801E0004
 // Adds delta to float slot idx of the 32-entry float table at +4. Indices >= 0x20 are ignored.
-void fn_801E0004(u8* p, u32 idx, f32 delta) {
+void LevelVars_AddToFloat(u8* p, u32 idx, f32 delta) {
     if (idx < 0x20) {
         f32* slot = (f32*)(p + 4 + idx * 4);
         *slot = delta + *slot;

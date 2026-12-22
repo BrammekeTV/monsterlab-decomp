@@ -2328,7 +2328,7 @@ typedef void (*FnShapeInit)(u8* self, s32* kind, s32 a, s32 b);                 
 
 extern "C" {
 // 0x801B0E34: defined elsewhere with a single argument (src/engine/draft_801Bb.cpp); the caller in
-// fn_800DB490 passes four (this, &kind, 0, 0).
+// CollisionShapes_SweepSegment passes four (this, &kind, 0, 0).
 u8*   fn_801B0E34(u8* self, u8* src, s32 n);       // 0x801B0E34 (r4/r5 go on to its init call)
 
 extern f32 lbl_805FE6F0;            // 0x805FE6F0 (0.0)
@@ -2343,7 +2343,7 @@ extern "C" {
 // Sweeps the segment a..b (a shape-query object of kind 5) against every sub-shape of every
 // shape in arg2 (shape array at +0xC, count at +0x10; sub-shapes at +0x24, count at +0x28) and
 // returns the smallest hit distance, 1e20 when nothing is hit.
-f32 fn_800DB490(f32* a, f32* b, u8* arg2) {
+f32 CollisionShapes_SweepSegment(f32* a, f32* b, u8* arg2) {
     u8 query[0x54];
     s32 kind[3] = { 5, 0, 0 };   // the init reads three words: shape kind 5, then two zero words (stack +0xC4..+0xCC)
     f32 zero = lbl_805FE6F0;

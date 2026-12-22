@@ -31,7 +31,7 @@ void   fn_800098F4(void* s, f32 a, f32 dt);             // world render
 void   GameSession_DrawWorld(void);                               // world draw
 void   MovieHandOff_Update(void* s);                            // movie hand-off state
 void   ControllerPrompt_PollConnection(void* s, f32 dt);                    // session input / HUD update
-void   fn_80013F8C(void* p);
+void   GameSettings_Apply(void* p);
 void   CombatContext_Construct(void);  void* fn_8003E39C(void);
 void   Battle_SetupStoredFighters(void* p);  void fn_8003E354(void);
 void   Conversation_ClearState(void);
@@ -275,7 +275,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
     case 2:
         if (fn_8010A3B8()) break;
         if (s->flags & SFLAG_LOAD_B) {
-            fn_80013F8C(gGame + 0xC448);
+            GameSettings_Apply(gGame + 0xC448);
             if (gGame[0xC460] == 0 && NetDriver_IsServerOrOffline()) {
                 u32 v = *(u32*)(gGame + 0xC464);
                 *(u32*)(gGame + 0xC464) = (v == 0);

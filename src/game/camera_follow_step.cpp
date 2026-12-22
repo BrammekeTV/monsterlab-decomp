@@ -8,7 +8,7 @@ f64  fn_8033F1F8(f64 x);                                                      //
 f32  AngleShortestDelta(f32 a, f32 b);                                               // 0x800DB844 (angle difference b - a, wrapped)
 f32  ApproachValueScaled(f32 cur, f32 target, f32 lo, f32 hi, f32 range);             // 0x801F5E94
 void ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
-void fn_800E0688(u8* self, f32 dt);                                           // 0x800E0688 (not decompiled)
+void FollowCamera_UpdateFov(u8* self, f32 dt);                                           // 0x800E0688 (not decompiled)
 void fn_800E0C70(u8* self, f32 dt);                                           // 0x800E0C70 (not decompiled)
 void FollowCamera_AvoidScenery(u8* self);                                                   // 0x800E084C (camera_follow.cpp)
 }
@@ -89,10 +89,10 @@ static f32 TurnStep(f32 angle, f32 want, f32 rate, f32 dt) {
 // Mode 1: the wanted yaw (+0x5C, advanced by the rate +0x50 * dt and wrapped) is approached by
 // the yaw (+0x4C) at 4 rad/s at most; the rate (+0x50) is approached towards 0 (word +0x54
 // 0, or 1 with a negative rate, or 2 with a positive one) or just limited to +-2;
-// fn_800E0688 is run, the camera is placed as in mode 0, and FollowCamera_AvoidScenery keeps it out of the
+// FollowCamera_UpdateFov is run, the camera is placed as in mode 0, and FollowCamera_AvoidScenery keeps it out of the
 // scenery.
 // Mode 2: only fn_800E0C70.
-// Mode 3: as mode 1 at 5 rad/s, no fn_800E0688, and the pitch (+0x68) also approaches +0x64.
+// Mode 3: as mode 1 at 5 rad/s, no FollowCamera_UpdateFov, and the pitch (+0x68) also approaches +0x64.
 // Other modes do nothing.
 extern "C" void FollowCamera_Step(u8* self, f32 dt) {
     if (*(f32*)(self + 0x74) > 1.0f) {
@@ -132,7 +132,7 @@ extern "C" void FollowCamera_Step(u8* self, f32 dt) {
             *(f32*)(self + 0x50) = r;
         }
         if (mode == 1) {
-            fn_800E0688(self, dt);
+            FollowCamera_UpdateFov(self, dt);
         } else {
             f32 pitch = TurnStep(*(f32*)(self + 0x68), *(f32*)(self + 0x64), 5.0f, dt);
             *(f32*)(self + 0x68) = pitch;

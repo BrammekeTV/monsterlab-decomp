@@ -167,7 +167,7 @@ extern u8* lbl_805FBB98;            // 0x805FBB98
 
 extern u32 lbl_805FBB9C;            // 0x805FBB9C
 
-s32   fn_800DB944(f32* out, u8* obj);                           // 0x800DB944
+s32   CameraObject_GetPosition(f32* out, u8* obj);                           // 0x800DB944
 
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 }
@@ -626,7 +626,7 @@ void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
         pos[1] = *(f32*)(arg1 + 0x4);
         pos[2] = *(f32*)(arg1 + 0x8);
     }
-    if (fn_800DB944(lst, arg1) == 0) {
+    if (CameraObject_GetPosition(lst, arg1) == 0) {
         *(f32*)(arg0 + 0x18) = 0.0f;
         return;
     }
@@ -4191,7 +4191,7 @@ extern "C" {
 // 0x800DB944
 // Copies the position (3 floats) of the current entry of the level info block into arg0.
 // Returns 1 when a block is present, 0 otherwise.
-s32 fn_800DB944(f32* out, u8* obj) {
+s32 CameraObject_GetPosition(f32* out, u8* obj) {
     u8* p = *(u8**)(gScriptCtx + 0x4);
     if (p == NULL) {
         return 0;

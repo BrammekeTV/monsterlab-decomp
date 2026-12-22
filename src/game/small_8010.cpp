@@ -24,7 +24,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x8
 void*    CreateEntityByType(void* mem, u32 typeHash, void* params); // entity_factory.cpp
 void     CharacterExplode(u8* obj);                                     // 0x8005F204
 void     AiCharacterJumpToPlatform(void* a0, void* a1, void* a2);                // 0x80061A64 (signature not confirmed)
-s32      fn_801DFF00(u8* base, s32 idx);                           // 0x801DFF00 (get bit)
+s32      LevelVars_GetBit(u8* base, s32 idx);                           // 0x801DFF00 (get bit)
 s32      fn_801DFF54(u8* base, u32 idx);                           // 0x801DFF54 (get int)
 f32      fn_801DFF9C(u8* base, s32 idx);                           // 0x801DFF9C (get float)
 void     fn_801DFE94(u8* base, u8* table);                         // 0x801DFE94
@@ -96,7 +96,7 @@ s32 fn_80106A2C(s32 code) {
 // Debug log of one global bit: "bit NAME[idx] = value".
 void PrintBit(u32 a0) {
     s32 idx = (s32)a0;
-    s32 value = fn_801DFF00(gGame + 0x5C8, idx);
+    s32 value = LevelVars_GetBit(gGame + 0x5C8, idx);
     GameLog(1, 3, gStrPrintBitFormat, gPrintTableName, idx, value);
 }
 
@@ -120,7 +120,7 @@ void PrintFloat(u32 a0) {
 // Same as PrintBit, for the level table (gGame + 0x6C8).
 void Level_PrintBit(u32 a0) {
     s32 idx = (s32)a0;
-    s32 value = fn_801DFF00(gGame + 0x6C8, idx);
+    s32 value = LevelVars_GetBit(gGame + 0x6C8, idx);
     GameLog(1, 3, gStrPrintBitFormat, gPrintTableName, idx, value);
 }
 
@@ -297,7 +297,7 @@ static u8* FsmPrintBase(ScriptCtx* ctx) {
 // Debug log of one FSM bit: "bit NAME[idx] = value".
 void FSM_PrintBit(ScriptCtx* a0, u32 a1) {
     s32 idx = (s32)a1;
-    s32 value = fn_801DFF00(FsmPrintBase(a0), idx);
+    s32 value = LevelVars_GetBit(FsmPrintBase(a0), idx);
     GameLog(1, 3, gStrPrintBitFormat, gPrintTableName, idx, value);
 }
 

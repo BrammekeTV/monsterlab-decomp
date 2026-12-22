@@ -6,7 +6,7 @@
 
 extern "C" {
 s32  fn_801C34CC(u8* centre, u8* a, u8* b, f32* t, u8* closest);              // 0x801C34CC
-f32  fn_800DB490(f32* a, f32* b, u8* shapes);                                 // 0x800DB490
+f32  CollisionShapes_SweepSegment(f32* a, f32* b, u8* shapes);                                 // 0x800DB490
 void ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
 u32  PadGetButtons(s32 chan);                                                 // 0x801B9B40
 u32  PadGetHeld(s32 chan);                                                    // 0x801B9B98
@@ -46,7 +46,7 @@ extern "C" f32 GameCamera_SegmentHitObject(f32* a, f32* b, u8* e) {
     }
     u8* shapes = *(u8**)(e + 0x8C);
     if (shapes != NULL) {
-        return fn_800DB490(a, b, shapes);
+        return CollisionShapes_SweepSegment(a, b, shapes);
     }
     return 1e20f;
 }

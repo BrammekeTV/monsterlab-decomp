@@ -1548,7 +1548,7 @@ s32 fn_800637AC(u8* p, u8* arg1) {
 // Tears down a spawned object's attachments: removes its two possible effect handles (+0x234 /
 // +0x238, with the box centred on its position +/- the offset at +0x188), sound, hooks, zone
 // registrations; if `notify` is set also calls World_RecordZoneResource for the world.
-void fn_80068B50(u8* p, s32 notify) {
+void Projectile_ReleaseAttachments(u8* p, s32 notify) {
     if (*(u8**)(p + 0x234) != NULL) {
         u8* pos = *(u8**)(p + 4);
         f32 hi[3], lo[3];

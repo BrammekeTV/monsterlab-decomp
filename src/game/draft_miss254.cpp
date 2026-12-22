@@ -57,7 +57,7 @@ void   LightSetColorRGBA(u8* a, const f32* v);                             // 0x
 void   LightSetRange(u8* attachment, f32 duration);                    // 0x8006359C
 u8*    LightAttachToZoneWorld(u8* attachment);                                  // 0x800633D4
 s32    fn_800637AC(u8* ent, u8* arg);                                // 0x800637AC
-void   fn_80068B50(u8* p, s32 notify);                               // 0x80068B50
+void   Projectile_ReleaseAttachments(u8* p, s32 notify);                               // 0x80068B50
 s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
 void   fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
 void   fn_801B4EA4(u8* obj, u8* flag);                               // 0x801B4EA4
@@ -356,7 +356,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     *(u8**)(arg0 + 0xA8) = NULL;
     *(u8**)(arg0 + 0x228) = def;
     if (def == NULL) {
-        fn_80068B50(arg0, 0);
+        Projectile_ReleaseAttachments(arg0, 0);
         return 0;
     }
     f32 x = *(f32*)(arg1 + 0x0);
@@ -387,7 +387,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
         SpawnEffectAt(gParticleEffectMgr, effect, posAndScale, (u8**)(arg0 + 0xA8));
     }
     if (Zone_RegisterObject(gWorldState, arg0, 7, 0) == 0) {
-        fn_80068B50(arg0, 0);
+        Projectile_ReleaseAttachments(arg0, 0);
         return 0;
     }
     def = *(u8**)(arg0 + 0x228);
@@ -444,7 +444,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
             *(u8**)(arg0 + 0x90) = *found;
             fn_801DA344(*found, arg0);
         } else {
-            fn_80068B50(arg0, 0);
+            Projectile_ReleaseAttachments(arg0, 0);
             return 0;
         }
     }

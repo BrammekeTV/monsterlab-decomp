@@ -155,7 +155,7 @@ u32   PathGetNodeId(void* ref);                           // 0x800D56F8
 u8*  ObjRefDtor(ObjRef* ref, s32 flags);               // 0x800D50D0
 void  ObjSetEnabled(s32 id, BOOL on);                   // 0x800F058C
 void  CharacterSetTarget(void* chr, void* target);      // 0x80016FD0
-BOOL  fn_800E6BD4(void);
+BOOL  Conversation_IsActiveOrPending(void);
 }
 extern void* gObjDb;                     ORIG(0x805FB180)
 extern u8    gGame[];                    // 0x803B53A0
@@ -216,7 +216,7 @@ extern "C" void SessionReenable(u8* s, s32 id) {
 
 // 0x80012B5C
 extern "C" void SessionUpdateDisabled(u8* s, f32 dt) {
-    if (fn_800E6BD4() || *(s32*)(gScriptCtx + 0x18) != 5) return;
+    if (Conversation_IsActiveOrPending() || *(s32*)(gScriptCtx + 0x18) != 5) return;
     for (u32 i = 0; i < SLOT_COUNT(s); i++) {
         if (SLOTS(s)[i].id == 0) continue;
         SLOTS(s)[i].value -= dt;
@@ -402,7 +402,7 @@ void SessionBegin(void* session) {
     }
 
     u8* g = *(u8**)(gGame + 0xD614);
-    if (*(s32*)(g + 0xA00) != 0 && !fn_800E6BD4()) *(u8*)(g + 0x9F8) = 1;
+    if (*(s32*)(g + 0xA00) != 0 && !Conversation_IsActiveOrPending()) *(u8*)(g + 0x9F8) = 1;
 }
 }
 
@@ -1775,7 +1775,7 @@ void GameUpdateCountdownTimer(u8* p, f32 dt) {
         UIElement_SetVisibleFlag(kHashTimerGroup, 1);
         el = (u8*)ScreenSetFindElement(set, 0x52B01273u);
     }
-    if (fn_800E6BD4() == 0 && *(s32*)(gScriptCtx + 0x18) == 5 && phase == 2) {
+    if (Conversation_IsActiveOrPending() == 0 && *(s32*)(gScriptCtx + 0x18) == 5 && phase == 2) {
         f32 t = *(f32*)(p + 0x200) - dt;
         *(f32*)(p + 0x200) = t;
         if (t < 0.0f) *(f32*)(p + 0x200) = 0.0f;
@@ -1808,7 +1808,7 @@ void GameUpdateCountdownTimer(u8* p, f32 dt) {
 // Resets the 4-field setting record and feeds the three tuning values (0.4, 0.5, 0.7) to the
 // audio-ish setters, then blends the world values at +0x1A84/+0x1A88 (clamped to 1.0..1.4 and
 // -0.15..0.15) with 1.4/-0.15 or 1.0/0.15 into the two floats at +4/+8 of two fn_8015EC9C slots.
-void fn_80013D54(u8* r) {
+void GameSettings_SetDefaults(u8* r) {
     *(u8*)(r + 0x10) = 0;
     *(u8*)(r + 0x11) = 0;
     *(s32*)(r + 0x0) = 4;
@@ -1851,7 +1851,7 @@ void fn_80013D54(u8* r) {
 // Maps three 0..10 settings from the record onto the audio/shadow tuning: the first two go to
 // SetMusicLevelClamped / SetMasterVolumeFractionClamped (as 0..1), the third (+0xC) drives a two-segment curve through the
 // world tuning values (+0x1A84 clamped to 1..1.4, +0x1A88 clamped to -0.15..0.15) into table lbl_8040D500.
-void fn_80013F8C(u8* arg0) {
+void GameSettings_Apply(u8* arg0) {
     u32 s2 = *(u32*)(arg0 + 0xC);
     u32 c2 = 10;
     if (s2 < 10) c2 = s2;
@@ -4376,7 +4376,7 @@ void  fn_80053550(u8* ent, s32 a);                                         // 0x
 
 u32   PathFindNextStop(void* path, s32 a);                                      // 0x800D63CC
 
-s32  fn_800DB944(f32* out, u8* obj);                           // 0x800DB944
+s32  CameraObject_GetPosition(f32* out, u8* obj);                           // 0x800DB944
 
 s32   World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 
@@ -5361,7 +5361,7 @@ void fn_801BF4B8(u8* arg0) {
     u8* owner = *(u8**)arg0;
     f32 half = *(f32*)(owner + 0x54);
     f32 origin[3];   // sp68
-    fn_800DB944(origin, owner);
+    CameraObject_GetPosition(origin, owner);
 
     u8* p = arg0;
     s32 off = 0;

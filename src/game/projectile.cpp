@@ -21,7 +21,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x
 
 u32   RandomU32(void);                                // 0x80143460
 
-void  fn_8006784C(u8* self);                          // 0x8006784C
+void  Projectile_TraceImpact(u8* self);                          // 0x8006784C
 
 extern u8 gParticleEffectMgr[];     // 0x8047C760 (effect manager)
 }
@@ -888,7 +888,7 @@ s32 Projectile_SweepShapeCallback(u8* arg0, u8* arg1) {
         *(f32*)(o6 + 0x1B4) = *(f32*)(o6 + 0x1B4) * damp;
 
         u8* o7 = *(u8**)(arg1 + 0x24);
-        if (*(s32*)(o7 + 0x244) & 0x800) fn_8006784C(o7);
+        if (*(s32*)(o7 + 0x244) & 0x800) Projectile_TraceImpact(o7);
 
         // Impact effect at the owner's position, oriented along the push direction (+0xD4 frame:
         // the offset from the contact context to the owner position).
@@ -1710,7 +1710,7 @@ extern "C" {
 // 0x8006784C
 // Traces a short ray along the object's velocity (+0x1AC) and, on a hit, records the ground
 // material hash (+0x14C), the impact point (+0x1B8), normal (+0x1C4) and distance (+0x230).
-void fn_8006784C(u8* p) {
+void Projectile_TraceImpact(u8* p) {
     u32 flags = *(u32*)(p + 0x244);
 
     if ((flags & 0x8000) && *(s32*)(p + 0x248) != 0 && (flags & 0x10000)) return;

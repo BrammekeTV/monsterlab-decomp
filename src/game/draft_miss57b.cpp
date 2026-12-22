@@ -10,7 +10,7 @@ void BufferFree(void* p);                                  // 0x801D4980
 
 s32 WorldGetPhase(void* world);                            // 0x800D83A8
 
-BOOL fn_800E6BD4(void);
+BOOL Conversation_IsActiveOrPending(void);
 
 void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
 void PathCamera_BuildSegments(u8* obj, void* a1, s32 a2);               // 0x800D8D00
@@ -25,7 +25,7 @@ extern u8 gScriptCtx[];                                  // level info block
 // 0x800D6E14
 void fn_800D6E14(f32 farg0) {
     if (gSpawnTable != NULL && WorldGetPhase(gGame + 0xD5F0) == 2 &&
-        *(s32*)(gScriptCtx + 0x18) == 5 && fn_800E6BD4() == 0) {
+        *(s32*)(gScriptCtx + 0x18) == 5 && Conversation_IsActiveOrPending() == 0) {
         SpawnTableUpdate(gSpawnTable, farg0);
     }
 }

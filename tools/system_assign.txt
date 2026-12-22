@@ -1,6 +1,6 @@
 # function system  (callers and neighbours decided it; tools/system_map.py reads this)
 fn_80209810 audio
-fn_800DB944 audio
+CameraObject_GetPosition audio
 fn_802044B8 audio
 fn_80147988 audio
 fn_801B62A4 audio
@@ -21,7 +21,7 @@ fn_802097E4 audio
 StopAllSFX audio
 PauseSFX audio
 SuspendSFX audio
-fn_8003D964 battle
+Battle_StoreTemplateFighters battle
 fn_801DB398 battle
 fn_800E75E8 battle
 Game_InitState battle
@@ -157,7 +157,7 @@ fn_8002A8CC f_bugcatch
 fn_801F903C f_bugcatch
 fn_8016DDAC f_camera
 fn_800DE28C f_camera
-fn_800E0688 f_camera
+FollowCamera_UpdateFov f_camera
 Actor_GroundHeightBelow f_camera
 fn_801D6790 f_camera
 fn_801D6808 f_camera
@@ -175,7 +175,7 @@ fn_801C1E04 f_collision
 fn_801C3074 f_collision
 fn_801443B0 f_collision
 fn_801C098C f_collision
-fn_800DB490 f_collision
+CollisionShapes_SweepSegment f_collision
 fn_801ACF80 f_collision
 fn_801ACF90 f_collision
 fn_801AD47C f_collision
@@ -214,7 +214,7 @@ XIBaseEntity_Construct f_entity
 EventTargetAccepts f_eventmgr
 EventSend f_eventmgr
 fn_8007919C f_experiment
-fn_80070FD8 f_experiment
+Experiment_UpdateMeterBars f_experiment
 fn_8006FA5C f_experiment
 fn_8009F730 f_experiment
 fn_80079F60 f_flow
@@ -382,7 +382,7 @@ fn_801D0524 f_particle
 fn_801D08D0 f_particle
 fn_801D0954 f_particle
 fn_801B154C f_projectile
-fn_8006784C f_projectile
+Projectile_TraceImpact f_projectile
 fn_80007C54 f_projectile
 fn_800645AC f_projectile
 fn_800651C8 f_projectile
@@ -397,7 +397,7 @@ fn_801DA750 f_prop
 fn_80063D6C f_prop
 fn_801DA344 f_prop
 fn_800645C8 f_prop
-fn_80068B50 f_prop
+Projectile_ReleaseAttachments f_prop
 fn_800637AC f_prop
 PropIncrementState f_prop
 fn_8006BA90 f_prop
@@ -472,7 +472,7 @@ fn_8016DAE8 f_screenfx
 InitFader f_screenfx
 fn_801D7900 f_screenfx
 fn_801F2EE4 f_script_api
-fn_800F058C f_script_api
+Junction_SetOccupantsEnabled f_script_api
 fn_80062C38 f_script_api
 fn_80220A2C f_script_api
 ControlsLock f_script_api
@@ -484,7 +484,7 @@ fn_800D3930 f_script_api
 SpawnRecord_Init f_script_api
 fn_800D816C f_script_api
 fn_800E567C f_script_api
-fn_800FB5B8 f_script_api
+HeadingFromXY f_script_api
 fn_8010720C f_script_api
 fn_8010A49C f_script_api
 fn_8010A578 f_script_api
@@ -959,7 +959,7 @@ fn_800E372C f_camera
 fn_800E42C8 f_camera
 fn_800E5530 f_animatedprop
 fn_800E6208 f_script_api
-fn_800E6BD4 quest
+Conversation_IsActiveOrPending quest
 fn_80108CB4 map
 fn_8010A678 session
 fn_8010B14C map

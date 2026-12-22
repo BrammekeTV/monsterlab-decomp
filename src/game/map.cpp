@@ -3230,7 +3230,7 @@ void World_UpdateProximityFades(u8* arg0, s32 arg1) {
 
 // 0x801DFF00
 // Tests bit n (< 0x3FF) of the bitset starting at +4.
-s32 fn_801DFF00(u8* p, u32 n) {
+s32 LevelVars_GetBit(u8* p, u32 n) {
     if (n < 0x3ffu) {
         u32 w = *(u32*)(p + ((n >> 3) & 0x1ffffffcu) + 4);
         return ((1u << (n & 0x1f)) & w) != 0;
@@ -3257,7 +3257,7 @@ f32 fn_801DFF9C(u8* p, u32 n) {
 
 // 0x801DFFCC
 // Adds arg2 to slot arg1 (of 0x20 ints at +4) when arg1 < 0x20.
-void fn_801DFFCC(u8* arg0, s32 arg1, s32 arg2) {
+void LevelVars_AddToInt(u8* arg0, s32 arg1, s32 arg2) {
     if ((u32)arg1 < 0x20U) {
         *(s32*)(arg0 + arg1 * 4 + 0x4) = arg2 + *(s32*)(arg0 + arg1 * 4 + 0x4);
     }
@@ -4470,15 +4470,15 @@ extern f32 lbl_805FE688;
 
 extern "C" void fn_801DFEA8(u8*, s32, s32);
 
-extern "C" s32 fn_801DFF00(u8*, u32);
+extern "C" s32 LevelVars_GetBit(u8*, u32);
 
 extern "C" void fn_801DFF74(u8*, u32, f32);
 
 extern "C" f32 fn_801DFF9C(u8*, u32);
 
-extern "C" void fn_801DFFCC(u8*, s32, s32);
+extern "C" void LevelVars_AddToInt(u8*, s32, s32);
 
-extern "C" void fn_801E0004(u8*, u32, f32);
+extern "C" void LevelVars_AddToFloat(u8*, u32, f32);
 
 extern "C" {
 u8* WorldFindZoneEntry(u8* arg0, u32 arg1);  // 0x800D8724
@@ -5009,7 +5009,7 @@ void Level_SetBit(u32 a3, s32 a4) {
 
 // 0x80106C88
 s32 Level_GetBit(u32 a3) {
-    return fn_801DFF00(gGame + 0x6C8, a3);
+    return LevelVars_GetBit(gGame + 0x6C8, a3);
 }
 
 // 0x80106CC8
@@ -5024,12 +5024,12 @@ f32 Level_GetFloat(u32 a3) {
 
 // 0x80106CF0
 void Level_AddToInt(u32 a3, s32 a4) {
-    fn_801DFFCC(gGame + 0x6C8, (s32)a3, a4);
+    LevelVars_AddToInt(gGame + 0x6C8, (s32)a3, a4);
 }
 
 // 0x80106D08
 void Level_AddToFloat(u32 a3, f32 f1) {
-    fn_801E0004(gGame + 0x6C8, a3, f1);
+    LevelVars_AddToFloat(gGame + 0x6C8, a3, f1);
 }
 
 extern "C" {

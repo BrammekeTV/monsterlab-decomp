@@ -277,7 +277,7 @@
 0x801EC080 AttachedEffects_Update src/engine/draft_miss285.cpp
 0x801E2380 fn_801E2380 src/engine/draft_miss301.cpp
 0x801E23B0 ScriptFunc_GetType src/engine/draft_miss301.cpp
-0x800DB944 fn_800DB944 src/engine/draft_miss302.cpp
+0x800DB944 CameraObject_GetPosition src/engine/draft_miss302.cpp
 0x801D7728 fn_801D7728 src/engine/draft_miss302.cpp
 0x801D7924 DebugArrow_DrawQueued src/engine/draft_miss302.cpp
 0x801D81FC fn_801D81FC src/engine/draft_miss302.cpp
@@ -754,7 +754,7 @@
 - EntitySyncTransform src/game/draft_miss3.cpp
 - ObjAlloc src/game/draft_miss3.cpp
 0x8000B2F0 GameLog src/game/draft_miss3.cpp
-0x800E6BD4 fn_800E6BD4 src/game/draft_miss3.cpp
+0x800E6BD4 Conversation_IsActiveOrPending src/game/draft_miss3.cpp
 0x8012F408 ZoneIsLoaded src/game/draft_miss3.cpp
 0x801EF070 fn_801EF070 src/game/draft_miss3.cpp
 - HeapFor src/game/draft_miss31.cpp
@@ -909,7 +909,7 @@
 - ZoneLoadAsync src/game/draft_miss50.cpp
 - ZoneSlotCapacity src/game/draft_miss50.cpp
 0x800098F4 fn_800098F4 src/game/draft_miss50.cpp
-0x80013D54 fn_80013D54 src/game/draft_miss50.cpp
+0x80013D54 GameSettings_SetDefaults src/game/draft_miss50.cpp
 0x800195A4 fn_800195A4 src/game/draft_miss50.cpp
 0x80020334 InputStageList_Construct src/game/draft_miss50.cpp
 0x800D7F24 fn_800D7F24 src/game/draft_miss503.cpp
@@ -1220,7 +1220,7 @@
 0x801ACB7C fn_801ACB7C src/game/draft_miss683.cpp
 0x801D56A4 fn_801D56A4 src/game/draft_miss693.cpp
 - WasButtonPressed src/game/draft_miss7.cpp
-0x80013F8C fn_80013F8C src/game/draft_miss7.cpp
+0x80013F8C GameSettings_Apply src/game/draft_miss7.cpp
 0x8015DE38 VideoGetFrameBuffer src/game/draft_miss7.cpp
 0x80093934 fn_80093934 src/game/draft_miss70.cpp
 0x80198E68 ScreenSet_FindScreen src/game/draft_miss70.cpp

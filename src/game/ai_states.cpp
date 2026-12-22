@@ -22,7 +22,7 @@ void  fn_8004CE44(void* player);
 void  UIElement_SetVisibleFlag(u32 hash, u32 on);
 void  UIScreen_PopScreen(u32 hash);
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
-BOOL  fn_800E6BD4(void);
+BOOL  Conversation_IsActiveOrPending(void);
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 void  PauseAllExplorationEnemies(void);
 void* UIFindElement(u32 hash);                                    // 0x80195464
@@ -253,7 +253,7 @@ void PatrolIdleUpdate(ScriptCtx* ctx) {
     if (c == NULL) return;
 
     if (!c->unk895) {
-        if (fn_800E6BD4() || *(s32*)(gSaveSystem + 0xA1C) != 0 || WorldGetPhase(WORLD) != 2) {
+        if (Conversation_IsActiveOrPending() || *(s32*)(gSaveSystem + 0xA1C) != 0 || WorldGetPhase(WORLD) != 2) {
             SendSelf(c, 0x4F9213C1);
             return;
         }
@@ -386,7 +386,7 @@ BOOL PlayerInCombatRange(ScriptCtx* ctx) {
     Character* c = ctx->chr;
     Character* player = (Character*)PLAYER;
     if (c == NULL || player == NULL) return FALSE;
-    if (fn_8004D170(player) || !c->unkBDF || fn_800E6BD4() || !fn_80050F88()) return FALSE;
+    if (fn_8004D170(player) || !c->unkBDF || Conversation_IsActiveOrPending() || !fn_80050F88()) return FALSE;
     if (WorldGetPhase(WORLD) != 2) return FALSE;
 
     u32 f = c->def->stateFlags;

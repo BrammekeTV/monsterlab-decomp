@@ -4225,7 +4225,7 @@ u8*   MonsterDtor(u8* m, s32 del);
 
 u8*   SaveGetCurrentMonster(u8* s);
 
-void  fn_8003D964(u8* a);                               // 0x8003D964
+void  Battle_StoreTemplateFighters(u8* a);                               // 0x8003D964
 
 extern s8 lbl_805FB025;             // 0x805FB025
 
@@ -4259,7 +4259,7 @@ extern "C" {
 // Resets the combat part-load bookkeeping, then restores every part of the two combatants to
 // full health (the second record only in online battles) and continues in Battle_StoreFighters. When there
 // is no current battle (indices at gGame+0xD62C/0xD630 negative) it builds a preset monster 4
-// (field +0x44 = 6) to compare against the saved one, or calls fn_8003D964 without a saved monster.
+// (field +0x44 = 6) to compare against the saved one, or calls Battle_StoreTemplateFighters without a saved monster.
 void Battle_SetupStoredFighters(u8* arg) {
     (*(s32*)&gStoredFighterA) = 0;
     (*(s32*)&gStoredFighterB) = 0;
@@ -4295,7 +4295,7 @@ void Battle_SetupStoredFighters(u8* arg) {
         return;
     }
     if (SaveGetCurrentMonster(gSaveSystem) == NULL) {
-        fn_8003D964(arg);
+        Battle_StoreTemplateFighters(arg);
         return;
     }
     u8 mon[0x68];
@@ -4521,7 +4521,7 @@ void Game_InitState(void) {
 // Builds two 0x13C-byte records from the game-db template at (db+0xC)->+0x9180 + 0xD8 (0x48 bytes
 // each; the first with five fields overridden by globals), tags both with 6 at +0x44, hands
 // them to Battle_StoreFighters and destroys them.
-void fn_8003D964(u8* obj) {
+void Battle_StoreTemplateFighters(u8* obj) {
     u8 a[0x13C];
     u8 b[0x13C];
     u8 t1[0x48];
