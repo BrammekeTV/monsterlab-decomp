@@ -9398,10 +9398,10 @@ s32 PartsBook_FindRecordIndex(s32 a, s32 b, s32 c) {
 }
 
 // 0x801E6040
-// Copies up to 0x38 bytes of name into a stack buffer, hashes it with Crc32CaseFolded and returns
-// the value at +0x10 of the table entry whose key matches arg2 and whose hash at +0xC matches.
+// Packed size (+0x10) of section `key` of the named file: the same lookup as SirLoader_GetFileSize.
+// 0 when the file has no such section or the section is not packed.
 s32 SirLoader_GetPackedFileSize(u8* arg0, u8* name, s32 key) {
-    u8 buf[0x40];
+    u8 buf[0x38];
     u8* tbl;
     u8* base;
     u32 h;
@@ -9411,15 +9411,15 @@ s32 SirLoader_GetPackedFileSize(u8* arg0, u8* name, s32 key) {
     u8* ent = NULL;
 
     tbl = *(u8**)(arg0 + 0x7B4);
-    memset(buf + 8, 0, 0x38);
+    memset(buf, 0, 0x38);
     i = 0;
     while (*name != 0 && i < 0x38) {
         buf[i] = *name;
         i += 1;
         name += 1;
     }
-    buf[0x3F] = 0;
-    h = Crc32CaseFolded((const char*)(buf + 8));
+    buf[0x37] = 0;
+    h = Crc32CaseFolded((const char*)buf);
 
     n = *(s32*)(tbl + 0x4);
     base = *(u8**)(tbl + 0x0);
