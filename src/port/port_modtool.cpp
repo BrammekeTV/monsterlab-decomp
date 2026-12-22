@@ -772,10 +772,101 @@ bool LevelFog(const Doc* d, int zone, f32* fog) {
     return fog[5] > fog[4] && fog[4] >= 0;
 }
 
+const u32 kZone0Base = 0x90540000u;   // where zone 0 of every level file is loaded
+
+// Where a level is seen from at first. The game shows a level that is entered from one of its locators (header +0x24 how
+// many, +0x28 their address in zone 0: {hash, -, position, turn}) towards another (Session_SetupLevelCamera): the big levels
+// have a pair for their introduction, the rooms and arenas "camera_location" and "camera_target". Some look at the sky or
+// into the fog, and some levels have none: then the view that shows most (MtSight), from the junctions the player walks
+// along (header +0x38 their addresses, +0x3C how many), or around the middle of the zone.
+void LevelCamera(const Doc* d, int zone, const MtZone& z, MtCamera* cam) {
+    static const u32 kPairs[2][2] = {{0x4A9DC9E2u, 0x56D1FD27u}, {0x834C7963u, 0xAAE1A370u}};
+    const f32 kEnough = 0.3f;                                      // of the picture
+    cam->zUp = true;
+    const u8* slot = LevelSlot(d, zone);
+    SirSection s = {};
+    if (zone < 1 || !slot || z.draws.empty() || !SirContainerSection(d->raw.data(), (u32)d->raw.size(), 0, &s)) return;
+    const u8* h = d->raw.data() + s.offset;
+    // An address of the shown zone or zone 0 in the file, or NULL.
+    auto at = [&](u32 addr, u64 need) -> const u8* {
+        SirSection q = {};
+        for (s32 i = 1; i < SirContainerSectionCount(d->raw.data(), (u32)d->raw.size()); i++) {
+            if (!SirContainerSection(d->raw.data(), (u32)d->raw.size(), i, &q) || (q.type != 0 && q.type != zone)) continue;
+            const u32 o = addr - (q.type == 0 ? kZone0Base : z.base);
+            if (!(o & 3) && o + need <= q.size && (u64)q.offset + q.size <= d->raw.size()) return d->raw.data() + q.offset + o;
+        }
+        return NULL;
+    };
+    auto vec = [](const u8* p, f32* out) { for (int k = 0; k < 3; k++) { const u32 v = Be32(p + k * 4); memcpy(&out[k], &v, 4); } };
+    f32 fog[6];
+    const f32 reach = LevelFog(d, zone, fog) ? fog[5] * 0.8f : 1000.0f;
+    const MtSight sight(z);
+    int best = -1;
+    f32 bestEye[3], bestTo[3];
+    auto consider = [&](const f32* eye, const f32* to, f32 least) {
+        f32 filled;
+        const int score = sight.Score(eye, to, reach, true, &filled);
+        if (score > best && filled >= least) { best = score; memcpy(bestEye, eye, sizeof(bestEye)); memcpy(bestTo, to, sizeof(bestTo)); }
+    };
+    const u32 count = Be32(h + 0x24);
+    const u8* locators = count < 0x10000 ? at(Be32(h + 0x28), (u64)count * 0x20) : NULL;
+    for (int i = 0; i < 2 && locators; i++) {
+        const u8 *from = NULL, *to = NULL;
+        for (u32 k = 0; k < count; k++) {
+            if (Be32(locators + k * 0x20) == kPairs[i][0]) from = locators + k * 0x20 + 8;
+            if (Be32(locators + k * 0x20) == kPairs[i][1]) to = locators + k * 0x20 + 8;
+        }
+        if (!from || !to) continue;
+        f32 eye[3], mid[3];
+        vec(from, eye);
+        vec(to, mid);
+        consider(eye, mid, kEnough);
+    }
+    if (best < 0) {
+        struct Spot { int score; f32 eye[3], to[3]; };
+        std::vector<Spot> spots;                                   // all seen with few rays, the best of them with more
+        auto spot = [&](const f32* eye, const f32* to) {
+            f32 filled;
+            Spot p = {sight.Score(eye, to, reach, false, &filled)};
+            memcpy(p.eye, eye, sizeof(p.eye));
+            memcpy(p.to, to, sizeof(p.to));
+            spots.push_back(p);
+        };
+        const u32 junctions = Be32(h + 0x3C);
+        const u8* list = junctions && junctions < 0x10000 ? at(Be32(h + 0x38), (u64)junctions * 4) : NULL;
+        const u32 step = junctions / 16 + 1;                       // some of them are enough
+        for (u32 i = 0; list && i < junctions; i += step) {
+            const u8* j = at(Be32(list + i * 4), 0xDC);
+            if (!j) continue;
+            f32 eye[3];
+            vec(j + 0x18, eye);
+            eye[2] += 2.5f;                                        // over the player's head
+            for (int turn = 0; turn < 8; turn++) {
+                const f32 a = turn * 0.785398f, to[3] = {eye[0] + 6 * cosf(a), eye[1] + 6 * sinf(a), eye[2] - 0.8f};
+                spot(eye, to);
+            }
+        }
+        f32 mid[3], half[3];
+        vec(slot, mid);
+        vec(slot + 0xC, half);
+        const f32 down[3] = {0, 0, -1}, top[3] = {mid[0], mid[1], mid[2] + 3};
+        const f32 floor = sight.Hit(top, down, 1000);
+        for (int ring = 0; !list && ring < 2; ring++)
+            for (int turn = 0; turn < 8; turn++) {
+                const f32 a = turn * 0.785398f, r = (half[0] < half[1] ? half[0] : half[1]) * (ring ? 0.5f : 0.25f);
+                const f32 ground = floor >= 0 ? top[2] - floor : mid[2];
+                const f32 eye[3] = {mid[0] + r * cosf(a), mid[1] + r * sinf(a), ground + 3}, to[3] = {mid[0], mid[1], ground + 1.5f};
+                spot(eye, to);
+            }
+        std::stable_sort(spots.begin(), spots.end(), [](const Spot& a, const Spot& b) { return a.score > b.score; });
+        for (size_t i = 0; i < spots.size() && i < 12; i++) consider(spots[i].eye, spots[i].to, 0);
+    }
+    if (best > 0) MtLookFrom(cam, bestEye, bestTo);
+}
+
 // The effects placed in a level's zone (WorldOnZoneLoaded): its slot's +0x80 leads to +0x9C pointers to records {the
 // effect's hash, position, direction, instance} in the zone's image; the effect library (header +0x7C count, +0x80
 // address, +0x84 sorted) lies in zone 0, which every level file loads at the same address.
-const u32 kZone0Base = 0x90540000u;
 bool LevelEffects(const Doc* d, int zone, const u8* zb, u32 zs, u32 base, MtEffects* fx) {
     const u8* slot = LevelSlot(d, zone);
     SirSection s = {};
@@ -851,7 +942,7 @@ struct Tool {
     const Doc* zoneDoc = NULL;
     int zoneNode = -1;
     int batch = -1;                   // -1: the whole zone
-    MtCamera cam;
+    MtCamera cam, first;                                       // first: where the shown zone is seen from at first
     std::string openPath;
     u64 openTime = 0;                 // a file from outside the disc: its time, to reload it when it changes
     int reloads = 0;
@@ -1432,6 +1523,11 @@ void DrawModel(Tool* t) {
         if (!d->part) t->batch = -1;
         MtZoneScan(zb, zs, &t->zone, d->part ? &d->lights : NULL);
         if (t->batch >= (int)t->zone.batches.size()) t->batch = -1;
+        t->first = MtCamera();
+        if (level) LevelCamera(d, d->secs[n.a].type, t->zone, &t->first);
+        t->cam.yaw = t->first.yaw; t->cam.pitch = t->first.pitch; t->cam.dist = t->first.dist; t->cam.zUp = t->first.zUp;
+        memcpy(t->cam.pivot, t->first.pivot, sizeof(t->cam.pivot));
+        t->cam.pivotRadius = t->first.pivotRadius;
         t->cam.anim = DefaultAnim(t->zone);
         const char* at = getenv("PORT_MODTOOL_TIME");           // seconds into the pose (comparisons)
         t->cam.animTime = at ? (f32)atof(at) : 0;
@@ -1495,7 +1591,7 @@ void DrawModel(Tool* t) {
     bool reset = IconButton("reset", ICON_UNDO, "Reset view");
     Tip("Back to the first camera angle and pose.", "R");
     if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && !ImGui::GetIO().WantTextInput && !ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R, false)) reset = true;
-    if (reset) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.effects = effects; c.anim = DefaultAnim(z); t->cam = c; }
+    if (reset) { MtCamera c = t->first; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.effects = effects; c.anim = DefaultAnim(z); t->cam = c; }
     t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow; t->cam.effects = effects;
     ImGui::SameLine();
     ImGui::TextDisabled("  Drag to turn, wheel to zoom%s", game ? "" : "; drawn without the skeleton");
@@ -1528,16 +1624,7 @@ void DrawModel(Tool* t) {
             f32 eye[3], mid[3], nz, fz;
             MtOrbit(z, t->batch, t->cam, eye, mid, &nz, &fz);
             f32 back[3], right[3], up[3];
-            for (int k = 0; k < 3; k++) back[k] = eye[k] - mid[k];
-            f32 l = sqrtf(back[0] * back[0] + back[1] * back[1] + back[2] * back[2]);
-            for (f32& c : back) c /= l;
-            right[0] = back[2]; right[1] = 0; right[2] = -back[0];
-            l = sqrtf(right[0] * right[0] + right[2] * right[2]);
-            if (l < 1e-6f) { right[0] = 1; right[2] = 0; l = 1; }
-            right[0] /= l; right[2] /= l;
-            up[0] = back[1] * right[2] - back[2] * right[1];
-            up[1] = back[2] * right[0] - back[0] * right[2];
-            up[2] = back[0] * right[1] - back[1] * right[0];
+            MtOrbitAxes(t->cam, eye, mid, right, up, back);
             f32 x = 0, y = 0, depth = 0;
             for (int k = 0; k < 3; k++) { x += right[k] * (at[k] - eye[k]); y += up[k] * (at[k] - eye[k]); depth -= back[k] * (at[k] - eye[k]); }
             if (depth > nz) {

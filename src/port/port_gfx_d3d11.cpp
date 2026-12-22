@@ -164,7 +164,7 @@ struct Vtx { f32 pos[4]; f32 col[2][4]; f32 tc[8][3]; };
 static u32  sTraceFrom;
 static inline u32 VStride(u32 vfmt) { return vfmt >= 16 ? 40 + 8 * (vfmt - 16) : 48 + 12 * vfmt; }   // vertex format: CPU 0-8 coordinates, GPU 16 + attributes
 static BOOL sTrace;                    // PORT_GFX_TRACE: log every draw and copy, save the frame buffer at each copy
-static BOOL SavePng(ID3D11Texture2D* tex, u32 w, u32 h, const char* path);
+static BOOL SavePng(ID3D11Texture2D* tex, u32 w, u32 h, const char* path, ID3D11Device* dev = NULL, ID3D11DeviceContext* ctx = NULL);
 #define VB_VERTS 65536                                      // per batch (16-bit indices)
 #define VB_BYTES (32u << 20)                                // the vertex buffer, for all queued batches
 #define IB_IDXS (1u << 20)
@@ -3159,15 +3159,17 @@ static void Chunk(FILE* f, const char* type, const u8* data, u32 n) {
     fwrite(c, 1, 4, f);
 }
 
-static BOOL SavePng(ID3D11Texture2D* tex, u32 sLastW, u32 sLastH, const char* path) {
+// A picture of another device than the renderer's: dev and ctx.
+static BOOL SavePng(ID3D11Texture2D* tex, u32 sLastW, u32 sLastH, const char* path, ID3D11Device* dev, ID3D11DeviceContext* ctx) {
+    if (!dev) { dev = sDev; ctx = sCtx; }
     D3D11_TEXTURE2D_DESC d;
     tex->GetDesc(&d);
     d.Usage = D3D11_USAGE_STAGING; d.BindFlags = 0; d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
     ID3D11Texture2D* st = NULL;
-    if (FAILED(sDev->CreateTexture2D(&d, NULL, &st))) return FALSE;
-    sCtx->CopyResource(st, tex);
+    if (FAILED(dev->CreateTexture2D(&d, NULL, &st))) return FALSE;
+    ctx->CopyResource(st, tex);
     D3D11_MAPPED_SUBRESOURCE map;
-    if (FAILED(sCtx->Map(st, 0, D3D11_MAP_READ, 0, &map))) { st->Release(); return FALSE; }
+    if (FAILED(ctx->Map(st, 0, D3D11_MAP_READ, 0, &map))) { st->Release(); return FALSE; }
     // rows of filter byte + RGB, in stored deflate blocks
     u32 row = 1 + sLastW * 3;
     std::vector<u8> raw((size_t)row * sLastH);
@@ -3177,7 +3179,7 @@ static BOOL SavePng(ID3D11Texture2D* tex, u32 sLastW, u32 sLastH, const char* pa
         *o++ = 0;
         for (u32 x = 0; x < sLastW; x++) { *o++ = s[x * 4]; *o++ = s[x * 4 + 1]; *o++ = s[x * 4 + 2]; }
     }
-    sCtx->Unmap(st, 0);
+    ctx->Unmap(st, 0);
     st->Release();
     std::vector<u8> z;
     z.push_back(0x78); z.push_back(0x01);
@@ -3206,12 +3208,7 @@ static BOOL SavePng(ID3D11Texture2D* tex, u32 sLastW, u32 sLastH, const char* pa
 
 // A texture of another device as a PNG (the first-run screen's test picture).
 BOOL PortGfxSaveTexture(ID3D11Device* dev, ID3D11DeviceContext* ctx, ID3D11Texture2D* tex, u32 w, u32 h, const char* path) {
-    ID3D11Device* keepDev = sDev;
-    ID3D11DeviceContext* keepCtx = sCtx;
-    sDev = dev; sCtx = ctx;
-    BOOL ok = SavePng(tex, w, h, path);
-    sDev = keepDev; sCtx = keepCtx;
-    return ok;
+    return SavePng(tex, w, h, path, dev, ctx);      // not by exchanging sDev: the texture thread makes textures with it meanwhile
 }
 
 // F12 capture (port_capture.cpp): the frame buffer and the output picture now, the back buffer at the next present.

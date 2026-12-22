@@ -357,6 +357,14 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         }
     for (u32 m : meshes) { out->meshAt.push_back(m); out->meshPlaced.push_back(false); }
     std::sort(out->meshAt.begin(), out->meshAt.end());
+    std::vector<std::pair<u32, u32>> meshSpans, listSpans;        // first and last byte + 1 of the meshes and display lists, sorted
+    for (u32 m : out->meshAt) meshSpans.push_back({m, m + 0x70 + 8 * Be32(z + m + 0x6C)});
+    for (const MtBatch& b : out->batches) if (b.light < 0) listSpans.push_back({b.list, b.list + b.size});
+    std::sort(listSpans.begin(), listSpans.end());
+    auto inside = [](const std::vector<std::pair<u32, u32>>& spans, u32 at, u32 n) {
+        auto next = std::lower_bound(spans.begin(), spans.end(), std::make_pair(at + n, 0u));   // the first that begins behind it
+        return next != spans.begin() && (next - 1)->second > at;
+    };
     u32 local = (u32)out->verts.size();
     std::vector<bool> placed(out->batches.size(), false);
     for (u32 q = 0x10; q + 4 <= size; q += 4) {
@@ -364,6 +372,9 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         if (!meshes.count(m)) continue;
         u32 item = q - 0x10, mtx = Be32(z + item + 4) - out->base;
         if (mtx + 48 > size) continue;
+        // Any word of the file can happen to be a mesh's address: two in a display list of graveyard_level are. No item
+        // lies in a display list or a mesh, and none has its matrix inside a mesh.
+        if (inside(listSpans, item, 0xC4) || inside(meshSpans, mtx, 48) || inside(meshSpans, item, 0xC4)) continue;
         f32 r[12];
         for (int k = 0; k < 12; k++) { u32 v = Be32(z + mtx + 4 * k); memcpy(&r[k], &v, 4); }
         f32 scale;
@@ -420,8 +431,29 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         for (size_t k = 0; k < out->meshAt.size(); k++) if (out->meshAt[k] == m) out->meshPlaced[k] = true;
     }
     ScanAnims(z, size, out);
-    for (size_t i = 0; i < out->batches.size(); i++)          // not placed by an item: as it is
-        if (!placed[i]) out->draws.push_back(MtDraw{(u32)i, out->batches[i].first, out->batches[i].count});
+    // Not placed by an item with a matrix (most of a level: its items have none and stand at the origin): in its mesh's scale.
+    std::vector<f32> scales(out->batches.size(), 1.0f);
+    for (u32 m : out->meshAt) {
+        f32 scale;
+        { u32 v = Be32(z + m + 0x54); memcpy(&scale, &v, 4); }
+        if (scale > 0 && scale < 1000)
+            for (u32 k = 0, n = Be32(z + m + 0x6C); k < n; k++) scales[batchIndex[Be32(z + m + 0x74 + 8 * k) - out->base]] = scale;
+    }
+    for (size_t i = 0; i < out->batches.size(); i++) {
+        if (placed[i]) continue;
+        const MtBatch& b = out->batches[i];
+        const f32 scale = b.light >= 0 ? scales[b.parent] : scales[i];
+        MtDraw dr = {(u32)i, b.first, b.count};
+        if (scale != 1.0f) {
+            dr.first = (u32)out->verts.size();
+            for (u32 j = b.first; j < b.first + b.count; j++) {
+                MtVert v = out->verts[j];
+                for (f32& c : v.p) c *= scale;
+                out->verts.push_back(v);
+            }
+        }
+        out->draws.push_back(dr);
+    }
     std::stable_sort(out->draws.begin(), out->draws.end(), [&](const MtDraw& a, const MtDraw& b) {
         return (out->batches[a.batch].light >= 0 ? 1 : 0) < (out->batches[b.batch].light >= 0 ? 1 : 0); });   // light after the solid things
     (void)local;
@@ -541,12 +573,112 @@ void MtOrbit(const MtZone& zn, int only, const MtCamera& cam, f32* eye, f32* mid
     const f32 whole = r;
     if (cam.pivotRadius > 0) { r = cam.pivotRadius; for (int k = 0; k < 3; k++) mid[k] = cam.pivot[k]; }
     f32 d = r * cam.dist;
-    eye[0] = mid[0] + d * cosf(cam.pitch) * sinf(cam.yaw);
-    eye[1] = mid[1] + d * sinf(cam.pitch);
-    eye[2] = mid[2] + d * cosf(cam.pitch) * cosf(cam.yaw);
+    const f32 side = d * cosf(cam.pitch) * sinf(cam.yaw), front = d * cosf(cam.pitch) * cosf(cam.yaw), high = d * sinf(cam.pitch);
+    eye[0] = mid[0] + side;
+    eye[1] = mid[1] + (cam.zUp ? -front : high);
+    eye[2] = mid[2] + (cam.zUp ? high : front);
     *nearZ = d - r * 1.5f > r * 0.01f ? d - r * 1.5f : r * 0.01f;
     *farZ = d + (cam.pivotRadius > 0 ? whole * 3.0f : r * 1.5f);
-    if (cam.pivotRadius > 0) *nearZ = r * 0.05f;
+    if (cam.pivotRadius > 0) *nearZ = r * 0.05f < 0.15f ? r * 0.05f : 0.15f;
+}
+
+void MtOrbitAxes(const MtCamera& cam, const f32* eye, const f32* mid, f32* right, f32* up, f32* back) {
+    for (int k = 0; k < 3; k++) back[k] = eye[k] - mid[k];
+    f32 l = sqrtf(back[0] * back[0] + back[1] * back[1] + back[2] * back[2]);
+    for (int k = 0; k < 3; k++) back[k] /= l;
+    right[0] = cam.zUp ? -back[1] : back[2];                    // the world's up x back
+    right[1] = cam.zUp ? back[0] : 0;
+    right[2] = cam.zUp ? 0 : -back[0];
+    l = sqrtf(right[0] * right[0] + right[1] * right[1] + right[2] * right[2]);
+    if (l < 1e-6f) { right[0] = 1; right[1] = right[2] = 0; l = 1; }
+    for (int k = 0; k < 3; k++) right[k] /= l;
+    for (int k = 0; k < 3; k++) up[k] = back[(k + 1) % 3] * right[(k + 2) % 3] - back[(k + 2) % 3] * right[(k + 1) % 3];
+}
+
+void MtLookFrom(MtCamera* cam, const f32* eye, const f32* target) {
+    f32 dir[3];
+    for (int k = 0; k < 3; k++) dir[k] = target[k] - eye[k];
+    const f32 l = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    if (!(l > 1e-3f)) return;
+    const f32 d = l < 2 ? 2 : l > 12 ? 12 : l;
+    for (int k = 0; k < 3; k++) { dir[k] /= l; cam->pivot[k] = eye[k] + dir[k] * d; }
+    cam->pivotRadius = d;
+    cam->dist = 1;
+    cam->pitch = asinf(-dir[cam->zUp ? 2 : 1]);
+    cam->yaw = atan2f(-dir[0], cam->zUp ? dir[1] : -dir[2]);
+    cam->pitch = cam->pitch > 1.5f ? 1.5f : cam->pitch < -1.5f ? -1.5f : cam->pitch;
+}
+
+MtSight::MtSight(const MtZone& z) : zone(z) {
+    for (const MtDraw& d : z.draws) {
+        f32 b[6] = {1e30f, 1e30f, 1e30f, -1e30f, -1e30f, -1e30f};
+        for (u32 j = d.first; j < d.first + d.count; j++)
+            for (int k = 0; k < 3; k++) {
+                const f32 c = z.verts[j].p[k];
+                if (c < b[k]) b[k] = c;
+                if (c > b[k + 3]) b[k + 3] = c;
+            }
+        boxes.insert(boxes.end(), b, b + 6);
+    }
+}
+
+f32 MtSight::Hit(const f32* from, const f32* dir, f32 reach, int* draw) const {
+    f32 best = reach;
+    bool hit = false;
+    for (size_t i = 0; i < zone.draws.size(); i++) {
+        const f32* b = &boxes[i * 6];
+        f32 in = 0, out = best;
+        for (int k = 0; k < 3 && in <= out; k++) {
+            if (fabsf(dir[k]) < 1e-6f) { if (from[k] < b[k] || from[k] > b[k + 3]) out = -1; continue; }
+            f32 a = (b[k] - from[k]) / dir[k], c = (b[k + 3] - from[k]) / dir[k];
+            if (a > c) std::swap(a, c);
+            if (a > in) in = a;
+            if (c < out) out = c;
+        }
+        if (in > out) continue;
+        const MtDraw& d = zone.draws[i];
+        for (u32 j = d.first; j + 2 < d.first + d.count; j += 3) {   // Moeller-Trumbore
+            const f32 *p = zone.verts[j].p, *q = zone.verts[j + 1].p, *r = zone.verts[j + 2].p;
+            const f32 e[3] = {q[0] - p[0], q[1] - p[1], q[2] - p[2]}, g[3] = {r[0] - p[0], r[1] - p[1], r[2] - p[2]};
+            const f32 h[3] = {dir[1] * g[2] - dir[2] * g[1], dir[2] * g[0] - dir[0] * g[2], dir[0] * g[1] - dir[1] * g[0]};
+            const f32 det = e[0] * h[0] + e[1] * h[1] + e[2] * h[2];
+            if (det < 1e-9f) continue;                              // from behind (a front runs counterclockwise here), or along it
+            const f32 s[3] = {from[0] - p[0], from[1] - p[1], from[2] - p[2]};
+            const f32 u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det;
+            if (u < 0 || u > 1) continue;
+            const f32 o[3] = {s[1] * e[2] - s[2] * e[1], s[2] * e[0] - s[0] * e[2], s[0] * e[1] - s[1] * e[0]};
+            const f32 v = (dir[0] * o[0] + dir[1] * o[1] + dir[2] * o[2]) / det;
+            if (v < 0 || u + v > 1) continue;
+            const f32 t = (g[0] * o[0] + g[1] * o[1] + g[2] * o[2]) / det;
+            if (!(t > 0 && t < best)) continue;
+            best = t;
+            hit = true;
+            if (draw) *draw = (int)i;
+        }
+    }
+    return hit ? best : -1;
+}
+
+int MtSight::Score(const f32* eye, const f32* target, f32 reach, bool fine, f32* filled) const {
+    MtCamera cam;
+    cam.zUp = true;
+    f32 right[3], up[3], back[3];
+    std::unordered_set<int> seen;
+    MtOrbitAxes(cam, eye, target, right, up, back);
+    const int across = fine ? 16 : 10, down = fine ? 9 : 6;
+    int hits = 0;
+    for (int y = 0; y < down; y++)
+        for (int x = 0; x < across; x++) {
+            const f32 sx = ((x + 0.5f) / across * 2 - 1) * 0.72f, sy = ((y + 0.5f) / down * 2 - 1) * 0.42f;
+            f32 dir[3];
+            for (int k = 0; k < 3; k++) dir[k] = -back[k] + right[k] * sx + up[k] * sy;
+            const f32 l = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+            for (f32& c : dir) c /= l;
+            int draw = -1;
+            if (Hit(eye, dir, reach, &draw) > 2) { seen.insert(draw); hits++; }
+        }
+    *filled = (f32)hits / (across * down);
+    return (int)seen.size();
 }
 
 ID3D11ShaderResourceView* MtViewUpload(MtView* v, ID3D11DeviceContext* ctx, const u32* rgba, u32 w, u32 h) {
@@ -684,14 +816,9 @@ ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const 
     else what = zn.draws;
     f32 eye[3], mid[3], n, f;
     MtOrbit(zn, only, cam, eye, mid, &n, &f);
-    f32 fz[3] = {mid[0] - eye[0], mid[1] - eye[1], mid[2] - eye[2]};
-    f32 l = sqrtf(fz[0] * fz[0] + fz[1] * fz[1] + fz[2] * fz[2]);
-    for (f32& c : fz) c /= l;
-    f32 up[3] = {0, 1, 0};
-    f32 xs[3] = {up[1] * fz[2] - up[2] * fz[1], up[2] * fz[0] - up[0] * fz[2], up[0] * fz[1] - up[1] * fz[0]};
-    l = sqrtf(xs[0] * xs[0] + xs[1] * xs[1] + xs[2] * xs[2]);
-    for (f32& c : xs) c /= l;
-    f32 ys[3] = {fz[1] * xs[2] - fz[2] * xs[1], fz[2] * xs[0] - fz[0] * xs[2], fz[0] * xs[1] - fz[1] * xs[0]};
+    f32 xs[3], ys[3], fz[3];                             // mirrored: x to the left, z into the picture
+    MtOrbitAxes(cam, eye, mid, xs, ys, fz);
+    for (int k = 0; k < 3; k++) { xs[k] = -xs[k]; fz[k] = -fz[k]; }
     f32 view[16] = {xs[0], ys[0], fz[0], 0, xs[1], ys[1], fz[1], 0, xs[2], ys[2], fz[2], 0,
                     -(xs[0] * eye[0] + xs[1] * eye[1] + xs[2] * eye[2]), -(ys[0] * eye[0] + ys[1] * eye[1] + ys[2] * eye[2]),
                     -(fz[0] * eye[0] + fz[1] * eye[1] + fz[2] * eye[2]), 1};

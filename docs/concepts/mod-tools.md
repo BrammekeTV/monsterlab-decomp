@@ -172,6 +172,14 @@ else as `#index` / hex, the same spellings the patch format accepts.
   forces it). Each draw's matrices are made once per frame, a mesh is sent only in the passes it has parts in, and
   the rest palette of skinned meshes is filled only when it changes. `PORT_MODTOOL_BENCH=N` with `--modtool-shot`
   times N frames while the camera turns and prints where the time goes.
+  **Where a level opens** (`LevelCamera`, port_modtool.cpp): levels have their up along +z, and the camera turns around
+  that. A level is first seen through its own cameras: pairs of locators (header +0x24 / +0x28) the game uses when the
+  level is entered (`Session_SetupLevelCamera`), an introduction pair in the big levels, `camera_location` and
+  `camera_target` in rooms and arenas. A pair counts when geometry nearer than the fog fills 30% of its picture; of two,
+  the one that shows more objects. Without one (village, junkyard, four arenas, castle_welding, empty_level), the view that shows most
+  (`MtSight`: rays over the picture) from the junctions the player walks along, over head height, or around the middle of
+  the zone. **Reset view** goes back there. Items without a matrix (most of a level) stand at the origin in their mesh's
+  scale (+0x54). A pointer pair inside a display list or a mesh is not a scene item, whatever it points at.
   **Levels as in the game**: a level zone's scene objects (type 2) are converted with the zone, and the view draws them
   through the game's own level path (`View_PushCamera` camera, `SgLights_Accumulate`, `fn_80185A64`: culling, light
   selection, draw queue), so items get their placement, mesh scale, billboards and lights as in play. Zones with
