@@ -21,7 +21,7 @@ extern "C" {
 // Orbit-camera style attachment: builds the rotation quat at +0x27C from the euler angles of the
 // target block (+0x270, scaled by 2/pi), spins it about the axis of the quat at +0x28C, places the
 // child (+4) at target position + axis * distance (+0x274), then re-aims the quat and copies it into the child.
-void fn_800B9654(u8* arg0, f32 farg0) {
+void ArmWrestleLightBase_PlaceAtAngle(u8* arg0, f32 farg0) {
     f32 z = lbl_805FE208;
     f32 one = lbl_805FE20C;
     f32 k = lbl_805FE228;

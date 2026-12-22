@@ -15,7 +15,7 @@ extern "C" {
 // 0x800B8624
 // Sets the target at +0x28C and tests it from the entity's position relative to the current record's origin;
 // on a hit clears bit 0 of the entity flags.
-s32 fn_800B8624(u8* arg0, u8* arg1) {
+s32 ArmWrestleMechArm_AttachHand(u8* arg0, u8* arg1) {
     f32 a[3];
     f32 b[3];
     *(u8**)(arg0 + 0x28C) = arg1;

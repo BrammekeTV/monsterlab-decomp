@@ -16,8 +16,8 @@ s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 
 s32    Experiment_GetGrade(void* ray);                        // 0x80070458 (actually returns the global at 0x805FB124)
 
-s32    fn_800A4320(u8* obj, f32* pos);                // 0x800A4320
-u8*    fn_800A43A8(u8* p, s32 group, s32 idx);         // 0x800A43A8 (returns the entry pointer)
+s32    Buzzsaw_CheckMissedGate(u8* obj, f32* pos);                // 0x800A4320
+u8*    Buzzsaw_GetPieceProp(u8* p, s32 group, s32 idx);         // 0x800A43A8 (returns the entry pointer)
 
 u8*    TrackRing_GetCurrentPiece(u8* p);                             // 0x800C2FF0
 
@@ -58,7 +58,7 @@ void SawBlade_CheckObstacles(u8* arg0, u8* arg1) {
             s32 count = *(s32*)(cur + 0x264);
             s32 j;
             for (j = 0; j < count; j++) {
-                u8* e = fn_800A43A8(obj, g, j);
+                u8* e = Buzzsaw_GetPieceProp(obj, g, j);
                 if (*(u8*)(e + 0x265) == 0) continue;
                 u8* a = *(u8**)(e + 0x8C);
                 u8* ia = (*(s32*)(a + 0x10) == 0) ? NULL : **(u8***)(a + 0xC);
@@ -79,7 +79,7 @@ void SawBlade_CheckObstacles(u8* arg0, u8* arg1) {
             g++;
             cur += 4;
         } while (g < 3);
-        fn_800A4320(obj, *(f32**)(arg0 + 0x4));
+        Buzzsaw_CheckMissedGate(obj, *(f32**)(arg0 + 0x4));
     }
     u8 active = 0;
     if (hit != NULL) {

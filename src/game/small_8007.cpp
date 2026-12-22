@@ -215,7 +215,7 @@ void ScoreTriggers_Reset(void) {
 
 // 0x80076584
 // Increments the counter at +0x6C4 and writes a record (flag 0, value) into slot idx of obj's 0x38-byte entry.
-void fn_80076584(u8* obj, s32 idx, s32 value) {
+void SpiritDrums_OpenStrikeSlot(u8* obj, s32 idx, s32 value) {
     *(s32*)(obj + 0x6C4) += 1;
     u8* e = obj + idx * 0x38;
     u8* r = e + (*(s32*)(e + 0x608) << 3);

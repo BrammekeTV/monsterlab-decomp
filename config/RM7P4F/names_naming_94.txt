@@ -1,0 +1,95 @@
+# naming_94: names from reading the code/asm (old new  # evidence)
+fn_800A1758 Buzzsaw_ApplyObstaclePenalty  # adds a per-grade value (-4 to -6 in main.dol) to the score at +0xCF4; only caller BuzzsawObstacle_OnBladeContact
+fn_800A17A0 Buzzsaw_AddGateScore  # adds a per-grade value (3 to 3.85) to the score at +0xCF4, at most 100; only caller BuzzsawGate_OnBladeContact
+fn_800A17F8 Buzzsaw_ApplyMissedGatePenalty  # adds a per-grade value (-4 to -6) to the score at +0xCF4; only reached when the blade has passed a gate without touching it
+fn_800A4320 Buzzsaw_CheckMissedGate  # takes the next gate of the piece (group 2, index +0x360) and, once the blade's X is past it, marks it missed and moves to the next; called by SawBlade_CheckObstacles, which advances the same index on a hit
+fn_800A43A8 Buzzsaw_GetPieceProp  # prop [group][index] of a track piece (rows of 0x28 at +0x2E8); used by SawBlade_CheckObstacles for its three prop groups
+fn_800A63B4 BuzzsawGate_OnMissed  # clears the gate's active byte (+0x265), sets prop state 1 (a hit sets 2) and applies the missed-gate penalty
+fn_800AA68C GrowJuice_GetAimPoint  # where the aim segment (+0x6B8 to +0x6C4) hits something, else the stored default point (+0x6AC); GrowJuiceWeapon_UpdateRounds launches the round at it
+fn_800ABD80 GrowJuiceProjectile_GetCollisionSphere  # the round's single collision shape when it is a sphere (type 0): centre +0x14, radius +0x3C; callers update its centre and read its radius
+fn_800AD130 GrowJuiceLauncher_AttachToHeart  # stores the heart at +0x274 and places the launcher at its bone; GrowJuice_SetupZone calls it for the six launchers with the heart
+fn_800AE3A8 GrowJuiceTentacle_DecayBerserkValue  # gTentacleBerserkValue -= dt, called each frame by GrowJuice_UpdateObjects
+fn_800AEF38 GrowJuiceTentacle_ClearVisibleComponents  # zeroes the count of the 15-entry list GrowJuiceTentacle_AddVisibleComponent fills; first call of SetVisibleComponentsImpl
+fn_800AEF98 GrowJuiceTentacle_AddVisibleEndComponent  # as GrowJuiceTentacle_AddVisibleComponent, with no second node (0); used for the first and last piece of each tentacle layout
+fn_800AFB64 GrowJuiceWeapon_FireChamberedRound  # sends the fire event to the chambered round (+0x28C) and the weapon, moves it to the in-flight slot (+0x290) and empties the chamber; called on the fire button
+fn_800AFBCC GrowJuiceWeapon_PlayEmptySound  # plays one sound; called on the fire button when the chamber is empty
+fn_800B0104 GrowJuiceWeapon_HasChamberedRound  # +0x28C is not 0
+fn_800B1464 GrowJuiceWeaponBase_IsReloading  # +0x298 == 1, the value GrowJuiceWeaponBase_StartReload sets; firing is blocked meanwhile
+fn_800B154C GrowJuiceHeart_Init  # stores the partner object, sets the level (+0x268) to 0.5 and the stage to 0; called once by GrowJuice_SetupZone
+fn_800B179C GrowJuiceHeart_AddRoundHit  # lowers the heart's level (+0x268) by 2 to 3 percent per grade, sends the hit event and updates the stage; the counterpart of GrowJuiceHeart_AddTentacleHit for rounds
+fn_800B1A20 GrowJuiceHeart_TestRoundHit  # tests a round against the heart and applies the same level change; called by GrowJuice_TestRoundHit next to the other *_TestRoundHit functions
+fn_800B5990 ArmWrestleCodeList_Construct  # clears state and time of the power-up code list at +0x620; called by ArmWrestle_Construct
+fn_800B5B20 ArmWrestleCodeList_Start  # sets the time left and state 1
+fn_800B5B30 ArmWrestleCodeList_Stop  # time left 0, state 0; called after "POWERUP SUCCEED!" and "POWERUP FAILED!"
+fn_800B5B44 ArmWrestleCodeList_GetTimeLeft  # returns +0x2C, printed as "POWERUP, Press %s! %.2f seconds left"
+fn_800B6328 ArmWrestleArm_InitLightSlot  # stores a light slot record at +0x2DC[i]; called by ArmWrestle_AssignSlotKinds
+fn_800B6510 ArmWrestleArm_Raise  # raises the height (+0x2F0) and lowers the pivot distance (+0x2F4) by speed * dt; same tables and fields as the script function ArmWrestleArmMoveUp
+fn_800B6598 ArmWrestleArm_Lower  # the reverse, same tables and limits as the script function ArmWrestleArmMoveDown
+fn_800B665C ArmWrestleArm_SetAlignedLightKind  # stores the kind of the light the arm is lined up with (+0x2B8, previous at +0x2BC) and sends an event when it changes
+fn_800B66E0 ArmWrestleArm_SetLightSlot  # stores a light slot record at +0x2DC[i]; called for all five by ArmWrestle_UpdateHoldSlots
+fn_800B66F0 ArmWrestleArm_CompareToLight  # 0 when the tilt is lined up with the light of the given kind, else 1 or 2 for the side; the HUD prints "Center, Pull the Arm!", "Off Center, Shake LEFT" and "Shake RIGHT" from it
+fn_800B68B8 ArmWrestleArm_GetTilt  # returns +0x2C4, the angle ArmWrestleArm_UpdateTilt moves
+fn_800B68C0 ArmWrestleArm_ApplyUserForce  # adds (Wii Remote) or subtracts (Nunchuk) a shake to the user force at +0x2A0 and lets it decay
+fn_800B7198 ArmWrestleArm_GetUserForce  # returns +0x2A0, printed as "User" in "Comp: %.1f User: %.1f Height: %.3f"
+fn_800B71A0 ArmWrestleArm_GetComputerForce  # returns +0x29C, printed as "Comp" in the same line
+fn_800B71A8 ArmWrestleArm_GetHeight  # returns +0x2F0, printed as "Height" in the same line
+fn_800B7428 ArmWrestleArm_SetLightIndex  # stores the slot index of the light of kind 0, 1 or 2 (+0x2F8/+0x2FC/+0x300), read by ArmWrestleArm_CompareToLight
+fn_800B7464 ArmWrestleArm_GetPivotDistance  # returns +0x2F4, the distance at which ArmWrestleArm_UpdateTilt places the arm from its pivot
+fn_800B8624 ArmWrestleMechArm_AttachHand  # stores the hand at +0x28C and parents it to the arm's record; ArmWrestle_SetupRig calls it with each mech arm and its hand
+fn_800B8708 ArmWrestleMechArm_AttachPart  # parents an object to the arm's record of the given name hash; ArmWrestle_SetupRig calls it for three parts per arm
+fn_800B8A3C ArmWrestleMechArm_SetSide  # stores side 0 or 1 and its sign -1 or 1; ArmWrestle_SetupRig calls it with the arm index
+fn_800B9654 ArmWrestleLightBase_PlaceAtAngle  # sets current and target angle (+0x29C, +0x2A0) at once and places the light base on its circle
+fn_800B990C ArmWrestleLightBase_SetTargetAngle  # sets +0x2A0, the angle ArmWrestleLightBase_UpdateTurn moves toward
+fn_800B9914 ArmWrestleLightBase_GetAngle  # returns +0x29C, the current angle
+fn_800B991C ArmWrestleLightBase_SetEnabled  # stores the flag at +0x2A8 and shows or hides the base; the flag is what lets ArmWrestleLightBase_SetLit switch the light on
+fn_800B9994 ArmWrestleLightBase_SetTurnSpeed  # sets +0x2A4, the speed ArmWrestleLightBase_UpdateTurn multiplies by dt
+fn_800B999C ArmWrestleLightBase_SetLit  # stores the lit flag (+0x2A9) that UpdateTurn fades toward; with the last argument set, applies it to the light at once
+fn_800BD3D4 MysticBrewGhost_LoadProjectile  # stores an idle projectile at +0x29C (the one MysticBrewGhost_FireProjectile launches), resets the charge at +0x268 and sends an event
+fn_800BD644 MysticBrewGhost_GetCollisionSphere  # the ghost's single sphere shape, flattened to Y 0 while the ghost is active; MysticBrew_TestProjectileHit sweeps projectiles against it
+fn_800BE0B8 MysticBrewPowerUp_GetCollisionSphere  # the same for the eight power-ups at +0x130
+fn_800BDFD8 MysticBrewPowerUp_OnCollected  # sends the end event; called after a projectile hit gave the power-up's effect
+fn_800BF158 MysticBrewProjectile_OnFinished  # sends the same end event; called when the projectile hit something or left the range
+fn_800BF180 MysticBrewProjectile_SetLoaded  # state (+0x290) = 2, which makes MysticBrew's idle-projectile search skip it
+fn_800BF2AC MysticBrewProjectile_UpdateCollisionSphere  # moves the sphere's current centre to its previous one and loads the projectile's position; Y is 0 unless it is a child shot
+fn_800BF7F0 MysticBrewVortex_GetCollisionSphere  # the vortex's sphere, flattened to Y 0; tested last by MysticBrew_TestProjectileHit
+fn_800C10D0 SegmentTouchesTaperedCapsule  # nearest distance of two segments against a radius interpolated between the two ends plus the other radius
+fn_800C124C MovingSpheresHitTime  # first time two moving spheres touch: quadratic on relative position and motion, 0 when they already overlap
+fn_800C69DC Stitching_Bug_Deactivate  # bug state (+0x268) = -1 and an event; called when its item goes back to the pool
+fn_800C6A28 Stitching_Bug_OnStapled  # bug state = 4 and an event; called when a staple hit its item
+fn_800C6CE4 Stitching_Item_InitBug  # sets up a pool item of kind 2 (the kind StitchingItem_AsBug accepts) and parks its object below the level
+fn_800C6D98 Stitching_Item_InitGuide  # the same for kind 1, the staple guides that Stitching_Tile_Activate places on "staple_tile_%02d_%c_guide_%02d"
+fn_800C6EFC Stitching_Item_Clear  # zeroes the five words of an item; Stitching_Objects_Clear runs it over all three pools
+fn_800C719C Stitching_Item_OnStapled  # a bug is marked stapled; a guide leaves its tile and goes back to the pool; called by both staple score functions on a hit
+fn_800C72B4 Stitching_Item_AssignTile  # stores the tile (+0x8) and sets state 2 (in use)
+fn_800C72C4 Stitching_Item_ReturnToPool  # takes the item off its tile, sets state 1 (free) and parks its object 100 below its start position
+fn_800C73D0 StitchingItem_AsGuide  # returns the object when the kind is 1; the twin of StitchingItem_AsBug for kind 2
+fn_800C7974 Stitching_Objects_FindFreeGuide  # first guide item (+0x7E4) not in states 2 to 5; the twin of Stitching_Objects_FindFreeBug
+fn_800C7C98 Stitching_Objects_FindNearestTile  # walks the tile ring and returns the tile nearest to a point; the staple is then added to it with Stitching_Tile_AddItem
+fn_800C8300 Stitching_Score_Reset  # meter 50, the staple scores 0; called by Stitching_Objects_Init
+fn_800C8320 Stitching_Score_ClearStaple  # clears the three per-staple scores (+0x4 to +0xC) before a staple is scored
+fn_800C8860 Stitching_Score_ApplyMissPenalty  # meter -0.35; called by Stitching_Objects_ScoreStaple when a staple hit neither a guide nor a bug
+fn_800C8900 Stitching_Score_DrainForBug  # meter down by 0.3 to 0.38 per second for each bug in state 3
+fn_800C8984 Stitching_Score_ApplyLostGuidePenalty  # meter -1.5 to -1.7 when a guide leaves the screen unstapled
+fn_800C89F0 Stitching_Score_ApplyEscapedBugPenalty  # meter -1 when a bug leaves the screen alive
+fn_800C8A64 Stitching_Score_GetMeterRatio  # meter / 100
+fn_800CDEA0 Stitching_TileGrid_WrapToPosX  # moves the first tile of each row to the end, one tile width (+0x264) past the last; called when the view moves to +X
+fn_800CDFE0 Stitching_TileGrid_WrapToNegX  # the reverse for -X
+fn_800CE124 Stitching_TileGrid_WrapToPosZ  # the same along Z with the tile depth (+0x26C)
+fn_800CE258 Stitching_TileGrid_WrapToNegZ  # the reverse for -Z
+fn_80075964 SpiritDrums_FindFreeToken  # first token of a row that is not moving; SpiritDrumsMidi_LaunchTokens starts it
+fn_80076584 SpiritDrums_OpenStrikeSlot  # puts a note in the next entry of the row's 4-slot ring and clears its struck byte, which SpiritDrums_ClaimStrikeSlot sets
+fn_800765D0 SpiritDrums_ExpireStrikeSlot  # takes the oldest entry off the ring and lowers the meter (-0.7 to -1.2) when it was never struck
+fn_80077210 SpiritDrumsMidi_QueueNote  # appends a note to the list at +0x24 that SpiritDrumsMidi_Update clears each frame
+fn_80077948 SpiritDrumsMidi_OpenStrikeSlots  # opens a strike slot for every note of the song reader at +0x1C in all four rows
+fn_800779F4 SpiritDrumsMidi_ExpireStrikeSlots  # expires a strike slot for every note of the song reader at +0x20
+fn_8008C8C8 BrazierWand_SetFlickTarget  # stores the point at +0x4C0 that BrazierWand_FlickSymbols hands to every symbol
+fn_8008C8E4 BrazierWand_SetCanCollect  # stores the byte at +0x268 without which BrazierWand_AddSymbol refuses symbols
+fn_8008CAA4 BrazierBowl_Init  # zeroes the bowl's count and timer; called when Brazier_FindZoneObjects finds the bowl
+fn_8008CAFC BrazierBowl_OnSymbolsScored  # stores the number of symbols and sends an event; called by Brazier_ScoreSymbols
+fn_8008D194 BrazierSymbol_StartOrbiting  # state 5, stores the wand (+0x280) and the orbit values; called when the wand takes the symbol
+fn_8008D234 BrazierSymbol_SetOrbit  # stores the two orbit values (+0x290, +0x298); the wand re-spaces its symbols with it when one is added
+fn_8008D278 BrazierSymbol_SetFlickTarget  # stores the point at +0x2C4; called with the wand's flick target
+fn_8009875C ReactorLeak_SetRingLightColor  # sets the material colour of one light; ReactorLeak_UpdateRingLights calls it for the eight ring lights with a fading colour
+fn_801ACF90 Mtx_ScaleDiagonal  # multiplies the diagonal of a matrix by a vector; used by CollisionShape_BuildWorldTransform
+fn_801ADB44 SphereSphere_GetContact  # overlap test of two spheres that writes contact point, normal and depth; used by the sphere primitive's collide functions
+fn_801AF770 SweepSphereVsSphere  # sweeps a sphere against a sphere: contact point, unit normal and fraction; used by CollisionPrimitive_Sphere_CollideSwept

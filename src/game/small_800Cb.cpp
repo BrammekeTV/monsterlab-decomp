@@ -12,7 +12,7 @@ u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062
 void  SegmentRing_Delete(u8* obj, s32 v);                              // 0x8010B4C0
 f32   PathPoints_GetSegmentLength(u8* obj, s32 i);                              // 0x8010B05C
 void  Stitching_Objects_Register(u8* p);                                       // 0x800C76F4
-void   fn_800C8300(u8* p);                                       // 0x800C8300
+void   Stitching_Score_Reset(u8* p);                                       // 0x800C8300
 void  Stitching_Score_Recompute(u8* p);                                       // 0x800C8A74
 void  fn_800712B4(void);                                        // 0x800712B4
 void  SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
@@ -181,11 +181,11 @@ f32 Stitching_Slot_DistanceSqTo(u8* obj, f32* pos) {
 }
 
 // 0x800C75E8
-// Stores the word v at +0x2F04 of p, then runs Stitching_Objects_Register(p) and fn_800C8300(p).
+// Stores the word v at +0x2F04 of p, then runs Stitching_Objects_Register(p) and Stitching_Score_Reset(p).
 void Stitching_Objects_Init(u8* p, s32 v) {
     *(s32*)(p + 0x2f04) = v;
     Stitching_Objects_Register(p);
-    fn_800C8300(p);
+    Stitching_Score_Reset(p);
 }
 
 // 0x800C7928
@@ -205,7 +205,7 @@ u8* Stitching_Objects_FindFreeBug(u8* p) {
 // 0x800C7974
 // Same scan as Stitching_Objects_FindFreeBug but with the count at +0x1788 and the entries' test word at +0x7F4; returns
 // the address of the entry at +0x7E4 past the matching entry.
-u8* fn_800C7974(u8* p) {
+u8* Stitching_Objects_FindFreeGuide(u8* p) {
     s32 n = *(s32*)(p + 0x1788);
     for (s32 i = 0; i < n; i++) {
         s32 v = *(s32*)(p + i * 0x14 + 0x7f4);
@@ -226,7 +226,7 @@ u8* Stitching_Objects_DeletingDtor(u8* p, s32 del) {
 // 0x800C8860
 // Adds the table entry for Experiment_GetGrade(p) to the float at +0, clamped to [lbl_805FE47C, lbl_805FE488],
 // then calls fn_800712B4.
-void fn_800C8860(u8* p) {
+void Stitching_Score_ApplyMissPenalty(u8* p) {
     s32 i = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x00) + lbl_803473E0[i];
     if (v < lbl_805FE47C) {
@@ -248,7 +248,7 @@ f32 Stitching_Score_GetQuality(u8* p) {
 // 0x800C8984
 // Adds the lbl_80347410 table entry for Experiment_GetGrade(p) to the float at +0, clamped to
 // [lbl_805FE47C, lbl_805FE488].
-void fn_800C8984(u8* p) {
+void Stitching_Score_ApplyLostGuidePenalty(u8* p) {
     s32 i = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x00) + lbl_80347410[i];
     if (v < lbl_805FE47C) {
@@ -262,7 +262,7 @@ void fn_800C8984(u8* p) {
 // 0x800C89F0
 // Adds the lbl_80347400 table entry for Experiment_GetGrade(p) to the float at +0, clamped to
 // [lbl_805FE47C, lbl_805FE488].
-void fn_800C89F0(u8* p) {
+void Stitching_Score_ApplyEscapedBugPenalty(u8* p) {
     s32 i = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0x00) + lbl_80347400[i];
     if (v < lbl_805FE47C) {

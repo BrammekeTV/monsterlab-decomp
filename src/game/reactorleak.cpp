@@ -168,7 +168,7 @@ void ReactorFastener_GetLocatorPos(u8* out, u8* obj);                           
 
 s32 ReactorLeak_PickLeakLevel(u8* p);                                                                      // 0x800972CC
 
-void fn_8009875C(u8* obj, f32* color);                                                       // 0x8009875C
+void ReactorLeak_SetRingLightColor(u8* obj, f32* color);                                                       // 0x8009875C
 
 f64 floor(f64 x);                                                                      // 0x8033ED6C (floor)
 
@@ -759,7 +759,7 @@ void ReactorLeak_UpdateRingLights(u8* p, f32 dt) {
             col[2] = zero * s;
             col[3] = one;
             s32 ring = (i + *(s32*)(p + 0x37C) + 1) % 8;
-            fn_8009875C(*(u8**)(p + ring * 4 + 0x194), col);
+            ReactorLeak_SetRingLightColor(*(u8**)(p + ring * 4 + 0x194), col);
         }
     }
 }

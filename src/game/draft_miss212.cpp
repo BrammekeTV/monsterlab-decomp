@@ -11,11 +11,11 @@ extern "C" {
 void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
 void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
 s32 fn_800B964C(u8* obj);                                        // 0x800B964C
-void fn_800B9654(u8* obj, f32 v);                                // 0x800B9654
-void fn_800B991C(u8* obj, s32 v);                                // 0x800B991C
-void fn_800B9994(u8* obj, f32 v);                                // 0x800B9994
-void fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
-u8* fn_800B6328(u8* base, u8* slot, s32 idx);                    // 0x800B6328
+void ArmWrestleLightBase_PlaceAtAngle(u8* obj, f32 v);                                // 0x800B9654
+void ArmWrestleLightBase_SetEnabled(u8* obj, s32 v);                                // 0x800B991C
+void ArmWrestleLightBase_SetTurnSpeed(u8* obj, f32 v);                                // 0x800B9994
+void ArmWrestleLightBase_SetLit(u8* obj, s32 a, s32 b);                         // 0x800B999C
+u8* ArmWrestleArm_InitLightSlot(u8* base, u8* slot, s32 idx);                    // 0x800B6328
 
 s32 Experiment_GetGrade(void* ray);                                     // 0x80070458 (ignores its argument)
 
@@ -75,37 +75,37 @@ void ArmWrestle_AssignSlotKinds(u8* p) {
         ArmWrestleLightBase_SetActiveLight(*(u8**)slot, kind);
         switch (fn_800B964C(*(u8**)slot)) {
         case 0:
-            fn_800B9654(*(u8**)slot, 0.0f);
-            fn_800B9994(*(u8**)slot, 1.0f);
+            ArmWrestleLightBase_PlaceAtAngle(*(u8**)slot, 0.0f);
+            ArmWrestleLightBase_SetTurnSpeed(*(u8**)slot, 1.0f);
             break;
         case 1:
-            fn_800B9654(*(u8**)slot, 0.6f);
-            fn_800B9994(*(u8**)slot, 1.0f);
-            fn_800B999C(*(u8**)slot, 0, 1);
+            ArmWrestleLightBase_PlaceAtAngle(*(u8**)slot, 0.6f);
+            ArmWrestleLightBase_SetTurnSpeed(*(u8**)slot, 1.0f);
+            ArmWrestleLightBase_SetLit(*(u8**)slot, 0, 1);
             break;
         case 2:
-            fn_800B9654(*(u8**)slot, -0.6f);
-            fn_800B9994(*(u8**)slot, 1.0f);
-            fn_800B999C(*(u8**)slot, 0, 1);
+            ArmWrestleLightBase_PlaceAtAngle(*(u8**)slot, -0.6f);
+            ArmWrestleLightBase_SetTurnSpeed(*(u8**)slot, 1.0f);
+            ArmWrestleLightBase_SetLit(*(u8**)slot, 0, 1);
             break;
         default:
-            fn_800B991C(*(u8**)slot, 0);
-            fn_800B999C(*(u8**)slot, 0, 1);
+            ArmWrestleLightBase_SetEnabled(*(u8**)slot, 0);
+            ArmWrestleLightBase_SetLit(*(u8**)slot, 0, 1);
             break;
         }
         if (c1 == 0 && lastFree >= 0) {
             u8* other = *(u8**)(p + 0xA8 + lastFree * 0x14);
             ArmWrestleLightBase_SetActiveLight(other, 1);
-            fn_800B991C(other, 0);
-            fn_800B999C(other, 0, 1);
-            fn_800B9994(other, 1.0f);
+            ArmWrestleLightBase_SetEnabled(other, 0);
+            ArmWrestleLightBase_SetLit(other, 0, 1);
+            ArmWrestleLightBase_SetTurnSpeed(other, 1.0f);
             c1++;
         }
         *(f32*)(slot + 0xC) = 0.0f;
         *(f32*)(slot + 0x8) = 0.0f;
         *(s32*)(slot + 0x4) = 0;
         *(f32*)(slot + 0x10) = 0.0f;
-        fn_800B6328(*(u8**)(p + 0x94), slot, i);
+        ArmWrestleArm_InitLightSlot(*(u8**)(p + 0x94), slot, i);
     }
     for (s32 off = 0x160; off <= 0x1D4; off += 4) *(s32*)(p + off) = 0;
     *(f32*)(p + 0xA18) = 0.0f;

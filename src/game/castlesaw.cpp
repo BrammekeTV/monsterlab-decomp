@@ -2121,7 +2121,7 @@ extern f32 lbl_805FDEA8;           // float constant
 typedef u8* (*VFnObjRetPtr)(u8*);
 
 extern "C" {
-void  fn_800A17A0(u8* p);                                              // 0x800A17A0
+void  Buzzsaw_AddGateScore(u8* p);                                              // 0x800A17A0
 
 typedef u8* (*PtrFn1)(u8*);
 
@@ -2323,7 +2323,7 @@ void BuzzsawGate_OnBladeContact(u8* arg0) {
 
     *(u8*)(arg0 + 0x265) = 0;
     SetPropState(arg0, 2U, 0);
-    fn_800A17A0(fn_8006FBDC());
+    Buzzsaw_AddGateScore(fn_8006FBDC());
     EventSend(gEventMgr, arg0, NULL, 0xA768564FU, 0, 0, 1, 0);
     if (gVoiceSfxHandle == NULL) {
         var = MemAllocCounted(1);
@@ -2659,7 +2659,7 @@ void CastleSaw_ResetGame(u8* p) {
 #include "revolution.h"
 
 extern "C" {
-void  fn_800A63B4(u8* p);                       // 0x800A63B4 (small_800A.cpp)
+void  BuzzsawGate_OnMissed(u8* p);                       // 0x800A63B4 (small_800A.cpp)
 }
 
 extern f32 lbl_805FDE98;          // 0x805FDE98 (float constant)
@@ -2677,8 +2677,8 @@ s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out);  // 0x800A7960
 extern "C" {
 // 0x800A4320
 // Checks the current entry in the list at +0x338 against the value at arg1; when the
-// test passes it calls fn_800A63B4 on that entry and advances the index at +0x360.
-s32 fn_800A4320(u8* arg0, f32* arg1) {
+// test passes it calls BuzzsawGate_OnMissed on that entry and advances the index at +0x360.
+s32 Buzzsaw_CheckMissedGate(u8* arg0, f32* arg1) {
     s32 idx = *(s32*)(arg0 + 0x360);
 
     if (idx < *(s32*)(arg0 + 0x26C)) {
@@ -2686,7 +2686,7 @@ s32 fn_800A4320(u8* arg0, f32* arg1) {
         u8* rec = *(u8**)(elem + 0x4);
 
         if ((*arg1 - lbl_805FDE98) > *(f32*)(rec + 0x0)) {
-            fn_800A63B4(elem);
+            BuzzsawGate_OnMissed(elem);
             *(s32*)(arg0 + 0x360) = *(s32*)(arg0 + 0x360) + 1;
         }
     }
@@ -2696,7 +2696,7 @@ s32 fn_800A4320(u8* arg0, f32* arg1) {
 
 // 0x800A43A8
 // Word at +0x2E8 of entry a5 in the row a4 of the table at a3 (40-byte rows).
-extern "C" u8* fn_800A43A8(u8* a3, s32 a4, s32 a5) {
+extern "C" u8* Buzzsaw_GetPieceProp(u8* a3, s32 a4, s32 a5) {
     u8* entry = a3 + (u32)a4 * 0x28 + ((u32)a5 << 2);
     return *(u8**)(entry + 0x2E8);
 }

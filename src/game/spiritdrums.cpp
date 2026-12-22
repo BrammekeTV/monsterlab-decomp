@@ -125,9 +125,9 @@ void SpiritDrumsMidi_StopSounds(u8* p);                                  // 0x80
 
 extern f32 lbl_805FD660;
 
-void fn_80077948(u8* p);                // 0x80077948
+void SpiritDrumsMidi_OpenStrikeSlots(u8* p);                // 0x80077948
 
-void fn_800779F4(u8* p);                // 0x800779F4
+void SpiritDrumsMidi_ExpireStrikeSlots(u8* p);                // 0x800779F4
 
 s32 XMidiSongReader_Advance(s32 h, s32* v);         // 0x8021F6D8
 
@@ -165,7 +165,7 @@ u8*   fn_8006FBDC(void);                                            // 0x8006FBD
 
 s32   fn_8006FBFC(u8* obj);                                         // 0x8006FBFC
 
-u8*   fn_80075964(u8* a, s32 b);                                    // 0x80075964
+u8*   SpiritDrums_FindFreeToken(u8* a, s32 b);                                    // 0x80075964
 
 void  Token_StartMove(u8* p, void* a, f32 f);                           // 0x80076B5C
 }
@@ -559,8 +559,8 @@ void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
         }
         SpiritDrumsMidi_PlayNoteEvents(arg0);
         SpiritDrumsMidi_LaunchTokens(arg0);
-        fn_80077948(arg0);
-        fn_800779F4(arg0);
+        SpiritDrumsMidi_OpenStrikeSlots(arg0);
+        SpiritDrumsMidi_ExpireStrikeSlots(arg0);
         for (s32 i = 0; i < 4; i++) XSpiritDrumSongReader_ClearEvents(*(s32*)(arg0 + 0x14 + i * 4));
         MidiEventList_Clear(arg0 + 0x24);
     }
@@ -621,7 +621,7 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
 
 // 0x80077820
 // For each of 4 slots whose list (XSpiritDrumSongReader_GetRowEvents(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
-// is non-empty, calls Token_StartMove(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
+// is non-empty, calls Token_StartMove(SpiritDrums_FindFreeToken(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
 // gSpiritDrumsDifficultyTable[Experiment_GetGrade(slot object)] / arg0->0xC.
 void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
     u8* obj = fn_8006FBDC();
@@ -640,7 +640,7 @@ void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
             }
             f32 rate = gSpiritDrumsDifficultyTable[Experiment_GetGrade(sub)] / *(f32*)(arg0 + 0xC);
             for (u32 j = 0; j < *(u32*)(list + 0x1000); j++) {
-                u8* r = fn_80075964(obj, idx);
+                u8* r = SpiritDrums_FindFreeToken(obj, idx);
                 Token_StartMove(r, sub + 0x20C, rate);
             }
         }
@@ -671,7 +671,7 @@ extern s32 lbl_8035A938;          // 0x8035A938
 
 extern u8  gDanceObject[];        // 0x805FB138 (dance object pointer slot)
 
-void  fn_80077210(u8* a3, u8* a4);                                  // 0x80077210 (matches leaf/auto_03_80076D38_text.cpp)
+void  SpiritDrumsMidi_QueueNote(u8* a3, u8* a4);                                  // 0x80077210 (matches leaf/auto_03_80076D38_text.cpp)
 }
 
 extern "C" void GameFlowSignal(s32, s32, s32);
@@ -788,7 +788,7 @@ s32 SpiritDrums_ClaimStrikeSlot(u8* arg0, u8* arg1) {
         r8 = *(u8**)(arg0 + 0x8);
         var_r31 = 0;
     }
-    fn_80077210(*(u8**)(arg1 + 0x6CC), r8);
+    SpiritDrumsMidi_QueueNote(*(u8**)(arg1 + 0x6CC), r8);
     return var_r31;
 }
 }
@@ -1048,7 +1048,7 @@ extern f32 lbl_80347240[]; // 0x80347240
 
 u8*   XSpiritDrumSongReader_GetRowEvents(u8* list, s32 idx);                           // leaf file declares u32 return; asm returns a pointer
 
-void  fn_80076584(u8* mgr, s32 idx, u8* item);                  // 0x80076584
+void  SpiritDrums_OpenStrikeSlot(u8* mgr, s32 idx, u8* item);                  // 0x80076584
 
 extern f32  lbl_80347280[];        // float table indexed by Experiment_GetGrade
 }
@@ -1065,7 +1065,7 @@ void MidiTrack_Step(u8* arg0, u32* arg1);  // 0x8021FB30
 
 extern "C" {
 // 0x80075964
-u8* fn_80075964(u8* arg0, s32 arg1) {
+u8* SpiritDrums_FindFreeToken(u8* arg0, s32 arg1) {
     u8* base = arg0 + arg1 * 0x50;
     u8* p = base;
     s32 i;
@@ -1110,7 +1110,7 @@ void fn_80075E8C(u8* obj) {
 // 0x800765D0
 // Advances the ring index of slot arg1 (stride 0x38) and, when its entry is clear, adds a
 // table-driven value to the float at +0x6BC, clamped at lbl_805FD650.
-void fn_800765D0(u8* arg0, s32 arg1) {
+void SpiritDrums_ExpireStrikeSlot(u8* arg0, s32 arg1) {
     u8* slot = arg0 + arg1 * 0x38;
     s32 idx = *(s32*)(slot + 0x604);
     u8 flag = *(u8*)(slot + idx * 8 + 0x5E4);
@@ -1133,7 +1133,7 @@ s32 fn_800771F8(u8* p) {
 }
 
 // 0x80077210
-extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
+extern "C" void SpiritDrumsMidi_QueueNote(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
 
 extern "C" {
 // 0x80077218
@@ -1169,8 +1169,8 @@ void fn_80077218(u8* arg0) {
 }
 
 // 0x80077948
-// For each of the 4 groups under p+0x1C, pushes every entry through fn_80076584 when the manager is ready.
-void fn_80077948(u8* p) {
+// For each of the 4 groups under p+0x1C, pushes every entry through SpiritDrums_OpenStrikeSlot when the manager is ready.
+void SpiritDrumsMidi_OpenStrikeSlots(u8* p) {
     u8* mgr = fn_8006FBDC();
     if (mgr == NULL || fn_8006FBFC(mgr) != 1) {
         return;
@@ -1179,14 +1179,14 @@ void fn_80077948(u8* p) {
         u8* list = XSpiritDrumSongReader_GetRowEvents(*(u8**)(p + 0x1C), (s32)i);
         s32 n = *(s32*)(list + 0x1000);
         for (u32 j = 0; j < (u32)n; j++) {
-            fn_80076584(mgr, (s32)i, MidiEventList_Get(list, (s32)j));
+            SpiritDrums_OpenStrikeSlot(mgr, (s32)i, MidiEventList_Get(list, (s32)j));
         }
     }
 }
 
 // 0x800779F4
-// Same walk as fn_80077948 over the group list at p+0x20, calling fn_800765D0 per entry.
-void fn_800779F4(u8* p) {
+// Same walk as SpiritDrumsMidi_OpenStrikeSlots over the group list at p+0x20, calling SpiritDrums_ExpireStrikeSlot per entry.
+void SpiritDrumsMidi_ExpireStrikeSlots(u8* p) {
     u8* mgr = fn_8006FBDC();
     if (mgr == NULL || fn_8006FBFC(mgr) != 1) {
         return;
@@ -1195,7 +1195,7 @@ void fn_800779F4(u8* p) {
         u8* list = XSpiritDrumSongReader_GetRowEvents(*(u8**)(p + 0x20), (s32)i);
         s32 n = *(s32*)(list + 0x1000);
         for (u32 j = 0; j < (u32)n; j++) {
-            fn_800765D0(mgr, (s32)i);
+            SpiritDrums_ExpireStrikeSlot(mgr, (s32)i);
         }
     }
 }

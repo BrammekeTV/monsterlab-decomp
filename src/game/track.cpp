@@ -1623,7 +1623,7 @@ static u8* Ring213Push(u8* o) {
     return Ring213Entry(o, *(s32*)(o + 0xB04));
 }
 
-// Ring-buffer slot check used by fn_800C7C98: is `idx` inside the occupied span [S+8, S+0xC]
+// Ring-buffer slot check used by Stitching_Objects_FindNearestTile: is `idx` inside the occupied span [S+8, S+0xC]
 // (wrapping at the capacity S+0x10)?
 static BOOL RingIndexValid(u8* s, s32 idx) {
     s32 cap = *(s32*)(s + 0x10);

@@ -31,7 +31,7 @@ void  ReactorHeart_SetTargetLeak(u8* p, s32 b);                                 
 f32   ReactorHeart_AddPressure(u8* obj, f32 v);                                   // 0x800999B4
 void  AttachedEffects_Update(u8* a, u8* b);                                     // 0x801EC080
 
-f32   fn_800B9914(u8* obj);                                          // 0x800B9914
+f32   ArmWrestleLightBase_GetAngle(u8* obj);                                          // 0x800B9914
 
 void  Quat_GetMatrixAxis(f32* out, u8* quat);                               // 0x801455E0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180
@@ -203,7 +203,7 @@ void ArmWrestleArm_UpdateTilt(u8* p, f32 dt) {
         f32 speed = fabsf(*(f32*)(p + 0x29C) + *(f32*)(p + 0x2A0)) / lbl_805FE188;
         if (bigA != 0 && *(s32*)(p + 0x2FC) != -1) {
             u8* e = *(u8**)(p + 0x2DC + *(s32*)(p + 0x2FC) * 4);
-            f32 diff = fabsf(*(f32*)(p + 0x2C4) - fn_800B9914(*(u8**)e));
+            f32 diff = fabsf(*(f32*)(p + 0x2C4) - ArmWrestleLightBase_GetAngle(*(u8**)e));
             if (diff < (lbl_805FE184 * (lbl_805FE188 * speed)) * dt) speed = diff;
         }
         if (*(f32*)(p + 0x29C) + *(f32*)(p + 0x2A0) < lbl_805FE178) {

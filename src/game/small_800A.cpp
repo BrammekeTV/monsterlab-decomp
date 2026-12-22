@@ -32,14 +32,14 @@ extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 // 0x800A1758
 // Adds the f32 from lbl_80346B58 indexed by Experiment_GetGrade(self) to the value at +0xCF4.
-void fn_800A1758(u8* p) {
+void Buzzsaw_ApplyObstaclePenalty(u8* p) {
     s32 idx = Experiment_GetGrade(p);
     *(f32*)(p + 0xcf4) += lbl_80346B58[idx];
 }
 
 // 0x800A17A0
 // Adds lbl_80346B38[Experiment_GetGrade(self)] to the value at +0xCF4, clamped to at most lbl_805FDE74.
-void fn_800A17A0(u8* p) {
+void Buzzsaw_AddGateScore(u8* p) {
     s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0xcf4) + lbl_80346B38[idx];
     if (v > lbl_805FDE74) v = lbl_805FDE74;
@@ -48,7 +48,7 @@ void fn_800A17A0(u8* p) {
 
 // 0x800A17F8
 // Adds lbl_80346B48[Experiment_GetGrade(self)] to the value at +0xCF4, clamped to at most lbl_805FDE74.
-void fn_800A17F8(u8* p) {
+void Buzzsaw_ApplyMissedGatePenalty(u8* p) {
     s32 idx = Experiment_GetGrade(p);
     f32 v = *(f32*)(p + 0xcf4) + lbl_80346B48[idx];
     if (v > lbl_805FDE74) v = lbl_805FDE74;
@@ -219,7 +219,7 @@ void SawObstacle_Deactivate(u8* p) {
 
 // 0x800A5F8C
 // If the flag byte at +0x266 is set, clears it, makes sure the voice SFX handle gVoiceSfxHandle
-// exists, plays sound 0x9189B7A9 and runs fn_800A1758 on the global object.
+// exists, plays sound 0x9189B7A9 and runs Buzzsaw_ApplyObstaclePenalty on the global object.
 void BuzzsawObstacle_OnBladeContact(u8* p) {
     if (*(u8*)(p + 0x266) == 0) return;
     *(u8*)(p + 0x266) = 0;
@@ -229,16 +229,16 @@ void BuzzsawObstacle_OnBladeContact(u8* p) {
         gVoiceSfxHandle = v;
     }
     PlaySound(0x9189B7A9u, 0, 0, 0, 0, 0);
-    fn_800A1758(fn_8006FBDC());
+    Buzzsaw_ApplyObstaclePenalty(fn_8006FBDC());
 }
 
 // 0x800A63B4
 // Clears the flag byte at +0x265, sets the prop state of this object (state 1), then runs
-// fn_800A17F8 on the global object.
-void fn_800A63B4(u8* p) {
+// Buzzsaw_ApplyMissedGatePenalty on the global object.
+void BuzzsawGate_OnMissed(u8* p) {
     *(u8*)(p + 0x265) = 0;
     SetPropState((u8*)p, 1, 0);
-    fn_800A17F8(fn_8006FBDC());
+    Buzzsaw_ApplyMissedGatePenalty(fn_8006FBDC());
 }
 
 // 0x800A63EC

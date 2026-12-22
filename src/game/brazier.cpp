@@ -47,9 +47,9 @@ void ScopedLockCtor(ScopedLock* l);                                     // 0x801
 
 void ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 
-void fn_8008C8C8(u8* a, u8* vec);                                       // 0x8008C8C8
+void BrazierWand_SetFlickTarget(u8* a, u8* vec);                                       // 0x8008C8C8
 
-void fn_8008CAA4(u8* a);                                                // 0x8008CAA4
+void BrazierBowl_Init(u8* a);                                                // 0x8008CAA4
 
 void BrazierSymbol_ResetDisplay(u8* a);                                                // 0x8008CCC4
 
@@ -149,15 +149,15 @@ void     ExperimentBase_UpdateHints(u8* p, f32 dt);                    // 0x8007
 
 void  fn_8008E878(u8* a, s32 b);                                 // 0x8008E878
 
-void  fn_8008D278(u8* a, u8* b);                                 // 0x8008D278
+void  BrazierSymbol_SetFlickTarget(u8* a, u8* b);                                 // 0x8008D278
 
 void  fn_8008D698(u8* a, s32 b);                                 // 0x8008D698
 
 void fn_8008E5E0(u8* p, s32 a);            // 0x8008E5E0
 
-s32 fn_8008D234(u8* h, f32 a, f32 b);   // 0x8008D234
+s32 BrazierSymbol_SetOrbit(u8* h, f32 a, f32 b);   // 0x8008D234
 
-s32 fn_8008D194(u8* h, u8* owner, f32 a, f32 b);   // 0x8008D194
+s32 BrazierSymbol_StartOrbiting(u8* h, u8* owner, f32 a, f32 b);   // 0x8008D194
 
 extern s32 lbl_80346908[];   // 0x80346908
 
@@ -327,7 +327,7 @@ extern f32 lbl_805FD9A8;   // 0x805FD9A8
 
 extern f32 lbl_805FD9AC;   // 0x805FD9AC
 
-void fn_8008C8E4(u8* a, s32 b);
+void BrazierWand_SetCanCollect(u8* a, s32 b);
 
 extern f32 lbl_803469B8[];                                        // 0x803469B8
 
@@ -339,7 +339,7 @@ typedef f32 (*VCallF)(void*);
 extern "C" {
 void fn_800712B8(void);                                                                       // 0x800712B8
 
-void fn_8008CAFC(u8* a, s32 b);                                                               // 0x8008CAFC
+void BrazierBowl_OnSymbolsScored(u8* a, s32 b);                                                               // 0x8008CAFC
 
 extern char lbl_8035B7B8[];  // 0x8035B7B8 (printf formats: +0x00, +0x20, +0x44)
 
@@ -600,7 +600,7 @@ void Brazier_FindZoneObjects(u8* p) {
                 info = *(u8**)(obj + 0x9C);
                 *(u32*)(*(u8**)(p + 0x350) + 0xF0) = info ? *(u32*)(info + 0x8) : 0;
                 *(u32*)(*(u8**)(p + 0x350) + 0xF4) = 0x016A38A5;
-                fn_8008CAA4(*(u8**)(p + 0x350));
+                BrazierBowl_Init(*(u8**)(p + 0x350));
             } else if (hash == kHashCastleWand) {
                 *(u8**)(p + 0x354) = obj;
                 *(u32*)(obj + 0x15C) |= 0x400000;
@@ -646,7 +646,7 @@ void Brazier_FindZoneObjects(u8* p) {
         recOff += 0x40;
         ptrOff += 4;
     }
-    fn_8008C8C8(*(u8**)(p + 0x354), *(u8**)(p + 0x368) + 8);
+    BrazierWand_SetFlickTarget(*(u8**)(p + 0x354), *(u8**)(p + 0x368) + 8);
     for (s32 k = 0; k < 0x96; k++) {
         u8* sym = *(u8**)(p + 0xF8 + k * 4);
         if (sym != 0) {
@@ -815,7 +815,7 @@ void Brazier_UpdateGame(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x47C) = t;
     *(f32*)(arg0 + 0x480) = *(f32*)(arg0 + 0x480) + dt;
     if (t <= 0.5f && *(s32*)(*(u8**)(arg0 + 0x354) + 0x35C) != 0) {
-        fn_8008C8E4(*(u8**)(arg0 + 0x354), 0);
+        BrazierWand_SetCanCollect(*(u8**)(arg0 + 0x354), 0);
         Brazier_ScoreSymbols(arg0);
     }
     if (*(f32*)(arg0 + 0x47C) <= 0.0f) {
@@ -1390,7 +1390,7 @@ void Brazier_ScoreSymbols(u8* p) {
     SysSprintf((char*)(p + 0x4B0), lbl_8035B7B8, amt, (double)d);
     SysSprintf((char*)(p + 0x530), lbl_805F89FC);
     fn_800712B8();
-    fn_8008CAFC(*(u8**)(p + 0x350), amt);
+    BrazierBowl_OnSymbolsScored(*(u8**)(p + 0x350), amt);
 
     s32 stageDone = 0;
     switch (*(s32*)(*(u8**)(p + 0x354) + 0x370)) {
@@ -1759,11 +1759,11 @@ s32 BrazierWand_AddSymbol(u8* arg0, u8* arg1) {
     s32 cnt = *(s32*)(arg0 + 0x35C);
     f32 base = 0.4f + 0.15f * (f32)(cnt - 1);
     for (s32 i = 0; i < *(s32*)(arg0 + 0x35C); i++)
-        fn_8008D234(*(u8**)(arg0 + 0x294 + i * 4), base,
+        BrazierSymbol_SetOrbit(*(u8**)(arg0 + 0x294 + i * 4), base,
                     (4.0f * (f32)(i + 1)) / (f32)(*(s32*)(arg0 + 0x35C) + 1));
     fn_8008E5E0(arg1, 1);
     *(u8**)(arg0 + 0x294 + *(s32*)(arg0 + 0x35C) * 4) = arg1;
-    fn_8008D194(*(u8**)(arg0 + 0x294 + *(s32*)(arg0 + 0x35C) * 4), arg0, base, 4.0f);
+    BrazierSymbol_StartOrbiting(*(u8**)(arg0 + 0x294 + *(s32*)(arg0 + 0x35C) * 4), arg0, base, 4.0f);
     *(s32*)(arg0 + 0x35C) += 1;
     return 1;
 }
@@ -1837,7 +1837,7 @@ s32 BrazierWand_FlickSymbols(u8* arg0) {
     while (i < *(s32*)(arg0 + 0x35C)) {
         u8* obj = *(u8**)(slot + 0x294);
         fn_8008E878(obj, mode);
-        fn_8008D278(obj, arg0 + 0x4C0);
+        BrazierSymbol_SetFlickTarget(obj, arg0 + 0x4C0);
         fn_8008D698(obj, (i & 1) ? 0 : 1);
         EventSend(gEventMgr, obj, NULL, 0xA97843C1u, 0, 0, 1, 0);
         mode += 2;
@@ -2267,14 +2267,14 @@ void fn_8008BA14(u8* arg0) {
 }
 
 // 0x8008C8C8
-extern "C" void fn_8008C8C8(u8* a3, u8* a4) {
+extern "C" void BrazierWand_SetFlickTarget(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x4C0) = *(f32*)(a4 + 0x0);
     *(f32*)(a3 + 0x4C4) = *(f32*)(a4 + 0x4);
     *(f32*)(a3 + 0x4C8) = *(f32*)(a4 + 0x8);
 }
 
 // 0x8008C8E4
-extern "C" void fn_8008C8E4(u8* a3, s32 a4) {
+extern "C" void BrazierWand_SetCanCollect(u8* a3, s32 a4) {
     *(u8*)(a3 + 0x268) = (u8)a4;
 }
 
