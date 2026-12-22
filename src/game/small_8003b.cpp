@@ -4,7 +4,7 @@
 
 extern u8  lbl_80357C10[];   // 0x80357C10 (script registration names)
 extern u8* gGemMining;   // 0x805FAFE8 (global object pointer)
-extern s32 lbl_805FAFF0;     // 0x805FAFF0 (global value)
+extern s32 gPickaxeSwingState;     // 0x805FAFF0 (global value)
 extern "C++" void* gEventMgr;      // 0x805FB6C8
 extern f32 lbl_805FCCA0;     // 0x805FCCA0
 extern f32 lbl_805FCD08;     // 0x805FCD08
@@ -155,17 +155,17 @@ void GemMining_PlayChatter2(void) {
 // back to the global and returns it.
 s32 Pickaxe_UpdateSwingState(u8* p) {
     if (*(u8*)(p + 0x41) != 0) {
-        lbl_805FAFF0 = 0;
+        gPickaxeSwingState = 0;
         *(u8*)(p + 0x41) = 0;
     }
     u8 flag = *(u8*)(p + 0x198);
-    *(s32*)(p + 0x44) = lbl_805FAFF0;
+    *(s32*)(p + 0x44) = gPickaxeSwingState;
     if (flag != 0) {
         f32 t = *(f32*)(p + 0x19c);
         if (t > lbl_805FCD38) *(f32*)(p + 0x110) = t;
         *(s32*)(p + 0x44) = 5;
     }
-    lbl_805FAFF0 = *(s32*)(p + 0x44);
+    gPickaxeSwingState = *(s32*)(p + 0x44);
     return *(s32*)(p + 0x44);
 }
 

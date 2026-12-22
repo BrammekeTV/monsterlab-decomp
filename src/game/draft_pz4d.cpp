@@ -27,7 +27,7 @@ void   fn_801BB530(u8* a, u8* b);                                        // 0x80
 void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                   // 0x801C83AC
 void*  fn_801DA758(void* v);                                             // 0x801DA758
 void   RenderObjectWorld_RemoveObjectModel(u8* a, u8* owner);                                    // 0x801DA9C8
-void   fn_801E0330(s32 func, u32 sig, u32* args, u32* result);           // 0x801E0330
+void   Script_Dispatch(s32 func, u32 sig, u32* args, u32* result);           // 0x801E0330
 void   TaskList_RunAndFree(u8* p);                                               // 0x801E839C
 void   EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
 
@@ -43,7 +43,7 @@ extern u8  gParticleEffectMgr[];          // 0x8047C760
 
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
 
-extern s32 lbl_805F9688;            // 0x805F9688
+extern s32 gNetScriptCallMode;            // 0x805F9688
 extern f32 gMasterVolume;            // 0x805F98C4 (master volume)
 
 extern void* gNetDriver;          // 0x805FB964 (network driver)
@@ -57,7 +57,7 @@ typedef u8*  (*GetObjFn)(void*);
 typedef void (*VoidSelfFn)(void*, s32);
 
 // Movie player "ready" test: both movie flags set, a player exists and its virtual slot 0x34 says yes.
-static BOOL MoviePlayerReady() {
+static BOOL Net_IsDriverReady() {
     if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
         return (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0;
     }
@@ -200,38 +200,38 @@ void fn_801B4944(u8* obj, s32 mode) {
 
 // 0x801DFB58
 // Movie-synchronised script command (cmd+0 = script function index, +4 = 16 bytes of arguments, +0x14 =
-// result). Modes: 0 = run it now through fn_801E0330 (lbl_805F9688 = 0 meanwhile), 1 = when the movie
+// result). Modes: 0 = run it now through Script_Dispatch (gNetScriptCallMode = 0 meanwhile), 1 = when the movie
 // player is ready and the queue is busy, queue an 0x66 event carrying it then run it now, 2 = queue the
-// event only when the queue is idle, 4 = run now under the lock when idle, else mark lbl_805F9688 = 3
-// and run immediately. lbl_805F9688 is restored on exit.
-void fn_801DFB58(u8* cmd, s32 mode) {
+// event only when the queue is idle, 4 = run now under the lock when idle, else mark gNetScriptCallMode = 3
+// and run immediately. gNetScriptCallMode is restored on exit.
+void NetScriptCall_Execute(u8* cmd, s32 mode) {
     s32 saved = 0;
-    if (MoviePlayerReady()) saved = lbl_805F9688;
+    if (Net_IsDriverReady()) saved = gNetScriptCallMode;
 
     switch (mode) {
     case 0: {
-        lbl_805F9688 = 0;
+        gNetScriptCallMode = 0;
         *(s32*)(cmd + 0x14) = 0;
         u32 buf[5];
         memset(buf, 0, 0x14);
         memcpy(buf + 1, cmd + 4, 0x10);
         s32 idx = *(s32*)cmd;
         u32 sig = (idx == -1) ? 0 : *(u32*)((u8*)gScriptFuncs + idx * 0xC);
-        fn_801E0330(idx, sig, buf, (u32*)(cmd + 0x14));
+        Script_Dispatch(idx, sig, buf, (u32*)(cmd + 0x14));
         break;
     }
     case 1:
-        if (MoviePlayerReady() && NetDriver_IsServerOrOffline() != 0) {
+        if (Net_IsDriverReady() && NetDriver_IsServerOrOffline() != 0) {
             u8* ev = (u8*)EventPost(0x66, NULL);
             if (ev != NULL) {
                 *(s32*)(ev + 0x4) = *(s32*)cmd;
                 memcpy(ev + 8, cmd + 4, 0x10);
             }
-            fn_801DFB58(cmd, 0);
+            NetScriptCall_Execute(cmd, 0);
         }
         break;
     case 2:
-        if (MoviePlayerReady() && NetDriver_IsServerOrOffline() == 0) {
+        if (Net_IsDriverReady() && NetDriver_IsServerOrOffline() == 0) {
             u8* ev = (u8*)EventPost(0x66, NULL);
             if (ev != NULL) {
                 *(s32*)(ev + 0x4) = *(s32*)cmd;
@@ -240,26 +240,26 @@ void fn_801DFB58(u8* cmd, s32 mode) {
         }
         break;
     case 4:
-        if (MoviePlayerReady()) {
+        if (Net_IsDriverReady()) {
             if (NetDriver_IsServerOrOffline() == 0) {
                 ScopedLock lock;
                 ScopedLockCtor(&lock);
-                fn_801DFB58(cmd, 0);
+                NetScriptCall_Execute(cmd, 0);
                 ScopedLockDtor(&lock, -1);
             } else {
-                lbl_805F9688 = 3;
+                gNetScriptCallMode = 3;
                 *(s32*)(cmd + 0x14) = 0;
                 u32 buf[5];
                 memset(buf, 0, 0x14);
                 memcpy(buf + 1, cmd + 4, 0x10);
                 s32 idx = *(s32*)cmd;
                 u32 sig = (idx == -1) ? 0 : *(u32*)((u8*)gScriptFuncs + idx * 0xC);
-                fn_801E0330(idx, sig, buf, (u32*)(cmd + 0x14));
+                Script_Dispatch(idx, sig, buf, (u32*)(cmd + 0x14));
             }
         }
         break;
     }
-    lbl_805F9688 = saved;
+    gNetScriptCallMode = saved;
 }
 
 }  // extern "C"

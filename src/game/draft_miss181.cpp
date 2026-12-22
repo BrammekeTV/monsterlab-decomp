@@ -13,7 +13,7 @@ void  ListMoveNodeToTail(u8* a, u8* b);                        // 0x801EBDF0
 
 f32   Camera_GetFov(u8* p);                               // 0x801D8AD4
 void  View_SetProjectionFov(f32 fov);                             // 0x801D89C8
-u8*   fn_801D6808(u8* cam);                             // 0x801D6808
+u8*   Camera_GetMatrixCopy(u8* cam);                             // 0x801D6808
 void  Camera_BuildMatrix(u8* cam, f32* m, u8* extra);          // 0x801D6E4C
 }
 
@@ -79,7 +79,7 @@ void Camera_Refresh(void) {
 
     f32 fov = Camera_GetFov(gCamera);        // stays in f1 for the next call
     View_SetProjectionFov(fov);
-    src = fn_801D6808(gCamera);
+    src = Camera_GetMatrixCopy(gCamera);
     for (i = 0; i < 12; i++) {
         m[i] = *(f32*)(src + i * 4);
     }

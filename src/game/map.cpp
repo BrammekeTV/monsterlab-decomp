@@ -6017,9 +6017,9 @@ void      WaypointPathTask_SetSpeed(u8* p, f32 v);
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
 
-void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
+void   PauseAnim_Init(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 
-s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
+s32 PauseAnim_Callback(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
 }
 
 static const u32 kHashPause              = 0x20CE505Du;   // "PAUSe"
@@ -6662,7 +6662,7 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     memset(anim, 0, 0x64);
     *(s32*)(anim + 0x64) = 0;
     *(s32*)(anim + 0x68) = 0;
-    *(void**)(anim + 0x6C) = (void*)&fn_801EB5B0;   // lint:ok callback slot (32-bit on the GC layout)
+    *(void**)(anim + 0x6C) = (void*)&PauseAnim_Callback;   // lint:ok callback slot (32-bit on the GC layout)
     *(f32*)(anim + 0x70) = 0.0f;
     *(s32*)(anim + 0x74) = 0;
     *(u16*)(anim + 0x78) = 0xFFFF;
@@ -6688,7 +6688,7 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     v3[0] = *(f32*)(def + 0x0);
     v3[1] = *(f32*)(def + 0x4);
     v3[2] = *(f32*)(def + 0x8);
-    fn_801EB568(anim, *(s32*)(wp + 0x1C), v3, *(s32*)(wp + 0x2C), v4, a1);
+    PauseAnim_Init(anim, *(s32*)(wp + 0x1C), v3, *(s32*)(wp + 0x2C), v4, a1);
     u8 result[0x10];
     TaskList_AddHead(result, slot, obj, anim);
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;

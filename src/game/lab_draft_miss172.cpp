@@ -92,8 +92,8 @@ void fn_80082B20(u8* self, f32* src);                                 // 0x80082
 s32 fn_80082B88(u8* a3);                                              // 0x80082B88
 void BrainChunk_SetState(u8* obj, s32 idx);                                   // 0x80082B90
 void Vec4FromVec3ZeroW(u8* a3, u8* a4);                                      // 0x80082BE0
-void fn_80082C04(u8* obj, f32* v);                                    // 0x80082C04
-void fn_80082D88(u8* obj, f32* v);                                    // 0x80082D88
+void ParticleEffect_InitDirection(u8* obj, f32* v);                                    // 0x80082C04
+void ParticleEffect_SetDirection(u8* obj, f32* v);                                    // 0x80082D88
 void fn_80082F0C(u8* a3, f32 f1);                                     // 0x80082F0C
 void View_80082F20(u8* a3, u8* a4);                                      // 0x80082F20
 u8* fn_80082F3C(u8* a3);                                              // 0x80082F3C

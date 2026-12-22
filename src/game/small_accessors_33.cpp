@@ -44,7 +44,7 @@ extern "C" u32 FriendCode_IsVerified(void) { return gFriendCodeVerified == 1; }
 extern "C" u32 fn_801F581C(void) { return lbl_805FB9E0[0] == 1; }
 
 // 0x801D659C
-extern "C" void fn_801D659C(void) {
+extern "C" void Fader_Shutdown(void) {
     if (gFaderInitialized == 0) return;
     gFaderInitialized = 0;
 }

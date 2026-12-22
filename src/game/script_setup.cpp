@@ -14,8 +14,8 @@ void RegisterGameScriptFuncs(void);                              // 0x800FB958
 void RegisterHooks(void);
 void RegisterCIWaypointPathScripts(void);                                          // 0x800E2EBC
 void fn_801068A8(void);                                          // 0x801068A8
-void fn_801E0318(s32 a3);                                        // 0x801E0318
-void fn_801E0320(s32 a3);                                        // 0x801E0320
+void ScriptHook_SetFallback(s32 a3);                                        // 0x801E0318
+void Script_SetFallbackDispatcher(s32 a3);                                        // 0x801E0320
 void fn_801E0328(s32 a3);                                        // 0x801E0328
 void Thunk_RegisterGameScriptSigs(void);                                          // 0x80106884: the game's signatures
 u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag);                                          // 0x8010F7F8 (only its address is used here)
@@ -102,8 +102,8 @@ extern "C" void ScriptFuncTable_Clear(void) {
 // 0x8010F794
 extern "C" void fn_8010F794(void) {
     fn_801068A8();
-    fn_801E0318((s32)(uintptr_t)&Script_DispatchChecked);   // lint:ok
-    fn_801E0320((s32)(uintptr_t)&Thunk_ScriptDispatch);   // lint:ok
+    ScriptHook_SetFallback((s32)(uintptr_t)&Script_DispatchChecked);   // lint:ok
+    Script_SetFallbackDispatcher((s32)(uintptr_t)&Thunk_ScriptDispatch);   // lint:ok
     fn_801E0328((s32)(uintptr_t)&fn_8010F784);   // lint:ok
     ScriptSigsInit(&Thunk_RegisterGameScriptSigs);
     ScriptFuncTable_Clear();

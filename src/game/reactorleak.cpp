@@ -1174,7 +1174,7 @@ extern f32 lbl_805FDB70;
 
 extern "C" {
 // 0x80096BDC
-void fn_80096BDC(u8* p) {
+void ReactorLeak_TargetRandomLeak(u8* p) {
     f32 pos[3];
     u32 n;
     u32 idx;

@@ -22,7 +22,7 @@ extern "C" {
 // function [+0x20] with (&vec, arg1, self); then, if the index at +0x24 is not -1, copies the
 // vec4 at +0xC and calls that function with (&vec4, arg1, self); returns 1. Type 32: returns 3 if
 // +0x1C > 0 and +0x70 > +0x1C, else 1. Other types return 1.
-s32 fn_801EB5B0(u8* arg0, u8* arg1) {
+s32 PauseAnim_Callback(u8* arg0, u8* arg1) {
     switch (*(u8*)(arg0 + 0x7F)) {
     case 16: {
         f32 v3[3];

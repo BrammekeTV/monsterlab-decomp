@@ -351,7 +351,7 @@ extern s32  lbl_805FB3A8;          // 0x805FB3A8
 
 extern s32  lbl_805FB3AC;          // 0x805FB3AC
 
-extern s8   lbl_805FB390;          // 0x805FB390
+extern s8   gInspectOpponentFilled;          // 0x805FB390
 
 extern s32  gInspectOpponentHideDelay;          // 0x805FB394
 
@@ -365,7 +365,7 @@ extern u8*  sMatchupRemotePreview;          // 0x805FB3C8
 
 extern u8* gMatchupRemoteCharacter;          // 0x805FB3CC
 
-extern s32  lbl_805FB3E0;          // 0x805FB3E0
+extern s32  gIsPostMatchupScreen;          // 0x805FB3E0
 
 extern s32  sMatchupLocalDelay;          // 0x805FB3E8
 
@@ -448,17 +448,17 @@ extern "C++" StringTable* gStringTable;    // 0x805FB910
 extern "C" {
 extern const char  gEmptyString[];           // 0x805F8200 (empty string)
 
-extern f32         lbl_805F90C0;             // 0x805F90C0
+extern f32         gNameCursorStartX;             // 0x805F90C0
 
-extern f32         lbl_805F90C4;             // 0x805F90C4
+extern f32         gNameCursorStartY;             // 0x805F90C4
 
-extern f32         lbl_805F90C8;             // 0x805F90C8
+extern f32         gNameCursorStartZ;             // 0x805F90C8
 
 extern char        lbl_805F90CC[];           // 0x805F90CC
 
 extern s32         gMPNameLength;             // 0x805FB408
 
-extern s32         lbl_805FB40C;             // 0x805FB40C
+extern s32         gMPNameInputActive;             // 0x805FB40C
 
 void     FriendList_RefreshSlots(void);                                  // 0x8013AFF0
 
@@ -810,7 +810,7 @@ void InspectOpponentInit(void) {
     void* c;
 
     if (AlertGetLastError() != 0x7B89ED91U) {
-        lbl_805FB390 = 0;
+        gInspectOpponentFilled = 0;
         gInspectOpponentHideDelay = 0;
         set = ScreenSetsCurrent(gScreenSets);
         if (set != NULL) {
@@ -840,8 +840,8 @@ void InspectOpponentUpdate(void) {
     if (set == NULL) return;
     u8* widget = (u8*)ScreenSetFindWidget(set, 0xFEE5B157u);
     if (widget != NULL) {
-        if (lbl_805FB390 == 0) {
-            lbl_805FB390 = 1;
+        if (gInspectOpponentFilled == 0) {
+            gInspectOpponentFilled = 1;
             u8* bar = (u8*)UIWidgetFindChild(widget, kHashHealth);
             if (bar != NULL) UISetProgress(bar, Matchup_GetOpponentFloat0());
             bar = (u8*)UIWidgetFindChild(widget, kHashEnergy);
@@ -924,7 +924,7 @@ void MatchupPreInit(void) {
     gCreaturePreviewActive = 0;
     sMatchupNamesShown = 0;
     (*(s32*)&gMatchupRemoteCharacter) = 0;
-    lbl_805FB3E0 = 0;
+    gIsPostMatchupScreen = 0;
     InitLabBooks();
     SetBook(0xF5EF54D9u);     // "inventory"
     SetSection(0xE5368B8Bu);  // "creatures"
@@ -951,7 +951,7 @@ void MatchupInit(void) {
     sMatchupLocalSpinner = 1;
     sMatchupSearchShown = 1;
     sMatchupLocalDelay = 0;
-    lbl_805FB3E0 = 1;
+    gIsPostMatchupScreen = 1;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         u8* el = (u8*)ScreenSetFindElement(set, 0x8FB60C54u);
@@ -1303,10 +1303,10 @@ void EnterScientistNameInit(void) {
             void* title = UIWidgetFindChild(w, 0x2D6ECFDEu);
             void* field = UIWidgetFindChild(w, 0xC0E2E2ABu);
             if (title != NULL && field != NULL) {
-                if (lbl_805F90C0 == -1.0f) {
-                    lbl_805F90C0 = *(f32*)((u8*)field + 0x68);
-                    lbl_805F90C4 = *(f32*)((u8*)field + 0x6C);
-                    lbl_805F90C8 = *(f32*)((u8*)field + 0x70);
+                if (gNameCursorStartX == -1.0f) {
+                    gNameCursorStartX = *(f32*)((u8*)field + 0x68);
+                    gNameCursorStartY = *(f32*)((u8*)field + 0x6C);
+                    gNameCursorStartZ = *(f32*)((u8*)field + 0x70);
                 }
                 const char* text;
                 if (gStringTable->strings != NULL && gStringTable->count > 0x5A4) {
@@ -1320,7 +1320,7 @@ void EnterScientistNameInit(void) {
             if (name != NULL) UISetText(name, lbl_805F90CC, 1);
         }
     }
-    lbl_805FB40C = 1;
+    gMPNameInputActive = 1;
 }
 
 // 0x8013EC64
@@ -1383,9 +1383,9 @@ void MPNameEntryUpdateCursor(void) {
     if (cursor == NULL || name == NULL) return;
 
     if (gNameEditBuffer[0] == 0) {
-        *(f32*)(cursor + 0x68) = lbl_805F90C0;
-        *(f32*)(cursor + 0x6C) = lbl_805F90C4;
-        *(f32*)(cursor + 0x70) = lbl_805F90C8;
+        *(f32*)(cursor + 0x68) = gNameCursorStartX;
+        *(f32*)(cursor + 0x6C) = gNameCursorStartY;
+        *(f32*)(cursor + 0x70) = gNameCursorStartZ;
         return;
     }
     f32 x = *(f32*)(name + 0x1D4);
@@ -1393,8 +1393,8 @@ void MPNameEntryUpdateCursor(void) {
     f32 z = *(f32*)(name + 0x1DC);
     f32 px = *(f32*)(name + 0x1A0) + (*(f32*)(name + 0x194) * z + (*(f32*)(name + 0x17C) * x + *(f32*)(name + 0x188) * y));
     *(f32*)(cursor + 0x68) = 2.0f + px;
-    *(f32*)(cursor + 0x6C) = lbl_805F90C4;
-    *(f32*)(cursor + 0x70) = lbl_805F90C8;
+    *(f32*)(cursor + 0x6C) = gNameCursorStartY;
+    *(f32*)(cursor + 0x70) = gNameCursorStartZ;
 }
 
 // 0x8013EF74

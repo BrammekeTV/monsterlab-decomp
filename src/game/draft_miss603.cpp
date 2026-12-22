@@ -47,7 +47,7 @@ void MysticBrew_RandomGhostOffset(u8* arg0, u8* arg1) {
 // 0x801CA624
 // Rotates the vector at arg0+0x5C+0x6C (x, y, z) by the three angles in arg1 (x, y, z times pi/2),
 // then stores the result into arg0+0x30..0x38 and the constant from +0x78 into +0x3C.
-void fn_801CA624(u8* arg0, u8* arg1) {
+void ParticleEmitter_SetAngles(u8* arg0, u8* arg1) {
     u8* tr = *(u8**)(arg0 + 0x5C);
     f32 vx = *(f32*)(tr + 0x6C);
     f32 vy = *(f32*)(tr + 0x70);

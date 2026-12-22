@@ -25,7 +25,7 @@ s32   GetObj_54_801DA780(u8* a3);                                       // 0x801
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
 s32   fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
 s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
-void  fn_80202E24(s32 chan, s32 result);                         // 0x80202E24
+void  Audio_WpadSpeakerPlayCallback(s32 chan, s32 result);                         // 0x80202E24
 s32   InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg); // 0x801EA7F8
 s32   InterpolateVector3Task_Update_LERP(u8* task, void* arg);     // 0x801EA134
 

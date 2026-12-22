@@ -19,7 +19,7 @@ extern u8 gAudio[];                   // audio manager object
 extern u8 gSoundVoiceRecords[];             // 0x80559D78 (0x28-byte audio voice records)
 extern f32 lbl_806004F0;              // 0x806004F0 (lower volume bound)
 extern f32 lbl_806004F4;              // 0x806004F4 (upper volume bound)
-extern s32 lbl_80349620[];            // 0x80349620 (s32 table)
+extern s32 kLimbParentSlots[];            // 0x80349620 (s32 table)
 extern u8 lbl_80388EE8[];             // 0x80388EE8 (vtable)
 extern const char lbl_80388EC8[];     // 0x80388EC8 (string copied into the object)
 

@@ -320,7 +320,7 @@ extern s32 gConnectionState;                // 0x805FB368
 
 extern s32 gFriendsLoginSucceeded;                // 0x805FB36C
 
-extern s32 lbl_805FB37C;                // 0x805FB37C
+extern s32 gLoginResultHandled;                // 0x805FB37C
 
 extern s32 gWiiDriverInitDone;                // 0x805FB380
 
@@ -498,7 +498,7 @@ extern u8 lbl_80376138[];
 extern "C" void SaveManager_SaveOptions(void);
 
 extern u8 gInOverwriteScreen;
-extern u8 lbl_805FB24D;
+extern u8 gPartInfoRankAllowed;
 extern u8 lbl_805FB41C;
 extern u8 lbl_805FB41D;
 extern u8 lbl_805FB238;
@@ -571,7 +571,7 @@ static inline BOOL MatchupCancelPressed(void) {
 }
 
 // True when the session is ready: movie player flags set and its virtual ready check (+0x34) passes.
-static inline bool MoviePlayerReady() {
+static inline bool Net_IsDriverReady() {
     if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
         (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0)
         return true;
@@ -898,9 +898,9 @@ void LoginPoller(void) {
     } else if (lbl_805FB384 != 0 || gWiiDriverThreadStarting == 0) {
         ready = 1;
     }
-    if (ready == 0 || lbl_805FB37C != 0) return;
+    if (ready == 0 || gLoginResultHandled != 0) return;
 
-    lbl_805FB37C = 1;
+    gLoginResultHandled = 1;
     if (gConnectionState == 0 || gFriendsLoginSucceeded == 0) {
         if (StatusFlags_Test(2) != 0) {
             GameFlowSignal(0x0A22EBA3, 0, 0);
@@ -1287,7 +1287,7 @@ extern "C" {
 // while online play is active, or while a connection state forbids it; otherwise 1.
 ScriptValue HeadToFriendslist(void) {
     if (StatusFlags_Test(0x80) == 0 && gQuitToMainMenuRequested == 0) {
-        bool ready = MoviePlayerReady();
+        bool ready = Net_IsDriverReady();
         if (ready && lbl_805FB978 != 0) return 0;
     }
     if (FriendsOnlineCheck()) return 0;
@@ -2374,9 +2374,9 @@ extern s32  gMultiplayerLevel;
 
 extern s32 lbl_805FB420;
 
-extern s32 lbl_805FB3E0;
+extern s32 gIsPostMatchupScreen;
 
-extern s32 lbl_805FB40C;
+extern s32 gMPNameInputActive;
 
 extern s32 lbl_805FB434;
 
@@ -2464,7 +2464,7 @@ BOOL GetMultiplayerLevel(void) {
 
 // 0x8013E2D4
 s32 WeArePostMatchupScreen(void) {
-    return lbl_805FB3E0;
+    return gIsPostMatchupScreen;
 }
 
 // 0x8013E744
@@ -2489,12 +2489,12 @@ void SetMyMonsterDefense(f32 f1) {
 
 // 0x8013EC58
 void EnterScientistNameDeInit(void) {
-    lbl_805FB40C = 0;
+    gMPNameInputActive = 0;
 }
 
 // 0x8013EF6C
 BOOL MPNameInput(void) {
-    return lbl_805FB40C;
+    return gMPNameInputActive;
 }
 
 // 0x8013FC10

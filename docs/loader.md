@@ -302,7 +302,7 @@ Slot `0xD94` points at the start of the image: a word (`0x42`), then a list `{he
 count}` of all 44 textures in the file, linked through `next` / `prev` / `list` pointers at
 `+0x28` of each texture. This list is typed from the data only; the loader walks it to find the
 textures and checks every link. Slots `0x824` (`Icon-HomeButtonMenu_is_not_available`, kept by
-`HomeButtonIcon_Init`) and `0x828` (`Generic_box`, kept by `fn_801D5D0C`) point at the first two. Both
+`HomeButtonIcon_Init`) and `0x828` (`Generic_box`, kept by `Fader_SetTexture`) point at the first two. Both
 are textures: `Generic_box` is a 16x16 palette texture, not a model.
 
 Texture header (`SirTexture`): `u32` 0x54, `u16` width and height twice (`HomeButtonIcon_Show` reads the

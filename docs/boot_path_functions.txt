@@ -313,7 +313,7 @@
 - LargeBinIndex src/engine/heap_alloc.cpp
 0x801EE7A4 Heap_ExtendTop src/engine/heap_alloc.cpp
 0x801EEB20 Heap_Alloc src/engine/heap_alloc.cpp
-0x801EB6E0 fn_801EB6E0 src/engine/level_start_hook.cpp
+0x801EB6E0 LevelStartHook_Run src/engine/level_start_hook.cpp
 0x801499F8 Image_InitHeader src/engine/rend_bootpath.cpp
 0x801566E8 Rend_SetOrthoProjection src/engine/rend_bootpath.cpp
 0x801567CC Rend_SetPerspectiveProjection src/engine/rend_bootpath.cpp
@@ -656,7 +656,7 @@
 0x801D6D78 fn_801D6D78 src/game/draft_miss191.cpp
 0x801DC3AC fn_801DC3AC src/game/draft_miss191.cpp
 0x801DC4D4 fn_801DC4D4 src/game/draft_miss191.cpp
-0x8003CF7C fn_8003CF7C src/game/draft_miss192.cpp
+0x8003CF7C BattleCamera_Update src/game/draft_miss192.cpp
 0x80051940 ConversationUpdate src/game/draft_miss192.cpp
 0x80146808 FileStream_Open src/game/draft_miss192.cpp
 - AudioSetPaused src/game/draft_miss2.cpp
@@ -778,7 +778,7 @@
 - WorldPostUpdate src/game/draft_miss334.cpp
 0x8012CD90 fn_8012CD90 src/game/draft_miss334.cpp
 0x80145EE8 QuatFromAxisAngle src/game/draft_miss34.cpp
-0x80007C20 fn_80007C20 src/game/draft_miss341.cpp
+0x80007C20 EffectEntry_AssignBuffer src/game/draft_miss341.cpp
 0x800FA924 ShowSplashScreen src/game/draft_miss341.cpp
 - ResetIdTable src/game/draft_miss342.cpp
 0x80109A20 VoiceIdTable_Init src/game/draft_miss342.cpp
@@ -786,7 +786,7 @@
 0x801214E0 fn_801214E0 src/game/draft_miss342.cpp
 - InitRecordTable src/game/draft_miss343.cpp
 0x801B313C MotionRecognizers_Init src/game/draft_miss343.cpp
-0x801BC870 fn_801BC870 src/game/draft_miss343.cpp
+0x801BC870 EffectEntryBuffers_Reset src/game/draft_miss343.cpp
 0x801BD97C fn_801BD97C src/game/draft_miss343.cpp
 0x801C767C ParticleLibrary_Init src/game/draft_miss343.cpp
 0x801DAFEC RenderObjectWorld_SubmitLight src/game/draft_miss343.cpp
@@ -815,7 +815,7 @@
 0x801EF6E8 Heap_AllocAligned src/game/draft_miss35.cpp
 0x8012FF5C fn_8012FF5C src/game/draft_miss351.cpp
 0x801B327C MotionRecognizers_Update src/game/draft_miss351.cpp
-0x801BC910 fn_801BC910 src/game/draft_miss351.cpp
+0x801BC910 EffectEntryBuffer_Alloc src/game/draft_miss351.cpp
 0x801EB858 FixedPool_Init src/game/draft_miss351.cpp
 0x800DE2AC Actor_GroundHeightBelow src/game/draft_miss352.cpp
 0x8010F880 Script_CheckPointerArgs src/game/draft_miss352.cpp
@@ -1522,7 +1522,7 @@
 0x8020B024 SetMusicLevelClamped src/game/small_8020b.cpp
 0x8020B078 SetMasterVolumeFractionClamped src/game/small_8020b.cpp
 0x8020B160 SetVoiceLevelClamped src/game/small_8020b.cpp
-0x8020B194 fn_8020B194 src/game/small_8020b.cpp
+0x8020B194 app_SetMusicDuckLevel src/game/small_8020b.cpp
 0x8020EDAC OwnedMonster_Reset src/game/small_8020c.cpp
 0x800DBD10 GameCamera_GetMatrix src/game/transform_matrix.cpp
 - ArrayAlloc src/game/world_alloc.cpp
@@ -1765,13 +1765,13 @@
 0x801D2BF8 GetGlobalSettings src/leaf/auto_03_801D2BB8_text.cpp
 0x801D55F0 fn_801D55F0 src/leaf/auto_03_801D2BB8_text.cpp
 0x801D55F4 fn_801D55F4 src/leaf/auto_03_801D2BB8_text.cpp
-0x801D5D0C fn_801D5D0C src/leaf/auto_03_801D5D0C_text.cpp
+0x801D5D0C Fader_SetTexture src/leaf/auto_03_801D5D0C_text.cpp
 0x801D663C InitFader src/leaf/auto_03_801D5D0C_text_cb.cpp
 0x801D66B4 fn_801D66B4 src/leaf/auto_03_801D66B4_text.cpp
 0x801D66BC fn_801D66BC src/leaf/auto_03_801D66B4_text.cpp
 0x801D6780 Camera_RestoreSavedAspect src/leaf/auto_03_801D66B4_text.cpp
-0x801D6790 fn_801D6790 src/leaf/auto_03_801D66B4_text.cpp
-0x801D6808 fn_801D6808 src/leaf/auto_03_801D66B4_text.cpp
+0x801D6790 Camera_GetUIRenderMatrix src/leaf/auto_03_801D66B4_text.cpp
+0x801D6808 Camera_GetMatrixCopy src/leaf/auto_03_801D66B4_text.cpp
 0x801D8ACC CameraSetFov src/leaf/auto_03_801D66B4_text.cpp
 0x801D9028 RenderObject_Construct src/leaf/auto_03_801D9028_text.cpp
 0x801D949C fn_801D949C src/leaf/auto_03_801D9028_text.cpp
@@ -1784,8 +1784,8 @@
 0x801DC584 fn_801DC584 src/leaf/auto_03_801D9028_text.cpp
 0x801DC58C fn_801DC58C src/leaf/auto_03_801D9028_text.cpp
 0x801DC594 fn_801DC594 src/leaf/auto_03_801D9028_text.cpp
-0x801E0318 fn_801E0318 src/leaf/auto_03_801D9028_text.cpp
-0x801E0320 fn_801E0320 src/leaf/auto_03_801D9028_text.cpp
+0x801E0318 ScriptHook_SetFallback src/leaf/auto_03_801D9028_text.cpp
+0x801E0320 Script_SetFallbackDispatcher src/leaf/auto_03_801D9028_text.cpp
 0x801E0328 fn_801E0328 src/leaf/auto_03_801D9028_text.cpp
 0x801E2368 ScriptAction_IsHeader src/leaf/auto_03_801D9028_text.cpp
 0x801E239C ScriptAction_GetJumpOffset src/leaf/auto_03_801D9028_text.cpp
@@ -1819,7 +1819,7 @@
 0x80207164 fn_80207164 src/leaf/auto_03_8020415C_text.cpp
 0x80208CE8 fn_80208CE8 src/leaf/auto_03_80208CE8_text.cpp
 0x80208CF0 fn_80208CF0 src/leaf/auto_03_80208CE8_text.cpp
-0x802097E4 fn_802097E4 src/leaf/auto_03_80208CE8_text.cpp
+0x802097E4 Audio_SetMusicDuckLevel src/leaf/auto_03_80208CE8_text.cpp
 0x8020A6B0 SuspendSFX src/leaf/auto_03_80208CE8_text_cb.cpp
 0x8020F384 fn_8020F384 src/leaf/auto_03_8020BCEC_text.cpp
 0x80142E90 fn_80142E90 src/leaf/auto_fn_80142E90_text.cpp

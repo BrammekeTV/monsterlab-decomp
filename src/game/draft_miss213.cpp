@@ -24,7 +24,7 @@ extern u8* gGameDb;
 extern const char gStrNotFound[];  // "Not found"
 extern const char gStrNotFoundUpper[];  // "NOT FOUND"
 extern const char gEmptyString[];  // ""
-extern const char lbl_805F8F80[];  // slot name format
+extern const char kStatisticsSlotNameFormat[];  // slot name format
 extern const char gStrMinSecFormat[];  // "min:sec" time format
 
 void WorldResetQueues(void* world);
@@ -211,7 +211,7 @@ void StatisticsBook_SetupChallengeBestTimes(u8* self) {  // self unused
     SortPairs213(pairs, n);
     for (s32 i = 0; i < 10; i++) {
         char buf[0x40];
-        s32 len = SysSprintf(buf, lbl_805F8F80, i + 1);
+        s32 len = SysSprintf(buf, kStatisticsSlotNameFormat, i + 1);
         u32 h1 = Crc32Update(kSeedA213, buf, len);
         u32 h2 = Crc32Update(kSeedB213, buf, len);
         if (i < n) {
@@ -246,7 +246,7 @@ void StatisticsBook_SetupExperimentHighScores(u8* self) {
     s32 start = (*(s32*)(self + 0x20) == 1) ? 10 : 0;
     for (s32 j = 0; j < 10; j++) {
         char buf[0x40];
-        s32 len = SysSprintf(buf, lbl_805F8F80, j + 1);
+        s32 len = SysSprintf(buf, kStatisticsSlotNameFormat, j + 1);
         u32 h1 = Crc32Update(kSeedA213, buf, len);
         u32 h2 = Crc32Update(kSeedB213, buf, len);
         if (start + j < n) {
@@ -278,7 +278,7 @@ void StatisticsBook_SetupRegionCombatMSP(u8* self) {  // self unused
     SortPairs213(pairs, n);
     for (s32 i = 0; i < 10; i++) {
         char buf[0x40];
-        s32 len = SysSprintf(buf, lbl_805F8F80, i + 1);
+        s32 len = SysSprintf(buf, kStatisticsSlotNameFormat, i + 1);
         u32 h1 = Crc32Update(kSeedA213, buf, len);
         u32 h2 = Crc32Update(kSeedB213, buf, len);
         if (i < n) {

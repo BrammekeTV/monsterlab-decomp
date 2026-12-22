@@ -1850,7 +1850,7 @@ s32    SegmentTouchesTaperedCapsule(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 
 
 void   Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
 
-f32    fn_800C11F0(f32 x);                                        // 0x800C11F0
+f32    SinQuarterTurns(f32 x);                                        // 0x800C11F0
 
 f32    fn_800C121C(u8* a3, u8* a4);                               // 0x800C121C
 
@@ -2537,8 +2537,8 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
                 Vec3Sub(&diff, &relA, &relB);
                 {
                     f32 dist = Vec3LengthSafe(&diff);
-                    f32 d1 = fn_800C11F0(Vec3AngleBetween(&cross, &dir));
-                    f32 d2 = fn_800C11F0(Vec3AngleBetween(&rel, &cross));
+                    f32 d1 = SinQuarterTurns(Vec3AngleBetween(&cross, &dir));
+                    f32 d2 = SinQuarterTurns(Vec3AngleBetween(&rel, &cross));
                     ScalarSet(&sc2, (dist * d2) / d1);
                     Vec3NormalizeTo(&sweepN, &dir);
                     Vec3MulScalar(&sweepOff, &sweepN, &sc2);

@@ -26,7 +26,7 @@ void  Audio_SetSlotCallback(u8* audio, s32 id, u8* cb);                    // 0x
 void  Audio_SetMasterVolumeClamped(u8* audio, f32 v);                             // 0x801FFC04
 void  Audio_SetMasterVolumeFraction(u8* audio, f32 v);                             // 0x801FFDB0
 void  Audio_SetVoiceLevelClamped(u8* audio, f32 v);                             // 0x801FFF24
-void  fn_802097E4(f32 f1);                                       // 0x802097E4 (defined in the leaf file)
+void  Audio_SetMusicDuckLevel(f32 f1);                                       // 0x802097E4 (defined in the leaf file)
 
 extern u8  gAudio[];                 // audio manager object
 extern u8  gSoundVoiceRecords[];           // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
@@ -142,10 +142,10 @@ void SetVoiceLevelClamped(f32 v) {
 }
 
 // 0x8020B194
-// Clamps the level to the same range and passes it to fn_802097E4 (which clamps again and stores it).
-void fn_8020B194(f32 v) {
+// Clamps the level to the same range and passes it to Audio_SetMusicDuckLevel (which clamps again and stores it).
+void app_SetMusicDuckLevel(f32 v) {
     f32 c = ClampToRange(v);
-    fn_802097E4(c);
+    Audio_SetMusicDuckLevel(c);
 }
 
 // 0x8020BF7C

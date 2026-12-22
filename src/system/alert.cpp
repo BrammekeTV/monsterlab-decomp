@@ -6,7 +6,7 @@
 #include "types.h"
 
 extern "C" {
-void        fn_801D659C(void);
+void        Fader_Shutdown(void);
 void*       AlertGetScreenSets(void);                          // 0x8013F38C
 const char* GetText(s32 id);                                  // 0x801401FC
 u32         AlertGetLastError(void);                           // 0x80140B58
@@ -92,7 +92,7 @@ static inline const char* PlayerName(u32 i) { return (const char*)(gPlayerNames 
 extern "C" void ShowAlertBox(u32 hash);
 // 0x80140EF8
 void ShowAlertBox(u32 hash) {
-    fn_801D659C();
+    Fader_Shutdown();
     if (*(void**)((u8*)AlertGetScreenSets() + 0x74) != NULL)
         UIPlayAnim(*(void**)((u8*)AlertGetScreenSets() + 0x74), 0xF5A9CE6C);
 

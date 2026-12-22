@@ -63,7 +63,7 @@ static s32 PoolAllocAligned(s32 size, s32 align) {
 // 0x801EFAA4
 // Kinds 6 and 7 allocate a0 bytes aligned to a1 from the pool. Any other kind forwards all three
 // arguments to the function pointer stored at the object held by lbl_805FB900.
-s32 fn_801EFAA4(s32 a0, s32 a1, s32 a2) {
+s32 BumpPool_AllocByKind(s32 a0, s32 a1, s32 a2) {
     if ((u32)(a2 - 6) <= 1U) {
         return PoolAllocAligned(a0, a1);
     }
@@ -74,7 +74,7 @@ s32 fn_801EFAA4(s32 a0, s32 a1, s32 a2) {
 
 // 0x801EFBB8
 // Pool allocation of a1 bytes, 16-byte aligned (a0 is not used).
-s32 fn_801EFBB8(s32 a0, s32 a1) {
+s32 BumpPool_AllocAlign16(s32 a0, s32 a1) {
     (void)a0;
     return PoolAllocAligned(a1, 16);
 }

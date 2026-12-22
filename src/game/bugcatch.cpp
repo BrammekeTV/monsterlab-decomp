@@ -158,7 +158,7 @@ u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                  
 
 u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                 // 0x801F8110
 
-void fn_801F903C(u8* obj, f32* dir, f32 v);                     // 0x801F903C
+void MultidirectionalSpikeRecognizer_SetDistance(u8* obj, f32* dir, f32 v);                     // 0x801F903C
 
 extern u8 gScriptCtx[];           // 0x803C4298 (level info block; +0x1C u8 mode, +0x38 pad chan)
 
@@ -985,7 +985,7 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
         dir[1] = vy * r;
         dir[2] = vz * r;
     }
-    fn_801F903C(arg0 + 0x54, dir, lbl_805FCB58);
+    MultidirectionalSpikeRecognizer_SetDistance(arg0 + 0x54, dir, lbl_805FCB58);
     PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x54);
 
     set = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -1580,7 +1580,7 @@ extern "C" {
 // 0x801F903C
 // Sets the 26 floats at +0x2B4..+0x318 to farg0 when the vector arg1 is zero; otherwise sets the
 // entry at +0x2B4 + 4*i to farg0 for every i whose 3-float record at +0xA8 + 12*i equals arg1.
-void fn_801F903C(u8* arg0, f32* arg1, f32 farg0) {
+void MultidirectionalSpikeRecognizer_SetDistance(u8* arg0, f32* arg1, f32 farg0) {
     if (arg1[0] == lbl_806001DC && arg1[1] == lbl_806001DC && arg1[2] == lbl_806001DC) {
         for (s32 off = 0x2B4; off <= 0x318; off += 4) {
             *(f32*)(arg0 + off) = farg0;

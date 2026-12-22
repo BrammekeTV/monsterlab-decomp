@@ -37,7 +37,7 @@ void BattleSetIntroOutro(u8* battle, u8* x);                             // 0x80
 
 extern u8 gGame[];
 
-extern s32 lbl_803582E0[];
+extern s32 kBossLevels[];
 
 extern u8 gScriptCtx[];
 extern s32 gCombatPartZoneLoaded[];
@@ -71,7 +71,7 @@ static void ObjTransformDirty(u8* o) {
 // Per-frame update of the two-fighter camera object: (once all slots are filled and the
 // scene is active) on the first frame builds the camera/battle objects, aims the camera at the
 // midpoint of the two fighters, then ticks the camera object with dt.
-void fn_8003CF7C(f32 dt) {
+void BattleCamera_Update(f32 dt) {
     if (gStoredFightersSetUp == 0) {
         return;
     }
@@ -169,7 +169,7 @@ void fn_8003CF7C(f32 dt) {
         ObjTransformDirty(cam);
         if (((u8*)&gIsBossFight)[0] != 0) {
             for (s32 i = 0; i < 6; i++) {
-                if (gScriptCtx[0x1C] == lbl_803582E0[i]) {
+                if (gScriptCtx[0x1C] == kBossLevels[i]) {
                     f32 k = lbl_803475E0[i];
                     f32 ox = dir[0] * k;
                     f32 oy = dir[1] * k;

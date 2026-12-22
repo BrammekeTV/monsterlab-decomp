@@ -11,7 +11,7 @@ void    MultidirectionalSpikeRecognizer_Construct(u8* p, s32 a4);               
 void    fn_801F8F34(u8* p, f32 v);                           // 0x801F8F34
 void    fn_801F8FA0(u8* p, f32 v);                           // 0x801F8FA0
 void    MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, u8* src, s32 n);                // 0x801F8628
-void    fn_801F900C(u8* p, const u8* src);                   // 0x801F900C
+void    MultidirectionalSpikeRecognizer_SetDistances(u8* p, const u8* src);                   // 0x801F900C
 
 void    BufferFree(void* p);
 
@@ -34,7 +34,7 @@ u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4) {
     fn_801F8F34(p, lbl_806001C8);
     fn_801F8FA0(p, lbl_806001C8);
     MultidirectionalSpikeRecognizer_SetAxisDirections(p, flags, 4);
-    fn_801F900C(p, (const u8*)blk);
+    MultidirectionalSpikeRecognizer_SetDistances(p, (const u8*)blk);
     return p;
 }
 

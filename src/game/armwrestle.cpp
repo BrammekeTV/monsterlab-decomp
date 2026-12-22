@@ -250,7 +250,7 @@ extern f32 lbl_805FE118;
 
 void  ArmWrestle_AssignSlotKinds(u8* p);                                           // 0x800B33CC
 
-void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A0
+void  CyclicRotationRecognizer_SetMaxAge(u8* p, f32 v);                                    // 0x801FA0A0
 
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                   // 0x8020B1C8
 
@@ -511,8 +511,8 @@ void ArmWrestle_Init(u8* arg0) {
     *(s32*)(arg0 + 0x3F8) = 0;
     *(s32*)(arg0 + 0x4F8) = 1;
     *(s32*)(arg0 + 0x5AC) = 1;
-    fn_801FA0A0(arg0 + 0x360, 0.2f);
-    fn_801FA0A0(arg0 + 0x514, 0.2f);
+    CyclicRotationRecognizer_SetMaxAge(arg0 + 0x360, 0.2f);
+    CyclicRotationRecognizer_SetMaxAge(arg0 + 0x514, 0.2f);
     PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x1F0);
     PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x2AC);
     PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x360);
@@ -2580,7 +2580,7 @@ void AttachLink_InitWithRotation(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32*
 }
 
 // 0x801FA0A0
-extern "C" void fn_801FA0A0(u8* a3, f32 f1) {
+extern "C" void CyclicRotationRecognizer_SetMaxAge(u8* a3, f32 f1) {
     *(f32*)(a3 + 0xF8) = f1;
 }
 

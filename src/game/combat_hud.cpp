@@ -342,7 +342,7 @@ extern const u32   gCombatRewardsHashes[];        // 0x803589D8 (HUD element has
 
 extern const u32   lbl_80358AD8[];        // 0x80358AD8 (HUD element hashes)
 
-extern const u32   lbl_805F85F8[];        // 0x805F85F8 (HUD element hashes)
+extern const u32   kCombatHudActionElements[];        // 0x805F85F8 (HUD element hashes)
 
 extern u8          sCombatHudEnabled;          // 0x805F865C
 }
@@ -350,7 +350,7 @@ extern u8          sCombatHudEnabled;          // 0x805F865C
 static const u32 kHudSetTag = 0x1B66AC94u;  // value at +0 of the combat HUD screen set
 
 extern "C" {
-void* fn_8003F7DC(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
+void* Battle_GetAttackCameraAnim(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
 
 u32   Battle_GetBossCameraAnim(void);                                    // 0x8003F858
 
@@ -511,7 +511,7 @@ extern const u32 lbl_80358A90[];           // 0x80358A90 (exploration HUD elemen
 
 extern const u32 lbl_80358AB8[];           // 0x80358AB8 (exploration HUD animation hashes by state)
 
-extern s32  lbl_803C5268[];                // 0x803C5268 (exploration HUD fighter states, 5 per side)
+extern s32  gExplorationHudPartSlots[];                // 0x803C5268 (exploration HUD fighter states, 5 per side)
 
 extern u8   sCombatHudDefectShown;                  // 0x805FB0BC
 
@@ -783,7 +783,7 @@ void ExplorationHudSetFighter(u8* arg0, u8* arg1, s32 arg2) {
     if (arg1 == NULL || arg0 == NULL) return;
 
     s32 off = arg2 * 0x14;
-    s32* states = (s32*)((u8*)lbl_803C5268 + off);
+    s32* states = (s32*)((u8*)gExplorationHudPartSlots + off);
     const u32* elems = (const u32*)((const u8*)lbl_80358A90 + off);
 
     for (s32 i = 0; i < 5; i++) {
@@ -895,7 +895,7 @@ void UpdateCombatHUD(f32 a0) {
         u8* cam = *(u8**)(gBattleScene + 0x4D4);
         u8* shot = (*(ObjGetFn*)(*(u8**)cam + 0x10))(cam);
         gBattleMirrorX = 1;
-        if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)fn_8003F7DC()) {
+        if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)Battle_GetAttackCameraAnim()) {
             gBattleMirrorY = 1;
             return;
         }
@@ -1240,7 +1240,7 @@ void CombatHUDDisableInput(u32 a0) {
         sCombatHudEnabled = 0;
         // fall through
     case kHashActions:
-        HudDisableElements(set, lbl_805F85F8, 2);
+        HudDisableElements(set, kCombatHudActionElements, 2);
         break;
     case 0x24E68B02u:
         SetPartSelected(gSelectedPart);
@@ -1282,7 +1282,7 @@ void CombatHUDEnableInput(void) {
         if (el != NULL) UIElement_SetHitTestFlag(el, 1);
     }
     for (s32 i = 0; i < 2; i++) {
-        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
+        void* el = ScreenSetFindElement(set, kCombatHudActionElements[i]);
         if (el != NULL) UIElement_SetHitTestFlag(el, 1);
     }
 }
@@ -1305,7 +1305,7 @@ void CombatHud_SetLimbWidgetsFlag(s32 on) {
         if (el != NULL) UIElement_SetHitTestFlag(el, (u32)on);
     }
     for (s32 i = 0; i < 2; i++) {
-        void* el = ScreenSetFindElement(set, lbl_805F85F8[i]);
+        void* el = ScreenSetFindElement(set, kCombatHudActionElements[i]);
         if (el != NULL) UIElement_SetHitTestFlag(el, (u32)on);
     }
 }
@@ -1352,7 +1352,7 @@ extern u8 gInputLock[];
 void FreeNodeList(u8* arg0);  // 0x801B4160
 }
 
-extern u8  lbl_805F865D;
+extern u8  gCanFieldRepair;
 
 extern "C" {
 // Gives both fighters a 0x4C-byte owner record and clears the Hit/charge counter of
@@ -1395,7 +1395,7 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
 extern "C" u32 SelectionHud_IsVisible(void) { return gSelectionHudVisible; }
 
 // 0x8004936C
-extern "C" u32 fn_8004936C(void) { return lbl_805F865D; }
+extern "C" u32 CombatHud_CanFieldRepair(void) { return gCanFieldRepair; }
 
 extern "C" void CombatOMatic_ModItemStep(u8*, s32);
 

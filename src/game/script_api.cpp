@@ -52,7 +52,7 @@ s32 WorldGetPhase(void*);  // 0x800D83A8
 
 void  Character_ShowNodePrompt(void* c, int animate);
 
-void  fn_80044F20(void);
+void  ExplorationHud_ResetPartSlots(void);
 
 BOOL CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 
@@ -573,11 +573,11 @@ void   LimbPlayReaction(void* limb, u8* reaction, BOOL special);      // 0x8004F
 
 void   ReactionBuildHit(void* round, u8* out, s32 side);              // 0x80214F5C
 
-s32    MoviePlayer_QueueCommand(u8* camera, u8* movieArgs);                        // 0x8000B0E4
+s32    NetScriptCall_Queue(u8* camera, u8* movieArgs);                        // 0x8000B0E4
 
-void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DFAC0
+void   NetScriptCall_Init(u8* out, s32 a, s32 b);                            // 0x801DFAC0
 
-s32    fn_801DFAE0(void);                                             // 0x801DFAE0
+s32    NetScriptCall_GetMode(void);                                             // 0x801DFAE0
 
 extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
 }
@@ -806,7 +806,7 @@ extern u8  gLastRandomRoll[];        // 0x805FB1E8 (last random roll)
 
 extern u8  gIsPlaytest[];        // 0x805FB1F4 (playtest flag)
 
-extern s32 lbl_805FB1D4;
+extern s32 gSkipRenderFrames;
 
 extern "C" s32 ChallengeTakeCountdownFlag(void);
 
@@ -816,7 +816,7 @@ extern "C" s32 EventTargetList_Add(u32, u32);
 
 extern "C" s32 WiiSelector_IsActive(void);
 
-extern "C" u32 fn_8004936C(void);
+extern "C" u32 CombatHud_CanFieldRepair(void);
 
 extern "C" void CameraSetFov(void*, f32);
 
@@ -1453,7 +1453,7 @@ void* GetTHIS(void* a0) {
 // (when NetDriver_IsServerOrOffline) builds a movie request for the PlayMovie script function and hands it to
 // the camera object.
 void PlayMovie(u32 /*0x11*/ a0) {
-    switch (fn_801DFAE0()) {
+    switch (NetScriptCall_GetMode()) {
     case 0:
         QueueMovie(GetText((s32)a0), 0);
         return;
@@ -1463,8 +1463,8 @@ void PlayMovie(u32 /*0x11*/ a0) {
             if (gPlayMovieScriptIndex == 0) {
                 gPlayMovieScriptIndex = fn_801DC9B0((void*)(uintptr_t)kHashPlayMovie);
             }
-            fn_801DFAC0(request, gPlayMovieScriptIndex, (s32)a0);
-            MoviePlayer_QueueCommand(gScriptCtx, request);
+            NetScriptCall_Init(request, gPlayMovieScriptIndex, (s32)a0);
+            NetScriptCall_Queue(gScriptCtx, request);
         }
         return;
     }
@@ -1472,7 +1472,7 @@ void PlayMovie(u32 /*0x11*/ a0) {
 }
 
 // 0x800E7860
-void SkipFrameRender(s32 a3) { lbl_805FB1D4 = a3; }
+void SkipFrameRender(s32 a3) { gSkipRenderFrames = a3; }
 
 extern "C" {
 // 0x800E7868
@@ -3302,7 +3302,7 @@ void ExplorationPreInit(u32 /*0x4A*/ a0) {
 // Exploration start: commits the queued area, enables every junction at a path junction, and when
 // the player is an animated character prepares the monster party (full health) and idle animation.
 void ExplorationInit(void) {
-    fn_80044F20();
+    ExplorationHud_ResetPartSlots();
     if (gSaveSystem != NULL) {
         s32 queued = *(s32*)(gSaveSystem + 0x104);
         if (queued != -1) {
@@ -3629,7 +3629,7 @@ s32 PartHasEnhancement(s32 a0) {
 
 // 0x800F4558
 s32 CanDoFieldRepair(void) {
-    return fn_8004936C();
+    return CombatHud_CanFieldRepair();
 }
 
 // Save and journal wrappers.
@@ -6380,7 +6380,7 @@ extern s32  gNetEnabled;
 
 extern void* gNetDriver;
 
-extern s32  lbl_805F9688;
+extern s32  gNetScriptCallMode;
 
 u32   AlertGetLastError(void);                                  // 0x801D3F3C
 
@@ -6904,7 +6904,7 @@ extern "C" void* fn_801DB194(u8* a3) {
 
 // 0x801DFAC0
 // Stores a4 at +0x0, a5 at +0x4, +0x8, +0xC and +0x10, and 0 at +0x14.
-extern "C" void fn_801DFAC0(u8* a3, s32 a4, s32 a5) {
+extern "C" void NetScriptCall_Init(u8* a3, s32 a4, s32 a5) {
     *(s32*)(a3 + 0x0) = a4;
     *(s32*)(a3 + 0x4) = a5;
     *(s32*)(a3 + 0x8) = a5;
@@ -6915,8 +6915,8 @@ extern "C" void fn_801DFAC0(u8* a3, s32 a4, s32 a5) {
 
 extern "C" {
 // 0x801DFAE0
-// Returns lbl_805F9688 while the movie player is active and its virtual 0x34 reports ready.
-s32 fn_801DFAE0(void) {
+// Returns gNetScriptCallMode while the movie player is active and its virtual 0x34 reports ready.
+s32 NetScriptCall_GetMode(void) {
     s32 active = 0;
     u8* obj;
 
@@ -6927,7 +6927,7 @@ s32 fn_801DFAE0(void) {
         }
     }
     if (active != 0) {
-        return lbl_805F9688;
+        return gNetScriptCallMode;
     }
     return 0;
 }

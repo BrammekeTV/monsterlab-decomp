@@ -45,7 +45,7 @@ BOOL     PropIncrementState(void* prop);                                        
 void     Projectile_ReleaseAttachments(u8* obj, s32 mode);                                        // 0x80068B50
 u8*       Entity_Dynamic_Delete(u8* obj, s32 mode);                                       // 0x8005CAE8
 void     RenderObjectWorld_AddLight(void* owner, u8* attached);                                // 0x80184488
-void     fn_801D9B34(void* a, f32 t);                                           // 0x801D9B34
+void     LightFlicker_Update(void* a, f32 t);                                           // 0x801D9B34
 void*    SgLight_Create(s32 a, const void* b);                                     // 0x80172F70
 void     SgLight_Refresh(u8* obj);                                                  // 0x80172E84
 u8*      RenderObjectWorld_FromLightList(u8* a);                                                    // 0x801842C8
@@ -173,12 +173,12 @@ u8* Entity_Static_Delete(u8* p, s32 del) {
 }
 
 // 0x80063318
-// Per-frame update of the object at +4: when bit 0 of its word at +0x20 is set, calls fn_801D9B34 with the
+// Per-frame update of the object at +4: when bit 0 of its word at +0x20 is set, calls LightFlicker_Update with the
 // object at +0x90 and the world's float at gWorldState+0xC, then Entity_Static_Update(p, t).
 void ZoneEntity_Update(u8* p, f32 t) {
     u8* child = *(u8**)(p + 0x4);
     if (*(u32*)(child + 0x20) & 1) {
-        fn_801D9B34(*(void**)(p + 0x90), *(f32*)(gWorldState + 0xC));
+        LightFlicker_Update(*(void**)(p + 0x90), *(f32*)(gWorldState + 0xC));
         Entity_Static_Update(p, t);
     }
 }

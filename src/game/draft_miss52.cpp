@@ -33,7 +33,7 @@ extern u8   lbl_805FB0BF;           // 0x805FB0BF
 extern u8   lbl_805FB0C0;           // 0x805FB0C0
 extern s32  lbl_805F8658;           // 0x805F8658
 extern u8   sCombatHudEnabled;           // 0x805F865C
-extern u8 lbl_805F865D;         // 0x805F865D
+extern u8 gCanFieldRepair;         // 0x805F865D
 
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 
@@ -84,7 +84,7 @@ void* CombatHudState_Init(void* arg) {
     sCombatHudEnhancementShown = 0;
     sCombatHudEnabled = 1;
     ((u8*)&gSelectionHudVisible)[0] = 0;
-    ((u8*)&lbl_805F865D)[0] = 1;
+    ((u8*)&gCanFieldRepair)[0] = 1;
     lbl_805FB0BF = 0;
     lbl_805FB0C0 = 0;
     sCombatHudActionReady[0] = 1;

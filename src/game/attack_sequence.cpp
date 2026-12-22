@@ -33,7 +33,7 @@ void  AttackSequence_LoseLimb(void* seq, s32 side, void* part);   // 0x8004A9DC
 BOOL  LimbUpdateFall(void* limb, f32 dt);                  // 0x8004F774
 void  Game_SetTimeScale(f32 t);
 void  PortModPartsAttack(const void* seq, const u8* round, s32 attacker, s32 frame, s32 hitFrame);   // PC port: a mod part's attack (port_mod_parts.cpp)
-void* fn_8003F7DC(void);
+void* Battle_GetAttackCameraAnim(void);
 f32   fn_8018BE30(void* obj, f32 a);
 }
 
@@ -151,7 +151,7 @@ static void UpdateCamera(AttackSequence* a) {
     }
     if (!(a->time > 0.0001f)) return;
     u8* shot = (u8*)((GetFn)VT(cam, 0x10))(cam);
-    if (*(void**)(shot + 0xEC) == fn_8003F7DC()) {
+    if (*(void**)(shot + 0xEC) == Battle_GetAttackCameraAnim()) {
         a->cameraDone = 1;
     } else if (shot != NULL) {
         f32 t = fn_8018BE30(shot, 0.0f) - 1.0f;
@@ -159,7 +159,7 @@ static void UpdateCamera(AttackSequence* a) {
             a->cameraDone = 1;
             gBattleMirrorY = 0;
             gBattleMirrorX = 0;
-            ((void (*)(void*, void*))VT(cam, 0x84))(cam, fn_8003F7DC());
+            ((void (*)(void*, void*))VT(cam, 0x84))(cam, Battle_GetAttackCameraAnim());
         } else {
             a->cameraDone = 0;
         }

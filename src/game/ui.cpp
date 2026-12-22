@@ -2765,7 +2765,7 @@ extern f32 lbl_805FF7FC;   // 0x805FF7FC (float constant, 255.0)
 extern u8 lbl_803589B8[];
 
 extern u8 gInOverwriteScreen;
-extern u8 lbl_805FB24D;
+extern u8 gPartInfoRankAllowed;
 extern u8 lbl_805FB41C;
 extern u8 lbl_805FB41D;
 extern u8 lbl_805FB238;
@@ -4947,15 +4947,15 @@ void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 u8*        fn_801E73E4(u8* p, s32 del);  // 0x801E73E4
 }
 
-extern u8   lbl_805FB06A;
+extern u8   gVictoryShotCopied;
 
-extern u8  lbl_805FB069;
+extern u8  gVictoryShotFrameWaited;
 
 // Test-and-set of a once flag: 1 when it was already set, 0 the first time.
 // 0x80042B0C
-extern "C" s32 fn_80042B0C(void) {
-    if (lbl_805FB069 != 0) return 1;
-    lbl_805FB069 = 1;
+extern "C" s32 VictoryShot_WaitOneFrame(void) {
+    if (gVictoryShotFrameWaited != 0) return 1;
+    gVictoryShotFrameWaited = 1;
     return 0;
 }
 
@@ -4979,8 +4979,8 @@ void VictoryShot_FlashAndRestoreUI(void) {
 }
 
 // 0x80042BE8
-extern "C" s32 fn_80042BE8(void) {
-    lbl_805FB06A = 1;
+extern "C" s32 VictoryShot_OnCopied(void) {
+    gVictoryShotCopied = 1;
     return 1;
 }
 

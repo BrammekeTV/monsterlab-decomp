@@ -149,7 +149,7 @@ u8*   AudioListeners_Reset(u8* v);                                      // 0x802
 
 extern f32 lbl_80347548[];       // 0x80347548 (3 floats)
 
-extern s32 lbl_805FAFF4;         // 0x805FAFF4
+extern s32 gPickaxePrevSwingState;         // 0x805FAFF4
 
 extern void* gVoiceSfxHandle;       // 0x805FBBAC (voice SFX handle)
 
@@ -505,14 +505,14 @@ void* Pickaxe_Delete(u8* arg0, s32 del) {
 void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x5BC) = *(f32*)(arg0 + 0x5BC) + dt;
     if (*(u8*)(arg0 + 0x41) != 0) {
-        lbl_805FAFF4 = 0;
+        gPickaxePrevSwingState = 0;
         *(u8*)(arg0 + 0x40) = 0;
     }
     s32 st = Pickaxe_UpdateSwingState(arg0);
     *(s32*)(arg0 + 0x44) = st;
     if (st == 5) {
         *(f32*)(arg0 + 0x5BC) = 0.0f;
-        if (lbl_805FAFF4 != st) {
+        if (gPickaxePrevSwingState != st) {
             *(u8*)(arg0 + 0x40) = 0;
             u32 hash = StringHash("axe_updown");
             u8* o = *(u8**)arg0;
@@ -574,7 +574,7 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
         *(u8*)(arg0 + 0x41) = 1;
         *(s32*)(arg0 + 0x44) = 4;
     }
-    lbl_805FAFF4 = *(s32*)(arg0 + 0x44);
+    gPickaxePrevSwingState = *(s32*)(arg0 + 0x44);
 }
 
 // 0x800328A0

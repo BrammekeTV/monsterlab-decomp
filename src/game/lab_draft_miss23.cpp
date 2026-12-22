@@ -162,7 +162,7 @@ s32 GrowJuiceTentacle_ShouldReactToPlayer(void* a0) {
 }  // extern "C"
 
 // True when the session is ready: movie player flags set and its virtual ready check (+0x34) passes.
-static inline bool MoviePlayerReady() {
+static inline bool Net_IsDriverReady() {
     if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
         (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0)
         return true;

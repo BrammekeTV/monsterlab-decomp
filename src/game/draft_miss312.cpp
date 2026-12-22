@@ -7,7 +7,7 @@ extern "C" {
 s32   LoadingScreenTick(int, f32);                            // 0x8000E254
 void* MemAllocDefault(u32 size);                              // 0x801D4650
 
-s32 fn_80007C20(u8* arg0);                                     // 0x80007C20 (event callback)
+s32 EffectEntry_AssignBuffer(u8* arg0);                                     // 0x80007C20 (event callback)
 void  GameDbRestorePointer(void);                                      // 0x80052384
 u8* GameCamera_Construct(u8* p);                                     // 0x800DB9A4
 void VoiceIdTable_Init(s32 arg5);                                      // 0x80109A20
@@ -21,7 +21,7 @@ void  MotionRecognizers_Init(void);                                      // 0x80
 
 void* NodePoolHolder_Init(void* obj);                                 // 0x801BA3C4
 
-void  fn_801BC870(void);                                      // 0x801BC870
+void  EffectEntryBuffers_Reset(void);                                      // 0x801BC870
 void  fn_801BD97C(u8* p);                                     // 0x801BD97C
 void  ResetListBuffers(u8* p);                                     // 0x801C383C
 void  ParticleLibrary_Init(u8* p);                                     // 0x801C767C
@@ -30,7 +30,7 @@ void  ParticleEffectMgr_CreatePools(u8* p, void* a, u32 aSize, void* b, u32 bSiz
 void  LineStrips_Reset(u8* p);                                     // 0x801E27D0
 void  TaskTable_Init(u8* pool);                                  // 0x801E74AC
 
-void  fn_801EB6E0(void);                                      // 0x801EB6E0
+void  LevelStartHook_Run(void);                                      // 0x801EB6E0
 void  fn_801EB908(u8* p, u8* src);                            // 0x801EB908
 void  NodePool_ForEachFree(u8* a, void* fn, u8* entry);                // 0x801EBC74
 
@@ -144,8 +144,8 @@ s32 GameSession_Start(void* p) {
     }
     LoadingScreenTick(0, lbl_805FC638);
     LoadingScreenTick(0, lbl_805FC638);
-    fn_801BC870();
-    NodePool_ForEachFree(*(u8**)(gEffectEntryList + 0x4), (void*)fn_80007C20, NULL);
+    EffectEntryBuffers_Reset();
+    NodePool_ForEachFree(*(u8**)(gEffectEntryList + 0x4), (void*)EffectEntry_AssignBuffer, NULL);
 
     // drain the ring queue (head +0x5C, tail +0x60, capacity +0x64)
     *(s32*)(a + 0x50) = 0;
@@ -161,7 +161,7 @@ s32 GameSession_Start(void* p) {
     fn_80122B98(a + 0x20);
     *(u32*)(a + 0x3C) = (*(u32*)(a + 0x3C) & ~8u) | 1;
     LoadingScreenTick(0, lbl_805FC638);
-    fn_801EB6E0();
+    LevelStartHook_Run();
     *(u8*)(a + 0x1C) = *(u8*)(a + 0x1D);
     *(u8*)(a + 0x1D) = 0;
     *(s32*)(a + 0x18) = 1;

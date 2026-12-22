@@ -10,8 +10,8 @@ extern "C" {
 extern u8* gLabBooksSections;                   // 0x805FB248 (lab books section table pointer)
 extern u8* gPartModelTexture;                   // 0x805FB250 (texture pointer, released by PartInfo_UnloadModel)
 extern u8* gPartDefectTexture;                   // 0x805FB254 (texture pointer, released by PartInfo_UnloadModel)
-extern u8 lbl_805FB290;                   // 0x805FB290 (byte flag)
-extern u8 lbl_805FB291;                   // 0x805FB291 (byte flag)
+extern u8 gIngredientSelectionActive;                   // 0x805FB290 (byte flag)
+extern u8 gIngredientSelectionErrorTransition;                   // 0x805FB291 (byte flag)
 extern s32 gIngredientSelection;                   // 0x805F8F20 (pointer to the selected entry)
 extern u8* gSaveSystem;                   // 0x805FBBE0 (save block pointer)
 extern u8  gIngredientPickFirst[];                   // 0x803E6B28 (list entry record: +0 kind, +4 index)
@@ -166,8 +166,8 @@ void IngredientSelection_Start(u8* p) {
     *(s32*)(gIngredientPickFirst + 0x0) = 0;
     *(s32*)(gIngredientPickSecond + 0x4) = -1;
     *(s32*)(gIngredientPickSecond + 0x0) = 1;
-    *(u8*)((u8*)&lbl_805FB290) = 1;
-    *(u8*)((u8*)&lbl_805FB291) = 0;
+    *(u8*)((u8*)&gIngredientSelectionActive) = 1;
+    *(u8*)((u8*)&gIngredientSelectionErrorTransition) = 0;
     IngredientSelection_Refresh();
     if (gLab != 0) LabSetExperimentIngredient((u8*)gLab, p);
 }

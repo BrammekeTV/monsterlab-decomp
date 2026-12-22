@@ -17,7 +17,7 @@ extern u8  lbl_803556D0[];           // 0x803556D0
 extern u8  lbl_80355690[];           // 0x80355690
 extern s32 gChallengeCountdown;             // 0x805FAF94
 extern u8  gChallengeCountdownLatched;             // 0x805FAF99
-extern u8  lbl_805FAF9B;             // 0x805FAF9B
+extern u8  gChallengeTimerStopped;             // 0x805FAF9B
 extern u32 gCursorElementHash;             // 0x805FAFA4 (screen element hash)
 
 extern "C" {
@@ -133,10 +133,10 @@ void* fn_80021678(void* a0, s32 a1) {
 }
 
 // 0x80022394
-// Zeroes a battle-result block and clears lbl_805FAF9B, then shows the battle result on gLab.
+// Zeroes a battle-result block and clears gChallengeTimerStopped, then shows the battle result on gLab.
 void Challenge_ClearResult(void) {
     u8 r[0x14];
-    lbl_805FAF9B = 0;
+    gChallengeTimerStopped = 0;
     r[0] = 0;
     *(u32*)(r + 0x4) = 0;
     *(u32*)(r + 0xC) = 0;

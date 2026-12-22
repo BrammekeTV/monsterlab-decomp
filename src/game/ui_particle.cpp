@@ -82,7 +82,7 @@ extern f32 lbl_805FFA38;
 
 s32   UIElement_Update(u8* p, f32 dt);
 
-void  fn_801CA624(u8* e, f32* v);
+void  ParticleEmitter_SetAngles(u8* e, f32* v);
 }
 
 typedef s32 (*VFnII)(u8*, s32);
@@ -270,7 +270,7 @@ s32 UIParticleEffect_UnloadAsset(u8* arg0) {
 
 // 0x801A89A4
 // Refreshes the child list at +0x178: runs the update hook (+0x138 slot 0x30) when flag 0x10 is set,
-// then writes the computed position into each entry and feeds the list to fn_801CA624.
+// then writes the computed position into each entry and feeds the list to ParticleEmitter_SetAngles.
 s32 UIParticleEffect_Update(u8* arg0, f32 farg0) {
     f32 pos[3];
     f32 out[3];
@@ -308,7 +308,7 @@ s32 UIParticleEffect_Update(u8* arg0, f32 farg0) {
             for (k = 0; k < (u32)*(s32*)(list + 0xC); k++) {
                 u8* e = *(u8**)(list + 0x14 + k * 4);
                 if (e != NULL) {
-                    fn_801CA624(e, out);
+                    ParticleEmitter_SetAngles(e, out);
                 }
             }
         }

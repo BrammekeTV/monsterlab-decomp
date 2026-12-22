@@ -908,7 +908,7 @@ void     SetMonsterInventoryPos(s32 a3);
 
 extern s32 gIngredientSelection;         // 0x805F8F20 (selected entry pointer, -1 when none)
 
-extern u8 lbl_805FB290;         // 0x805FB290 (byte flag)
+extern u8 gIngredientSelectionActive;         // 0x805FB290 (byte flag)
 
 extern f32 lbl_8034602C[];        // 0x8034602C (3 floats, position offset)
 
@@ -966,11 +966,11 @@ extern s32          gTextureLoadSlot;
 
 extern s32          gTextureSlotsInUse;
 
-extern u8*          lbl_805FB298;
+extern u8*          gPartsBookEnhancementImage;
 
-extern u8*          lbl_805FB29C;
+extern u8*          gPartsBookDefectImage;
 
-extern u8*          lbl_805FB2A0;
+extern u8*          gPartsBookInstalledImage;
 
 extern u8*          gTextureCache;             // texture manager
 
@@ -1190,7 +1190,7 @@ extern u8 lbl_805FB28C[];
 
 extern f32 lbl_805FDA28;
 
-extern u8 lbl_805FB291;
+extern u8 gIngredientSelectionErrorTransition;
 
 extern s32 gInputGate;        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
 
@@ -8206,7 +8206,7 @@ s32 IngredientSelection_IsActive(void) {
 // 1 when the byte flag is not 1.
 // 0x80119B90
 s32 IngredientSelection_IsFinished(void) {
-    return *(u8*)((u8*)&lbl_805FB290) != 1;
+    return *(u8*)((u8*)&gIngredientSelectionActive) != 1;
 }
 }
 
@@ -8237,12 +8237,12 @@ extern "C" s32 IngredientSelection_GetEnhancementDefect(void) {
 
 // 0x8011A01C
 extern "C" void IngredientSelection_SetErrorTransition(void) {
-    *(u8*)((u8*)&lbl_805FB291) = 1;
+    *(u8*)((u8*)&gIngredientSelectionErrorTransition) = 1;
 }
 
 // 0x8011A028
 extern "C" void IngredientSelection_ClearErrorTransition(void) {
-    *(u8*)((u8*)&lbl_805FB291) = 0;
+    *(u8*)((u8*)&gIngredientSelectionErrorTransition) = 0;
 }
 
 // 0x8011A03C
@@ -8792,21 +8792,21 @@ extern "C" {
 void PartsBook_GetInfoImages(u8* self) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* el = ScreenSetFindElement(set, kHashEnhancement);
-    if (el != NULL) lbl_805FB298 = (u8*)fn_801A1208((u8*)el);
+    if (el != NULL) gPartsBookEnhancementImage = (u8*)fn_801A1208((u8*)el);
     el = ScreenSetFindElement(set, kHashDefect);
-    if (el != NULL) lbl_805FB29C = (u8*)fn_801A1208((u8*)el);
+    if (el != NULL) gPartsBookDefectImage = (u8*)fn_801A1208((u8*)el);
     el = ScreenSetFindElement(set, kHashInstalled);
-    if (el != NULL) lbl_805FB2A0 = (u8*)fn_801A1208((u8*)el);
+    if (el != NULL) gPartsBookInstalledImage = (u8*)fn_801A1208((u8*)el);
     *(s32*)(self + 0x25A4) = *(s32*)(gSaveSystem + 0x10EC);
     u8* row = self;
     for (s32 i = 0; i < *(s32*)(self + 0x25A4); i++, row += 0x60) {
         u8* part = *(u8**)(gSaveSystem + 0xA58 + i * 4);
         if (*(s32*)(part + 8) != -1) {
-            *(u8**)(row + 0x24) = lbl_805FB298;
+            *(u8**)(row + 0x24) = gPartsBookEnhancementImage;
         } else if (*(s32*)(part + 4) != -1) {
-            *(u8**)(row + 0x24) = lbl_805FB29C;
+            *(u8**)(row + 0x24) = gPartsBookDefectImage;
         }
-        if (fn_8021EE94(part) != 0) *(u8**)(row + 0x28) = lbl_805FB2A0;
+        if (fn_8021EE94(part) != 0) *(u8**)(row + 0x28) = gPartsBookInstalledImage;
     }
 }
 
@@ -10568,12 +10568,12 @@ void DiggingSetDustCloud(void) {
 // 0x80119C58
 extern "C" s32 IngredientSelection_End(void) {
     gIngredientSelection = -1;
-    lbl_805FB290 = 0;
+    gIngredientSelectionActive = 0;
     return -1;
 }
 
 // 0x8011A034
-extern "C" u32 IngredientSelection_IsErrorTransition(void) { return lbl_805FB291; }
+extern "C" u32 IngredientSelection_IsErrorTransition(void) { return gIngredientSelectionErrorTransition; }
 
 extern "C" {
 extern f32 lbl_805FFCA0;  // 0x805FFCA0 (float constant, +epsilon)

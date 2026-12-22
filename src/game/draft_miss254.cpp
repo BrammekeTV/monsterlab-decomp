@@ -93,7 +93,7 @@ extern u8* gRewardIconTextures[];          // 0x803C5308 (reward icon textures)
 extern const char lbl_805F866C[];   // 0x805F866C ("%d")
 
 extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
-extern u8  lbl_805F865D;            // 0x805F865D
+extern u8  gCanFieldRepair;            // 0x805F865D
 extern u32 gLastDisabledHudInput;            // 0x805FB0A0 (last disabled HUD input hash)
 extern s32 gNextRewardItem;            // 0x805FB0B8
 
@@ -620,13 +620,13 @@ void SetUpCombatRewardsScreen(void) {
     }
     if (fighter != *(u8**)(gBattle + 0xA00) || *(u8*)(gSaveSystem + 0xA25) == 0 || (healed && allFull) ||
         IsMultiPlayer() != 0 || AlertGetLastError() == 0xE38C521Fu) {
-        lbl_805F865D = 0;
+        gCanFieldRepair = 0;
         el = (u8*)ScreenSetFindElement(set, 0x3F401183u);
         if (el != NULL) {
             (*(ElementFn*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
         }
     } else {
-        lbl_805F865D = 1;
+        gCanFieldRepair = 1;
         el = (u8*)ScreenSetFindElement(set, 0xC400769Fu);
         if (el != NULL) {
             (*(ElementFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);

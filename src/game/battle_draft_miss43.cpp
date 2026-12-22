@@ -32,20 +32,20 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0
 void   TargetListDecode(void* t, const u32* mask, s32 side);          // 0x80216240
 void*  TargetListDestroy(void* t, s32 del);                           // 0x80216200
 void   TargetListInit(void* t);                                       // 0x802161DC
-s32    MoviePlayer_QueueCommand(u8* camera, u8* movieArgs);                        // 0x8000B0E4
+s32    NetScriptCall_Queue(u8* camera, u8* movieArgs);                        // 0x8000B0E4
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
 s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
 void   AnimTrack_Advance(void* sys, f32 dt);                                        // 0x8016A64C
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 s32    ScriptTableFindIndex(void* hash);                                       // 0x801DC9B0 (takes a u32 hash)
-void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DFAC0
-s32    fn_801DFAE0(void);                                             // 0x801DFAE0
+void   NetScriptCall_Init(u8* out, s32 a, s32 b);                            // 0x801DFAC0
+s32    NetScriptCall_GetMode(void);                                             // 0x801DFAE0
 BOOL   Task_IsValidId(u8* base, u16* id);                                // 0x801E7460
 void   TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
 s32    TaskList_RemoveHandle(void* list, void* handle);                         // 0x801E9678
 void*  TaskList_FindByKey(void* p, u32 hash, s32 size);                      // 0x801E9D18
-void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
-s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
+void   PauseAnim_Init(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
+s32 PauseAnim_Callback(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
 s32    AttachedEffects_FindRecord(u8* p, u32 hash);                                  // 0x801EC880
 BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
 u32    Spawn_801F38F8(u8* a3);                                           // 0x801F38F8

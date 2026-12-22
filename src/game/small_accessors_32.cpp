@@ -24,7 +24,7 @@ extern "C" void StatusFlags_Set(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3;
 
 // The first argument is not used.
 // 0x801FFC50
-extern "C" void fn_801FFC50(s32 a3, s32 a4) { gMusicLoops = (u32)a4; }
+extern "C" void Audio_SetMusicLoops(s32 a3, s32 a4) { gMusicLoops = (u32)a4; }
 
 // 0x80142870
 extern "C" void SysExit_SetEnabled(s32 a3) { *gSysExitEnabled = (u8)a3; }

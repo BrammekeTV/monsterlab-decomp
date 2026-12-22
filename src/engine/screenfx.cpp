@@ -171,7 +171,7 @@ extern f32  lbl_805FFEAC;
 
 extern f32  lbl_805FFEB0;
 
-f32   fn_800C11F0(f32 x);                             // 0x800C11F0
+f32   SinQuarterTurns(f32 x);                             // 0x800C11F0
 
 
 extern u8 gDebugDrawVertexBuffer[];     // 0x8047D378 (0x120-byte debug draw vertex buffer)
@@ -886,7 +886,7 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     Vec3 tmp;
 
     fn_800526D0(m);
-    f32 s = scale * fn_800C11F0(0.63661975f * angle);
+    f32 s = scale * SinQuarterTurns(0.63661975f * angle);
     fn_80052638();
     fn_800359F4((u8*)&tmp, s, s, scale);
     Vec3Copy(&vScale, &tmp);
@@ -1319,7 +1319,7 @@ void SgInitDefaultLight(void) {
 extern "C" u8* fn_8016E2FC(void) { return TimeStamp_SetNow(gStatsTimer); }
 
 // 0x801D5D0C
-extern "C" void fn_801D5D0C(s32 a3) {
+extern "C" void Fader_SetTexture(s32 a3) {
     *(s32*)gFaderTexture = a3;
 }
 

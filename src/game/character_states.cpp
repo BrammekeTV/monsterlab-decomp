@@ -523,7 +523,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);        // 0x80199AEC
 const char* UITextGetString(void* text);                // 0x8019F3AC
 s32   PathGetNodeType(PathFollower* p);                 // 0x800D5944
 s32   PathGetNodeText(PathFollower* p);                 // 0x800D581C: explicit text id, or 0
-void  fn_80044F20(void);
+void  ExplorationHud_ResetPartSlots(void);
 int   strcmp(const char* a, const char* b);
 }
 
@@ -586,7 +586,7 @@ extern "C" void Character_ShowNodePrompt(Character* c, int animate) {
             return;
         }
         if (animate) {
-            fn_80044F20();
+            ExplorationHud_ResetPartSlots();
             UIElement_PlayUIAnim(UI_PROMPT_ANIM_TARGET, 0x4A4CBE89);
         }
     }

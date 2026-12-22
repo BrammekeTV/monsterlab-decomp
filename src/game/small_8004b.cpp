@@ -56,7 +56,7 @@ extern const char lbl_805F85B8[];                               // 0x805F85B8 (t
 extern const char lbl_805F85C0[];                               // 0x805F85C0 (text)
 
 // Globals owned by this file (first referenced here).
-s32   lbl_803C5268[13]; ORIG(0x803C5268)     // part-slot entries (10 used), reset to -1
+s32   gExplorationHudPartSlots[13]; ORIG(0x803C5268)     // part-slot entries (10 used), reset to -1
 s32   gCombatHudStateRefs;     ORIG(0x805FB090)     // call counter for CombatHudState_AddRef
 void* gCombatHudState;     ORIG(0x805FB094)     // cached pointer for CombatHudState_AddRef
 u8    gPartSelectionLocked;     ORIG(0x805FB098) // set once the part selection is locked
@@ -164,9 +164,9 @@ u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
 }
 
 // 0x80044F20
-// Resets the 10 part-slot entries at lbl_803C5268 to -1.
-void fn_80044F20(void) {
-    for (s32 i = 0; i < 10; i++) lbl_803C5268[i] = -1;
+// Resets the 10 part-slot entries at gExplorationHudPartSlots to -1.
+void ExplorationHud_ResetPartSlots(void) {
+    for (s32 i = 0; i < 10; i++) gExplorationHudPartSlots[i] = -1;
 }
 
 // 0x80044F54
@@ -197,7 +197,7 @@ void CombatHud_RefreshFighters(void) {
 // 0x800450C0
 // Clears the part-slot entries and, while the combat HUD is up, shows the player's first fighter.
 void CombatHUD_UpdatePlayersPaperDoll(void) {
-    fn_80044F20();
+    ExplorationHud_ResetPartSlots();
     if (UIScreen_Is_Pushed(0xCFBD5B9E)) {
         void* set = ScreenSetsCurrent(gScreenSets);
         ExplorationHudSetFighter(set, *(void**)(gBattle + 0xA00), 0);

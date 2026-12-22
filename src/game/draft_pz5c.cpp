@@ -12,8 +12,8 @@ void*  MemAllocDefault(u32 size);                                         // 0x8
 void   BufferFree(void* p);                                               // 0x801D4980
 s32    EventPacket_SizeForType(s32 idx);                                              // 0x801F5294
 void   fn_801F4DFC(u8* entry);                                            // 0x801F4DFC
-void   fn_801DFAC0(u8* a3, s32 a4, s32 a5);                               // 0x801DFAC0 (r6-r8 are ignored by the callee)
-void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x801DFB58
+void   NetScriptCall_Init(u8* a3, s32 a4, s32 a5);                               // 0x801DFAC0 (r6-r8 are ignored by the callee)
+void   NetScriptCall_Execute(u8* cmd, s32 mode);                                    // 0x801DFB58
 void   fn_801DFE7C(s32 a);                                                // 0x801DFE7C (tail-jumps through a hook pointer)
 
 extern u8   gNetOutgoingStream[];          // 0x804FB5A8
@@ -141,8 +141,8 @@ void Net_HandleEvent(u8* p) {
     }
     case 0x66: {
         u8 cmd[0x18];
-        fn_801DFAC0(cmd, *(s32*)(p + 0x4), *(s32*)(p + 0x8));
-        fn_801DFB58(cmd, 4);
+        NetScriptCall_Init(cmd, *(s32*)(p + 0x4), *(s32*)(p + 0x8));
+        NetScriptCall_Execute(cmd, 4);
         break;
     }
     case 0x65:

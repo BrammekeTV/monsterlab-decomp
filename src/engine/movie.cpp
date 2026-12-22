@@ -98,7 +98,7 @@ void  ScreenText_Printf(const char* fmt, ...);                           // 0x80
 
 s32   Subtitle_GetLineCount(s32 a3);                                         // 0x801C6604
 
-void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1);                                           // 0x802044C0
+void Movie_DrawTexturedQuad(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1);                                           // 0x802044C0
 
 void  C_MTXOrtho(f32* mtx, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // 0x8024849C
 
@@ -197,7 +197,7 @@ void* radmalloc(s32 size, s32 align);                         // 0x802BE160
 
 void  radfree(void* h);                                     // 0x802BE220
 
-void fn_8020574C(void);                                                      // 0x8020574C
+void Movie_SetupDrawState(void);                                                      // 0x8020574C
 
 void GXSetDrawSync(u32 token);                                                 // 0x8024B298 (GXSetDrawSync)
 
@@ -934,7 +934,7 @@ void Movie_DrawSubtitles(u8* arg0) {
         gScreenTextX = (w + (s32)((u32)w >> 31)) >> 1;
         ScreenText_Printf(lbl_805F98F8, text);
     }
-    ScreenText_DrawAtlas((u8*)fn_802044C0);
+    ScreenText_DrawAtlas((u8*)Movie_DrawTexturedQuad);
 }
 
 // 0x80205454
@@ -1015,7 +1015,7 @@ void Movie_DrawFrameQuad(u8* obj, f32 x, f32 y, f32 sx, f32 sy, f32 a, s32 w, s3
     u8 c4[4];
     u8 c0[4];
 
-    fn_8020574C();
+    Movie_SetupDrawState();
     if (a >= 0.99f) {
         alpha = 0xFF;
     } else if (a <= 0.01f) {
@@ -1372,7 +1372,7 @@ extern "C" {
 // 0x802044C0
 // Draws a textured, vertex-coloured quad in screen space: x0/x1/y0/y1 are the corners,
 // u0/u1/v0/v1 the texture coordinates, color is packed with the red byte lowest.
-void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1) {
+void Movie_DrawTexturedQuad(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1) {
     f32 view[12];
     f32 proj[16];
     f32 scale[12];
@@ -1475,7 +1475,7 @@ void fn_802050B0(u8* dst, s32 w, s32 stride) {
 // 0x80205134
 // Copies 8-byte columns of 4 rows at a time: each group of 4 source rows (stride arg2*arg4
 // apart) is written as 32 bytes of 8 words into dst, advancing dst by 0x20 per column.
-void fn_80205134(u8* dst, u8* src, s32 arg2, s32 arg3, s32 arg4) {
+void Movie_CopyToTiles(u8* dst, u8* src, s32 arg2, s32 arg3, s32 arg4) {
     u32 stride = (u32)arg2 * (u32)arg4;
     u32 colsPerRow = stride >> 3;
     u32 groups = (u32)arg3 >> 2;
@@ -1513,7 +1513,7 @@ s32 Movie_BuildRowMaskTexture(u8* buf, u8* texObj, s32* outWidth, s32* outHeight
     *outHeight = 4;
     u32 bytes = ((width * 8) + 0x7F) & 0xFFFFFF80u;
     fn_802050B0(tmp, n, (s32)width);
-    fn_80205134(buf, tmp, (s32)width, 4, 2);
+    Movie_CopyToTiles(buf, tmp, (s32)width, 4, 2);
     DCFlushRange(buf, bytes);
     GXInitTexObj(texObj, buf, (s32)(u16)width, 4, 3, 1, 1, 0);
     GXInitTexObjLOD(texObj, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
@@ -1553,7 +1553,7 @@ void Movie_ComputePlaneSizes(u8* p, s32* arg1, s32* arg2, s32* arg3, s32* arg4, 
 // 0x8020574C
 // Sets up GX for 2D drawing: one texgen/channel, replace TEV, no culling, identity modelview,
 // and a 640x480 orthographic projection (same for 4:3 and 16:9).
-void fn_8020574C(void) {
+void Movie_SetupDrawState(void) {
     f32 mv[12];
     f32 proj[16];
 

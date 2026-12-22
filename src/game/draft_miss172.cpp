@@ -67,8 +67,8 @@ void fn_80082B20(u8* self, f32* src);                                 // 0x80082
 s32 fn_80082B88(u8* a3);                                              // 0x80082B88
 void BrainChunk_SetState(u8* obj, s32 idx);                                   // 0x80082B90
 void Vec4FromVec3ZeroW(u8* a3, u8* a4);                                      // 0x80082BE0
-void fn_80082C04(u8* obj, f32* v);                                    // 0x80082C04
-void fn_80082D88(u8* obj, f32* v);                                    // 0x80082D88
+void ParticleEffect_InitDirection(u8* obj, f32* v);                                    // 0x80082C04
+void ParticleEffect_SetDirection(u8* obj, f32* v);                                    // 0x80082D88
 void fn_80082F0C(u8* a3, f32 f1);                                     // 0x80082F0C
 void fn_80082F20(u8* a3, u8* a4);                                      // 0x80082F20
 u8* fn_80082F3C(u8* a3);                                              // 0x80082F3C
@@ -374,8 +374,8 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             SpawnEffectAtVec3(gParticleEffectMgr, hash, (const f32*)Mtx43_GetTranslation(entry + 0x38), &sp14);
             ParticleEffect_SetPosition(sp14, (const Vec3*)Mtx43_GetTranslation(entry + 0x38));
             fn_800359F4((u8*)sp84, lbl_805FD800, lbl_805FD824, lbl_805FD800);
-            fn_80082C04(sp14, sp84);
-            fn_80082D88(sp14, sp84);
+            ParticleEffect_InitDirection(sp14, sp84);
+            ParticleEffect_SetDirection(sp14, sp84);
             if (*(u8*)(arg0 + 0x2BD) != 0) {
                 Mtx43SetIdentity((u8*)sp108);
                 fn_80082F0C((u8*)sp44, lbl_805FD824);

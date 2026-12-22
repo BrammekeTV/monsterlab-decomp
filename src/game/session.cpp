@@ -539,7 +539,7 @@ void Lightning_DisplacePath(u8* obj, s32 a, s32 b, f32 f);  // 0x801BC970
 
 void Trail_SmoothPoints(u8* obj, f32 t);                               // 0x801BD828
 
-void  fn_801DFB58(u8* cmd, s32 mode);                              // 0x801DFB58
+void  NetScriptCall_Execute(u8* cmd, s32 mode);                              // 0x801DFB58
 
 void  fn_8012AAD8(void* world);                                    // 0x8012AAD8
 
@@ -1268,7 +1268,7 @@ static void FontQueueGlyph(u8* table, u8* g, s32 x, s32 y, s32 tag) {
 
 // True when the network driver exists, is active (gNetActive and gNetEnabled) and its virtual
 // slot 0x34 reports ready.
-static BOOL MoviePlayerReady(void) {
+static BOOL Net_IsDriverReady(void) {
     if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
         typedef BOOL (*Fn)(void*);
         return (*(Fn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0;
@@ -1622,12 +1622,12 @@ s32 Game_AdjustPauseCounter(u8* p, s32 up, s32 unused, s32 which) {
 
 // 0x8000B0E4
 // Pushes a 0x18-byte command record onto the ring buffer (head +0x5C, tail +0x60, capacity +0x64,
-// records at +0x68) when the movie player is ready; otherwise hands it to fn_801DFB58(cmd, 2).
+// records at +0x68) when the movie player is ready; otherwise hands it to NetScriptCall_Execute(cmd, 2).
 // On success switches the state at +0x18 to 8 (flag +0x50). Returns 1 when queued.
-s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
+s32 NetScriptCall_Queue(u8* q, u8* cmd) {
     s32 queued = 0;
     if (cmd == NULL) return 0;
-    if (MoviePlayerReady()) {
+    if (Net_IsDriverReady()) {
         if (NetDriver_IsServerOrOffline()) {
             s32 pushed = 0;
             if (cmd != NULL) {
@@ -1674,7 +1674,7 @@ s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
                 queued = 1;
             }
         } else {
-            fn_801DFB58(cmd, 2);
+            NetScriptCall_Execute(cmd, 2);
         }
     }
     return queued;
@@ -1718,7 +1718,7 @@ void MovieHandOff_Update(u8* s) {
         u8 cmd[0x18];
         while (!HandoffQueueEmpty(s)) {
             if (HandoffQueuePop(s, cmd)) {
-                fn_801DFB58(cmd, 1);
+                NetScriptCall_Execute(cmd, 1);
                 *(s32*)(s + 0x130) += 1;
                 *(s32*)(s + 0x134) += 1;
             } else {

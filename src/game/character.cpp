@@ -50,7 +50,7 @@ s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2);                             // 0x
 
 void FighterDeleteSlotLink(u8* tbl, s32 a, s32 b);                        // 0x8020E668
 
-s32 fn_8020E7C8(s32 i);                                         // 0x8020E7C8
+s32 Limb_GetParentSlot(s32 i);                                         // 0x8020E7C8
 
 void FighterSetSlot(u8* tbl, s32 a, u8* b);                        // 0x8020E610
 
@@ -1269,11 +1269,11 @@ void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
         }
     } else {
         for (s32 i = 0; i < 5; i++) {
-            if (arg1 == fn_8020E7C8(i)) flags[i] = 1;
+            if (arg1 == Limb_GetParentSlot(i)) flags[i] = 1;
         }
     }
     FighterSetSlot(*(u8**)(arg0 + 0xC4C), arg1, arg2);
-    if (var_r28 == -1) var_r28 = fn_8020E7C8(arg1);
+    if (var_r28 == -1) var_r28 = Limb_GetParentSlot(arg1);
     if (var_r28 != -1) {
         u8* t = *(u8**)(arg0 + 0xC4C);
         u8* a = *(u8**)(t + var_r28 * 4);

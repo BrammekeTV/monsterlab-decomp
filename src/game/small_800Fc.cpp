@@ -45,7 +45,7 @@ void  SaveEndQuest(u8* s, BOOL abandon);                    // 0x802229D8
 void  ConversationHud_ShowQuestGiver(void* w);                                 // 0x800D8280
 s32   AttachedEffects_FindRecord(u8* p, u32 hash);                         // 0x801EC880
 void  AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);    // 0x801ECDE8
-u32    fn_8004936C(void);                                    // 0x8004936C
+u32    CombatHud_CanFieldRepair(void);                                    // 0x8004936C
 void  SaveCountFieldRepairs(u8* s, s32 a1);                           // 0x80228AFC
 void  SaveCountSkippedFieldRepairs(u8* s, s32 a1);                           // 0x8022C2BC
 void* ScreenSetsCurrent(void* sets);                        // 0x8018D1E4
@@ -229,7 +229,7 @@ void SetPerformFieldRepair(s32 a0) {
         SaveCountFieldRepairs(save, 1);
         return;
     }
-    if (fn_8004936C() != 0) {
+    if (CombatHud_CanFieldRepair() != 0) {
         if (WorldGetPhase(gGame + 0xD5F0) == 6) {
             SaveCountSkippedFieldRepairs(*(u8**)((u8*)&gSaveSystem), 1);
         }

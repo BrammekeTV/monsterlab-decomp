@@ -55,7 +55,7 @@ void Audio_ClearReverb(u8* p, s32 idx) {
 // 0x80202FA4
 // flag == 0: if record[idx] is in state 5, reset it to 0.
 // flag == -1: nothing. Otherwise: register this function as a pending callback in state 5.
-void fn_80202FA4(s32 idx, s32 flag) {
+void Audio_WpadSpeakerOffCallback(s32 idx, s32 flag) {
     if (flag == 0) {
         u8* rec = gWpadSpeakerStates + idx * 0x28;
         if (*(s32*)(rec + 0x24) == 5) *(s32*)(rec + 0x24) = 0;
@@ -63,7 +63,7 @@ void fn_80202FA4(s32 idx, s32 flag) {
     }
     if (flag == -1) return;
     gWpadSpeakerRetryDelay = 5;
-    gWpadSpeakerRetryCallback = (void*)&fn_80202FA4;
+    gWpadSpeakerRetryCallback = (void*)&Audio_WpadSpeakerOffCallback;
     gWpadSpeakerRetryCommand = 0;
 }
 

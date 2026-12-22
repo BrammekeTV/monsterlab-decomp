@@ -4235,7 +4235,7 @@ void fn_800CD41C(void) {
 // Builds an orientation from the direction vector v (normalised; the up vector (0,0,1), or (0,1,0) when
 // v is parallel to it): right = dir x up, up' = right x dir. Then stores the offset (right, dir, up')
 // applied to the descriptor's vector at descriptor(+0x5C)+0x1BC into obj+0x30..0x3C (w = 0).
-void fn_801CA004(u8* obj, const f32* v) {
+void ParticleEmitter_SetDirection(u8* obj, const f32* v) {
     f32 vx = v[0], vy = v[1], vz = v[2];
     f32 n2 = vz * vz + (vx * vx + vy * vy);
     f32 ux = 0.0f, uy = 0.0f, uz = 1.0f;

@@ -124,7 +124,7 @@ void ParticleEffectMgr_FreePools(u8* mgr);                                      
 s32  SpawnEffectAt(void* mgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
 void fn_801CE7FC(u8* mgr, f32 dt);                                    // 0x801CE7FC: a frame of every running effect
 void ParticleEffects_DrawSorted(u8* mgr, s32 screen);                 // 0x801CB414
-void fn_801CA004(u8* emitter, const f32* dir);                       // 0x801CA004: the way an emitter points
+void ParticleEmitter_SetDirection(u8* emitter, const f32* dir);                       // 0x801CA004: the way an emitter points
 void ShadowDepthTest_Enable(void);
 void ShadowDepthWrite_Enable(void);
 s32  HeapInit(u8* heap, u8* mem, u32 size);                           // memory.cpp: the engine's heap (ObjAlloc, MemAllocDefault)
@@ -345,7 +345,7 @@ void EffectsFollow(const std::vector<MtEffect>& placed) {
         for (s32 k = 0; k < *(const s32*)(fx + 0xC); k++)
             if (u8* emitter = *(u8* const*)(fx + 0x14 + k * 4)) {
                 memcpy(emitter + 0x10, pos, sizeof(pos));
-                if (turned) fn_801CA004(emitter, dir);
+                if (turned) ParticleEmitter_SetDirection(emitter, dir);
             }
     }
 }

@@ -21,7 +21,7 @@ void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                    // 0x8
 
 void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);       // 0x801C9DF0
 
-void  fn_801CA004(u8* obj, const f32* v);                        // 0x801CA004
+void  ParticleEmitter_SetDirection(u8* obj, const f32* v);                        // 0x801CA004
 
 void* fn_801DA798(void* p);                                      // 0x801DA798
 
@@ -49,7 +49,7 @@ void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                  // 0x
 
 void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
 
-void  fn_801CA30C(u8* obj, const f32* v);                         // 0x801CA30C
+void  ParticleEmitter_InitDirection(u8* obj, const f32* v);                         // 0x801CA30C
 
 void  BufferFree(void* p);
 
@@ -333,14 +333,14 @@ void AttachedEffects_Update(u8* arg0, u8* arg1) {
                             axis[1] = 0.0f;
                             axis[2] = 1.0f;
                             axis[3] = 0.0f;
-                            fn_801CA004(*(u8**)(it + 0x14), axis);
+                            ParticleEmitter_SetDirection(*(u8**)(it + 0x14), axis);
                         }
                     }
                 } else {
                     it = eff;
                     for (s32 i = 0; i < *(s32*)(eff + 0xC); i++, it += 4) {
                         u8* child = *(u8**)(it + 0x14);
-                        if (child != NULL) fn_801CA004(child, v);
+                        if (child != NULL) ParticleEmitter_SetDirection(child, v);
                     }
                 }
             }
@@ -452,13 +452,13 @@ void AttachedEffects_Start(u8* mgr, s32 idx, u32 effect) {
                 id[1] = 0.0f;
                 id[2] = 1.0f;
                 id[3] = 0.0f;
-                fn_801CA30C(child, id);
+                ParticleEmitter_InitDirection(child, id);
             }
         }
     } else {
         for (s32 i = 0; i < *(s32*)(eff + 0xc); i++) {
             u8* child = *(u8**)(eff + 0x14 + i * 4);
-            if (child) fn_801CA30C(child, v);
+            if (child) ParticleEmitter_InitDirection(child, v);
         }
     }
 }

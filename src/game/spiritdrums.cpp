@@ -131,11 +131,11 @@ void SpiritDrumsMidi_ExpireStrikeSlots(u8* p);                // 0x800779F4
 
 s32 XMidiSongReader_Advance(s32 h, s32* v);         // 0x8021F6D8
 
-s32 fn_80220170(s32 h);                 // 0x80220170
+s32 XSpiritDrumSongReader_GetRowCounter(s32 h);                 // 0x80220170
 
 void XSpiritDrumSongReader_SelectRow(s32 h, s32 v);         // 0x802205F0
 
-void fn_80220178(s32 h);                // 0x80220178
+void XSpiritDrumSongReader_AdvanceRowCounter(s32 h);                // 0x80220178
 
 void XSpiritDrumSongReader_ClearEvents(s32 h);                // 0x802200EC
 
@@ -547,13 +547,13 @@ void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
             while (r == 0) {
                 r = XMidiSongReader_Advance(h, &v);
                 if (r == 0) {
-                    u8* slot = arg0 + fn_80220170(h) * 4;
+                    u8* slot = arg0 + XSpiritDrumSongReader_GetRowCounter(h) * 4;
                     if (*(s32*)(slot + 0x1028) == -1) {
                         RandomU32();
                         *(s32*)(slot + 0x1028) = 0;
                     }
                     XSpiritDrumSongReader_SelectRow(h, *(s32*)(slot + 0x1028));
-                    fn_80220178(h);
+                    XSpiritDrumSongReader_AdvanceRowCounter(h);
                 }
             }
         }
@@ -820,7 +820,7 @@ u32   MidiFile_GetTrackCount(u8* p);                                     // 0x80
 
 void XMidiSongReader_Rewind(u8* arg0);                              // 0x8021F8D8
 
-s32   fn_8021FB28(void);                                        // 0x8021FB28: returns 0
+s32   MidiEvent_RejectAll(void);                                        // 0x8021FB28: returns 0
 
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 
@@ -863,7 +863,7 @@ void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
                     flags[col] = 1;
                     *(u8**)(arg0 + k * 0xC + col * 4 + 0x20) = *(u8**)(arg0 + 0x4) + off;
                 } else {
-                    fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)fn_8021FB28);
+                    fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)MidiEvent_RejectAll);
                 }
                 handled[i] = 1;
             } else {
@@ -872,7 +872,7 @@ void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
                     if ((s8)s[2] - 0x30 == 0) {
                         *(u8**)(arg0 + 0x50) = *(u8**)(arg0 + 0x4) + off;
                     } else {
-                        fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)fn_8021FB28);
+                        fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)MidiEvent_RejectAll);
                     }
                     handled[i] = 1;
                 }
@@ -894,7 +894,7 @@ void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
         u32 j;
         for (j = 0; j < 4; j++, slot += 0xC) {
             if (i == 0) fn_8021FF94(*(void**)(slot + 0x20), *(void**)(arg0 + 0x54));
-            else        fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
+            else        fn_8021FF94(*(void**)(slot + 0x20), (void*)MidiEvent_RejectAll);
         }
     }
 }
@@ -920,7 +920,7 @@ void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
                 if ((u32)((s8)s[2] - 0x30) == arg1) {
                     *(u8**)(arg0 + k * 0xC + col * 4 + 0x20) = *(u8**)(arg0 + 0x4) + off;
                 } else {
-                    fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)fn_8021FB28);
+                    fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)MidiEvent_RejectAll);
                 }
             }
         }
@@ -940,7 +940,7 @@ void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
         u32 j;
         for (j = 0; j < 4; j++, slot += 0xC) {
             if (i == 0) fn_8021FF94(*(void**)(slot + 0x20), *(void**)(arg0 + 0x54));
-            else        fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
+            else        fn_8021FF94(*(void**)(slot + 0x20), (void*)MidiEvent_RejectAll);
         }
     }
     XMidiSongReader_Rewind(arg0);
@@ -1231,7 +1231,7 @@ u8* XMidiSongReader_Construct(u8* arg0, u8* arg1, f32 farg0) {
     s32 off4 = 0;
     s32 off32 = 0;
     while (i < (s32)MidiFile_GetTrackCount(*(u8**)(arg0 + 0x0))) {
-        MidiTrack_Init(*(u8**)(arg0 + 0x4) + off32, *(u8**)(arg0 + 0x0), i, (void*)fn_8021FB28, 0);
+        MidiTrack_Init(*(u8**)(arg0 + 0x4) + off32, *(u8**)(arg0 + 0x0), i, (void*)MidiEvent_RejectAll, 0);
         u8* name = MidiTrack_FindFirstMetaEvent(*(u8**)(arg0 + 0x4) + off32, (u32*)(*(u8**)(arg0 + 0xC) + off4));
         off32 += 0x20;
         i++;

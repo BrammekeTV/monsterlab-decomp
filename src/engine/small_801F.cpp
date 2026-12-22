@@ -205,7 +205,7 @@ void MultidirectionalSpikeRecognizer_SetDirections(u8* p, const u8* src, s32 cou
 
 // 0x801F900C
 // Copies count floats (count at +0x1E0) from src into the float table at +0x2B4.
-void fn_801F900C(u8* p, const u8* src) {
+void MultidirectionalSpikeRecognizer_SetDistances(u8* p, const u8* src) {
     u8* dst = p + 0x2b4;
     s32 i = 0;
     while (i < *(s32*)(p + 0x1e0)) {

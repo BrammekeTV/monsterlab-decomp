@@ -273,7 +273,7 @@ void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
 void BumpPool_Construct(u8* p);
 
-void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the gBumpPoolBlock pool
+void* BumpPool_Dtor(u8* p, s32 del);       // 0x801EE160, dtor of the gBumpPoolBlock pool
 
 extern u8    gAlphaTestFunc;                                       // 0x805F9211 (GX value byte)
 
@@ -2060,7 +2060,7 @@ s32 BumpPool_Alloc(s32 a0) {
 // Initialises the bump pool at gBumpPoolBlock and registers its destructor.
 void BumpPool_StaticInit(void) {
     BumpPool_Construct(gBumpPoolBlock);
-    __register_global_object(gBumpPoolBlock, (void (*)(void*))fn_801EE160, lbl_804DD0F0);
+    __register_global_object(gBumpPoolBlock, (void (*)(void*))BumpPool_Dtor, lbl_804DD0F0);
 }
 }
 
@@ -2856,13 +2856,13 @@ s32 BumpPool_Init(u8* a, s32 n);                           // 0x801EE1F8
 
 s32 BumpPool_AllocAligned(s32 a0, s32 a1);                                   // 0x801EFA24
 
-s32 fn_801EFAA4(s32 a0, s32 a1, s32 a2);                                   // 0x801EFAA4
+s32 BumpPool_AllocByKind(s32 a0, s32 a1, s32 a2);                                   // 0x801EFAA4
 
 void    fn_801EFB44(void);                                   // 0x801EFB44
 
 s32 BumpPool_Alloc(s32 a0);                                   // 0x801EFB48
 
-s32 fn_801EFBB8(s32 a0, s32 a1);                                   // 0x801EFBB8
+s32 BumpPool_AllocAlign16(s32 a0, s32 a1);                                   // 0x801EFBB8
 
 void    fn_801EFC28(void);                                   // 0x801EFC28
 }
@@ -3368,7 +3368,7 @@ extern "C" void BumpPool_Construct(u8* a3) {
 extern "C" {
 // 0x801EE160
 // Clears a buffer record; frees the buffer first when its flag bytes are set.
-void * fn_801EE160(u8 * p, s32 del) {
+void * BumpPool_Dtor(u8 * p, s32 del) {
     if (p != NULL) {
         if (*(u8*)(p + 0x0) != 0) {
             u8 * buf = *(u8**)(p + 0x4);
@@ -3397,12 +3397,12 @@ void BumpPool_Startup(s32 arg0) {
     *(void**)(base + 0x28) = (void*)BumpPool_AllocAligned;
     *(void**)(base + 0x2C) = (void*)fn_801EFB44;
     *(void**)(base + 0x30) = (void*)BumpPool_Alloc;
-    *(void**)(base + 0x34) = (void*)fn_801EFBB8;
+    *(void**)(base + 0x34) = (void*)BumpPool_AllocAlign16;
     *(void**)(base + 0x38) = (void*)fn_801EFC28;
-    *(void**)(base + 0x3C) = (void*)fn_801EFAA4;
+    *(void**)(base + 0x3C) = (void*)BumpPool_AllocByKind;
     *(void**)(base + 0x40) = (void*)fn_801EFB44;
     *(void**)(base + 0x44) = (void*)BumpPool_Alloc;
-    *(void**)(base + 0x48) = (void*)fn_801EFBB8;
+    *(void**)(base + 0x48) = (void*)BumpPool_AllocAlign16;
     *(void**)(base + 0x4C) = (void*)fn_801EFC28;
 }
 }

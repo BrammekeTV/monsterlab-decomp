@@ -116,8 +116,8 @@ extern u8 lbl_8035D080[];    // 0x8035D080 (vtable)
 extern u8 lbl_803C6C08[];    // 0x803C6C08
 extern u8 gScriptCtx[];    // 0x803C4298
 extern u8* gCastleSaw;     // 0x805FB158
-extern u8* lbl_805FB160;     // 0x805FB160
-extern u8* lbl_805FB164;     // 0x805FB164
+extern u8* gSawPathTree;     // 0x805FB160
+extern u8* gSawObstacleTree;     // 0x805FB164
 extern u8 __files[];         // 0x803B4978
 extern char gCombatOMaticMenuLabels[];  // 0x803587F0 (menu label strings)
 extern char lbl_805F85A0[];  // 0x805F85A0 (" ")

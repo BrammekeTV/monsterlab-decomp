@@ -94,7 +94,7 @@ extern u8  gListenerForward[];           // 0x8055C9A8 (Vec3 listener forward ve
 
 extern u8  gListenerUp[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
 
-void  fn_8020B068(s32 a3);                                        // 0x8020B068
+void  app_SetMusicLoops(s32 a3);                                        // 0x8020B068
 
 extern f32  gMusicVolumeScale;           // 0x805F81F0 (music volume/scale)
 }
@@ -295,7 +295,7 @@ void app_PlayMusic(u32 a0, f32 a1) {
     case 0x06BE5C73: flag = 1; MusicRequest("Sounds/Music/combat_music_Boss", 1); break;
     case 0x98A15A88: flag = 1; MusicRequest("Sounds/Music/combat_music_Gen", 1); break;
     }
-    fn_8020B068(flag);
+    app_SetMusicLoops(flag);
 }
 
 // 0x80109278
@@ -718,7 +718,7 @@ s32 SoundVoiceRecord_Compare(u8* pa, u8* pb) {
 
 // The next four hand the audio system object (gAudio) to an audio routine.
 extern "C" void Audio_StopUnprotectedSlots(u8*);
-extern "C" void fn_801FFC50(u8*, s32);
+extern "C" void Audio_SetMusicLoops(u8*, s32);
 extern "C" void Audio_ClearReverb(u8*, s32);
 extern "C" void AudioSystemInit(u8*);
 extern u8 lbl_805FBBA0[];
@@ -727,7 +727,7 @@ extern u8 lbl_805FBBA0[];
 extern "C" void fn_8020A680(void) { Audio_StopUnprotectedSlots(gAudio); }
 
 // 0x8020B068
-extern "C" void fn_8020B068(s32 a3) { fn_801FFC50(gAudio, a3); }
+extern "C" void app_SetMusicLoops(s32 a3) { Audio_SetMusicLoops(gAudio, a3); }
 
 // 0x8020B1D4
 extern "C" void Sound_ClearReverb(s32 a3, s32 a4) { Audio_ClearReverb(gAudio, a4); }
@@ -975,7 +975,7 @@ s32   AXARTRemoveArticulator(u8* list, u8* item);                             //
 
 extern f32 lbl_805F98CC;            // 0x805F98CC
 
-void  fn_80201AD8(u8* audio, u8* state);                        // 0x80201AD8
+void  MusicStream_OnBlockRead(u8* audio, u8* state);                        // 0x80201AD8
 
 s32   AXSetVoiceSrcType(u8* voice, s32 a);                            // 0x8025AC30
 
@@ -2096,13 +2096,13 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
 
 // 0x80201A94
 // DVD read callback: which of the two music stream blocks was the file info embedded in?
-// Calls fn_80201AD8 for that block; ignores any other file.
+// Calls MusicStream_OnBlockRead for that block; ignores any other file.
 void MusicStream_ReadCallbackA(s32 result, u8* fileInfo) {
     u8* base = gMusicStreamBlocks;
     if (fileInfo == base + 0x3C) {
-        fn_80201AD8(gAudio, base);
+        MusicStream_OnBlockRead(gAudio, base);
     } else if (fileInfo == base + 0xFC) {
-        fn_80201AD8(gAudio, base + 0xC0);
+        MusicStream_OnBlockRead(gAudio, base + 0xC0);
     }
 }
 
@@ -2148,9 +2148,9 @@ void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
             DCFlushRange(dst, (u32)len);
             // Both tests are address-of-member checks in the original and fold to constants.
             if ((gMusicStreamBlocks + 0x3C) == NULL) {
-                fn_80201AD8(gAudio, gMusicStreamBlocks);
+                MusicStream_OnBlockRead(gAudio, gMusicStreamBlocks);
             } else if ((gMusicStreamBlocks + 0xFC) == NULL) {
-                fn_80201AD8(gAudio, gMusicStreamBlocks + 0xC0);
+                MusicStream_OnBlockRead(gAudio, gMusicStreamBlocks + 0xC0);
             }
         }
         *(s32*)(arg1 + 0x80) -= len;
@@ -2163,7 +2163,7 @@ void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
         AXSetVoiceAdpcmLoop(*(u8**)(arg1 + 0x8C), loop);
     }
     if (*(s32*)(arg1 + 0xA0) == 1) {
-        fn_80201AD8(gAudio, arg1);
+        MusicStream_OnBlockRead(gAudio, arg1);
     }
     gAudioBusy = saved;
 }
@@ -3111,9 +3111,9 @@ void   fn_8025F0CC(u8* p);                                                // 0x8
 
 void   fn_8025F1F4(u8* p);                                                // 0x8025F1F4
 
-void fn_80200F34(void* p, s32 a, s32 idx);  // 0x80200F34
+void Audio_SetDelayPreset(void* p, s32 a, s32 idx);  // 0x80200F34
 
-void fn_80201190(void* p, s32 a, s32 idx);  // 0x80201190
+void Audio_SetChorusPreset(void* p, s32 a, s32 idx);  // 0x80201190
 }
 
 extern "C" {
@@ -3253,7 +3253,7 @@ extern "C" f32 AudioSfx_GetVolumeScale(void) {
 
 extern "C" {
 // Sound-name dispatch: maps a name hash to (voice group, index) and starts it with the matching
-// per-group helper (Audio_SetReverbPreset / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
+// per-group helper (Audio_SetReverbPreset / Audio_SetDelayPreset / Audio_SetChorusPreset). Clears the pending flag for slot idx
 // first (starting index 0 with Audio_SetReverbPreset when it was set). Unknown hashes leave group 0 and do nothing.
 // 0x802005EC
 void PlaySoundByHash(u8* p, u32 hash, s32 idx) {
@@ -3288,10 +3288,10 @@ void PlaySoundByHash(u8* p, u32 hash, s32 idx) {
         Audio_SetReverbPreset(p, sub, idx);
         break;
     case 2:
-        fn_80200F34(p, sub, idx);
+        Audio_SetDelayPreset(p, sub, idx);
         break;
     case 3:
-        fn_80201190(p, sub, idx);
+        Audio_SetChorusPreset(p, sub, idx);
         break;
     }
 }
@@ -3300,7 +3300,7 @@ void PlaySoundByHash(u8* p, u32 hash, s32 idx) {
 // Sets the 3D audio/camera parameters of record slot idx (record picked by gSoundMode == 2 and
 // idx) for preset a (1..5; others leave the values alone), then applies them through the
 // platform setup call (a != 0 with the callback, a == 0 with none). p is unused.
-void fn_80200F34(void* p, s32 a, s32 idx) {
+void Audio_SetDelayPreset(void* p, s32 a, s32 idx) {
     u8* r;
     u32 mode = gSoundMode;
     u8* base = lbl_804FDAA0 + 0x20000;
@@ -3342,9 +3342,9 @@ void fn_80200F34(void* p, s32 a, s32 idx) {
 }
 
 // 0x80201190
-// Same as fn_80200F34 for the second record set (+0x80..+0x9C of each record): presets 1..9 fill
+// Same as Audio_SetDelayPreset for the second record set (+0x80..+0x9C of each record): presets 1..9 fill
 // six floats; preset 0 and anything above 9 leave the record alone. p is unused.
-void fn_80201190(void* p, s32 a, s32 idx) {
+void Audio_SetChorusPreset(void* p, s32 a, s32 idx) {
     u8* r;
     u32 mode = gSoundMode;
     u8* base = lbl_804FDAA0 + 0x20000;
@@ -3429,7 +3429,7 @@ void fn_802019C4(u8* arg0) {
 // Audio voice update: while the busy flag is set, pushes the current sample byte of the
 // state's source into the voice (when the state is in mode 2 and not looping), then clears
 // the pending flags of the state.
-void fn_80201AD8(u8* audio, u8* state) {
+void MusicStream_OnBlockRead(u8* audio, u8* state) {
     u16 params[3];
     s32 saved;
     u8* src;
@@ -3460,7 +3460,7 @@ extern "C" void fn_80202CA8(void) {}
 extern "C" {
 // 0x80202E24
 // Audio channel callback: result 0 = finished (restore voice count), otherwise re-arm self.
-void fn_80202E24(s32 chan, s32 result) {
+void Audio_WpadSpeakerPlayCallback(s32 chan, s32 result) {
     if (result == 0) {
         u8* rec = gWpadSpeakerStates + chan * 0x28;
         s32 saved;
@@ -3477,7 +3477,7 @@ void fn_80202E24(s32 chan, s32 result) {
         }
     } else if (result != -1) {
         gWpadSpeakerRetryDelay = 5;
-        gWpadSpeakerRetryCallback = (void*)fn_80202E24;
+        gWpadSpeakerRetryCallback = (void*)Audio_WpadSpeakerPlayCallback;
         gWpadSpeakerRetryCommand = 4;
     }
 }
@@ -3492,7 +3492,7 @@ void Audio_WpadSpeakerResultCallback(s32 chan, s32 result) {
             *(u8*)rec = 1;
             *(s32*)(rec + 0x24) = 2;
             memset(rec + 1, 0, 0x20);
-            WPADControlSpeaker(chan, 4, (void*)fn_80202E24);
+            WPADControlSpeaker(chan, 4, (void*)Audio_WpadSpeakerPlayCallback);
         }
     } else if (result != -1) {
         gWpadSpeakerRetryDelay = 5;
@@ -4148,7 +4148,7 @@ extern f32 lbl_805FFE98;
 extern f32 lbl_805FFE9C;
 }
 
-extern f32 lbl_805F996C;
+extern f32 gMusicDuckLevel;
 
 extern f32 lbl_80600488;
 
@@ -4496,18 +4496,18 @@ s32 SoundVoice_UpdatePosition(u8* obj, f32* a, f32* b, f32* c, f32 t) {
 }
 
 // 0x802097E4
-extern "C" void fn_802097E4(f32 f1) {
+extern "C" void Audio_SetMusicDuckLevel(f32 f1) {
     f32 lo = lbl_80600488;
     if (!(f1 < lo)) {
         f32 hi = lbl_8060048C;
         if (!(f1 > hi)) {
-            lbl_805F996C = f1;
+            gMusicDuckLevel = f1;
             return;
         }
-        lbl_805F996C = hi;
+        gMusicDuckLevel = hi;
         return;
     }
-    lbl_805F996C = lo;
+    gMusicDuckLevel = lo;
 }
 
 // 0x80209810

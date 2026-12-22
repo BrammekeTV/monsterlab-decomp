@@ -18,7 +18,7 @@ extern u8 lbl_805FB868[];
 extern u8 lbl_805FB86C[];
 extern u8 lbl_805FB870[];
 
-extern u8 lbl_805FB894[];
+extern u8 gScriptFallbackDispatcher[];
 
 extern u8 lbl_805FB8A0[];
 extern u8 lbl_805FB908[];
@@ -70,8 +70,8 @@ extern "C" void fn_801DC584(s32 a3) {
 }
 
 // 0x801E0320
-extern "C" void fn_801E0320(s32 a3) {
-    *(s32*)lbl_805FB894 = a3;
+extern "C" void Script_SetFallbackDispatcher(s32 a3) {
+    *(s32*)gScriptFallbackDispatcher = a3;
 }
 
 // 0x801E0328
