@@ -1,0 +1,18 @@
+# naming_92: names from reading the code/asm (old new  # evidence)
+Spawn_801C3DB8 EffectTable_FindDef  # finds the 0x80-byte definition with the key in gEffectTable (binary search when sorted, else linear); same table as EffectTable_FreeTrail and EffectTable_FreeBeam
+Spawn_801C3F6C EffectTable_Spawn  # allocates a trail node (pool +0x78) or beam node (pool +0x7C) of a definition and initialises it
+fn_801C3EA4 EffectTable_SpawnByHash  # finds the definition with the key, then tail-calls the spawn function
+Session_801C3C2C EffectTable_Update  # per frame over all definitions of gEffectTable: TrailEffectUpdate on every trail node, frees the finished ones
+Session_801C3A64 EffectTable_Draw  # draws every trail node, then every beam node of gEffectTable; called from GameSession_DrawWorld right after TrailSystem_DrawAll
+Session_801C4338 TrailEffect_Draw  # draws one trail node as a vertex strip; EffectTable_Draw calls it on the +0x78 lists that TrailEffectUpdate steps
+Session_801C5B0C EffectBeam_Draw  # draws one beam node's 4-vertex quad; EffectTable_Draw calls it on the +0x7C lists
+Spawn_801C5CC0 EffectBeam_MoveEndpoints  # keeps the beam's old end points as the previous ones and stores the two new ones; called by Prop_UpdateLocatorBeams
+fn_801DA91C RenderObjectWorld_AddObjectModels  # adds every model of a type-3 render object to the slot's world with RenderObjectWorld_AddModel; called by Entity_Activate
+Spawn_801DA9C8 RenderObjectWorld_RemoveObjectModel  # removes a render object's model from the slot's world with RenderObjectWorld_RemoveModel
+fn_801DAA40 RenderObjectWorld_AddObjectLight  # adds the light of a type 1 or 2 object with RenderObjectWorld_AddLight; called by ZoneEntity_Activate
+fn_801DAA74 RenderObjectWorld_RemoveObjectLight  # removes the object's light when it belongs to this world; called by ZoneEntity_Deactivate
+fn_801E5C3C SirLoader_Update  # drops finished requests from gSirLoader's ring and pumps the first unfinished one with SirLoader_PumpRead; called every frame by Game_FrameUpdate
+fn_801E5E24 SirLoader_IsBusy  # true while gSirLoader's request ring or the async file queue is not empty; WorldReset loops on it
+LabBooks_801E5F48 SirLoader_GetFileSize  # finds the directory entry with the key and name hash and returns its word at +8; PreloadLevel uses it as the size of the .sir file
+fn_801E6040 SirLoader_GetPackedFileSize  # same lookup returning the word at +0x10; PreloadLevel uses it as the size of the "c.sir" version
+fn_801E4E20 AsyncFileQueue_PushType3  # puts a kind-3 entry with one value in gAsyncFileQueue's ring and returns its handle; called by SirLoader_Startup and SirLoaderShutdown

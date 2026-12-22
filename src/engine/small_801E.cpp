@@ -28,7 +28,7 @@ extern const char gStrZlibVersion[]; // 0x805F96A0 (zlib version string)
 extern const char lbl_805F96A8[]; // 0x805F96A8 (format string)
 extern const char lbl_80385DF0[]; // 0x80385DF0 (script name string)
 extern const char lbl_80385E30[]; // 0x80385E30 (script name string)
-extern u8  gAsyncFileQueue[];      // 0x8048A8B4 (object checked by fn_801E5E24)
+extern u8  gAsyncFileQueue[];      // 0x8048A8B4 (object checked by SirLoader_IsBusy)
 extern char gHashFormatBuffer[];     // 0x804DD0E0 (16-byte format buffer)
 extern f32 lbl_80600028;        // 0x80600028
 extern f32 lbl_8060002C;        // 0x8060002C
@@ -120,7 +120,7 @@ u8* fn_801E73E4(u8* p, s32 del) {
 // 0x801E5E24
 // Returns TRUE when the two counters at +0x10 and +0x14 are both non-negative. Otherwise
 // returns the result of fn_801E4B00 on the global object at gAsyncFileQueue.
-BOOL fn_801E5E24(u8* p) {
+BOOL SirLoader_IsBusy(u8* p) {
     s32 pending = (*(s32*)(p + 0x10) < 0) || (*(s32*)(p + 0x14) < 0);
     if (!pending) return 1;
     return fn_801E4B00(gAsyncFileQueue) != 0;

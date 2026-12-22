@@ -86,7 +86,7 @@ extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch tab
 extern u8* lbl_805FAF78;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
-void fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
+void SaveCountMonstersSaved(u8* save, s32 a);            // 0x80226C3C
 s32 fn_801DC430(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4
@@ -116,7 +116,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x
 u32 Spawn_801F38F8(u8* a3);                             // 0x801F38F8
 void BufferFree(void* p);                            // 0x801D4980
 void operator_delete(void* p);                       // 0x801D426C
-s32 fn_801E4E20(u8* arg0, s32 arg1);                                // 0x801E4E20
+s32 AsyncFileQueue_PushType3(u8* arg0, s32 arg1);                                // 0x801E4E20
 void AsyncFile_DrainFinished(u8* q, s32* handle);                          // 0x801E5220
 
 extern u8 gConversationStarted;

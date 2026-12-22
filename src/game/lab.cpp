@@ -997,11 +997,11 @@ extern f32 lbl_80347140[];
 extern s32 lbl_803470A0[];
 
 extern "C" {
-s32  fn_80222994(u8* s);     // 0x80222994
+s32  SaveGetCurrentQuest(u8* s);     // 0x80222994
 
-s32  fn_80226C24(u8* s);     // 0x80226C24
+s32  SaveGetQuestDescription(u8* s);     // 0x80226C24
 
-s32  fn_80226C2C(u8* s);     // 0x80226C2C
+s32  SaveGetNextQuestLocation(u8* s);     // 0x80226C2C
 }
 
 extern u8 gPartsBookPageVtable[];              // 0x8036D1BC (UI page vtable)
@@ -9034,26 +9034,26 @@ void StatisticsBook_SetupExperimentSlider(u8* arg0) {
 }
 
 // 0x8011EDE0
-// Text of the entry (0x1C bytes each, table at data + 0x8508) selected by fn_80222994(save).
+// Text of the entry (0x1C bytes each, table at data + 0x8508) selected by SaveGetCurrentQuest(save).
 const char* QuestLogBook_GetQuestName(u8* arg0) {
-    u8* rec = *(u8**)(gGameDb->data + 0x8508) + fn_80222994(gSaveSystem) * 0x1C;
+    u8* rec = *(u8**)(gGameDb->data + 0x8508) + SaveGetCurrentQuest(gSaveSystem) * 0x1C;
     return TextLookup(TextIdFromHash(*(u32*)(rec + 0x4)));
 }
 
 // 0x8011EEF4
 const char* QuestLogBook_GetQuestDescription(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C24(gSaveSystem)));
+    return TextLookupById(TextIdFromHash(SaveGetQuestDescription(gSaveSystem)));
 }
 
 // 0x8011EFB8
 s32 QuestLogBook_GetQuestJournalEntry(u8* arg0) {
-    fn_80222994(gSaveSystem);
+    SaveGetCurrentQuest(gSaveSystem);
     return 0;
 }
 
 // 0x8011F32C
 const char* QuestLogBook_GetNextQuestLocationString(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C2C(gSaveSystem)));
+    return TextLookupById(TextIdFromHash(SaveGetNextQuestLocation(gSaveSystem)));
 }
 
 // 0x8011F3F0
@@ -9400,7 +9400,7 @@ s32 PartsBook_FindRecordIndex(s32 a, s32 b, s32 c) {
 // 0x801E6040
 // Copies up to 0x38 bytes of name into a stack buffer, hashes it with Crc32CaseFolded and returns
 // the value at +0x10 of the table entry whose key matches arg2 and whose hash at +0xC matches.
-s32 fn_801E6040(u8* arg0, u8* name, s32 key) {
+s32 SirLoader_GetPackedFileSize(u8* arg0, u8* name, s32 key) {
     u8 buf[0x40];
     u8* tbl;
     u8* base;
@@ -9786,7 +9786,7 @@ extern "C" void LabSetChallenge(u8* a3, s32 a4) {
 
 // 0x8022DE78
 // Clears the word at +0x9D0.
-extern "C" void fn_8022DE78(u8* a3) {
+extern "C" void SaveResetExperimentWinStreak(u8* a3) {
     *(s32*)(a3 + 0x9D0) = 0;
 }
 
@@ -9952,16 +9952,16 @@ extern "C" s32 fn_801E65A0(void) {
 
 // Record addresses: base plus index times the record size, plus a header.
 // 0x80218B8C
-extern "C" u8* fn_80218B8C(u8* a3, s32 a4) { return a3 + a4 * 12 + 12; }
+extern "C" u8* LabGetRewardEntry(u8* a3, s32 a4) { return a3 + a4 * 12 + 12; }
 
 // 0x802280B0
-extern "C" s32 fn_802280B0(u8* a3, s32 a4) {
+extern "C" s32 SaveGetChallengeWins(u8* a3, s32 a4) {
     if (a4 == -1) return 0;
     return *(s32*)(a3 + a4 * 4 + 0x958);
 }
 
 // 0x8022D93C
-extern "C" s32 fn_8022D93C(u8* a3, s32 a4) { return *(s32*)(a3 + a4 * 4 + 0x980); }
+extern "C" s32 SaveGetChallengeBestScore(u8* a3, s32 a4) { return *(s32*)(a3 + a4 * 4 + 0x980); }
 
 extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
 

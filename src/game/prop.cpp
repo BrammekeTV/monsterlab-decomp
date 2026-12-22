@@ -77,7 +77,7 @@ void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B5
 
 void  EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b);                           // 0x801C5C74
 
-void  fn_801C5CC0(u8* obj, f32* a, f32* b);                           // 0x801C5CC0
+void  EffectBeam_MoveEndpoints(u8* obj, f32* a, f32* b);                           // 0x801C5CC0
 
 extern u8 gWorldState[];                  // 0x803E6D00
 
@@ -840,7 +840,7 @@ void Prop_UpdateLocatorBeams(u8* self) {
             EffectBeam_SetEndpoints(((u8**)gLaserEffects)[i], a, b);
             f32 a2[3] = { end[0] + hx, end[1] + hy, end[2] + hz };
             f32 b2[3] = { end[0] - hx, end[1] - hy, end[2] - hz };
-            fn_801C5CC0(((u8**)gLaserEffects)[i], a2, b2);
+            EffectBeam_MoveEndpoints(((u8**)gLaserEffects)[i], a2, b2);
         }
     }
 }
@@ -1336,9 +1336,9 @@ typedef void (*CamFloatFn)(void*, f32);
 typedef void (*HitVFn)(u8* self, u8* other, s16 a, s8 b, f32* dir, f32 force);
 
 extern "C" {
-u8*  fn_801C3DB8(u8* table, u32 key);                                                        // 0x801C3DB8
+u8*  EffectTable_FindDef(u8* table, u32 key);                                                        // 0x801C3DB8
 
-void* fn_801C3F6C(u8* table, u8* entry);                                                     // 0x801C3F6C
+void* EffectTable_Spawn(u8* table, u8* entry);                                                     // 0x801C3F6C
 
 void EffectTrail_Restart(u8* obj);                                                                   // 0x801C42A8
 
@@ -1501,12 +1501,12 @@ s32 fn_800637AC(u8* p, u8* arg1) {
     }
 
     {
-        u8* entry = fn_801C3DB8(gEffectTable, *(u32*)(*(u8**)(p + 0x228) + 0xE8));
+        u8* entry = EffectTable_FindDef(gEffectTable, *(u32*)(*(u8**)(p + 0x228) + 0xE8));
         if (entry == NULL) return 0;
         if (*(s32*)(entry + 0x4C) != 0) {
-            *(void**)(p + 0x238) = fn_801C3F6C(gEffectTable, entry);
+            *(void**)(p + 0x238) = EffectTable_Spawn(gEffectTable, entry);
         } else {
-            *(void**)(p + 0x234) = fn_801C3F6C(gEffectTable, entry);
+            *(void**)(p + 0x234) = EffectTable_Spawn(gEffectTable, entry);
         }
     }
 
@@ -1575,7 +1575,7 @@ void Projectile_ReleaseAttachments(u8* p, s32 notify) {
         lo[0] = *(f32*)(pos + 0) - *(f32*)(p + 0x188);
         lo[1] = *(f32*)(pos + 4) - *(f32*)(p + 0x18c);
         lo[2] = *(f32*)(pos + 8) - *(f32*)(p + 0x190);
-        fn_801C5CC0(*(u8**)(p + 0x238), hi, lo);
+        EffectBeam_MoveEndpoints(*(u8**)(p + 0x238), hi, lo);
         EffectTable_FreeBeam(gEffectTable, *(u8**)(p + 0x238));
         *(u8**)(p + 0x238) = NULL;
     }

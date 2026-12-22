@@ -2638,7 +2638,7 @@ void   Rend_EnableColorAlphaWrite(void);                                        
 
 void   fn_801497AC(void);                                        // 0x801497AC
 
-void   fn_801497B0(f32 v);                                       // 0x801497B0
+void   RendSetLineWidth(f32 v);                                       // 0x801497B0
 
 void   ShadowDepthTest_Enable(void);                                        // 0x80154294
 
@@ -2753,7 +2753,7 @@ void RendSetDefaultState(void) {
     fn_8014977C(0.0f);
     Rend_EnableColorAlphaWrite();
     fn_801497AC();
-    fn_801497B0(1.0f);
+    RendSetLineWidth(1.0f);
 }
 
 // 0x801508AC
@@ -2932,7 +2932,7 @@ extern "C" void fn_801497AC(void) {}
 extern "C" {
 // 0x801497B0
 // Scales farg0 by lbl_805FF0FC, clamps the integer to [6, 255] and writes the BP command pair.
-void fn_801497B0(f32 farg0) {
+void RendSetLineWidth(f32 farg0) {
     f32 t = lbl_805FF0FC * farg0;
     s32 v = (s32)t;
 

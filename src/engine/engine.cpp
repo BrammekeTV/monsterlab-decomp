@@ -42,7 +42,7 @@ void  fn_801D1BCC(void* out, void* view);
 void  fn_801D2388(void* view, void* state);
 void* fn_8013F38C(void);   void  fn_8018CD70(void*, int);
 void  ParticleEffects_DrawSorted(void*, int);
-void  TrailSystem_DrawAll(void*);  void  fn_801C3A64(void*);
+void  TrailSystem_DrawAll(void*);  void  EffectTable_Draw(void*);
 void  Fader_Draw(void);   void  HomeButtonIcon_UpdateFade(void);
 void  HomeButtonIcon_Draw(void);   void  FrameCallbacks_RunAll(void);
 void  InputRebuildPadWords(void);
@@ -321,7 +321,7 @@ extern "C" void EngineFrame(void) {
             ParticleEffects_DrawSorted(gParticleEffectMgr, 0);
             WorldGetField0C(gWorldState);   // result unused
             TrailSystem_DrawAll(gEffectEntryList);
-            fn_801C3A64(gEffectTable);
+            EffectTable_Draw(gEffectTable);
             sPendingWorldReset = 0;
         }
 

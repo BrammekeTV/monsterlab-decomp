@@ -27,7 +27,7 @@ void* MemAllocCounted(s32 n);                        // 0x801D40E0
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
 BOOL Task_IsValidId(u8* base, u16* id);             // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
-u8* Stub_8022E3DC(u8* s);                          // 0x8022E3DC
+u8* SaveGetPlayerName(u8* s);                          // 0x8022E3DC
 u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array ctor)
 u8* SaveSnapshot_Delete(u8* p, s32 del);                 // 0x8022ED98 (slot array dtor)
 void SaveRestoreFromSnapshot(u8* p);                         // 0x8022EDD8

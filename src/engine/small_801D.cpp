@@ -172,7 +172,7 @@ void RenderObjectWorld_Release(u8* p) {
 // Forwards an event to RenderObjectWorld_AddLight when the event type at +0x4 is 1 or 2, and both
 // the object at a+0x4C and the payload at b+0x48 are set. Otherwise does nothing.
 // Return value of the tail call is not carried through (uncertain).
-void fn_801DAA40(u8* a, u8* b) {
+void RenderObjectWorld_AddObjectLight(u8* a, u8* b) {
     s32 type = *(s32*)(b + 0x4);
     if (type != 1 && type != 2) return;
     u8* obj = (u8*)(uintptr_t)*(u32*)(a + 0x4c);

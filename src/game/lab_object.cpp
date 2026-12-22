@@ -550,16 +550,16 @@ BOOL RobotEvolutionRound_GetItemRowFloats(void* unused, s32 id, f32* a, f32* b, 
 // ---------------------------------------------------------------- battle result
 
 extern "C" {
-void fn_8022CF24(u8* s, s32 amount);          // 0x8022CF24
-void fn_8022D94C(u8* s, s32 amount);          // 0x8022D94C
-u32  fn_8022CD34(u8* s, s32 idx);             // 0x8022CD34: record at +0x928
+void SaveCountExperimentsWon(u8* s, s32 amount);          // 0x8022CF24
+void SaveCountExperimentWinStreak(u8* s, s32 amount);          // 0x8022D94C
+u32  SaveGetExperimentBestMSP(u8* s, s32 idx);             // 0x8022CD34: record at +0x928
 void Save_SetExperimentBestMSP(u8* s, s32 idx, u32 value);  // 0x8022CD54
-void fn_802276F4(u8* s, s32 amount);          // 0x802276F4
-void fn_8022DE78(u8* s);                      // 0x8022DE78: clears +0x9D0
-void fn_80227C20(u8* s, s32 idx, s32 amount); // 0x80227C20
-u32  fn_8022D93C(u8* s, s32 idx);             // 0x8022D93C: record at +0x980
-void fn_8022D460(u8* s, s32 idx, s32 value);  // 0x8022D460
-void fn_802280D0(u8* s, s32 amount);          // 0x802280D0
+void SaveCountExperimentsLost(u8* s, s32 amount);          // 0x802276F4
+void SaveResetExperimentWinStreak(u8* s);                      // 0x8022DE78: clears +0x9D0
+void SaveCountChallengeWins(u8* s, s32 idx, s32 amount); // 0x80227C20
+u32  SaveGetChallengeBestScore(u8* s, s32 idx);             // 0x8022D93C: record at +0x980
+void SaveRecordChallengeScore(u8* s, s32 idx, s32 value);  // 0x8022D460
+void SaveCountChallengesLost(u8* s, s32 amount);          // 0x802280D0
 void LabCalcExperimentMSP(u8* lab);           // 0x80218BB0
 
 // 0x802186D8
@@ -577,29 +577,29 @@ void LabShowBattleResult(u8* lab, const u8* r) {
     *(u32*)(lab + 0x7C) = *(const u32*)(r + 0x10);
     s32 ing = *(s32*)(lab + 0x48);
     if (ing != -1 && won) {
-        fn_8022CF24(gSaveSystem, 1);
-        fn_8022D94C(gSaveSystem, 1);
+        SaveCountExperimentsWon(gSaveSystem, 1);
+        SaveCountExperimentWinStreak(gSaveSystem, 1);
         LabCalcExperimentMSP(lab);
         u32 msp = *(u32*)(lab + 0x78);
-        if (fn_8022CD34(gSaveSystem, *(s32*)(lab + 0x48)) < msp)
+        if (SaveGetExperimentBestMSP(gSaveSystem, *(s32*)(lab + 0x48)) < msp)
             Save_SetExperimentBestMSP(gSaveSystem, *(s32*)(lab + 0x48), msp);
     } else if (ing != -1) {
-        fn_802276F4(gSaveSystem, 1);
-        fn_8022DE78(gSaveSystem);
+        SaveCountExperimentsLost(gSaveSystem, 1);
+        SaveResetExperimentWinStreak(gSaveSystem);
     } else {
         s32 ch = *(s32*)(lab + 0x4C);
         if (ch == -1) return;
         BOOL counts = (ch != 9) || ((u32)(*(s32*)(lab + 0x64) + 1) <= 1);
         if (won) {
             if (counts) {
-                fn_80227C20(gSaveSystem, ch, 1);
+                SaveCountChallengeWins(gSaveSystem, ch, 1);
                 u32 rec = *(u32*)(lab + 0x7C);
-                if (fn_8022D93C(gSaveSystem, ch) < rec) fn_8022D460(gSaveSystem, ch, (s32)rec);
+                if (SaveGetChallengeBestScore(gSaveSystem, ch) < rec) SaveRecordChallengeScore(gSaveSystem, ch, (s32)rec);
             }
             const u8* row = *(const u8**)(Db() + 0x80E0) + *(s32*)((u8*)gLab + 0x4C) * 0x4C;
             *(s32*)(lab + 0x78) = (s32)*(const f32*)(row + 0x48);
         } else if (ch != 8 && counts) {
-            fn_802280D0(gSaveSystem, 1);
+            SaveCountChallengesLost(gSaveSystem, 1);
         }
     }
 }

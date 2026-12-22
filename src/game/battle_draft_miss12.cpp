@@ -41,7 +41,7 @@ void  BadgesBook_StepType(u8* badges, s32 type);                             // 
 void  Session_80146180(Quat* out, const Vec3* axis, f32 angle);           // 0x80146180
 f32   Battle_8018BE30(u8* p, f32 t);                                     // 0x8018BE30
 void  fn_801F0658(f32 t);                                            // 0x801F0658
-u8*   fn_80216658(GameDb* db, s32 key);                              // 0x80216658
+u8*   GameDb_FindPartLimbRow(GameDb* db, s32 key);                              // 0x80216658
 void  SaveCountFullFieldRepairs(u8* save, s32 n);                                  // 0x80229030
 
 extern u8  gGame[];                  // 0x803B53A0
@@ -126,7 +126,7 @@ void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
     fn_801F0658(0.25f);
 
     u8* limbPart = (*(GetFn*)(*(u8**)limb + 0xCC))(limb);
-    u8* list = fn_80216658(gGameDb, **(s32**)limbPart);
+    u8* list = GameDb_FindPartLimbRow(gGameDb, **(s32**)limbPart);
     if (list != NULL && *(s32*)((u8*)gGameDb + 0x10) == 1) {
         for (s32 i = 0; i < 3; i++) {
             u8* e = list + i * 4;
@@ -141,7 +141,7 @@ void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
     }
 
     u8* chrPart = (*(GetFn*)(*(u8**)chr2 + 0xCC))(chr2);
-    list = fn_80216658(gGameDb, **(s32**)chrPart);
+    list = GameDb_FindPartLimbRow(gGameDb, **(s32**)chrPart);
     if (list != NULL) {
         s32 wanted = gLimbEmitterIds[limbIdx];
         for (s32 i = 0; i < 3; i++) {

@@ -469,7 +469,7 @@ no vtable from any code found so far; on the Wii it keeps the build-time address
 entries 0x830, sorted flag 0x834}` to `gEffectEntryList` and `{0x838, 0x83C, 0x840}` to
 `gEffectTable`. It stores the manager in every entry and initialises the entry's pools. Both
 tables are sorted by name hash, and the lookups search them that way when the flag is set
-(`FindRecord` in `draft_miss346.cpp`, `fn_801C3EA4`). An effect instance keeps its definition
+(`FindRecord` in `draft_miss346.cpp`, `EffectTable_SpawnByHash`). An effect instance keeps its definition
 at `+0`, so the code reads the fields as `*(*(node) + off)`.
 
 First kind, 27 entries of 0x70 bytes (`lightning_scrying`, ...; code around `0x801BCD88`-`0x801BF900`):
@@ -491,15 +491,15 @@ Second kind, 70 entries of 0x80 bytes (`trail_plant`, ...; code around `0x801C2C
 
 | Offset | Field | Reader |
 |---|---|---|
-| `0x00` | name hash | `fn_801C3EA4` |
-| `0x04` | colour word | `EffectBeam_Init`; `fn_801C3F6C` replaces it with a random colour when the flag `lbl_805FB6F8` is set |
+| `0x00` | name hash | `EffectTable_SpawnByHash` |
+| `0x04` | colour word | `EffectBeam_Init`; `EffectTable_Spawn` replaces it with a random colour when the flag `lbl_805FB6F8` is set |
 | `0x08` | name, text | - |
-| `0x28`, `0x2C`, `0x4C`, `0x54` | words (`0x4C` picks the pool an instance comes from) | `fn_801C3F6C`, `fn_801C5444`, `fn_801C4338` |
-| `0x30`-`0x48`, `0x50`, `0x58`-`0x60` | floats | `fn_801C5444`, `fn_801C4338`, `fn_801C4B90`, `fn_801C3F6C` |
+| `0x28`, `0x2C`, `0x4C`, `0x54` | words (`0x4C` picks the pool an instance comes from) | `EffectTable_Spawn`, `fn_801C5444`, `TrailEffect_Draw` |
+| `0x30`-`0x48`, `0x50`, `0x58`-`0x60` | floats | `fn_801C5444`, `TrailEffect_Draw`, `fn_801C4B90`, `EffectTable_Spawn` |
 | `0x6C` | manager, stored at level load | `GameSession_Start` |
-| `0x70` | texture | `fn_801C5B0C`, `fn_801C4338` |
-| `0x74` | draw mode | `fn_801C5B0C` -> `fn_801CA7B0` |
-| `0x78`, `0x7C` | the two pools of the instances | `fn_801C3F6C` |
+| `0x70` | texture | `EffectBeam_Draw`, `TrailEffect_Draw` |
+| `0x74` | draw mode | `EffectBeam_Draw` -> `fn_801CA7B0` |
+| `0x78`, `0x7C` | the two pools of the instances | `EffectTable_Spawn` |
 
 Left, no reader found: first kind `+0x04` (looks like a colour), `+0x38`, `+0x58`, `+0x60`; second
 kind `+0x64`, `+0x68`. The manager slots hold a build-time address in the file and are typed as
@@ -700,7 +700,7 @@ Not converted: the rest of a mesh (bounding box, name, vertex format), the mater
 batch beyond its flags: display lists and vertex data, which the code that draws the queued
 records reads.
 
-`fn_801DA91C` hands every entry of a type 3 object to `RenderObjectWorld_AddModelEx`, which appends the entry's
+`RenderObjectWorld_AddObjectModels` hands every entry of a type 3 object to `RenderObjectWorld_AddModelEx`, which appends the entry's
 link to the list of a type 2 object: that is why the tail, the count and an unlisted item's link
 have to be converted, not only the nodes already in a list.
 

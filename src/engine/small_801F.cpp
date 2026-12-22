@@ -71,7 +71,7 @@ void NetDriver_SetConnected(void* arg) {
 // 0x801F57E0
 // Countdown: returns 1 while the timer is below the constant. Otherwise subtracts dt and
 // returns 1 if the timer is still above the constant, 0 once it has reached it.
-s32 fn_801F57E0(f32 dt) {
+s32 NetMatchTimer_Tick(f32 dt) {
     if (!(lbl_805F9820 >= lbl_806000C0)) return 1;
     lbl_805F9820 = lbl_805F9820 - dt;
     return !(lbl_805F9820 <= lbl_806000C0);
@@ -377,7 +377,7 @@ s32 fn_801F5484(void) {
 
 // 0x801F57C4
 // Tests whether the countdown has reached the threshold.
-s32 fn_801F57C4(void) {
+s32 NetMatchTimer_IsRunning(void) {
     return lbl_805F9820 >= lbl_806000C0;
 }
 

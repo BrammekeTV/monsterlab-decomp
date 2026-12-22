@@ -27,8 +27,8 @@ extern u8 gWorldState[];          // 0x803E6D00 (src/game/world_update.cpp)
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C: bytes of a zone's record
 extern "C" u8* GetGlobalSettings(void);
 extern "C" s32 AttachedEffects_HasEffect(u8* table, u32 key);   // 0x801ED1F8
-extern "C" s32 fn_80222994(u8* save);            // 0x80222994: the quest the player is on, -1 none
-extern "C" s32 fn_80226C24(u8* save);            // 0x80226C24: its current step's text (a hash)
+extern "C" s32 SaveGetCurrentQuest(u8* save);            // 0x80222994: the quest the player is on, -1 none
+extern "C" s32 SaveGetQuestDescription(u8* save);            // 0x80226C24: its current step's text (a hash)
 extern "C" s32 TextIdFromHash(u32 hash);         // 0x80120D34: -1 if unknown
 extern "C" const char* QuestLogBook_GetQuestName(u8* page);          // 0x8011EDE0 (the page is not read)
 extern "C" const char* QuestLogBook_GetQuestDescription(u8* page);   // 0x8011EEF4
@@ -344,11 +344,11 @@ int PortWorldQuestGivers(f32 (*out)[3], int max) {
 BOOL PortWorldQuest(char* name, int nameSize, char* goal, int goalSize) {
     if (nameSize > 0) name[0] = 0;
     if (goalSize > 0) goal[0] = 0;
-    if (!gSaveSystem || fn_80222994(gSaveSystem) < 0) return FALSE;
+    if (!gSaveSystem || SaveGetCurrentQuest(gSaveSystem) < 0) return FALSE;
     const char* q = QuestLogBook_GetQuestName(NULL);
     if (!q || !*q) return FALSE;
     snprintf(name, (size_t)nameSize, "%s", q);
-    if (TextIdFromHash((u32)fn_80226C24(gSaveSystem)) != -1) {
+    if (TextIdFromHash((u32)SaveGetQuestDescription(gSaveSystem)) != -1) {
         const char* d = QuestLogBook_GetQuestDescription(NULL);
         if (d) snprintf(goal, (size_t)goalSize, "%s", d);
     }

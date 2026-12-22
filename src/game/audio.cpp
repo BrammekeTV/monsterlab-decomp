@@ -145,7 +145,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);
 
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);
 
-s32    fn_801E5F48(u8* pool, const char* name, u32 hash);
+s32    SirLoader_GetFileSize(u8* pool, const char* name, u32 hash);
 
 extern const char gSirNameFormat[];
 
@@ -307,7 +307,7 @@ void* VoiceLoadShared(u8* name, void* dst, s32 size) {
 
     IdPoolNext(gSirLoader);
     hash = StringHash((const char*)name);
-    found = fn_801E5F48(gSirLoader, lbl_8036C8C8, hash);
+    found = SirLoader_GetFileSize(gSirLoader, lbl_8036C8C8, hash);
     if (found == 0) {
         return IdPoolNext(gSirLoader);
     }

@@ -541,7 +541,7 @@ s32 RandomUpTo(s32 max);   // 0x80220C8C-based helper, see opponent_gen.cpp
 // Pick a random row of the 4-row table at db+0x31E8 that suits the part (`part` is a part
 // instance whose first word is its definition). Torso parts take rows whose byte +0x1A is set,
 // every other slot takes rows whose byte +0x1B is set. Returns the row index, or -1 if none fit.
-s32 fn_8022515C(void* unused, u8* part) {
+s32 PickExperimentRewardRow(void* unused, u8* part) {
     (void)unused;
     PartDef def;
     PartDbGetDef(&def, gGameDb, *(s32*)part);
@@ -762,7 +762,7 @@ void SaveRewardExperiment(SaveProgress* s, s32 quest, s32 quality) {
             PartDbGetDef(&d, gGameDb, def);
             p->enhancement = d.unk20;
         } else if (*(const s32*)(row + 0x18) == kind || *(const s32*)(row + 0x1C) == kind) {
-            p->defect = fn_8022515C(raw, (u8*)p);
+            p->defect = PickExperimentRewardRow(raw, (u8*)p);
         }
         PartSetHealth(p, PartGetMaxHealth(p));
         LabOnPartReward(gLab, p);
@@ -798,32 +798,32 @@ static void CountAndAward(u8* s, u32 ofs, s32 amount, const u32* rows, const u32
 extern "C" {
 
 // 0x8022CF24
-void fn_8022CF24(u8* s, s32 amount) {
+void SaveCountExperimentsWon(u8* s, s32 amount) {
     static const u32 rows[4] = { 0x52, 0x53, 0x54, 0x55 }, badges[4] = { 0x30, 0x31, 0x32, 0x33 };
     CountAndAward(s, 0x908, amount, rows, badges, 4);
 }
 
 // 0x8022D94C
-void fn_8022D94C(u8* s, s32 amount) {
+void SaveCountExperimentWinStreak(u8* s, s32 amount) {
     static const u32 rows[3] = { 0x56, 0x57, 0x58 }, badges[3] = { 0x34, 0x35, 0x36 };
     CountAndAward(s, 0x9D0, amount, rows, badges, 3);
 }
 
 // 0x802276F4
-void fn_802276F4(u8* s, s32 amount) {
+void SaveCountExperimentsLost(u8* s, s32 amount) {
     static const u32 rows[3] = { 0x93, 0x94, 0x95 }, badges[3] = { 0x8A, 0x8B, 0x8C };
     CountAndAward(s, 0x90C, amount, rows, badges, 3);
 }
 
 // 0x802280D0
-void fn_802280D0(u8* s, s32 amount) {
+void SaveCountChallengesLost(u8* s, s32 amount) {
     static const u32 rows[3] = { 0x90, 0x91, 0x92 }, badges[3] = { 0x87, 0x88, 0x89 };
     CountAndAward(s, 0xA00, amount, rows, badges, 3);
 }
 
 // 0x80227C20
 // Per-index counter at +0x958 (index `idx`, -1 = none); one badge per index.
-void fn_80227C20(u8* s, s32 idx, s32 amount) {
+void SaveCountChallengeWins(u8* s, s32 idx, s32 amount) {
     static const s32 badges[10] = { 0x6C, 0x6B, 0x6F, 0x6E, 0x70, 0x72, 0x71, 0x73, -1, 0x6D };
     if (idx == -1) return;
     u32* c = (u32*)(s + 0x958 + idx * 4);
@@ -836,7 +836,7 @@ void fn_80227C20(u8* s, s32 idx, s32 amount) {
 
 // 0x8022D460
 // Per-index record at +0x980 (set, not added); one badge per index once it reaches the row's value.
-void fn_8022D460(u8* s, s32 idx, s32 value) {
+void SaveRecordChallengeScore(u8* s, s32 idx, s32 value) {
     static const u32 rows[10] = { 0x81, 0x80, 0x84, 0x83, 0x85, 0x87, 0x86, 0x88, 0x00, 0x82 };
     static const s32 badges[10] = { 0x75, 0x74, 0x78, 0x77, 0x79, 0x7B, 0x7A, 0x7C, -1, 0x76 };
     if (idx == -1) return;

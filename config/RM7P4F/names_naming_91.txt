@@ -1,0 +1,29 @@
+# naming_91: names from reading the code/asm (old new  # evidence)
+Save_AddFieldRepairCount SaveCountSkippedFieldRepairs  # correction of batch 88: SetPerformFieldRepair calls it with 1 when the repair is NOT performed although it was offered; counter +0x9F8, badges 0x49-0x4B
+GetObj_6AC_80222994 SaveGetCurrentQuest  # quest id at +0x6AC, -1 when there is none (QuestLogBook_HasQuest)
+GetObj_6B4_80226C24 SaveGetQuestDescription  # word at +0x6B4 that SaveSetQuestDescription stores
+GetObj_6B8_80226C2C SaveGetNextQuestLocation  # word at +0x6B8 that SaveSetNextQuestLocation stores
+fn_80226C3C SaveCountMonstersSaved  # adds to the counter at +0x8EC; only caller is SaveMonster, with 1
+Lab_802276F4 SaveCountExperimentsLost  # counter +0x90C with three badges; LabShowBattleResult calls it with 1 on a lost experiment fight
+Lab_80227C20 SaveCountChallengeWins  # per-challenge counter at +0x958 with one badge each; called with 1 on a won challenge
+fn_802280B0 SaveGetChallengeWins  # reads the per-challenge counter at +0x958
+Lab_802280D0 SaveCountChallengesLost  # counter +0xA00 with three badges; called with 1 on a lost challenge
+GetObj_A00_802285FC SaveGetChallengesLost  # reads the counter at +0xA00
+GetObj_9D4_80229028 SaveGetFieldRepairs  # reads the counter at +0x9D4 that SaveCountFieldRepairs adds to
+GetObj_9D8_80229544 SaveGetFullFieldRepairs  # reads the counter at +0x9D8 that SaveCountFullFieldRepairs adds to
+GetObj_9E0_8022A904 SaveGetLimbsLost  # reads the counter at +0x9E0 that SaveCountLimbsLost adds to
+GetObj_9E4_8022AE68 SaveGetLimbsBroken  # reads the counter at +0x9E4 that SaveCountLimbsBroken adds to
+GetObj_9E8_8022B384 SaveGetBlocks  # reads the counter at +0x9E8 that SaveCountBlocks adds to
+GetObj_9EC_8022B8A0 SaveGetDodges  # reads the counter at +0x9EC that SaveCountDodges adds to
+GetObj_9F0_8022BDD4 SaveGetBattleResultCount  # reads the counter at +0x9F0 that SaveCountBattleResult adds to
+GetObj_9F8_8022C7E8 SaveGetSkippedFieldRepairs  # reads the counter at +0x9F8 that SaveCountSkippedFieldRepairs adds to
+GetObj_9FC_8022CD2C SaveGetMerchantTrades  # reads the counter at +0x9FC that SaveCountMerchantTrades adds to
+fn_8022CD34 SaveGetExperimentBestMSP  # reads the per-ingredient best MSP at +0x928; LabShowBattleResult compares it with the new msp
+Lab_8022CF24 SaveCountExperimentsWon  # counter +0x908 with four badges; called with 1 on a won experiment fight
+Lab_8022D460 SaveRecordChallengeScore  # stores the per-challenge best score at +0x980 with one badge each; the value is the score of SetFinalChallengeScore
+Lab_8022D93C SaveGetChallengeBestScore  # reads the per-challenge best score at +0x980
+Lab_8022D94C SaveCountExperimentWinStreak  # counter +0x9D0 with three badges; raised on a won experiment fight and cleared on a lost one
+Lab_8022DE78 SaveResetExperimentWinStreak  # clears the counter at +0x9D0; called on a lost experiment fight
+GetObj_9D0_8022DE84 SaveGetExperimentWinStreak  # reads the counter at +0x9D0
+Thunk_StrCopy SaveSetPlayerName  # StrCopy to the start of the save block; called by EnterName_SaveNameToPlayerName
+Stub_8022E3DC SaveGetPlayerName  # returns the start of the save block, where the player name is; the snapshot copies 0x10 bytes from it

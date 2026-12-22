@@ -17,7 +17,7 @@ extern "C" u8  gSysExitEnabled[];
 extern "C" u32 fn_80074D50(void) { return ((u8*)&lbl_805FB131)[0]; }
 
 // 0x801F57B8
-extern "C" void fn_801F57B8(void) { lbl_805F9820 = *(f32*)lbl_806000B4; }
+extern "C" void NetMatchTimer_Stop(void) { lbl_805F9820 = *(f32*)lbl_806000B4; }
 
 // 0x801F5724
 extern "C" void StatusFlags_Set(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3; }

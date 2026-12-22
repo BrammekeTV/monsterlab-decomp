@@ -202,9 +202,9 @@ void  fn_80133840(u8* world, s32 zone);                                // 0x8013
 
 u32   Zone_GetMemoryBudget(s32 n);                                              // 0x801D3A84
 
-s32   fn_801E5F48(u8* pool, const char* name, u32 hash);               // 0x801E5F48
+s32   SirLoader_GetFileSize(u8* pool, const char* name, u32 hash);               // 0x801E5F48
 
-s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E6040
+s32   SirLoader_GetPackedFileSize(u8* pool, u8* name, s32 hash);                       // 0x801E6040
 
 s32   SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
 
@@ -312,7 +312,7 @@ void   StatusFlags_Set(u32 button);                                       // 0x8
 
 void   fn_801F57A4(s32 v);                                            // 0x801F57A4
 
-void   fn_801F57B8(void);                                             // 0x801F57B8
+void   NetMatchTimer_Stop(void);                                             // 0x801F57B8
 
 void   fn_801F5814(s32 a);                                            // 0x801F5814
 
@@ -5062,10 +5062,10 @@ void PreloadLevel(u32 a0) {
             hash = 0x1E0;
         }
         u8* name = (u8*)sirc;
-        s32 size = fn_801E6040(gSirLoader, name, (s32)hash);
+        s32 size = SirLoader_GetPackedFileSize(gSirLoader, name, (s32)hash);
         if (size == 0) {
             name = (u8*)sir;
-            size = fn_801E5F48(gSirLoader, (const char*)name, hash);
+            size = SirLoader_GetFileSize(gSirLoader, (const char*)name, hash);
         }
         u32 need = ((u32)size + 0x1F) & 0xFFFFFFE0u;
         if (budget < need) continue;
@@ -5107,7 +5107,7 @@ u8* SharedTexture_FindOrRegister(char* arg0, s32 arg1) {
     char buf[0x80];
     u32 hash = StringHash(arg0);
     SysSprintf(buf, gSirNameFormat, gStrSharedTexture);
-    s32 found = fn_801E5F48(gSirLoader, buf, hash);
+    s32 found = SirLoader_GetFileSize(gSirLoader, buf, hash);
     char* name = Path_GetFileName(arg0);
     u8* tex = TextureCache_FindByName(name);
     if (tex != NULL) {
@@ -5185,7 +5185,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
             SetResponse(0x099E8EEDu);
             HideAlertBox();
         } else {
-            fn_801F57B8();
+            NetMatchTimer_Stop();
             fn_8013A4A0(*(s32*)(msg + 8), *(s32*)(msg + 0xC));
         }
         return 1;
@@ -6147,7 +6147,7 @@ s32    fn_800D5800(u8* p);                                       // 0x800D5800
 
 s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
 
-s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
+s32    GameDb_GetLevelGroundType(GameDb* db, u32 key);                         // 0x80216754
 
 // True when the gesture direction v equals the normalized direction (x, y, z).
 static bool DirMatches(const f32* v, f32 x, f32 y, f32 z) {
@@ -6226,7 +6226,7 @@ void PlayFootStepSound(void* a0) {
     if (def.unk34 == 0xD) return;
     u32 material = (u32)def.unk3C;
 
-    s32 ground = fn_80216754(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
+    s32 ground = GameDb_GetLevelGroundType(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
         u8* ch = *(u8**)(*(u8**)(state + 0x24) + 0x1C);

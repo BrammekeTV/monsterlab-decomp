@@ -1527,17 +1527,17 @@ static const SirField kFxBoltFields[] = {
 
 // Entry of the second table (0x80 bytes; "trail_plant", ...). +0x64 and +0x68 have no reader.
 static const SirField kFxTrailFields[] = {
-    { 0x00, SIR_U32, 2 },     // code: name hash (fn_801C3EA4); colour word (EffectBeam_Init reads, fn_801C3F6C writes)
-    { 0x28, SIR_U32, 2 },     // code: fn_801C3F6C (+0x28), fn_801C5444 (+0x2C)
-    { 0x30, SIR_F32, 7 },     // code: fn_801C5444 (+0x30, +0x34, +0x40..+0x48), fn_801C4338 (+0x38), fn_801C3F6C (+0x3C..+0x48)
-    { 0x4C, SIR_U32, 1 },     // code: fn_801C3F6C, fn_801C3924 (which pool an instance comes from)
+    { 0x00, SIR_U32, 2 },     // code: name hash (EffectTable_SpawnByHash); colour word (EffectBeam_Init reads, EffectTable_Spawn writes)
+    { 0x28, SIR_U32, 2 },     // code: EffectTable_Spawn (+0x28), fn_801C5444 (+0x2C)
+    { 0x30, SIR_F32, 7 },     // code: fn_801C5444 (+0x30, +0x34, +0x40..+0x48), TrailEffect_Draw (+0x38), EffectTable_Spawn (+0x3C..+0x48)
+    { 0x4C, SIR_U32, 1 },     // code: EffectTable_Spawn, fn_801C3924 (which pool an instance comes from)
     { 0x50, SIR_F32, 1 },     // code: fn_801C4B90, fn_801C5444
-    { 0x54, SIR_U32, 1 },     // code: fn_801C4338, fn_801C5444
-    { 0x58, SIR_F32, 3 },     // code: fn_801C4338 (+0x58, +0x60), fn_801C5444 (+0x5C)
+    { 0x54, SIR_U32, 1 },     // code: TrailEffect_Draw, fn_801C5444
+    { 0x58, SIR_F32, 3 },     // code: TrailEffect_Draw (+0x58, +0x60), fn_801C5444 (+0x5C)
     { 0x6C, SIR_U32, 1 },     // code: GameSession_Start stores the manager here (the file has a build-time address)
-    { 0x70, SIR_PTR, 1 },     // code: texture (fn_801C5B0C, fn_801C4338)
-    { 0x74, SIR_U32, 1 },     // code: draw mode (fn_801C5B0C -> fn_801CA7B0)
-    { 0x78, SIR_PTR, 2 },     // code: the two pools of the instances (GameSession_Start, fn_801C3F6C)
+    { 0x70, SIR_PTR, 1 },     // code: texture (EffectBeam_Draw, TrailEffect_Draw)
+    { 0x74, SIR_U32, 1 },     // code: draw mode (EffectBeam_Draw -> fn_801CA7B0)
+    { 0x78, SIR_PTR, 2 },     // code: the two pools of the instances (GameSession_Start, EffectTable_Spawn)
 };
 
 // The memory an entry's pool pointer names: fn_801EB908 writes +0x00..+0x27 of it at level load
@@ -1970,7 +1970,7 @@ static SirError MaterialPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 //           SgList_Append). A node is the link {next, prev, owner list} at +0xB8 of an item, whose
 //           flags are at +0x0C (fn_801DB160, fn_801842E0, RenderObjectWorld_AddModelEx)
 //   type 3: +0x54 count, +0x58 pointers to entries whose +0x30 / +0x34 are set (RenderObjectModel_BindKeyTracks); the
-//           entries are such items (fn_801DA91C hands each to RenderObjectWorld_AddModelEx);
+//           entries are such items (RenderObjectWorld_AddObjectModels hands each to RenderObjectWorld_AddModelEx);
 //           +0x48 the entity that uses the object (fn_801DA344 stores it), +0x50 which entry is
 //           current (fn_801DA750), +0x5C one pointer per entry to its 3x4 float matrix
 //           (fn_801DA798 returns matrix[current]; RenderObject_SetTransform fills it)

@@ -44,7 +44,7 @@ u8*   DirectionalMotionRecognizer_Delete(u8* p, s32 del);                       
 
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FAB3C
 
-void  fn_801F6B78(u8* p, f32* v);                                  // 0x801F6B78
+void  GestureTest_SetOrthogonalDir(u8* p, f32* v);                                  // 0x801F6B78
 
 void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);                         // 0x801F916C
 
@@ -181,8 +181,8 @@ static void RingAdvanceAndFeed(u8* p) {
             v[0] = *(f32*)(slot + 0x188);
             v[1] = *(f32*)(slot + 0x18C);
             v[2] = *(f32*)(slot + 0x190);
-            fn_801F6B78(p + 0x150C, v);
-            fn_801F6B78(p + 0x2908, v);
+            GestureTest_SetOrthogonalDir(p + 0x150C, v);
+            GestureTest_SetOrthogonalDir(p + 0x2908, v);
             return;
         }
     }
@@ -229,8 +229,8 @@ static void CycleFeed(u8* p) {
     v[0] = a[0];
     v[1] = a[1];
     v[2] = a[2];
-    fn_801F6B78(p + 0x150C, v);
-    fn_801F6B78(p + 0x2908, v);
+    GestureTest_SetOrthogonalDir(p + 0x150C, v);
+    GestureTest_SetOrthogonalDir(p + 0x2908, v);
 }
 
 // Steps the current index up to three times until its vector is near-orthogonal to the chosen
@@ -689,8 +689,8 @@ void GestureTest_PickOrthogonalDir(u8* arg0) {
             v[0] = *(f32*)(slot + 0x188);
             v[1] = *(f32*)(slot + 0x18C);
             v[2] = *(f32*)(slot + 0x190);
-            fn_801F6B78(arg0 + 0x150C, v);
-            fn_801F6B78(arg0 + 0x2908, v);
+            GestureTest_SetOrthogonalDir(arg0 + 0x150C, v);
+            GestureTest_SetOrthogonalDir(arg0 + 0x2908, v);
             return;
         }
     }
@@ -788,7 +788,7 @@ extern "C" {
 // 0x801F6B78
 // Normalizes v; if it is (nearly) perpendicular to the axis at +0x90, stores it at +0xA8 and stores the
 // cross product (axis x v) at +0xB4.
-void fn_801F6B78(u8* p, f32* v) {
+void GestureTest_SetOrthogonalDir(u8* p, f32* v) {
     f32 x = v[0], y = v[1], z = v[2];
     f32 sq = (z * z) + ((x * x) + (y * y));
     f32 nx, ny, nz;

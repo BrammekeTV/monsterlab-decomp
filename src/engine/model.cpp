@@ -1026,7 +1026,7 @@ void fn_8017385C(void* p) {
 // 0x801DAA74
 // If the owner pointer at a+0x4C matches the owner of b's node (+0x48) and the node type at
 // +0x10 is 1 or 2, calls RenderObjectWorld_RemoveLight on them.
-void fn_801DAA74(u8* a, u8* b) {
+void RenderObjectWorld_RemoveObjectLight(u8* a, u8* b) {
     u8* owner;
     u8* node;
     s16 type;

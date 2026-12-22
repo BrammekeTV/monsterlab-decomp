@@ -400,7 +400,7 @@ u8*   InventoryIcon_Lookup(u8* rec);                                     // 0x80
 
 void* LabUI_GetPartIconTexture(void* def, s32 flag);                         // 0x8011AD88
 
-u8*   fn_80218B8C(void* lab, s32 a);                            // 0x80218B8C
+u8*   LabGetRewardEntry(void* lab, s32 a);                            // 0x80218B8C
 }
 
 extern "C++" void* gStringTable2;          // 0x805FB90C
@@ -1426,7 +1426,7 @@ void ChallengeRefreshRewardScreen(void) {
     u8* elName = (u8*)ScreenSetFindElement(set, 0xA25EA537u);
     u8* elIcon = (u8*)ScreenSetFindElement(set, 0x99E9F2EAu);
     if (*(s32*)((u8*)gLab + 0x8) != 0) {
-        u8* sel = fn_80218B8C(gLab, 0);
+        u8* sel = LabGetRewardEntry(gLab, 0);
         u8 amount = *(u8*)(sel + 0x8);
         if (elName != NULL) {
             const char* text;

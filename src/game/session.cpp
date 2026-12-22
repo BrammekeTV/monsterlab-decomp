@@ -581,7 +581,7 @@ void CameraStack_Pop(void* view);                              // 0x80170044
 
 void MemStats_Reset(void* p);                                 // 0x801B42B4
 
-void fn_801C3A64(u8* p);                                   // 0x801C3A64
+void EffectTable_Draw(u8* p);                                   // 0x801C3A64
 
 void fn_801CAD70(void);                   // 0x801CAD70
 
@@ -1460,7 +1460,7 @@ void GameSession_DrawWorld(void) {
         ShadowDepthWrite_Enable();
         ParticleEffects_DrawSorted(gParticleEffectMgr, 0);
         TrailSystem_DrawAll(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
-        fn_801C3A64(gEffectTable);
+        EffectTable_Draw(gEffectTable);
         sPendingWorldReset = 0;
         CameraStack_Pop((void*)gMainView);
         RendBudgetCheck();
@@ -3573,7 +3573,7 @@ void Trail_Draw(u8* node) {
 // Per-frame update of all groups (count +0x18, 0x80-byte records at +0x1C): resets the counter at +0x24,
 // then for each group either counts its entries (when +0x4C != 0) or updates every node of the list at
 // +0x78 with fn_801C5444, retiring flagged nodes (clears bits 0/1/6/7 and removes via NodePool_FreeItem).
-void fn_801C3C2C(u8* p, f32 dt) {
+void EffectTable_Update(u8* p, f32 dt) {
     *(s32*)(p + 0x24) = 0;
     u8* grp = *(u8**)(p + 0x1c);
     for (s32 i = 0; i < *(s32*)(p + 0x18); i++, grp += 0x80) {
@@ -4453,9 +4453,9 @@ extern f32 lbl_805F97F0;
 extern "C" void fn_8000B6A0(u8*, s32);
 
 extern "C" {
-void fn_801C4338(u8* arg0);  // 0x801C4338
+void TrailEffect_Draw(u8* arg0);  // 0x801C4338
 
-void fn_801C5B0C(u8* node);  // 0x801C5B0C
+void EffectBeam_Draw(u8* node);  // 0x801C5B0C
 
 u8* VerletSystem_Relax(u8* arg0, f64 dt);  // 0x801D0DDC
 
@@ -5416,8 +5416,8 @@ void Trail_BuildRibbon(u8* arg0) {
 // 0x801C3A64
 // Draws the scene's two display-list groups (entries of 0x80 bytes at +0x1C, count +0x18) with
 // GX BP register writes around them: entries with +0x4C == 0 walk their +0x78 list through
-// fn_801C4338, the others their +0x7C list through fn_801C5B0C.
-void fn_801C3A64(u8* arg0) {
+// TrailEffect_Draw, the others their +0x7C list through EffectBeam_Draw.
+void EffectTable_Draw(u8* arg0) {
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8  = 0x61;
@@ -5429,7 +5429,7 @@ void fn_801C3A64(u8* arg0) {
             u8* head = *(u8**)(*(u8**)(ent + 0x78) + 0x14);
             u8* node = head != NULL ? head + 8 : NULL;
             while (node != NULL) {
-                fn_801C4338(node);
+                TrailEffect_Draw(node);
                 u8* next = *(u8**)(node - 4);
                 node = next != NULL ? next + 8 : NULL;
             }
@@ -5442,7 +5442,7 @@ void fn_801C3A64(u8* arg0) {
             u8* head = *(u8**)(*(u8**)(ent + 0x7C) + 0x14);
             u8* node = head != NULL ? head + 8 : NULL;
             while (node != NULL) {
-                fn_801C5B0C(node);
+                EffectBeam_Draw(node);
                 u8* next = *(u8**)(node - 4);
                 node = next != NULL ? next + 8 : NULL;
             }
@@ -5471,7 +5471,7 @@ void fn_801C3A64(u8* arg0) {
 // def+0x6C, image at def+0x70) or switches it off when there is none, then copies pairs of
 // 0x18-byte point records (position, optional sine wobble on z) into the vertex buffer and
 // submits them.
-void fn_801C4338(u8* arg0) {
+void TrailEffect_Draw(u8* arg0) {
     u32 flags = *(u32*)(arg0 + 0x4);
     if (!(flags & 1)) return;
     u32 count = *(u32*)(arg0 + 0x8);
@@ -5718,7 +5718,7 @@ void fn_801C5444(u8* arg0, f32 farg0) {
 // Draws the 4-vertex quad of a node (stride 0x18 per vertex at +8: u, v, color, x, y, z). The flag at
 // +4 bit 0 enables it; the textured path (byte at +6 of node->+0x6C) builds 0x18-byte vertices, the
 // plain path 0x10-byte ones.
-void fn_801C5B0C(u8* node) {
+void EffectBeam_Draw(u8* node) {
     if ((*(u32*)(node + 4) & 1) == 0) return;
     u8* def = *(u8**)node;
     fn_801CA7B0(*(u32*)(def + 0x74));

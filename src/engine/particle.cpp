@@ -93,7 +93,7 @@ void  fn_8016F6F0(u8* out, u8* v);                                  // 0x8016F6F
 
 void   ScalarDiv(u8* a3, u8* a4, u8* a5);                          // 0x8016F784
 
-u8* fn_801C3EA4(u8* table, s32 key);                              // 0x801C3EA4
+u8* EffectTable_SpawnByHash(u8* table, s32 key);                              // 0x801C3EA4
 
 void  EffectTrail_Restart(u8* obj);                                         // 0x801C42A8
 
@@ -731,7 +731,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
 
     // Linked object from the effect table.
     if (fn_801D09A8(proto) != 0) {
-        u8* obj = fn_801C3EA4(gEffectTable, fn_801D09A8(proto));
+        u8* obj = EffectTable_SpawnByHash(gEffectTable, fn_801D09A8(proto));
         *(u8**)(p + 0x94) = obj;
         if (obj != NULL) {
             EffectTrail_Restart(obj);

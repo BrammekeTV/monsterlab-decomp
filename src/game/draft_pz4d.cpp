@@ -26,7 +26,7 @@ void   fn_801B9EAC(void* mgr, u8* obj);                                  // 0x80
 void   fn_801BB530(u8* a, u8* b);                                        // 0x801BB530
 void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                   // 0x801C83AC
 void*  fn_801DA758(void* v);                                             // 0x801DA758
-void   fn_801DA9C8(u8* a, u8* owner);                                    // 0x801DA9C8
+void   RenderObjectWorld_RemoveObjectModel(u8* a, u8* owner);                                    // 0x801DA9C8
 void   fn_801E0330(s32 func, u32 sig, u32* args, u32* result);           // 0x801E0330
 void   TaskList_RunAndFree(u8* p);                                               // 0x801E839C
 void   EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
@@ -123,7 +123,7 @@ void Audio_SetMasterVolume(f32 v) {
 // Deactivates a zone object (obj+4 = its record): clears its state bits (record +0x20), with mode 2 sets
 // bit 0x100; mode 1 notifies (+0xA4) through fn_801BB530; any mode != 0 also releases the event
 // registration, the held item (+0xA8), the handle (+0xAC) and the +0x94 sub-object. If an owner object
-// exists and is not flagged, hands it to fn_801DA9C8 for its zone (or the zone-1 entry); finally calls
+// exists and is not flagged, hands it to RenderObjectWorld_RemoveObjectModel for its zone (or the zone-1 entry); finally calls
 // virtual slot 0x18 on every listener in the list at +0xB0 and, for mode != 0, finishes with TaskList_RunAndFree.
 void fn_801B4944(u8* obj, s32 mode) {
     if (*(s32*)(obj + 0x4) == 0) return;
@@ -163,7 +163,7 @@ void fn_801B4944(u8* obj, s32 mode) {
             s32 zone = *(u16*)(*(u8**)(obj + 0x4) + 0x30);
             u8* entry = (*(u8***)(*(u8**)gWorldState + 0x1B0))[zone];
             if (entry != NULL) {
-                fn_801DA9C8(entry, owner);
+                RenderObjectWorld_RemoveObjectModel(entry, owner);
             } else if (*(s32*)(GetGlobalSettings() + 0x68) + 1 <= zone) {
                 s32 lo = *(s32*)(GetGlobalSettings() + 0x68);
                 s32 a7c = *(s32*)(GetGlobalSettings() + 0x7C);
@@ -180,7 +180,7 @@ void fn_801B4944(u8* obj, s32 mode) {
                     ZoneIsLoaded(gWorldState, *(u16*)(*(u8**)(obj + 0x4) + 0x32))) {
                     u8* first = (*(u8***)(*(u8**)gWorldState + 0x1B0))[1];
                     if (first == NULL) return;   // no zone-1 entry: skips the listener pass too
-                    fn_801DA9C8(first, owner);
+                    RenderObjectWorld_RemoveObjectModel(first, owner);
                 }
             }
         }

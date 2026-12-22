@@ -53,11 +53,11 @@ s32 fn_801F525C(void);
 
 void Movie_PumpPackets(void);
 
-s32 fn_801F57C4(void);
+s32 NetMatchTimer_IsRunning(void);
 
-void fn_801F57B8(void);
+void NetMatchTimer_Stop(void);
 
-void fn_801F57AC(void);
+void NetMatchTimer_Start(void);
 
 extern u8 lbl_80375C48[];       // "Match Friend", "Match Anybody", "No idea!" at +0, +0x10, +0x20
 
@@ -109,7 +109,7 @@ extern void*        gScreenSets;                 // 0x805FB654
 
 extern void*        gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
 
-extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by fn_801E5E24)
+extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by SirLoader_IsBusy)
 
 extern s32          gCurrentScreenHash;                // 0x805F90D8
 
@@ -146,9 +146,9 @@ void*  MemAllocCounted(s32 n);                                       // 0x801D40
 
 void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                       // 0x801E4918
 
-void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
+void   SirLoader_Update(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
 
-BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
+BOOL   SirLoader_IsBusy(u8* p);                                       // 0x801E5E24
 
 u8*    AudioListeners_Reset(u8* v);                                     // 0x80209814
 }
@@ -384,7 +384,7 @@ s32    UIEntity_SwapEntity(void* obj, void* data);
 
 s32    fn_801F38F0(void);                                           // 0x801F38F0
 
-s32    fn_801F57E0(f32 dt);
+s32    NetMatchTimer_Tick(f32 dt);
 
 void   Opponent_InitPartSlots(u8* dst, u8* src);
 
@@ -683,12 +683,12 @@ s32 AcquireZoneSlot(u8* world) {
     s32 free2 = -1;
     s32 free3 = -1;
     BOOL first = TRUE;
-    while (fn_801E5E24(gSirLoader)) {
+    while (SirLoader_IsBusy(gSirLoader)) {
         if (first) {
             ZoneLog(gSirLoader, "lock_available_zone_slot waiting...");
             first = FALSE;
         }
-        fn_801E5C3C(gSirLoader, 1, 0.01f);
+        SirLoader_Update(gSirLoader, 1, 0.01f);
         AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
     }
     if (!first) ZoneLog(gSirLoader, "lock_available_zone_slot wait finished");
@@ -796,16 +796,16 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 0:
         SysSprintf(text, gStrOffline);
         gFriendSlotFlags[slot] = 0x10;
-        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
-            fn_801F57B8();
+        if (gAlertPlayerWord == (u32)slot && NetMatchTimer_IsRunning() != 0) {
+            NetMatchTimer_Stop();
             MatchupCleanup();
         }
         break;
     case 1:
         SysSprintf(text, gStrOnline);
         gFriendSlotFlags[slot] = 2;
-        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
-            fn_801F57B8();
+        if (gAlertPlayerWord == (u32)slot && NetMatchTimer_IsRunning() != 0) {
+            NetMatchTimer_Stop();
             MatchupCleanup();
         }
         break;
@@ -833,7 +833,7 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 4:
         SysSprintf(text, (const char*)(lbl_80375C48 + 0x0));
         gFriendSlotFlags[slot] = 4;
-        if (!SessionObjectReady() && lbl_805FB378 == 0 && fn_801F57C4() == 0) {
+        if (!SessionObjectReady() && lbl_805FB378 == 0 && NetMatchTimer_IsRunning() == 0) {
             MatchupStartArg arg;
             arg.state = 0;
             arg.code = 0;
@@ -842,7 +842,7 @@ void GetFriendStatusString(s32 a, s32 b) {
             if (arg.state == 8) DWC_GetFriendStatusData(rec, &arg.code, &arg.state);
             if (arg.code == DWC_CreateFriendKey(gNetPlayerData)) {
                 gAlertPlayerWord = (u32)slot;
-                fn_801F57AC();
+                NetMatchTimer_Start();
                 arg.slot = (u8)slot;
                 fn_802E9AB0((u8*)&arg, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
             }
@@ -1582,8 +1582,8 @@ extern "C" {
 void NetError_PollAndAlert(void) {
     if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
         if (StatusFlags_Test(2) != 0) return;
-        if (fn_801F57E0(gFrameTime) == 0) {
-            fn_801F57B8();
+        if (NetMatchTimer_Tick(gFrameTime) == 0) {
+            NetMatchTimer_Stop();
             MatchupCleanup();
         }
         typedef u8 (*StatusFn)(void* self, s32* mode, s32* code);
@@ -3301,7 +3301,7 @@ void Lightning_DisplaceBolt(u8* obj, s32 lo, s32 hi, f32 scale) {
 // 0x801E5F48
 // Looks up a named entry: hashes the first 0x37 chars of name, then scans the 0x18-byte entries of the
 // table at obj+0x7B4 (base at +0, count at +4) for one whose key matches and whose hash matches. Returns its value at +8.
-s32 fn_801E5F48(u8* obj, const char* name, u32 key) {
+s32 SirLoader_GetFileSize(u8* obj, const char* name, u32 key) {
     char buf[0x38];
     const char* src = name;
     u32 n = 0;
@@ -3353,7 +3353,7 @@ extern "C" s32 fn_801F38F0(void) {
 
 // The next two pick one of two constants for the same cell.
 // 0x801F57AC
-extern "C" void fn_801F57AC(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
+extern "C" void NetMatchTimer_Start(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
 
 extern "C" {
 // 0x80204978

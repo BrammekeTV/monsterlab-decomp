@@ -11,7 +11,7 @@ extern "C" {
 }
 
 extern "C" {
-s32  fn_801D54B0(u8* p, s32 flags);
+s32  Heap_CreateFromMain(u8* p, s32 flags);
 
 extern u8  lbl_80556AE0[];
 
@@ -338,7 +338,7 @@ void* WiiDriver_Construct(void* self) {
     *(s32*)(p + 0xA4) = 0;
     (*(void (**)(void*))(gAudioManagerVtable + 0x60))(self);
     lbl_805FBB30 = 0;
-    if (lbl_805FBB60 == 0 && fn_801D54B0(lbl_80556AE0, 0x80000) != 0) {
+    if (lbl_805FBB60 == 0 && Heap_CreateFromMain(lbl_80556AE0, 0x80000) != 0) {
         lbl_805FBB60 = 1;
     }
     return self;
@@ -808,7 +808,7 @@ extern "C" {
 // Adds size to lbl_805FB7E4, takes a block of that size from the main heap (or the second
 // heap at +0x394 when sMemPoolObj+4 is set), zeroes obj+0x390 and initialises obj on the
 // block with HeapInit. Returns 1 on success, 0 when no heap could supply the block.
-s32 fn_801D54B0(u8* obj, s32 size) {
+s32 Heap_CreateFromMain(u8* obj, s32 size) {
     s32 pick = 0;
     u8* block;
     lbl_805FB7E4 += size;

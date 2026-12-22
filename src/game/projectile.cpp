@@ -1201,7 +1201,7 @@ extern s32 gProjectileSlotInUse[16];            // 0x803C4040 (flag table)
 
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);         // 0x801C4B90
 
-void fn_801C5CC0(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
+void EffectBeam_MoveEndpoints(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
 
 extern u8  gScriptCtx[];   // 0x803C4298
 
@@ -1334,7 +1334,7 @@ void Projectile_ComputeHalfExtent(u8* p) {
     }
     col = *(u8**)(p + 0x238);
     if (col != NULL) {
-        fn_801C5CC0(col, hi, lo);
+        EffectBeam_MoveEndpoints(col, hi, lo);
     }
 }
 

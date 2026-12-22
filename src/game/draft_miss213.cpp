@@ -15,7 +15,7 @@ extern u8* gSaveSystem;
 s32 TextIdFromHash(u32 hash);  // 0x80120D34
 int SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EFC
 u32 Crc32Update(s32 seed, void* data, u32 len);
-u32 fn_8022CD34(u8* s, s32 idx);  // 0x8022CD34
+u32 SaveGetExperimentBestMSP(u8* s, s32 idx);  // 0x8022CD34
 void UIText_SetString(u32 hash, const char* text);  // 0x80190E48
 void UIText_SetString_Int(u32 hash, s32 value);
 void UIElement_SetVisibleFlag(u32 hash, u32 on);
@@ -233,7 +233,7 @@ void StatisticsBook_SetupExperimentHighScores(u8* self) {
     Pair213 pairs[12];
     s32 n = 0;
     for (s32 i = 0; i < 12; i++) {
-        s32 v = (s32)fn_8022CD34(gSaveSystem, i);
+        s32 v = (s32)SaveGetExperimentBestMSP(gSaveSystem, i);
         if (v != 0) {
             u8* recs = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x3E60);
             u32 hash = *(u32*)(recs + i * 0xC + 4);
