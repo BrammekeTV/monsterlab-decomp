@@ -40,6 +40,9 @@ struct MtDraw { u32 batch, first, count; };   // a batch as a scene item places 
 
 // One entry of a zone's animation set: its name (empty if the tool cannot work it out) and its clip.
 struct MtAnim { std::string name; u32 clip = 0; f32 length = 0; };   // clip: offset in the zone; length in seconds
+// A model of a level's entity (its scene object, type 3): the file has it at the origin, the game puts it where the
+// entity starts (Entity_Reset, RenderObject_SetTransform). shown: not one of a pile of the same model on one spot.
+struct MtEntityModel { u32 object, item; f32 m[12]; bool shown; };
 struct MtZone {
     std::vector<MtAnim> anims;   // a monster part's zone: the entries of its animation set, by name; else empty
     u32 base = 0;             // the zone's Wii address: what the pointers in it are relative to
@@ -48,6 +51,7 @@ struct MtZone {
     u32 items = 0;            // scene items found
     std::vector<u32> itemAt;  // their offsets (the game's view draws these, port_modtool_game.cpp)
     std::vector<f32> itemBox; // per item: the box of what it places, lo x y z, hi x y z
+    std::vector<MtEntityModel> entities;   // a level's: which of the items are entities' and where those stand
     std::vector<u32> meshAt;  // offsets of the meshes the items use and of those no item uses
     std::vector<bool> meshPlaced;   // per meshAt: an item draws it
     std::vector<std::pair<f32, f32>> lightScroll;   // per MtLight: turns of the picture per second
@@ -68,6 +72,7 @@ MtView* MtViewCreate(ID3D11Device* dev);
 void    MtViewDestroy(MtView* v);
 struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = true, wire = false; f32 time = 0;
                   bool game = true; bool room = true; bool glow = true; bool effects = true;   // effects: a level's flames and smoke
+                  bool entities = true;   // a level's doors, characters, machines: the models of its entities
                   int anim = -1; f32 animTime = 0; bool play = false;
                   bool zUp = false;   // a level: up is +z (else +y, as the models of parts are turned)
                   f32 pivot[3] = {0, 0, 0}; f32 pivotRadius = 0; };   // a radius > 0: turn around pivot (the level editor)   // anim: index into MtZone::anims; -1: the bind pose   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view

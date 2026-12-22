@@ -822,6 +822,14 @@ void LevelCamera(const Doc* d, int zone, const MtZone& z, MtCamera* cam) {
         vec(to, mid);
         consider(eye, mid, kEnough);
     }
+    // castle_welding is nothing but entities, the plates (all at the origin; the game lays them in a row): its camera
+    // hangs 11.25 over them (Welding_SetupCamera). Here a little to the side, over the middle of the first.
+    size_t fixed = 0;
+    for (bool placed : z.meshPlaced) fixed += !placed;
+    if (!locators && !Be32(h + 0x3C) && z.entities.size() > 4 * fixed) {
+        const f32 eye[3] = {2.6f, 11.25f, 0}, plate[3] = {2.6f, 0, 0};
+        consider(eye, plate, kEnough);
+    }
     if (best < 0) {
         struct Spot { int score; f32 eye[3], to[3]; };
         std::vector<Spot> spots;                                   // all seen with few rays, the best of them with more
@@ -1559,7 +1567,7 @@ void DrawModel(Tool* t) {
     ImGui::EndChild();
     ImGui::SameLine();
     ImGui::BeginGroup();
-    bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game, room = t->cam.room, glow = t->cam.glow, effects = t->cam.effects;
+    bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game, room = t->cam.room, glow = t->cam.glow, effects = t->cam.effects, entities = t->cam.entities;
     ImGui::Checkbox("As in game", &game);
     Tip("Drawn by the game's own code and renderer: materials, lighting, your graphics settings. Off: a flat debug view.");
     ImGui::SameLine();
@@ -1570,6 +1578,9 @@ void DrawModel(Tool* t) {
         ImGui::SameLine();
         ImGui::Checkbox("Effects", &effects);
         Tip("The level's flames, smoke and other placed effects, playing as in the game.");
+        ImGui::SameLine();
+        ImGui::Checkbox("Objects", &entities);
+        Tip("The level's doors, characters, machines and other things with a life of their own, where they start. Of many on one spot (the game keeps spares there) one is shown.");
         ImGui::SameLine();
     }
     if (game && aPart) {
@@ -1591,8 +1602,8 @@ void DrawModel(Tool* t) {
     bool reset = IconButton("reset", ICON_UNDO, "Reset view");
     Tip("Back to the first camera angle and pose.", "R");
     if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && !ImGui::GetIO().WantTextInput && !ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R, false)) reset = true;
-    if (reset) { MtCamera c = t->first; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.effects = effects; c.anim = DefaultAnim(z); t->cam = c; }
-    t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow; t->cam.effects = effects;
+    if (reset) { MtCamera c = t->first; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.effects = effects; c.entities = entities; c.anim = DefaultAnim(z); t->cam = c; }
+    t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow; t->cam.effects = effects; t->cam.entities = entities;
     ImGui::SameLine();
     ImGui::TextDisabled("  Drag to turn, wheel to zoom%s", game ? "" : "; drawn without the skeleton");
     if (game && !z.anims.empty()) PosePicker(t, z);

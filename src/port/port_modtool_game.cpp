@@ -116,6 +116,7 @@ void Fog_EnableOnce(void);                                            // 0x80151
 void Fog_Disable(void);                                               // 0x801514F0
 extern u8 gFogEnabled;                                                // 0x805FB524
 void SgLights_Accumulate(u8* list);                                   // 0x80184604: a scene list's ambient and directional lights
+void RenderObjectWorld_AddModelEx(void* list, void* item, s32 owned);  // 0x80184314: puts an item on a scene list
 void fn_80185A64(u8* list, s32 bloom);                                // 0x80185A64: draws a scene list (culling, lights per item, the draw queue)
 // The particle effects (effects.cpp, particle.cpp, session.cpp).
 void ParticleEffectMgr_CreatePools(u8* mgr, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2);   // 0x801C76FC: the manager's pools
@@ -281,9 +282,14 @@ void FindSceneObjects(const u8* zone, u32 size, const MtZone& z) {
         const u32 list = be(o + 0x4C);
         if (!in(list, 0x6C)) continue;
         const u32 node = be(list - z.base + 4), count = be(list - z.base + 0xC);
-        if (!count || count > 100000 || !in(node - 0xB8, 0xB8 + 0xC)) continue;
-        const u32 mesh = be(node - 0xB8 - z.base + 0x10);
-        if (!in(mesh, 0x78) || !std::binary_search(meshes.begin(), meshes.end(), mesh - z.base)) continue;
+        // The zone begins with its own; its list can be empty (castle_saw: only entities' models) or begin with a mesh
+        // the tool does not read (castle_arm_wrestle).
+        const bool own = !o && count <= 100000 && (count ? in(node - 0xB8, 0xB8 + 0xC) : !node);
+        if (!own) {
+            if (!count || count > 100000 || !in(node - 0xB8, 0xB8 + 0xC)) continue;
+            const u32 mesh = be(node - 0xB8 - z.base + 0x10);
+            if (!in(mesh, 0x78) || !std::binary_search(meshes.begin(), meshes.end(), mesh - z.base)) continue;
+        }
         if (std::find(sSceneLists.begin(), sSceneLists.end(), list) != sSceneLists.end()) continue;
         sSceneObjects.push_back(z.base + o);
         sSceneLists.push_back(list);
@@ -411,11 +417,15 @@ void EffectsUpdate(u32 generation) {
 }
 
 // The zone at its Wii address, converted as the game converts it when it reads the zone.
-bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char* part, std::string* error) {
-    if (sLoadedKey == key && sLoadedBase == z.base && sLoadedSize == size) {
+bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, bool entities, const char* part, std::string* error) {
+    static bool loadedEntities;
+    static const bool none = getenv("PORT_MODTOOL_NOOBJECTS") != NULL;   // comparisons
+    if (none) entities = false;
+    if (sLoadedKey == key && loadedEntities == entities && sLoadedBase == z.base && sLoadedSize == size) {
         if (!sLoadError.empty()) *error = sLoadError;
         return sLoadError.empty();
     }
+    loadedEntities = entities;
     sLoadedKey = key; sLoadedBase = z.base; sLoadedSize = size;
     sLoadError.clear();
     if (z.base < 0x90000000u || (u64)z.base + size > kScratch) {
@@ -433,6 +443,8 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char
         std::vector<u32> clips;                       // every animation the zone carries, for the pose picker
         for (const MtAnim& a : z.anims) clips.push_back(z.base + a.clip);
         FindSceneObjects(zone, size, z);
+        const size_t lists = sSceneObjects.size();
+        for (const MtEntityModel& m : z.entities) if (lists && m.shown) sSceneObjects.push_back(m.object);
         SirError e = SirSceneDrawConvert(&r, at, size, z.base, z.itemAt.data(), (u32)z.itemAt.size(), meshes.data(), (u32)meshes.size(),
                                          clips.data(), (u32)clips.size(), sSceneObjects.data(), (u32)sSceneObjects.size());
         if (e != SIR_OK && !sSceneObjects.empty()) {   // the objects refused: the tool's own draw of the items
@@ -450,6 +462,15 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char
         for (u32 list : sSceneLists) {
             u32 guard = 100000;
             for (u8* node = *(u8**)(uintptr_t)(list + 4); node && guard--; node = *(u8**)node) memset(node - 0xB8 + 0x30, 0, 8);
+        }
+        // The entities' models: at the entities' start places, on the level's list as the game puts them (Entity_Activate).
+        for (const MtEntityModel& m : z.entities) {
+            if (!sLoadError.empty()) break;
+            u8* item = at + m.item;
+            memcpy(*(u8**)(item + 4), m.m, sizeof(m.m));
+            if (sSceneLists.empty() || !m.shown || !entities) continue;
+            memset(item + 0x30, 0, 8);
+            RenderObjectWorld_AddModelEx((void*)(uintptr_t)sSceneLists[0], item, 0);
         }
         PortModPartsToolView(sLoadError.empty() ? part : NULL, at);
     }
@@ -719,7 +740,7 @@ struct ViewKey {
     const void* zone; u32 size, base, batches, w, h, generation; s32 only;
     f32 yaw, pitch, dist, animTime, pivot[3], pivotRadius;
     s32 zUp;
-    s32 anim; u8 room, glow, play, pad;
+    s32 anim; u8 room, glow, play, entities;
     const void* roomBytes; const char* part;
 };
 static ViewKey sLastKey;
@@ -789,7 +810,7 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     k.zone = zone; k.size = size; k.base = z.base; k.batches = (u32)z.batches.size(); k.w = w; k.h = h; k.generation = sGeneration; k.only = only;
     k.yaw = cam.yaw; k.pitch = cam.pitch; k.dist = cam.dist; k.animTime = cam.animTime; k.pivotRadius = cam.pivotRadius; k.zUp = cam.zUp;
     memcpy(k.pivot, cam.pivot, sizeof(k.pivot));
-    k.anim = cam.anim; k.room = room != NULL; k.glow = cam.glow; k.play = cam.play;
+    k.anim = cam.anim; k.room = room != NULL; k.glow = cam.glow; k.play = cam.play; k.entities = cam.entities;
     k.roomBytes = room; k.part = part;
     ID3D11ShaderResourceView* shown = sShared.srv && sShared.dev == dev ? sShared.srv : sUploaded;
     const bool changed = !sHaveKey || memcmp(&k, &sLastKey, sizeof(k)) != 0;
@@ -856,7 +877,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     const bool dark = room != NULL;
     sProfCalls++;
     u64 at = MtProfNow();
-    if (!Start(error) || !Load(zone, zone, size, z, part, error)) return false;
+    if (!Start(error) || !Load(zone, zone, size, z, cam.entities, part, error)) return false;
     MtProfAdd(MT_PROF_LOAD, at);
     at = MtProfNow();
     // The camera, as the game's (right-handed, looking down -z; GX rows).
@@ -1121,6 +1142,10 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
                 RendSetFog(sFog, sFog[4], sFog[5]);
                 if (gFogEnabled) GX_SendFogRange(); else Fog_EnableOnce();
             }
+            sRendDLCapacity = 0;                      // where skinned meshes (the entities') put their vertices
+            sRendDLBytesLeft = (s32)kScratchSize;
+            sRendDLCursor = (u8*)(uintptr_t)kScratch;
+            FrameVertexState();
             for (u32 list : scene ? sSceneLists : std::vector<u32>()) {
                 SgLights_Accumulate((u8*)(uintptr_t)list);
                 fn_80185A64((u8*)(uintptr_t)list, 0);

@@ -16,6 +16,8 @@
 #include <math.h>
 #include <string.h>
 #include <algorithm>
+#include <array>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -252,6 +254,39 @@ static void ScanAnims(const u8* z, u32 size, MtZone* out) {
     }
 }
 
+// The models of a level zone's entities. An entity's scene object (+0x90) is of type 3 (+0x04) and names the entity
+// (+0x48); it has +0x54 models at +0x58, of which +0x50 is the one the game moves. The entity starts at +0xC8, turned
+// by +0xD4 (three angles, about x, then y, then z).
+static void ScanEntities(const u8* z, u32 size, MtZone* out) {
+    const u32 base = out->base;
+    auto in = [&](u32 a, u32 n) { return !(a & 3) && a >= base && (u64)(a - base) + n <= size; };
+    auto fl = [&](u32 o) { const u32 v = Be32(z + o); f32 f; memcpy(&f, &v, 4); return f; };
+    std::set<std::array<int, 7>> spots;
+    for (u32 e = 0; (u64)e + 0xE0 <= size; e += 4) {
+        const u32 object = Be32(z + e + 0x90);
+        if (!in(object, 0x60)) continue;
+        const u8* o = z + (object - base);
+        const u32 count = Be32(o + 0x54), now = Be32(o + 0x50), list = Be32(o + 0x58);
+        if (Be32(o + 4) != 3 || Be32(o + 0x48) != base + e || !count || count > 64 || now >= count || !in(list, count * 4)) continue;
+        const u32 item = Be32(z + (list - base) + now * 4);
+        if (!in(item, 0xC4) || !in(Be32(z + (item - base) + 4), 0x30) || !in(Be32(z + (item - base) + 0x10), 0x70)) continue;
+        MtEntityModel m = {object, item - base, {}, true};
+        f32 at[6];
+        bool sane = true;
+        for (int k = 0; k < 6; k++) { at[k] = fl(e + 0xC8 + k * 4); sane = sane && at[k] > -1e5f && at[k] < 1e5f; }
+        if (!sane) continue;
+        const f32 a = cosf(at[3]), b = sinf(at[3]), c = cosf(at[4]), d = sinf(at[4]), g = cosf(at[5]), h = sinf(at[5]);
+        const f32 r[9] = {c * g, c * h, -d, b * d * g - a * h, b * d * h + a * g, b * c, a * d * g + b * h, a * d * h - b * g, a * c};
+        memcpy(m.m, r, sizeof(r));
+        memcpy(m.m + 9, at, 3 * sizeof(f32));
+        std::array<int, 7> spot;
+        for (int k = 0; k < 6; k++) spot[k] = (int)floorf(at[k] * 50 + 0.5f);
+        spot[6] = (int)(fl(Be32(z + (item - base) + 0x10) - base + 0x2C) * 50);
+        m.shown = spots.insert(spot).second;
+        out->entities.push_back(m);
+    }
+}
+
 bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* lights) {
     *out = MtZone();
     // Batches: a record whose +0x18 leads to a list of the zone and +0x24 is its size (32-byte multiples, as GX wants).
@@ -366,6 +401,9 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         return next != spans.begin() && (next - 1)->second > at;
     };
     u32 local = (u32)out->verts.size();
+    if (!lights) ScanEntities(z, size, out);
+    std::unordered_map<u32, const MtEntityModel*> ofEntity;
+    for (const MtEntityModel& e : out->entities) ofEntity[e.item] = &e;
     std::vector<bool> placed(out->batches.size(), false);
     for (u32 q = 0x10; q + 4 <= size; q += 4) {
         u32 m = Be32(z + q) - out->base;
@@ -383,6 +421,10 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         bool sane = true;
         for (f32 x : r) sane = sane && x == x && x > -1e6f && x < 1e6f;
         if (!sane) continue;
+        auto entity = ofEntity.find(item);
+        f32 file[12];
+        memcpy(file, r, sizeof(file));
+        if (entity != ofEntity.end()) memcpy(r, entity->second->m, sizeof(r));
         u32 n = Be32(z + m + 0x6C);
         const size_t firstVert = out->verts.size();
         for (u32 k = 0; k < n; k++) {
@@ -423,7 +465,12 @@ bool MtZoneScan(const u8* z, u32 size, MtZone* out, const std::vector<MtLight>* 
         f32 box[6] = {1e30f, 1e30f, 1e30f, -1e30f, -1e30f, -1e30f};
         for (size_t j = firstVert; j < out->verts.size(); j++)
             for (int k = 0; k < 3; k++) {
-                const f32 c = out->verts[j].p[k];
+                f32 c = out->verts[j].p[k];
+                if (entity != ofEntity.end()) {               // the level editor edits the matrix of the file: the box is where that puts it
+                    c = file[9 + k];
+                    for (int i = 0; i < 3; i++)
+                        for (int n2 = 0; n2 < 3; n2++) c += (out->verts[j].p[n2] - r[9 + n2]) * r[i * 3 + n2] * file[i * 3 + k];
+                }
                 if (c < box[k]) box[k] = c;
                 if (c > box[k + 3]) box[k + 3] = c;
             }
