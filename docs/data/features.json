@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "16:41",
+   "text": "Castle rooms now load from the disc's packed files, as on the Wii, so the game reads far less data for each room. A mistake in our own rebuilt code meant they were never found and the bigger unpacked files were used instead (#637). Naming batches 94 to 96 named 94 more functions: the scoring of the castle minigames, arm wrestling, stitching and collision helpers (#638)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "16:11",
    "text": "The mod tool's 3D view now shows a level's flames, halos, smoke, sparks and fireflies, drawn by the game's own effect code, so the Grand Hall's torches burn as they do in the game. An Effects box turns them off (#636)."
   },
