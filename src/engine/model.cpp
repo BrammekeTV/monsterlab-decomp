@@ -17,7 +17,7 @@ extern "C" {
 extern "C" {
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
 
 void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);       // 0x801C9DF0
 
@@ -261,7 +261,7 @@ void AttachedEffects_Update(u8* arg0, u8* arg1) {
         s32 bone = *(s32*)(rec + 4);
         if (bone >= 0) {
             f32 loc[12];
-            fn_801B55F4(arg1, (u8*)loc, bone);
+            Entity_GetBoneMatrix(arg1, (u8*)loc, bone);
             MtxConcat43(loc, (const f32*)(rec + 8), (f32*)(rec + 0x38));
         } else {
             const f32* m = (const f32*)fn_801DA798((*(VirtGetFn*)(*(u8**)arg1 + 0xC))(arg1));

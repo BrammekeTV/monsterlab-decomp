@@ -15,11 +15,11 @@ extern "C" {
 }
 
 extern "C++" {
-u8*   fn_801B55A8(u8* ent);                                           // 0x801B55A8 (locator count, returned as an integer value)
+u8*   Entity_GetBoneCount(u8* ent);                                           // 0x801B55A8 (locator count, returned as an integer value)
 }
 
 extern "C" {
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 
 u8*   fn_801D6D78(void);                                              // 0x801D6D78 (camera record: 3x3 matrix at +0, translation at +0x24)
 
@@ -116,7 +116,7 @@ void FrameFx_Vignette_Apply(u8* mgr, u8* p);  // 0x80168E6C
 void FrameFx_Tint_Apply(u8* mgr, u8* p);  // 0x801692C0
 }
 
-// Resolves the locator that a script reference selects: by locator index (bit 0, via fn_801B55F4) or by
+// Resolves the locator that a script reference selects: by locator index (bit 0, via Entity_GetBoneMatrix) or by
 // the slot table at obj+0x98 (bit 1, 0xC8-byte slots whose 12 floats at +0x38 are the locator).
 // Returns 0 when the reference selects nothing.
 static s32 ResolveLocator(u8* obj, u8* ref, f32 loc[12]) {
@@ -125,8 +125,8 @@ static s32 ResolveLocator(u8* obj, u8* ref, f32 loc[12]) {
     if (flags & 1) idx = *(u8*)(ref + 2);
     else idx = -1;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(obj)) {
+            Entity_GetBoneMatrix(obj, (u8*)loc, idx);
             return 1;
         }
         return 0;

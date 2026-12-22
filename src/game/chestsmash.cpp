@@ -19,7 +19,7 @@ u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x800215
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-u8* fn_801B3308(void);                                            // 0x801B3308
+u8* MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
@@ -194,7 +194,7 @@ u8* ChestSmash_Construct(u8* p) {
     lbl_805FAFA0 = 0xDA5AD4E1;
     // The asm normalises the constant vector (0,-1,0); the result is the unit vector itself.
     f32 dir[3] = {0.0f, -1.0f, 0.0f};
-    PtrListAddUnique(fn_801B3308(), p + 0xA4);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0xA4);
     *(s32*)(p + 0x1F8) = 1;
     MultidirectionalSpikeRecognizer_SetDirections(p + 0x160, (const u8*)dir, 1);
     *(f32*)(p + 0x1FC) = 0.0f;
@@ -203,7 +203,7 @@ u8* ChestSmash_Construct(u8* p) {
     *(f32*)(p + 0x1F4) = 0.00001f;
     fn_801F8FA0(p + 0x160, 1e-7f);
     fn_801F8F34(p + 0x160, 0.000001f);
-    PtrListAddUnique(fn_801B3308(), p + 0x160);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x160);
     *(s32*)(p + 0x98) = 0;
     *(s32*)(p + 0x9C) = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -240,8 +240,8 @@ u8* ChestSmash_Construct(u8* p) {
 u8* ChestSmash_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80358050;
-        PtrArray_Remove(fn_801B3308(), p + 0xA4);
-        PtrArray_Remove(fn_801B3308(), p + 0x160);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0xA4);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x160);
         lbl_805FB008 = NULL;
         __destroy_arr(p + 0x5EC, (void (*)(void*, s32))fn_800385A8, 0x28, 4);
         DirectionalSpikeRecognizer_Delete(p + 0x160, -1);

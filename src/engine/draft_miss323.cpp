@@ -38,7 +38,7 @@ void   ScreenText_DrawAtlas(u8* p);
 void   fn_80188ED4(s32 a);
 
 s32    Subtitles_Load(const char* name);                          // 0x801C63E4
-void   fn_801C64E8(void);                                      // 0x801C64E8
+void   Subtitles_Free(void);                                      // 0x801C64E8
 
 void   HomeButtonIcon_UpdateFade(void);
 void   HomeButtonIcon_Draw(void);
@@ -263,7 +263,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
         attempt++;
         if (attempt > 3 && duration == 0) break;
     }
-    if (subtitles != 0) fn_801C64E8();
+    if (subtitles != 0) Subtitles_Free();
     fn_80188ED4(0);
     ScreenText_DrawAtlas(NULL);
     return 0;

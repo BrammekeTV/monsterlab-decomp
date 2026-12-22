@@ -37,7 +37,7 @@ u32 fn_800533A4(u8* a3);                                              // 0x80053
 void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
 void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x80054530
 void QuatNormalize(f32* q);                                             // 0x8005484C
-void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054AC0
+void ParticleEffect_SetPosition(u8* obj, const Vec3* v);                             // 0x80054AC0
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
 void Mtx43SetIdentity(u8* out);                                            // 0x800557B4
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
@@ -372,7 +372,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             u8* entry = *(u8**)(arg0 + 0x98) + idx * 0xC8;
             if (*(s32*)(arg0 + 0x264) == 3) hash = 0xC467864Eu;
             SpawnEffectAtVec3(gParticleEffectMgr, hash, (const f32*)fn_800526D4(entry + 0x38), &sp14);
-            fn_80054AC0(sp14, (const Vec3*)fn_800526D4(entry + 0x38));
+            ParticleEffect_SetPosition(sp14, (const Vec3*)fn_800526D4(entry + 0x38));
             fn_800359F4((u8*)sp84, lbl_805FD800, lbl_805FD824, lbl_805FD800);
             fn_80082C04(sp14, sp84);
             fn_80082D88(sp14, sp84);

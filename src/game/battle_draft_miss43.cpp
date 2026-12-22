@@ -42,7 +42,7 @@ void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DF
 s32    fn_801DFAE0(void);                                             // 0x801DFAE0
 BOOL   Task_IsValidId(u8* base, u16* id);                                // 0x801E7460
 void   TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
-s32    fn_801E9678(void* list, void* handle);                         // 0x801E9678
+s32    TaskList_RemoveHandle(void* list, void* handle);                         // 0x801E9678
 void*  TaskList_FindByKey(void* p, u32 hash, s32 size);                      // 0x801E9D18
 void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)

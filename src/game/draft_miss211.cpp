@@ -59,7 +59,7 @@ u8* fn_801ED684(u8* p) {
 
 // 0x801EE2C4
 // Frees the buffer at +0x4 (if owned) and clears the record.
-void fn_801EE2C4(u8* arg0) {
+void BumpPool_Free(u8* arg0) {
     if (*(u8*)arg0 != 0) {
         u8* buf = *(u8**)(arg0 + 0x4);
         if (buf != NULL && *(u8*)(arg0 + 0x14) != 0) {

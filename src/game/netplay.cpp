@@ -186,7 +186,7 @@ void  fn_80049494(void);                                    // 0x80049494
 
 void  fn_80139FD0(s32 on);                                  // 0x80139FD0
 
-void  fn_8013C444(s32 on);                                  // 0x8013C444
+void  FriendList_EnableHitBoxes(s32 on);                                  // 0x8013C444
 
 void  Matchup_EnableHitBoxes(s32 on);                                  // 0x8013E264
 
@@ -300,7 +300,7 @@ extern u8   lbl_803B4DD0[];                // 0x803B4DD0 (+0x38: locale block, +
 
 void fn_8010A374(void);                                        // 0x8010A374
 
-void fn_802209D0(void (*cb)(void));                            // 0x802209D0
+void DebugRecord_SetAllocHook(void (*cb)(void));                            // 0x802209D0
 
 void fn_80220A1C(s32 a);                                       // 0x80220A1C
 
@@ -430,7 +430,7 @@ extern u8   lbl_805FB454;
 typedef s32 (*VSlotFn)(void* self, s32 arg);
 
 extern "C" {
-s32   fn_801138F8(void);                                    // 0x801138F8
+s32   Creatures_GetSelectedIndex(void);                                    // 0x801138F8
 
 void  fn_8013E454(u8* mon);                                  // 0x8013E454
 
@@ -926,7 +926,7 @@ void LoginPoller(void) {
 // Tears down multiplayer state: resets the sub-systems and signals the game flow.
 void MultiplayerCleanup(void) {
     fn_8010A374();
-    fn_802209D0(NULL);
+    DebugRecord_SetAllocHook(NULL);
     fn_80220A1C(0);
     MatchupCleanup();
     if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB0) == 0) {
@@ -1062,7 +1062,7 @@ void TransmitMonster(void) {
     *(f32*)(ev + 0x8) = lbl_805FB3F4;
     *(f32*)(ev + 0xC) = lbl_805FB3F8;
     *(f32*)(ev + 0x10) = gSelectedMonsterDefense;
-    s32 idx = fn_801138F8();
+    s32 idx = Creatures_GetSelectedIndex();
     lbl_805F90A0 = idx;
     u8* mon = *(u8**)(gSaveSystem + 0xA30 + idx * 4);
     fn_8013E454(mon);
@@ -1411,7 +1411,7 @@ void SetHitBoxes(BOOL a0) {
     switch ((u32)gCurrentScreenHash) {
     case 0xF5F0817Au:
         FriendListHideFloaty(1);
-        fn_8013C444(on);
+        FriendList_EnableHitBoxes(on);
         break;
     case 0x9D31BDABu:
         Matchup_EnableHitBoxes(on);
@@ -2357,7 +2357,7 @@ void   NetDriver_SetServerMode(s32 flag);
 
 void   NetDriver_SetConnected(void* arg);
 
-void   fn_80220A0C(s32 a);
+void   NetBattle_SetIsGuest(s32 a);
 
 s32    DWC_GetNumConnectionHost(void);                                           // 0x802E9EE0
 
@@ -2423,10 +2423,10 @@ void NetSession_Start(s32 arg0, s32 arg1) {
                 lbl_805FB23C = rand() % 6;
                 *(s32*)(ev + 0x4) = lbl_805FB23C;
             }
-            fn_80220A0C(0);
+            NetBattle_SetIsGuest(0);
         } else {
             NetDriver_SetServerMode(0);
-            fn_80220A0C(1);
+            NetBattle_SetIsGuest(1);
         }
     }
     OSUnlockMutex(gNetLock);
@@ -2707,7 +2707,7 @@ extern "C" {
 void   DWC_SetBuddyFriendCallback(void* cb, s32 a);
 
 
-void   fn_801B327C(void);                               // 0x801B327C
+void   MotionRecognizers_Update(void);                               // 0x801B327C
 
 extern void* lbl_805FB6A0;
 
@@ -3100,8 +3100,8 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2) {
 }
 
 // 0x801B31F0
-void fn_801B31F0(void) {
-    FrameCallbacks_Remove((u8*)fn_801B327C);
+void MotionRecognizers_Shutdown(void) {
+    FrameCallbacks_Remove((u8*)MotionRecognizers_Update);
     u8* list = (u8*)lbl_805FB6A0;
     if (list != NULL) {
         FreeSlotList(list);
@@ -3385,12 +3385,12 @@ extern "C" void fn_80220A1C(s32 a3) {
 extern "C" {
 void   FrameCallbacks_Add(u8* cb);                             // 0x80142878
 
-void    fn_801B3494(s32 word, f32 t);                                                              // 0x801B3494
+void    MotionRecognizer_UpdateTree(s32 word, f32 t);                                                              // 0x801B3494
 }
 
 extern "C" {
 // 0x801B313C
-void fn_801B313C(void) {
+void MotionRecognizers_Init(void) {
     u8* list = (u8*)lbl_805FB6A0;
     if (list != NULL) {
         FreeSlotList(list);
@@ -3401,26 +3401,26 @@ void fn_801B313C(void) {
         *(void**)(list + 0x4) = MemAllocSmall(0x80);
     }
     lbl_805FB6A0 = list;
-    FrameCallbacks_Add((u8*)fn_801B327C);
+    FrameCallbacks_Add((u8*)MotionRecognizers_Update);
 }
 
 // 0x801B327C
 // Sends the world frame delta (gWorldState +0xC) to each entry of the global list at lbl_805FB6A0.
-void fn_801B327C(void) {
+void MotionRecognizers_Update(void) {
     u8* list = (u8*)lbl_805FB6A0;
     if (list == NULL) return;
     f32 t = *(f32*)(gWorldState + 0xC);
     s32 i = 0;
     s32 off = 0;
     while (i < *(s32*)(list + 0x0)) {
-        fn_801B3494(*(s32*)(*(u8**)(list + 0x4) + off), t);
+        MotionRecognizer_UpdateTree(*(s32*)(*(u8**)(list + 0x4) + off), t);
         off += 4;
         i += 1;
     }
 }
 
 // 0x801B3308
-u8* fn_801B3308(void) {
+u8* MotionRecognizers_GetList(void) {
     return (u8*)lbl_805FB6A0;
 }
 }

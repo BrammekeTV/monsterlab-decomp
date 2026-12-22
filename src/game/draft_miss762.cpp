@@ -34,7 +34,7 @@ s32   fn_800B5B4C(u8* p);                                       // 0x800B5B4C
 void* ArmWrestleCodeList_BuildText(u8* p);                                       // 0x800B5B54
 void  ArmWrestleArm_Raise(u8* p, f32 a, f32 b);                         // 0x800B6510
 void  ArmWrestleArm_Lower(u8* p, f32 a, f32 b);                         // 0x800B6598
-s32   fn_800B66D0(u8* p);                                       // 0x800B66D0
+s32   ArmWrestleArm_GetAlignedLightKind(u8* p);                                       // 0x800B66D0
 s32   fn_800B6848(u8* p);                                       // 0x800B6848
 void  ArmWrestleArm_ApplyUserForce(u8* p, s32 mode, f32 a, f32 b);               // 0x800B68C0
 void  ArmWrestleArm_ChargeGauge2(u8* p, f32 unused, f32 scale);                // 0x800B71B0
@@ -43,7 +43,7 @@ void  ArmWrestleArm_DrainGauge2(u8* p, f32 scale);                            //
 void  ArmWrestleArm_DrainGauge1(u8* p, f32 scale);                            // 0x800B7310
 f32   ArmWrestleArm_AddGaugeTotal2(u8* p, f32 a, f32 b);                         // 0x800B7400
 f32   ArmWrestleArm_AddGaugeTotal1(u8* p, f32 a, f32 b);                         // 0x800B7414
-s32   fn_800B964C(u8* obj);                                     // 0x800B964C
+s32   ArmWrestleLightBase_GetKind(u8* obj);                                     // 0x800B964C
 void  ArmWrestleLightBase_SetLit(u8* obj, s32 a, s32 b);                       // 0x800B999C
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_800712B8(void);                                        // 0x800712B8
@@ -91,7 +91,7 @@ static void ClearPowerupSlots(u8* p) {
     u8* s = p;
     for (s32 i = 0; i < 5; i++) {
         u8* o = *(u8**)(s + 0xA8);
-        if (o != NULL && fn_800B964C(o) == 2) {
+        if (o != NULL && ArmWrestleLightBase_GetKind(o) == 2) {
             *(f32*)(s + 0xB0) = zero;
             ArmWrestleLightBase_SetLit(*(u8**)(s + 0xA8), 0, 0);
         }
@@ -160,7 +160,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     }
 
     if (*(s32*)(arg0 + 0x618) != *(s32*)(arg0 + 0x614)) {
-        if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 0) {
+        if (ArmWrestleArm_GetAlignedLightKind(*(u8**)(arg0 + 0x94)) == 0) {
             s32 i = ClampIdx3(Experiment_GetGrade(0));
             *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) + lbl_803462B8[i];
             fn_800712B8();
@@ -235,7 +235,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
         }
     }
 
-    if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 0) {
+    if (ArmWrestleArm_GetAlignedLightKind(*(u8**)(arg0 + 0x94)) == 0) {
         if (*(f32*)(arg0 + 0xA18) > lbl_805FE168) {
             s32 i = ClampIdx3(Experiment_GetGrade(0));
             *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) + dt * lbl_80346298[i];
@@ -245,7 +245,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0xA18) = lbl_805FE108;
     }
 
-    if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 1 || fn_800B6848(*(u8**)(arg0 + 0x94)) == 3) {
+    if (ArmWrestleArm_GetAlignedLightKind(*(u8**)(arg0 + 0x94)) == 1 || fn_800B6848(*(u8**)(arg0 + 0x94)) == 3) {
         if (*(f32*)(arg0 + 0xA1C) > lbl_805FE168) {
             s32 i = ClampIdx3(Experiment_GetGrade(0));
             *(f32*)(arg0 + 0x67C) = *(f32*)(arg0 + 0x67C) - dt * lbl_803462A8[i];
@@ -260,7 +260,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0xA1C) = lbl_805FE108;
     }
 
-    if (fn_800B66D0(*(u8**)(arg0 + 0x94)) == 2) {
+    if (ArmWrestleArm_GetAlignedLightKind(*(u8**)(arg0 + 0x94)) == 2) {
         if (*(f32*)(arg0 + 0xA20) > lbl_805FE168 && fn_800B5B4C(arg0 + 0x620) == 0) {
             *(f32*)(arg0 + 0xA20) = lbl_805FE108;
             s32 i = ClampIdx3(Experiment_GetGrade(0));

@@ -100,7 +100,7 @@ BOOL  PadButtonPressedEdge(s32 button);                                    // 0x
 
 s32   PadChannelState_Get(s32 chan);                                      // 0x801481FC
 
-u32   fn_801FCA24(void);                                          // 0x801FCA24
+u32   HomeButtonIcon_IsVisible(void);                                          // 0x801FCA24
 
 void  Audio_PauseForHomeMenu(void);                                          // 0x802030A8
 
@@ -348,7 +348,7 @@ void HomeMenu_RunLoop(void) {
 // pauses audio and rumble, runs the home menu loop (HomeMenu_RunLoop), then unpauses rumble.
 void HomeButton_Check(void) {
     if (gAudioOverride != 0 || SysGetRequestedExitMode() != 0) return;
-    if (fn_801FCA24() != 0) return;
+    if (HomeButtonIcon_IsVisible() != 0) return;
     s32 pressed = 0;
     s32 button = 0x108B;
     for (s32 chan = 0; chan < 4; chan++) {
@@ -715,4 +715,4 @@ void fn_801FB0D8(void) {
 }
 
 // 0x801FCA24
-extern "C" u32 fn_801FCA24(void) { return gHomeButtonIconFadeState != 0; }
+extern "C" u32 HomeButtonIcon_IsVisible(void) { return gHomeButtonIconFadeState != 0; }

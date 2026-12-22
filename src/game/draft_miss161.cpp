@@ -26,7 +26,7 @@ extern "C" {
 // Packs one 32-bit GX FIFO word from the eleven inputs and writes it with a 0x61 command byte.
 // When bit 1 of arg7 is set, the packing uses the alternate field layout (bit 18 from arg7 bit 0,
 // bits 20..31 from arg7 bits 2..13, and bit 19 of arg10 masked off bit 18).
-void fn_80158C94(s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11) {
+void GxBp_SetTevColorEnv(s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11) {
     u32 val;
 
     (void)arg1;
@@ -59,7 +59,7 @@ void fn_80158C94(s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32
 // Writes three GX FIFO words (each with a 0x61 command byte) built from the three 32-bit fields at
 // arg2+0x0/0x4/0x8 and the matching shifted fields at +0xC/+0x10/+0x14, with the base index arg1+6..8
 // in the top byte and two bits of arg3+0x11 in each word.
-void fn_80158F04(u32 arg0, s32 arg1, u8* arg2, u32 arg3) {
+void GxBp_SetIndTexMtx(u32 arg0, s32 arg1, u8* arg2, u32 arg3) {
     u32 t = arg3 + 0x11u;
 
     (void)arg0;

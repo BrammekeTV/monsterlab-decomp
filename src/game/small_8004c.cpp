@@ -175,7 +175,7 @@ void CharacterSetLimbPart(u8* p, s32 idx, void* elem) {
 // 0x8004D170
 // Returns the flag byte at +0xC80 when the record has no pending value at +0xC64 and the global
 // timer at gGame+0x7CC has not passed the threshold; otherwise returns TRUE.
-BOOL fn_8004D170(u8* chr) {
+BOOL Character_IsControlLocked(u8* chr) {
     if (*(s32*)(chr + 0xc64) == 0 && *(f32*)(gGame + 0x7cc) <= lbl_805FD240) {
         return *(u8*)(chr + 0xc80);
     }

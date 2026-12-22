@@ -18,7 +18,7 @@ s32   ZoneEffectsTask_Callback(u8* p, f32 dt);                                  
 BOOL  Task_IsValidId(u8* base, u16* id);                                             // 0x801E7460
 void  TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);                          // 0x801E86FC
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);                // 0x801E8D74
-s32   fn_801E9678(void* list, void* handle);                                      // 0x801E9678
+s32   TaskList_RemoveHandle(void* list, void* handle);                                      // 0x801E9678
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                                   // 0x801E9D18
 u8* InterpVec3Task_Init(u8* task);                                                      // 0x801E9E50
 void  InterpVec3Task_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1);  // 0x801E9EE4
@@ -120,7 +120,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     u8* p = (u8*)TaskList_FindByKey(obj + 0xFC, 0x7EB9DC41u, 0xF8);
     if (p != NULL) {
         u16 v = *(u16*)(p + 0x7C);
-        fn_801E9678(obj + 0xFC, &v);
+        TaskList_RemoveHandle(obj + 0xFC, &v);
     }
     *(u32*)(T1 + 0x64) = 0x7EB9DC41u;
     TaskList_AddTail(res, obj + 0xFC, obj, T1);

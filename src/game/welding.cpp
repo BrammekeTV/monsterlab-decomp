@@ -39,7 +39,7 @@ u32    StringHash(const char* s);                                     // 0x801EB
 
 void fn_8007A4B4(u8* obj, u8* src);                                            // 0x8007A4B4
 
-u8*    fn_801B3308(void);                                             // 0x801B3308
+u8*    MotionRecognizers_GetList(void);                                             // 0x801B3308
 
 void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
 
@@ -83,7 +83,7 @@ void  Image_Unlock(u8* p, u32 flush);                            // 0x8015A368 (
 extern "C" {
 int  SysSprintf(char* buf, const char* fmt, ...);
 
-u8*  fn_801B6E74(u8* a3);                                   // 0x801B6E74
+u8*  Entity_GetName(u8* a3);                                   // 0x801B6E74
 
 extern const char* lbl_805F8908;                            // 0x805F8908
 
@@ -561,7 +561,7 @@ void Welding_FindZoneObjects(u8* p) {
     for (i = 0; i < *(s32*)(zone + 0x98); i++) {
         u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
         u32 h = *(u32*)(obj + 0x2C);
-        fn_801B6E74(obj);
+        Entity_GetName(obj);
         if (hB == h) *(u8**)(p + 0x10C8) = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
         if (hA == h) *(u8**)(p + 0x10C4) = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
     }
@@ -621,7 +621,7 @@ void Welding_FindZoneObjects(u8* p) {
             for (i = 0; i < *(s32*)(zone + 0x98); i++) {
                 u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
                 u32 h = *(u32*)(obj + 0x2C);
-                fn_801B6E74(obj);
+                Entity_GetName(obj);
                 if (hB2 == h) {
                     *(u8**)(a + *(s32*)cntp * 4 + 0x854) = *(u8**)(*(u8**)(zone + 0x12C) + i * 4);
                     ClearObjFlag2(*(u8**)(a + *(s32*)cntp * 4 + 0x854));
@@ -1006,7 +1006,7 @@ void Welding_FindGun(u8* self) {
     }
     *(s32*)(self + 0x338) = 1;
     *(u32*)(self + 0x15C) |= 0x200000;
-    PtrListAddUnique(fn_801B3308(), self + 0x2A0);
+    PtrListAddUnique(MotionRecognizers_GetList(), self + 0x2A0);
 }
 
 // PC port: the weld lands under the pointer (WeldingGun_GetAimOffset). On the console the aim offset is the remote's

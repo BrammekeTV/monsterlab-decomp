@@ -96,7 +96,7 @@ void  ScreenText_MeasureString(const char* text, s32* w, s32* h);               
 
 void  ScreenText_Printf(const char* fmt, ...);                           // 0x80188F00
 
-s32   fn_801C6604(s32 a3);                                         // 0x801C6604
+s32   Subtitle_GetLineCount(s32 a3);                                         // 0x801C6604
 
 void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1);                                           // 0x802044C0
 
@@ -925,7 +925,7 @@ void Movie_DrawSubtitles(u8* arg0) {
     f32 ratio = (f32)*(u32*)(arg0 + 0x14) / (f32)*(u32*)(arg0 + 0x18);
     s32 block = Subtitles_FindIndexAtTime((f32)*(s32*)(arg0 + 0x10) / ratio);
     if (block < 0) return;
-    s32 count = fn_801C6604(block);
+    s32 count = Subtitle_GetLineCount(block);
     for (s32 i = count - 1; i >= 0; i--) {
         const char* text = Subtitles_GetLine(block, i);
         ScreenText_MeasureString(text, &spC, &sp8);
@@ -1248,7 +1248,7 @@ static u32 NextPow2(u32 v) {
 }
 
 // 0x801C6604
-extern "C" s32 fn_801C6604(s32 a3) { return *(s32*)(*(u8**)&gSubtitleTable + a3 * 16 + 12); }
+extern "C" s32 Subtitle_GetLineCount(s32 a3) { return *(s32*)(*(u8**)&gSubtitleTable + a3 * 16 + 12); }
 
 extern "C" {
 // 0x801F487C
@@ -1588,7 +1588,7 @@ void   BufferFree(void* p);                             // 0x801D4980
 
 extern "C" {
 // 0x801C64E8
-void fn_801C64E8(void) {
+void Subtitles_Free(void) {
     BufferFree(lbl_805FB700);
     lbl_805FB700 = NULL;
     for (s32 i = 0; i < gSubtitleCount; i++) {

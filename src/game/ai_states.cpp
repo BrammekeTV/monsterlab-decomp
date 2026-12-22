@@ -27,7 +27,7 @@ s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 void  PauseAllExplorationEnemies(void);
 void* UIFindElement(u32 hash);                                    // 0x80195464
 void  CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);   // 0x8005B650
-BOOL  fn_8004D170(void* chr);
+BOOL  Character_IsControlLocked(void* chr);
 BOOL  fn_80050F88(void);
 }
 
@@ -386,7 +386,7 @@ BOOL PlayerInCombatRange(ScriptCtx* ctx) {
     Character* c = ctx->chr;
     Character* player = (Character*)PLAYER;
     if (c == NULL || player == NULL) return FALSE;
-    if (fn_8004D170(player) || !c->unkBDF || Conversation_IsActiveOrPending() || !fn_80050F88()) return FALSE;
+    if (Character_IsControlLocked(player) || !c->unkBDF || Conversation_IsActiveOrPending() || !fn_80050F88()) return FALSE;
     if (WorldGetPhase(WORLD) != 2) return FALSE;
 
     u32 f = c->def->stateFlags;

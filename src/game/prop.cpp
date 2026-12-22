@@ -73,7 +73,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x80145
 
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                   // 0x80145F9C
 
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 
 void  EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b);                           // 0x801C5C74
 
@@ -110,7 +110,7 @@ extern f32 lbl_805FD560;                  // 0x805FD560
 extern f32 lbl_805FD52C;                  // 0x805FD52C
 }
 
-extern "C++" u8* fn_801B55A8(u8* ent);    // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
+extern "C++" u8* Entity_GetBoneCount(u8* ent);    // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 typedef s32  (*IsDoneFn)(u8* self);
 
@@ -250,8 +250,8 @@ static inline bool LoadLocatorEntry(u8* self, const u8* slot, f32* e) {
     u16 h = *(u16*)(slot + 0);
     s32 idx = (h & 1) ? (s32) * (u8*)(slot + 2) : -1;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(self)) {
-            fn_801B55F4(self, (u8*)e, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(self)) {
+            Entity_GetBoneMatrix(self, (u8*)e, idx);
             return true;
         }
         return false;
@@ -847,7 +847,7 @@ void Prop_UpdateLocatorBeams(u8* self) {
 
 // 0x8006B6E0
 // Returns the position (Vec3) to use for the object: either the one selected by index at +0x17A
-// (via fn_801B55F4 when the index is in range, or the entry at +0x98 when the second flag is set),
+// (via Entity_GetBoneMatrix when the index is in range, or the entry at +0x98 when the second flag is set),
 // or the object own position at +0x18. The selected position is copied into a scratch buffer
 // (the original returns a pointer into its stack frame; the caller reads it immediately).
 f32* Prop_GetPosition(u8* arg0) {
@@ -856,8 +856,8 @@ f32* Prop_GetPosition(u8* arg0) {
     s32 idx = (flags & 1) ? *(u8*)(arg0 + 0x17A) : -1;
     s32 found;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(arg0)) { // lint:ok (asm compares as signed int)
-            fn_801B55F4(arg0, (u8*)sBuf, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(arg0)) { // lint:ok (asm compares as signed int)
+            Entity_GetBoneMatrix(arg0, (u8*)sBuf, idx);
             found = 1;
         } else {
             found = 0;

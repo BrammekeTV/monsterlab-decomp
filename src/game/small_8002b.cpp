@@ -36,7 +36,7 @@ void  Challenge_PlayChatter1(void);                                    // 0x8002
 void  Challenge_PlayChatter2(void);                                    // 0x80023160
 void  SkullPuzzle_Setup(u8* p);                                   // 0x80026C88
 void  SkullPuzzle_LayoutPieces(u8* p);                                   // 0x80027434
-u8*   fn_801B3308(void);                                    // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                    // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                            // 0x801B3310
 void* MemAllocCounted(s32 n);                                   // 0x801D40E0
 u8*   AudioListeners_Reset(u8* v);                                 // 0x80209814
@@ -144,14 +144,14 @@ void SkullPuzzle_UpdateFailure(u8* p) {
 
 // 0x80027A00
 // Ensures the voice handle exists, then on the first call (flag at +0x90) runs SkullPuzzle_Setup,
-// SkullPuzzle_LayoutPieces, and PtrListAddUnique on the list from fn_801B3308 and +0xCC, and sets the flag.
+// SkullPuzzle_LayoutPieces, and PtrListAddUnique on the list from MotionRecognizers_GetList and +0xCC, and sets the flag.
 // Finishes with Challenge_StartTimer using the constant lbl_805FCA24.
 void SkullPuzzle_Start(u8* p) {
     Challenge_PlayStartVoice();
     if (p[0x90] == 0) {
         SkullPuzzle_Setup(p);
         SkullPuzzle_LayoutPieces(p);
-        PtrListAddUnique(fn_801B3308(), p + 0xCC);
+        PtrListAddUnique(MotionRecognizers_GetList(), p + 0xCC);
         p[0x90] = 1;
     }
     Challenge_StartTimer(p, lbl_805FCA24);

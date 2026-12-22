@@ -4,7 +4,7 @@
 extern "C" {
 void* ObjAlloc(u32 size);                                       // 0x801D4414
 
-void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
+void  AttachLink_Init(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
 
 extern s32       lbl_805FB6B8;
 
@@ -14,7 +14,7 @@ extern "C" {
 
 // 0x801ED538
 // The reference word is read as a whole so the code does not depend on byte order.
-s32 fn_801ED538(u8* a3) {
+s32 NodeRef_GetHandle(u8* a3) {
     s32 result = lbl_805FB6B8;
     u32 w = NodeRefWord(a3);
     if (NodeRefIsId(w)) {
@@ -34,7 +34,7 @@ s32 fn_80058BE8(f32* a, f32* b) {
 }
 
 // 0x801B5510
-s32 fn_801B5510(u8* obj, u8* arg1, s32 arg2, f32* arg3, s32 arg4) {
+s32 Entity_AttachToBoneIndex(u8* obj, u8* arg1, s32 arg2, f32* arg3, s32 arg4) {
     typedef s32 (*Fn)(u8*, u8*, s32, f32*, s32);
     u8* item;
 
@@ -44,7 +44,7 @@ s32 fn_801B5510(u8* obj, u8* arg1, s32 arg2, f32* arg3, s32 arg4) {
     item = (u8*)ObjAlloc(0x2C);
     if (item != NULL) {
         *(u8*)(item + 0x1C) = (u8)arg4;
-        fn_801B7410(item, obj, arg1, arg2, arg3);
+        AttachLink_Init(item, obj, arg1, arg2, arg3);
         return 1;
     }
     return 0;
@@ -62,7 +62,7 @@ void fn_801B6AA4(u8* obj) {
 }
 
 // 0x801B7524
-void fn_801B7524(void* p) {
+void AttachLink_Unlink(void* p) {
     u8* obj = (u8*)p;
     u8* owner = *(u8**)(obj + 0x0);
     u8* list;

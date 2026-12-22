@@ -5,7 +5,7 @@
 extern "C" {
 void  fn_80169704(void* a, void* b);                            // 0x80169704
 void  Texture_FreeBlocks(void* p);                                     // 0x8015AAE8
-u32   fn_8015A58C(u8* p);                                       // 0x8015A58C
+u32   Image_GetDataSize(u8* p);                                       // 0x8015A58C
 void  SgList_Remove(void* p);                                     // 0x801731C8
 void  fn_80330E20(void* p);                                     // 0x80330E20
 void  UI_ComputeViewport(void* p);                                     // 0x8018A1FC
@@ -108,10 +108,10 @@ void TextureRelease(void* tex) {
 
 // 0x8018409C
 // Byte size of the record at p: the fixed 0x38-byte header plus the length of the name at +0x35
-// plus the size reported by fn_8015A58C for the sub-record at +4.
-u32 fn_8018409C(u8* p) {
+// plus the size reported by Image_GetDataSize for the sub-record at +4.
+u32 Texture_GetMemorySize(u8* p) {
     u32 n = (u32)strlen((const char*)(p + 0x35)) + 0x38;
-    return n + fn_8015A58C(p + 4);
+    return n + Image_GetDataSize(p + 4);
 }
 
 // 0x80184278

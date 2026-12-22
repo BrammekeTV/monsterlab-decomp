@@ -49,7 +49,7 @@ s32 GrowJuiceTentacle_AddVisibleEndComponent(u8* t, s32 a, u32 hash);           
 s32 GrowJuiceTentacle_AddVisibleComponent(u8* t, s32 a, s32 b, u32 hash);                  // 0x800AEF48
 void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
 void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
-s32 fn_800B964C(u8* obj);                                        // 0x800B964C
+s32 ArmWrestleLightBase_GetKind(u8* obj);                                        // 0x800B964C
 void ArmWrestleLightBase_PlaceAtAngle(u8* obj, f32 v);                                // 0x800B9654
 void ArmWrestleLightBase_SetEnabled(u8* obj, s32 v);                                // 0x800B991C
 void ArmWrestleLightBase_SetTurnSpeed(u8* obj, f32 v);                                // 0x800B9994

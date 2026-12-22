@@ -12,7 +12,7 @@ extern "C" {
 extern "C" {
 void   UILogDebugf(const char* fmt, ...);               // 0x8018D2B8 (debug log)
 
-u8*    fn_801B3308(void);                               // 0x801B3308
+u8*    MotionRecognizers_GetList(void);                               // 0x801B3308
 
 void   PtrListAddUnique(u8* p, u8* q);                       // 0x801B3310
 
@@ -251,7 +251,7 @@ void UIEngine_ShowCursor(u8* p, s32 show) {
     u8* vt = *(u8**)(cursor + 0x138);
     if (show != 0) {
         ((void (*)(u8*, s32)) * (void**)(vt + 0x2C))(cursor, 2);
-        if (fn_801B3308() != NULL) {
+        if (MotionRecognizers_GetList() != NULL) {
             if (*(u8**)(p + 0x78) == NULL) {
                 u8* obj = (u8*)MemAllocCounted(0xBC);
                 if (obj != NULL) {
@@ -261,12 +261,12 @@ void UIEngine_ShowCursor(u8* p, s32 show) {
                 *(f32*)(obj + 0xB0) = lbl_805FF87C;
                 *(f32*)(obj + 0xB4) = lbl_805FF89C;
             }
-            PtrListAddUnique(fn_801B3308(), *(u8**)(p + 0x78));
+            PtrListAddUnique(MotionRecognizers_GetList(), *(u8**)(p + 0x78));
         }
     } else {
         ((void (*)(u8*, s32)) * (void**)(vt + 0x30))(cursor, 2);
-        if (fn_801B3308() != NULL) {
-            PtrArray_Remove(fn_801B3308(), *(u8**)(p + 0x78));
+        if (MotionRecognizers_GetList() != NULL) {
+            PtrArray_Remove(MotionRecognizers_GetList(), *(u8**)(p + 0x78));
         }
     }
 }

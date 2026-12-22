@@ -105,11 +105,11 @@ void operator_delete(void* p);
 typedef void (*VFnObjS32)(u8*, s32);
 
 extern "C" {
-u8*    fn_8018C9DC(void* sets, s32 idx);                          // 0x8018C9DC
+u8*    ScreenSets_GetFont(void* sets, s32 idx);                          // 0x8018C9DC
 
 u8*    UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e);  // 0x8019578C
 
-s32    fn_80196E7C(u8* list, u8* font);                           // 0x80196E7C
+s32    FontList_SetCurrent(u8* list, u8* font);                           // 0x80196E7C
 
 s32    UIElement_ApplyBlendMode(void* obj);                                    // 0x8019B7D8
 
@@ -601,7 +601,7 @@ s32 UIText_Draw(u8* arg0) {
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0;
     UIElement_ApplyBlendMode(arg0);
-    fn_80196E7C((u8*)gFontList, fn_8018C9DC(gScreenSets, *(s32*)(arg0 + 0x15C)));
+    FontList_SetCurrent((u8*)gFontList, ScreenSets_GetFont(gScreenSets, *(s32*)(arg0 + 0x15C)));
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
 #define A(r, c) (*(f32*)(a + (r) * 0xC + (c) * 4))
@@ -1138,7 +1138,7 @@ s32 UIText_WordWrap(u8* el) {
             end = (u32)(cur - text) - 1;
             while (*cur == 0xA) cur++;
         }
-        u8* font = fn_8018C9DC(gScreenSets, *(s32*)(el + 0x15C));
+        u8* font = ScreenSets_GetFont(gScreenSets, *(s32*)(el + 0x15C));
         (*(TextMeasureFn*)(*(u8**)font + 0x10))(font, *(u8**)(el + 0x170), start, end, &w, &h, 1.0f);
         f32 scale = *(f32*)(el + 0x74);
         w = (f32)fabs(w * scale);
@@ -1146,7 +1146,7 @@ s32 UIText_WordWrap(u8* el) {
             u32 i = end - 1;
             for (;;) {
                 if (*(s8*)(*(u8**)(el + 0x170) + i) == 0x20) {
-                    font = fn_8018C9DC(gScreenSets, *(s32*)(el + 0x15C));
+                    font = ScreenSets_GetFont(gScreenSets, *(s32*)(el + 0x15C));
                     (*(TextMeasureFn*)(*(u8**)font + 0x10))(font, *(u8**)(el + 0x170), start, i, &w, &h, 1.0f);
                     w = (f32)fabs(w * scale);
                     f32 lim = (f32)*(s32*)(el + 0x160);
@@ -1164,7 +1164,7 @@ s32 UIText_WordWrap(u8* el) {
             u8* sp = *(u8**)(el + 0x170) + i;
             if (sp[1] == 0x20) sp[1] = 9;
             start = i;
-            font = fn_8018C9DC(gScreenSets, *(s32*)(el + 0x15C));
+            font = ScreenSets_GetFont(gScreenSets, *(s32*)(el + 0x15C));
             (*(TextMeasureFn*)(*(u8**)font + 0x10))(font, *(u8**)(el + 0x170), i, end, &w, &h, 1.0f);
             w = w * scale;
         }

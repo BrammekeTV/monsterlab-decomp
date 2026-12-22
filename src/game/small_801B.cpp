@@ -9,7 +9,7 @@ void  fn_80234418(void* p);                                     // 0x80234418
 void  NodePool_FreeBlocks(void* p);                                     // 0x801EB748
 void  ControllerAction_Construct(u8* a3, s32 a4);                              // 0x801B3430
 void  fn_801B3940(void* p);                                     // 0x801B3940
-void  fn_801B7524(void* p);                                     // 0x801B7524
+void  AttachLink_Unlink(void* p);                                     // 0x801B7524
 
 extern u8  lbl_80383B60[];      // 0x80383B60 (vtable)
 extern u8  lbl_80383C90[];      // 0x80383C90 (vtable)
@@ -216,10 +216,10 @@ void MemStats_Reset(void* p) {
 
 // 0x801B50B0
 // If the buffer pointer at +0xB4 of the second argument is set, frees it and returns TRUE.
-BOOL fn_801B50B0(void* unused, u8* obj) {
+BOOL Entity_Detach(void* unused, u8* obj) {
     void* q = *(void**)(obj + 0xb4);
     if (q == NULL) return 0;
-    fn_801B7524(q);
+    AttachLink_Unlink(q);
     BufferFree(q);
     return 1;
 }

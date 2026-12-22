@@ -35,8 +35,8 @@ void   PropPlayFx(void* prop, u32 key);                         // 0x801254F8
 
 s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
-u32    fn_8003F858(void);                                        // 0x8003F858
-s32    fn_8003F8D4(void);                                        // 0x8003F8D4
+u32    Battle_GetBossCameraAnim(void);                                        // 0x8003F858
+s32    Battle_IsBossFight(void);                                        // 0x8003F8D4
 
 void   CombatHud_ResetSelection(void);                                        // 0x80046F5C
 
@@ -148,10 +148,10 @@ void ShowSelectionHUD(void) {
         CharacterStartReaction(ch);
     }
 
-    if (fn_8003F8D4() != 0) {
-        PlayBossCameraAnimation(fn_8003F858());
+    if (Battle_IsBossFight() != 0) {
+        PlayBossCameraAnimation(Battle_GetBossCameraAnim());
     } else {
-        PlayCameraAnimation(fn_8003F858());
+        PlayCameraAnimation(Battle_GetBossCameraAnim());
     }
     SendNISSignal(0x10A8EECC);
     ((u8*)&gSelectionHudVisible)[0] = 1;

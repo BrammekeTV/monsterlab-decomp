@@ -39,7 +39,7 @@ extern "C" s32 fn_801AA78C(u8* a3) {
 }
 
 // 0x801B6E74
-extern "C" u8* fn_801B6E74(u8* a3) {
+extern "C" u8* Entity_GetName(u8* a3) {
     return a3 + 0x108;
 }
 

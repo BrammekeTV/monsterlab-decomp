@@ -49,7 +49,7 @@ s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
 extern u8* gLabBooksSections;
 u8* Task_GetById(u8* base, u16* id);      // 0x801E7424
 BOOL Task_IsValidId(u8* base, u16* id);     // 0x801E7460
-s32 fn_801E9678(void* list, void* handle);  // 0x801E9678
+s32 TaskList_RemoveHandle(void* list, void* handle);  // 0x801E9678
 u32 StringHash(const char* s);
 void* CharacterFind(s32 id);
 void* EventPost(s32 id, void* sender);
@@ -62,7 +62,7 @@ void* SaveSnapshot_Init(void* p);                // 0x8022ED60
 u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
 void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C
 void SaveManager_FillSaveBuffer(s32 v, u8* save);          // 0x80123954
-void fn_80142870(s32 a3);                  // 0x80142870
+void SysExit_SetEnabled(s32 a3);                  // 0x80142870
 s32 SaveManager_CheckBannerFile(void);                     // 0x80206DA4
 s32 NANDOpen(const char* name, u8* handle, s32 a);  // 0x80266BA4
 s32 fn_80265F80(u8* h, void* buf, u32 n);  // 0x80265F80
@@ -87,7 +87,7 @@ extern u8* lbl_805FAF78;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
 void SaveCountMonstersSaved(u8* save, s32 a);            // 0x80226C3C
-s32 fn_801DC430(s32 t);                      // 0x801DC430
+s32 ScriptType_GetWordCount(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4
 void* fn_801DA758(void* v);                  // 0x801DA758

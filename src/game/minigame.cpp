@@ -314,7 +314,7 @@ void CatchObject_Init(u8* p);                                          // 0x8003
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-u8* fn_801B3308(void);                                            // 0x801B3308
+u8* MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
@@ -1632,7 +1632,7 @@ void DiggingChallenge_BuildDirtDistances(u8* arg0) {
 u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         *(void**)(arg0 + 0x4) = lbl_80357408;
-        PtrArray_Remove(fn_801B3308(), arg0 + 0xCC);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xCC);
         lbl_805FAFB8 = 0;
         for (s32 i = 0; i < 0xF; i++) {
             u8* tex = *(u8**)(arg0 + 0x1F4 + i * 4);
@@ -2141,10 +2141,10 @@ u8* CatchMinigame_Init(u8* p) {
     }
     lbl_805FAFE0 = p;
     lbl_805FAFA0 = 0x48012811;
-    PtrListAddUnique(fn_801B3308(), p + 0x100);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x100);
     *(s32*)(p + 0x254) = 1;
     *(f32*)(p + 0x270) = 1.0f;
-    PtrListAddUnique(fn_801B3308(), p + 0x1BC);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x1BC);
     f32 hiA = lbl_805FC5E8[1];
     *(f32*)(p + 0xF58) = lbl_805FC5E8[0] + (hiA - lbl_805FC5E8[0]) * (2.3283064e-10f * (f32)RandomU32());
     f32 hiB = lbl_805FC5F0[1];
@@ -2180,8 +2180,8 @@ u8* CatchMinigame_Init(u8* p) {
 u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_803579D8;
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x100);
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x1BC);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x100);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1BC);
         s32 h = *(s32*)(arg0 + 0xF78);
         if (h > 0) {
             SoundVoiceHandle_Release(h);
@@ -4566,8 +4566,8 @@ u8* BrainToss_Delete(u8* p, s32 del) {
     s32 i;
     if (p == NULL) return p;
     *(void**)(p + 0x4) = lbl_8035AFD0;
-    if (PtrListContains(fn_801B3308(), p + 0xC8)) {
-        PtrArray_Remove(fn_801B3308(), p + 0xC8);
+    if (PtrListContains(MotionRecognizers_GetList(), p + 0xC8)) {
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0xC8);
     }
     if (*(void**)(p + 0x2A8) != NULL) {
         u8* o = *(u8**)(p + 0x2A8);
@@ -4604,7 +4604,7 @@ u8* BrainToss_Delete(u8* p, s32 del) {
         }
     }
 
-    PtrArray_Remove(fn_801B3308(), p + 0xC8);
+    PtrArray_Remove(MotionRecognizers_GetList(), p + 0xC8);
     EnsureVoiceHandle();
     fn_8020B1D4(gVoiceSfxHandle, 0);
     ThrowRecognizer_Delete(p + 0xC8, -1);
@@ -4864,7 +4864,7 @@ void BrainToss_ResetGame(u8* arg0) {
         }
     }
 
-    PtrArray_Remove(fn_801B3308(), arg0 + 0xC8);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xC8);
     EnsureVoiceHandle();
     fn_8020B1D4(gVoiceSfxHandle, 0);
     BrainToss_Init(arg0);

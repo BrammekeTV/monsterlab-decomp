@@ -14,7 +14,7 @@ extern u8  lbl_805FB618;     // 0x805FB618 (enable flag)
 
 // 0x80178E9C
 // Maps an id (0, 1, 0x300..0x308, 0x8001..0x8004) to a dense index 0..14; 0 for unknown ids.
-s32 fn_80178E9C(s32 id) {
+s32 BlendFactor_FromGlEnum(s32 id) {
     s32 r = 0;
     switch (id) {
     case 0x0:    r = 0;   break;

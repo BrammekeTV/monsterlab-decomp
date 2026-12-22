@@ -128,7 +128,7 @@ void  Vec2Array_Delete(u8* p, s32 del);                              // 0x800310
 
 void  fn_8032F358(void* obj, void* cb);                         // 0x8032F358
 
-u8*   fn_801B3308(void);                                        // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                        // 0x801B3308
 
 void  PtrArray_Remove(u8* p, u8* key);                              // 0x801B3378
 
@@ -964,7 +964,7 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
     *(s32*)(arg0 + 0x5B0) = 0;
     *(s32*)(arg0 + 0x5B4) = 0;
     *(f32*)(arg0 + 0x5B8) = lbl_805FCB40;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x4D8);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x4D8);
 
     // Direction (0,-1,0) built from integer constants, then normalised.
     f32 vx = (f32)0;
@@ -986,7 +986,7 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
         dir[2] = vz * r;
     }
     fn_801F903C(arg0 + 0x54, dir, lbl_805FCB58);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x54);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x54);
 
     set = (u8*)ScreenSetsCurrent(gScreenSets);
     *(void**)(arg0 + 0x48) = ScreenSetFindElement(set, StringHash("hand"));
@@ -1030,8 +1030,8 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
 u8* BugCatchHand_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(s32*)(p + 0x48) = 0;
-        PtrArray_Remove(fn_801B3308(), p + 0x4D8);
-        PtrArray_Remove(fn_801B3308(), p + 0x54);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x4D8);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x54);
         ScreenspacePositionDetector_Delete(p + 0x4D8, -1);
         AxialDirectionSpikeRecognizer_Delete(p + 0x54, -1);
         if (del > 0) operator_delete(p);

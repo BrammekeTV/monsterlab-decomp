@@ -20,7 +20,7 @@ void operator_delete(void* p);                             // 0x801D426C
 
 s32    WorldGetPhase(void* world);                                     // 0x800D83A8
 
-BOOL   fn_8004D170(void* chr);
+BOOL   Character_IsControlLocked(void* chr);
 }
 
 extern u8           gGame[];
@@ -83,11 +83,11 @@ void SpawnTableDestroy(void) {
 
 // 0x800D6E90
 // Per-frame tick of the timed entries (0x28 bytes each, count at +0x320) while the world phase
-// is 2 and the current character is not in the state tested by fn_8004D170: active entries
+// is 2 and the current character is not in the state tested by Character_IsControlLocked: active entries
 // (flag byte +0x20 set, word +0x24 zero) count down the float at +0x14 and, on reaching zero,
 // are handled by SpawnTableSpawnMonster (when +0x1C is -1 and +0x18 is not) or SpawnTableDropCoffin.
 void SpawnTableUpdate(u8* self, f32 dt) {
-    if (fn_8004D170(*(void**)(gGame + 0xD614))) return;
+    if (Character_IsControlLocked(*(void**)(gGame + 0xD614))) return;
     if (WorldGetPhase(gGame + 0xD5F0) != 2) return;
     u8* e = self;
     for (s32 i = 0; i < *(s32*)(self + 0x320); i++, e += 0x28) {

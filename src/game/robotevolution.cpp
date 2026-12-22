@@ -180,7 +180,7 @@ void fn_801F8FA0(u8* p, f32 v);          // 0x801F8FA0
 
 void MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);   // 0x801F8628
 
-u8* fn_801B3308(void);                  // 0x801B3308
+u8* MotionRecognizers_GetList(void);                  // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);         // 0x801B3310
 
@@ -332,7 +332,7 @@ void RobotEvolution_Init(u8* arg0) {
     s8 flags[3] = {0, -1, 0};
     MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x35C, flags, 1);
     *(s32*)(arg0 + 0x3F4) = 0;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x35C);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x35C);
 }
 
 // 0x8008F1F8
@@ -437,7 +437,7 @@ void RobotEvolution_ResetHud(u8* arg0) {
 // (+0x1F8, +0xA8, +0x180 arrays), restores the owner +0xB0 float, drops the texture at
 // +0x358 and clears the state fields.
 void RobotEvolution_Clear(u8* arg0) {
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x35C);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x35C);
     for (s32 i = 0; i < 3; i++) {
         *(s32*)(arg0 + 0x98 + i * 4) = 0;
         RobotEvolutionDoor_Reset(arg0 + 0x1F8 + i * 0x14);

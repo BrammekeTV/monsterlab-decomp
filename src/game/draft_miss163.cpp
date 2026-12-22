@@ -20,7 +20,7 @@ void  fn_8014474C(u8* src, f32* out);                          // 0x8014474C
 
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);            // 0x80145F9C
 
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
 
 extern u32 gRngMag01[];          // 0x805FA0F0 (MT19937 mag01 table)
 
@@ -84,7 +84,7 @@ static void LinkSyncEntity(u8* a) {
 // bone matrix, and +0x20 added when mode byte +0x1D is 1) and, when +0x1D is 0, the rotation
 // (optionally slerped towards the bone rotation when +0x1C is set), then marks the target's
 // transform dirty and syncs it.
-void fn_801B75AC(void* sp) {
+void AttachLink_UpdateChild(void* sp) {
     u8* a = (u8*)sp;
     u8* dstEnt = *(u8**)(a + 4);
     if (dstEnt == NULL) return;
@@ -95,7 +95,7 @@ void fn_801B75AC(void* sp) {
         f32 m[12];
         f32 q[4];
         f32 qa[4];
-        fn_801B55F4(srcEnt, (u8*)m, bone);
+        Entity_GetBoneMatrix(srcEnt, (u8*)m, bone);
         Mat3_Orthonormalize(m);
         fn_8014474C((u8*)m, q);
         u8* dq = *(u8**)(*(u8**)(a + 4) + 4);

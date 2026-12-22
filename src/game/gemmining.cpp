@@ -40,7 +40,7 @@ extern f32 lbl_805FCD90;            // 0x805FCD90 (float constant, 0.5)
 
 extern f32 lbl_805FCD9C;            // 0x805FCD9C (float constant)
 
-u8*   fn_801B3308(void);                                                // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                                // 0x801B3308
 
 void  PtrArray_Remove(u8* p, u8* key);                                      // 0x801B3378
 
@@ -457,8 +457,8 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(f32*)(arg0 + 0x19C) = 0.00001f;
     fn_801F8FA0(arg0 + 0x108, 0.0000001f);
     fn_801F8F34(arg0 + 0x108, 0.000001f);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x4C);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x108);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x4C);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x108);
     *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x20) + 2.0f;
     *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x24) + 2.0f;
     *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x28) - 2.0f;
@@ -482,8 +482,8 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
 // ScreenspacePositionDetector_Delete/DirectionalSpikeRecognizer_Delete, clears the state words, and frees the object when del > 0. Returns the object.
 void* Pickaxe_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x4C);
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x108);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x4C);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x108);
         *(s32*)(arg0 + 0x18) = 0;
         *(s32*)(arg0 + 0x0) = 0;
         *(s32*)(arg0 + 0xC) = 0;

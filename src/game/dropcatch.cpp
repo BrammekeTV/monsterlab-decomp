@@ -23,7 +23,7 @@ int SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 
-u8* fn_801B3308(void);                                          // 0x801B3308
+u8* MotionRecognizers_GetList(void);                                          // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 
@@ -306,7 +306,7 @@ void DropCatch_Setup(u8* p) {
     *(f32*)(p + 0x144) = 1.0f;
     *(s32*)(p + 0x128) = 0;
     if (*(u8*)(p + 0x644) == 0) {
-        PtrListAddUnique(fn_801B3308(), p + 0x90);
+        PtrListAddUnique(MotionRecognizers_GetList(), p + 0x90);
         *(u8*)(p + 0x644) = 1;
     }
     *(u8*)(p + 0x168) = 0;
@@ -376,7 +376,7 @@ u8 * DropCatch_Delete(u8 * p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80357E80;
         if (*(u8*)(p + 0x644) != 0) {
-            PtrArray_Remove(fn_801B3308(), p + 0x90);
+            PtrArray_Remove(MotionRecognizers_GetList(), p + 0x90);
             *(u8*)(p + 0x644) = 0;
         }
         ShakeRecognizer_Delete(p + 0x90, -1);

@@ -7,7 +7,7 @@ extern "C" {
 // 0x801CE944
 // Scales the 0x10C..0x138 float block by 1/256 and sets +0x1E4 to the longest of the three
 // vectors there plus the length of the vector at +0x8C.
-void fn_801CE944(u8* arg0) {
+void ParticleDef_Prepare(u8* arg0) {
     f32 k = 0.00390625f;
     f32 x0, y0, z0;
     f32 len0 = 0.0f;

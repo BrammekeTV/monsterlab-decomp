@@ -52,7 +52,7 @@ void   ReactorLeak_SetLeakEffect(u8* obj, s32 mode);                            
 
 void   ReactorLightSetLevelColour(u8* p, s32 b);                                     // 0x800988F0
 
-u8*    fn_801B3308(void);                                             // 0x801B3308
+u8*    MotionRecognizers_GetList(void);                                             // 0x801B3308
 
 void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
 
@@ -348,11 +348,11 @@ void ReactorLeak_Init(u8* self) {
     *(f32*)(self + 0x374) = -1.0f;
     *(s32*)(self + 0x278) = 1;
     *(f32*)(self + 0x274) = 0.25f;
-    PtrListAddUnique(fn_801B3308(), self + 0x1E0);
+    PtrListAddUnique(MotionRecognizers_GetList(), self + 0x1E0);
     Vec3 fwd = Vec3Normalized(Vec3{ 0.0f, 0.0f, -1.0f });
     Vec3 up = Vec3Normalized(Vec3{ 0.0f, -1.0f, 0.0f });
     PlanarTiltDetector_SetBasis(self + 0x294, &fwd.x, &up.x);
-    PtrListAddUnique(fn_801B3308(), self + 0x294);
+    PtrListAddUnique(MotionRecognizers_GetList(), self + 0x294);
     EnsureVoiceHandle();
     AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
     *(s32*)(self + 0x380) = -1;
@@ -527,9 +527,9 @@ void ReactorLeak_Clear(u8* arg0) {
     *(void**)(arg0 + 0x1DC) = NULL;
     *(f32*)(arg0 + 0x36C) = lbl_805FDB28;
     *(u8*)(arg0 + 0x370) = 0;
-    u8* a = fn_801B3308();
+    u8* a = MotionRecognizers_GetList();
     PtrArray_Remove(a, arg0 + 0x294);
-    u8* b = fn_801B3308();
+    u8* b = MotionRecognizers_GetList();
     PtrArray_Remove(b, arg0 + 0x1E0);
     StopExperimentSound(NULL, 0x10461444U);
     StopExperimentSound(NULL, 0x29CB2881U);

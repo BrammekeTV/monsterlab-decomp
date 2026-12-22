@@ -352,9 +352,9 @@ static const u32 kHudSetTag = 0x1B66AC94u;  // value at +0 of the combat HUD scr
 extern "C" {
 void* fn_8003F7DC(void);                                    // 0x8003F7DC: (value is an id, not a pointer)
 
-u32   fn_8003F858(void);                                    // 0x8003F858
+u32   Battle_GetBossCameraAnim(void);                                    // 0x8003F858
 
-s32   fn_8003F8D4(void);                                    // 0x8003F8D4
+s32   Battle_IsBossFight(void);                                    // 0x8003F8D4
 
 u8*   FighterFromStats(u8* stats);                          // 0x80213F8C
 
@@ -891,7 +891,7 @@ void UpdateCombatHUD(f32 a0) {
             }
         }
     }
-    if (fn_8003F8D4() != 0 && *(s32*)(gBattleScene + 0x4F4) == 1) {
+    if (Battle_IsBossFight() != 0 && *(s32*)(gBattleScene + 0x4F4) == 1) {
         u8* cam = *(u8**)(gBattleScene + 0x4D4);
         u8* shot = (*(ObjGetFn*)(*(u8**)cam + 0x10))(cam);
         gBattleMirrorX = 1;
@@ -899,7 +899,7 @@ void UpdateCombatHUD(f32 a0) {
             gBattleMirrorY = 1;
             return;
         }
-        if (*(u32*)(shot + 0xEC) == fn_8003F858()) {
+        if (*(u32*)(shot + 0xEC) == Battle_GetBossCameraAnim()) {
             gBattleMirrorY = 0;
             gBattleMirrorX = 0;
         }
@@ -1392,7 +1392,7 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
 }
 
 // 0x80049364
-extern "C" u32 fn_80049364(void) { return gSelectionHudVisible; }
+extern "C" u32 SelectionHud_IsVisible(void) { return gSelectionHudVisible; }
 
 // 0x8004936C
 extern "C" u32 fn_8004936C(void) { return lbl_805F865D; }
@@ -1950,7 +1950,7 @@ extern u8 lbl_803C5200[];  // 0x803C5200 (3-float record)
 
 extern f32 lbl_805FD1A4;  // 0x805FD1A4
 
-u8*      fn_801B3308(void);
+u8*      MotionRecognizers_GetList(void);
 
 void     PtrArray_Remove(u8* p, u8* key);
 
@@ -1978,7 +1978,7 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     }
     if (*(u8*)(arg0 + 0xD8) != 0) {
         *(u8*)(arg0 + 0x44) = 1;
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x48);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x48);
         u8* r = (u8*)DebugRecord_Alloc(3);
         if (r != NULL) {
             *(s32*)(r + 0x4) = fn_80220A2C();
@@ -1992,7 +1992,7 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     f32 cd = *(f32*)(arg0 + 0x4CC);
     if (!(cd >= lbl_805FD194)) {
         *(u8*)(arg0 + 0x44) = 1;
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x48);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x48);
         u8* r = (u8*)DebugRecord_Alloc(3);
         if (r != NULL) {
             *(s32*)(r + 0x4) = fn_80220A2C();

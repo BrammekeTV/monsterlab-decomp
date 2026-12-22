@@ -67,9 +67,9 @@ void  TrackPiece_Activate(u8* p);                                               
 
 void  TrackPiece_Deactivate(u8* p);                                                     // 0x800C1D44
 
-BOOL  fn_801B50B0(void* unused, u8* obj);                                     // 0x801B50B0
+BOOL  Entity_Detach(void* unused, u8* obj);                                     // 0x801B50B0
 
-s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);          // 0x801B5338
+s32   Entity_AttachToBone(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);          // 0x801B5338
 
 void  AttachedEffects_Update(u8* a, u8* b);                                              // 0x801EC080
 
@@ -828,7 +828,7 @@ void SawTrack_BindPath(u8* arg0) {
         vec[2] = lbl_805FDE90;
         vec[1] = lbl_805FDE90;
         vec[0] = lbl_805FDE90;
-        fn_801B5338(arg0, *(u8**)(arg0 + 0x2A4), 0x206114EFu, vec, 0);
+        Entity_AttachToBone(arg0, *(u8**)(arg0 + 0x2A4), 0x206114EFu, vec, 0);
         SawPath_PlaceAt(*(u8**)(arg0 + 0x2A4), arg0);
     }
     CastleSaw_TreeEqualRange(out, lbl_805FB164, &lbl_805F8B38);
@@ -853,7 +853,7 @@ void SawTrack_ReleasePath(u8* arg0) {
     }
     u8* obj = *(u8**)(arg0 + 0x2A4);
     if (obj != NULL) {
-        fn_801B50B0(arg0, obj);
+        Entity_Detach(arg0, obj);
         SawPath_ReleaseObstacles(*(u8**)(arg0 + 0x2A4));
     }
     TrackPiece_Deactivate(arg0);

@@ -36,7 +36,7 @@ extern "C" s32 fn_8015DE74(s32 a3, u8* a4, u8* a5, u8* a6) {
 
 // Field at +0xCC of entry a4 - 1 of the pointer table at +0x14 (0 for a4 == 0).
 // 0x8018C9DC
-extern "C" u8* fn_8018C9DC(u8* a3, s32 a4) {
+extern "C" u8* ScreenSets_GetFont(u8* a3, s32 a4) {
     if (a4 != 0) return *(u8**)(*(u8**)(a3 + (a4 - 1) * 4 + 0x14) + 0xCC);
     return 0;
 }

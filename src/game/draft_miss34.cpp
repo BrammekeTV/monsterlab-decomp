@@ -8,19 +8,19 @@ extern "C" {
 
 extern "C" {
 
-u8*   fn_801B6E74(u8* a3);                                          // 0x801B6E74
+u8*   Entity_GetName(u8* a3);                                          // 0x801B6E74
 }
 
 extern "C" {
 
 // 0x801DDEDC
-// Debug print helper: runs fn_801B6E74 on each non-null pointer argument.
+// Debug print helper: runs Entity_GetName on each non-null pointer argument.
 void Print_v_E_E_i_f(void* a0, void* a1, s32 a2, f32 a3) {
     if (a0 != NULL) {
-        fn_801B6E74((u8*)a0);
+        Entity_GetName((u8*)a0);
     }
     if (a1 != NULL) {
-        fn_801B6E74((u8*)a1);
+        Entity_GetName((u8*)a1);
     }
 }
 

@@ -149,9 +149,9 @@ s32    fn_8001B094(u8* hud);                                              // 0x8
 
 u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8001B044
 
-void   fn_8001B128(void* hud);                                            // 0x8001B128
+void   Hud_PushConversation(void* hud);                                            // 0x8001B128
 
-void   fn_8001B164(u8* hud);                                              // 0x8001B164
+void   Hud_PopConversation(u8* hud);                                              // 0x8001B164
 
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 
@@ -202,7 +202,7 @@ void ConversationHud_Tick(u8* arg0) {
             }
             if (fn_8001B044(*(u8**)(arg0 + 0x44), (u32)conv) != 0) {
                 HudShowConversation(*(u8**)(arg0 + 0x44), *(s32*)(arg0 + 0x30));
-                fn_8001B128(*(u8**)(arg0 + 0x44));
+                Hud_PushConversation(*(u8**)(arg0 + 0x44));
             }
         }
     }
@@ -222,10 +222,10 @@ void ConversationHud_ShowQuestGiver(u8* arg0) {
             s32 saved = fn_8001B094(*(u8**)(arg0 + 0x44));
             u8 flag = *(u8*)(hud + 0x430);
             HudShowConversation(hud, (s32)hash);
-            fn_8001B128(*(u8**)(arg0 + 0x44));
+            Hud_PushConversation(*(u8**)(arg0 + 0x44));
             HudUpdateScreens(*(void**)(*(u8**)(arg0 + 0x44) + 0x434), 1.0f);
             *(u8*)(*(u8**)(arg0 + 0x44) + 0x430) = 1;
-            fn_8001B164(*(u8**)(arg0 + 0x44));
+            Hud_PopConversation(*(u8**)(arg0 + 0x44));
             if (saved != 0) {
                 fn_8001B09C(*(u8**)(arg0 + 0x44), saved);
             }

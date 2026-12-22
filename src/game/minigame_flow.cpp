@@ -261,7 +261,7 @@ void HudShowConversation(void* hud, s32 conversation) {
 
 // 0x8001B128
 // Pushes the current conversation slot onto the list at hud+4 (indexed by count at +0), clears the current slot and bumps the count.
-void fn_8001B128(void* hud) {
+void Hud_PushConversation(void* hud) {
     u8* h = (u8*)hud;
     u8* x = *(u8**)(h + 0x24);
     s32 idx = *(s32*)h;

@@ -294,9 +294,9 @@ f32   Vec3LengthSqOf(const Vec3* v);                                  // 0x80054
 
 Vec3  Vec3PerpendicularRescaled(const f32* a, const f32* b);                        // 0x80124610
 
-void  fn_8001B128(void* hud);                                         // 0x8001B128
+void  Hud_PushConversation(void* hud);                                         // 0x8001B128
 
-void  fn_8001B164(u8* hud);                                           // 0x8001B164
+void  Hud_PopConversation(u8* hud);                                           // 0x8001B164
 
 void  fn_80052638(void);                                           // 0x80052638
 
@@ -334,7 +334,7 @@ u32    fn_80054A88(u8* c);                                             // 0x8005
 
 void  fn_80054AB4(u8* obj, f32* a, f32* b, s32 c, s32 d);             // 0x80054AB4
 
-void  fn_80054AC0(u8* obj, const Vec3* v);                            // 0x80054AC0
+void  ParticleEffect_SetPosition(u8* obj, const Vec3* v);                            // 0x80054AC0
 
 void  fn_80054B38(u8* flags, s32 mask);                               // 0x80054B38
 
@@ -348,7 +348,7 @@ void  CharacterUpdateEffectTimer(u8* c);                                        
 
 void  AnimActor_Update(u8* obj, f32 t);                                    // 0x8018A948
 
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 
 void  fn_801B6F34(u8* p);                                             // 0x801B6F34
 
@@ -457,7 +457,7 @@ void   operator_delete(void* p);                                      // 0x801D4
 extern f32 lbl_805FD240;          // float constant
 
 extern "C" {
-BOOL  fn_801B50B0(void* unused, u8* obj);           // 0x801B50B0
+BOOL  Entity_Detach(void* unused, u8* obj);           // 0x801B50B0
 
 void  fn_8001AFB4(u8* p, s32 a);                                              // 0x8001AFB4
 
@@ -469,7 +469,7 @@ void Entity_Teardown(u8* p);                                                    
 
 void AttachedEffects_Update(u8* a, u8* b);                                              // 0x801EC080
 
-s32 fn_801ED538(u8* p);                                                      // 0x801ED538
+s32 NodeRef_GetHandle(u8* p);                                                      // 0x801ED538
 
 void fn_801ED554(u8* out, u8* color);                                        // 0x801ED554
 
@@ -481,9 +481,9 @@ void* SpawnHelper(void* owner, void* arg);                              // 0x800
 
 s32   TextIdFromHash(u32 hash);                                         // 0x80120D34: -1 if unknown
 
-s32   fn_8004EDA0(u8* a, u8* b);                                        // 0x8004EDA0
+s32   Entity_HasChild(u8* a, u8* b);                                        // 0x8004EDA0
 
-s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);    // 0x801B5338
+s32   Entity_AttachToBone(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);    // 0x801B5338
 
 void  fn_801ED624(u8* out, u8* src);                                    // 0x801ED624
 
@@ -607,7 +607,7 @@ extern "C++" u8 gFlag805FB948;                                    // 0x805FB948
 
 typedef void (*VCallFn)(void*, s32);
 
-extern "C++" u8* fn_801B55A8(u8* ent);   // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
+extern "C++" u8* Entity_GetBoneCount(u8* ent);   // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 extern "C" {
 s32  GameEntity_Activate(u8* obj, s32 a);                                  // 0x80062EA8
@@ -941,8 +941,8 @@ void Character_Reset(u8* arg0, s32 arg1, s32 arg2) {
 
 // 0x8004B938
 // For each of the 5 fighters (+0xC50 table) and each other fighter j, registers a zero-vector
-// relation between their parts via fn_801B5338 unless fn_8004EDA0 reports one already exists.
-void fn_8004B938(u8* p) {
+// relation between their parts via Entity_AttachToBone unless Entity_HasChild reports one already exists.
+void Character_AttachLimbs(u8* p) {
     f32 zero = 0.0f;
     for (s32 i = 0; i < 5; i++) {
         u8* fi = *(u8**)(p + 0xc50 + i * 4);
@@ -956,22 +956,22 @@ void fn_8004B938(u8* p) {
             if (fj == NULL) continue;
             u8* partB = *(u8**)(*(u8**)(fj + 4) + 0x20);
             if (partB != NULL) partB -= 0x264;
-            if (fn_8004EDA0(partA, partB) == 0) {
+            if (Entity_HasChild(partA, partB) == 0) {
                 f32 v[3];
                 v[2] = zero;
                 v[1] = zero;
                 v[0] = zero;
                 const char* name = (*(const char*(**)(u8*, s32))(*(u8**)fj + 0xc))(fj, j);
-                fn_801B5338(partA, partB, StringHash(name), v, 0);
+                Entity_AttachToBone(partA, partB, StringHash(name), v, 0);
             }
         }
     }
 }
 
 // 0x8004BA50
-// For each of the five slots at +0xC50, walks its list (vtable slot 0xCC) and calls fn_801B50B0 for every
+// For each of the five slots at +0xC50, walks its list (vtable slot 0xCC) and calls Entity_Detach for every
 // other slot's entry, passing the entry's owner object (offset 0x20 of its +0x4 block, rebased by -0x264).
-void fn_8004BA50(u8* arg0) {
+void Character_DetachLimbs(u8* arg0) {
     for (s32 i = 0; i < 5; i++) {
         u8* obj = *(u8**)(arg0 + 0xC50 + i * 4);
         if (obj != NULL) {
@@ -984,7 +984,7 @@ void fn_8004BA50(u8* arg0) {
                         if (owner != NULL) {
                             owner -= 0x264;
                         }
-                        fn_801B50B0(obj, owner);
+                        Entity_Detach(obj, owner);
                     }
                 }
             }
@@ -1233,7 +1233,7 @@ void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
     s32 var_r28 = -1;
     s32 cf = *(s32*)(*(u8**)(arg0 + 4) + 0x20);
     if ((cf & 1) || (cf & 2)) {
-        fn_8004BA50(arg0);
+        Character_DetachLimbs(arg0);
         u8* slot = arg0 + arg1 * 4;
         u8* old = *(u8**)(slot + 0xC50);
         if (old != NULL) {
@@ -1323,7 +1323,7 @@ void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
         *(u32*)(st + 0x20) = *(u32*)(st + 0x20) & ~1u;
     }
     s32 cf3 = *(s32*)(*(u8**)(arg0 + 4) + 0x20);
-    if ((cf3 & 1) || (cf3 & 2)) fn_8004B938(arg0);
+    if ((cf3 & 1) || (cf3 & 2)) Character_AttachLimbs(arg0);
 }
 
 // 0x8004D1A0
@@ -1806,7 +1806,7 @@ void CharacterFireSlotTriggers(u8* arg0, s32 arg1, void* arg2) {
 }
 
 // 0x80053ACC
-extern "C" u32 fn_80053ACC(u8* a3, s32 a4) {
+extern "C" u32 Entity_TestFlags(u8* a3, s32 a4) {
     u8* sub = *(u8**)(a3 + 0x4);
     return (*(u32*)(sub + 0x20) & (u32)a4) != 0;
 }
@@ -1863,9 +1863,9 @@ void CharacterBase_Update(u8* c, f32 dt) {
         }
     }
 
-    if (fn_80053ACC(c, 1) == 0) return;
+    if (Entity_TestFlags(c, 1) == 0) return;
 
-    if (fn_80053ACC(c, 0x04000000) == 0) {
+    if (Entity_TestFlags(c, 0x04000000) == 0) {
         // Smooth the node's velocity (+0x770) from its displacement since the last frame (+0x74C).
         f32 ten[1], tenth[1], one[1], nine[1];
         Vec3 delta, scaled, sum, vel;
@@ -1925,7 +1925,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
     u8* def = *(u8**)(c + 0x9C);
     AnimActor_Update(*(u8**)(c + 0xA0), step);
 
-    if (fn_80053ACC(c, 0x04000000) == 0) {
+    if (Entity_TestFlags(c, 0x04000000) == 0) {
         // Build the root-motion movement vector at +0x810.
         Vec3 v, zero1, zero2;
         v = *(Vec3*)(*(u8**)(c + 0xA0) + 0xC0);
@@ -1966,7 +1966,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
         CharacterUpdateTargetRange(c);
         CharacterPlayListedSounds(c);
         CharacterUpdateEffectTimer(c);
-        if (fn_80053ACC(c, 1) != 0) {
+        if (Entity_TestFlags(c, 1) != 0) {
             if (fn_80054A68(c) != 0) {
                 CharacterResetGroundState(c, *(s32*)(c + 0x790), 0);
                 fn_800531BC(c, 0);
@@ -1976,9 +1976,9 @@ void CharacterBase_Update(u8* c, f32 dt) {
     }
 
     if (fn_80054A74(c + 0x170) != 0) {
-        fn_8001B128(c + 0x170);
+        Hud_PushConversation(c + 0x170);
     } else if (fn_80054A88(c + 0x170) != 0) {
-        fn_8001B164(c + 0x170);
+        Hud_PopConversation(c + 0x170);
     }
     Entity_Dynamic_Update(c, step, 0);
 
@@ -1988,7 +1988,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
     f32 speedSq = 0.0f;
     if (step != 0.0f) speedSq = Vec3LengthSqOf(&moved) / (step * step);
 
-    if (speedSq > 169.0f || fn_80053ACC(c, 0x10) != 0) {
+    if (speedSq > 169.0f || Entity_TestFlags(c, 0x10) != 0) {
         u8 mtx[0x30];
         Vec3 p0, p1;
         fn_800526D0(mtx);
@@ -1998,7 +1998,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
         for (s32 i = 0; i < n; i++) {
             u8** slot = (u8**)(c + 0x81C + i * 4);
             if (*slot == NULL) {
-                if (fn_80053ACC(c, 0x10) != 0) {
+                if (Entity_TestFlags(c, 0x10) != 0) {
                     if ((u32)(intptr_t)fn_80053BF0(**(u8***)(c + 0xA4)) == 0xF9032909u ||
                         (u32)(intptr_t)fn_80053BF0(**(u8***)(c + 0xA4)) == 0xF9561854u) {
                         s32 key = *(s32*)(c + 0x82C);
@@ -2017,9 +2017,9 @@ void CharacterBase_Update(u8* c, f32 dt) {
         for (s32 i = 0; i < *(s32*)(def + 0x114); i++) {
             u8* fx = *(u8**)(c + 0x81C + i * 4);
             if (fx != NULL) {
-                fn_801B55F4(c, mtx, *(s32*)(def + i * 0x14 + 0xC8));
+                Entity_GetBoneMatrix(c, mtx, *(s32*)(def + i * 0x14 + 0xC8));
                 Vec3Copy(&p0, (Vec3*)fn_800526D4(mtx));
-                fn_801B55F4(c, mtx, *(s32*)(def + i * 0x14 + 0xD0));
+                Entity_GetBoneMatrix(c, mtx, *(s32*)(def + i * 0x14 + 0xD0));
                 Vec3Copy(&p1, (Vec3*)fn_800526D4(mtx));
                 fn_80054AB4(fx, (f32*)&p0, (f32*)&p1, 0, 0);
             }
@@ -2047,7 +2047,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
     if (*(u8**)(c + 0x15C) != NULL) {
         Vec3 off;
         Vec3Add(&off, (const Vec3*)*(u8**)(c + 4), (const Vec3*)(c + 0x160));
-        fn_80054AC0(*(u8**)(c + 0x15C), &off);
+        ParticleEffect_SetPosition(*(u8**)(c + 0x15C), &off);
     }
     fn_80054B38(c + 0x838, 0x10);
 }
@@ -4532,8 +4532,8 @@ void AiCharacter_UpdateLocatorEffect(u8* arg0) {
     s32 idx = (flags & 1) ? *(u8*)(arg0 + 0xC2A) : -1;
     s32 have;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(arg0)) {
-            fn_801B55F4(arg0, (u8*)loc, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(arg0)) {
+            Entity_GetBoneMatrix(arg0, (u8*)loc, idx);
             have = 1;
         } else {
             have = 0;
@@ -4903,7 +4903,7 @@ s32 AiCharacterWithinAngleOfTarget(u8* p, f32 deg) {
 
 // 0x80061770
 s32 AiCharacterWithinJumpRange(u8* arg0) {
-    s32 handle = fn_801ED538(arg0 + 0xBD0);
+    s32 handle = NodeRef_GetHandle(arg0 + 0xBD0);
     u8* anim = (u8*)EntityHandle_Resolve(&handle, 0);
     u8* pt = fn_801C668C(arg0 + (*(s32*)(arg0 + 0xBCC)) * 4 + 0xBBC);
     if (anim != NULL && pt != NULL) {
@@ -4978,7 +4978,7 @@ void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
     col[0] = 0xFF;
     col[1] = 0;
     *(u16*)(col + 2) = 0;
-    u32 key = fn_801ED538(target);
+    u32 key = NodeRef_GetHandle(target);
     u8* obj = (u8*)EntityHandle_Resolve(&key, 0);
     if (obj != NULL && (*(u32*)(*(u8**)(obj + 4) + 0x1c) & 0x100)) {
         u8 t[4];
@@ -5495,15 +5495,15 @@ extern "C" void CollisionPrimitive_LineSeg_ConstructEmpty(u8* a3) {
 extern "C" void CharacterSetFallTimer(u8* a3, f32 f1) { *(f32*)(a3 + 0x7D8) = f1; }
 
 extern "C" {
-void    fn_8004BA50(u8* chr);                                   // 0x8004BA50
+void    Character_DetachLimbs(u8* chr);                                   // 0x8004BA50
 
 s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
 
-u8*     fn_801B3308(void);                                      // 0x801B3308
+u8*     MotionRecognizers_GetList(void);                                      // 0x801B3308
 
 void    PtrArray_Remove(u8* p, u8* key);                            // 0x801B3378
 
-void fn_8004B938(u8* chr);
+void Character_AttachLimbs(u8* chr);
 
 void Entity_Enemy_Activate(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
 }
@@ -5546,15 +5546,15 @@ void Character_Activate(u8* arg0, s32 arg1) {
         u8* hdr = *(u8**)(arg0 + 0x4);
         *(s32*)(hdr + 0x20) &= ~2;
     }
-    fn_8004B938(arg0);
+    Character_AttachLimbs(arg0);
 }
 
 // 0x8004CC3C
-// Per-frame update: fn_8004BA50(arg0); vfunc 0x18(arg1) on each of the 5 objects at +0xC50 under a
+// Per-frame update: Character_DetachLimbs(arg0); vfunc 0x18(arg1) on each of the 5 objects at +0xC50 under a
 // scoped lock; for the 2 objects at +0xC64 detach, vfunc 0x8(1) and clear the slot; then AiCharacter_Deactivate.
 void Character_Deactivate(u8* arg0, s32 arg1) {
     ScopedLock lock;
-    fn_8004BA50(arg0);
+    Character_DetachLimbs(arg0);
     for (s32 i = 0; i < 5; i++) {
         u8* obj = *(u8**)(arg0 + 0xC50 + i * 4);
         if (obj != NULL) {
@@ -5566,7 +5566,7 @@ void Character_Deactivate(u8* arg0, s32 arg1) {
     for (s32 i = 0; i < 2; i++) {
         u8* obj = *(u8**)(arg0 + 0xC64 + i * 4);
         if (obj != NULL) {
-            PtrArray_Remove(fn_801B3308(), obj);
+            PtrArray_Remove(MotionRecognizers_GetList(), obj);
             u8* obj2 = *(u8**)(arg0 + 0xC64 + i * 4);
             if (obj2 != NULL) {
                 ((void (*)(u8*, s32))(*(void**)(*(u8**)obj2 + 0x8)))(obj2, 1);
@@ -5730,7 +5730,7 @@ u8*   fn_80053410(u8* c);                                     // 0x80053410
 
 void  CharacterFireSlotTriggers(u8* obj, s32 slot, void* other);              // 0x8005379C
 
-u32   fn_80053ACC(u8* c, s32 mask);                           // 0x80053ACC
+u32   Entity_TestFlags(u8* c, s32 mask);                           // 0x80053ACC
 
 void  fn_80053AE8(u8* a3, s32 a4);                            // 0x80053AE8
 
@@ -6143,7 +6143,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
         *(s32*)(p + 0x7E8) = node;
         if (node != -1) {
             f32 xf[12];
-            fn_801B55F4(p, (u8*)xf, node);
+            Entity_GetBoneMatrix(p, (u8*)xf, node);
             *(f32*)(p + 0x7DC) = xf[9];
             *(f32*)(p + 0x7E0) = xf[10];
             *(f32*)(p + 0x7E4) = xf[11];
@@ -6263,7 +6263,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
     s32 type = fn_801B52AC(arg1);
 
     if (type == 4) {
-        if (fn_80053ACC(arg0, 0x40000000) != 0) return;
+        if (Entity_TestFlags(arg0, 0x40000000) != 0) return;
         u8 h0[0x6C], h1[0x6C];
         RayHitInit(h0);
         RayHitInit(h1);
@@ -6287,7 +6287,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
     }
 
     if (type == 6) {
-        if (fn_80053ACC(arg0, 0x02000000) != 0) return;
+        if (Entity_TestFlags(arg0, 0x02000000) != 0) return;
         s32 blocked = 0;
         if (arg0 == *(u8**)(*(u8**)gWorldState + 8)) {
             // Player character: sweep from the previous to the current position first.
@@ -6302,7 +6302,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
             Vec3Sub(&delta, (const Vec3*)(body + 0x14), (const Vec3*)(body + 0x20));
             fn_80056818(query, (u8*)&delta);
             if (RayQueryCast(query, *(void**)(arg1 + 0x8C), 0xF62113D5u, sweepA, sweepB) != 0) {
-                if (fn_80053ACC(arg1, 0x02000000) == 0) {
+                if (Entity_TestFlags(arg1, 0x02000000) == 0) {
                     f32 scale;
                     ScalarSet(&scale, lbl_805FD358);
                     Vec3 d, push;
@@ -6339,7 +6339,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
     }
 
     if (type == 8) {
-        if (fn_80053ACC(arg1, 0x04000000) != 0) return;
+        if (Entity_TestFlags(arg1, 0x04000000) != 0) return;
         if (fn_80056834(arg1) == 0) return;
         u8* link = *(u8**)(arg1 + 0x204);
         if (link != NULL && EntityFilter_Passes(link, arg0) == 0) return;

@@ -1490,7 +1490,7 @@ def image_dump(path):
     # length - 1 operand words; opcode 0xFF ends the program, opcodes above 0x1B take one word.
     for i in range(count):
         p = u(arr + i * 4)
-        if not p or (u(p - GB_BASE) & 0xFF) != 1:     # fn_801E2368: not run
+        if not p or (u(p - GB_BASE) & 0xFF) != 1:     # ScriptAction_IsHeader: not run
             continue
         o = p - GB_BASE
         n = calls = jumps = 0

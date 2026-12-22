@@ -13,7 +13,7 @@ u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x800215
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-u8* fn_801B3308(void);                                            // 0x801B3308
+u8* MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
@@ -174,11 +174,11 @@ typedef void (*VCallFn)(void*, s32);
 extern "C" {
 void CatchMinigame_UpdateBase(void* g, f32 dt);                        // 0x800224C4
 
-void fn_8003CA78(u8* p);                                               // 0x8003CA78
+void TomatoSlapMob_BeginThrow(u8* p);                                               // 0x8003CA78
 
-s32 fn_8003CAE0(u8* p);                                                // 0x8003CAE0
+s32 TomatoSlapMob_IsBusy(u8* p);                                                // 0x8003CAE0
 
-u32 fn_8003CB08(u8* p);                                                 // 0x8003CB08
+u32 TomatoSlapMob_TakeThrowRequest(u8* p);                                                 // 0x8003CB08
 
 void TomatoSlapMob_Update(u8* p, f32 dt);                                       // 0x8003CBB0
 }
@@ -324,12 +324,12 @@ u8* TomatoSlap_Construct(u8* p) {
     *(f32*)(p + 0x9C4) = 0.0f;
     lbl_805FAFA0 = 0x68BAEC35;
     (*(s32*)&gCursorElementHash) = 0x2E7C2F6E;
-    PtrListAddUnique(fn_801B3308(), p + 0x868);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x868);
     *(s32*)(p + 0x47C) = 1;
     *(f32*)(p + 0x480) = 0.0f;
     *(f32*)(p + 0x484) = -1.0f;
     *(f32*)(p + 0x488) = 0.0f;
-    PtrListAddUnique(fn_801B3308(), p + 0x3E4);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x3E4);
     *(s32*)(p + 0x344) = -1;
     *(s32*)(p + 0x340) = -1;
     *(s32*)(p + 0x33C) = -1;
@@ -358,8 +358,8 @@ u8* TomatoSlap_Construct(u8* p) {
 u8* TomatoSlap_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_80358218;
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x868);
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x3E4);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x868);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x3E4);
         ScreenspacePositionDetector_Delete(arg0 + 0x868, -1);
         AxialDirectionSpikeRecognizer_Delete(arg0 + 0x3E4, -1);
         __destroy_arr(arg0 + 0x90, (void (*)(void*, s32))TomatoSlapMob_Delete, 0x34, 7);
@@ -495,7 +495,7 @@ void TomatoSlap_SetupScreen(u8* arg0) {
         *(void**)(slot + 0x27C) = ScreenSetFindElement(set, StringHash(buf));
     }
 
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x3E4);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x3E4);
     u8* hand = (u8*)ScreenSetFindElement(set, StringHash("MonsterHand"));
     *(u8**)(arg0 + 0x924) = hand;
     *(void**)(arg0 + 0x3C8) = (void*)fn_801A1208(hand);
@@ -540,7 +540,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
     for (s32 i = 0; i < 7; i++) {
         u8* slot = slots + i * 0x34;
         TomatoSlapMob_Update(slot, dt);
-        if (fn_8003CB08(slot) != 0) {
+        if (TomatoSlapMob_TakeThrowRequest(slot) != 0) {
             TomatoSlap_LaunchTomato(arg0, i);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
@@ -577,7 +577,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
         s32 free[7] = {0, 0, 0, 0, 0, 0, 0};
         s32 nFree = 0;
         for (s32 i = 0; i < 7; i++) {
-            if (fn_8003CAE0(slots + i * 0x34) == 0) {
+            if (TomatoSlapMob_IsBusy(slots + i * 0x34) == 0) {
                 free[nFree] = i;
                 nFree++;
             }
@@ -585,7 +585,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
         if (nFree > 0) {
             u32 r = RandomU32();
             *(f32*)(arg0 + 0x3B0) = *(f32*)(arg0 + 0x3B0) - *(f32*)(arg0 + 0x3AC);
-            fn_8003CA78(arg0 + (free[r % (u32)nFree] * 0x34) + 0x90);
+            TomatoSlapMob_BeginThrow(arg0 + (free[r % (u32)nFree] * 0x34) + 0x90);
             *(s32*)(arg0 + 0x3A4) = *(s32*)(arg0 + 0x3A4) + 1;
         }
     }
@@ -1385,7 +1385,7 @@ void TomatoSlapMob_Update(u8* arg0, f32 farg0) {
 
 // 0x8003CAE0
 // 1 when the flag bits 0xC at +0x1C are set or the byte at +0x2C is nonzero, else 0.
-extern "C" s32 fn_8003CAE0(u8* a3) {
+extern "C" s32 TomatoSlapMob_IsBusy(u8* a3) {
     if ((*(u32*)(a3 + 0x1C) & 0xC) != 0) {
         return 1;
     }
@@ -1397,7 +1397,7 @@ extern "C" s32 fn_8003CAE0(u8* a3) {
 
 // 0x8003CB08
 // Reads the byte at the object's start and clears it.
-extern "C" u32 fn_8003CB08(u8* a3) {
+extern "C" u32 TomatoSlapMob_TakeThrowRequest(u8* a3) {
     u8 v = *(u8*)a3;
     *(u8*)a3 = 0;
     return v;

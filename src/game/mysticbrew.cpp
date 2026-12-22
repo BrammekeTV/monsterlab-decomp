@@ -322,7 +322,7 @@ static const u32 kEvtOrbLaunched = 0x3ABE6EA2u;
 extern "C" {
 void  MysticBrewVortex_ResetMeter(u8* p);                                           // 0x800BF700
 
-u8*   fn_801B3308(void);                                            // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void  PtrArray_Remove(u8* p, u8* key);                                  // 0x801B3378
 }
@@ -722,7 +722,7 @@ void MysticBrew_Clear(u8* arg0) {
     *(u8**)(arg0 + 0x238) = NULL;
     *(u8**)(arg0 + 0x23C) = NULL;
     *(f32*)(arg0 + 0x90) = lbl_805FE234;
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x3BC);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x3BC);
     *(u8**)(arg0 + 0x488) = NULL;
 }
 
@@ -757,7 +757,7 @@ void MysticBrew_ResetGame(u8* arg0) {
     u32 span = (u32)(lbl_80346EB0[hit] - cur + 1);
     *(s32*)(arg0 + 0x12C) = cur + (s32)(rnd % span);
 
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x3BC);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x3BC);
 }
 }
 
@@ -1969,7 +1969,7 @@ u8* MysticBrew_Construct(u8* arg0) {
     *(s32*)(arg0 + 0x128) = 0;
     *(s32*)(arg0 + 0x12C) = lo;
     *(s32*)(arg0 + 0x12C) = *(s32*)(arg0 + 0x12C) + RandomU32() % (u32)(lbl_80346EB0[idx] - lo + 1);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x3BC);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x3BC);
     fn_80075264(arg0, 0x376);
     *(s32*)(arg0 + 0x8) = 0x83D;
     *(s32*)(arg0 + 0xC) = 0x83E;

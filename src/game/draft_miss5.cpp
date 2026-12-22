@@ -20,7 +20,7 @@ int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 
 void* TextureLoadShared(const char* name);                              // 0x80109330 (texture lookup by name)
 
-u8*   fn_801B3308(void);                                          // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                          // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
@@ -71,7 +71,7 @@ void ControlsLock(u8* arg0, s32 arg1) {
         *(f32*)(o + 0x9C) = 0.0f;
         *(f32*)(o + 0xA0) = -1.0f;
         *(f32*)(o + 0xA4) = 0.0f;
-        PtrListAddUnique(fn_801B3308(), *(u8**)(slot + 0xC64));
+        PtrListAddUnique(MotionRecognizers_GetList(), *(u8**)(slot + 0xC64));
     }
 }
 

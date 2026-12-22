@@ -14,7 +14,7 @@ extern "C" s32 VideoIsPal50(u8*);
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
 extern "C" void SetMasterVolumeFractionClamped(f32);
-extern "C" void fn_801B6EC8(void*, s32);
+extern "C" void Entity_SetSpawnCount(void*, s32);
 extern "C" void Audio_SetSfxSuspended(u8*, s32);
 
 extern "C" void UIText_SetStringCommon(u32, char*, s32);
@@ -64,7 +64,7 @@ void SetGlobalSfxVolume(f32 f1) {
 
 // 0x801DDF20
 void SetSpawnCount(void* a3, s32 a4) {
-    fn_801B6EC8(a3, a4);
+    Entity_SetSpawnCount(a3, a4);
 }
 
 // 0x801DDF24

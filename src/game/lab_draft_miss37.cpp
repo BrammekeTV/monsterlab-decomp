@@ -21,12 +21,12 @@ void LabBooks_IncrementRecipeRow(u8* p, s32 arg1);                 // 0x801205EC
 u32 LabBooks_IsValidRecipeIndex(s32 a3, s32 a4);                 // 0x8012078C (leaf/auto_03_8011F410_text.cpp)
 u32 LabBooks_IsRecipePopupOn(s32 a3, s32 a4);                 // 0x801207B8 (leaf/auto_03_8011F410_text.cpp)
 u32 LabBooks_SetRecipePopup(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
-void fn_80142870(s32 a3);                        // 0x80142870
+void SysExit_SetEnabled(s32 a3);                        // 0x80142870
 void ConversationHud_Tick(void* w);                       // 0x800D81AC
 void* MemAllocCounted(s32 n);                        // 0x801D40E0
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
 BOOL Task_IsValidId(u8* base, u16* id);             // 0x801E7460
-s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
+s32 TaskList_RemoveHandle(void* list, void* handle);       // 0x801E9678
 u8* SaveGetPlayerName(u8* s);                          // 0x8022E3DC
 u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array ctor)
 u8* SaveSnapshot_Delete(u8* p, s32 del);                 // 0x8022ED98 (slot array dtor)

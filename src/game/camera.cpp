@@ -1137,7 +1137,7 @@ void  CameraCollision_Query(u8* query, u8* result);                   // 0x800DA
 
 s32   CameraMode_Update(u8* p, f32 dt);                           // 0x800DECD8
 
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
@@ -1167,7 +1167,7 @@ extern f32 lbl_805FEA38;            // 0x805FEA38 (pi/2)
 }
 
 // 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
-extern "C++" u8* fn_801B55A8(u8* ent);
+extern "C++" u8* Entity_GetBoneCount(u8* ent);
 
 // Query and result blocks of the camera collision (CameraCollision_Query), built on the stack.
 struct CamQuery {
@@ -1762,8 +1762,8 @@ s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
         s32 idx = (flags & 1) ? *(u8*)(arg0 + 0x76) : -1;
         f32 rec[12] = { 0 };   // locator record (uninitialized on the stack in the original)
         if (idx != -1) {
-            if (idx < (s32)(intptr_t)fn_801B55A8(ent)) {
-                fn_801B55F4(ent, (u8*)rec, idx);
+            if (idx < (s32)(intptr_t)Entity_GetBoneCount(ent)) {
+                Entity_GetBoneMatrix(ent, (u8*)rec, idx);
             }
         } else {
             s32 idx2 = (flags & 2) ? *(u8*)(arg0 + 0x76) : -1;

@@ -67,7 +67,7 @@ extern "C" u32 fn_801432FC(u8* a3) {
 
 // 0x8015A58C
 // Byte count of the rows at +0xD and +0xE, after the base at +0x14.
-extern "C" u32 fn_8015A58C(u8* a3) {
+extern "C" u32 Image_GetDataSize(u8* a3) {
     u32 rows = *(u8*)(a3 + 0xD);
     u32 size = *(u8*)(a3 + 0xE);
     return *(u32*)(a3 + 0x14) + rows * size;

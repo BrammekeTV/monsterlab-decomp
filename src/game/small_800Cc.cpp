@@ -16,7 +16,7 @@ void  TrackPieceGroups_Free(u8* p);                                         // 0
 u8*   GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (deleting dtor)
 u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                // 0x801F6238 (deleting dtor)
-u8*   fn_801B3308(void);                                          // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                          // 0x801B3308
 void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 void  Stitching_Tile_CollectGuides(u8* p);                                         // 0x800C954C
 void  Stitching_Item_AssignTile(u8* item, u8* base);                            // 0x800C72B4
@@ -228,9 +228,9 @@ void Stitching_Aim_Shutdown(u8* p) {
         Stitching_Reticle_Reset(*(u8**)(p + 0x274));
         *(s32*)(p + 0x274) = 0;
     }
-    u8* h = fn_801B3308();
+    u8* h = MotionRecognizers_GetList();
     PtrArray_Remove(h, p + 0x278);
-    h = fn_801B3308();
+    h = MotionRecognizers_GetList();
     PtrArray_Remove(h, p + 0x334);
     KPADSetPosParam(0, lbl_805FE510, lbl_805FE514);
 }

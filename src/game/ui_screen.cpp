@@ -519,7 +519,7 @@ s32   fn_8019BC80(u8* arg0, u32 arg1);                                          
 
 u8*   fn_8019BF64(u8* widget, u32 hash);                                              // 0x8019BF64
 
-u8*   fn_801B3308(void);                                                              // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                                              // 0x801B3308
 
 void  PtrArray_Remove(u8* p, u8* key);                                                    // 0x801B3378
 
@@ -557,11 +557,11 @@ s32 UIScreen_RemoveFocusEntry(u8* arg0, u8* arg1) {
             }
             w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918u);
             if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-            if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
+            if (MotionRecognizers_GetList() != NULL) PtrArray_Remove(MotionRecognizers_GetList(), (u8*)(*(u32*)(s + 0x78)));
             u8* cursor = *(u8**)(s + 0x7C);
             if (cursor != NULL) {
                 (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
-                if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
+                if (MotionRecognizers_GetList() != NULL) PtrArray_Remove(MotionRecognizers_GetList(), (u8*)(*(u32*)(s + 0x78)));
             } else {
                 UILogDebugf(gUIStrCursorNotDefined);
             }

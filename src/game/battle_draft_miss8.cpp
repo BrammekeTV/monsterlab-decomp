@@ -37,8 +37,8 @@ void*  UIWidgetFindChild(void* widget, u32 hash);                         // 0x8
 void   Session_8001B09C(u8* hud, s32 a);                                       // 0x8001B09C
 s32    fn_8001B094(u8* hud);                                              // 0x8001B094
 u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8001B044
-void   fn_8001B128(void* hud);                                            // 0x8001B128
-void   UI_8001B164(u8* hud);                                              // 0x8001B164
+void   Hud_PushConversation(void* hud);                                            // 0x8001B128
+void   Hud_PopConversation(u8* hud);                                              // 0x8001B164
 s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);                    // 0x8004EED0
 u8*    Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
 s32    Spawn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C

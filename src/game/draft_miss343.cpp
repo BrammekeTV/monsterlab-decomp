@@ -7,7 +7,7 @@ void*  memset(void* p, int c, unsigned long n);
 
 void   NodePool_ForEachFree(u8* a, void* fn, u8* entry);         // 0x801EBC74
 s32    NodePool_ForEachUsed(u8* a, void* fn, u8* entry);         // 0x801EBBE0
-void   fn_801CE944(u8* p);                              // 0x801CE944
+void   ParticleDef_Prepare(u8* p);                              // 0x801CE944
 f32    fn_801A9114(s32 n);                              // 0x801A9114
 
 void   SgLight_SetColor(s32 h, u8* a, u8* b, f32 c);         // 0x80184AB0
@@ -55,12 +55,12 @@ void fn_801BC870(void) {
 }
 
 // 0x801C767C
-void fn_801C767C(u8* arg0) {
+void ParticleEffectMgr_Init(u8* arg0) {
     memset(arg0, 0, 0xC);
     memset(arg0 + 0xC, 0, 0xC);
     s32 off = 0;
     for (s32 i = 0; i < *(s32*)arg0; i++) {
-        fn_801CE944(*(u8**)(arg0 + 0x4) + off);
+        ParticleDef_Prepare(*(u8**)(arg0 + 0x4) + off);
         off += 0x1F4;
     }
 }

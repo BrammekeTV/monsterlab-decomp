@@ -31,7 +31,7 @@ u32 StringHash(const char* s);                                   // 0x801EB704
 
 s32 LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                             // 0x800ED944 (lightning callback)
 
-void fn_801B55F4(u8* obj, u8* out, s32 idx);                     // 0x801B55F4
+void Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                     // 0x801B55F4
 
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 
@@ -44,7 +44,7 @@ extern u8 gLightningHashCached;                                          // 0x80
 extern const char gLightningEffectName[];                                // 0x8036045C (effect name string)
 }
 
-extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
+extern "C++" u8* Entity_GetBoneCount(u8* ent);                           // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 void UpdateAllZoneEntities(void);  // 0x80010228 (C++ linkage, defined in game_flow.cpp)
 
@@ -85,7 +85,7 @@ s32   NodeRef_IsValid(u8* ref);                                 // 0x801ED368
 
 u32   NodeRef_GetKind(u8* ref);                                 // 0x801ED2FC
 
-s32   fn_801ED538(u8* ref);                                 // 0x801ED538
+s32   NodeRef_GetHandle(u8* ref);                                 // 0x801ED538
 
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
@@ -142,8 +142,8 @@ static BOOL GetChildLocator48(u8* ent, u8* spec, u8* out) {
     u16 flags = *(u16*)spec;
     s32 idx = (flags & 1) ? (s32)*(u8*)(spec + 2) : -1;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(ent)) {
-            fn_801B55F4(ent, out, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(ent)) {
+            Entity_GetBoneMatrix(ent, out, idx);
             return 1;
         }
         return 0;
@@ -540,11 +540,11 @@ void SpawnLightningBetweenNodes(u32 a0, u32 a1, f32 a2, u32 a3) {
     s32 idx = NodeRef_Resolve(n0);
     u8* owner = NULL;
     if (NodeRef_GetKind(n0) == 1) {
-        s32 id = fn_801ED538(n0);
+        s32 id = NodeRef_GetHandle(n0);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     } else if (NodeRef_GetKind(n1) == 1) {
-        s32 id = fn_801ED538(n1);
+        s32 id = NodeRef_GetHandle(n1);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     }
@@ -604,8 +604,8 @@ void SpawnLightningBetweenChildren(void* a0, u32 /*0x30*/ a1, u32 /*0x30*/ a2, f
     s32 idx = (flags & 1) ? *(u8*)(recA + 2) : -1;
     s32 have;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)locA, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(obj)) {
+            Entity_GetBoneMatrix(obj, (u8*)locA, idx);
             have = 1;
         } else {
             have = 0;
@@ -625,8 +625,8 @@ void SpawnLightningBetweenChildren(void* a0, u32 /*0x30*/ a1, u32 /*0x30*/ a2, f
     flags = *(u16*)recB;
     idx = (flags & 1) ? *(u8*)(recB + 2) : -1;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)locB, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(obj)) {
+            Entity_GetBoneMatrix(obj, (u8*)locB, idx);
             have = 1;
         } else {
             have = 0;

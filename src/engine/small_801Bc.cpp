@@ -9,7 +9,7 @@ extern "C" {
 
 extern "C" {
 void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                  // 0x801B737C
-void  fn_801B75AC(void* p);                                           // 0x801B75AC
+void  AttachLink_UpdateChild(void* p);                                           // 0x801B75AC
 void  fn_801B7B60(void* anim, s32 mode, f32 rate);                    // 0x801B7B60
 u8* FadeToOverlayAlphaTask_InitRecord(u8* arg0, u32 a3, f32 a1, f32 a2);                // 0x801B7D5C
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);    // 0x801E8D74
@@ -19,7 +19,7 @@ void  NodePool_FreeBlocks(void* p);                                           //
 u8*  NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);           // 0x801EB7A4
 void  NodePool_FreeItem(void* list, void* item);                            // 0x801EBA20 (asm reads r3 and r4)
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                       // 0x801E9D18
-s32 fn_801E9678(void* list, void* handle);                               // 0x801E9678
+s32 TaskList_RemoveHandle(void* list, void* handle);                               // 0x801E9678
 void  TextureRelease(void* tex);                                      // 0x80184028
 void  BufferFree(void* p);                                            // 0x801D4980
 void* MemAllocDefault(u32 size);                                      // 0x801D4650
@@ -94,7 +94,7 @@ u32 WasEntityDrawnLastFrame(void* a0) {
 
 // Posts event 0x62 for obj unless flag 0x4 of obj's sub-object (+0x4) is set,
 // and stores value in the posted event (+0x4) and in the sub-object (+0x28).
-void fn_801B6EC8(void* self, s32 value) {
+void Entity_SetSpawnCount(void* self, s32 value) {
     u8* s = (u8*)self;
     if ((*(u32*)(*(u8**)(s + 0x4) + 0x20) & 0x04000000u) == 0) {
         u8* ev = (u8*)EventPost(0x62, self);
@@ -124,7 +124,7 @@ void fn_801B7160(void* self) {
 
 // Initialises an object from a position (3 floats) and an integer, then runs
 // the common setup. Does nothing when p4 is NULL.
-void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos) {
+void AttachLink_Init(void* self, void* p4, void* p5, s32 p6, f32* pos) {
     u8* s = (u8*)self;
     if (p4 == NULL) return;
     Entity_LinkChild(self, p4, p5, 0);
@@ -132,7 +132,7 @@ void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos) {
     *(f32*)(s + 0x14) = pos[1];
     *(f32*)(s + 0x18) = pos[2];
     *(s32*)(s + 0xc) = p6;
-    fn_801B75AC(self);
+    AttachLink_UpdateChild(self);
 }
 
 // 0x801B7A00
@@ -160,14 +160,14 @@ void fn_801B8550(void) {
 // 0x801B8A04
 
 // Script callback StopFollowingWaypointPath: looks up the path entry with hash
-// 0x80B4120F, copies its 16-bit value at +0x7C into fn_801E9678, and sets byte +0x3A of the
+// 0x80B4120F, copies its 16-bit value at +0x7C into TaskList_RemoveHandle, and sets byte +0x3A of the
 // owner's sub-object (+0x4) to 0xFF.
 void StopFollowingWaypointPath(void* a0) {
     u8* o = (u8*)a0;
     u8* entry = (u8*)TaskList_FindByKey(o + 0xfc, 0x80B4120Fu, 0x70);
     if (entry != NULL) {
         u16 v = *(u16*)(entry + 0x7c);
-        fn_801E9678(o + 0xfc, &v);
+        TaskList_RemoveHandle(o + 0xfc, &v);
         u8* sub = *(u8**)(o + 0x4);
         sub[0x3a] = 0xff;
     }

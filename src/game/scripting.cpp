@@ -47,7 +47,7 @@ extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count
 extern u8 gScriptSigs[];          // script signature table, 0x34 bytes per entry
 
 extern "C" {
-s32 fn_801DC430(s32 t);                      // 0x801DC430
+s32 ScriptType_GetWordCount(s32 t);                      // 0x801DC430
 
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 
@@ -78,7 +78,7 @@ void ScriptSigFinalize(u8* a) {
         if (t == 0xA) {
             *(s32*)(a + 0xC) = -2;
         } else {
-            *(s32*)(a + 0xC) = *(s32*)(a + 0xC) + fn_801DC430(t);
+            *(s32*)(a + 0xC) = *(s32*)(a + 0xC) + ScriptType_GetWordCount(t);
         }
         p += 4;
         i++;
@@ -333,11 +333,11 @@ void  PortHookCall(const u32* pc, u32 funcIdx, const u32* args, u32 count, u32 r
 
 void  PortHookJump(const u32* pc, u32 op, u32 a, u32 b, s32 taken);                         // port_runtime.cpp: PORT_HOOK_TRACE
 
-u32   fn_801E2368(u8* code);                                         // 0x801E2368 (first word has opcode 1)
+u32   ScriptAction_IsHeader(u8* code);                                         // 0x801E2368 (first word has opcode 1)
 
 u32   fn_801E2380(u32 value, u32 width, u32 shift);                  // 0x801E2380 (bit field extract)
 
-u32   fn_801E239C(s32 word);                                         // 0x801E239C (signed 12-bit jump offset)
+u32   ScriptAction_GetJumpOffset(s32 word);                                         // 0x801E239C (signed 12-bit jump offset)
 
 u32   ScriptFunc_GetType(u32 idx);                                          // 0x801E23B0 (gScriptFuncs[idx].type, 0 if idx == -1)
 
@@ -388,7 +388,7 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
     u32 stack[64];
     u32* sp = stack;
 
-    if (fn_801E2368((u8*)pc) == 0) {
+    if (ScriptAction_IsHeader((u8*)pc) == 0) {
         return 0;
     }
     if (pc == NULL) {
@@ -478,12 +478,12 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
             pc += len;
             break;
         case 4:  // unconditional jump
-            pc += (s32)fn_801E239C((s32)word);
+            pc += (s32)ScriptAction_GetJumpOffset((s32)word);
             break;
         case 5:  // jump if the result register is zero
             PortHookJump(pc, 5, *(u32*)((u8*)&gScriptResultRegister), 0, *(u32*)((u8*)&gScriptResultRegister) == 0);
             if (*(u32*)((u8*)&gScriptResultRegister) == 0) {
-                pc += (s32)fn_801E239C((s32)word);
+                pc += (s32)ScriptAction_GetJumpOffset((s32)word);
             } else {
                 pc += len;
             }
@@ -507,7 +507,7 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
             default: jump = (lo <= hi); break;
             }
             if (jump) {
-                pc += (s32)fn_801E239C((s32)word);
+                pc += (s32)ScriptAction_GetJumpOffset((s32)word);
             } else {
                 pc += len;
             }
@@ -531,7 +531,7 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
             default: jump = (lo <= hi); break;
             }
             if (jump) {
-                pc += (s32)fn_801E239C((s32)word);
+                pc += (s32)ScriptAction_GetJumpOffset((s32)word);
             } else {
                 pc += len;
             }
@@ -757,7 +757,7 @@ s32 fn_801DC4D4(s32 kind) {
 
 // 0x801E2368
 // Returns 1 when the low byte of the word at +0x0 is 1, else 0.
-extern "C" u32 fn_801E2368(u8* a3) {
+extern "C" u32 ScriptAction_IsHeader(u8* a3) {
     return (*(u32*)(a3 + 0x0) & 0xFFu) == 1u ? 1u : 0u;
 }
 

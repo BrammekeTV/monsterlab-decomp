@@ -52,7 +52,7 @@ extern "C" {
 // 0x801B55F4
 // Writes the object's 3x4 world transform to out. With a parent index (!= -1) and a valid parent
 // entry, the object's matrix is concatenated with the parent matrix; otherwise copied as is.
-void fn_801B55F4(u8* obj, f32* out, s32 idx) {
+void Entity_GetBoneMatrix(u8* obj, f32* out, s32 idx) {
     if ((*(ObjGetFn*)(*(u8**)obj + 0x10))(obj) == NULL) return;
     f32* a = (f32*)fn_801DA798((*(ObjGetFn*)(*(u8**)obj + 0xc))(obj));
     if (idx != -1) {

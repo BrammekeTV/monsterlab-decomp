@@ -14,7 +14,7 @@ u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x800215
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-u8* fn_801B3308(void);                                            // 0x801B3308
+u8* MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
@@ -311,10 +311,10 @@ u8* FieldRepair_Init(u8* p) {
     *(s32*)(p + 0xE8) = 4;
     *(f32*)(p + 0xEC) = 0.008333334f;
     *(s32*)(p + 0x2B4) = 0;
-    PtrListAddUnique(fn_801B3308(), p + 0x21C);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x21C);
     *(s32*)(p + 0x3B4) = 1;
     *(f32*)(p + 0x3B0) = 0.1f;
-    PtrListAddUnique(fn_801B3308(), p + 0x31C);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x31C);
     fn_80075264(p, 0x3CD);
     *(s32*)(p + 8) = 0x3DF;
     *(s32*)(p + 0xC) = 0x3E0;
@@ -334,8 +334,8 @@ u8* FieldRepair_Init(u8* p) {
 u8* FieldRepair_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(u8**)(p + 0x4) = lbl_80357880;
-        PtrArray_Remove(fn_801B3308(), p + 0x21C);
-        PtrArray_Remove(fn_801B3308(), p + 0x31C);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x21C);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x31C);
         *(s32*)(p + 0x9C) = 0;
         lbl_805FAFD8 = NULL;
         SpikeRecognizer_Delete(p + 0x31C, -1);

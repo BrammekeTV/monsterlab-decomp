@@ -31,7 +31,7 @@ void*   MemAllocCounted(s32 n);                                      // 0x801D40
 void    operator_delete(void* p);                                // 0x801D426C
 void    GameLogDebug(const char* fmt, ...);                                       // 0x8018D1FC
 void    SaveSetPlayerName(u8* save, u8* name);                       // 0x8022E3D8
-void    fn_801EFA18(void* p);                                    // 0x801EFA18
+void    BumpPool_Shutdown(void* p);                                    // 0x801EFA18
 s32     DisciplineIndexFromHash(s32 hash);                                   // 0x8020E4E8
 u32     fn_80122E88(u32 button);                                 // 0x80122E88
 u32     InputButtonMask(void* obj, u32 flags);                       // 0x801B94F8
@@ -110,7 +110,7 @@ void RecipesBook_SetCurrentScience(u8* obj, s32 hash) {
 // Returns the float at +0x38 of the entry selected by obj+0x925C (index into the pointer
 // table at obj+0x9264), converted to an unsigned value. Returns 0 when the index is past
 // the count at obj+0xA644.
-u32 fn_801203C0(u8* p) {
+u32 RecipesBook_GetSelectedTier(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     s32 count = *(s32*)(p + 0xA644);
     if (idx >= count) return 0;
@@ -127,9 +127,9 @@ void* LoadProgressProjectile_Delete(void* p, s32 del) {
 }
 
 // 0x801210F8
-// Calls fn_801EFA18 on the object, then clears its first word.
+// Calls BumpPool_Shutdown on the object, then clears its first word.
 void fn_801210F8(void* p) {
-    fn_801EFA18(p);
+    BumpPool_Shutdown(p);
     *(s32*)p = 0;
 }
 

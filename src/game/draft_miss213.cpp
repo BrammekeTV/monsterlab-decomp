@@ -47,7 +47,7 @@ void fn_8012A790(void* dst, void* src);
 void World_LayoutZoneTables(u8* p);
 void* fn_8012F62C(void* tbl, s32 idx);
 void* fn_8012F63C(void* tbl, s32 idx);
-u8* fn_8012A748(u8* g);
+u8* Game_GetWorld(u8* g);
 u8* fn_8012A754(u8* w);
 void fn_8012A75C(u8* p, u32 bits);
 void fn_8012A76C(u8* p, u32 bits);
@@ -357,17 +357,17 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
         if (NetDriver_IsServerOrOffline()) *(u8**)(*(u8**)self + 8) = za;
         else *(u8**)(*(u8**)self + 8) = zb;
         *(u8**)(*(u8**)self + 0xC) = za;
-        fn_8012A748(gGame);
-        WorldUpdateZoneTransition(fn_8012A748(gGame));
-        u8* w = fn_8012A748(gGame);
+        Game_GetWorld(gGame);
+        WorldUpdateZoneTransition(Game_GetWorld(gGame));
+        u8* w = Game_GetWorld(gGame);
         if (fn_8012A754(w) != NULL) {
             if (*(u8**)(*(u8**)self + 0xC) == NULL) {
-                u8* x = fn_8012A754(fn_8012A748(gGame));
+                u8* x = fn_8012A754(Game_GetWorld(gGame));
                 *(u8**)(*(u8**)self + 8) = x;
                 *(u8**)(*(u8**)self + 0xC) = x;
             }
         } else if (*(u8**)(*(u8**)self + 8) == NULL) {
-            u8* x = fn_8012A754(fn_8012A748(gGame));
+            u8* x = fn_8012A754(Game_GetWorld(gGame));
             *(u8**)(*(u8**)self + 8) = x;
             *(u8**)(*(u8**)self + 0xC) = x;
         }

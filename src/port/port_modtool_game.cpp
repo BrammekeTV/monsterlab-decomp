@@ -118,8 +118,8 @@ extern u8 gFogEnabled;                                                // 0x805FB
 void SgLights_Accumulate(u8* list);                                   // 0x80184604: a scene list's ambient and directional lights
 void fn_80185A64(u8* list, s32 bloom);                                // 0x80185A64: draws a scene list (culling, lights per item, the draw queue)
 // The particle effects (effects.cpp, particle.cpp, session.cpp).
-void fn_801C76FC(u8* mgr, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2);   // 0x801C76FC: the manager's pools
-void fn_801C7874(u8* mgr);                                            // 0x801C7874: and their release
+void ParticleEffectMgr_CreatePools(u8* mgr, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2);   // 0x801C76FC: the manager's pools
+void ParticleEffectMgr_FreePools(u8* mgr);                                            // 0x801C7874: and their release
 s32  SpawnEffectAt(void* mgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
 void fn_801CE7FC(u8* mgr, f32 dt);                                    // 0x801CE7FC: a frame of every running effect
 void ParticleEffects_DrawSorted(u8* mgr, s32 screen);                 // 0x801CB414
@@ -317,7 +317,7 @@ bool SamePlaced(const std::vector<MtEffect>& a, const std::vector<MtEffect>& b) 
     return a.size() == b.size() && (a.empty() || !memcmp(a.data(), b.data(), a.size() * sizeof(MtEffect)));
 }
 void EffectsStop(void) {
-    if (sFx.running) fn_801C7874(gParticleEffectMgr);
+    if (sFx.running) ParticleEffectMgr_FreePools(gParticleEffectMgr);
     sFx.running = false;
     sFx.instances.clear();
 }
@@ -371,7 +371,7 @@ void EffectsStart(const MtEffects& fx) {
     for (u32 i = 0; i < fx.count; i++, rec += 0xEC)            // each emitter's definition names its library (fn_8012FFA4)
         for (u32 k = 0; k < *(const u32*)(rec + 4); k++) *(u8**)(*(u8* const*)(rec + 0xC + k * 0x1C) + 0x1DC) = lbl_8047C730;
     memset(gParticleEffectMgr, 0, 0x30);
-    fn_801C76FC(gParticleEffectMgr, pools, kItems, pools + kItems, kEmitters, pools + kItems + kEmitters, kGroups);
+    ParticleEffectMgr_CreatePools(gParticleEffectMgr, pools, kItems, pools + kItems, kEmitters, pools + kItems + kEmitters, kGroups);
     *(u8**)(gParticleEffectMgr + 0x1C) = lbl_8047C730;
     sFx.running = true;
     gRandomSeed = 1;                                          // the same picture each time

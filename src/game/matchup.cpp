@@ -309,13 +309,13 @@ u32   AlertGetLastError(void);                                         // 0x8014
 
 void* ScreenSetFindElement(void* set, u32 hash);                       // 0x80198F18
 
-const char* fn_8013E3F0(void);                                         // 0x8013E3F0 (returns &gLocalMonsterName)
+const char* Matchup_GetLocalMonsterName(void);                                         // 0x8013E3F0 (returns &gLocalMonsterName)
 
-u32    fn_8013E444(void);                                               // 0x8013E444 (returns sMatchupLocalConfirmed)
+u32    Matchup_IsLocalConfirmed(void);                                               // 0x8013E444 (returns sMatchupLocalConfirmed)
 
-s32   fn_8013E44C(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
+s32   Matchup_GetRemoteCharacter(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
 
-const char* fn_8013E774(void);                                         // 0x8013E774 (returns &gMonsterNameText)
+const char* Matchup_GetMonsterNameText(void);                                         // 0x8013E774 (returns &gMonsterNameText)
 
 void  Net_ClearConnectionFlags(s32 mask);                                           // 0x80140B8C (clears bits in gConnectionFlags)
 
@@ -432,7 +432,7 @@ typedef void (*ObjFn)(u8*);
 typedef void (*ObjIntFn)(u8*, s32);
 
 extern "C" {
-s32    fn_801138F8(void);                                            // 0x801138F8
+s32    Creatures_GetSelectedIndex(void);                                            // 0x801138F8
 
 extern s32  lbl_805F90A0;                  // 0x805F90A0
 }
@@ -472,11 +472,11 @@ extern u32  gFriendSlotFlags[];
 
 extern s32  gFriendListIndex;
 
-s32   fn_80139FF0(void);                                             // 0x80139FF0 (friend code verified flag == 1)
+s32   FriendCode_IsVerified(void);                                             // 0x80139FF0 (friend code verified flag == 1)
 
 u64   FriendCodeInput_GetVerifiedCode(void);                                             // 0x8013A004 (verified friend code, hi:lo)
 
-char* fn_8013A010(void);                                             // 0x8013A010 (friend code display buffer)
+char* FriendCode_GetDashedText(void);                                             // 0x8013A010 (friend code display buffer)
 
 void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
 
@@ -779,7 +779,7 @@ void FriendListHideFloaty(BOOL force) {
 // Adds the verified friend code to the first free friend record, with the display name,
 // flag bit 0 set; saves the options.
 void FriendsListAddFriend(void) {
-    if (fn_80139FF0() == 0) return;
+    if (FriendCode_IsVerified() == 0) return;
 
     OSLockMutex(gConnectionLock);
     gConnectionNesting += 1;
@@ -788,7 +788,7 @@ void FriendsListAddFriend(void) {
         if (DWC_IsValidFriendData(gNetPlayerData + 0x40 + i * 0xC) == 0) {
             DWC_CreateFriendKeyToken(gNetPlayerData + i * 0xC + 0x40, code);
             u8* e = gNetPlayerData + i * 0x20;
-            strcpy((char*)(e + 0x340), fn_8013A010());
+            strcpy((char*)(e + 0x340), FriendCode_GetDashedText());
             *(u32*)(e + 0x354) = (u32)code;
             *(u32*)(e + 0x350) = (u32)(code >> 32);
             *(u32*)(e + 0x35C) = *(u32*)(e + 0x35C) | 1;
@@ -851,7 +851,7 @@ void InspectOpponentUpdate(void) {
             bar = (u8*)UIWidgetFindChild(widget, kHashDefense);
             if (bar != NULL) UISetProgress(bar, Matchup_GetOpponentFloat3());
             bar = (u8*)UIWidgetFindChild(widget, 0x2EADCD52u);
-            if (bar != NULL) UISetText(bar, fn_8013E3F0(), 1);
+            if (bar != NULL) UISetText(bar, Matchup_GetLocalMonsterName(), 1);
         }
         u8* el = (u8*)UIWidgetFindChild(widget, 0x60B15D91u);
         if (el != NULL) {
@@ -860,7 +860,7 @@ void InspectOpponentUpdate(void) {
                 lbl_805F9074 = *(f32*)(el + 0x6C);
                 lbl_805F9078 = *(f32*)(el + 0x70);
             }
-            UIEntity_SwapEntity(el, (void*)(intptr_t)fn_8013E44C());
+            UIEntity_SwapEntity(el, (void*)(intptr_t)Matchup_GetRemoteCharacter());
             f32 pos[3];
             pos[1] = lbl_805F9074;
             pos[0] = gInspectWidgetPosX;
@@ -885,7 +885,7 @@ void InspectOpponentUpdate(void) {
             }
         }
     }
-    if (fn_8013E444() == 1) MatchupSetReady(1);
+    if (Matchup_IsLocalConfirmed() == 1) MatchupSetReady(1);
     else MatchupSetReady(0);
     if (sMatchupCountdownOn == 1) {
         u8* w = (u8*)ScreenSetFindWidget(set, 0x43538242u);
@@ -975,7 +975,7 @@ void MatchupInit(void) {
             u8* b = (u8*)UIWidgetFindChild(widget, 0xC3F30972u);
             if (a != NULL && b != NULL) {
                 UISetText(a, (const char*)(gNetPlayerData + 0xB40), 1);
-                UISetText(b, fn_8013E774(), 1);
+                UISetText(b, Matchup_GetMonsterNameText(), 1);
             }
             char buf[16];
             a = (u8*)UIWidgetFindChild(widget, 0x9C492A14u);
@@ -1120,17 +1120,17 @@ extern "C" void fn_8013E424(s32 a3) {
 }
 
 // 0x8013E42C
-extern "C" void fn_8013E42C(s32 a3) {
+extern "C" void Matchup_SetRemoteReady(s32 a3) {
     sMatchupRemoteReady = (u8)a3;
 }
 
 // 0x8013E434
-extern "C" void fn_8013E434(s32 a3) {
+extern "C" void Matchup_SetOpponentWaiting(s32 a3) {
     sMatchupOpponentWaiting = a3;
 }
 
 // 0x8013E43C
-extern "C" void fn_8013E43C(s32 a3) {
+extern "C" void Matchup_SetLocalConfirmed(s32 a3) {
     sMatchupLocalConfirmed = (u8)a3;
 }
 
@@ -1140,7 +1140,7 @@ extern "C" void fn_8013E454(s32 a3) {
 }
 
 // 0x8013E45C
-extern "C" void fn_8013E45C(s32 a3) {
+extern "C" void Matchup_SetRemotePartsReceived(s32 a3) {
     lbl_805FB3DC = (u8)a3;
 }
 
@@ -1209,7 +1209,7 @@ void MonsterSelectInit(void) {
             void* counter = UIWidgetFindChild(root, 0x524A7A53u);
             if (counter != NULL) {
                 char buf[24];
-                s32 n = fn_801138F8();
+                s32 n = Creatures_GetSelectedIndex();
                 SysSprintf(buf, "%d/%d", n + 1, *(s32*)(gSaveSystem + 0x10E8));
                 UISetText(counter, buf, 1);
             }
@@ -1269,14 +1269,14 @@ void MonsterSelectUpdate(void) {
 // 0x8013EA68
 // Script callback: true when the current lab selection equals lbl_805F90A0.
 ScriptValue CurrentlySelected(void) {
-    return fn_801138F8() == lbl_805F90A0;
+    return Creatures_GetSelectedIndex() == lbl_805F90A0;
 }
 
 // 0x8013EA98
-// Switches the current MP monster to lbl_805F90A0 when it differs from fn_801138F8().
+// Switches the current MP monster to lbl_805F90A0 when it differs from Creatures_GetSelectedIndex().
 void SetCurrentMPMonster(void) {
     s32 idx = lbl_805F90A0;
-    if (idx != fn_801138F8()) {
+    if (idx != Creatures_GetSelectedIndex()) {
         LabBooks_SelectCreature(idx);
     }
 }
@@ -1687,10 +1687,10 @@ void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
 }
 
 // 0x8013E444
-extern "C" u32 fn_8013E444(void) { return sMatchupLocalConfirmed; }
+extern "C" u32 Matchup_IsLocalConfirmed(void) { return sMatchupLocalConfirmed; }
 
 // 0x8013E44C
-extern "C" s32 fn_8013E44C(void) { return (*(s32*)&lbl_805FB3CC); }
+extern "C" s32 Matchup_GetRemoteCharacter(void) { return (*(s32*)&lbl_805FB3CC); }
 
 // 0x8013E464
 extern "C" u32 fn_8013E464(void) { return lbl_805FB3DD; }
@@ -1698,14 +1698,14 @@ extern "C" u32 fn_8013E464(void) { return lbl_805FB3DD; }
 extern s32 gConnectionFlags;               // 0x805FB418
 
 // 0x80140B7C
-extern "C" void fn_80140B7C(s32 a3) { gConnectionFlags = gConnectionFlags | a3; }
+extern "C" void Net_SetConnectionFlags(s32 a3) { gConnectionFlags = gConnectionFlags | a3; }
 
 extern "C" void UIGroup_DisableHitTest(u32);
 
 extern "C" void UIGroup_EnableHitTest(u32);
 
 // 0x8013C444
-extern "C" void fn_8013C444(s32 a3) {
+extern "C" void FriendList_EnableHitBoxes(s32 a3) {
     if ((u32)a3 != 1) {
         UIGroup_DisableHitTest(0xAF03B431);
         return;

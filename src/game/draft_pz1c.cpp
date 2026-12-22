@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern u8 gBumpPoolBlock[];   // bump pool block (see BumpPool_Advance / fn_801EE38C)
-extern u8 lbl_805FB868[];   // holds a function pointer (called with the code, see fn_801DC430)
+extern u8 lbl_805FB868[];   // holds a function pointer (called with the code, see ScriptType_GetWordCount)
 extern u8 lbl_805FB900[];   // holds a pointer to an object whose first word is a function pointer
 
 extern "C" {
@@ -22,7 +22,7 @@ static s32 CodeTailCall(s32 code) {
     return ((s32(*)(s32))fn)(code);
 }
 
-s32 fn_801DC430(s32 code) {
+s32 ScriptType_GetWordCount(s32 code) {
     if (code == 10) return -2;
     if (code >= 10) {
         if (code == 0x15) return 0;

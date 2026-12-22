@@ -60,7 +60,7 @@ extern "C" void fn_801DC574(s32 a3) {
 }
 
 // 0x801DC57C
-extern "C" void fn_801DC57C(s32 a3) {
+extern "C" void ScriptType_SetWordCountHook(s32 a3) {
     *(s32*)lbl_805FB868 = a3;
 }
 

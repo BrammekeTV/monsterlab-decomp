@@ -24,7 +24,7 @@ void fn_80156A90(void) {
 // Electro-Trace challenge builds its trace mask from these alpha bytes (ScrubImage_Init); read little-endian
 // they were the red channel, the whole green line counted as transparent and any stroke won at once.
 static inline u32 TexelBe16(const u8* p) { return ((u32)p[0] << 8) | p[1]; }
-u32 fn_8015B82C(u8* img, s32 x, s32 y) {
+u32 Image_GetPixel(u8* img, s32 x, s32 y) {
     s32 w = *(u16*)(img + 0x0);
     s32 h = *(u16*)(img + 0x2);
     if (x < 0 || x >= w || y < 0 || y >= h) return 0;

@@ -141,7 +141,7 @@ extern "C++" void* gEventMgr;        // 0x805FB6C8
 typedef u8* (*GetRootFn)(u8* obj);          // vtable slot 0xC: the object's flag block (or NULL)
 
 extern "C" {
-s32 fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);          // 0x801B5510
+s32 Entity_AttachToBoneIndex(u8* a, u8* b, s32 c, f32* v, s32 d);          // 0x801B5510
 
 s32 AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
@@ -206,7 +206,7 @@ f32   ArmWrestleArm_GetPivotDistance(u8* p);                                    
 
 void  Quat_GetMatrixAxis(f32* out, u8* quat);                                     // 0x801455E0
 
-s32   fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f);            // 0x801B5420
+s32   Entity_AttachToBoneWithRotation(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f);            // 0x801B5420
 
 void  Prop_Update(u8* p, f32 delta);                            // 0x8006AADC
 }
@@ -228,7 +228,7 @@ u8*   CyclicRotationRecognizer_Delete(u8* p, s32 del);                          
 
 u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
 
-BOOL fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
+BOOL Entity_Detach(void* unused, u8* obj);                  // 0x801B50B0
 
 extern u8 lbl_8035E568[];
 
@@ -254,7 +254,7 @@ void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A
 
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                   // 0x8020B1C8
 
-u8*   fn_801B3308(void);                                            // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void  PtrListAddUnique(u8* p, u8* q);                                    // 0x801B3310
 
@@ -318,7 +318,7 @@ void WiiMoteCheckSpike(u8* p, f32 dt);                                        //
 
 void ArmWrestle_UpdateStatusHud(u8* p, f32 dt);                                        // 0x800B5478
 
-s32 fn_800B66D0(u8* p);                                                 // 0x800B66D0
+s32 ArmWrestleArm_GetAlignedLightKind(u8* p);                                                 // 0x800B66D0
 
 f32 ArmWrestleArm_GetHeight(u8* p);                                                 // 0x800B71A8
 
@@ -513,11 +513,11 @@ void ArmWrestle_Init(u8* arg0) {
     *(s32*)(arg0 + 0x5AC) = 1;
     fn_801FA0A0(arg0 + 0x360, 0.2f);
     fn_801FA0A0(arg0 + 0x514, 0.2f);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x1F0);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x2AC);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x360);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x460);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x514);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x1F0);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x2AC);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x360);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x460);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x514);
     SysSprintf((char*)(arg0 + 0x684), "");
     SysSprintf((char*)(arg0 + 0x708), "");
     SysSprintf((char*)(arg0 + 0x78C), "");
@@ -767,11 +767,11 @@ void ArmWrestle_Shutdown(u8* arg0) {
     *(f32*)(arg0 + 0x67C) = 0.0f;
     *(f32*)(arg0 + 0x680) = 0.0f;
     *(f32*)(arg0 + 0x704) = 0.0f;
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x1F0);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x2AC);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x360);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x460);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x514);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1F0);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x2AC);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x360);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x460);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x514);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
@@ -824,7 +824,7 @@ void ArmWrestle_UpdateGame(u8* arg0, f32 farg0) {
     }
     if ((*(f32*)(arg0 + 0x674) > 10.0f || (*(FnF32Obj*)(*(u8**)(arg0 + 4) + 0x64))(arg0) < 100.0f) &&
         *(u8**)(arg0 + 0x94) != NULL) {
-        u8* sub = (u8*)(uintptr_t)fn_800B66D0(*(u8**)(arg0 + 0x94));
+        u8* sub = (u8*)(uintptr_t)ArmWrestleArm_GetAlignedLightKind(*(u8**)(arg0 + 0x94));
         if (sub != NULL) {
             s32 n3 = Experiment_GetGrade(NULL);
             if (n3 < 0) n3 = 0;
@@ -1098,7 +1098,7 @@ u8* ArmWrestleHand_Delete(u8* arg0, s32 arg1) {
         h = *(u8**)(arg0 + 0x268);
         *(u8**)(arg0 + 0x0) = lbl_8035E568;
         if (h != NULL) {
-            fn_801B50B0(h, arg0);
+            Entity_Detach(h, arg0);
             o = *(u8**)(arg0 + 0x4);
             *(s32*)(o + 0x20) |= 1;
             *(void**)(arg0 + 0x268) = NULL;
@@ -1122,7 +1122,7 @@ void ArmWrestleHand_Update(u8* p, f32 delta) {
 
 // 0x800B7C74
 // Locks onto target `other` (+0x268): seeds the aim point at +0x274 from the target's slot entry
-// if it is still zero, builds the offset vectors and asks fn_801B5420 whether the path is clear.
+// if it is still zero, builds the offset vectors and asks Entity_AttachToBoneWithRotation whether the path is clear.
 // On success clears bit 0 of the entity flags and returns 1, else 0.
 s32 ArmWrestleHand_LockOnto(u8* self, u8* other, u32 hash) {
     u32 idx;
@@ -1154,7 +1154,7 @@ s32 ArmWrestleHand_LockOnto(u8* self, u8* other, u32 hash) {
     v[0] = *(f32*)(ent + 0x5C) - *(f32*)(mpos + 0x0);
     v[1] = *(f32*)(ent + 0x60) - *(f32*)(mpos + 0x4);
     v[2] = *(f32*)(ent + 0x64) - *(f32*)(mpos + 0x8);
-    if (fn_801B5420(*(u8**)(self + 0x268), self, *(s32*)(self + 0x270), d, v, 1) == 1) {
+    if (Entity_AttachToBoneWithRotation(*(u8**)(self + 0x268), self, *(s32*)(self + 0x270), d, v, 1) == 1) {
         u8* p = *(u8**)(self + 0x4);
         *(u32*)(p + 0x20) &= 0xFFFFFFFEu;
         return 1;
@@ -1167,7 +1167,7 @@ s32 ArmWrestleHand_LockOnto(u8* self, u8* other, u32 hash) {
 // and sets the flag bit 0x1 on each item's object.
 void ArmWrestleMechArm_Reset(u8* arg0) {
     if (*(void**)(arg0 + 0x28C) != NULL) {
-        fn_801B50B0(*(void**)(arg0 + 0x28C), arg0);
+        Entity_Detach(*(void**)(arg0 + 0x28C), arg0);
         u8* sub = *(u8**)(arg0 + 0x4);
         *(u32*)(sub + 0x20) |= 0x1u;
         *(void**)(arg0 + 0x28C) = NULL;
@@ -1177,7 +1177,7 @@ void ArmWrestleMechArm_Reset(u8* arg0) {
         u8* item = *(u8**)(node + 0x4);
         u8* next = *(u8**)(node + 0x8);
         if (item != NULL) {
-            fn_801B50B0(arg0, item);
+            Entity_Detach(arg0, item);
             u8* sub = *(u8**)(item + 0x4);
             *(u32*)(sub + 0x20) |= 0x1u;
         }
@@ -1316,7 +1316,7 @@ void ArmWrestleLightBase_Init(u8* arg0) {
 // 0x800B8E8C
 // Attaches an object to slot arg1 (+0x264 table): looks up the bone-like entry (hash 0x2974C997,
 // entries of 0xC8 bytes at +0x98), transforms the zero vector by its matrix (+8..+0x34), hides the
-// object and hands the position to fn_801B5510.
+// object and hands the position to Entity_AttachToBoneIndex.
 void ArmWrestleLightBase_AttachLight(u8* arg0, s32 arg1, u8* arg2) {
     u8* entry = *(u8**)(arg0 + 0x98) + (u32)AttachedEffects_FindRecord(arg0 + 0x94, 0x2974C997u) * 0xC8;
     f32 z = lbl_805FE208;
@@ -1330,7 +1330,7 @@ void ArmWrestleLightBase_AttachLight(u8* arg0, s32 arg1, u8* arg2) {
     pos[0] = px;
     pos[1] = py;
     pos[2] = pz;
-    fn_801B5510(arg0, arg2, key, pos, 1);
+    Entity_AttachToBoneIndex(arg0, arg2, key, pos, 1);
 }
 
 // 0x800B907C
@@ -1467,9 +1467,9 @@ u8*    CyclicRotationRecognizer_Construct(u8* p, s32 a);                      //
 
 extern u8 gScriptCtx[];            // 0x803C4298 (+0x38 = controller)
 
-u32    fn_800B9A78(u8* p);                                         // 0x800B9A78
+u32    ArmWrestleLightBase_IsLit(u8* p);                                         // 0x800B9A78
 
-s32   fn_800B964C(u8* obj);                                       // 0x800B964C
+s32   ArmWrestleLightBase_GetKind(u8* obj);                                       // 0x800B964C
 
 void  ArmWrestleLightBase_SetLit(u8* obj, s32 a, s32 b);                         // 0x800B999C
 
@@ -1563,7 +1563,7 @@ typedef void (*SlotFn_i)(u8*, s32);
 extern "C" {
 void  ArmWrestleArm_SetAlignedLightKind(u8* p, s32 v);                                   // 0x800B665C
 
-void  fn_800B66D8(u8* p, s32 v);                                   // 0x800B66D8
+void  ArmWrestleArm_SetAlignedLightSlot(u8* p, s32 v);                                   // 0x800B66D8
 
 u32   ArmWrestleArm_SetLightSlot(u8* p, u8* slot, s32 idx);                       // 0x800B66E0
 
@@ -1573,7 +1573,7 @@ void  ArmWrestleLightBase_UpdateTurn(u8* obj, f32 dt);                          
 
 f32   ArmWrestleLightBase_GetAngle(u8* obj);                                        // 0x800B9914
 
-u32    fn_800B998C(u8* obj);                                        // 0x800B998C
+u32    ArmWrestleLightBase_IsEnabled(u8* obj);                                        // 0x800B998C
 
 extern f32 lbl_805FE130;     // scale applied to the lbl_80346208 table
 
@@ -1695,7 +1695,7 @@ void ArmWrestle_PickHoldSlot(u8* arg0, s32 arg1) {
     u8* obj = *(u8**)(rec + 0xa8);
     if (obj == NULL) return;
 
-    s32 kind = fn_800B964C(obj);
+    s32 kind = ArmWrestleLightBase_GetKind(obj);
     if (kind >= 0 && kind <= 2) {
         const f32* cmp;
         const f32* lo0; const f32* hi0;
@@ -1722,7 +1722,7 @@ void ArmWrestle_PickHoldSlot(u8* arg0, s32 arg1) {
         *(f32*)(arg0 + arg1 * 0x14 + 0xb4) = lo + ((hi - lo) * RandUnit());
     }
 
-    if (fn_800B9A78(*(u8**)(rec + 0xa8)) != 0 || fn_800B964C(*(u8**)(rec + 0xa8)) == 1) {
+    if (ArmWrestleLightBase_IsLit(*(u8**)(rec + 0xa8)) != 0 || ArmWrestleLightBase_GetKind(*(u8**)(rec + 0xa8)) == 1) {
         s32 sp8 = 0;
         f32 t = ArmWrestleArm_GetTilt(*(u8**)(arg0 + 0x94));   // f1 is passed straight through to ArmWrestle_CountHoldSteps
         s32 have = ArmWrestle_CountHoldSteps(arg0, &sp8, t);
@@ -1730,7 +1730,7 @@ void ArmWrestle_PickHoldSlot(u8* arg0, s32 arg1) {
         s32 freeCount = 0;
         for (s32 i = 0; i < slots; i++) {
             if (*(s32*)(arg0 + i * 4 + 0x160) == 0) {
-                if (fn_800B964C(*(u8**)(rec + 0xa8)) == 0) {
+                if (ArmWrestleLightBase_GetKind(*(u8**)(rec + 0xa8)) == 0) {
                     if (have == 0 || sp8 != i) freeCount++;
                 } else {
                     freeCount++;
@@ -1746,7 +1746,7 @@ void ArmWrestle_PickHoldSlot(u8* arg0, s32 arg1) {
             chosen = (s32)(RandomU32() % (u32)slots);
             if (*(s32*)(arg0 + chosen * 4 + 0x160) == 0) {
                 done = 1;
-                if (fn_800B964C(*(u8**)(rec + 0xa8)) == 0 && have != 0 && chosen == sp8) done = 0;
+                if (ArmWrestleLightBase_GetKind(*(u8**)(rec + 0xa8)) == 0 && have != 0 && chosen == sp8) done = 0;
             }
         }
         *(s32*)(arg0 + *(s32*)(rec + 0xac) * 4 + 0x160) = 0;
@@ -1829,22 +1829,22 @@ void ArmWrestle_UpdateHoldSlots(u8* arg0, f32 dt) {
         u8* obj = *(u8**)(s + 0xA8);
         if (obj != NULL) {
             ArmWrestleLightBase_UpdateTurn(obj, dt);
-            if (fn_800B9A78(*(u8**)(s + 0xA8)) != 0) {
+            if (ArmWrestleLightBase_IsLit(*(u8**)(s + 0xA8)) != 0) {
                 f32 d = (f32)fabs(ArmWrestleLightBase_GetAngle(*(u8**)(s + 0xA8)) - target);
                 if (d < best) {
                     best = d;
-                    bestId = fn_800B964C(*(u8**)(s + 0xA8));
+                    bestId = ArmWrestleLightBase_GetKind(*(u8**)(s + 0xA8));
                     bestSlot = j;
                 }
             }
-            if (fn_800B998C(*(u8**)(s + 0xA8)) != 0 || fn_800B964C(*(u8**)(s + 0xA8)) == 1) {
-                ArmWrestleArm_SetLightIndex(*(u8**)(arg0 + 0x94), fn_800B964C(*(u8**)(s + 0xA8)), j);
+            if (ArmWrestleLightBase_IsEnabled(*(u8**)(s + 0xA8)) != 0 || ArmWrestleLightBase_GetKind(*(u8**)(s + 0xA8)) == 1) {
+                ArmWrestleArm_SetLightIndex(*(u8**)(arg0 + 0x94), ArmWrestleLightBase_GetKind(*(u8**)(s + 0xA8)), j);
             }
         }
         ArmWrestleArm_SetLightSlot(*(u8**)(arg0 + 0x94), arg0 + 0xA8 + j * 0x14, j);
     }
     ArmWrestleArm_SetAlignedLightKind(*(u8**)(arg0 + 0x94), bestId);
-    fn_800B66D8(*(u8**)(arg0 + 0x94), bestSlot);
+    ArmWrestleArm_SetAlignedLightSlot(*(u8**)(arg0 + 0x94), bestSlot);
 }
 
 // 0x800B4874
@@ -2208,7 +2208,7 @@ void* ArmWrestleLightBase_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) 
 extern "C" {
 void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                      // 0x801B737C
 
-void  fn_801B75AC(void* p);                                               // 0x801B75AC
+void  AttachLink_UpdateChild(void* p);                                               // 0x801B75AC
 }
 
 extern f32 lbl_805FE194;
@@ -2226,7 +2226,7 @@ void*  ObjAlloc(u32 size);                                         // 0x801D4414
 
 s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
 
-void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e);  // 0x801B7484
+void AttachLink_InitWithRotation(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e);  // 0x801B7484
 }
 
 // 0x800B5990
@@ -2311,12 +2311,12 @@ void ArmWrestleArm_Lower(u8* arg0, f32 farg0, f32 farg1) {
 }
 
 // 0x800B66D0
-extern "C" s32 fn_800B66D0(u8* a3) {
+extern "C" s32 ArmWrestleArm_GetAlignedLightKind(u8* a3) {
     return *(s32*)(a3 + 0x2B8);
 }
 
 // 0x800B66D8
-extern "C" void fn_800B66D8(u8* a3, s32 a4) {
+extern "C" void ArmWrestleArm_SetAlignedLightSlot(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x2C0) = a4;
 }
 
@@ -2337,7 +2337,7 @@ s32 ArmWrestleArm_CompareToLight(u8* arg0, s32 arg1) {
     s32 i;
     for (i = 0; i < 5; i++) {
         u8** ent = *(u8***)(slot + 0x2DC);
-        if (ent != NULL && arg1 == fn_800B964C(*ent)) {
+        if (ent != NULL && arg1 == ArmWrestleLightBase_GetKind(*ent)) {
             f32 pos = ArmWrestleLightBase_GetAngle(**(u8***)(slot + 0x2DC));
             result = 0;
             f32 diff = pos - *(f32*)(arg0 + 0x2C4);
@@ -2455,7 +2455,7 @@ s32 ArmWrestleMechArm_AttachPart(u8* arg0, u8* arg1, u32 arg2) {
     v[0] = *(f32*)(rec + 0x2C) + (*(f32*)(rec + 0x20) * z + (*(f32*)(rec + 0x8) * z + *(f32*)(rec + 0x14) * z));
     v[1] = *(f32*)(rec + 0x30) + (*(f32*)(rec + 0x24) * z + (*(f32*)(rec + 0xC) * z + *(f32*)(rec + 0x18) * z));
     v[2] = *(f32*)(rec + 0x34) + (*(f32*)(rec + 0x28) * z + (*(f32*)(rec + 0x10) * z + *(f32*)(rec + 0x1C) * z));
-    if (fn_801B5510(arg0, arg1, *(s32*)(rec + 0x4), v, 1) != 0) {
+    if (Entity_AttachToBoneIndex(arg0, arg1, *(s32*)(rec + 0x4), v, 1) != 0) {
         u8* e = *(u8**)(arg1 + 0x4);
         *(u32*)(e + 0x20) &= 0xFFFFFFFE;
         return 1;
@@ -2476,7 +2476,7 @@ extern "C" void ArmWrestleMechArm_SetSide(u8* a3, s32 a4) {
 }
 
 // 0x800B964C
-extern "C" s32 fn_800B964C(u8* a3) {
+extern "C" s32 ArmWrestleLightBase_GetKind(u8* a3) {
     return *(s32*)(a3 + 0x278);
 }
 
@@ -2491,7 +2491,7 @@ extern "C" f32 ArmWrestleLightBase_GetAngle(u8* a3) {
 }
 
 // 0x800B998C
-extern "C" u32 fn_800B998C(u8* a3) {
+extern "C" u32 ArmWrestleLightBase_IsEnabled(u8* a3) {
     return *(u8*)(a3 + 0x2A8);
 }
 
@@ -2533,7 +2533,7 @@ void ArmWrestleLightBase_SetLit(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x800B9A78
-extern "C" u32 fn_800B9A78(u8* a3) {
+extern "C" u32 ArmWrestleLightBase_IsLit(u8* a3) {
     return *(u8*)(a3 + 0x2A9);
 }
 
@@ -2541,8 +2541,8 @@ extern "C" {
 // 0x801B5420
 // Tries to start a path/probe effect for object a: the object's vfunc 0x10 yields a lookup source;
 // Skeleton_FindBoneByHash(src, c) must be >= 0. Allocates a 0x2C-byte record (flag byte +0x1C = f), then
-// fn_801B7484 fills it in. Returns 1 when started, 0 otherwise.
-s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
+// AttachLink_InitWithRotation fills it in. Returns 1 when started, 0 otherwise.
+s32 Entity_AttachToBoneWithRotation(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
     typedef u8* (*SrcFn)(u8*);
     SrcFn src = *(SrcFn*)(*(u8**)a + 0x10);
     if (src(a) == NULL) {
@@ -2556,13 +2556,13 @@ s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
         return 0;
     }
     *(u8*)(rec + 0x1C) = (u8)f;
-    fn_801B7484(rec, a, b, Skeleton_FindBoneByHash(src(a), c), d, e);
+    AttachLink_InitWithRotation(rec, a, b, Skeleton_FindBoneByHash(src(a), c), d, e);
     return 1;
 }
 
 // 0x801B7484
 // Sets up a node from a, b with start vector pos (+0x10) and end vector e (+0x20), then finalizes it.
-void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
+void AttachLink_InitWithRotation(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
     if (a == NULL) {
         return;
     }
@@ -2575,7 +2575,7 @@ void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
     *(f32*)(self + 0x24) = e[1];
     *(f32*)(self + 0x28) = e[2];
     *(u8*)(self + 0x1D) = 1;
-    fn_801B75AC(self);
+    AttachLink_UpdateChild(self);
 }
 }
 

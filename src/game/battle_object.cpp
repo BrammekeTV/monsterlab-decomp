@@ -29,7 +29,7 @@ s32   PartActionStat1(void* p, u32 actionKey);          // 0x8021DE10
 void* ChoiceDestroy(void* c, s32 del);                  // 0x8020F394
 void  FighterStatsGetChoice(u8* dst, u8* src);                    // copy a choice (action, limb flag, limb)
 void* DebugRecord_Alloc(s32 kind);                            // debug record allocator hook (NULL in retail)
-u32    fn_80220A14(void);                                // debug flag: swap speed-roll sides
+u32    NetBattle_IsGuest(void);                                // debug flag: swap speed-roll sides
 s32   fn_80220A2C(void);
 u32   Crc32_Buffer(u8* data, s32 len);                   // CRC-32
 void  DebugRecord_Finish(u8* data, s32 len);                   // debug record finish hook
@@ -336,7 +336,7 @@ void BattleSpeedRoll(u8* b) {
     s32 roll[2];
     for (s32 i = 0; i < 2; i++) {
         s32 r = (s32)RngBelow(b + 4, 0x31) + 1;
-        if (fn_80220A14() != 0) roll[1 - i] = r; else roll[i] = r;
+        if (NetBattle_IsGuest() != 0) roll[1 - i] = r; else roll[i] = r;
     }
     s32 acted = 0;
     for (s32 i = 0; i < 2; i++) {
@@ -417,7 +417,7 @@ void BattleSpeedRoll(u8* b) {
     if (acted > 1) b[0xA50] = 1;
     if (roll[0] == roll[1]) {
         u32 coin = fn_8022123C(b + 4) & 1;
-        if (fn_80220A14() != 0) roll[1 - coin]++; else roll[coin]++;
+        if (NetBattle_IsGuest() != 0) roll[1 - coin]++; else roll[coin]++;
     }
     *(u32*)(b + 0xA08) = roll[0] <= roll[1];
 }

@@ -131,11 +131,11 @@ extern u8    lbl_805FB1A1;  // 0x805FB1A1
 
 #define PLAYER_ENT() (*(u8**)(gGame + 0xD614))
 
-extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (defined with C++ linkage; returns the locator count as an integer value)
+extern "C++" u8* Entity_GetBoneCount(u8* ent);                           // 0x801B55A8 (defined with C++ linkage; returns the locator count as an integer value)
 
 extern "C" {
 
-void fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
+void Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
 
 s32 NodeRef_IsValid(u8* ref);                                       // 0x801ED368
 
@@ -295,17 +295,17 @@ void   fn_8013E41C(s32 v);                                            // 0x8013E
 
 void   fn_8013E424(s32 v);                                            // 0x8013E424
 
-void   fn_8013E42C(s32 v);                                            // 0x8013E42C
+void   Matchup_SetRemoteReady(s32 v);                                            // 0x8013E42C
 
-void   fn_8013E434(s32 v);                                            // 0x8013E434
+void   Matchup_SetOpponentWaiting(s32 v);                                            // 0x8013E434
 
-void   fn_8013E43C(s32 v);                                            // 0x8013E43C
+void   Matchup_SetLocalConfirmed(s32 v);                                            // 0x8013E43C
 
-void   fn_8013E45C(s32 v);                                            // 0x8013E45C
+void   Matchup_SetRemotePartsReceived(s32 v);                                            // 0x8013E45C
 
-void   fn_80140B30(void);                                             // 0x80140B30
+void   Matchup_StartCleanupTimer(void);                                             // 0x80140B30
 
-void   fn_80140B7C(s32 mask);                                         // 0x80140B7C
+void   Net_SetConnectionFlags(s32 mask);                                         // 0x80140B7C
 
 void   Net_ClearConnectionFlags(s32 mask);                                         // 0x80140B8C
 
@@ -535,7 +535,7 @@ void   PartSetTier(PartInstance* p, u8 tier);                         // 0x8021D
 
 void   Entity_GetOrientationAxes(void* cam, f32* a, f32* b, f32* c);                // 0x800DB370
 
-u32    fn_80114E14(void);                                             // 0x80114E14
+u32    Recipes_GetSelectedTier(void);                                             // 0x80114E14
 
 void   fn_801458B0(f32* quat, f32* a, f32* b);                        // 0x801458B0 (look-at quaternion)
 
@@ -545,7 +545,7 @@ s32 ScriptSound_LoopCallback(u8* arg0);                                         
 
 BOOL  SavePartTierOwned(u8* s, u32 part, s32 tier);   // 0x802241F0
 
-u8    fn_80112FFC(void);                              // 0x80112FFC
+u8    Parts_GetSelectedPartTier(void);                              // 0x80112FFC
 
 void   CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);  // 0x8005B650
 
@@ -661,7 +661,7 @@ typedef void* (*HashGetFn)(void* self, u32 hash);           // vtable slot takin
 static const u32 kHashStatistics = 0xE94C961Du;             // "Statistics"
 
 extern "C" {
-s32 fn_801E9678(void* list, void* handle);  // 0x801E9678
+s32 TaskList_RemoveHandle(void* list, void* handle);  // 0x801E9678
 
 void EulerToQuat(Quat* out, const Vec3* euler);
 
@@ -707,7 +707,7 @@ extern f32 lbl_805FEB38;                   // 0.7853982f (pi/4)
 
 u32   NodeRef_GetKind(u8* ref);                                 // 0x801ED2FC
 
-s32   fn_801ED538(u8* ref);                                 // 0x801ED538
+s32   NodeRef_GetHandle(u8* ref);                                 // 0x801ED538
 
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
@@ -959,7 +959,7 @@ static inline void CopyObjRef(u8* dst, const u8* src) {
 }
 }
 
-// Resolves the locator that a script reference selects: by locator index (bit 0, via fn_801B55F4) or by
+// Resolves the locator that a script reference selects: by locator index (bit 0, via Entity_GetBoneMatrix) or by
 // the slot table at obj+0x98 (bit 1, 0xC8-byte slots whose 12 floats at +0x38 are the locator).
 // Returns 0 when the reference selects nothing.
 static s32 ResolveLocator(u8* obj, u8* ref, f32 loc[12]) {
@@ -968,8 +968,8 @@ static s32 ResolveLocator(u8* obj, u8* ref, f32 loc[12]) {
     if (flags & 1) idx = *(u8*)(ref + 2);
     else idx = -1;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(obj)) {
+            Entity_GetBoneMatrix(obj, (u8*)loc, idx);
             return 1;
         }
         return 0;
@@ -1075,7 +1075,7 @@ static ScriptValue PartActionCost(s32 a0, s32 second) {
         actionId = second ? copy.action2 : copy.action1;
         act = ((PartAction*)*(u8**)(gGameDb->data + 0x430))[actionId];
         if (CurrentScreen_Recipes() != 0) {
-            tier = (u8)fn_80114E14();
+            tier = (u8)Recipes_GetSelectedTier();
             PartInit(&inst);
             PartSetFromDef(&inst, &copy);
             PartSetTier(&inst, tier);
@@ -1109,7 +1109,7 @@ static ScriptValue PartActionValue(s32 a0, s32 second) {
         act = ((PartAction*)*(u8**)(gGameDb->data + 0x430))[actionId];
         statKey = *(s32*)(*(u8**)(gGameDb->data + 0x8) + act.type * 0x24 + 0x8);
         if (CurrentScreen_Recipes() != 0) {
-            tier = (u8)fn_80114E14();
+            tier = (u8)Recipes_GetSelectedTier();
             PartInit(&inst);
             PartSetFromDef(&inst, &copy);
             PartSetTier(&inst, tier);
@@ -1221,8 +1221,8 @@ static BOOL GetChildLocator48(u8* ent, u8* spec, u8* out) {
     u16 flags = *(u16*)spec;
     s32 idx = (flags & 1) ? (s32)*(u8*)(spec + 2) : -1;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(ent)) {
-            fn_801B55F4(ent, out, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(ent)) {
+            Entity_GetBoneMatrix(ent, out, idx);
             return 1;
         }
         return 0;
@@ -2031,9 +2031,9 @@ void SpawnParticleOnSkeleton(void* a0, u32 a1) {
         parent = 0;
     }
     u8 loc[0x30];
-    fn_801B55F4(e, loc, idx);
+    Entity_GetBoneMatrix(e, loc, idx);
     f32 a[3] = {*(f32*)(loc + 0x24), *(f32*)(loc + 0x28), *(f32*)(loc + 0x2C)};
-    fn_801B55F4(e, loc, parent);
+    Entity_GetBoneMatrix(e, loc, parent);
     f32 b[3] = {*(f32*)(loc + 0x24), *(f32*)(loc + 0x28), *(f32*)(loc + 0x2C)};
     f32 t = lbl_805FEB0C + lbl_805FEB04 * (lbl_805FEB1C * (f32)RandomU32());   // 0 + 1.0 * (2^-32 * r)
     f32 d0 = b[0] - a[0];
@@ -2157,8 +2157,8 @@ void FireShotAtFeet(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) 
     else idx = -1;
     s32 have;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(obj)) {
+            Entity_GetBoneMatrix(obj, (u8*)loc, idx);
             have = 1;
         } else {
             have = 0;
@@ -2445,8 +2445,8 @@ void TurretSetMuzzle(void* a0, u32 /*0x30*/ a1) {
     u16 flags = *(u16*)args;
     s32 idx = (flags & 1) ? *(u8*)(args + 2) : -1;
     if (idx != -1) {
-        if ((intptr_t)idx < (intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)m, idx);
+        if ((intptr_t)idx < (intptr_t)Entity_GetBoneCount(obj)) {
+            Entity_GetBoneMatrix(obj, (u8*)m, idx);
             have = 1;
         } else {
             have = 0;
@@ -2734,7 +2734,7 @@ void RemoveLightning(void* a0, u32 a1) {
     }
     if (node != NULL) {
         u16 h = *(u16*)(node + 0x7C);
-        fn_801E9678(*(void**)(node + 0x74), &h);
+        TaskList_RemoveHandle(*(void**)(node + 0x74), &h);
     }
 }
 
@@ -2754,11 +2754,11 @@ void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u3
     s32 idx = NodeRef_Resolve(n0);
     u8* owner = NULL;
     if (NodeRef_GetKind(n0) == 1) {
-        s32 id = fn_801ED538(n0);
+        s32 id = NodeRef_GetHandle(n0);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     } else if (NodeRef_GetKind(n1) == 1) {
-        s32 id = fn_801ED538(n1);
+        s32 id = NodeRef_GetHandle(n1);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     }
@@ -2820,8 +2820,8 @@ void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f
     else idx = -1;
     s32 have;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(obj)) {
+            Entity_GetBoneMatrix(obj, (u8*)loc, idx);
             have = 1;
         } else {
             have = 0;
@@ -3616,9 +3616,9 @@ s32 PartHasEnhancement(s32 a0) {
             u8* entry = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
             if (*(s32*)(entry + 0x20) != a0) continue;
             if (CurrentScreen_Recipes() != 0) {
-                if (SavePartTierOwned(gSaveSystem, i, (u8)fn_80114E14()) == 0) return 0;
+                if (SavePartTierOwned(gSaveSystem, i, (u8)Recipes_GetSelectedTier()) == 0) return 0;
             } else if (CurrentScreen_Parts() == 1) {
-                if (SavePartTierOwned(gSaveSystem, i, fn_80112FFC()) == 0) return 0;
+                if (SavePartTierOwned(gSaveSystem, i, Parts_GetSelectedPartTier()) == 0) return 0;
             }
             if (enhancement != -1) return 1;
         }
@@ -5255,22 +5255,22 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
             q += 0x10;
             dst += 0x10;
         }
-        fn_8013E45C(1);
+        Matchup_SetRemotePartsReceived(1);
         return 1;
     }
     case 64:
-        fn_8013E42C(0);
-        fn_8013E434(0);
-        fn_8013E43C(0);
+        Matchup_SetRemoteReady(0);
+        Matchup_SetOpponentWaiting(0);
+        Matchup_SetLocalConfirmed(0);
         return 1;
     case 65:
-        fn_8013E43C(1);
+        Matchup_SetLocalConfirmed(1);
         Net_ClearConnectionFlags(0x10);
         return 1;
     case 66:
-        fn_8013E434(0);
-        fn_8013E43C(0);
-        fn_80140B7C(0x10);
+        Matchup_SetOpponentWaiting(0);
+        Matchup_SetLocalConfirmed(0);
+        Net_SetConnectionFlags(0x10);
         return 1;
     case 67:
         NetSlot_SetName(msg + 4);
@@ -5279,24 +5279,24 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         return 1;
     case 69:
         fn_801F5814(1);
-        fn_80140B7C(1);
+        Net_SetConnectionFlags(1);
         Net_ClearConnectionFlags(4);
         EventPost(0x48, NULL);
         return 1;
     case 70:
         fn_801F5814(1);
-        fn_80140B7C(2);
+        Net_SetConnectionFlags(2);
         EventPost(0x48, NULL);
-        fn_80140B30();
+        Matchup_StartCleanupTimer();
         return 1;
     case 71:
-        fn_80140B7C(4);
+        Net_SetConnectionFlags(4);
         return 1;
     case 72:
         StatusFlags_Set(1);
         return 1;
     case 73:
-        fn_8013E42C(1);
+        Matchup_SetRemoteReady(1);
         return 1;
     case 74:
         fn_801F5814(1);
@@ -5315,7 +5315,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         return 1;
     }
     case 77:
-        fn_80140B7C(8);
+        Net_SetConnectionFlags(8);
         return 1;
     case 78:
         StatusFlags_Set(0x1000);
@@ -6404,7 +6404,7 @@ extern "C++" u32 Net_IsUiScreenPushed(void);    // 0x80141C38 (C++ linkage, smal
 typedef void (*VFnThisDel)(void*, s32);
 
 extern "C" {
-u8*   fn_801B3308(void);                                          // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                          // 0x801B3308
 
 void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 
@@ -6576,7 +6576,7 @@ void ControlsUnlock(void* player) {
     for (s32 i = 0; i < 2; i++) {
         u8* lock = *(u8**)(p + 0xC64 + i * 4);
         if (lock != NULL) {
-            PtrArray_Remove(fn_801B3308(), lock);
+            PtrArray_Remove(MotionRecognizers_GetList(), lock);
             u8* obj = *(u8**)(p + 0xC64 + i * 4);
             if (obj != NULL) (*(VFnThisDel*)(*(u8**)obj + 0x8))(obj, 1);
             *(u8**)(p + 0xC64 + i * 4) = NULL;
@@ -6880,7 +6880,7 @@ void fn_8013A4A0(s32 hi, s32 lo) {
             return;
         }
         EventPost(0x4F, NULL);
-        fn_80140B30();
+        Matchup_StartCleanupTimer();
         return;
     }
     OSLockMutex(gConnectionLock);
@@ -6893,7 +6893,7 @@ void fn_8013A4A0(s32 hi, s32 lo) {
 }
 
 // 0x80140B30
-extern "C" void fn_80140B30(void) { lbl_805FB424 = *(f32*)lbl_805FEFEC; }
+extern "C" void Matchup_StartCleanupTimer(void) { lbl_805FB424 = *(f32*)lbl_805FEFEC; }
 
 // 0x801DB194
 extern "C" void* fn_801DB194(u8* a3) {

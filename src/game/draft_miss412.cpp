@@ -5,20 +5,20 @@
 
 extern "C" {
 
-s32  fn_80156A88(void);                                      // 0x80156A88
+s32  Viewport_GetHeight(void);                                      // 0x80156A88
 u8*  Rend_BuildScreenGrid(s32 a);                                     // 0x80156AC0
 void fn_80156CD8(void);                                      // 0x80156CD8 (empty)
 
 // 0x8016578C
 // Shifts all wave mesh points in y by a per-frame step computed from the slot fields
-// (-slot[0x20] * slot[0x18] / slot[0] / (0.5 * fn_80156A88())); does nothing for a zero step.
+// (-slot[0x20] * slot[0x18] / slot[0] / (0.5 * Viewport_GetHeight())); does nothing for a zero step.
 void fn_8016578C(u8* mgr, u8* slot) {
     f32 step;
     f32* v;
     s32 i, j;
 
     step = ((-*(f32*)(slot + 0x20) * *(f32*)(slot + 0x18)) / *(f32*)(slot + 0x0)) /
-           (0.5f * (f32)fn_80156A88());
+           (0.5f * (f32)Viewport_GetHeight());
     if (step != 0.0f) {
         v = (f32*)Rend_BuildScreenGrid(*(s32*)(mgr + 0x3604) == 0);
         *(s32*)(mgr + 0x3604) = 1;

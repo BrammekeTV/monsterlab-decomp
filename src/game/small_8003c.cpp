@@ -30,7 +30,7 @@ void  Vec2Array_Delete(u8* p, s32 del);                          // 0x80031090 (
 void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                         // 0x801A8654
 s32 UIParticleEffect_Release(u8* p);                               // 0x801A8AFC (defined in small_8019c)
 void  SoundVoiceHandle_Release(s32 handle);                              // 0x8020A398 (defined in small_8019c)
-u8*   fn_801B3308(void);                                    // 0x801B3308 (defined in small_8002b)
+u8*   MotionRecognizers_GetList(void);                                    // 0x801B3308 (defined in small_8002b)
 void  PtrArray_Remove(u8* p, u8* key);                          // 0x801B3378 (defined in small_801Bb)
 void  MemFreeSmall(void* p);                                // 0x801D4340
 void  operator_delete(void* p);                             // 0x801D426C
@@ -54,7 +54,7 @@ void DropCatch_ClearResult(u8* p) {
 // If the flag at +0x644 is set, removes the entry at +0x90 from the global list and clears the flag.
 void DropCatch_SendFinished(u8* p) {
     if (*(u8*)(p + 0x644) != 0) {
-        PtrArray_Remove(fn_801B3308(), p + 0x90);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x90);
         *(u8*)(p + 0x644) = 0;
     }
 }
@@ -221,7 +221,7 @@ void TomatoSlap_PlayChatter1(u8* p) {
 // 0x8003CA78
 // Hides the UI elements referenced from +0x8 and +0xC, shows the one from +0x10, and sets the timer
 // at +0x4 to lbl_805FD070 with state 4 at +0x1C.
-extern "C" void fn_8003CA78(u8* p) {
+extern "C" void TomatoSlapMob_BeginThrow(u8* p) {
     u8* a = *(u8**)(p + 0x8);
     UIElement_SetVisibleFlag(*(u32*)a, 0);
     u8* b = *(u8**)(p + 0xC);

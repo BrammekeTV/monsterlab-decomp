@@ -20,7 +20,7 @@ extern f32 lbl_805FD65C;
 extern "C" {
 void fn_80075E8C(u8* p);
 
-u8* fn_801B3308(void);
+u8* MotionRecognizers_GetList(void);
 
 void PtrListAddUnique(u8* p, u8* q);
 
@@ -227,13 +227,13 @@ void SpiritDrums_SetupObjects(u8* arg0) {
     *(f32*)(arg0 + 0x140) = lbl_805FD65C;
     *(s32*)(arg0 + 0x13C) = 3;
     *(s32*)(arg0 + 0x144) = 0x28;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x8C);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x8C);
     *(s32*)(arg0 + 0x1E4) = 1;
     *(f32*)(arg0 + 0x1F8) = lbl_805FD658;
     *(f32*)(arg0 + 0x200) = lbl_805FD65C;
     *(s32*)(arg0 + 0x1FC) = 3;
     *(s32*)(arg0 + 0x204) = 0x28;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x14C);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x14C);
 }
 
 // 0x80075ACC

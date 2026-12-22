@@ -1,0 +1,118 @@
+# naming_97: names from reading the code/asm (old new  # evidence)
+fn_8015846C GxBp_SetTexMode0  # writes BP register 0x80+map: wrap s/t in bits 0-3, mag/min filter from bit 4, LOD bias at bit 9, anisotropy at bit 19 (GX TX_SETMODE0)
+fn_801584E8 GxBp_SetTexCoordSize  # writes BP registers 0x30+2n and 0x31+2n with width-1 and height-1 of the image (GX SU_SSIZE / SU_TSIZE)
+fn_80158870 ScreenCapture_DrawVertexGrid  # 17 Rend_DrawIndexed strips (primitive 0x98, 0x40 vertices each) over consecutive 0x300-byte rows; called from the screen capture draw
+fn_80158C34 GxBp_SetTevOrder  # writes BP register 0x28+n: texture map, coordinate, enable and colour channel for an even/odd stage pair (GX TREF)
+fn_80158C94 GxBp_SetTevColorEnv  # writes BP register 0xC0+2*stage with the a/b/c/d colour inputs, op, bias, scale, clamp and target
+fn_80158D58 GxBp_SetTevAlphaEnv  # writes BP register 0xC1+2*stage with the a/b/c/d alpha inputs, op, bias, scale, clamp, target and swap tables
+fn_80158E64 GxBp_SetNumIndStages  # masked write (0xFE070000) of bits 16-18 of BP register 0x00, the indirect stage count of the GX gen mode
+fn_80158E88 GxBp_SetTevIndirect  # writes BP register 0x10+stage with indirect stage, format, bias, matrix and wrap fields (GX IND_CMD)
+fn_80158F04 GxBp_SetIndTexMtx  # writes three consecutive BP registers from 0x06 with an 11-bit 2x3 matrix and the scale exponent +0x11 split over them (GX IND_MTX)
+fn_80158FBC GxBp_SetIndTexCoordScale  # writes BP register 0x25+n with four 4-bit scale fields (GX RAS1_SS0/1)
+fn_80158FF4 GxBp_SetIndTexOrder  # writes BP register 0x27: map and coordinate for up to four indirect stages (GX RAS1_IREF)
+fn_80159058 GxBp_SetBlendAdditive  # masked write of the blend factor bits of BP register 0x41: source alpha, destination one
+fn_80159084 GxBp_SetTevDirect  # writes 0 to BP register 0x10+stage, which turns the indirect lookup of that stage off
+fn_80178CC4 BlendOp_ToGlEnum  # index 0..4 -> 0x8006 ADD, 0x8007 MIN, 0x8008 MAX, 0x800A SUBTRACT, 0x800B REVERSE_SUBTRACT
+fn_80178D2C BlendOp_FromGlEnum  # inverse table of BlendOp_ToGlEnum
+fn_80178DEC BlendFactor_ToGlEnum  # index -> 0, 1, 0x300..0x308 and 0x8001..0x8004, the GL blend factor values
+fn_80178E9C BlendFactor_FromGlEnum  # inverse table of BlendFactor_ToGlEnum
+fn_8018409C Texture_GetMemorySize  # 0x38-byte texture record + name length + image data size; summed over the texture list by TextureDescribe
+fn_8015A58C Image_GetDataSize  # pixel data size at +0x14 plus palette entries * entry size
+fn_801B5338 Entity_AttachToBone  # finds the bone by name hash in the parent's skeleton, allocates a 0x2C-byte link and links the child at an offset from the bone
+fn_801B5420 Entity_AttachToBoneWithRotation  # same as Entity_AttachToBone with a second vector stored in the link and its flag +0x1D set
+fn_801B5510 Entity_AttachToBoneIndex  # same as Entity_AttachToBone with the bone index given directly
+fn_801B7410 AttachLink_Init  # links parent and child, stores the bone index (+0xC) and offset (+0x10), then refreshes the child
+fn_801B7484 AttachLink_InitWithRotation  # AttachLink_Init plus the second vector (+0x20) and flag +0x1D
+fn_801B7524 AttachLink_Unlink  # takes the link out of the parent's child list (+0xB0) and clears the child's +0xB4
+fn_801B50B0 Entity_Detach  # unlinks and frees the attach link at +0xB4 of the child; returns whether there was one
+fn_8004EDA0 Entity_HasChild  # walks the child list at +0xB0 for the given entity
+fn_8004B938 Character_AttachLimbs  # attaches every limb to the limbs next to it by bone name hash, unless already a child
+fn_8004BA50 Character_DetachLimbs  # detaches every limb from the limbs next to it; runs before limbs are replaced or the character is deactivated
+fn_801B55A8 Entity_GetBoneCount  # count (+8) of the skeleton data from virtual +0x10; callers use it as the limit for a bone index
+Entity_801B55F4 Entity_GetBoneMatrix  # fills a 3x4 matrix for a bone index below Entity_GetBoneCount
+fn_801B6E74 Entity_GetName  # address of the name text at +0x108; callers print it with %s
+fn_801B6EC8 Entity_SetSpawnCount  # stores the count at +0x28 of the spawn record and posts event 0x62 with it; body of the SetSpawnCount script call
+fn_801C767C ParticleEffectMgr_Init  # clears the effect manager at start-up, called by the boot sequence
+fn_801C76FC ParticleEffectMgr_CreatePools  # makes the pools of 0xAC-, 0x80- and 0x34-byte elements over the caller's buffers
+fn_801C7874 ParticleEffectMgr_FreePools  # frees the pools made by ParticleEffectMgr_CreatePools
+fn_801CE944 ParticleDef_Prepare  # scales the definition's vectors by 1/256 and stores the largest speed at +0x1E4
+fn_801C85E0 ParticleEffectMgr_DetachItem  # EffectItem_Detach with the manager as first argument
+fn_801C9260 ParticleEmitter_SpawnParticles  # works out how many spawn intervals passed and creates that many particles along the emitter's path
+fn_80054AC0 ParticleEffect_SetPosition  # writes the position to +0x10 of every emitter of the effect
+fn_8013E3F0 Matchup_GetLocalMonsterName  # returns gLocalMonsterName
+fn_8013E774 Matchup_GetMonsterNameText  # returns gMonsterNameText
+fn_8013E42C Matchup_SetRemoteReady  # sets sMatchupRemoteReady
+fn_8013E434 Matchup_SetOpponentWaiting  # sets sMatchupOpponentWaiting
+fn_8013E43C Matchup_SetLocalConfirmed  # sets sMatchupLocalConfirmed
+fn_8013E444 Matchup_IsLocalConfirmed  # returns sMatchupLocalConfirmed
+fn_8013E44C Matchup_GetRemoteCharacter  # returns the character that CreaturePreview_Enter builds from the opponent's preset
+fn_8013E45C Matchup_SetRemotePartsReceived  # set by network message 63 after the opponent's five parts are stored; CreaturePreview_Enter waits for it
+fn_80139FF0 FriendCode_IsVerified  # gFriendCodeVerified == 1
+fn_8013A010 FriendCode_GetDashedText  # returns gFriendCodeDashedText
+fn_80140B30 Matchup_StartCleanupTimer  # sets the half-second countdown after which Matchup_UpdateTimers calls MatchupCleanup
+fn_80140B7C Net_SetConnectionFlags  # ORs bits into gConnectionFlags; twin of Net_ClearConnectionFlags
+fn_80220A0C NetBattle_SetIsGuest  # 0 in HostGame and for the server side, 1 in JoinGame and for the client side
+Battle_80220A14 NetBattle_IsGuest  # reads that flag; the speed roll uses it to swap the two sides
+fn_802209D0 DebugRecord_SetAllocHook  # stores the hook that DebugRecord_Alloc calls
+fn_8013C444 FriendList_EnableHitBoxes  # hit-test toggle for the friend list screen, called by SetHitBoxes next to FriendListHideFloaty
+LabBooks_8011C214 PartsBook_GetSelectedRecordIndex  # save-game part index of the entry under the cursor
+fn_80112FFC Parts_GetSelectedPartTier  # tier byte (+0x11) of the selected part's save record
+LabBooks_801203C0 RecipesBook_GetSelectedTier  # tier of the selected recipe entry, passed as the tier to SavePartTierOwned
+fn_80114E14 Recipes_GetSelectedTier  # the same through the open recipes screen
+fn_80120390 RecipesBook_GetSelectedPartId  # part id of the selected recipe entry; returned by GetActivePartID
+fn_80120504 RecipesBook_GetSelectedRecipeIndex  # index of the selected entry into the 0x24-byte recipe table of the game database
+GetObj_2C_80117ABC CreaturesBook_GetSelectedIndex  # returns +0x2C, the index stored by CreaturesBook_Select
+fn_801138F8 Creatures_GetSelectedIndex  # the same through the open creatures screen
+fn_8012A748 Game_GetWorld  # gGame + 0xD5F0, the world object
+fn_801DC430 ScriptType_GetWordCount  # argument words per script type; ScriptSigFinalize adds them up
+Script_801DC57C ScriptType_SetWordCountHook  # stores the handler ScriptType_GetWordCount calls for game-specific types
+fn_801E2368 ScriptAction_IsHeader  # low byte is opcode 1; a script that does not start with it is not run
+fn_801E239C ScriptAction_GetJumpOffset  # 12-bit jump field, added to the program counter by the jump opcodes
+fn_801ED538 NodeRef_GetHandle  # the reference word when it is an id, else the invalid handle; passed to EntityHandle_Resolve
+fn_801E9678 TaskList_RemoveHandle  # runs the task's end callback and unlinks the task named by the handle
+fn_801E7BC4 TaskList_Delete  # ends and releases every task, then frees the list when asked
+fn_801EE144 BumpPool_Construct  # clears a bump pool record
+fn_801EE1F8 BumpPool_Init  # frees an owned buffer and allocates one of the given size
+fn_801EE2C4 BumpPool_Free  # frees the owned buffer and clears the record
+fn_801EF980 BumpPool_Startup  # sets up the global pool block and its allocator tables
+fn_801EFA18 BumpPool_Shutdown  # BumpPool_Free on gBumpPoolBlock
+fn_8018C9DC ScreenSets_GetFont  # font (+0xCC) of the screen set with a 1-based number; callers measure text with it
+fn_80196E7C FontList_SetCurrent  # stores the font as current, or the default font when it is null
+fn_80156A80 Viewport_GetWidth  # returns gViewportWidth
+fn_80156A88 Viewport_GetHeight  # returns gViewportHeight
+fn_8015EB28 Rend_GetFps  # returns sGpuFps and sDisplayFps through its two pointers
+fn_8015B82C Image_GetPixel  # bounds check, then reads one texel from the tiled image at x, y
+fn_801C64E8 Subtitles_Free  # frees every subtitle text and the table
+fn_801C6604 Subtitle_GetLineCount  # word +0xC of subtitle entry n
+fn_801FCA24 HomeButtonIcon_IsVisible  # gHomeButtonIconFadeState != 0
+fn_80142870 SysExit_SetEnabled  # sets gSysExitEnabled
+fn_801B313C MotionRecognizers_Init  # creates the global recognizer list and adds its frame callback
+fn_801B31F0 MotionRecognizers_Shutdown  # removes the callback and frees the list
+fn_801B327C MotionRecognizers_Update  # frame callback: updates every recognizer with the frame time
+fn_801B3494 MotionRecognizer_UpdateTree  # updates the child recognizers first, then the recognizer itself
+UI_801B3308 MotionRecognizers_GetList  # returns the list; the arm-wrestling arm adds its gesture recognizers to it
+fn_8003F858 Battle_GetBossCameraAnim  # camera animation hash for the current boss level, passed to PlayBossCameraAnimation
+fn_8003F8D4 Battle_IsBossFight  # flag that selects the boss music, camera and reactions
+fn_8004182C BattleTimer_AddAnimationTime  # adds to the value printed as "Total animation time"
+fn_8004183C BattleTimer_Reset  # moves the total combat time to "Last combat time" and clears both totals
+fn_80049364 SelectionHud_IsVisible  # returns gSelectionHudVisible
+fn_8004D170 Character_IsControlLocked  # true while a pending object or the global timer holds the player; every caller returns early on it
+fn_80215274 Round_HasAbility  # ability index for side and limb is not -1
+fn_8021529C Round_GetAbility  # that index, into the 0x24-byte ability table of the game database (+0x3610)
+fn_8003CA78 TomatoSlapMob_BeginThrow  # hides the idle pictures, shows the throwing one and starts the timer in state 4
+fn_8003CAE0 TomatoSlapMob_IsBusy  # state bits 4 or 8 or the byte at +0x2C; only slots that are not busy are picked to throw
+fn_8003CB08 TomatoSlapMob_TakeThrowRequest  # reads and clears the request byte; the caller then launches a tomato
+fn_801F0658 Game_SetTimeScale  # absolute value into the factor that the frame time is multiplied by
+Session_801F0650 Game_GetTimeScale  # returns that factor
+fn_80160030 Vec4SumToScalar  # adds the four components into a scalar
+fn_8015FD74 ScalarSaturate  # clamps to 0..1
+GetObj_2B8 ArmWrestleArm_GetAlignedLightKind  # reads +0x2B8, set by ArmWrestleArm_SetAlignedLightKind
+SetObj_2C0 ArmWrestleArm_SetAlignedLightSlot  # stores the slot of the same light, right after its kind
+GetObj_2A8 ArmWrestleLightBase_IsEnabled  # flag +0x2A8, tested before a light can be picked
+GetObj_2A9 ArmWrestleLightBase_IsLit  # flag +0x2A9
+GetObj_278 ArmWrestleLightBase_GetKind  # light kind +0x278 (0..2), stored through ArmWrestleArm_SetAlignedLightKind
+Session_801E28E0 LineStrips_Draw  # draws every strip of the list with LineStrip_DrawPlain or LineStrip_DrawTextured
+Character_80053ACC Entity_TestFlags  # tests bits of the entity's flag word (+4 -> +0x20)
+UI_8001B164 Hud_PopConversation  # restores the conversation slot saved by Hud_PushConversation
+Minigame_8001B128 Hud_PushConversation  # saves the current conversation slot on the HUD's stack
+Entity_801B75AC AttachLink_UpdateChild  # builds the bone matrix of the parent (Entity_GetBoneMatrix), applies the offset and sets the child entity transform

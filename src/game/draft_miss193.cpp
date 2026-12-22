@@ -16,7 +16,7 @@ void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006F
 
 void  BrainChunk_Park(u8* obj, u8* owner);                                // 0x80081CB0 (second arg is stored at +0x2C0, a pointer slot)
 
-u8*   fn_801B3308(void);                                              // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                              // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                                      // 0x801B3310
 void* fn_801B50FC(u8* p);                                             // 0x801B50FC
 
@@ -151,7 +151,7 @@ void BrainToss_Init(u8* self) {
     *(f32*)(self + 0x174) = 0.2f;
     *(f32*)(self + 0x178) = 1.0f;
     *(u8*)(self + 0x17C) = 0;
-    PtrListAddUnique(fn_801B3308(), self + 0xC8);
+    PtrListAddUnique(MotionRecognizers_GetList(), self + 0xC8);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);

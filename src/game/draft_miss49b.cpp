@@ -75,7 +75,7 @@ void fn_80009748(void* arg0, u8 arg1) {
 }
 
 // 0x8001B164
-void fn_8001B164(u8* arg0) {
+void Hud_PopConversation(u8* arg0) {
     s32 count;
     u8* table;
 
