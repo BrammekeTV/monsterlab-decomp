@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "18:41",
+   "text": "Naming batches 103 to 108 named 293 more functions and pieces of shared data: the online connection steps and errors, the Wii Remote's input history, texture and sound loading, the battle display and the minigames (#645)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "18:14",
    "text": "Levels come alive in the mod tool: characters, machines and doors play their idle animations, with the effects attached to them (#646). Naming batches 100 to 102 named 181 more functions and pieces of shared data; a group that was labelled as the movie player turned out to be the online network layer (#642)."
   },
