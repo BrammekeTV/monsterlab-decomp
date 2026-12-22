@@ -23,7 +23,7 @@ s32  fn_80109A0C(void* h);
 s32  IdNameRecord_Reset(void* h);
 u8*  TextureLoadShared(const char* name);
 u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);
-s32  fn_80222994(u8* s);
+s32  SaveGetCurrentQuest(u8* s);
 
 void fn_801F59A4(u8* a3);
 u8*  fn_801F59B0(u8* p, s32 del);
@@ -70,8 +70,8 @@ void QuestLogBook_Open(u8* arg0) {
         }
     }
     *(void**)(arg0 + 0x30) = NULL;
-    if (fn_80222994(save) != -1) {
-        s32 idx = fn_80222994(save);
+    if (SaveGetCurrentQuest(save) != -1) {
+        s32 idx = SaveGetCurrentQuest(save);
         u8* table = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x8508);
         u8* rec = table + idx * 0x1C;
         s8 icon = *(s8*)(rec + 0x18);

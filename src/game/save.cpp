@@ -477,17 +477,17 @@ void SaveCopyQuestRewards(const u8* s, u8* out);                // 0x80223004
 
 u8*  SaveGetCurrentMonster(u8* s);                              // 0x8022E170
 
-s32  fn_802280B0(u8* s, s32 idx);                               // 0x802280B0
+s32  SaveGetChallengeWins(u8* s, s32 idx);                               // 0x802280B0
 
-s32  fn_802285FC(u8* s);                                        // 0x802285FC
+s32  SaveGetChallengesLost(u8* s);                                        // 0x802285FC
 
-s32  fn_8022CD2C(u8* s);                                        // 0x8022CD2C
+s32  SaveGetMerchantTrades(u8* s);                                        // 0x8022CD2C
 
-u32  fn_8022CD34(u8* s, s32 idx);                               // 0x8022CD34
+u32  SaveGetExperimentBestMSP(u8* s, s32 idx);                               // 0x8022CD34
 
-u32  fn_8022D93C(u8* s, s32 idx);                               // 0x8022D93C
+u32  SaveGetChallengeBestScore(u8* s, s32 idx);                               // 0x8022D93C
 
-s32  fn_8022DE84(u8* s);                                        // 0x8022DE84
+s32  SaveGetExperimentWinStreak(u8* s);                                        // 0x8022DE84
 }
 
 #define SAVE_SLOT_DTOR ((void (*)(void*, s32))SaveSnapshot_Delete)
@@ -636,7 +636,7 @@ u8* SaveSnapshot_Init(u8* p);  // 0x8022ED60
 u8* SaveSnapshot_Delete(u8* p, s32 del);  // 0x8022ED98
 }
 
-extern "C" u8* fn_8022E3DC(u8* a3);  // 0x8022E3DC
+extern "C" u8* SaveGetPlayerName(u8* a3);  // 0x8022E3DC
 
 extern "C" {
 void SaveCaptureSnapshot(u8* snap);  // 0x8022F50C
@@ -929,7 +929,7 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
 // Returns 1 when the current save block reports a flag and saving is not blocked (gSaveErrorFlag clear).
 u32 SaveManager_CanSaveGame(void) {
     u32 r = 0;
-    if ((s8)*fn_8022E3DC(gSaveSystem) != 0 && gSaveErrorFlag == 0) {
+    if ((s8)*SaveGetPlayerName(gSaveSystem) != 0 && gSaveErrorFlag == 0) {
         r = 1;
     }
     return r;
@@ -1372,7 +1372,7 @@ void SaveSetJournalMessage(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
 }
 
 // 0x80222994
-extern "C" s32 fn_80222994(u8* a3) {
+extern "C" s32 SaveGetCurrentQuest(u8* a3) {
     return *(s32*)(a3 + 0x6AC);
 }
 
@@ -1494,18 +1494,18 @@ s32 SaveRollChallengeReward(u8* s, s32 table, u8* monster) {
 }
 
 // 0x80226C24
-extern "C" s32 fn_80226C24(u8* a3) {
+extern "C" s32 SaveGetQuestDescription(u8* a3) {
     return *(s32*)(a3 + 0x6B4);
 }
 
 // 0x80226C2C
-extern "C" s32 fn_80226C2C(u8* a3) {
+extern "C" s32 SaveGetNextQuestLocation(u8* a3) {
     return *(s32*)(a3 + 0x6B8);
 }
 
 // 0x80226C3C
 // Adds a4 to the word at +0x8EC.
-extern "C" void fn_80226C3C(u8* a3, s32 a4) {
+extern "C" void SaveCountMonstersSaved(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x8EC) = *(s32*)(a3 + 0x8EC) + a4;
 }
 
@@ -1600,12 +1600,12 @@ void SaveCountFieldRepairs(u8* arg0, s32 delta) {
 }
 
 // 0x80229028
-extern "C" s32 fn_80229028(u8* a3) {
+extern "C" s32 SaveGetFieldRepairs(u8* a3) {
     return *(s32*)(a3 + 0x9D4);
 }
 
 // 0x80229544
-extern "C" s32 fn_80229544(u8* a3) {
+extern "C" s32 SaveGetFullFieldRepairs(u8* a3) {
     return *(s32*)(a3 + 0x9D8);
 }
 
@@ -1622,7 +1622,7 @@ void SaveCountLimbsLost(u8* s, s32 n) {
 }
 
 // 0x8022A904
-extern "C" s32 fn_8022A904(u8* a3) {
+extern "C" s32 SaveGetLimbsLost(u8* a3) {
     return *(s32*)(a3 + 0x9E0);
 }
 
@@ -1639,7 +1639,7 @@ void SaveCountLimbsBroken(u8* s, s32 n) {
 }
 
 // 0x8022AE68
-extern "C" s32 fn_8022AE68(u8* a3) {
+extern "C" s32 SaveGetLimbsBroken(u8* a3) {
     return *(s32*)(a3 + 0x9E4);
 }
 
@@ -1656,7 +1656,7 @@ void SaveCountBlocks(u8* s, s32 n) {
 }
 
 // 0x8022B384
-extern "C" s32 fn_8022B384(u8* a3) {
+extern "C" s32 SaveGetBlocks(u8* a3) {
     return *(s32*)(a3 + 0x9E8);
 }
 
@@ -1673,7 +1673,7 @@ void SaveCountDodges(u8* s, s32 n) {
 }
 
 // 0x8022B8A0
-extern "C" s32 fn_8022B8A0(u8* a3) {
+extern "C" s32 SaveGetDodges(u8* a3) {
     return *(s32*)(a3 + 0x9EC);
 }
 
@@ -1690,7 +1690,7 @@ void SaveCountBattleResult(u8* s, s32 n) {
 }
 
 // 0x8022BDD4
-extern "C" s32 fn_8022BDD4(u8* a3) {
+extern "C" s32 SaveGetBattleResultCount(u8* a3) {
     return *(s32*)(a3 + 0x9F0);
 }
 
@@ -1709,7 +1709,7 @@ void SaveSetBestHit(u8* s, s32 hit) {
 
 // 0x8022C2BC
 // Add to the counter at +0x9F8 and unlock any of the three badges (0x49-0x4B) it now reaches.
-void Save_AddFieldRepairCount(u8* s, s32 amount) {
+void SaveCountSkippedFieldRepairs(u8* s, s32 amount) {
     static const s32 ids[3]    = { 0x49, 0x4A, 0x4B };
     static const s32 tuning[3] = { 0x7A, 0xA7, 0xA8 };
     s32 count = *(s32*)(s + 0x9F8) + amount;
@@ -1719,7 +1719,7 @@ void Save_AddFieldRepairCount(u8* s, s32 amount) {
 }
 
 // 0x8022C7E8
-extern "C" s32 fn_8022C7E8(u8* a3) {
+extern "C" s32 SaveGetSkippedFieldRepairs(u8* a3) {
     return *(s32*)(a3 + 0x9F8);
 }
 
@@ -1919,7 +1919,7 @@ void SaveCompleteJournalEntryStep(u8* p, s32 slot) {
 
 // 0x8022E3DC
 // Returns its argument unchanged (the original leaves it in r3).
-extern "C" u8* fn_8022E3DC(u8* a3) {
+extern "C" u8* SaveGetPlayerName(u8* a3) {
     return a3;
 }
 
@@ -2044,12 +2044,12 @@ void SaveCaptureSnapshot(u8* snap) {
     for (s32 i = 0; i < 8; i++) *(s32*)(snap + i * 4) = *(s32*)(g + 0x20 + i * 4);
     for (s32 i = 0; i < 0x9D; i++) snap[0x278 + i] = gSaveSystem[0x40 + i];
     for (s32 i = 0; i < 10; i++) {
-        *(u32*)(snap + 0x318 + i * 4) = fn_8022D93C(gSaveSystem, i);
+        *(u32*)(snap + 0x318 + i * 4) = SaveGetChallengeBestScore(gSaveSystem, i);
         *(u32*)(snap + 0x388 + i * 4) = *(u32*)(gSaveSystem + 0x9A8 + i * 4);
-        snap[0x3B0 + i] = (u8)fn_802280B0(gSaveSystem, i);
+        snap[0x3B0 + i] = (u8)SaveGetChallengeWins(gSaveSystem, i);
     }
     for (s32 i = 0; i < 6; i++) *(u32*)(snap + 0x340 + i * 4) = *(u32*)(gSaveSystem + 0xA04 + i * 4);
-    for (s32 i = 0; i < 12; i++) *(u32*)(snap + 0x358 + i * 4) = fn_8022CD34(gSaveSystem, i);
+    for (s32 i = 0; i < 12; i++) *(u32*)(snap + 0x358 + i * 4) = SaveGetExperimentBestMSP(gSaveSystem, i);
 
     g = gSaveSystem;
     for (s32 i = 0; i < 4; i++) *(s32*)(snap + 0x40 + i * 4) = *(s32*)(g + 0xF0 + i * 4);
@@ -2079,38 +2079,38 @@ void SaveCaptureSnapshot(u8* snap) {
     u64 v50 = SaveGetPlayTime(gSaveSystem);   // r3:r4 = high:low, stored high word first (SaveRestoreFromSnapshot reads them back that way)
     *(u32*)(snap + 0x50) = (u32)(v50 >> 32);
     *(u32*)(snap + 0x54) = (u32)v50;
-    *(s32*)(snap + 0x88) = fn_80222994(gSaveSystem);
+    *(s32*)(snap + 0x88) = SaveGetCurrentQuest(gSaveSystem);
     *(s32*)(snap + 0x80) = *(s32*)(gSaveSystem + 0x6A8);
-    if (fn_80222994(gSaveSystem) != -1) {
-        u8* r = SaveGetQuestRecord(gSaveSystem, fn_80222994(gSaveSystem));
+    if (SaveGetCurrentQuest(gSaveSystem) != -1) {
+        u8* r = SaveGetQuestRecord(gSaveSystem, SaveGetCurrentQuest(gSaveSystem));
         if (r != NULL) {
-            r = SaveGetQuestRecord(gSaveSystem, fn_80222994(gSaveSystem));
+            r = SaveGetQuestRecord(gSaveSystem, SaveGetCurrentQuest(gSaveSystem));
             memcpy(snap + 0x90, r, 0x18);
         }
     }
     memcpy(snap + 0xA8, SaveGetQuestRecord(gSaveSystem, 0x16), 0x18);
     memcpy(snap + 0xC0, SaveGetQuestRecord(gSaveSystem, 0x17), 0x18);
     memcpy(snap + 0xD8, SaveGetQuestRecord(gSaveSystem, 0x18), 0x18);
-    *(s32*)(snap + 0xF0) = fn_80226C2C(gSaveSystem);
-    *(s32*)(snap + 0xF4) = fn_80226C24(gSaveSystem);
+    *(s32*)(snap + 0xF0) = SaveGetNextQuestLocation(gSaveSystem);
+    *(s32*)(snap + 0xF4) = SaveGetQuestDescription(gSaveSystem);
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 3; j++) {
             memcpy(snap + 0x178 + i * 0x3C + j * 0x14, SaveGetJournalMessage(gSaveSystem, i, j), 0x14);
         }
     }
     SaveCopyQuestRewards(gSaveSystem, snap + 0xF8);
-    memcpy(snap + 0x268, fn_8022E3DC(gSaveSystem), 0x10);
-    snap[0x3BA] = (u8)fn_8022DE84(gSaveSystem);
-    snap[0x3BB] = (u8)fn_80229028(gSaveSystem);
-    snap[0x3BC] = (u8)fn_80229544(gSaveSystem);
-    snap[0x3BD] = (u8)fn_8022A904(gSaveSystem);
-    snap[0x3BE] = (u8)fn_8022AE68(gSaveSystem);
-    snap[0x3BF] = (u8)fn_8022B384(gSaveSystem);
-    snap[0x3C0] = (u8)fn_8022B8A0(gSaveSystem);
-    snap[0x3C1] = (u8)fn_8022BDD4(gSaveSystem);
-    snap[0x3C2] = (u8)fn_8022C7E8(gSaveSystem);
-    snap[0x3C3] = (u8)fn_8022CD2C(gSaveSystem);
-    snap[0x3C4] = (u8)fn_802285FC(gSaveSystem);
+    memcpy(snap + 0x268, SaveGetPlayerName(gSaveSystem), 0x10);
+    snap[0x3BA] = (u8)SaveGetExperimentWinStreak(gSaveSystem);
+    snap[0x3BB] = (u8)SaveGetFieldRepairs(gSaveSystem);
+    snap[0x3BC] = (u8)SaveGetFullFieldRepairs(gSaveSystem);
+    snap[0x3BD] = (u8)SaveGetLimbsLost(gSaveSystem);
+    snap[0x3BE] = (u8)SaveGetLimbsBroken(gSaveSystem);
+    snap[0x3BF] = (u8)SaveGetBlocks(gSaveSystem);
+    snap[0x3C0] = (u8)SaveGetDodges(gSaveSystem);
+    snap[0x3C1] = (u8)SaveGetBattleResultCount(gSaveSystem);
+    snap[0x3C2] = (u8)SaveGetSkippedFieldRepairs(gSaveSystem);
+    snap[0x3C3] = (u8)SaveGetMerchantTrades(gSaveSystem);
+    snap[0x3C4] = (u8)SaveGetChallengesLost(gSaveSystem);
 
     // Lab part/monster section at +0x400.
     u8* b = snap + 0x400;
@@ -2326,7 +2326,7 @@ s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
 extern "C" char* StrCopy(char*, char*);
 
 // 0x8022E3D8
-extern "C" void fn_8022E3D8(u8* a3, u8* a4) {  // lint:ok callers ignore the result of StrCopy
+extern "C" void SaveSetPlayerName(u8* a3, u8* a4) {  // lint:ok callers ignore the result of StrCopy
     StrCopy((char*)a3, (char*)a4);
 }
 
@@ -2402,7 +2402,7 @@ u8* LabAllocMonster(u8* inv);
 
 void MonsterSetName(void* monster, const char* name);
 
-void fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
+void SaveCountMonstersSaved(u8* save, s32 a);            // 0x80226C3C
 }
 
 // Current value of a monster-builder slot list: the item at index +0x190 when it is within the
@@ -2438,7 +2438,7 @@ void SaveMonster(void) {
             }
         }
         MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
-        fn_80226C3C(gSaveSystem, 1);
+        SaveCountMonstersSaved(gSaveSystem, 1);
         *(u8**)(gSaveSystem + 0x114) = mon;
         return;
     }
@@ -2505,9 +2505,9 @@ void SaveCountDodges(u8* s, s32 n);
 
 void SaveCountBattleResult(u8* s, s32 n);                       // 0x8022B8A8
 
-void fn_80227C20(u8* s, s32 idx, s32 amount);                   // 0x80227C20
+void SaveCountChallengeWins(u8* s, s32 idx, s32 amount);                   // 0x80227C20
 
-void fn_802280D0(u8* s, s32 amount);                            // 0x802280D0
+void SaveCountChallengesLost(u8* s, s32 amount);                            // 0x802280D0
 
 void SaveCountFieldRepairs(u8* s, s32 a1);                                // 0x80228AFC
 
@@ -2521,17 +2521,17 @@ void SaveCountMerchantTrades(u8* s, s32 n);                                 // 0
 
 void Save_SetExperimentBestMSP(u8* s, s32 idx, u32 value);                    // 0x8022CD54
 
-void fn_8022D460(u8* s, s32 idx, s32 value);                    // 0x8022D460
+void SaveRecordChallengeScore(u8* s, s32 idx, s32 value);                    // 0x8022D460
 
-void fn_8022D94C(u8* s, s32 amount);                            // 0x8022D94C
+void SaveCountExperimentWinStreak(u8* s, s32 amount);                            // 0x8022D94C
 
-void fn_8022E3D8(u8* save, u8* name);                         // 0x8022E3D8
+void SaveSetPlayerName(u8* save, u8* name);                         // 0x8022E3D8
 }
 
 typedef void (*MonsterSetPartFn)(u8* m, s32 slot, void* part);
 
 extern "C" {
-void Save_AddFieldRepairCount(u8* s, s32 amount);  // 0x8022C2BC
+void SaveCountSkippedFieldRepairs(u8* s, s32 amount);  // 0x8022C2BC
 }
 
 #define SAVE_SLOT_CTOR ((void (*)(void))SaveSnapshot_Init)
@@ -2642,9 +2642,9 @@ void SaveRestoreFromSnapshot(u8* snap) {
     for (s32 i = 0; i < 8; i++) *(s32*)(g + 0x20 + i * 4) = *(s32*)(snap + i * 4);
     for (s32 i = 0; i < 0x9D; i++) gSaveSystem[0x40 + i] = snap[0x278 + i];
     for (s32 i = 0; i < 10; i++) {
-        fn_8022D460(gSaveSystem, i, *(s32*)(snap + 0x318 + i * 4));
+        SaveRecordChallengeScore(gSaveSystem, i, *(s32*)(snap + 0x318 + i * 4));
         SaveRecordBestTime(gSaveSystem, i, *(u32*)(snap + 0x388 + i * 4));
-        fn_80227C20(gSaveSystem, i, snap[0x3B0 + i]);
+        SaveCountChallengeWins(gSaveSystem, i, snap[0x3B0 + i]);
     }
     for (s32 i = 0; i < 6; i++) SaveRecordBestScore(gSaveSystem, i, *(u32*)(snap + 0x340 + i * 4));
     for (s32 i = 0; i < 12; i++) Save_SetExperimentBestMSP(gSaveSystem, i, *(u32*)(snap + 0x358 + i * 4));
@@ -2679,8 +2679,8 @@ void SaveRestoreFromSnapshot(u8* snap) {
         for (s32 j = 0; j < 3; j++) SaveSetJournalMessage(gSaveSystem, i, j, (u8*)(snap + 0x178 + i * 0x3C + j * 0x14));
     }
     SaveSetQuestRewards(gSaveSystem, snap + 0xF8);
-    fn_8022E3D8((u8*)gSaveSystem, snap + 0x268);
-    fn_8022D94C(gSaveSystem, snap[0x3BA]);
+    SaveSetPlayerName((u8*)gSaveSystem, snap + 0x268);
+    SaveCountExperimentWinStreak(gSaveSystem, snap[0x3BA]);
     SaveCountFieldRepairs(gSaveSystem, snap[0x3BB]);
     SaveCountFullFieldRepairs(gSaveSystem, snap[0x3BC]);
     SaveCountLimbsLost(gSaveSystem, snap[0x3BD]);
@@ -2688,9 +2688,9 @@ void SaveRestoreFromSnapshot(u8* snap) {
     SaveCountBlocks(gSaveSystem, snap[0x3BF]);
     SaveCountDodges(gSaveSystem, snap[0x3C0]);
     SaveCountBattleResult(gSaveSystem, snap[0x3C1]);
-    Save_AddFieldRepairCount(gSaveSystem, snap[0x3C2]);
+    SaveCountSkippedFieldRepairs(gSaveSystem, snap[0x3C2]);
     SaveCountMerchantTrades(gSaveSystem, snap[0x3C3]);
-    fn_802280D0(gSaveSystem, snap[0x3C4]);
+    SaveCountChallengesLost(gSaveSystem, snap[0x3C4]);
 
     // Lab part/monster section of the snapshot starts at +0x400.
     u8* b = snap + 0x400;
@@ -2796,7 +2796,7 @@ void* TextureLoadShared(const char* name);                                    //
 }
 
 // 0x80051EFC
-extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
+extern "C" u8* fn_80051EFC(void) { return SaveGetPlayerName(gSaveSystem); }
 
 extern "C" {
 // 0x80150DEC
@@ -2931,16 +2931,16 @@ void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
 }
 
 // 0x802285FC
-extern "C" s32 fn_802285FC(u8* a3) {
+extern "C" s32 SaveGetChallengesLost(u8* a3) {
     return *(s32*)(a3 + 0xA00);
 }
 
 // 0x8022CD2C
-extern "C" s32 fn_8022CD2C(u8* a3) {
+extern "C" s32 SaveGetMerchantTrades(u8* a3) {
     return *(s32*)(a3 + 0x9FC);
 }
 
 // 0x8022DE84
-extern "C" s32 fn_8022DE84(u8* a3) {
+extern "C" s32 SaveGetExperimentWinStreak(u8* a3) {
     return *(s32*)(a3 + 0x9D0);
 }

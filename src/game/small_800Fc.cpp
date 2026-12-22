@@ -40,14 +40,14 @@ void* EnhancementGetTexture(s32 enhancement);               // 0x80116870
 void  SaveSetActiveQuest(u8* s, s32 x, s32 q);              // 0x802229A8
 s32   Conversation_IsActive(void);                                    // 0x800517C0
 void  ConversationHud_Tick(void* w);                                 // 0x800D81AC
-s32   fn_80222994(u8* s);                                   // 0x80222994
+s32   SaveGetCurrentQuest(u8* s);                                   // 0x80222994
 void  SaveEndQuest(u8* s, BOOL abandon);                    // 0x802229D8
 void  ConversationHud_ShowQuestGiver(void* w);                                 // 0x800D8280
 s32   AttachedEffects_FindRecord(u8* p, u32 hash);                         // 0x801EC880
 void  AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);    // 0x801ECDE8
 u32    fn_8004936C(void);                                    // 0x8004936C
 void  SaveCountFieldRepairs(u8* s, s32 a1);                           // 0x80228AFC
-void  Save_AddFieldRepairCount(u8* s, s32 a1);                           // 0x8022C2BC
+void  SaveCountSkippedFieldRepairs(u8* s, s32 a1);                           // 0x8022C2BC
 void* ScreenSetsCurrent(void* sets);                        // 0x8018D1E4
 void* ScreenSetFindElement(void* set, u32 hash);            // 0x80198F18
 void  SessionResetUnk204(u8* s);                            // 0x80013684
@@ -197,9 +197,9 @@ void StartQuest(u32 a0, u32 a1) {
 }
 
 // 0x800F4940
-// Ends the active quest if fn_80222994 reports one (not -1). Marks the quest-end flag at +0x430.
+// Ends the active quest if SaveGetCurrentQuest reports one (not -1). Marks the quest-end flag at +0x430.
 void EndQuest(void) {
-    if (fn_80222994(*(u8**)((u8*)&gSaveSystem)) == -1) return;
+    if (SaveGetCurrentQuest(*(u8**)((u8*)&gSaveSystem)) == -1) return;
     SaveEndQuest(*(u8**)((u8*)&gSaveSystem), 0);
     *(s32*)(gGame + 0xD620) = 0;
     ConversationHud_ShowQuestGiver(gGame + 0xD5F0);
@@ -231,7 +231,7 @@ void SetPerformFieldRepair(s32 a0) {
     }
     if (fn_8004936C() != 0) {
         if (WorldGetPhase(gGame + 0xD5F0) == 6) {
-            Save_AddFieldRepairCount(*(u8**)((u8*)&gSaveSystem), 1);
+            SaveCountSkippedFieldRepairs(*(u8**)((u8*)&gSaveSystem), 1);
         }
     }
 }

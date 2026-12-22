@@ -414,9 +414,9 @@ extern const char   gStrNotFoundUpper[];           // "NOT FOUND"
 extern const char   gEmptyString[];           // empty string
 
 extern "C" {
-s32  fn_80222994(u8* s);     // 0x80222994
+s32  SaveGetCurrentQuest(u8* s);     // 0x80222994
 
-s32  fn_80226C2C(u8* s);     // 0x80226C2C
+s32  SaveGetNextQuestLocation(u8* s);     // 0x80226C2C
 
 // String for a text hash (or the "Not found" marker strings): the high bit of the id selects the
 // second string table.
@@ -473,7 +473,7 @@ const char* BadgesBook_GetCurrentTypeName(u8* self) {
 
 // 0x8011EDAC
 s32 QuestLogBook_HasQuest(u8* arg0) {
-    s32 id = fn_80222994(*(u8**)((u8*)&gSaveSystem));
+    s32 id = SaveGetCurrentQuest(*(u8**)((u8*)&gSaveSystem));
     return id != -1;
 }
 }
@@ -486,7 +486,7 @@ extern "C" u32 QuestLogBook_HasMainIcon(u8* a3) {
 extern "C" {
 // 0x8011F2FC
 s32 QuestLogBook_HasNextQuestLocationString(u8* arg0) {
-    return fn_80226C2C(*(u8**)((u8*)&gSaveSystem)) != 0;
+    return SaveGetNextQuestLocation(*(u8**)((u8*)&gSaveSystem)) != 0;
 }
 }
 

@@ -104,7 +104,7 @@ extern "C" void fn_80225C10(u8* a3, s32 a4, s32 a5, s32 a6) {
 
 // Table lookups: element a4 of a word table (a4 == -1 gives 0 for the first two).
 // 0x8022CD34
-extern "C" s32 fn_8022CD34(u8* a3, s32 a4) {
+extern "C" s32 SaveGetExperimentBestMSP(u8* a3, s32 a4) {
     if (a4 == -1) return 0;
     return *(s32*)(a3 + a4 * 4 + 0x928);
 }
