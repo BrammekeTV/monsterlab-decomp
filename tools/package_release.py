@@ -8,9 +8,9 @@ folder, MonsterLab-PC-<version>/, with:
 
   monsterlab.exe              the game and its launcher (no options: the launcher opens first)
   ml_modtool.exe              the mod tool (the same program under another name)
-  mods/SampleMod, mods/BlackHoleHead, mods/MidnightHall
+  mods/SampleMod, mods/BlackHoleHead, mods/MidnightHall, mods/Minimap
                           sample mods, made here by their scripts (no game data)
-  README.txt                  docs/players.md: the player guide
+  README.md                   docs/players.md: the player guide
   VERSION.txt                 version, commit and build time
   docs/launcher.md, docs/modding.md
   licenses/                   the licenses of the third-party code the exe is built from
@@ -31,7 +31,8 @@ FORBIDDEN_NAMES = ("monsterlab.ini", "game.msa", "banner.bin", "save.modparts")
 FORBIDDEN_DIRS = {"orig", "save", "saves", "states", "asm", "dump", "dumps", "streams", "sys", "disc",
                   "captures", "logs", "build", "tmp", "shots", ".git"}
 # What may be in the zip: the exe, plain text and JSON, pictures and parts made by the scripts.
-ALLOWED_EXT = {".exe", ".md", ".txt", ".json", ".png", ".ini", ".part"}
+ALLOWED_EXT = {".exe", ".md", ".txt", ".json", ".png", ".ini", ".part", ".mlm"}
+MOD_MODEL_MAGIC = b"MLM1"            # a mod's own models (tools/mlm.py); an .mlm must start with it
 # Disc images and game containers, by their first bytes (wrong file names do not hide them).
 MAGIC = (b"PNP0", b"WBFS", b"RVZ\x01")  # the game's .sir containers, a WBFS disc, an RVZ disc
 DISC_MAGIC_AT = ((0x18, b"\x5d\x1c\x9e\xa3"), (0x1c, b"\xc2\x33\x9f\x3d"))  # Wii / GameCube disc headers
@@ -91,6 +92,8 @@ def check_tree(files):
         if ext != ".exe":
             with open(path, "rb") as f:
                 head = f.read(0x20)
+            if ext == ".mlm" and not head.startswith(MOD_MODEL_MAGIC):
+                problems.append(f"{rel}: not a model made by tools/mlm.py")
             if head.startswith(MAGIC):
                 problems.append(f"{rel}: starts like a disc image or game container")
             for off, magic in DISC_MAGIC_AT:
@@ -132,10 +135,18 @@ def stage(version, out_dir, skip_build):
     # The sample mods, made by their scripts into the release's own mods folder.
     mods = os.path.join(top, "mods")
     run([sys.executable, os.path.join(ROOT, "tools", "make_sample_mod.py"), "--out", mods])
+    ini = os.path.join(mods, "SampleMod", "mod.ini")   # an example for modders: players get the game's own menu and logo
+    with open(ini, encoding="utf-8") as f:
+        text = f.read()
+    if "enabled = 1" not in text:
+        fail("SampleMod's mod.ini has no 'enabled = 1' to switch off")
+    with open(ini, "w", encoding="utf-8") as f:
+        f.write(text.replace("enabled = 1", "enabled = 0"))
     run([sys.executable, os.path.join(ROOT, "tools", "mods", "blackhole", "build_mod.py"),
          "--out", mods, "--assets", os.path.join(out_dir, "_bh_assets")])
     shutil.rmtree(os.path.join(out_dir, "_bh_assets"), ignore_errors=True)
     run([sys.executable, os.path.join(ROOT, "tools", "mods", "midnight_hall", "build_mod.py"), "--out", mods])
+    run([sys.executable, os.path.join(ROOT, "tools", "mods", "minimap", "build_mod.py"), "--out", mods])
     shutil.copy2(os.path.join(ROOT, "docs", "players.md"), os.path.join(top, "README.md"))
     os.makedirs(os.path.join(top, "docs"))
     for d in DOCS:

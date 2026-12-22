@@ -29,14 +29,16 @@ starts where that slot was saved.
 
 ## Mods
 
-Mods change the game without changing your disc. The package has three sample mods in `mods\`:
+Mods change the game without changing your disc. The package has four sample mods in `mods\`:
 
-- **SampleMod** renames "New Game" and paints a new logo.
+- **SampleMod** renames "New Game" and paints a new logo. It is an example for modders and starts switched off.
 - **BlackHoleHead** adds a black hole head part. Nobody is given it at once: it is given to you once you have
   made your first monster.
 - **Midnight Hall** puts one new door in the castle's Grand Hall, which leads to a new room, the Moon Library,
   with things to read (point and press A; the arrow button goes back). It also adds a head, the Wisp Helm. It starts
   switched off: tick it on the Mods page.
+- **Minimap** shows a small map in a corner while you walk a level, and adds a **Map** button to I.G.O.R. that opens a
+  larger one. Its size and corner are on the Display page of the settings screen. The castle has no map.
 
 To add a mod, copy its folder into `mods\` next to `monsterlab.exe`. On the **Mods** page, switch mods on or
 off, drag them to change which one wins when two change the same thing, and use **Open mods folder**. The
@@ -74,6 +76,14 @@ settings screen (F1 or Esc in the game).
 | Shake the remote up and down | T (hold) | Y (hold) |
 | Tilt the remote (Hyper-Chopper); twist a held piece (Ancient Puzzle, with A or B held) | J / L | right stick left / right |
 | Home | Home | |
+
+**Stitch-O-Matic.** While the staple gun is out it has its own controls:
+
+| | Keyboard / mouse | Controller |
+|---|---|---|
+| Aim | the mouse | right stick |
+| Twist the staple | mouse wheel, or hold Q / E or J / L | hold a shoulder button or trigger, left or right |
+| Fire | left click | A |
 
 Game keys:
 
