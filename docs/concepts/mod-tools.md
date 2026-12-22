@@ -178,7 +178,8 @@ else as `#index` / hex, the same spellings the patch format accepts.
   `camera_target` in rooms and arenas. A pair counts when geometry nearer than the fog fills 30% of its picture; of two,
   the one that shows more objects. Without one (village, junkyard, four arenas, castle_welding, empty_level), the view that shows most
   (`MtSight`: rays over the picture) from the junctions the player walks along, over head height, or around the middle of
-  the zone. **Reset view** goes back there. Items without a matrix (most of a level) stand at the origin in their mesh's
+  the zone. castle_welding, all plates and no place of its own, opens from where its minigame hangs the camera, 11.25
+  over the plates (`Welding_SetupCamera`). **Reset view** goes back there. Items without a matrix (most of a level) stand at the origin in their mesh's
   scale (+0x54). A pointer pair inside a display list or a mesh is not a scene item, whatever it points at.
   **Levels as in the game**: a level zone's scene objects (type 2) are converted with the zone, and the view draws them
   through the game's own level path (`View_PushCamera` camera, `SgLights_Accumulate`, `fn_80185A64`: culling, light
@@ -199,7 +200,19 @@ else as `#index` / hex, the same spellings the patch format accepts.
   `WorldOnZoneLoaded` does, `fn_801CE7FC` moves them on and `ParticleEffects_DrawSorted` draws them over the scene, in
   its fog. They have run 5 seconds before the first picture. In a view that stands still they play on at about 30
   pictures a second while the tool is the window in front; "Effects" turns them off (`PORT_MODTOOL_NOEFFECTS=1` for
-  comparisons). Not yet: entities (doors, the safe), effects that hang on entities, the zone's ropes,
+  comparisons). **The entities' models** (doors, characters, machines, the minigames' parts) are not on the
+  zone's list in the file: each hangs on its entity (scene object type 3), at the origin, and the game puts it on the list
+  when it activates the entity (`Entity_Activate`), at the entity's start position and turn (+0xC8, +0xD4;
+  `Entity_Reset`). `ScanEntities` finds them and `Load` does the same; of several with the same place and size (spares: 16
+  bugs, 100 plates) one is shown. Moving an entity in "Places" moves its model; the box of "Scene objects" stays where
+  the item's own matrix in the file puts it. "Objects" turns them off (`PORT_MODTOOL_NOOBJECTS=1`), for example the
+  clouds that cover trouble_scope_map until the game clears them. Some rooms consist of them: castle_welding was black
+  and castle_saw drew without its list, which is empty in the file (the zone's own list is the one of the object at
+  its start, empty or not). A frame of the lists starts with the identity texture matrices (`FrameVertexState`):
+  without them the pictures of most levels were smeared into stripes. castle_welding's black middle with the blue and
+  red outline is a plate's weld mask as the file has it; the game recolours it (`WeldingPlate_ClassifyTexture`).
+  empty_level is empty: its zone (0xEF4 bytes) holds one placeholder cube, `temp_propA`, white before white fog.
+  Not yet: effects that hang on entities, the entities' animations (they stand in the pose of the file), the zone's ropes,
   the animated texture matrices of materials (the flicker of the lightmaps, the pipes' scroll), zone 0's sky.
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 
