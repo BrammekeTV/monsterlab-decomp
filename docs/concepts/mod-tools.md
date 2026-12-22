@@ -212,8 +212,19 @@ else as `#index` / hex, the same spellings the patch format accepts.
   without them the pictures of most levels were smeared into stripes. castle_welding's black middle with the blue and
   red outline is a plate's weld mask as the file has it; the game recolours it (`WeldingPlate_ClassifyTexture`).
   empty_level is empty: its zone (0xEF4 bytes) holds one placeholder cube, `temp_propA`, white before white fog.
-  Not yet: effects that hang on entities, the entities' animations (they stand in the pose of the file), the zone's ropes,
-  the animated texture matrices of materials (the flicker of the lightmaps, the pipes' scroll), zone 0's sky.
+  **Objects move** (`port_modtool_objects.cpp`): an object's player in the file holds its idle animation (entity +0xA0,
+  skeleton, +0x14). On waking, the game runs the script of the first state of the object's state machine (+0xA4), which
+  can start another animation (`PlayAnim`) or hang effects on it (`AddCharacterParticleEffect`,
+  `PlayAttachedParticleEffectAtEmitter`): the glow in the Grand Hall's doors and floor emblem, an effect
+  at the feet of 4 objects of dark_forest_level and 7 of junkyard_level. `MtObjectStarts` follows those scripts in the file's bytes. What depends on a save is answered as when everything
+  is open (doors, machines). Two choices for an editor: scripts that hide an object are not followed, and an animation
+  of a single pose is skipped for the idle one, because that is where a minigame's object waits out of sight for its round
+  (organ pipes, the cauldron, the grow juice's plant). Each picture poses only the moving objects the camera sees (up
+  to 52 in the village), so the cost is within the noise of a frame; a still view plays on at about 30 pictures a second
+  only while a moving object is in it. "Effects" and "Objects" cover the attached effects.
+  `PORT_MODTOOL_TIME=<seconds>` sets how far the animations are in headless pictures, `PORT_MODTOOL_NOANIMS=1` keeps
+  the poses of the file.
+  Not yet: the zone's ropes, the animated texture matrices of materials (the flicker of the lightmaps, the pipes' scroll), zone 0's sky.
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 
 ## `.part` viewer (step 3)

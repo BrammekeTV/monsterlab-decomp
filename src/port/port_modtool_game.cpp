@@ -124,6 +124,7 @@ void ParticleEffectMgr_FreePools(u8* mgr);                                      
 s32  SpawnEffectAt(void* mgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
 void fn_801CE7FC(u8* mgr, f32 dt);                                    // 0x801CE7FC: a frame of every running effect
 void ParticleEffects_DrawSorted(u8* mgr, s32 screen);                 // 0x801CB414
+void fn_801CA004(u8* emitter, const f32* dir);                       // 0x801CA004: the way an emitter points
 void ShadowDepthTest_Enable(void);
 void ShadowDepthWrite_Enable(void);
 s32  HeapInit(u8* heap, u8* mem, u32 size);                           // memory.cpp: the engine's heap (ObjAlloc, MemAllocDefault)
@@ -304,6 +305,9 @@ void* SgAllocTemp(u32 size) { return fn_80330D80((s32)size); }
 void* SgRealloc(void* p, u32 size) { void* q = fn_80330D80((s32)size); if (p && q) { memcpy(q, p, size); fn_80330E20(p); } return q; }
 EngineMemCallbacks sSgMemTool = {SgAlloc, SgFree, SgAllocTemp, SgRealloc, SgFree};
 
+void ObjectsPoseForEffects(f32 clock);
+bool ObjectEffectPlace(s32 effect, f32* world, bool* turned);
+
 // A level's placed effects, spawned as WorldOnZoneLoaded spawns them and run by the game's particle code. Zone 0, where
 // their definitions, textures and meshes lie, is at its own address next to the shown zone.
 struct Effects {
@@ -326,6 +330,24 @@ void EffectsStop(void) {
     if (sFx.running) ParticleEffectMgr_FreePools(gParticleEffectMgr);
     sFx.running = false;
     sFx.instances.clear();
+}
+// The effects that objects carry, where those are now (AttachedEffects_Update): the emitters' positions, and the
+// direction of the emitter's second axis.
+void EffectsFollow(const std::vector<MtEffect>& placed) {
+    for (size_t i = 0; i < sFx.instances.size() && i < placed.size(); i++) {
+        const u8* fx = sFx.instances[i];
+        f32 w[12];
+        bool turned;
+        if (placed[i].object < 0 || !fx || !ObjectEffectPlace(placed[i].object, w, &turned)) continue;
+        const f32 pos[4] = {w[9], w[10], w[11], 0};
+        const bool none = fabsf(w[3]) <= 0.0001f && fabsf(w[4]) <= 0.0001f && fabsf(w[5]) <= 0.0001f;
+        const f32 dir[4] = {none ? 0 : w[3], none ? 0 : w[4], none ? 1 : w[5], 0};
+        for (s32 k = 0; k < *(const s32*)(fx + 0xC); k++)
+            if (u8* emitter = *(u8* const*)(fx + 0x14 + k * 4)) {
+                memcpy(emitter + 0x10, pos, sizeof(pos));
+                if (turned) fn_801CA004(emitter, dir);
+            }
+    }
 }
 // The memory of a zone about to be read to [base, base + size): zone 0 of the effects is gone when it lies there.
 void EffectsMakeWay(u32 base, u32 size) {
@@ -385,15 +407,25 @@ void EffectsStart(const MtEffects& fx) {
     sFx.instances.assign(fx.placed.size(), NULL);
     for (size_t i = 0; i < fx.placed.size(); i++) {
         const MtEffect& p = fx.placed[i];
-        const f32 pos[4] = {p.pos[0], p.pos[1], p.pos[2], 0};
-        if (!SpawnEffectAt(gParticleEffectMgr, p.hash, pos, &sFx.instances[i]) || !sFx.instances[i]) continue;
+        f32 pos[4] = {p.pos[0], p.pos[1], p.pos[2], 0}, w[12];
+        bool turned;
+        if (p.object >= 0) {
+            if (!ObjectEffectPlace(p.object, w, &turned)) continue;
+            memcpy(pos, w + 9, 3 * sizeof(f32));
+        }
+        if (!SpawnEffectAt(gParticleEffectMgr, p.hash, pos, &sFx.instances[i]) || !sFx.instances[i] || p.object >= 0) continue;
         const bool none = fabsf(p.dir[0]) <= 0.0001f && fabsf(p.dir[1]) <= 0.0001f && fabsf(p.dir[2]) <= 0.0001f;
         const f32 dir[4] = {none ? 0 : p.dir[0], none ? 0 : p.dir[1], none ? 1 : p.dir[2], 0};
         for (s32 k = 0; k < *(s32*)(sFx.instances[i] + 0xC); k++)
             if (u8* emitter = *(u8**)(sFx.instances[i] + 0x14 + k * 4)) memcpy(emitter + 0x30, dir, sizeof(dir));
     }
     const f32 dt = 1.0f / 30.0f;
-    for (f32 t = 0; t < kEffectsSettle; t += dt) fn_801CE7FC(gParticleEffectMgr, dt);
+    for (f32 t = 0; t < kEffectsSettle; t += dt) {
+        ObjectsPoseForEffects(t - kEffectsSettle);
+        EffectsFollow(fx.placed);
+        fn_801CE7FC(gParticleEffectMgr, dt);
+    }
+    ObjectsPoseForEffects(0);
     sFx.stepped = MtProfNow();
 }
 // Before a picture: the effects asked for, moved on by the time since the last one.
@@ -413,8 +445,11 @@ void EffectsUpdate(u32 generation) {
     f32 dt = (now - sFx.stepped) / 1e6f;
     if (dt > 1.0f / 15.0f) dt = 1.0f / 15.0f;                 // after a pause they go on from where they were
     sFx.stepped = now;
+    if (sFx.running) EffectsFollow(w.placed);
     if (sFx.running && dt > 0) fn_801CE7FC(gParticleEffectMgr, dt);
 }
+
+void ObjectsLoaded(const MtZone& z, u8* at, bool shown);
 
 // The zone at its Wii address, converted as the game converts it when it reads the zone.
 bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, bool entities, const char* part, std::string* error) {
@@ -443,6 +478,8 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, bool entit
         std::vector<u32> clips;                       // every animation the zone carries, for the pose picker
         for (const MtAnim& a : z.anims) clips.push_back(z.base + a.clip);
         FindSceneObjects(zone, size, z);
+        for (const MtEntityModel& m : z.entities) if (!sSceneLists.empty() && m.shown)
+            for (const MtClip* c : {&m.start, &m.idle}) if (c->at != ~0u) clips.push_back(z.base + c->at);
         const size_t lists = sSceneObjects.size();
         for (const MtEntityModel& m : z.entities) if (lists && m.shown) sSceneObjects.push_back(m.object);
         SirError e = SirSceneDrawConvert(&r, at, size, z.base, z.itemAt.data(), (u32)z.itemAt.size(), meshes.data(), (u32)meshes.size(),
@@ -472,6 +509,7 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, bool entit
             memset(item + 0x30, 0, 8);
             RenderObjectWorld_AddModelEx((void*)(uintptr_t)sSceneLists[0], item, 0);
         }
+        ObjectsLoaded(z, at, entities && sLoadError.empty() && !sSceneLists.empty());
         PortModPartsToolView(sLoadError.empty() ? part : NULL, at);
     }
     if (!sLoadError.empty()) *error = sLoadError;
@@ -570,6 +608,124 @@ bool Pose(u8* item, const u8* clip, f32 time) {
     AnimTrack_SeekKeys(player);
     AnimTrack_Sample(player);
     Skeleton_BuildBoneMatrices(skel);
+    return true;
+}
+
+// A level's objects play the animation they start with (MtObjectStarts), through the same player and bone walk. Only
+// those in view are posed, and one whose clip never moves a bone is posed once.
+struct Animated {
+    u8* item;
+    const u8* clip;
+    f32 speed, length;
+    bool once, moves, effects;   // effects: some hang on its bones
+    f32 root[3];                 // where the clip has the first bone at its start
+};
+std::vector<Animated> sAnimated;
+std::vector<u8*> sObjectItems;               // per MtZone::entities
+std::vector<MtObjectEffect> sObjectEffects;  // MtZone::objectEffects
+f32 sObjectClock;                            // seconds since they started
+u64 sObjectStepped;
+bool sObjectsMove;                           // one in the last picture is not at rest
+
+// The game takes the first bone's place out of the skeleton and moves the object by what it changed (AnimActor_Update,
+// Prop_UpdateNode; back at the start when the clip starts over): the bones less where the first one started.
+bool PoseObject(const Animated& a, f32 clock) {
+    f32 t = clock * a.speed;
+    if (a.once) t = t < 0 ? 0 : t > a.length ? a.length : t;
+    else if (a.length > 0) { t = fmodf(t, a.length); if (t < 0) t += a.length; if (t >= a.length) t = 0; }
+    else t = 0;
+    if (!Pose(a.item, a.clip, t)) return false;
+    u8* skel = *(u8**)(a.item + 0xB0);
+    f32* m = *(f32**)(skel + 4);
+    for (s32 i = 0; i < *(s32*)(skel + 8); i++, m += 12) for (int k = 0; k < 3; k++) m[9 + k] -= a.root[k];
+    return true;
+}
+void ObjectsLoaded(const MtZone& z, u8* at, bool shown) {
+    sAnimated.clear();
+    sObjectItems.clear();
+    sObjectEffects = z.objectEffects;
+    const char* time = getenv("PORT_MODTOOL_TIME");              // seconds since they started (comparisons)
+    sObjectClock = time ? (f32)atof(time) : 0;
+    sObjectStepped = MtProfNow();
+    sObjectsMove = false;
+    if (!shown || getenv("PORT_MODTOOL_NOANIMS")) shown = false;
+    std::vector<bool> carries(z.entities.size(), false);
+    for (const MtObjectEffect& e : z.objectEffects) if (e.model < carries.size() && e.bone >= 0) carries[e.model] = true;
+    std::vector<f32> first;
+    for (size_t i = 0; i < z.entities.size(); i++) {
+        const MtEntityModel& m = z.entities[i];
+        u8* item = at + m.item;
+        sObjectItems.push_back(item);
+        if (!shown || !m.shown) continue;
+        // A script's clip that holds one pose is where an object waits for its round to begin, out of sight (organ
+        // pipes under the floor, the cauldron, the grow juice's heart): those play their idle animation.
+        for (const MtClip* c : {&m.start, &m.idle}) {
+            if (c->at == ~0u) continue;
+            const u8* clip = at + c->at;
+            Animated a = {item, clip, c->speed, *(const f32*)(clip + 0x20), c->once, false, carries[i], {0, 0, 0}};
+            if (!PoseObject(a, 0)) continue;
+            const u8* skel = *(u8**)(item + 0xB0);
+            const f32* bones = *(const f32**)(skel + 4);
+            const size_t n = *(const s32*)(skel + 8) * 12;
+            memcpy(a.root, bones + 9, sizeof(a.root));
+            PoseObject(a, 0);
+            first.assign(bones, bones + n);
+            for (int k = 1; k < 8 && !a.moves; k++) {
+                PoseObject(a, a.length * k / 7.3f / a.speed);
+                for (size_t j = 0; j < n && !a.moves; j++) a.moves = fabsf(bones[j] - first[j]) > 0.0005f;
+            }
+            PoseObject(a, sObjectClock);
+            if (!a.moves) continue;
+            sAnimated.push_back(a);
+            break;
+        }
+    }
+    if (getenv("PORT_MODTOOL_BENCH")) fprintf(stderr, "[modtool] objects: %u, %u of them move, %u effects on them\n", (u32)z.entities.size(), (u32)sAnimated.size(), (u32)sObjectEffects.size());
+}
+void ObjectsPoseForEffects(f32 clock) {
+    for (const Animated& a : sAnimated) if (a.effects) PoseObject(a, sObjectClock + clock);
+}
+// Before a picture: the clock moved on by the time since the last one, and the objects the camera can see posed.
+void ObjectsUpdate(const f32* view, f32 projX, f32 projY, bool play) {
+    const u64 now = MtProfNow();
+    const f32 dt = (now - sObjectStepped) / 1e6f;
+    sObjectStepped = now;
+    if (play) sObjectClock += dt > 1.0f / 15.0f ? 1.0f / 15.0f : dt;
+    sObjectsMove = false;
+    for (const Animated& a : sAnimated) {
+        const u8* mesh = *(u8* const*)(a.item + 0x10);
+        const f32 *m = *(f32* const*)(a.item + 4), *c = (const f32*)(mesh + 0x20);
+        f32 p[3], q[3], scale = 0;
+        for (int k = 0; k < 3; k++) {
+            p[k] = m[k] * c[0] + m[3 + k] * c[1] + m[6 + k] * c[2] + m[9 + k];
+            const f32 s = m[k * 3] * m[k * 3] + m[k * 3 + 1] * m[k * 3 + 1] + m[k * 3 + 2] * m[k * 3 + 2];
+            if (s > scale) scale = s;
+        }
+        for (int k = 0; k < 3; k++) q[k] = view[k * 4] * p[0] + view[k * 4 + 1] * p[1] + view[k * 4 + 2] * p[2] + view[k * 4 + 3];
+        const f32 r = 1.5f * c[3] * sqrtf(scale);                 // limbs reach out of the box of the mesh
+        const bool seen = q[2] < r && fabsf(q[0]) * projX <= -q[2] + r * sqrtf(1 + projX * projX) &&
+                          fabsf(q[1]) * projY <= -q[2] + r * sqrtf(1 + projY * projY);
+        if (seen || a.effects) PoseObject(a, sObjectClock);
+        if (seen && !(a.once && sObjectClock * a.speed > a.length + 0.1f)) sObjectsMove = true;
+    }
+}
+// The matrix of an effect on an object (Entity_GetBoneMatrix): item x bone x the emitter's own. `turned`: it gives the
+// effect its direction, too.
+void Mul43(const f32* a, const f32* b, f32* o) {                      // three axes, then the position
+    for (int i = 0; i < 4; i++)
+        for (int k = 0; k < 3; k++) o[i * 3 + k] = a[k] * b[i * 3] + a[3 + k] * b[i * 3 + 1] + a[6 + k] * b[i * 3 + 2] + (i == 3 ? a[9 + k] : 0);
+}
+bool ObjectEffectPlace(s32 effect, f32* world, bool* turned) {
+    if (effect < 0 || (size_t)effect >= sObjectEffects.size() || sObjectEffects[effect].model >= sObjectItems.size()) return false;
+    const MtObjectEffect& e = sObjectEffects[effect];
+    const u8* item = sObjectItems[e.model];
+    const f32* m = *(f32* const*)(item + 4);
+    *turned = e.bone != MT_FX_AT_FEET;
+    if (!*turned) { memcpy(world, m, 12 * sizeof(f32)); return true; }
+    const u8* skel = *(u8* const*)(item + 0xB0);
+    f32 bone[12];
+    if (e.bone >= 0 && skel && e.bone < *(const s32*)(skel + 8)) { Mul43(m, *(f32* const*)(skel + 4) + e.bone * 12, bone); m = bone; }
+    Mul43(m, e.local, world);
     return true;
 }
 
@@ -762,9 +918,9 @@ void MtGameViewSetEffects(const MtEffects* fx) {
     if (f.zone0 != sFx.want.zone0 || f.library != sFx.want.library || !SamePlaced(f.placed, sFx.want.placed)) sHaveKey = false;   // draw again
     sFx.want = f;
 }
-// The effects play on in a view that stands still, about 30 pictures a second, while the tool is the window in front.
-static bool EffectsDue(void) {
-    if (!sInteractive || !sFx.running || MtProfNow() - sFx.stepped < 30000) return false;
+// The effects and the objects in view play on in a view that stands still, about 30 pictures a second, while the tool is the window in front.
+static bool PlayDue(void) {
+    if (!sInteractive || !(sFx.running || sObjectsMove) || MtProfNow() - sObjectStepped < 30000) return false;
     DWORD pid = 0;
     GetWindowThreadProcessId(GetForegroundWindow(), &pid);
     return pid == GetCurrentProcessId();
@@ -814,7 +970,7 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     k.roomBytes = room; k.part = part;
     ID3D11ShaderResourceView* shown = sShared.srv && sShared.dev == dev ? sShared.srv : sUploaded;
     const bool changed = !sHaveKey || memcmp(&k, &sLastKey, sizeof(k)) != 0;
-    if (!changed && sSettle == 0 && shown && !EffectsDue()) {           // nothing changed: the picture there is
+    if (!changed && sSettle == 0 && shown && !PlayDue()) {           // nothing changed: the picture there is
         if (shown == sShared.srv) { sShared.used = true; memcpy(uv, sShared.uv, sizeof(sShared.uv)); }
         else { uv[0] = uv[1] = 0; uv[2] = uv[3] = 1; }
         return shown;
@@ -827,7 +983,7 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     if (!glow) sSettle = 0;
     else if (!sInteractive) { frames = level ? 2 : 7; sSettle = 0; }
     else if (changed) sSettle = level ? 1 : 6;
-    else if (sSettle > 0) { sSettle--; if (level) frames = 2; }   // else only the effects moved on: the exposure stays
+    else if (sSettle > 0) { sSettle--; if (level) frames = 2; }   // else only the effects and objects moved on: the exposure stays
     sLastKey = k;
     sHaveKey = true;
     ImGuiContext* tool = ImGui::GetCurrentContext();
@@ -973,6 +1129,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     if (room) RoomSettings(room, adapt);
     const f32 proj0 = projX ? projX : 1.0f / tanf(0.4f) / ((f32)w / (f32)h), proj2 = projY ? projY : 1.0f / tanf(0.4f);
     const bool gameScene = only < 0 && !sSceneLists.empty();
+    ObjectsUpdate(view, proj0, proj2, sInteractive);
     if (only < 0) EffectsUpdate(sGeneration);
     const bool effects = only < 0 && sFx.running;
     // The frame: viewport, projection, scissor, pixel engine, clear (the copy clears the frame buffer).

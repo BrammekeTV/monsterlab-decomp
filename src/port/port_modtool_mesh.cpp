@@ -270,7 +270,7 @@ static void ScanEntities(const u8* z, u32 size, MtZone* out) {
         if (Be32(o + 4) != 3 || Be32(o + 0x48) != base + e || !count || count > 64 || now >= count || !in(list, count * 4)) continue;
         const u32 item = Be32(z + (list - base) + now * 4);
         if (!in(item, 0xC4) || !in(Be32(z + (item - base) + 4), 0x30) || !in(Be32(z + (item - base) + 0x10), 0x70)) continue;
-        MtEntityModel m = {object, item - base, {}, true};
+        MtEntityModel m = {base + e, object, item - base, {}, true};
         f32 at[6];
         bool sane = true;
         for (int k = 0; k < 6; k++) { at[k] = fl(e + 0xC8 + k * 4); sane = sane && at[k] > -1e5f && at[k] < 1e5f; }
