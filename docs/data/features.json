@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "16:11",
+   "text": "The mod tool's 3D view now shows a level's flames, halos, smoke, sparks and fireflies, drawn by the game's own effect code, so the Grand Hall's torches burn as they do in the game. An Effects box turns them off (#636)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "15:41",
    "text": "Naming batches 91 to 93 named 55 more functions: the save file's counters behind the badges (wins, losses, repairs, dodges, lost limbs), trail and beam effects, the level file loader and the online match timer. One name from the last batch was corrected: it counts the field repairs you skip (#635)."
   },
