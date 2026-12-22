@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "17:11",
+   "text": "In the mod tool, the graveyard now looks as it does in the game, and every level opens with a view from inside instead of behind its walls (#639). Naming batches 97 to 99 named 117 more functions: graphics chip settings, how characters' limbs attach, the matchup screens and the lab books (#640)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "16:41",
    "text": "Castle rooms now load from the disc's packed files, as on the Wii, so the game reads far less data for each room. A mistake in our own rebuilt code meant they were never found and the bigger unpacked files were used instead (#637). Naming batches 94 to 96 named 94 more functions: the scoring of the castle minigames, arm wrestling, stitching and collision helpers (#638)."
   },
