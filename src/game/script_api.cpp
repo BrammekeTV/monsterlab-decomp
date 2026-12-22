@@ -6644,7 +6644,7 @@ void fn_800D816C(u8* arg0, s32 arg1) {
 }
 
 // 0x800E567C
-extern "C" f32 fn_800E567C(void) {
+extern "C" f32 CIPanner_GetBlendValue(void) {
     return lbl_805FEA88;
 }
 

@@ -85,7 +85,7 @@ u8* PathCamera_Create(u8* arg0, u8* arg1, s32 arg2) {
 }
 
 // 0x80120E00
-void fn_80120E00(u8* arg0, f32 farg0) {
+void LoadProgressProjectile_Update(u8* arg0, f32 farg0) {
     f32 t30;
     f32 f31;
     u8 idx;

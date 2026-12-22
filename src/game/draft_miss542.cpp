@@ -69,7 +69,7 @@ u8* fn_801FB098(u8* p, s32 del) {
 
 // Returns 1 if key appears in the table lbl_805F8B10 (count from record +0x10), else 0.
 // 0x8009F6F8
-s32 fn_8009F6F8(u8* p, u32 key) {
+s32 BuzzsawTileSetPool_Contains(u8* p, u32 key) {
     s32 count = *(s32*)(p + 0x10);
     s32 i;
     for (i = 0; i < count; i++) {

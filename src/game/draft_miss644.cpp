@@ -47,7 +47,7 @@ extern "C" {
 // 0x8009B7A8
 // Spawns (or reuses) a spawn-pool object for the current difficulty, orients it with a random
 // yaw and stores the rotation matrix (+0x270) and yaw (+0x2B4, relative to the entry in arg1).
-u8* fn_8009B7A8(u8* arg0, u8* arg1) {
+u8* AstralObstacleList_PickNext(u8* arg0, u8* arg1) {
     f32 yaw = lbl_805FDCCC;
     s32 reuse = 0;
     // Identity 3x4 matrix (the original also initialises several unused unit vectors).

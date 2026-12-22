@@ -376,7 +376,7 @@
 0x8015E8B4 RendQueue_SetScreenOn src/engine/rend_thread.cpp
 0x8015E9D8 RendThread_WaitForFrame src/engine/rend_thread.cpp
 0x8015EA34 RendWaitFreeDL src/engine/rend_thread.cpp
-0x8017A618 fn_8017A618 src/engine/sg_defaults.cpp
+0x8017A618 SgPass1_InitDefaults src/engine/sg_defaults.cpp
 0x80146930 FileStream_Read src/engine/small_8014c.cpp
 0x801469FC FileStream_Close src/engine/small_8014c.cpp
 0x80146D98 DvdStream_Close src/engine/small_8014c.cpp
@@ -510,7 +510,7 @@
 - Vec3Normalized src/game/camera_sources.cpp
 0x800DC070 GameCamera_BlendSources src/game/camera_sources.cpp
 0x800DBEF0 GameCamera_Reset src/game/camera_thunks.cpp
-0x800DE524 fn_800DE524 src/game/camera_thunks.cpp
+0x800DE524 GameCamera_Restart src/game/camera_thunks.cpp
 - Vec3LengthSq src/game/camera_update.cpp
 - Vec3Normalized src/game/camera_update.cpp
 0x800DC6C4 GameCamera_Update src/game/camera_update.cpp
@@ -1599,14 +1599,14 @@
 0x800C2174 fn_800C2174 src/leaf/auto_03_800C13D8_text.cpp
 0x800D83A8 WorldGetPhase src/leaf/auto_03_800D7F24_text.cpp
 0x800D83B0 fn_800D83B0 src/leaf/auto_03_800D7F24_text.cpp
-0x800DC504 fn_800DC504 src/leaf/auto_03_800DB9A4_text.cpp
-0x800DD8A0 fn_800DD8A0 src/leaf/auto_03_800DB9A4_text.cpp
+0x800DC504 CIFixed_DJ1_GetWeight src/leaf/auto_03_800DB9A4_text.cpp
+0x800DD8A0 GameCamera_EndSpecialMode src/leaf/auto_03_800DB9A4_text.cpp
 0x800DE28C fn_800DE28C src/leaf/auto_03_800DB9A4_text.cpp
 0x800DE4EC fn_800DE4EC src/leaf/auto_03_800DB9A4_text.cpp
 0x800DE4F4 fn_800DE4F4 src/leaf/auto_03_800DB9A4_text.cpp
 0x800DE58C fn_800DE58C src/leaf/auto_03_800DB9A4_text.cpp
 0x800DE590 fn_800DE590 src/leaf/auto_03_800DB9A4_text.cpp
-0x800E2DEC fn_800E2DEC src/leaf/auto_03_800E02A8_text.cpp
+0x800E2DEC FollowCamera_GetBlendValue src/leaf/auto_03_800E02A8_text.cpp
 0x800FB438 fn_800FB438 src/leaf/auto_03_800E75B0_text.cpp
 0x800FB450 fn_800FB450 src/leaf/auto_03_800E75B0_text.cpp
 0x800E75E0 IsPS2 src/leaf/auto_03_800E75B0_text_cb.cpp

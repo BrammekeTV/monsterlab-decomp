@@ -1470,14 +1470,14 @@ char*  BattleSideLabel(s32 idx, u8* buf);                      // 0x80040EFC
 
 s32    BattleScene_GetMode(void);                                  // 0x80041A8C
 
-extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
+extern u8 gSgPassTypeFuncs[];                    // 0x80348F38 (overlay dispatch table)
 
 void* fn_801DA758(void* v);                  // 0x801DA758
 
 void FieldRepairSetHealthPoints(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
 }
 
-typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
+typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (gSgPassTypeFuncs) +0x24: (target, id, float bits)
 
 extern "C" {
 extern u8   gPrescriptedChoices[];             // 0x8055CAB0 (choice table)
@@ -3596,9 +3596,9 @@ typedef void (*SlotSetFn)(u8* obj, s32 id, s32 val);
 
 typedef void (*GetMtxFn)(u8* cam, f32* out);
 
-#define SLOT_GET(type) (*(SlotGetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x30))
+#define SLOT_GET(type) (*(SlotGetFn*)(gSgPassTypeFuncs + (u32)(type) * 4 + 0x30))
 
-#define SLOT_SET(type) (*(SlotSetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x24))
+#define SLOT_SET(type) (*(SlotSetFn*)(gSgPassTypeFuncs + (u32)(type) * 4 + 0x24))
 
 static const s32 kOneBits = 0x3F800000;   // 1.0f
 
@@ -3900,7 +3900,7 @@ s32 Battle_DebugTweakCamera(s32 idx) {
                     for (s32 k = 0; k < 6; k++) {
                         // property value goes in r5 as the raw float bits
                         u32 bits = *(u32*)&vals[k];
-                        (*(PropSetFn*)(lbl_80348F38 + *(u8*)(part + 0xC) * 4 + 0x24))(*(u8**)(part + 8), ids[k], bits);
+                        (*(PropSetFn*)(gSgPassTypeFuncs + *(u8*)(part + 0xC) * 4 + 0x24))(*(u8**)(part + 8), ids[k], bits);
                     }
                 }
                 off += 8;
@@ -4455,9 +4455,9 @@ extern u8 lbl_803C53C8[];  // 0x803C53C8 (3-float record)
 extern u8  lbl_80388D70[];           // 0x80388D70 (table of 4-byte pointers)
 }
 
-typedef void (*OverlaySetFn)(void*, s32, u32);   // lbl_80348F38 + type*4 + 0x24
+typedef void (*OverlaySetFn)(void*, s32, u32);   // gSgPassTypeFuncs + type*4 + 0x24
 
-typedef s32 (*OverlayGetFn)(void*, s32);         // lbl_80348F38 + type*4 + 0x30
+typedef s32 (*OverlayGetFn)(void*, s32);         // gSgPassTypeFuncs + type*4 + 0x30
 
 extern "C" {
 u8*     fn_80007A8C(u8* p, s32 del);             // 0x80007A8C (global object dtor)
@@ -4592,7 +4592,7 @@ void* PartResource_Acquire(u32 hash, s32 a, s32 b) {
 // the default values of the per-entry keys through the type's setter table.
 void fn_8003EA7C(u8* arg0) {
     if (arg0 != NULL) {
-        u8* tbl = lbl_80348F38 + *(u8*)(arg0 + 0xC) * 4;
+        u8* tbl = gSgPassTypeFuncs + *(u8*)(arg0 + 0xC) * 4;
         s32 n = (*(TblGetFn*)(tbl + 0x30))(*(void**)(arg0 + 0x8), 0x3C);
         s32 base;
         (*(TblSetFn*)(tbl + 0x24))(*(void**)(arg0 + 0x8), 0x3C, n + 1);
@@ -4638,14 +4638,14 @@ extern "C" {
 void fn_80050164(u8* arg0, u8* ctx) {
     void* obj = *(void**)(ctx + 8);
     u8 type = *(u8*)(ctx + 0xC);
-    s32 n = (*(OverlayGetFn*)(lbl_80348F38 + type * 4 + 0x30))(obj, 0x3C);
+    s32 n = (*(OverlayGetFn*)(gSgPassTypeFuncs + type * 4 + 0x30))(obj, 0x3C);
     if (n == 0) return;
     s32 base = (n - 1) * 0x1A;
-    s32 a = (*(OverlayGetFn*)(lbl_80348F38 + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16B);
-    s32 b = (*(OverlayGetFn*)(lbl_80348F38 + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16C);
-    s32 c = (*(OverlayGetFn*)(lbl_80348F38 + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16D);
-    s32 d = (*(OverlayGetFn*)(lbl_80348F38 + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16E);
-#define SETF(id, v) (*(OverlaySetFn*)(lbl_80348F38 + *(u8*)(ctx + 0xC) * 4 + 0x24))(*(void**)(ctx + 8), (id), (v))
+    s32 a = (*(OverlayGetFn*)(gSgPassTypeFuncs + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16B);
+    s32 b = (*(OverlayGetFn*)(gSgPassTypeFuncs + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16C);
+    s32 c = (*(OverlayGetFn*)(gSgPassTypeFuncs + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16D);
+    s32 d = (*(OverlayGetFn*)(gSgPassTypeFuncs + *(u8*)(ctx + 0xC) * 4 + 0x30))(*(void**)(ctx + 8), base + 0x16E);
+#define SETF(id, v) (*(OverlaySetFn*)(gSgPassTypeFuncs + *(u8*)(ctx + 0xC) * 4 + 0x24))(*(void**)(ctx + 8), (id), (v))
     if (a == 7 && b == 0 && c == 6 && d == 7) return;
     if (!(a == 7 && b == 7 && c == 7 && d == 0)) {
         SETF(0x3C, n + 1);
@@ -4723,7 +4723,7 @@ extern "C" s32 fn_800505E0(u8* a3) {
 }
 
 // 0x800505E8
-extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4); }  // lint:ok Limb_Delete is Limb_Delete in the asm
+extern "C" u8* Thunk_Limb_Delete(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4); }  // lint:ok Limb_Delete is Limb_Delete in the asm
 
 extern "C" {
 // 0x801DB398

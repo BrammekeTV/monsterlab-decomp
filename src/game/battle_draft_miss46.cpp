@@ -82,7 +82,7 @@ extern u8 gNetPlayerData[];
 extern u8 gWorldState[];
 extern u8 gGame[];
 extern void* gObjDb;
-extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
+extern u8 gSgPassTypeFuncs[];                    // 0x80348F38 (overlay dispatch table)
 extern u8* gOperatingTable;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
@@ -159,7 +159,7 @@ extern const char gLightningEffectName[];
 }
 
 typedef u8* (*GetFn)(void*);                  // object vtable +0xC: returns a sub-object
-typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
+typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (gSgPassTypeFuncs) +0x24: (target, id, float bits)
 
 // Current value of a monster-builder slot list: the item at index +0x190 when it is within the
 // count at +0x198, else -1.
@@ -221,9 +221,9 @@ void SetEntityColor0(void* a0, f32 a1, f32 a2, f32 a3) {
         u8* tbl = *(u8**)((u8*)fn_801DA758((*(GetFn*)(*(u8**)e + 0xC))(e)) + 0x10);
         u8* r = *(u8**)(tbl + i * 8 + 0x70);
         if (r != NULL) {
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x135, *(u32*)&a1);
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x136, *(u32*)&a2);
-            (*(OverlayFn*)(lbl_80348F38 + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x137, *(u32*)&a3);
+            (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x135, *(u32*)&a1);
+            (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x136, *(u32*)&a2);
+            (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(r + 0xC) * 4 + 0x24))(*(void**)(r + 0x8), 0x137, *(u32*)&a3);
         }
     }
 }

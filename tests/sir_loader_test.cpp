@@ -1130,7 +1130,7 @@ struct ZoneDump {
         Hex(t + 0x0C, 12); printf(" datasize %u data ", x->dataSize); Ptr((const u8*)&x->data); printf(" palette "); Ptr((const u8*)&x->palette);
         printf(" unk24 %u next ", x->unk24); Ptr((const u8*)&x->next); printf(" prev "); Ptr((const u8*)&x->prev); printf(" list "); Ptr((const u8*)&x->list); printf("\n");
     }
-    // A mesh part's material and what fn_80176E20, fn_80177940 and fn_801776C8 read of it (type 0).
+    // A mesh part's material and what SgPass0_BeginDraw, SgPass0_EndDraw and fn_801776C8 read of it (type 0).
     void Material(const u8* mat) {
         if (!In(mat, 0x40) || std::find(materials.begin(), materials.end(), mat) != materials.end()) return;
         materials.push_back(mat);
@@ -1141,7 +1141,7 @@ struct ZoneDump {
         const u8* x = *(const u8**)(mat + 0x3C);
         const u8* r = *(const u8**)(mat + 8);
         if (mat[0x0C] == 1 && In(mat, 0x5C)) {
-            // Type 1 (fn_80181DE0 -> Rend_SendPassState): eight textures, eight matrices, the record is a GX state.
+            // Type 1 (SgPass1_BeginDraw -> Rend_SendPassState): eight textures, eight matrices, the record is a GX state.
             printf("material1 "); Val(mat); printf(" tex "); Ptrs(mat + 0x1C, 8); printf(" matrices "); Ptrs(mat + 0x3C, 8); printf("\n");
             for (u32 k = 2; k < 8; k++) MatTexture(*(const u8**)(mat + 0x1C + k * 4));
             for (u32 k = 1; k < 8; k++) {
@@ -2505,14 +2505,14 @@ static void BuildLevel(u8* hdr, u8* zone) {
     Put32(zone + L_ITEM + 0x30, 0x802C5280); Put32(zone + L_ITEM + 0x34, L_ZONE + L_SCENE);
     for (u32 o = 0x3C; o < 0x4C; o += 4) Put32(zone + L_ITEM + o, 0);
     Put32(zone + L_ITEM + 0x58, 0x3F800000); Put32(zone + L_ITEM + 0xB0, 0); Put32(zone + L_ITEM + 0x38, 0);
-    Put32(zone + L_ITEM + 0x4C, 0x3F800000); Put32(zone + L_ITEM + 0x9C, 0x3F000000); Put32(zone + L_ITEM + 0xA0, 0);   // the block fn_80176E20 reads, a float and no texture override
+    Put32(zone + L_ITEM + 0x4C, 0x3F800000); Put32(zone + L_ITEM + 0x9C, 0x3F000000); Put32(zone + L_ITEM + 0xA0, 0);   // the block SgPass0_BeginDraw reads, a float and no texture override
     for (u32 o = 0x30; o < 0x60; o += 4) Put32(zone + L_MATRIX + o, o == 0x30 ? 0x40000000 : 0);
     u8* mesh = zone + L_MESH;
     memset(mesh, 0, 0x78);
     Put32(mesh + 0x00, 0x4D);                                  // no reader: stays big-endian
     Put32(mesh + 0x2C, 0x3F5DB3D7); Put32(mesh + 0x54, 0x3F000100);
     Put32(mesh + 0x6C, 1); Put32(mesh + 0x70, L_ZONE + L_MAT); Put32(mesh + 0x74, L_ZONE + L_BATCH);
-    // The material and its type 0 record, as fn_80176E20, fn_80177940 and fn_801776C8 read them.
+    // The material and its type 0 record, as SgPass0_BeginDraw, SgPass0_EndDraw and fn_801776C8 read them.
     u8* mmatw = zone + L_MAT;
     memset(mmatw, 0, 0x60);
     Put32(mmatw + 0x00, 0x53); Put32(mmatw + 0x04, 2); Put32(mmatw + 0x08, L_ZONE + L_MREC); Put32(mmatw + 0x0C, 0x00010001);

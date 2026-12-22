@@ -127,7 +127,7 @@ void* InputStageToggle_Init(void* a0) {
 
 // 0x80021678
 // Deleting-destructor tail: frees p when del > 0. Returns p.
-void* fn_80021678(void* a0, s32 a1) {
+void* Instructions_Delete(void* a0, s32 a1) {
     if (a0 != 0 && a1 > 0) operator_delete(a0);
     return a0;
 }

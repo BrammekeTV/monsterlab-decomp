@@ -579,7 +579,7 @@ STAGES = [
           press=("A@215760", "A@216010-217210/300"), pointer=("1212,594@215710",)),
     # The warning's tick, the back button, the quest log (MINUS twice), then the Hyper-Chopper itself, the machine on the
     # right: Metal Platter, the first secondary ingredient, the tick. Its level loads (it crashed on loading: too small
-    # buffers for the hit tests' two results, and a too small matrix in fn_800C44C0).
+    # buffers for the hit tests' two results, and a too small matrix in PathTrackRing_OnPieceAdded).
     Stage("sawpick", "the Hyper-Chopper: ingredients picked, its level and instructions", 223510,
           [call("EndIngredientsSelection", 217710), call("StartIngredientsSelection", 219310),
            level("castle_saw", 222110), call("SetInstructionsHeaderString", 222210)],

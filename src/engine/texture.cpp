@@ -843,7 +843,7 @@ void TextureCopyJob_Step(void) {
 }
 }
 
-extern u8 lbl_80348F38[];
+extern u8 gSgPassTypeFuncs[];
 
 extern "C" {
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
@@ -901,7 +901,7 @@ s32 fn_80173568(u8* p) {
 
 // 0x80175088
 // Total size: name at +0x80, eight optional slots at +0x3C/+0x5C, the slot at +0x7C, plus a
-// dispatch through the overlay table lbl_80348F38 indexed by the byte at +0xC.
+// dispatch through the overlay table gSgPassTypeFuncs indexed by the byte at +0xC.
 s32 SgMaterial_CalcSize(u8* p) {
     typedef s32 (*SizeFn)(u8*);
     s32 acc = (s32)strlen((const char*)(p + 0x80)) + 0x84;
@@ -915,7 +915,7 @@ s32 SgMaterial_CalcSize(u8* p) {
     if (*(u8**)(p + 0x7C) != NULL) acc += (s32)fn_8016A768(*(u8**)(p + 0x7C));
     {
         u8 idx = *(u8*)(p + 0xC);
-        SizeFn fn = (SizeFn)*(void**)(lbl_80348F38 + (idx << 2) + 0x6C);
+        SizeFn fn = (SizeFn)*(void**)(gSgPassTypeFuncs + (idx << 2) + 0x6C);
         return acc + fn(*(u8**)(p + 0x8));
     }
 }

@@ -1912,7 +1912,7 @@ u8*     TrackPieceGroups_PickFree(u8** obj, s32 kind);
 
 extern f32 lbl_805FDE40;
 
-s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
+s32   TrackRing_ShouldDropPiece(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
 
 u8*   TrackRing_GetCurrentPiece(u8* p);                                       // 0x800C2FF0
 
@@ -1934,7 +1934,7 @@ void fn_8009B780(u8* p) {
 
 // 0x8009F66C
 // Picks the next state for the record: state 0 when the target flag is set or the timer is positive, else 2.
-void fn_8009F66C(u8* arg0) {
+void BuzzsawTileSetPool_PickNext(u8* arg0) {
     if (fn_8006FBDC() == NULL) {
         s32 k = *(s32*)(arg0 + 0x14);
         *(s32*)(arg0 + 0x14) = k + 1;
@@ -1951,12 +1951,12 @@ void fn_8009F66C(u8* arg0) {
 }
 
 // 0x8009F894
-// Returns 0 if the value at arg0 already equals arg1, otherwise stores arg1 via fn_800C2AB0.
-s32 fn_8009F894(u8* arg0, u8* arg1) {
+// Returns 0 if the value at arg0 already equals arg1, otherwise stores arg1 via TrackRing_ShouldDropPiece.
+s32 BuzzsawTrack_ShouldDropPiece(u8* arg0, u8* arg1) {
     if (TrackRing_GetCurrentPiece(arg0) == arg1) {
         return 0;
     }
-    return fn_800C2AB0(arg0, arg1);
+    return TrackRing_ShouldDropPiece(arg0, arg1);
 }
 }
 
@@ -1966,20 +1966,20 @@ extern "C" u8* fn_800A23EC(u8* a3) {
 }
 
 // 0x800A23F4
-extern "C" u8* fn_800A23F4(u8* a3) {
+extern "C" u8* BuzzsawTileSetPool_PickFirst(u8* a3) {
     return TrackPieceGroups_PickFree((u8**)a3, 1);
 }
 
 // The next three hand the embedded object at +0xD8 on.
 // 0x800C4480
-extern "C" void fn_800C4480(u8* a3, f32 f1) { SegmentRing_AdvanceTime(a3 + 0xD8, f1); }
+extern "C" void PathTrackRing_Advance(u8* a3, f32 f1) { SegmentRing_AdvanceTime(a3 + 0xD8, f1); }
 
 // 0x800C4498
 extern "C" void ExWorldWireTrack_GetDirection(u8* a3, u8* a4) { SegmentRing_GetPosition(a3, a4 + 0xD8); }
 
 extern "C" {
 // 0x800C53B0
-void fn_800C53B0(u8* arg0, f32 farg0) {
+void DistanceTrackRing_Advance(u8* arg0, f32 farg0) {
     f32 m;
     f32 c;
     f32 t;
@@ -2010,7 +2010,7 @@ void fn_800C53B0(u8* arg0, f32 farg0) {
 }
 
 // 0x800CD778
-extern "C" u8* fn_800CD778(u8* a3) {
+extern "C" u8* Stitching_TileGroups_PickFirst(u8* a3) {
     return TrackPieceGroups_PickFree((u8**)a3, 0);
 }
 

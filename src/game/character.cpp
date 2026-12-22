@@ -1087,7 +1087,7 @@ void Character_Update(u8* c, s32 team, f32 dt) {
         if (part != NULL) PartSetFlags(part, 1);
     }
 
-    // Base body update, vtable slot 0xF8 (fn_8004B56C / fn_8004CB18, tail calls into AiCharacter_Update /
+    // Base body update, vtable slot 0xF8 (Thunk_AiCharacter_Update / Thunk_CharacterBase_Update, tail calls into AiCharacter_Update /
     // CharacterBase_Update): the PowerPC passes (this, r4 = team, f1 = dt) and the targets read only this and f1.
     // Arguments are positional here, so the call is made with the targets' (this, dt) signature;
     // with (this, team, dt) they got dt = 0: no turning towards the walk direction, no animation step.
@@ -5591,7 +5591,7 @@ extern "C" s32 fn_8004CB10(u8* a3) {
 }
 
 // 0x8004CB18
-extern "C" void fn_8004CB18(u8* a3, f32 f1) { CharacterBase_Update(a3, f1); }  // lint:ok CharacterBase_Update is CharacterBase_Update in the asm
+extern "C" void Thunk_CharacterBase_Update(u8* a3, f32 f1) { CharacterBase_Update(a3, f1); }  // lint:ok CharacterBase_Update is CharacterBase_Update in the asm
 
 // 0x8005C64C
 void SetMinimumKnockbackVel(u32 a3, f32 f1) { *(f32*)(a3 + 0x62C) = f1; }
@@ -6613,7 +6613,7 @@ extern "C" void fn_8001AFB4(u8* a3, s32 a4) {
 }
 
 // 0x8004B56C
-extern "C" void fn_8004B56C(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // lint:ok AiCharacter_Update is AiCharacter_Update in the asm
+extern "C" void Thunk_AiCharacter_Update(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // lint:ok AiCharacter_Update is AiCharacter_Update in the asm
 
 // 0x8004B570
 extern "C" void fn_8004B570(void) {}
@@ -6653,7 +6653,7 @@ void fn_8004B5CC(void) {
 }
 
 // 0x8004B5EC
-extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is CharacterSetLimbPart in the asm
+extern "C" void Thunk_CharacterSetLimbPart(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is CharacterSetLimbPart in the asm
 
 // 0x8004B5F4
 extern "C" s32 fn_8004B5F4(u8* a3) {
@@ -6662,7 +6662,7 @@ extern "C" s32 fn_8004B5F4(u8* a3) {
 }
 
 // 0x8004B5FC
-extern "C" u8* fn_8004B5FC(u8* a3, s32 a4) {
+extern "C" u8* Thunk_Entity_CompositeCharacterEnemy_Delete(u8* a3, s32 a4) {
     u8* t0 = a3 + -3144;
     return Entity_CompositeCharacterEnemy_Delete(t0, a4);
 }
@@ -6680,7 +6680,7 @@ void fn_8004E56C(void) {
 }
 
 // 0x8004E58C
-extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is Character_Delete in the asm
+extern "C" u8* Thunk_Character_Delete(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is Character_Delete in the asm
 
 // 0x800549F4
 extern "C" f32 fn_800549F4(u8* a3) {

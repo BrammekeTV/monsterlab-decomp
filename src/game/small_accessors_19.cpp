@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x800DE4C8
-extern "C" void fn_800DE4C8(u8* a3) {
+extern "C" void GameCamera_RequestReset(u8* a3) {
     *(u8*)(a3 + 0x18) = 1;
 }
 

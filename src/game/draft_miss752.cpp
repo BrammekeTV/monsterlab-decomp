@@ -16,7 +16,7 @@ extern "C" {
 
 // 0x800C2628
 // Tail call: virtual slot 0x20 of the vtable at a+0xC, called with (a, b's +0x9C node's +8 value or NULL).
-s32 fn_800C2628(u8* a, u8* b) {
+s32 TrackPieceGroups_ContainsPiece(u8* a, u8* b) {
     u8* n = *(u8**)(b + 0x9C);
     u8* v;
     if (n != NULL) {

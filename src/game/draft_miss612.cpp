@@ -142,7 +142,7 @@ void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
 // 0x800C2AB0
 // Returns 1 when the arg1 point lies beyond the plane table at +0xC0 in both the current view
 // vector and the target position, after the ring buffer at +0x6C..+0x74 has enough entries.
-s32 fn_800C2AB0(u8* arg0, u8* arg1) {
+s32 TrackRing_ShouldDropPiece(u8* arg0, u8* arg1) {
     s32 r6 = *(s32*)(arg0 + 0x6C);
     s32 count = 0;
     if (r6 >= 0 && *(s32*)(arg0 + 0x70) >= 0) {

@@ -68,7 +68,7 @@ extern "C" void GameCamera_Reset(u8* p) {
 // Slot 0x94 of the camera vtable: jumps to slot 0x8C of the same object (`bctr`, a tail call, so
 // the original passes every argument register through). The callers decompiled so far pass the
 // object only (`CamCall(cam, 0x94)` in session_update.cpp).
-extern "C" void fn_800DE524(void* self) {
+extern "C" void GameCamera_Restart(void* self) {
     typedef void (*Fn)(void*);
     Fn f = *(Fn*)(*(u8**)self + 0x8C);
     f(self);

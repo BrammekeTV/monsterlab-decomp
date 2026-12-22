@@ -32,7 +32,7 @@ extern "C" {
 // 0x80181D84
 // Maps the mode at +0xCF8 to a code (2 for mode 2, 3 for mode 3, otherwise 1), stores it at +0xD
 // of the linked object and sets the ready flag at +0xE of that object to 1.
-void fn_80181D84(u8* p) {
+void SgPass1_UpdateOwnerClass(u8* p) {
     s32 mode = *(s32*)(p + 0xcf8);
     s32 code;
     if (mode == 2) code = 2;

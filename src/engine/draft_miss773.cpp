@@ -40,7 +40,7 @@ extern "C" {
 // 0x80180100
 // Reads script property `id` from the object: record tables with fixed strides, with the stored
 // engine values mapped back to script enum values. Float results come back as raw f32 bits.
-u32 fn_80180100(u8* obj, s32 id) {
+u32 SgPass1_GetProperty(u8* obj, s32 id) {
     if (id < 0x3f) {
         switch (id) {
             case 0x39: return 1;

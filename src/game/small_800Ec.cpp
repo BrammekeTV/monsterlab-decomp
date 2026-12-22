@@ -85,7 +85,7 @@ static BOOL AttackAnimationAtEnd(u8* obj) {
 // 0x800E04CC
 // If the record's +0xD4 flag is clear, initialises the sub-object (FollowCamera_SetState with 2) and
 // stores the facing angle of the owner's rotation axis Y at +0x5C, enabling it with flag +0x60.
-void fn_800E04CC(u8* p) {
+void FollowCamera_TurnBehindPlayer(u8* p) {
     if (*(s32*)(p + 0xd4) != 0) return;
     FollowCamera_SetState(p, 2);
     u8* a = *(u8**)(gScriptCtx + 0x8);

@@ -1,6 +1,6 @@
 // Render-state property setter, 0x8017D854.
 //
-// fn_8017D854(state, id, value): "set property `id` of the render state block to `value`".
+// SgPass1_SetProperty(state, id, value): "set property `id` of the render state block to `value`".
 // This is not a GX drawing routine (no FIFO writes): it is one big switch over property ids that
 // validates `value` and stores it, as an enum number / flag / float / colour byte, into an array
 // of sub-records inside the state block. Property ids are grouped in ranges; each range holds
@@ -56,7 +56,7 @@ static const s32 kMap_0_1_2_3_5_6_7_9_10_11[10] = {0, 1, 2, 3, 5, 6, 7, 9, 10, 1
 extern "C" {
 
 // 0x8017D854
-void fn_8017D854(u8* st, s32 id, s32 v) {
+void SgPass1_SetProperty(u8* st, s32 id, s32 v) {
     // ---- single properties 0x3a..0x3d ----
     if (id < 0x3f) {
         switch (id) {

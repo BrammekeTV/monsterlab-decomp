@@ -51,7 +51,7 @@
 extern "C" {
 GXFifoObj* GXInit(void* base, u32 size);                             // 0x802488E8 (port_gx.cpp)
 void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf);             // 0x80173438: draws a mesh's parts of one pass
-void fn_8017A618(void* p);                                           // 0x8017A618: a GX state record's defaults
+void SgPass1_InitDefaults(void* p);                                           // 0x8017A618: a GX state record's defaults
 void PassStateRecord_InitDefaults(void* p, s32 idx);                                  // 0x8017ABB8
 s32  Rend_SendPassState(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
 void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
@@ -245,7 +245,7 @@ bool Start(std::string* error) {
         if (!rec) { *error = "out of memory"; return false; }
         rec = (u8*)(((uintptr_t)rec + 15) & ~(uintptr_t)15);
         memset(rec, 0, 0xD20);
-        fn_8017A618(rec);
+        SgPass1_InitDefaults(rec);
         *(void**)(gPassStateRecords + i * 4) = rec;
         PassStateRecord_InitDefaults(rec, i);
     }
@@ -519,7 +519,7 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, bool entit
 inline f32 RdF(const u8* p) { f32 f; memcpy(&f, p, 4); return f; }
 
 // A material's draw sends its GX state record where it differs from the pass's record (gPassStateRecords[pass]), and the
-// draw after it sends the pass's record back (fn_80181DE0, fn_80181F80): between materials the GX holds the pass's
+// draw after it sends the pass's record back (SgPass1_BeginDraw, SgPass1_EndDraw): between materials the GX holds the pass's
 // state. The game starts from it; here the engine sends the whole of it at the start of a pass, against a record
 // that differs from it in every field (SirGxStateSlot: words, bytes and halves; the material pointer stays NULL).
 void SendPassState(s32 pass) {
@@ -745,7 +745,7 @@ u8* Palette(u8* item, const f32* view, f32 scale, size_t slot) {
 }
 
 // A light of the rig: a colour and a direction it shines from (view space), far away as the engine puts light 4
-// (fn_80181DE0: the direction times 1e19), no attenuation.
+// (SgPass1_BeginDraw: the direction times 1e19), no attenuation.
 void LoadLight(int i, u32 rgba, const f32* from) {   // `from` need not be unit length
     u16 a = (u16)(0x600 + i * 0x10);
     Xf1((u16)(a + 3), rgba);
@@ -1158,7 +1158,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     Cp(0x30, 0); Cp(0x40, 0);
     Xf1(0x1018, 0); Xf1(0x1019, 0);
     // The game's lights (fn_8017514C, view space): light 4 white (a type 1 material moves it to the item's light
-    // direction, fn_80181DE0), light 5 a quarter grey from (3, 2, 7), light 6 white from (6, 6, -7), light 7 a white
+    // direction, SgPass1_BeginDraw), light 5 a quarter grey from (3, 2, 7), light 6 white from (6, 6, -7), light 7 a white
     // point light at the eye. Lights 0-3 (the scene's, picked per item in a level) are black here.
     const f32 up[3] = {0, 1, 0}, d5[3] = {3, 2, 7}, d6[3] = {6, 6, -7}, none[3] = {0, 0, 1};
     for (int i = 0; i < 4; i++) LoadLight(i, 0x000000FFu, none);
@@ -1186,7 +1186,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         for (int k = 0; k < 8; k++) if (RdF(d.buf + k * 4) == 0.0f) { f32 one = 1.0f; memcpy(d.buf + k * 4, &one, 4); }
         if (!item) memset(d.buf + 0x60, 0, 8);
         // +0x68 (item +0xA4): the direction light 4 comes from, in view space; the game's character draws have it
-        // towards the camera, a little above ((0, 6e11, 1e19) once fn_80181DE0 has scaled it).
+        // towards the camera, a little above ((0, 6e11, 1e19) once SgPass1_BeginDraw has scaled it).
         const f32 toEye[3] = {0.0f, 6e-8f, 1.0f};
         memcpy(d.buf + 0x68, toEye, sizeof(toEye));
     };
@@ -1256,7 +1256,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         SdkDefaults();                                // the end of a scene leaves its own state
         // The state a game frame starts with (RendBeginFrame, Rend_ApplyPendingRenderMode): with it the shadow flags the materials'
         // draws keep (gGXShadowFlags, gGXShadowMask) start over, so a type 0 material sets up its lit colour channel
-        // again (fn_80177940) instead of keeping what the last frame's draws left.
+        // again (SgPass0_EndDraw) instead of keeping what the last frame's draws left.
         gPendingRenderMode = 1;
         Rend_ApplyPendingRenderMode();
         Xf1(0x1009, 1); Xf1(0x103F, 1);               // one colour channel, one texture coordinate (RendBeginFrame): a type 0

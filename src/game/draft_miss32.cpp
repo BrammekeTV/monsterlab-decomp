@@ -10,7 +10,7 @@
 
 extern void*       gLab;                      // 0x805FBBC8
 
-extern u8          lbl_80348F38[];            // 0x80348F38 (particle dispatch table)
+extern u8          gSgPassTypeFuncs[];            // 0x80348F38 (particle dispatch table)
 
 extern "C" {
 #include "game/script_callbacks.h"
@@ -24,7 +24,7 @@ s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);
 
 // 0x80174FF0
 // Calls AnimTrack_Advance on the system's list, then for every element of the list at +0x7C calls
-// the dispatch entry lbl_80348F38[sys->type].unk24 with (sys+8, element word, element+8, offset, dt).
+// the dispatch entry gSgPassTypeFuncs[sys->type].unk24 with (sys+8, element word, element+8, offset, dt).
 void ParticleSystemUpdateExtra(u8* sys, f32 dt) {
     AnimTrack_Advance(*(void**)(sys + 0x7C), dt);
     s32 i = 0;
@@ -34,7 +34,7 @@ void ParticleSystemUpdateExtra(u8* sys, f32 dt) {
         u8* elem = list + *(s32*)(list + 0x8) + off;
         s32 type = *(u8*)(sys + 0xC);
         typedef void (*ParticleElemFn)(s32 sysField, s32 elemA, s32 elemB, s32 off, f32 dt);
-        ParticleElemFn fn = (ParticleElemFn)(uintptr_t)*(u32*)(lbl_80348F38 + type * 4 + 0x24);
+        ParticleElemFn fn = (ParticleElemFn)(uintptr_t)*(u32*)(gSgPassTypeFuncs + type * 4 + 0x24);
         fn(*(s32*)(sys + 0x8), *(s32*)elem, *(s32*)(elem + 0x8), off, dt);
         i += 1;
     }

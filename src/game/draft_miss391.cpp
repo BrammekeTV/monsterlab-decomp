@@ -7,7 +7,7 @@ extern "C" {
 
 void Sg_DrawRecordedMesh(u8* a, s32 b, s32 c);                  // 0x801873C0
 
-extern u8 lbl_80348F38[];     // 0x80348F38 (shader/object dispatch table)
+extern u8 gSgPassTypeFuncs[];     // 0x80348F38 (shader/object dispatch table)
 extern u8 gSgDrawStats[];     // 0x804129E8 (counters)
 extern u8 gSgDrawListPassEnabled;       // 0x805F9328 (draw enable byte)
 
@@ -36,12 +36,12 @@ void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf) {
         if (type == *(u8*)(obj + 0xD)) {
             gSgCurrentObject = obj;
             *(s32*)(gSgDrawStats + 0x34) += 1;
-            u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+            u8* e = gSgPassTypeFuncs + *(u8*)(obj + 0xC) * 4;
             (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), buf, e);
             gSgCurrentObject = obj;
             Sg_DrawRecordedMesh(*(u8**)(node + 0x74), flag, 1);
             gSgCurrentObject = NULL;
-            e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+            e = gSgPassTypeFuncs + *(u8*)(obj + 0xC) * 4;
             (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), buf, e);
         }
     }

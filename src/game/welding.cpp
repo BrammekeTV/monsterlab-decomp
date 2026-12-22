@@ -1990,7 +1990,7 @@ void fn_8007D4BC(void) {
 // 0x80176D18
 // Picks the animation class byte at +0xD of the owner record from the state at +0x54 and the
 // owner's byte +0x34, and sets the flag byte at +0xE (moving and byte +5 set).
-void fn_80176D18(u8* arg0) {
+void SgPass0_UpdateOwnerClass(u8* arg0) {
     u8* owner = *(u8**)(arg0 + 0x0);
     u8* sub = *(u8**)(owner + 0x1C);
     s32 v = 0;

@@ -25,7 +25,7 @@ s32  fn_801DA780(u8* a3);
 
 u8*  fn_801DA788(u8* a3, s32 i);
 
-extern u8 lbl_80348F38[];           // 0x80348F38 (overlay dispatch table)
+extern u8 gSgPassTypeFuncs[];           // 0x80348F38 (overlay dispatch table)
 }
 
 typedef u8*  (*GetObjFn)(u8*);
@@ -956,11 +956,11 @@ void Prop_BounceInBox(u8* arg0, f32 t) {
             u8* e = *(u8**)(*(u8**)(fn_801DA788((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0), i) + 0x10) + off + 0x70);
             if (e != NULL) {
                 u8 type = *(u8*)(e + 0xC);
-                OverlayFn fn = (OverlayFn)*(void**)(lbl_80348F38 + type * 4 + 0x24);
+                OverlayFn fn = (OverlayFn)*(void**)(gSgPassTypeFuncs + type * 4 + 0x24);
                 fn(*(void**)(e + 0x8), 0x135, F32Bits(*(f32*)(arg0 + 0x210)));
-                fn = (OverlayFn)*(void**)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24);
+                fn = (OverlayFn)*(void**)(gSgPassTypeFuncs + *(u8*)(e + 0xC) * 4 + 0x24);
                 fn(*(void**)(e + 0x8), 0x136, F32Bits(*(f32*)(arg0 + 0x214)));
-                fn = (OverlayFn)*(void**)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24);
+                fn = (OverlayFn)*(void**)(gSgPassTypeFuncs + *(u8*)(e + 0xC) * 4 + 0x24);
                 fn(*(void**)(e + 0x8), 0x137, F32Bits(*(f32*)(arg0 + 0x218)));
             }
             off += 8;
@@ -992,11 +992,11 @@ void Prop_ApplyHighlight(u8* arg0) {
             u8* e = *(u8**)(*(u8**)(fn_801DA788((*(GetFn*)(*(u8**)arg0 + 0xC))(arg0), i) + 0x10) + off + 0x70);
             if (e != NULL) {
                 f32 t = vx;
-                (*(OverlayFn*)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x135, *(u32*)&t);
+                (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x135, *(u32*)&t);
                 t = vy;
-                (*(OverlayFn*)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x136, *(u32*)&t);
+                (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x136, *(u32*)&t);
                 t = vz;
-                (*(OverlayFn*)(lbl_80348F38 + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x137, *(u32*)&t);
+                (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(e + 0xC) * 4 + 0x24))(*(void**)(e + 0x8), 0x137, *(u32*)&t);
             }
             off += 8;
         }

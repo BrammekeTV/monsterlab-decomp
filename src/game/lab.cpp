@@ -122,7 +122,7 @@ extern f32 lbl_80347030[];        // 0x80347030
 
 extern s32 lbl_80347170[];        // 0x80347170
 
-extern u8  lbl_80348F38[];        // 0x80348F38 (shader/object dispatch table)
+extern u8  gSgPassTypeFuncs[];        // 0x80348F38 (shader/object dispatch table)
 
 extern f32 lbl_803C6AC0[];        // 0x803C6AC0 (function-local static colour A)
 
@@ -1785,12 +1785,12 @@ static void SetSubFlags(u8* sub) {
     *(u32*)(sub + 0x20) |= 0x10000000;
 }
 
-// Dispatches through the table at lbl_80348F38: the object's type byte at +0xC picks the
+// Dispatches through the table at gSgPassTypeFuncs: the object's type byte at +0xC picks the
 // entry, and the function at entry+0x30 is called with (sub-object at +0x8, id).
 static s32 DispatchByType(u8* d, s32 id) {
     u8* obj = *(u8**)(d + 0x8);
     u32 type = *(u8*)(d + 0xC);
-    return ((DispatchFn)*(void**)(lbl_80348F38 + type * 4 + 0x30))(obj, id);
+    return ((DispatchFn)*(void**)(gSgPassTypeFuncs + type * 4 + 0x30))(obj, id);
 }
 }
 
@@ -4725,7 +4725,7 @@ void ReactorFastener_SetLeakLevel(u8* arg0, s32 arg1) {
     u8* node = *(u8**)(info + 0x70);
     f32 cur[4];
     for (s32 i = 0; i < 4; i++) {
-        u8* ent = lbl_80348F38 + *(u8*)(node + 0xC) * 4;
+        u8* ent = gSgPassTypeFuncs + *(u8*)(node + 0xC) * 4;
         u32 bits = (*(GetBitsFn*)(ent + 0x30))(*(void**)(node + 0x8), 0x135 + i, ent);
         cur[i] = *(f32*)&bits;
     }
@@ -4808,7 +4808,7 @@ void ReactorLeak_SetRingLightColor(u8* arg0, u8* arg1) {
 // 0x800988F0
 // Updates the colour fade of the HUD element: picks the target colour from the value arg1
 // (red above the high threshold, orange above the low one, yellow if positive, else the
-// default grey), reads the current colour through the class table lbl_80348F38 (
+// default grey), reads the current colour through the class table gSgPassTypeFuncs (
 // keys 0x135..0x138) and stores the difference at +0x5C..+0x68 of the owner part.
 void ReactorLightSetLevelColour(u8* arg0, s32 arg1) {
     typedef u8* (*VGet)(u8*);
@@ -4834,7 +4834,7 @@ void ReactorLightSetLevelColour(u8* arg0, s32 arg1) {
     f32 cur[4];
     static const s32 keys[4] = {0x135, 0x136, 0x137, 0x138};
     for (s32 i = 0; i < 4; i++) {
-        u8* slot = lbl_80348F38 + *(u8*)(q + 0xC) * 4;
+        u8* slot = gSgPassTypeFuncs + *(u8*)(q + 0xC) * 4;
         u32 bits = (*(Getter*)(slot + 0x30))(*(u8**)(q + 0x8), keys[i], slot);
         cur[i] = *(f32*)&bits;
     }

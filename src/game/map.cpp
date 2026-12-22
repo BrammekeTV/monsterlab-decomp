@@ -423,7 +423,7 @@ void   ZoneRefList_PickNext(u8* out, u8* rec, u8* color, s32 a);          // 0x8
 struct Key4 { u8 a; u8 b; u16 c; };
 
 extern "C" {
-extern u8  lbl_80348F38[];          // 0x80348F38 (dispatch table, handlers at +0x24 + idx*4)
+extern u8  gSgPassTypeFuncs[];          // 0x80348F38 (dispatch table, handlers at +0x24 + idx*4)
 
 typedef void (*HandlerFn)(void*, s32, u32);
 }
@@ -3203,7 +3203,7 @@ void ProximityFade_Update(u8* set, u8* pts, s32 count) {
                 if (tgt != NULL) {
                     u32 bits;
                     memcpy(&bits, &fade, sizeof(bits));
-                    HandlerFn fn = *(HandlerFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x24);
+                    HandlerFn fn = *(HandlerFn*)(gSgPassTypeFuncs + *(u8*)(tgt + 0xC) * 4 + 0x24);
                     fn(*(void**)(tgt + 0x8), 0x10, bits);
                 }
             } else if (kind == 2) {

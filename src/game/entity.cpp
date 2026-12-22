@@ -92,7 +92,7 @@ s32    fn_801DA780(u8* a3);                                         // 0x801DA78
 
 u8*    fn_801DA788(u8* a3, s32 i);                                  // 0x801DA788
 
-extern u8   lbl_80348F38[];        // 0x80348F38 (per-type dispatch table)
+extern u8   gSgPassTypeFuncs[];        // 0x80348F38 (per-type dispatch table)
 
 extern s32  gSavedAttachedValues[];        // 0x803C4E60 (saved per-object values, float bits)
 
@@ -120,9 +120,9 @@ typedef u8*  (*GetObjFn)(u8* self);
 
 typedef void (*GetMtxFn)(u8* cam, f32* out);
 
-#define SLOT_GET(type) (*(SlotGetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x30))
+#define SLOT_GET(type) (*(SlotGetFn*)(gSgPassTypeFuncs + (u32)(type) * 4 + 0x30))
 
-#define SLOT_SET(type) (*(SlotSetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x24))
+#define SLOT_SET(type) (*(SlotSetFn*)(gSgPassTypeFuncs + (u32)(type) * 4 + 0x24))
 
 static const s32 kOneBits = 0x3F800000;   // 1.0f
 
@@ -1605,7 +1605,7 @@ static u8* ZoneLookup(u8* zones, s32 z) {
 
 // Calls overlay dispatch entry for `item`'s type with parameter id and a float value.
 static inline void OverlaySetFloat(u8* item, s32 id, f32 v) {
-    OverlayFn fn = (OverlayFn) * (void**)(lbl_80348F38 + *(u8*)(item + 0xC) * 4 + 0x24);
+    OverlayFn fn = (OverlayFn) * (void**)(gSgPassTypeFuncs + *(u8*)(item + 0xC) * 4 + 0x24);
     fn(*(void**)(item + 8), id, F2U(v));
 }
 

@@ -1313,9 +1313,9 @@ void  WeldingGunHeatDecrease(u8* a3);
 
 s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
 
-s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
+s32   TrackPieceGroups_ContainsPiece(s32 a, s32 b);                               // 0x800C2628
 
-extern s32 lbl_80346A68[];
+extern s32 kBuzzsawTrackPieces[];
 
 // Looks up the entry for the index at +0x6C in the table at +0x78 (count +0x74, span +0x70).
 // Stores the entry pointer at +0x7C and returns the entry value, or 0 when out of range.
@@ -1428,13 +1428,13 @@ s32 RegisterWeldingScriptFuncs(void) {
 }
 
 // 0x8009F730
-s32 fn_8009F730(u8* p) {
+s32 BuzzsawTrack_NeedsPiece(u8* p) {
     s32 val = RingLookupEntry(p);
     s32 last;
     s32 arg = 1;
     s32 cnt = 0;
 
-    if (fn_800C2628(*(s32*)(p + 0x60), val) != 0) {
+    if (TrackPieceGroups_ContainsPiece(*(s32*)(p + 0x60), val) != 0) {
         return 0;
     }
     if (*(s32*)(p + 0x6C) >= 0 && *(s32*)(p + 0x70) >= 0) {
@@ -1445,7 +1445,7 @@ s32 fn_8009F730(u8* p) {
         arg = last - *(s32*)(p + 0x6C);
         cnt = arg + 1;
     }
-    if (cnt > lbl_80346A68[Experiment_GetGrade((void*)(intptr_t)arg)]) {
+    if (cnt > kBuzzsawTrackPieces[Experiment_GetGrade((void*)(intptr_t)arg)]) {
         return 0;
     }
     return 1;
@@ -1458,12 +1458,12 @@ extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }
 extern "C" {
 // Returns 1 when the span length from +0x6C fits the limit at +0xD0, else 0.
 // 0x8009BFE4
-s32 fn_8009BFE4(u8* p) {
+s32 AstralTrack_NeedsPiece(u8* p) {
     s32 val = RingLookupEntry(p);
     s32 last;
     s32 count = 0;
 
-    if (fn_800C2628(*(s32*)(p + 0x60), val) != 0) {
+    if (TrackPieceGroups_ContainsPiece(*(s32*)(p + 0x60), val) != 0) {
         return 0;
     }
     if (*(s32*)(p + 0x6C) >= 0 && *(s32*)(p + 0x70) >= 0) {

@@ -121,7 +121,7 @@ void PathTrackRing_Clear(u8* p) {
 
 // 0x800C44C0
 // Reads the field at +0x2A0 of src, builds a temp from arg, and forwards both to the sub-object at +0xD8.
-void fn_800C44C0(u8* p, u8* src, void* arg) {
+void PathTrackRing_OnPieceAdded(u8* p, u8* src, void* arg) {
     u8 tmp[0x30];  // a 3x4 matrix (TrackPiece_GetEntryMatrix writes 12 floats)
     s32 v = *(s32*)(src + 0x2a0);
     TrackPiece_GetEntryMatrix(tmp, arg);
@@ -180,7 +180,7 @@ void DistanceTrackRing_Clear(u8* p) {
 
 // 0x800C5458
 // Calls virtual slot 0xD0 on obj with v, then subtracts v from the float at +0xD8.
-void fn_800C5458(u8* p, u8* obj, f32 v) {
+void DistanceTrackRing_OnPieceDropped(u8* p, u8* obj, f32 v) {
     u8* vt = *(u8**)obj;
     void (*vfn)(u8*, f32) = *(void (**)(u8*, f32))(vt + 0xd0);
     vfn(obj, v);

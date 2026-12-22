@@ -6,7 +6,7 @@
 
 extern "C" {
 
-void fn_8017A618(void* p);                  // 0x8017A618
+void SgPass1_InitDefaults(void* p);                  // 0x8017A618
 void WriteCursor_PushU16(u8* stream, s32 v);        // 0x80142E94 (writes a u16 at the stream cursor)
 void WriteCursor_PushU32(u8* stream, s32 v);        // 0x80142EA8 (writes a u32 at the stream cursor)
 void WriteCursor_PushF32(u8* stream, f32 v);        // 0x80142EBC (writes an f32 at the stream cursor)
@@ -34,10 +34,10 @@ extern "C" {
 // Allocates a 0xD20-byte record from the heap and fills it from the record stream *s (fields are
 // 32-bit words, flags are booleans stored as bytes, a few halfwords/bytes, then float groups);
 // parent is stored at +0. Returns the new record.
-void* fn_8017AD34(u8* parent, u8** s) {
+void* SgPass1_CreateFromStream(u8* parent, u8** s) {
     u8* p = (u8*)(*(HeapAllocFn*)gSgMem)(0xD20, 0x10, 0x12, parent ? (void*)(parent + 0x80) : (void*)0, 0, gSgMem);
     *(u8**)p = parent;
-    fn_8017A618(p);
+    SgPass1_InitDefaults(p);
     *(u32*)(p + 0x4) = RdU32(s);
     *(u32*)(p + 0x8) = RdU32(s);
     *(u32*)(p + 0xC) = RdU32(s);
@@ -180,10 +180,10 @@ void* fn_8017AD34(u8* parent, u8** s) {
 }
 
 // 0x80181FA8
-// Writes the record built by fn_8017AD34 back to the record stream *s (same field order; flags
+// Writes the record built by SgPass1_CreateFromStream back to the record stream *s (same field order; flags
 // and bytes widened to words, the 3 bytes at +0xB8/+0xC0/+0xC4 of each of the 8 entries written
 // raw and zero-padded to a 4-byte boundary).
-void fn_80181FA8(u8* p, u8** s) {
+void SgPass1_Write(u8* p, u8** s) {
     WrU32(s, *(u32*)(p + 0x4));
     WrU32(s, *(u32*)(p + 0x8));
     WrU32(s, *(u32*)(p + 0xC));

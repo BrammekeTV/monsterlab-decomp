@@ -18,7 +18,7 @@ void fn_8015428C(s32 a);                                                // 0x801
 
 void Texture_ProgramGX(u8* a);                                                // 0x8015A39C (the call site also passes r4 = r31 + 4 and f1 = the width, which it ignores)
 
-void fn_80176D18(u8* p);                                                // 0x80176D18
+void SgPass0_UpdateOwnerClass(u8* p);                                                // 0x80176D18
 void fn_801776C8(f32* m);                                               // 0x801776C8
 void GX_LoadTextureState(u8* p);                                                // 0x80177748
 u16  BlendOp_ToGlEnum(u32 idx);                                              // 0x80178CC4
@@ -49,8 +49,8 @@ extern "C" {
 // 0x801767BC
 // Property setter by index (0..0x1A): copies a float/bool/word value into the record. Float
 // properties are raw 32-bit copies; the 0x4C and 0x54 properties also re-derive the owner's class
-// and flag bytes (fn_80176D18).
-void fn_801767BC(u8* obj, u32 idx, s32 val) {
+// and flag bytes (SgPass0_UpdateOwnerClass).
+void SgPass0_SetProperty(u8* obj, u32 idx, s32 val) {
     switch (idx) {
     case 0x00: *(u8*)(obj + 0x04) = (val != 0); break;
     case 0x01: *(u8*)(obj + 0x05) = (val != 0); break;
@@ -59,7 +59,7 @@ void fn_801767BC(u8* obj, u32 idx, s32 val) {
     case 0x04: *(s32*)(obj + 0x10) = val; break;
     case 0x05:
         *(s32*)(obj + 0x4C) = val;
-        fn_80176D18(obj);
+        SgPass0_UpdateOwnerClass(obj);
         break;
     case 0x06: *(s32*)(obj + 0x18) = val; break;
     case 0x07: *(s32*)(obj + 0x1C) = val; break;
@@ -74,7 +74,7 @@ void fn_801767BC(u8* obj, u32 idx, s32 val) {
     case 0x10: *(s32*)(obj + 0x50) = val; break;
     case 0x11:
         *(s32*)(obj + 0x54) = val;
-        fn_80176D18(obj);
+        SgPass0_UpdateOwnerClass(obj);
         break;
     case 0x12: *(u8*)(obj + 0x58) = (val != 0); break;
     case 0x13: *(u8*)(obj + 0x59) = (val != 0); break;
@@ -93,7 +93,7 @@ void fn_801767BC(u8* obj, u32 idx, s32 val) {
 // Draws one record: composes the record's 3x4 transform with the camera transform b (or loads
 // camera b's second block when the record is disabled), selects the line pipeline for the owner,
 // then applies the fog / blend / cull / copy-filter state selected by the record's mode fields.
-void fn_80176E20(u8* a, u8* b) {
+void SgPass0_BeginDraw(u8* a, u8* b) {
     if (*(u8*)(a + 4) != 0) {
         f32 m[20];
         f32* bf = (f32*)b;

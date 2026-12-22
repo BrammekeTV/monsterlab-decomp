@@ -226,7 +226,7 @@ size, name, and the PC implementation if one is linked: 6,900 today).
   one PowerPC instruction: 4 bytes) gets a 2-byte short jump back to five free bytes in the dead part
   of a function before it, where the 5-byte jump goes. Before, a call to one trapped and the
   exception handler sent it on: about 150 exceptions a frame in the village (`Stub_801B62D4`,
-  `RenderObjectModel_SetTransform`, the body updates `fn_8004CB18` / `fn_8004B56C`), about 3 ms of a 23 ms frame. The trap
+  `RenderObjectModel_SetTransform`, the body updates `Thunk_CharacterBase_Update` / `Thunk_AiCharacter_Update`), about 3 ms of a 23 ms frame. The trap
   is still there for any that finds no room (`--verbose` logs how many got the short jump).
 - **Functions that are not decompiled yet** (and SDK functions without a PC implementation) get
   a generated stub, `mov eax, <original address>; jmp eax`, which lands on a `ud2`. The
@@ -234,7 +234,7 @@ size, name, and the PC implementation if one is linked: 6,900 today).
   then stops:
 
   ```
-  [port] missing function: fn_8017A618 (0x8017A618, 1440 bytes, game code)
+  [port] missing function: SgPass1_InitDefaults (0x8017A618, 1440 bytes, game code)
   [port]   called from PassStateRecords_Create+0x51
   ```
 

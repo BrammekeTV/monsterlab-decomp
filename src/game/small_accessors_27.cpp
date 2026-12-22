@@ -62,7 +62,7 @@ extern "C" f32 fn_8009A644(void) {
 }
 
 // 0x8009EC28
-extern "C" f32 fn_8009EC28(void) {
+extern "C" f32 AstralFollowCamera_GetBlendValue(void) {
     return lbl_805FDE08;
 }
 
@@ -77,42 +77,42 @@ extern "C" f32 fn_800A9B94(void) {
 }
 
 // 0x800D0290
-extern "C" f32 fn_800D0290(void) {
+extern "C" f32 Stitching_Camera_GetBlendValue(void) {
     return lbl_805FE5B0;
 }
 
 // 0x800D0298
-extern "C" f32 fn_800D0298(void) {
+extern "C" f32 Stitching_Camera_GetWeight(void) {
     return lbl_805FE5B4;
 }
 
 // 0x800DEF90
-extern "C" f32 fn_800DEF90(void) {
+extern "C" f32 CameraSource_GetBlendValue(void) {
     return lbl_805FE7C4;
 }
 
 // 0x800E2DEC
-extern "C" f32 fn_800E2DEC(void) {
+extern "C" f32 FollowCamera_GetBlendValue(void) {
     return lbl_805FE8B0;
 }
 
 // 0x800E37AC
-extern "C" f32 fn_800E37AC(void) {
+extern "C" f32 CIDist_GetWeight(void) {
     return lbl_805FE9D0;
 }
 
 // 0x800E3894
-extern "C" f32 fn_800E3894(void) {
+extern "C" f32 CIPitch_GetWeight(void) {
     return lbl_805FE9D8;
 }
 
 // 0x800E3C64
-extern "C" f32 fn_800E3C64(void) {
+extern "C" f32 CITrackTarget_GetWeight(void) {
     return lbl_805FE9E0;
 }
 
 // 0x800E4BF4
-extern "C" f32 fn_800E4BF4(void) {
+extern "C" f32 NISCamera_GetBlendValue(void) {
     return lbl_805FEA54;
 }
 

@@ -177,7 +177,7 @@ a PC port. Read this whole file before making changes. Human contributors: see
   PowerPC code of a function (from your disc, in an interpreter inside the exe) and the C++ on the same inputs and compares return value
   and memory. Run `--fn` on a function after decompiling or changing it; a `MISMATCH` prints the command that repeats the failing case.
   Random integer arguments are mostly 0..39, edge values or addresses, so a function that switches on a selector (a property id, an index)
-  is only tested with `--sweep ARG:LO:HI` (argument ARG, 0-based, walks LO..HI): `--fn fn_80180100 --cases 6000 --sweep 1:0:0x3ff`.
+  is only tested with `--sweep ARG:LO:HI` (argument ARG, 0-based, walks LO..HI): `--fn SgPass1_GetProperty --cases 6000 --sweep 1:0:0x3ff`.
 - `python tools/movie_test.py [--iso PATH]`: headless test of the Bink cutscene player: the first movie plays (screenshots at three frame counts, `--wav` sound, `--no-movies`). Run it after changes to `src/port/port_bink*.cpp` or the GX layer.
 - `python tools/bink_check.py [file.bik]`: builds the PC Bink decoder (`src/port/port_bink_codec.cpp`, derived from FFmpeg, LGPL: `third_party/bink/`) and compares
   frames and audio of a movie from your disc with `ffmpeg.exe` (reference only, never shipped). Run it after changing the decoder.

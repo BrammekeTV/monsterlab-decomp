@@ -17,7 +17,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8   lbl_80348F38[];     // 0x80348F38 (dispatch table)
+extern u8   gSgPassTypeFuncs[];     // 0x80348F38 (dispatch table)
 
 typedef s32 (*QueryFn)(void* obj, s32 what);
 
@@ -84,7 +84,7 @@ f32 NodeRef_GetFloat(u8* obj);                    // 0x801EDD00
 void NodeRef_GetPosition(f32* out, u8* a1);          // 0x801ED788
 }
 
-typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
+typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (gSgPassTypeFuncs) +0x24: (target, id, float bits)
 
 extern "C" {
 extern const char gStrFadeToOverlayAlphaTask[];       // 0x80383E58 ("FadeToOverlayAlphaTask")
@@ -534,7 +534,7 @@ void ShaderSetOverlayAlphaFromDistance(void* a0, u32 a1, u32 a2, f32 a3) {
     if (rem <= 0.0f) alpha = 0.0f;
     else if (rem > a3) alpha = 1.0f;
     else alpha = rem / a3;
-    (*(OverlayFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x24))(*(void**)(tgt + 0x8), 0x10, *(u32*)&alpha);
+    (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(tgt + 0xC) * 4 + 0x24))(*(void**)(tgt + 0x8), 0x10, *(u32*)&alpha);
 }
 
 // 0x801E86FC
@@ -651,7 +651,7 @@ s32 BounceAlphaTask_Callback(u8* obj, f32 dt) {
             f32 v;
             if (tgt != NULL) {
                 typedef s32 (*GetFn)(void*, s32);
-                GetFn get = *(GetFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x30);
+                GetFn get = *(GetFn*)(gSgPassTypeFuncs + *(u8*)(tgt + 0xC) * 4 + 0x30);
                 s32 bits = get(*(void**)(tgt + 0x8), 0x10);
                 memcpy(&v, &bits, 4);
             } else {
@@ -666,7 +666,7 @@ s32 BounceAlphaTask_Callback(u8* obj, f32 dt) {
             tgt = *(u8**)obj;
             if (tgt != NULL) {
                 typedef void (*SetFn)(void*, s32, s32);
-                SetFn set = *(SetFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x24);
+                SetFn set = *(SetFn*)(gSgPassTypeFuncs + *(u8*)(tgt + 0xC) * 4 + 0x24);
                 s32 bits;
                 memcpy(&bits, &r, 4);
                 set(*(void**)(tgt + 0x8), 0x10, bits);
@@ -701,7 +701,7 @@ s32 BounceAlphaTask_Step(u8* arg0, f32 dt) {
         cur = *(f32*)(target + 0x9C);
     } else {
         u8* h = *(u8**)(arg0 + 0x0);
-        u8* tbl = lbl_80348F38 + *(u8*)(h + 0xC) * 4;
+        u8* tbl = gSgPassTypeFuncs + *(u8*)(h + 0xC) * 4;
         typedef s32 (*GetFn)(void* sub, s32 mode);
         s32 bits = (*(GetFn*)(tbl + 0x30))(*(void**)(h + 0x8), 0x10);
         cur = *(f32*)&bits;
@@ -728,7 +728,7 @@ s32 BounceAlphaTask_Step(u8* arg0, f32 dt) {
         *(f32*)(target + 0x9C) = v;
     } else {
         u8* h = *(u8**)(arg0 + 0x0);
-        u8* tbl = lbl_80348F38 + *(u8*)(h + 0xC) * 4;
+        u8* tbl = gSgPassTypeFuncs + *(u8*)(h + 0xC) * 4;
         typedef void (*SetFn)(void* sub, s32 mode, s32 bits);
         (*(SetFn*)(tbl + 0x24))(*(void**)(h + 0x8), 0x10, *(s32*)&v);
     }
@@ -757,7 +757,7 @@ s32 TweenTask_Update(u8* task, f32 dt) {
                 return 3;
             }
             {
-                u8* tbl = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+                u8* tbl = gSgPassTypeFuncs + *(u8*)(obj + 0xC) * 4;
                 s32 v = (*(QueryFn*)(tbl + 0x30))(*(void**)(obj + 0x8), 0x10);
                 base = *(f32*)&v;
             }
@@ -788,7 +788,7 @@ s32 TweenTask_Step(u8* arg0, f32 dt) {
         base = *(f32*)(target + 0x9C);
     } else {
         u8* obj = *(u8**)(arg0 + 0x0);
-        u8* tbl = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+        u8* tbl = gSgPassTypeFuncs + *(u8*)(obj + 0xC) * 4;
         s32 bits = (*(QueryFn*)(tbl + 0x30))(*(void**)(obj + 0x8), 0x10);
         base = *(f32*)&bits;
     }
@@ -808,7 +808,7 @@ s32 TweenTask_Step(u8* arg0, f32 dt) {
     }
     u8* obj = *(u8**)(arg0 + 0x0);
     if (obj != NULL) {
-        u8* tbl = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+        u8* tbl = gSgPassTypeFuncs + *(u8*)(obj + 0xC) * 4;
         (*(StoreFn*)(tbl + 0x24))(*(void**)(obj + 0x8), 0x10, *(s32*)&value);
     } else {
         *(f32*)(*(u8**)(arg0 + 0x4) + 0x9C) = value;

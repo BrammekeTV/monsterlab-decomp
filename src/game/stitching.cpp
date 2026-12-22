@@ -4041,7 +4041,7 @@ s32 fn_800CD744(u8* arg0) {
 // 0x800CD788
 // Dispatch: if the table entry for p's index is above q's count, forwards to StitchingTileSetPool_PickKind; otherwise
 // calls slot 0x18 of the object at p+0xc. UNCERTAIN: return type and slot signature are guessed.
-s32 fn_800CD788(u8* p, u8* q) {
+s32 Stitching_TileGroups_PickNext(u8* p, u8* q) {
     s32 idx = *(s32*)(p + 0x14);
     s32 limit = *(s32*)(q + 0x8) - 1;
     if (limit < *(s32*)(lbl_80347440 + idx * 4)) return (s32)(intptr_t)StitchingTileSetPool_PickKind(p, q, limit); // lint:ok (returns a pointer in the original)

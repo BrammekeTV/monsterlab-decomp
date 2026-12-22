@@ -4688,7 +4688,7 @@ extern "C" s32 fn_801BBEDC(void) {
 extern "C" {
 // 0x801BBEE4
 // Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* fn_801BBEE4(u8* arg0, s32 arg1) {
+u8* FSMNode_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0 && arg1 > 0) {
         operator_delete(arg0);
     }

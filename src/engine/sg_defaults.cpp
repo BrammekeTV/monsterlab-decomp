@@ -20,7 +20,7 @@
 #define WF(off)  (*(f32*)(p + (off)))
 
 // 0x8017A618
-extern "C" void fn_8017A618(void* rec) {
+extern "C" void SgPass1_InitDefaults(void* rec) {
     u8* p = (u8*)rec;
     s32 i;
 

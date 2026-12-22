@@ -1869,10 +1869,10 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 
 // Materials. A mesh part {material, batch} is drawn by Sg_DrawListPass: it takes the material's pass
 // byte (+0x0D), calls the "before" function of the column the type byte (+0x0C) picks in
-// lbl_80348F38 with the record at +0x08, draws the batch (Sg_DrawRecordedMesh), then calls the "after"
+// gSgPassTypeFuncs with the record at +0x08, draws the batch (Sg_DrawRecordedMesh), then calls the "after"
 // function. The level files only have types 0 and 1. A material starts {0x53, a word (2 to 7), record
 // pointer, type, pass, ...} (data only for the two words), and the material is at its record's +0x00.
-//   material, type 0 (fn_80176E20, fn_80177940): +0x1C and +0x20 textures (a header of
+//   material, type 0 (SgPass0_BeginDraw, SgPass0_EndDraw): +0x1C and +0x20 textures (a header of
 //     SIR_TEXTURE_HEADER bytes: the draw adds 4 and reads its size and format bytes, GX_LoadTextureState),
 //     +0x3C a 3x4 float matrix (fn_801776C8)
 //   record, type 0: +0x04 and +0x05 enable bytes, +0x08..+0x44 sixteen floats, +0x4C and +0x50
@@ -1881,7 +1881,7 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 #define MATERIAL_TAG    0x53
 #define MATERIAL_USED   0x40
 #define MATERIAL_REC0   0x68
-//   material, type 1 (fn_80181DE0 before the batch, fn_80181F80 after it): +0x1C eight textures
+//   material, type 1 (SgPass1_BeginDraw before the batch, SgPass1_EndDraw after it): +0x1C eight textures
 //     and +0x3C eight 3x4 float matrices, one per texture unit (Rend_SendPassState)
 //   record, type 1: the GX state Rend_SendPassState sends when it differs from the last one sent
 //     (gPassStateRecords[pass]), SIR_GX_STATE_SIZE bytes of words except where SirGxStateSlot says:
@@ -1995,11 +1995,11 @@ static const SirField kCountPtrFields[] = {
 //   +0x30 callback (a build-time address in the file) and +0x34 its argument
 //   +0x3C four floats the culling pass writes; +0x58 float; +0xB0 pointer (non-null: SgModel_RebuildBoneMatrices)
 //   +0x3C..+0x5B is also the block `buf` that Sg_DrawListPass hands to the material functions
-//   (fn_80176E20: eight floats at buf +0x00..+0x1C, the last four are used when the material's
+//   (SgPass0_BeginDraw: eight floats at buf +0x00..+0x1C, the last four are used when the material's
 //   record is disabled), so +0x4C..+0x57 are floats too (the file has 1.0 at +0x4C);
 //   +0x9C a float and +0xA0 a texture pointer that overrides the material's (buf +0x60 / +0x64),
 //   +0xA4 three floats (buf +0x68): the direction of the light a type 1 material puts in light 4
-//   (fn_80181DE0: normalised, times 1e19, as the light's position)
+//   (SgPass1_BeginDraw: normalised, times 1e19, as the light's position)
 // and of the mesh: +0x20 centre and radius, +0x30 the bounding box (lowest and highest corner; the Weld-O-Tron's seam tiles take
 // their place on the table from it, WeldingPlate_Place), +0x48 three floats, +0x54 scale, +0x60 the kind (3 = a particle mesh, ParticleEffect_DrawParticleMeshes), +0x64 a pointer,
 // +0x6C the number of parts, +0x70 the parts {material, batch}; of a batch the flags at +0x0C.

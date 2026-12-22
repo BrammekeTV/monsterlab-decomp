@@ -2129,12 +2129,12 @@ extern f32 lbl_805FE9CC;  // 0x805FE9CC (float constant)
 }
 
 // 0x800DC504
-extern "C" f32 fn_800DC504(void) {
+extern "C" f32 CIFixed_DJ1_GetWeight(void) {
     return lbl_805FE70C;
 }
 
 // 0x800DC50C
-extern "C" f32 fn_800DC50C(void) {
+extern "C" f32 CIFixed_DJ1_GetBlendValue(void) {
     return lbl_805FE70C;
 }
 
@@ -2186,7 +2186,7 @@ void fn_800E32E0(void) {
 }
 
 // 0x800E36C4
-extern "C" f32 fn_800E36C4(void) {
+extern "C" f32 CIDirectionGuide_GetWeight(void) {
     return lbl_805FE9A0;
 }
 
