@@ -38,7 +38,7 @@ extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
 extern "C" {
 extern u8 gWorldState[];             // 0x803E6D00
 
-extern u8 lbl_80357528[];
+extern u8 gBugCachingChallengeBugCatchingVtable[];
 
 extern s32 gChallengeMusicHash;
 
@@ -46,9 +46,9 @@ extern void* gBugCatching;
 
 void    operator_delete(void* p);                            // 0x801D426C
 
-extern u8   lbl_80357680[];     // 0x80357680 (vtable)
+extern u8   gBugCachingChallengeFlyVtable[];     // 0x80357680 (vtable)
 
-extern u8   lbl_803576D0[];     // 0x803576D0 (vtable)
+extern u8   gBugCachingChallengeButterFlyVtable[];     // 0x803576D0 (vtable)
 
 extern f32  lbl_805FCB00;       // 0x805FCB00 (float constant)
 
@@ -58,7 +58,7 @@ u8* PathSegment_Init(u8* p);                // 0x8002BFDC
 
 u8* PathSegment_Delete(u8* p, s32 v);        // 0x8002C040
 
-extern u8 lbl_8035763C[];   // 0x8035763C (vtable)
+extern u8 gBugCachingChallengeBugVtable[];   // 0x8035763C (vtable)
 
 extern f32 lbl_805FCAA8;   // 0x805FCAA8 (float constant, read as f32)
 
@@ -279,7 +279,7 @@ extern "C" {
 // name hash 0xD717DA31, allocates two object arrays (0x128 / 0x12C byte elements) and a 0xC-byte helper.
 u8* BugCatching_Init(u8* p) {
     Challenge_Init(p, 1, 0x5D705BF5);
-    *(void**)(p + 4) = lbl_80357528;
+    *(void**)(p + 4) = gBugCachingChallengeBugCatchingVtable;
     *(s32*)(p + 0x90) = 0;
     *(u8*)(p + 0x94) = 0;
     *(s32*)(p + 0x98) = 0;
@@ -345,7 +345,7 @@ u8* BugCatching_Init(u8* p) {
 // destructor and frees the object when del > 0. Returns p.
 u8* BugCatching_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80357528;
+        *(void**)(p + 0x4) = gBugCachingChallengeBugCatchingVtable;
         gBugCatching = NULL;
         fn_8032F358(*(void**)(p + 0xA4), (void*)BugCatchStraightTarget_Delete);
         fn_8032F358(*(void**)(p + 0xA8), (void*)BugCatchCurvedTarget_Delete);
@@ -564,7 +564,7 @@ void BugCatchTarget_Init(u8* arg0) {
     s32 i;
     s32 off;
     *(f32*)(arg0 + 0x4) = *(f32*)((u8*)&lbl_805FCAA8);
-    *(void**)arg0 = lbl_8035763C;
+    *(void**)arg0 = gBugCachingChallengeBugVtable;
     *(s32*)(arg0 + 0x8) = 0;
     *(f32*)(arg0 + 0xC) = *(f32*)((u8*)&lbl_805FCAA8);
     *(s32*)(arg0 + 0x18) = 0;
@@ -850,7 +850,7 @@ s32 BugCatchTarget_Overlaps(u8* arg0, u8* arg1) {
 // 0x8002AB00
 u8* BugCatchCurvedTarget_Init(u8* p) {
     BugCatchTarget_Init(p);
-    *(void**)p = lbl_80357680;
+    *(void**)p = gBugCachingChallengeFlyVtable;
     *(f32*)(p + 0x4) = lbl_805FCB00;
     *(s32*)(p + 0xB4) = 0;
     return p;
@@ -916,7 +916,7 @@ void BugCatchCurvedTarget_NextSegment(u8* arg0) {
 // 0x8002B4D0
 u8* BugCatchStraightTarget_Init(u8* p) {
     BugCatchTarget_Init(p);
-    *(void**)p = lbl_803576D0;
+    *(void**)p = gBugCachingChallengeButterFlyVtable;
     *(f32*)(p + 0x4) = lbl_805FCB30;
     return p;
 }

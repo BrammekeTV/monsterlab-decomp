@@ -55,7 +55,7 @@ extern void* gVoiceSfxHandle;                                      // 0x805FBBAC
 
 extern const char gEmptyString[];                               // 0x805F8200 (empty string)
 
-extern "C++" u8 lbl_8035A760[];
+extern "C++" u8 gExperimentVtable[];
 
 extern u8 gCamera[];
 
@@ -99,7 +99,7 @@ extern "C" {
 // Base init for a world-object block: runs the base ctor, sets the type from arg1 and float defaults.
 u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
     Instructions_Construct(arg0, (void*)1);
-    *(void**)(arg0 + 0x4) = lbl_8035A760;
+    *(void**)(arg0 + 0x4) = gExperimentVtable;
     *(s32*)(arg0 + 0x68) = arg1;
     *(f32*)(arg0 + 0x6C) = lbl_805FD5D8;
     *(f32*)(arg0 + 0x70) = Camera_GetFov(gCamera);
@@ -113,7 +113,7 @@ u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
 // 0x8006FAF4
 void ExperimentBase_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035A760;
+        *(void**)(arg0 + 0x4) = gExperimentVtable;
         CameraSetFov(gCamera, *(f32*)(arg0 + 0x70));
         (*(s32*)&gTrackedActor) = 0;
         if (arg1 > 0) {
@@ -1313,9 +1313,9 @@ void  WeldingGunHeatDecrease(u8* a3);
 
 s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
 
-s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
+s32   TrackPieceGroups_ContainsPiece(s32 a, s32 b);                               // 0x800C2628
 
-extern s32 lbl_80346A68[];
+extern s32 kBuzzsawTrackPieces[];
 
 // Looks up the entry for the index at +0x6C in the table at +0x78 (count +0x74, span +0x70).
 // Stores the entry pointer at +0x7C and returns the entry value, or 0 when out of range.
@@ -1428,13 +1428,13 @@ s32 RegisterWeldingScriptFuncs(void) {
 }
 
 // 0x8009F730
-s32 fn_8009F730(u8* p) {
+s32 BuzzsawTrack_NeedsPiece(u8* p) {
     s32 val = RingLookupEntry(p);
     s32 last;
     s32 arg = 1;
     s32 cnt = 0;
 
-    if (fn_800C2628(*(s32*)(p + 0x60), val) != 0) {
+    if (TrackPieceGroups_ContainsPiece(*(s32*)(p + 0x60), val) != 0) {
         return 0;
     }
     if (*(s32*)(p + 0x6C) >= 0 && *(s32*)(p + 0x70) >= 0) {
@@ -1445,7 +1445,7 @@ s32 fn_8009F730(u8* p) {
         arg = last - *(s32*)(p + 0x6C);
         cnt = arg + 1;
     }
-    if (cnt > lbl_80346A68[Experiment_GetGrade((void*)(intptr_t)arg)]) {
+    if (cnt > kBuzzsawTrackPieces[Experiment_GetGrade((void*)(intptr_t)arg)]) {
         return 0;
     }
     return 1;
@@ -1458,12 +1458,12 @@ extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }
 extern "C" {
 // Returns 1 when the span length from +0x6C fits the limit at +0xD0, else 0.
 // 0x8009BFE4
-s32 fn_8009BFE4(u8* p) {
+s32 AstralTrack_NeedsPiece(u8* p) {
     s32 val = RingLookupEntry(p);
     s32 last;
     s32 count = 0;
 
-    if (fn_800C2628(*(s32*)(p + 0x60), val) != 0) {
+    if (TrackPieceGroups_ContainsPiece(*(s32*)(p + 0x60), val) != 0) {
         return 0;
     }
     if (*(s32*)(p + 0x6C) >= 0 && *(s32*)(p + 0x70) >= 0) {

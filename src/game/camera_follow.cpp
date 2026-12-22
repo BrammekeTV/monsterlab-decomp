@@ -1,4 +1,4 @@
-// Camera follow state (the object at camera +0x68, vtable lbl_8035FF78): reset and the
+// Camera follow state (the object at camera +0x68, vtable gCIRopeVtable): reset and the
 // per-frame position / direction.
 // Original: 0x800DBB64 (auto_03_800DB9A4_text.s), 0x800E054C, 0x800E084C, 0x800E2728,
 // 0x800E2B8C, 0x800E2C50 (auto_03_800E02A8_text.s)

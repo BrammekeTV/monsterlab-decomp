@@ -24,7 +24,7 @@ extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
 extern "C" {
 extern u8 gWorldState[];             // 0x803E6D00
 
-extern u8 lbl_80357C60[];
+extern u8 gMiningChallengeMiningVtable[];
 
 extern s32 gChallengeMusicHash;
 
@@ -254,7 +254,7 @@ extern "C" {
 u8* GemMining_Init(u8* p) {
     Challenge_Init(p, 3, 0x2FEE64A3);
     *(s32*)(p + 0x90) = 0;
-    *(void**)(p + 4) = lbl_80357C60;
+    *(void**)(p + 4) = gMiningChallengeMiningVtable;
     *(u8*)(p + 0x94) = 0;
     *(s32*)(p + 0xAC) = 0;
     *(f32*)(p + 0xB0) = 0.0f;
@@ -294,7 +294,7 @@ u8* GemMining_Init(u8* p) {
 // the callbacks, then base dtor Challenge_Delete and frees if del > 0.
 u8* GemMining_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_80357C60;
+        *(void**)(arg0 + 0x4) = gMiningChallengeMiningVtable;
         *(s32*)(arg0 + 0x90) = 0;
         *(s32*)(arg0 + 0xAC) = 0;
         fn_8032F358(*(u8**)(arg0 + 0xC0), (void*)Gem_Delete);

@@ -69,7 +69,7 @@ extern u8 gScriptCtx[];         // 0x803C4298
 // Save block pointer: the global holds a pointer to the save block (read as *(u8**)gSaveSystem).
 extern "C++" u8* gSaveSystem;
 
-extern "C++" u8 lbl_8036D314[];           // 0x8036D314, address stored into object vtable slot
+extern "C++" u8 gQuestLogVtable[];           // 0x8036D314, address stored into object vtable slot
 
 extern "C++" const char gQuestCounterFormat[];   // 0x805F8F94, "%d/%d" format
 
@@ -302,7 +302,7 @@ extern "C" {
 u8* QuestLogBook_Init(u8* arg0) {
     section_Construct(arg0);
     *(u8*)(arg0 + 0x2B) = 0;
-    *(u8**)(arg0 + 0x0) = lbl_8036D314;
+    *(u8**)(arg0 + 0x0) = gQuestLogVtable;
     *(s32*)(arg0 + 0x2C) = 0;
     *(s32*)(arg0 + 0x30) = 0;
     return arg0;

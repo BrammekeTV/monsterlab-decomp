@@ -7,10 +7,10 @@ extern "C" {
 }
 
 extern u8  gWorldState[];          // 0x803E6D00
-extern u8  lbl_8035B160[];         // 0x8035B160 (vtable)
-extern u8  lbl_8035B3A0[];         // 0x8035B3A0 (vtable)
-extern u8  lbl_8035B570[];         // 0x8035B570 (vtable)
-extern u8  lbl_8035B5A0[];         // 0x8035B5A0 (vtable)
+extern u8  gEntityBrainTossTargetVtable[];         // 0x8035B160 (vtable)
+extern u8  gEntityBrainTossPowerUpVtable[];         // 0x8035B3A0 (vtable)
+extern u8  gBTPUAimSpeedVtable[];         // 0x8035B570 (vtable)
+extern u8  gBTPURangeLockVtable[];         // 0x8035B5A0 (vtable)
 extern u8  lbl_803466A0[];         // 0x803466A0 (f32 table indexed by Experiment_GetGrade)
 extern u8  lbl_803466B0[];         // 0x803466B0 (f32 table indexed by Experiment_GetGrade)
 extern u8  lbl_80346700[];         // 0x80346700 (s32 table indexed by Experiment_GetGrade)
@@ -95,12 +95,12 @@ void fn_80082B20(u8* self, f32* src) {
 }
 
 // 0x800836A0
-// Base constructor: runs Entity_Prop_Construct on the object, then sets the vtable (lbl_8035B160) and clears
+// Base constructor: runs Entity_Prop_Construct on the object, then sets the vtable (gEntityBrainTossTargetVtable) and clears
 // the timers and state fields at +0x264..+0x280 to zero. Returns the object.
 void* BrainTarget_Construct(void* obj, s32 a, void* params, s32 b) {
     Entity_Prop_Construct((u8*)obj, a, params, b);
     u8* self = (u8*)obj;
-    *(void**)(self + 0x0) = lbl_8035B160;
+    *(void**)(self + 0x0) = gEntityBrainTossTargetVtable;
     *(s32*)(self + 0x264) = 0;
     *(f32*)(self + 0x268) = lbl_805FD848;
     *(f32*)(self + 0x26C) = lbl_805FD848;
@@ -149,14 +149,14 @@ void* BTPU_Multishot_Delete(void* obj, s32 del) {
 }
 
 // 0x80085340
-// Destructor: sets the vtable (lbl_8035B5A0), copies the byte at obj+0x10 into the sub-object at
+// Destructor: sets the vtable (gBTPURangeLockVtable), copies the byte at obj+0x10 into the sub-object at
 // +0xC0, and frees the object when del > 0. Returns the object.
 void* BTPU_RangeLock_Delete(void* obj, s32 del) {
     if (obj != 0) {
         u8* self = (u8*)obj;
         u8 flag = self[0x10];
         u8* sub = *(u8**)(self + 0x4);
-        *(void**)self = lbl_8035B5A0;
+        *(void**)self = gBTPURangeLockVtable;
         sub[0xC0] = flag;
         if (del > 0) operator_delete(obj);
     }
@@ -164,14 +164,14 @@ void* BTPU_RangeLock_Delete(void* obj, s32 del) {
 }
 
 // 0x800853B4
-// Destructor: sets the vtable (lbl_8035B570), divides the sub-object float at +0xC4 by the float
+// Destructor: sets the vtable (gBTPUAimSpeedVtable), divides the sub-object float at +0xC4 by the float
 // at obj+0x10, and frees the object when del > 0. Returns the object.
 void* BTPU_AimSpeed_Delete(void* obj, s32 del) {
     if (obj != 0) {
         u8* self = (u8*)obj;
         f32 divisor = *(f32*)(self + 0x10);
         u8* sub = *(u8**)(self + 0x4);
-        *(void**)self = lbl_8035B570;
+        *(void**)self = gBTPUAimSpeedVtable;
         *(f32*)(sub + 0xC4) = *(f32*)(sub + 0xC4) / divisor;
         if (del > 0) operator_delete(obj);
     }
@@ -222,12 +222,12 @@ void* BTPU_SpreadShot_Delete(void* obj, s32 del) {
 }
 
 // 0x80085AD8
-// Constructor: runs the base constructor BrainTarget_Construct, sets the vtable (lbl_8035B3A0), and sets
+// Constructor: runs the base constructor BrainTarget_Construct, sets the vtable (gEntityBrainTossPowerUpVtable), and sets
 // the counter at +0x284 to -1 and the value at +0x288 to 0. Returns the object.
 void* BrainPowerUp_Construct(void* obj, s32 a, void* params, s32 b) {
     BrainTarget_Construct(obj, a, params, b);
     u8* self = (u8*)obj;
-    *(void**)self = lbl_8035B3A0;
+    *(void**)self = gEntityBrainTossPowerUpVtable;
     *(s32*)(self + 0x284) = -1;
     *(s32*)(self + 0x288) = 0;
     return obj;

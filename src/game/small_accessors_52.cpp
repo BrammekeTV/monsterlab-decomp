@@ -40,12 +40,12 @@ extern "C" void Thunk_DVDInit(void) {  // lint:ok callers ignore the result of D
 }
 
 // 0x801732A4
-extern "C" void* fn_801732A4(s32 a3) {
+extern "C" void* SgMemDefault_Malloc(s32 a3) {
     return fn_80330D80(a3);
 }
 
 // 0x801732AC
-extern "C" void fn_801732AC(u8* a3) {
+extern "C" void SgMemDefault_Free(u8* a3) {
     fn_80330E20(a3);
 }
 

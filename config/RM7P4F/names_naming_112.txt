@@ -1,0 +1,91 @@
+# naming_112: names from reading the code/asm (old new  # evidence)
+lbl_80348F38 gSgPassTypeFuncs  # function table of the scene graph's 3 pass record types: entry = slot + type (byte +0xC of the object) * 4
+fn_80176330 SgPass0_Create  # slot 0x00 of gSgPassTypeFuncs, type 0: allocates a 0x68-byte record with default values
+fn_8017ACCC SgPass1_Create  # slot 0x00, type 1: allocates a 0xD20-byte record with default values
+fn_80178778 PassParams_Create  # slot 0x00, type 2: allocates a 0x13C-byte record and calls PassParams_InitDefaults
+fn_80176458 SgPass0_CreateFromStream  # slot 0x0C, type 0: allocates a record and reads it from the byte stream
+fn_8017AD34 SgPass1_CreateFromStream  # slot 0x0C, type 1: same for the 0xD20-byte record
+fn_80178C44 PassParams_CreateFromStream  # slot 0x0C, type 2: PassParams_Create, then PassParams_Read
+fn_801767BC SgPass0_SetProperty  # slot 0x24, type 0; type 2 has PassParams_SetProperty there
+fn_8017D854 SgPass1_SetProperty  # slot 0x24, type 1
+fn_80176B98 SgPass0_GetProperty  # slot 0x30, type 0; type 2 has PassParams_GetProperty there
+fn_80180100 SgPass1_GetProperty  # slot 0x30, type 1
+fn_80176D18 SgPass0_UpdateOwnerClass  # slot 0x3C, type 0: derives the draw class (+0xD) and flag (+0xE) of the owner from the record
+fn_80181D84 SgPass1_UpdateOwnerClass  # slot 0x3C, type 1: same two bytes of the owner
+fn_8017A090 PassParams_UpdateOwnerClass  # slot 0x3C, type 2: same two bytes of the owner
+fn_80176E20 SgPass0_BeginDraw  # slot 0x48, type 0: called before Sg_DrawRecordedMesh with the matrices
+fn_80181DE0 SgPass1_BeginDraw  # slot 0x48, type 1
+fn_80177940 SgPass0_EndDraw  # slot 0x54, type 0: called after Sg_DrawRecordedMesh
+fn_80181F80 SgPass1_EndDraw  # slot 0x54, type 1
+fn_80178300 SgPass0_Write  # slot 0x60, type 0: writes the record to a stream; type 2 has PassParams_Write there
+fn_80181FA8 SgPass1_Write  # slot 0x60, type 1: writes the fields SgPass1_CreateFromStream reads
+fn_801785A0 SgPass0_GetSize  # slot 0x6C, type 0: returns 0x68, the record size
+fn_80182A14 SgPass1_GetSize  # slot 0x6C, type 1: returns 0xD20
+fn_8017A564 PassParams_GetSize  # slot 0x6C, type 2: returns 0x13C
+fn_8017A618 SgPass1_InitDefaults  # both functions that allocate a type 1 record call it on the new record
+fn_800DD8A0 GameCamera_EndSpecialMode  # slot 0x10 of the camera table: clears the mode and gSpecialCameraSlerping; scripts call it to give control back
+fn_800DD85C GameCamera_StartSpecialMode  # slot 0x0C: stores the mode for ids 5..8 and sets gSpecialCameraSlerping; SetFixedCamera passes 6
+fn_800DD564 GameCamera_SetFixedPoint  # slot 0x1C: stores the point +0x1EC; callers pass the position of a locator
+fn_800DD3D4 GameCamera_SlerpToLookAt  # slot 0x2C: takes the current pose as start and builds the target rotation from eye and target; used by SetFixedCamera
+fn_800DD580 GameCamera_SetSlerpTime  # slot 0x30: stores the total and the remaining slerp time (+0x1D8, +0x1DC)
+fn_800DD3BC GameCamera_SetControlFlag  # slot 0x50: stores byte 1 of gCameraControlFlags
+fn_800DD3C8 GameCamera_GetControlFlag  # slot 0x54: returns byte 1 of gCameraControlFlags
+fn_800DE4FC GameCamera_SetFlags  # slot 0x78: stores the flags word +0x1F8; slot 0x7C returns it
+fn_800E04CC FollowCamera_TurnBehindPlayer  # state 2 with the player's facing angle as the wanted heading
+fn_800DE4DC GameCamera_TurnBehindPlayer  # slot 0x84: FollowCamera_TurnBehindPlayer for the follow source at +0x68
+fn_800DE524 GameCamera_Restart  # slot 0x94, where PathCamera has PathCamera_Restart; calls GameCamera_Reset
+fn_800DE4C8 GameCamera_RequestReset  # slot 0x9C: sets +0x18; GameCamera_BlendSources then resets to the player's position
+fn_8009F5A8 CameraSource_GetWeight  # slot 0x14 of the camera source tables, read by GameCamera_BlendSources as the weight: the stored +0x44
+fn_800DC504 CIFixed_DJ1_GetWeight  # slot 0x14 (weight): 1.0
+fn_800D0298 Stitching_Camera_GetWeight  # slot 0x14 (weight): 1.0
+fn_800E36C4 CIDirectionGuide_GetWeight  # slot 0x14 (weight): 0.0
+fn_800E37AC CIDist_GetWeight  # slot 0x14 (weight): a constant
+fn_800E3894 CIPitch_GetWeight  # slot 0x14 (weight): a constant
+fn_800E3C64 CITrackTarget_GetWeight  # slot 0x14 (weight): 0.0
+fn_800DEF90 CameraSource_GetBlendValue  # slot 0x18, read by GameCamera_BlendSources as the blend value: 1.0, shared by 9 sources
+fn_8009EC28 AstralFollowCamera_GetBlendValue  # slot 0x18 (blend value): 0.0
+fn_800DC50C CIFixed_DJ1_GetBlendValue  # slot 0x18 (blend value): 1.0
+fn_800D0290 Stitching_Camera_GetBlendValue  # slot 0x18 (blend value): 0.0
+fn_800E2DEC FollowCamera_GetBlendValue  # slot 0x18 (blend value): 0.0
+fn_800E4BF4 NISCamera_GetBlendValue  # slot 0x18 (blend value)
+fn_800E567C CIPanner_GetBlendValue  # slot 0x18 (blend value)
+fn_800C3668 TrackRing_AddPiece  # slot 0x18 of the track tables: TrackRing_Update calls it to push the next piece
+fn_800C2EE4 TrackRing_NeedsPiece  # slot 0x2C: TrackRing_Update adds a piece while it returns non-zero for the newest one
+fn_8009BFE4 AstralTrack_NeedsPiece  # slot 0x2C of the AstralTrack table
+fn_8009F730 BuzzsawTrack_NeedsPiece  # slot 0x2C of the BuzzsawTrack table
+fn_800C2AB0 TrackRing_ShouldDropPiece  # slot 0x30: TrackRing_Update removes the oldest piece while it returns non-zero (outside the view)
+fn_8009C134 AstralTrack_ShouldDropPiece  # slot 0x30 of the AstralTrack table
+fn_8009F894 BuzzsawTrack_ShouldDropPiece  # slot 0x30 of the BuzzsawTrack table
+fn_8009C254 AstralTrack_OnPieceAdded  # slot 0x34: TrackRing_AddPiece calls it with the new piece; places an obstacle on it
+fn_800C44C0 PathTrackRing_OnPieceAdded  # slot 0x34: appends the new piece's path to the segment ring
+fn_800C44A0 PathTrackRing_OnPieceDropped  # slot 0x38: called when a piece is taken off; pops its path from the segment ring
+fn_800C5458 DistanceTrackRing_OnPieceDropped  # slot 0x38: subtracts the piece's length from the travelled distance
+fn_800C4480 PathTrackRing_Advance  # slot 0x1C: CastleSaw calls it with speed * dt
+fn_800C53B0 DistanceTrackRing_Advance  # slot 0x1C: AstralRift calls it with speed * dt; clamps to the track length
+fn_8009BEC0 AstralTrack_Init  # slot 0x0C: DistanceTrackRing_Init plus the first obstacle
+fn_8009BFB0 AstralTrack_Clear  # slot 0x10: DistanceTrackRing_Clear plus its own counter
+fn_800C2628 TrackPieceGroups_ContainsPiece  # calls slot 0x20 (Contains) of the pool with the piece's key
+fn_8009F6F8 BuzzsawTileSetPool_Contains  # slot 0x20, where the astral pool has AstralObstacleList_Contains
+fn_800CD7C0 Stitching_TileGroups_Contains  # slot 0x20, same
+fn_8009B69C AstralObstacleList_PickFirst  # slot 0x14: TrackRing_Init takes the first piece of the track from it
+fn_800A23F4 BuzzsawTileSetPool_PickFirst  # slot 0x14, same
+fn_800CD778 Stitching_TileGroups_PickFirst  # slot 0x14, same
+fn_8009B7A8 AstralObstacleList_PickNext  # slot 0x1C: TrackRing_AddPiece takes the next piece from it
+fn_8009F66C BuzzsawTileSetPool_PickNext  # slot 0x1C, same
+fn_800CD788 Stitching_TileGroups_PickNext  # slot 0x1C, same
+lbl_80346A68 kBuzzsawTrackPieces  # per grade: BuzzsawTrack_NeedsPiece stops adding above this many pieces
+fn_80021678 Instructions_Delete  # destructor slot 0x08 of the base table (class MiniGame) that Instructions_Construct stores
+fn_801BBEE4 FSMNode_Delete  # destructor slot 0x08 of gFSMNodeVtable
+fn_80120E00 LoadProgressProjectile_Update  # the only method (slot 0x0C, takes dt) of the class LoadProgressProjectile
+fn_80173284 SgMemDefault_AllocMEM2  # entry 0 of gSgDefaultMemCallbacks: allocates from gSysMEM2Allocator
+fn_80173294 SgMemDefault_FreeMEM2  # entry 1: frees to gSysMEM2Allocator
+fn_801732A4 SgMemDefault_Malloc  # entry 2: calls the C malloc
+fn_801732A8 SgMemDefault_Realloc  # entry 3: calls the C realloc
+fn_801732AC SgMemDefault_Free  # entry 4: calls the C free
+fn_801EE140 StringTableAlloc_Realloc  # entry of gStringTableAllocVtbl: calls the C realloc
+fn_8004CB18 Thunk_CharacterBase_Update  # only calls CharacterBase_Update
+fn_8004B56C Thunk_AiCharacter_Update  # only calls AiCharacter_Update
+fn_8004B5FC Thunk_Entity_CompositeCharacterEnemy_Delete  # this-pointer thunk (-0xC48) to Entity_CompositeCharacterEnemy_Delete
+fn_8004E58C Thunk_Character_Delete  # this-pointer thunk (-0xC48) to Character_Delete
+fn_8004B5EC Thunk_CharacterSetLimbPart  # this-pointer thunk (-0xC48) to CharacterSetLimbPart
+fn_800505E8 Thunk_Limb_Delete  # this-pointer thunk (-0x264) to Limb_Delete

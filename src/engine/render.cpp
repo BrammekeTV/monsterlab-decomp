@@ -2067,7 +2067,7 @@ void BumpPool_StaticInit(void) {
 #include "game/node_ref.h"
 
 extern "C" {
-void     fn_8017A618(void* p);                                    // 0x8017A618
+void     SgPass1_InitDefaults(void* p);                                    // 0x8017A618
 }
 
 extern u8*        gSgMem;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
@@ -2346,7 +2346,7 @@ void PassStateRecords_Create(void) {
     for (i = 0; i < 4; i++) {
         rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))gSgMem)(0xD20, 0x10, 0x12, 0, 0);
         *(s32*)(rec + 0x0) = 0;
-        fn_8017A618(rec);
+        SgPass1_InitDefaults(rec);
         *(void**)(gPassStateRecords + i * 4) = rec;
         PassStateRecord_InitDefaults(rec, i);
     }
@@ -3220,7 +3220,7 @@ void SgPassRecords_Create(void) {
 // Applies the render state for drawing the record a (arg1 = the draw parameters): first-use setup
 // of the colour / constant registers and the line pipeline, texture or no-texture pipeline choice,
 // then the fog / blend / cull / copy-filter fields of the record.
-void fn_80177940(u8* arg0, u8* arg1) {
+void SgPass0_EndDraw(u8* arg0, u8* arg1) {
     if (*(u8*)(arg0 + 4) == 0) {
         f32 sp38 = 0.0f, sp3C = 0.0f, sp40 = 0.0f;
         f32 sp48 = 0.0f, sp4C = 0.0f, sp50 = 0.0f, sp54 = 0.0f;
@@ -3595,13 +3595,13 @@ extern "C" s32 Viewport_GetHeight(void) { return gViewportHeight; }
 extern "C" s32 Thunk_OSSignalSemaphore(void) { return OSSignalSemaphore(&gVideoDrawDone); }
 
 // 0x80173284
-extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2Allocator, a3); }
+extern "C" void* SgMemDefault_AllocMEM2(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2Allocator, a3); }
 
 // 0x80173294
-extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3); }
+extern "C" void SgMemDefault_FreeMEM2(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3); }
 
 // 0x801732A8
-extern "C" void* fn_801732A8(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
+extern "C" void* SgMemDefault_Realloc(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
     return fn_80330F50(a3, (u32)a4, a5, a6, a7, a8, a9, a10);
 }
 
@@ -3609,7 +3609,7 @@ extern "C" {
 // 0x80176330
 // Allocates and initialises a 0x68-byte record owned by arg0 (heap alloc via slot +0 of gSgMem).
 // (The asm also stores 1.0/0.0 to four dead stack Vec4 locals; they are not reproduced.)
-void fn_80176330(u8* arg0) {
+void SgPass0_Create(u8* arg0) {
     u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))gSgMem)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
     *(u8**)(r + 0x0) = arg0;
     *(u8*)(r + 0x4) = 1;
@@ -3648,7 +3648,7 @@ void fn_80176330(u8* arg0) {
 // 0x80176458
 // Reads a 0x68-byte record from the byte stream *arg1 into a new heap record owned by arg0:
 // flag bytes, small ints, then four float triples (each followed by 1.0) and three more floats.
-void fn_80176458(u8* arg0, u8** arg1) {
+void SgPass0_CreateFromStream(u8* arg0, u8** arg1) {
     u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))gSgMem)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
     *(u8**)(r + 0x0) = arg0;
     u8* s;
@@ -3686,7 +3686,7 @@ void fn_80176458(u8* arg0, u8** arg1) {
 
 // 0x80176B98
 // Field getter by index (jump table of 27): returns the raw 32-bit value (floats as bit patterns).
-u32 fn_80176B98(u8* p, u32 idx) {
+u32 SgPass0_GetProperty(u8* p, u32 idx) {
     switch (idx) {
     case 0:  return *(u8*)(p + 0x4);
     case 1:  return *(u8*)(p + 0x5);
@@ -3722,7 +3722,7 @@ u32 fn_80176B98(u8* p, u32 idx) {
 // 0x80178300
 // Writes the record to the stream cursor *arg1: 12 flag bytes, zero padding to 4-byte alignment,
 // then the 12 floats of the transform blocks through the stream's float writer.
-void fn_80178300(u8* arg0, u8** arg1) {
+void SgPass0_Write(u8* arg0, u8** arg1) {
     PutByte(arg1, *(u8*)(arg0 + 0x04));
     PutByte(arg1, *(u8*)(arg0 + 0x05));
     PutByte(arg1, (u8)*(s32*)(arg0 + 0x54));
@@ -3755,23 +3755,23 @@ void fn_80178300(u8* arg0, u8** arg1) {
 
 // 0x8017ACCC
 // Allocates a 0xD20-byte record (owner field points back at p), initialises it, returns it.
-void* fn_8017ACCC(u8* p) {
+void* SgPass1_Create(u8* p) {
     void* rec = (*(HeapAllocFn*)gSgMem)(0xD20, 0x10, 0x12, p ? (void*)(p + 0x80) : (void*)0, 0, gSgMem);
     *(u8**)rec = p;
-    fn_8017A618(rec);
+    SgPass1_InitDefaults(rec);
     return rec;
 }
 }
 
 // 0x80182A14
-extern "C" s32 fn_80182A14(void) {
+extern "C" s32 SgPass1_GetSize(void) {
     return 0xD20;
 }
 
 extern "C" {
 // 0x801EE140
 // Tail call to fn_80330F50 with the caller's arguments passed on unchanged.
-void* fn_801EE140(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
+void* StringTableAlloc_Realloc(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
     return fn_80330F50(a0, a1, a2, a3, a4, a5, a6, a7);
 }
 }

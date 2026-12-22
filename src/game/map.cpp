@@ -138,15 +138,15 @@ s32 PointInBox(u8* zone, u8* box, u8* pos);
 
 void RayQueryInit(u8* q);  // 0x801B11DC
 
-extern u8 lbl_80383A88[];  // vtable
+extern u8 gCollisionPrimitiveSphereVtable[];  // vtable
 
-extern u8 lbl_80383A38[];  // vtable
+extern u8 gCollisionPrimitiveHemisphereVtable[];  // vtable
 
-extern u8 lbl_80383B18[];  // vtable
+extern u8 gCollisionPrimitiveAABBoxVtable[];  // vtable
 
-extern u8 lbl_803839F0[];  // vtable
+extern u8 gCollisionPrimitiveLineSegVtable[];  // vtable
 
-extern u8 lbl_80383AD0[];  // vtable
+extern u8 gCollisionPrimitiveOBBoxVtable[];  // vtable
 
 u8* GetWorldParams(void);  // 0x801F06FC
 
@@ -242,19 +242,19 @@ extern ScriptFunc gScriptFuncs[];          // 0x80484230
 
 extern f32  lbl_80600034;                  // 0x80600034 (1.0)
 
-extern u8 lbl_8035FE60[];                   // 0x8035FE60 (vtable)
+extern u8 gCIFixedEyeLookVtable[];                   // 0x8035FE60 (vtable)
 
-extern u8 lbl_8035FF30[];                   // 0x8035FF30 (vtable)
+extern u8 gCIPlayerOffsetVtable[];                   // 0x8035FF30 (vtable)
 
-extern u8 lbl_80360060[];                   // 0x80360060 (vtable)
+extern u8 gCIDirectionGuideVtable[];                   // 0x80360060 (vtable)
 
-extern u8 lbl_803600B0[];                   // 0x803600B0 (vtable)
+extern u8 gCIDistVtable[];                   // 0x803600B0 (vtable)
 
-extern u8 lbl_803600E8[];                   // 0x803600E8 (vtable)
+extern u8 gCIPitchVtable[];                   // 0x803600E8 (vtable)
 
-extern u8 lbl_80360120[];                   // 0x80360120 (vtable)
+extern u8 gCITrackTargetVtable[];                   // 0x80360120 (vtable)
 
-extern u8 lbl_80360168[];                   // 0x80360168 (vtable)
+extern u8 gCITrackTargetDanVtable[];                   // 0x80360168 (vtable)
 
 void  CIDynamic_Construct(u8* p, void* arg);                                  // 0x800DEC28
 
@@ -423,7 +423,7 @@ void   ZoneRefList_PickNext(u8* out, u8* rec, u8* color, s32 a);          // 0x8
 struct Key4 { u8 a; u8 b; u16 c; };
 
 extern "C" {
-extern u8  lbl_80348F38[];          // 0x80348F38 (dispatch table, handlers at +0x24 + idx*4)
+extern u8  gSgPassTypeFuncs[];          // 0x80348F38 (dispatch table, handlers at +0x24 + idx*4)
 
 typedef void (*HandlerFn)(void*, s32, u32);
 }
@@ -2386,26 +2386,26 @@ void fn_8012F6B0(u8* c) {
             switch (*(u32*)(o + 0xC)) {
             case 0:
                 *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383A88;
+                *(void**)o = gCollisionPrimitiveSphereVtable;
                 break;
             case 3:
                 *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383A38;
+                *(void**)o = gCollisionPrimitiveHemisphereVtable;
                 break;
             case 4:
                 *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383B18;
+                *(void**)o = gCollisionPrimitiveAABBoxVtable;
                 break;
             case 5:
                 *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_803839F0;
+                *(void**)o = gCollisionPrimitiveLineSegVtable;
                 break;
             case 6:
                 RayQueryInit(o);
                 break;
             case 7:
                 *(s32*)(o + 4) = 0;
-                *(void**)o = lbl_80383AD0;
+                *(void**)o = gCollisionPrimitiveOBBoxVtable;
                 break;
             default:
                 break;
@@ -2580,14 +2580,14 @@ void Zone_TeardownObjects(u8* unused, u8* z) {
         u8* obj = *(u8**)(*(u8**)(z + 0xa8) + i * 4);
         if (obj == NULL) continue;
         switch (*(u32*)(obj + 8)) {
-        case 0:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_8035FE60; *(s32*)(obj + 8) = 0; break;
+        case 0:  CIDynamic_Construct(obj, NULL); *(u8**)obj = gCIFixedEyeLookVtable; *(s32*)(obj + 8) = 0; break;
         case 1:  CIFixedTrackPlayer_Construct(obj, (void*)1); break;
-        case 2:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_8035FF30; *(s32*)(obj + 8) = 2; break;
-        case 3:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360060; *(s32*)(obj + 8) = 3; break;
-        case 8:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360120; *(s32*)(obj + 8) = 8; break;
-        case 9:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360168; *(s32*)(obj + 8) = 9; break;
-        case 4:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_803600E8; *(s32*)(obj + 8) = 4; break;
-        case 5:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_803600B0; *(s32*)(obj + 8) = 5; break;
+        case 2:  CIDynamic_Construct(obj, NULL); *(u8**)obj = gCIPlayerOffsetVtable; *(s32*)(obj + 8) = 2; break;
+        case 3:  CIDynamic_Construct(obj, NULL); *(u8**)obj = gCIDirectionGuideVtable; *(s32*)(obj + 8) = 3; break;
+        case 8:  CIDynamic_Construct(obj, NULL); *(u8**)obj = gCITrackTargetVtable; *(s32*)(obj + 8) = 8; break;
+        case 9:  CIDynamic_Construct(obj, NULL); *(u8**)obj = gCITrackTargetDanVtable; *(s32*)(obj + 8) = 9; break;
+        case 4:  CIDynamic_Construct(obj, NULL); *(u8**)obj = gCIPitchVtable; *(s32*)(obj + 8) = 4; break;
+        case 5:  CIDynamic_Construct(obj, NULL); *(u8**)obj = gCIDistVtable; *(s32*)(obj + 8) = 5; break;
         case 15: NISCamera_Construct(obj); break;
         case 16: CIPanner_Construct(obj); break;
         case 17: AstralFollowCamera_Construct(obj); break;
@@ -3203,7 +3203,7 @@ void ProximityFade_Update(u8* set, u8* pts, s32 count) {
                 if (tgt != NULL) {
                     u32 bits;
                     memcpy(&bits, &fade, sizeof(bits));
-                    HandlerFn fn = *(HandlerFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x24);
+                    HandlerFn fn = *(HandlerFn*)(gSgPassTypeFuncs + *(u8*)(tgt + 0xC) * 4 + 0x24);
                     fn(*(void**)(tgt + 0x8), 0x10, bits);
                 }
             } else if (kind == 2) {

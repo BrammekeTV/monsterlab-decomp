@@ -6,20 +6,20 @@
 
 extern "C" void SegmentRing_PopFront(u8*, s32);
 
-extern "C" void fn_800E04CC(u8*);
+extern "C" void FollowCamera_TurnBehindPlayer(u8*);
 
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
 
 // 0x800C44A0
-extern "C" void fn_800C44A0(u8* a3, u8* a4) {
+extern "C" void PathTrackRing_OnPieceDropped(u8* a3, u8* a4) {
     if (a4 == 0) return;
     u8* d = *(u8**)(a4 + 0x2A0);
     SegmentRing_PopFront(a3 + 0xD8, *(s32*)(d + 0x24) - 1);
 }
 
 // 0x800DE4DC
-extern "C" void fn_800DE4DC(u8* a3) { fn_800E04CC(a3 + 0x68); }
+extern "C" void GameCamera_TurnBehindPlayer(u8* a3) { FollowCamera_TurnBehindPlayer(a3 + 0x68); }
 
 // 0x801B7020
 extern "C" void fn_801B7020(u8* a3) {

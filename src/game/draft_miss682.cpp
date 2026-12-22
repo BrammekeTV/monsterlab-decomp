@@ -4,7 +4,7 @@
 
 extern "C" {
 
-s32  fn_800C2628(s32 a, s32 b);            // 0x800C2628 (a = word at obj+0x60, b = node value)
+s32  TrackPieceGroups_ContainsPiece(s32 a, s32 b);            // 0x800C2628 (a = word at obj+0x60, b = node value)
 
 extern f32 lbl_805FE390;
 
@@ -14,8 +14,8 @@ extern "C" {
 
 // 0x800C2EE4
 // Looks up the element at index 0x6C in the 0x78 array (range 0x70..0x70+0x74) and, if valid,
-// passes its value through fn_800C2628; returns the byte at obj+0x26D after a virtual call.
-s32 fn_800C2EE4(u8* arg0, u8* arg1) {   // r3 = lbz in the asm: the caller tests all of r3
+// passes its value through TrackPieceGroups_ContainsPiece; returns the byte at obj+0x26D after a virtual call.
+s32 TrackRing_NeedsPiece(u8* arg0, u8* arg1) {   // r3 = lbz in the asm: the caller tests all of r3
     typedef void (*FnF32)(u8*, f32);
     s32 v = 0;
     s32 idx = *(s32*)(arg0 + 0x6C);
@@ -40,7 +40,7 @@ s32 fn_800C2EE4(u8* arg0, u8* arg1) {   // r3 = lbz in the asm: the caller tests
             v = *(s32*)node;
         }
     }
-    if (fn_800C2628(*(s32*)(arg0 + 0x60), v) != 0) {
+    if (TrackPieceGroups_ContainsPiece(*(s32*)(arg0 + 0x60), v) != 0) {
         return 0;
     }
     (*(FnF32*)(*(u8**)arg1 + 0xC4))(arg1, lbl_805FE390);

@@ -19,7 +19,7 @@ extern "C" {
 // 0x8009C134
 // Counts the wrapped range [+0x70 .. +0x6C] (both must be >= 0), and if it exceeds +0xD0, returns
 // whether +0xD8 is greater than the result of the object's vtable slot 0xD0 plus lbl_805FDD08.
-s32 fn_8009C134(u8* arg0, u8* arg1) {
+s32 AstralTrack_ShouldDropPiece(u8* arg0, u8* arg1) {
     s32 t6 = *(s32*)(arg0 + 0x6C);
     s32 count;
 

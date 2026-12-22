@@ -1712,7 +1712,7 @@ static const SirField kEntityRecordFields[] = {
     { 0x2C, SIR_U32, 1 },     // code: Entity_Construct
     { 0x30, SIR_U16, 2 },     // code: Entity_Construct; +0x32 picks the clip list of an animation table (Prop_SetState)
 };
-// What a prop (entity type 6, vtable lbl_8035A0B4) has on top of kEntityFields: the fields the
+// What a prop (entity type 6, vtable gEntityPropVtable) has on top of kEntityFields: the fields the
 // methods of that vtable read. The level's player object is one of these. Action words are the
 // ones TriggerDoAction gets the address of; the words between them have no reader yet.
 static const SirField kPropFields[] = {
@@ -1869,10 +1869,10 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 
 // Materials. A mesh part {material, batch} is drawn by Sg_DrawListPass: it takes the material's pass
 // byte (+0x0D), calls the "before" function of the column the type byte (+0x0C) picks in
-// lbl_80348F38 with the record at +0x08, draws the batch (Sg_DrawRecordedMesh), then calls the "after"
+// gSgPassTypeFuncs with the record at +0x08, draws the batch (Sg_DrawRecordedMesh), then calls the "after"
 // function. The level files only have types 0 and 1. A material starts {0x53, a word (2 to 7), record
 // pointer, type, pass, ...} (data only for the two words), and the material is at its record's +0x00.
-//   material, type 0 (fn_80176E20, fn_80177940): +0x1C and +0x20 textures (a header of
+//   material, type 0 (SgPass0_BeginDraw, SgPass0_EndDraw): +0x1C and +0x20 textures (a header of
 //     SIR_TEXTURE_HEADER bytes: the draw adds 4 and reads its size and format bytes, GX_LoadTextureState),
 //     +0x3C a 3x4 float matrix (fn_801776C8)
 //   record, type 0: +0x04 and +0x05 enable bytes, +0x08..+0x44 sixteen floats, +0x4C and +0x50
@@ -1881,7 +1881,7 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 #define MATERIAL_TAG    0x53
 #define MATERIAL_USED   0x40
 #define MATERIAL_REC0   0x68
-//   material, type 1 (fn_80181DE0 before the batch, fn_80181F80 after it): +0x1C eight textures
+//   material, type 1 (SgPass1_BeginDraw before the batch, SgPass1_EndDraw after it): +0x1C eight textures
 //     and +0x3C eight 3x4 float matrices, one per texture unit (Rend_SendPassState)
 //   record, type 1: the GX state Rend_SendPassState sends when it differs from the last one sent
 //     (gPassStateRecords[pass]), SIR_GX_STATE_SIZE bytes of words except where SirGxStateSlot says:
@@ -1995,11 +1995,11 @@ static const SirField kCountPtrFields[] = {
 //   +0x30 callback (a build-time address in the file) and +0x34 its argument
 //   +0x3C four floats the culling pass writes; +0x58 float; +0xB0 pointer (non-null: SgModel_RebuildBoneMatrices)
 //   +0x3C..+0x5B is also the block `buf` that Sg_DrawListPass hands to the material functions
-//   (fn_80176E20: eight floats at buf +0x00..+0x1C, the last four are used when the material's
+//   (SgPass0_BeginDraw: eight floats at buf +0x00..+0x1C, the last four are used when the material's
 //   record is disabled), so +0x4C..+0x57 are floats too (the file has 1.0 at +0x4C);
 //   +0x9C a float and +0xA0 a texture pointer that overrides the material's (buf +0x60 / +0x64),
 //   +0xA4 three floats (buf +0x68): the direction of the light a type 1 material puts in light 4
-//   (fn_80181DE0: normalised, times 1e19, as the light's position)
+//   (SgPass1_BeginDraw: normalised, times 1e19, as the light's position)
 // and of the mesh: +0x20 centre and radius, +0x30 the bounding box (lowest and highest corner; the Weld-O-Tron's seam tiles take
 // their place on the table from it, WeldingPlate_Place), +0x48 three floats, +0x54 scale, +0x60 the kind (3 = a particle mesh, ParticleEffect_DrawParticleMeshes), +0x64 a pointer,
 // +0x6C the number of parts, +0x70 the parts {material, batch}; of a batch the flags at +0x0C.
@@ -2640,7 +2640,7 @@ static const SirField kUiScreenFields[] = {
 #define UI_SCREEN_AT   0x13C
 #define UI_SCREEN_SIZE 0x14
 enum { UI_LIST_PLAIN, UI_LIST_FIXUP, UI_LIST_LISTS, UI_LIST_WIDGETS };
-// What a picture (kind 2, sub-kind 0, vtable lbl_80382E2C) has from +0x140 on that is read before
+// What a picture (kind 2, sub-kind 0, vtable gUIImageVtable) has from +0x140 on that is read before
 // the game writes it: +0x140 a pointer to the word that holds its texture (UIImage_Draw,
 // fn_801A1208), +0x144 a texture set by a script, which wins (UIImage_Draw), +0x148 its size
 // (UIImage_GetWidth, UIImage_GetScaledWidth) and +0x180 the texture coordinates of its four corners
@@ -2651,7 +2651,7 @@ static const SirField kUiGraphicFields[] = {
 };
 #define UI_GRAPHIC_AT   0x140
 #define UI_GRAPHIC_SIZE 0x60
-// What a text (kind 1, vtable lbl_80382DA4) has from +0x13C on, offsets from +0x13C:
+// What a text (kind 1, vtable gUITextVtable) has from +0x13C on, offsets from +0x13C:
 //   +0x13C string table (UIText_Update), +0x140 markers of the text (UIText_SubstituteText), +0x144 the
 //   current one (UIText_ParseColourTags); +0x148 a byte; +0x14C a time (UIText_ParseColourTags);
 //   +0x150 length (UIText_SubstituteText), +0x154 / +0x158 (UIText_Draw), +0x15C / +0x160 (UIText_WordWrap),
@@ -2749,7 +2749,7 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         if (LevelSpan(Be32(image + o + 0x140), 4, imageSize, &t)) (void)MaterialTexturePlan(plan, image, imageSize, Be32(image + t));
         (void)MaterialTexturePlan(plan, image, imageSize, Be32(image + o + 0x144));
     }
-    // A model (kind 2, sub-kind 2; vtable lbl_80382F1C): +0x140 points at the word of a model asset of the set
+    // A model (kind 2, sub-kind 2; vtable gUIModelVtable): +0x140 points at the word of a model asset of the set
     // (UIAssetMgr_GetModel: the asset's +0xCC) that holds the model, a scene item with its matrix, mesh and materials.
     // UIModel_Update gives the item the widget's colour (+0x3C) and matrix, UIModel_Draw draws it (fn_801719DC).
     // The widget's own matrix (+0x148) and colour (+0x178) are written before they are read.
@@ -2773,7 +2773,7 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     return UiBasePlan(plan, image, imageSize, Be32(image + o + 0x130), depth + 1);
 }
 
-// A slideshow (kind 2, sub-kind 4; vtable lbl_80382EA0, its name "UISlideshow"): +0x140 a holder
+// A slideshow (kind 2, sub-kind 4; vtable gUISlideshowVtable, its name "UISlideshow"): +0x140 a holder
 // {+0x00 a hash, +0x04 a list of texture pointers} (UISlideshow_NextImage hands the element at the index
 // +0x148 to UISetTexture of the widget at +0x164, UITextureList_GetTextureByIndex reads the list), +0x148 / +0x14C /
 // +0x150 indices and a flag, +0x154..+0x160 floats (UISlideshow_Update, UISlideshow_NextImage; +0x15C and +0x160
@@ -3741,7 +3741,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
                     !PlanHas(plan, nodes, REGION_U32_ARRAY) && !PlanAdd(plan, nodes, count * CAMERA_NODE_SIZE, REGION_U32_ARRAY)) return SIR_ERR_LEVEL;
             }
         }
-        // Type 15 is an animated camera track (vtable lbl_803601B8, NISCamera_Update): +0x58 is the handle of
+        // Type 15 is an animated camera track (vtable gCIAnimatedPropVtable, NISCamera_Update): +0x58 is the handle of
         // the entity whose animation is the camera path and +0x5C the hash of its clip. Without them
         // the camera never finds its entity and the menu camera stays where the follow state puts it.
         if (Be32(image + o + 8) == CAMERA_TRACK_TYPE) {
@@ -3750,7 +3750,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
                 !PlanAdd(plan, t + 0x58, 8, REGION_U32_ARRAY))
                 return SIR_ERR_LEVEL;
         }
-        // Type 16 (vtable lbl_80360200, CIPanner_Construct) aims between locators: +0xA8 / +0xAC the two
+        // Type 16 (vtable gCIPannerVtable, CIPanner_Construct) aims between locators: +0xA8 / +0xAC the two
         // it looks from and to, +0xB0 / +0xB4 two whose vectors it copies (fn_800E5684 resolves the
         // four reference words with fn_801ED684). The constructor resets the rest.
         if (Be32(image + o + 8) == CAMERA_AIM_TYPE) {

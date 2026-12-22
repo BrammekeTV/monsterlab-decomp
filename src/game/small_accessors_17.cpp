@@ -4,20 +4,20 @@
 #include "types.h"
 
 // 0x800DD564
-extern "C" void fn_800DD564(u8* a3, u8* a4) {
+extern "C" void GameCamera_SetFixedPoint(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x1EC) = *(f32*)(a4 + 0x0);
     *(f32*)(a3 + 0x1F0) = *(f32*)(a4 + 0x4);
     *(f32*)(a3 + 0x1F4) = *(f32*)(a4 + 0x8);
 }
 
 // 0x800DD580
-extern "C" void fn_800DD580(u8* a3, f32 f1) {
+extern "C" void GameCamera_SetSlerpTime(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x1D8) = f1;
     *(f32*)(a3 + 0x1DC) = f1;
 }
 
 // 0x800DE4FC
-extern "C" void fn_800DE4FC(u8* a3, u8* a4) {
+extern "C" void GameCamera_SetFlags(u8* a3, u8* a4) {
     *(u32*)(a3 + 0x1F8) = *(u32*)(a4 + 0x0);
 }
 

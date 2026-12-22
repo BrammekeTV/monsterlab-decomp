@@ -123,7 +123,7 @@ void operator_delete(void* p);                                    // 0x801D426C
 
 u8*  GameEntity_Delete(u8* p, s32 del);                                 // 0x80062CE0 (base dtor)
 
-extern u8 lbl_8035B8F0[];          // 0x8035B8F0 (vtable)
+extern u8 gEntityBrazierWandVtable[];          // 0x8035B8F0 (vtable)
 
 extern f32 lbl_805FD928;
 
@@ -135,7 +135,7 @@ u8* ScreenspacePositionDetector_Delete(u8* p, s32 del);                         
 
 u8* SpikeRecognizer_Delete(u8* p, s32 del);                                            // 0x801F9598
 
-extern u8 lbl_8035B830[];                                                   // 0x8035B830 (vtable)
+extern u8 gBrazierExperimentVtable[];                                                   // 0x8035B830 (vtable)
 
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);  // 0x801BA2FC
 
@@ -524,7 +524,7 @@ extern "C" {
 // ScreenspacePositionDetector_Delete on +0x3C0, ExperimentBase_Delete), then frees the object if del > 0. Returns p.
 u8* Brazier_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_8035B830;
+        *(void**)(p + 0x4) = gBrazierExperimentVtable;
         Brazier_Clear(p);
         SpikeRecognizer_Delete(p + 0x730, -1);
         ScreenspacePositionDetector_Delete(p + 0x3C0, -1);
@@ -1581,7 +1581,7 @@ s32 Brazier_IsKindBlocked(u8* arg0, s32 arg1) {
 u8* BrazierWand_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(s32*)(arg0 + 0x370) = 0;
-        *(void**)arg0 = lbl_8035B8F0;
+        *(void**)arg0 = gEntityBrazierWandVtable;
         *(s32*)(arg0 + 0x264) = -1;
         *(s32*)(arg0 + 0x374) = 0;
         *(s32*)(arg0 + 0x35C) = 0;
@@ -2015,13 +2015,13 @@ extern "C" void BrazierSymbol_UpdateMovingBack(u8*, f32);
 
 extern "C" {
 // 0x80086BE8
-// Constructor for an experiment object (vtable lbl_8035B830): base setup, two controller-bound
+// Constructor for an experiment object (vtable gBrazierExperimentVtable): base setup, two controller-bound
 // sub-objects (+0x3C0, +0x730), a large zeroed state block (+0x94..+0x34F), default 320x240 / 1.0
 // and 0.05 float fields, then the follow-up init.
 u8* Brazier_Construct(u8* arg0) {
     ExperimentBase_Construct(arg0, 8);
     *(s32*)(arg0 + 0x90) = 0;
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035B830;
+    *(void**)(arg0 + 0x4) = (void*)gBrazierExperimentVtable;
     *(s32*)(arg0 + 0x350) = 0;
     *(s32*)(arg0 + 0x354) = 0;
     *(f32*)(arg0 + 0x3A8) = 0.0f;
@@ -2113,7 +2113,7 @@ extern "C" {
 // margins, 5% top and 20% bottom) and their orientation quats from nine Euler triples.
 u8* BrazierWand_Construct(u8* arg0, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(arg0, a, params, b);
-    *(void**)arg0 = lbl_8035B8F0;
+    *(void**)arg0 = gEntityBrazierWandVtable;
     *(s32*)(arg0 + 0x264) = -1;
     *(u8*)(arg0 + 0x268) = 1;
     *(f32*)(arg0 + 0x26C) = 0.0f;

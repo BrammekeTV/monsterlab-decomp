@@ -82,7 +82,7 @@ extern u8 gNetPlayerData[];
 extern u8 gWorldState[];
 extern u8 gGame[];
 extern void* gObjDb;
-extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
+extern u8 gSgPassTypeFuncs[];                    // 0x80348F38 (overlay dispatch table)
 extern u8* gOperatingTable;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
@@ -148,7 +148,7 @@ extern const char gLightningEffectName[];
 }
 
 typedef u8* (*GetFn)(void*);                  // object vtable +0xC: returns a sub-object
-typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
+typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (gSgPassTypeFuncs) +0x24: (target, id, float bits)
 
 // Current value of a monster-builder slot list: the item at index +0x190 when it is within the
 // count at +0x198, else -1.

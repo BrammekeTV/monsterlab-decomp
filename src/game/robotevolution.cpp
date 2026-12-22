@@ -164,7 +164,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  
 
 void  operator_delete(void* p);                                                 // 0x801D426C
 
-extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
+extern u8 gRobotEvolutionExperimentVtable[];                    // 0x8035BC90 (vtable)
 
 struct Locator;
 
@@ -294,7 +294,7 @@ extern "C" {
 // Destructor for the big object: releases sub-objects and arrays, then frees if del > 0.
 u8* RobotEvolution_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
+        *(void**)(arg0 + 0x4) = (void*)gRobotEvolutionExperimentVtable;
         RobotEvolution_Clear(arg0);
         DirectionalSpikeRecognizer_Delete(arg0 + 0x35C, -1);
         RobotEvolutionRound_Delete(arg0 + 0x2A8, -1);
@@ -1006,11 +1006,11 @@ void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s
 
 extern "C" {
 // 0x8008ED38
-// Constructor for an experiment object (vtable lbl_8035BC90): base setup, three arrays of three
+// Constructor for an experiment object (vtable gRobotEvolutionExperimentVtable): base setup, three arrays of three
 // sub-objects (+0xA8, +0x180, +0x1F8), a controller-bound sub-object at +0x35C, zeroed state.
 u8* RobotEvolution_Construct(u8* arg0) {
     ExperimentBase_Construct(arg0, 4);
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
+    *(void**)(arg0 + 0x4) = (void*)gRobotEvolutionExperimentVtable;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0xA4) = 0;
     __construct_array((u8*)(arg0 + 0xA8), (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void*, s32))((void (*)(void))RobotEvolutionRobot_Delete), 0x48, 3);

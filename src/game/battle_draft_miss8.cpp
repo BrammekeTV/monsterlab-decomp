@@ -15,7 +15,7 @@ struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 typedef u8* (*GetFn)(void*);                       // object vtable +0xC / +0xCC: returns a sub-object
 typedef void (*VisFn)(void*, s32);                 // object vtable slot (self, arg)
 typedef void (*UIAngleFn)(void*, s32, f32, f32);   // UI element (+0x138) vtable +0x2C
-typedef void (*OverlayFn)(void*, s32, u32);        // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
+typedef void (*OverlayFn)(void*, s32, u32);        // overlay table (gSgPassTypeFuncs) +0x24: (target, id, float bits)
 
 extern "C" {
 void   BufferFree(void* p);                                               // 0x801D4980
@@ -67,9 +67,9 @@ extern void* gObjDb;                         // 0x805FB180
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: pointer to the world block)
 extern u8 kSawBladeMaxPower[];                    // 0x80346AB8 (f32 table)
-extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
-extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
-extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
+extern u8 gSgPassTypeFuncs[];                    // 0x80348F38 (overlay dispatch table)
+extern u8 gEntityStaticVtable[];                    // 0x8035A4C8 (vtable)
+extern u8 gCIDynamicVtable[];                    // 0x8035FDF8 (vtable)
 extern u8 gScriptCtx[];                    // 0x803C4298
 extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
 extern u8 gParticleEffectMgr[];                    // 0x8047C760 (effect manager)

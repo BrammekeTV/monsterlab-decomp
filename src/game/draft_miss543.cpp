@@ -9,7 +9,7 @@ extern "C++" void DistanceTrackRing_Clear(u8* p);          // 0x800C537C (small_
 extern "C" {
 
 // 0x8009BFB0
-void fn_8009BFB0(u8* arg0) {
+void AstralTrack_Clear(u8* arg0) {
     DistanceTrackRing_Clear(arg0);
     *(s32*)(arg0 + 0xE0) = 0;
 }

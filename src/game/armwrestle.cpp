@@ -211,7 +211,7 @@ s32   Entity_AttachToBoneWithRotation(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f
 void  Prop_Update(u8* p, f32 delta);                            // 0x8006AADC
 }
 
-extern u8 lbl_8035E2B8[];           // 0x8035E2B8 (vtable)
+extern u8 gArmWrestleExperimentVtable[];           // 0x8035E2B8 (vtable)
 
 extern "C" {
 void  operator_delete(void* p);                                        // 0x801D426C
@@ -230,7 +230,7 @@ u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
 
 BOOL Entity_Detach(void* unused, u8* obj);                  // 0x801B50B0
 
-extern u8 lbl_8035E568[];
+extern u8 gEntityArmWrestleHandVtable[];
 
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 
@@ -270,7 +270,7 @@ void  Sound_ClearReverb(void* handle, s32 a);                             // 0x8
 
 typedef void (*VCallThis)(u8* self);
 
-extern u8  lbl_8035E378[];   // 0x8035E378 (vtable)
+extern u8  gEntityArmWrestleArmVtable[];   // 0x8035E378 (vtable)
 
 extern f32 lbl_805FE178;     // 0x805FE178
 
@@ -481,7 +481,7 @@ extern "C" {
 // Deleting destructor: sets the vtable, runs the base and member destructors, frees if del > 0.
 u8* ArmWrestle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035E2B8;
+        *(void**)(arg0 + 0x4) = gArmWrestleExperimentVtable;
         ArmWrestle_Shutdown(arg0);
         ArmWrestle_DeletingDtor(arg0 + 0x620, -1);
         CyclicRotationRecognizer_Delete(arg0 + 0x514, -1);
@@ -889,7 +889,7 @@ f32 ArmWrestle_GetMeter(u8* arg0) {
 // motion state. If arg1 > 0 the object is freed afterwards. Returns arg0.
 u8* ArmWrestleArm_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)arg0 = (void*)lbl_8035E378;
+        *(void**)arg0 = (void*)gEntityArmWrestleArmVtable;
         u8* sub = *(u8**)(arg0 + 0x4);
         *(f32*)(sub + 0x0) = *(f32*)(arg0 + 0x264);
         *(f32*)(sub + 0x4) = *(f32*)(arg0 + 0x268);
@@ -1096,7 +1096,7 @@ u8* ArmWrestleHand_Delete(u8* arg0, s32 arg1) {
 
     if (arg0 != NULL) {
         h = *(u8**)(arg0 + 0x268);
-        *(u8**)(arg0 + 0x0) = lbl_8035E568;
+        *(u8**)(arg0 + 0x0) = gEntityArmWrestleHandVtable;
         if (h != NULL) {
             Entity_Detach(h, arg0);
             o = *(u8**)(arg0 + 0x4);
@@ -1518,9 +1518,9 @@ extern "C" {
 void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 }
 
-extern u8  lbl_8035E678[];          // 0x8035E678 (vtable)
+extern u8  gEntityArmWrestleMechArmVtable[];          // 0x8035E678 (vtable)
 
-extern u8  lbl_8035E778[];          // 0x8035E778 (vtable)
+extern u8  gEntityArmWrestleLightVtable[];          // 0x8035E778 (vtable)
 
 extern "C" {
 BOOL    PadButtonPressedEdge(s32 button);                                                         // 0x80147554
@@ -1632,7 +1632,7 @@ extern "C" {
 u8* ArmWrestle_Construct(u8* arg0) {
     u8* e;
     ExperimentBase_Construct(arg0, 0xA);
-    *(void**)(arg0 + 0x4) = lbl_8035E2B8;
+    *(void**)(arg0 + 0x4) = gArmWrestleExperimentVtable;
     *(f32*)(arg0 + 0x90) = 0.0f;
     *(s32*)(arg0 + 0x94) = 0;
     *(s32*)(arg0 + 0xA8) = 0;
@@ -2075,7 +2075,7 @@ void ArmWrestleCodeList_AdvanceSequence(u8* arg0) {
 void* ArmWrestleArm_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035E378;
+    *(u8**)(p + 0x0) = gEntityArmWrestleArmVtable;
     *(f32*)(p + 0x27C) = 0.0f;
     *(f32*)(p + 0x280) = 0.0f;
     *(f32*)(p + 0x284) = 0.0f;
@@ -2147,7 +2147,7 @@ void* ArmWrestleMechArm_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(u8*)(p + 0x264) = 1;
-    *(u8**)(p + 0x0) = lbl_8035E678;
+    *(u8**)(p + 0x0) = gEntityArmWrestleMechArmVtable;
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
     *(f32*)(p + 0x270) = 0.0f;
@@ -2183,7 +2183,7 @@ void* ArmWrestleMechArm_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 void* ArmWrestleLightBase_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035E778;
+    *(u8**)(p + 0x0) = gEntityArmWrestleLightVtable;
     *(s32*)(p + 0x278) = 0;
     *(f32*)(p + 0x27C) = 0.0f;
     *(f32*)(p + 0x280) = 0.0f;

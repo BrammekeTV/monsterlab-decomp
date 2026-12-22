@@ -41,12 +41,12 @@ extern "C" void fn_8019C710(u8* a3, u8* a4) {
 }
 
 // 0x801785A0
-extern "C" s32 fn_801785A0(void) {
+extern "C" s32 SgPass0_GetSize(void) {
     return 0x68;
 }
 
 // 0x8017A564
-extern "C" s32 fn_8017A564(void) {
+extern "C" s32 PassParams_GetSize(void) {
     return 0x13C;
 }
 

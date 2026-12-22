@@ -34,7 +34,7 @@ void fn_801776C8(f32* arg0) {
 // 0x80178778
 // Allocates a 0x13C-byte record from the heap object (parent link = arg0 + 0x80 when set),
 // stores the owner at +0x50 and initialises it.
-u8* fn_80178778(u8* arg0) {
+u8* PassParams_Create(u8* arg0) {
     u8* link = (arg0 != NULL) ? arg0 + 0x80 : NULL;
     u8* rec = (*(u8* (**)(u32, u32, u32, u8*, u32, u8*))gSgMem)(0x13C, 0x10, 0x12, link, 0, gSgMem);
     *(u8**)(rec + 0x50) = arg0;
@@ -43,8 +43,8 @@ u8* fn_80178778(u8* arg0) {
 }
 
 // 0x80178C44
-// Same as fn_80178778, then applies arg1 through PassParams_Read.
-u8* fn_80178C44(u8* arg0, u8** arg1) {
+// Same as PassParams_Create, then applies arg1 through PassParams_Read.
+u8* PassParams_CreateFromStream(u8* arg0, u8** arg1) {
     u8* link = (arg0 != NULL) ? arg0 + 0x80 : NULL;
     u8* rec = (*(u8* (**)(u32, u32, u32, u8*, u32, u8*))gSgMem)(0x13C, 0x10, 0x12, link, 0, gSgMem);
     *(u8**)(rec + 0x50) = arg0;

@@ -68,7 +68,7 @@ u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062
 
 void  operator_delete(void* p);                                 // 0x801D426C
 
-extern u8  lbl_8035D950[];   // 0x8035D950 (vtable)
+extern u8  gEntityGrowJuiceProjectileVtable[];   // 0x8035D950 (vtable)
 
 extern f32 lbl_805FDF98;     // 0x805FDF98
 
@@ -86,7 +86,7 @@ u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                        
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
-extern u8  lbl_8035D8B8[];   // 0x8035D8B8 (vtable)
+extern u8  gGrowJuiceExperimentVtable[];   // 0x8035D8B8 (vtable)
 
 void  GrowJuiceProjectile_SetupSweepBox(u8* p, u32 id);                               // 0x800AB6A0 (return type unknown)
 
@@ -429,7 +429,7 @@ extern "C" {
 // Deleting destructor: sets vtable, tears down sub-objects at +0x21C and +0x160, then frees if del > 0.
 u8* GrowJuice_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035D8B8;
+        *(void**)(arg0 + 0x4) = gGrowJuiceExperimentVtable;
         GrowJuice_Clear(arg0);
         DirectionalSpikeRecognizer_Delete(arg0 + 0x21C, -1);
         ScreenspacePositionDetector_Delete(arg0 + 0x160, -1);
@@ -1224,7 +1224,7 @@ u32 GrowJuice_TestRoundHit(u8* arg0, u8* arg1) {
 u8* GrowJuiceProjectile_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         f32 zero = lbl_805FDF98;
-        *(void**)(arg0 + 0x0) = lbl_8035D950;
+        *(void**)(arg0 + 0x0) = gEntityGrowJuiceProjectileVtable;
         *(f32*)(arg0 + 0x264) = zero;
         *(f32*)(arg0 + 0x268) = zero;
         *(f32*)(arg0 + 0x26C) = zero;
@@ -1870,14 +1870,14 @@ void GrowJuice_ShowModeWidget(u8* arg0, u32 arg1) {
 }
 
 // 0x800A79A0
-// Constructor: base init (type 7), clears the state block, sets vtable lbl_8035D8B8, builds the two
+// Constructor: base init (type 7), clears the state block, sets vtable gGrowJuiceExperimentVtable, builds the two
 // sub-objects at +0x160 / +0x21C (registered with the global list), difficulty-scaled value at +0x150.
 u8* GrowJuice_Construct(u8* arg0) {
     s32 i;
     s8 mask[3];
     ExperimentBase_Construct(arg0, 7);
     *(s32*)(arg0 + 0x90) = 0;
-    *(void**)(arg0 + 0x4) = lbl_8035D8B8;
+    *(void**)(arg0 + 0x4) = gGrowJuiceExperimentVtable;
     for (i = 0x94; i <= 0x15C; i += 4) *(s32*)(arg0 + i) = 0;
     ScreenspacePositionDetector_Construct(arg0 + 0x160, *(s32*)(gScriptCtx + 0x38));
     DirectionalSpikeRecognizer_Construct(arg0 + 0x21C, *(s32*)(gScriptCtx + 0x38));
@@ -2073,13 +2073,13 @@ void GrowJuice_PickFreeSpawnEntry(u8* arg0) {
 }
 
 // 0x800AAEE8
-// Constructor: base ctor, vtable lbl_8035D950, zeroes the float fields 0x264..0x284 and the
+// Constructor: base ctor, vtable gEntityGrowJuiceProjectileVtable, zeroes the float fields 0x264..0x284 and the
 // integer fields 0x290/0x294. Returns the object.
 void* GrowJuiceProjectile_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
     *(f32*)(p + 0x264) = 0.0f;
-    *(void**)(p + 0x0) = lbl_8035D950;
+    *(void**)(p + 0x0) = gEntityGrowJuiceProjectileVtable;
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
     *(f32*)(p + 0x270) = 0.0f;
@@ -2445,7 +2445,7 @@ s32  ClosestPointOnSegment(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  
 
 void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);     // 0x801ACCA0
 
-extern u8 lbl_80383A88[];
+extern u8 gCollisionPrimitiveSphereVtable[];
 }
 
 extern "C" {
@@ -2461,7 +2461,7 @@ void GrowJuice_GetAimPoint(u8* arg0, u8* arg1, u8* arg2) {
     *(f32*)(arg0 + 0x8) = lbl_805FDF18;
     *(f32*)(arg0 + 0x4) = lbl_805FDF18;
     *(f32*)(arg0 + 0x0) = lbl_805FDF18;
-    *(void**)(blk + 0x0) = lbl_80383A88;
+    *(void**)(blk + 0x0) = gCollisionPrimitiveSphereVtable;
     *(s32*)(blk + 0x4) = 0;
     *(f32*)(blk + 0x3C) = *(f32*)(GrowJuiceProjectile_GetCollisionSphere(*(u8**)(arg1 + 0xB8)) + 0x3C);
     *(f32*)(blk + 0x14) = *(f32*)(arg1 + 0x6C4);

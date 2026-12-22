@@ -322,7 +322,7 @@ extern u8 sWorldReady;     // 0x805FB2F0
 extern "C" { extern u8 gGame[]; }   // 0x803B53A0
 extern "C" { extern u8* gBattle; }  // 0x805FBBB8
 extern u8* gCurrentExperiment;   // 0x805FB134 (src/game/minigame.cpp): the running challenge
-extern u8 lbl_80357E80[];        // the DropCatch challenge's vtable (src/game/dropcatch.cpp)
+extern u8 gTreeShakingVtable[];        // the DropCatch challenge's vtable (src/game/dropcatch.cpp)
 void PortInputDriverStick(f32 x, f32 y);
 void PortStitchDriver(s32 frame);   // port_stitch.cpp
 extern "C" { extern s32 gCombatPartZoneLoaded[]; extern s32 gCombatPartZonesExpected; extern s32 gCombatPartZonesRequested; }   // combat part zones: loaded flags, wanted, requested
@@ -576,7 +576,7 @@ static __declspec(noinline) void PortBattleDriver(void) {
 static __declspec(noinline) void PortCatchDriver(void) {
     f32 stick = 0.0f;
     u8* c = gCurrentExperiment;
-    if (PortInputDriverActive(sFrames) && c != NULL && *(u8**)(c + 4) == lbl_80357E80 && *(s32*)(c + 0x624) == 0 &&
+    if (PortInputDriverActive(sFrames) && c != NULL && *(u8**)(c + 4) == gTreeShakingVtable && *(s32*)(c + 0x624) == 0 &&
         *(u8**)(c + 0x59C) != NULL) {
         static const s32 kSlots[4] = { 0x198, 0x2A8, 0x368, 0x428 };
         static const s32 kActive[4] = { 0x1C0, 0x2D0, 0x390, 0x450 };

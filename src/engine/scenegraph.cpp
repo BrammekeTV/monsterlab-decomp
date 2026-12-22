@@ -58,7 +58,7 @@ s32  DisplayList_BytesWritten(void* p);                                    // 0x
 
 extern u8   gSgDrawListEnabled;           // 0x805F9339 (draw enabled)
 
-extern u8   lbl_80348F38[];         // 0x80348F38 (per-type dispatch table)
+extern u8   gSgPassTypeFuncs[];         // 0x80348F38 (per-type dispatch table)
 
 extern u8   gRendMatrices[];         // 0x80400FF0 (GX state block)
 
@@ -799,13 +799,13 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
         inst = *(u8**)(e + 8);
         gSgCurrentObject = inst;
         *(s32*)(gSgDrawStats + 0x34) += 1;
-        tbl = lbl_80348F38 + *(u8*)(inst + 0xC) * 4;
+        tbl = gSgPassTypeFuncs + *(u8*)(inst + 0xC) * 4;
         (*(DrawFn*)(tbl + 0x48))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
         gSgCurrentObject = inst;
         Sg_DrawRecordedMesh(*(void**)(e + 4), *(s32*)(e + 0x14), *(s32*)(*(u8**)(e + 0xC) + 0xC) & 0x80);
         inst = *(u8**)(e + 8);
         gSgCurrentObject = NULL;
-        tbl = lbl_80348F38 + *(u8*)(inst + 0xC) * 4;
+        tbl = gSgPassTypeFuncs + *(u8*)(inst + 0xC) * 4;
         (*(DrawFn*)(tbl + 0x54))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
         *(u8*)(*(u8**)(e + 8) + 0xD) = savedByte;
     }
@@ -1436,14 +1436,14 @@ void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
                 sp[4] = a; sp[5] = b; sp[6] = c; sp[7] = d;
                 gSgCurrentObject = obj;
                 *(s32*)(gSgDrawStats + 0x34) = counter + 1;
-                u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+                u8* e = gSgPassTypeFuncs + *(u8*)(obj + 0xC) * 4;
                 (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), sp, e);
                 gSgCurrentObject = obj;
                 void* drawObj = *(void**)(node + 0x74);
                 Rend_SetModelMatrix(mtx);
                 Sg_DrawRecordedMesh(drawObj, 0, 1);
                 gSgCurrentObject = NULL;
-                e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+                e = gSgPassTypeFuncs + *(u8*)(obj + 0xC) * 4;
                 (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), sp, e);
             }
         }

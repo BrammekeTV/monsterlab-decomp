@@ -31,8 +31,8 @@ void  Welding_UpdateGunPos(u8* a);                                              
 
 extern u8  gExperimentSounds[];         // experiment sound table (16-byte entries, handle at +0xC)
 extern s32 gExperimentSoundCount;           // experiment sound table count
-extern u8  lbl_8035A89C[];         // vtable
-extern u8  lbl_8035A9F0[];         // vtable
+extern u8  gMiniGameVtable[];         // vtable
+extern u8  gEntitySpiritTokenVtable[];         // vtable
 extern u8  lbl_803C68B0[];         // block passed to fn_8006FA44
 extern u8  lbl_803C68C4[];         // float triple
 extern f32 lbl_805FD650;           // float
@@ -65,7 +65,7 @@ void StopAllExperimentSounds(void) {
 // ten slots at +0x30 to 0. Then +0x58 = 0x10B2, +0x5C = -1, +0x60 = 0 and +0x64 = 0.
 u8* Instructions_Construct(u8* p, void* a) {
     *(void**)(p + 0x0) = a;
-    *(void**)(p + 0x4) = (void*)lbl_8035A89C;
+    *(void**)(p + 0x4) = (void*)gMiniGameVtable;
     for (s32 i = 0; i < 10; i++) {
         *(s32*)(p + 0x8 + i * 4) = 0x10B2;
         *(s32*)(p + 0x30 + i * 4) = 0;
@@ -106,12 +106,12 @@ void fn_80076A6C(void) {
 }
 
 // 0x80076AB8
-// Constructor: base ctor Entity_Prop_Construct, clears the byte at +0x26C, sets vtable lbl_8035A9F0.
+// Constructor: base ctor Entity_Prop_Construct, clears the byte at +0x26C, sets vtable gEntitySpiritTokenVtable.
 void* Entity_SpiritToken_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
     *(u8*)(p + 0x26C) = 0;
-    *(void**)p = (void*)lbl_8035A9F0;
+    *(void**)p = (void*)gEntitySpiritTokenVtable;
     return p;
 }
 

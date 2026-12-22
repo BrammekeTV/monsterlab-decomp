@@ -42,7 +42,7 @@ u8* ShakeRecognizer_Construct(u8* p, s32 a4);                                   
 
 extern u8 gScriptCtx[];            // level info block
 
-extern u8 lbl_80357E80[];
+extern u8 gTreeShakingVtable[];
 
 extern s32 gChallengeMusicHash;
 
@@ -175,7 +175,7 @@ extern "C" {
 // positions/sizes as floats) and clears state.
 u8* DropCatch_Init(u8* p) {
     Challenge_Init(p, 7, 0x8FA001CA);
-    *(void**)(p + 4) = lbl_80357E80;
+    *(void**)(p + 4) = gTreeShakingVtable;
     ShakeRecognizer_Construct(p + 0x90, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x160) = 0;
     *(f32*)(p + 0x164) = 256.0f;
@@ -374,7 +374,7 @@ void DropCatch_Setup(u8* p) {
 // Deleting destructor: sets the vtable, detaches the flagged sub-object, tears down the sub-object at +0x90 and the base.
 u8 * DropCatch_Delete(u8 * p, s32 del) {
     if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80357E80;
+        *(void**)(p + 0x4) = gTreeShakingVtable;
         if (*(u8*)(p + 0x644) != 0) {
             PtrArray_Remove(MotionRecognizers_GetList(), p + 0x90);
             *(u8*)(p + 0x644) = 0;

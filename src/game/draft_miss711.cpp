@@ -173,7 +173,7 @@ void RobotEvolution_Reset(u8* p) {
 // 0x800C3668
 // Advances the ring of slots at +0x78 after the callback at +0x60 reports a count, updates the
 // head/tail indices and notifies the object at +0xD4.
-void fn_800C3668(u8* p) {
+void TrackRing_AddPiece(u8* p) {
     u8* obj = *(u8**)(p + 0x60);
     s32 cnt = (*(s32 (**)(void*, void*))(*(u8**)(obj + 0xC) + 0x1C))(obj, p);
     s32 r29 = 0;

@@ -14,13 +14,13 @@ void  SegmentRing_Construct(u8* a3);                                      // 0x8
 void  SegmentRing_Clear(u8* a3);                                      // 0x8010BB54
 }
 
-extern u8 lbl_8035ED2C[];   // 0x8035ED2C (vtable)
-extern u8 lbl_8035EE40[];   // 0x8035EE40 (vtable)
-extern u8 lbl_8035EF18[];   // 0x8035EF18 (vtable)
-extern u8 lbl_8035EF58[];   // 0x8035EF58 (vtable)
-extern u8 lbl_8035F038[];   // 0x8035F038 (vtable)
-extern u8 lbl_8035F078[];   // 0x8035F078 (vtable)
-extern u8 lbl_8035F148[];   // 0x8035F148 (vtable)
+extern u8 gExWorldTileVtable[];   // 0x8035ED2C (vtable)
+extern u8 gExWorldWireTileVtable[];   // 0x8035EE40 (vtable)
+extern u8 gExWorldWireTrackVtable[];   // 0x8035EF18 (vtable)
+extern u8 gExWorldCurvedTileVtable[];   // 0x8035EF58 (vtable)
+extern u8 gExWorldCurvedTrackVtable[];   // 0x8035F038 (vtable)
+extern u8 gExWorldTrackItemVtable[];   // 0x8035F078 (vtable)
+extern u8 gStitchingBugVtable[];   // 0x8035F148 (vtable)
 extern f32 lbl_805FE3E0;    // 0x805FE3E0
 extern f32 lbl_805FE3F0;    // 0x805FE3F0
 
@@ -60,7 +60,7 @@ extern "C" void Vec3Cross(f32* out, const f32* a, const f32* b) {
 u8* TrackPiece_Construct(u8* p, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(p, a, params, b);
     *(s32*)(p + 0x264) = -1;
-    *(u8**)(p + 0x0)   = lbl_8035ED2C;
+    *(u8**)(p + 0x0)   = gExWorldTileVtable;
     *(s32*)(p + 0x268) = -1;
     *(u8*)(p + 0x26c)  = 0;
     *(u8*)(p + 0x26d)  = 0;
@@ -88,7 +88,7 @@ u8* TrackRing_Delete(u8* p, s32 del) {
 // Constructor: base init, sets vtable and clears the field at +0x2A0.
 extern "C" u8* PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b) {
     TrackPiece_Construct(p, a, params, b);
-    *(u8**)(p + 0x0)   = lbl_8035EE40;
+    *(u8**)(p + 0x0)   = gExWorldWireTileVtable;
     *(s32*)(p + 0x2a0) = 0;
     return p;
 }
@@ -107,7 +107,7 @@ extern "C" u8* PathTrackPiece_Delete(u8* p, s32 del) {
 // Constructor: base init, sets vtable at +0 and then calls the sub-object init at +0xD8.
 u8* PathTrackRing_Construct(u8* p) {
     TrackRing_Construct(p);
-    *(u8**)(p + 0xd4) = lbl_8035EF18;
+    *(u8**)(p + 0xd4) = gExWorldWireTrackVtable;
     SegmentRing_Construct(p + 0xd8);
     return p;
 }
@@ -121,7 +121,7 @@ void PathTrackRing_Clear(u8* p) {
 
 // 0x800C44C0
 // Reads the field at +0x2A0 of src, builds a temp from arg, and forwards both to the sub-object at +0xD8.
-void fn_800C44C0(u8* p, u8* src, void* arg) {
+void PathTrackRing_OnPieceAdded(u8* p, u8* src, void* arg) {
     u8 tmp[0x30];  // a 3x4 matrix (TrackPiece_GetEntryMatrix writes 12 floats)
     s32 v = *(s32*)(src + 0x2a0);
     TrackPiece_GetEntryMatrix(tmp, arg);
@@ -132,7 +132,7 @@ void fn_800C44C0(u8* p, u8* src, void* arg) {
 // Constructor: base init, then sets vtable.
 extern "C" u8* LineTrackPiece_Construct(u8* p, s32 a, void* params, s32 b) {
     TrackPiece_Construct(p, a, params, b);
-    *(u8**)(p + 0x0) = lbl_8035EF58;
+    *(u8**)(p + 0x0) = gExWorldCurvedTileVtable;
     return p;
 }
 
@@ -150,7 +150,7 @@ extern "C" u8* LineTrackPiece_Delete(u8* p, s32 del) {
 // Constructor: base init (TrackRing_Construct), then sets vtable at +0xD4.
 extern "C" u8* DistanceTrackRing_Construct(u8* p) {
     TrackRing_Construct(p);
-    *(u8**)(p + 0xd4) = lbl_8035F038;
+    *(u8**)(p + 0xd4) = gExWorldCurvedTrackVtable;
     return p;
 }
 
@@ -180,7 +180,7 @@ void DistanceTrackRing_Clear(u8* p) {
 
 // 0x800C5458
 // Calls virtual slot 0xD0 on obj with v, then subtracts v from the float at +0xD8.
-void fn_800C5458(u8* p, u8* obj, f32 v) {
+void DistanceTrackRing_OnPieceDropped(u8* p, u8* obj, f32 v) {
     u8* vt = *(u8**)obj;
     void (*vfn)(u8*, f32) = *(void (**)(u8*, f32))(vt + 0xd0);
     vfn(obj, v);
@@ -192,7 +192,7 @@ void fn_800C5458(u8* p, u8* obj, f32 v) {
 u8* ExWorldTrackItem_Construct(u8* p, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(p, a, params, b);
     *(f32*)(p + 0x264) = lbl_805FE3F0;
-    *(u8**)(p + 0x0)   = lbl_8035F078;
+    *(u8**)(p + 0x0)   = gExWorldTrackItemVtable;
     *(u8*)(p + 0x268)  = 0;
     *(s32*)(p + 0x26c) = 0;
     *(u8*)(p + 0x270)  = 0;
@@ -213,7 +213,7 @@ u8* ExWorldTrackItem_Delete(u8* p, s32 del) {
 // Constructor: base init, sets vtable and the int at +0x268 to -1.
 extern "C" u8* Stitching_Bug_Construct(u8* p, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0)   = lbl_8035F148;
+    *(u8**)(p + 0x0)   = gStitchingBugVtable;
     *(s32*)(p + 0x268) = -1;
     return p;
 }

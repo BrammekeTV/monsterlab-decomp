@@ -715,7 +715,7 @@ Every entity also has, read by code that is not part of the level start:
 
 ### Props (entity type 6)
 
-A prop is the entity class with vtable `lbl_8035A0B4` (constructor `Entity_Prop_Construct`); the type is the
+A prop is the entity class with vtable `gEntityPropVtable` (constructor `Entity_Prop_Construct`); the type is the
 byte at `+0x34` of the record. `empty_level.sir`'s player object is one. On top of the fields
 above, the loader converts what the methods of that vtable read:
 
@@ -841,7 +841,7 @@ record in zone 0 of any level.
 ### Materials of mesh parts
 
 A mesh part `{material, batch}` (mesh `+0x70 + i*8`) is drawn by `Sg_DrawListPass`: for a material whose
-pass byte (`+0x0D`) matches, it calls the "before" function of the column of `lbl_80348F38` that the
+pass byte (`+0x0D`) matches, it calls the "before" function of the column of `gSgPassTypeFuncs` that the
 type byte (`+0x0C`) picks, with the record at `+0x08`, draws the batch (`Sg_DrawRecordedMesh`), then calls the
 "after" function. Only types 0 and 1 occur in the level files, and the material, its record and its
 textures always lie in the same zone. Every zone-record list object is such a material (see "Zone
@@ -850,14 +850,14 @@ words, so both walks add them and the plan drops the duplicates.
 
 | What | Fields | Reader |
 |---|---|---|
-| material | `+0x00` 0x53 and `+0x04` a small word (2 to 7), data only; `+0x08` record pointer; `+0x0C` type, `+0x0D` pass (bytes); `+0x1C`, `+0x20` textures; `+0x3C` pointer to a 3x4 float matrix | `Sg_DrawListPass`, `fn_80176E20`, `fn_80177940`, `fn_801776C8` |
+| material | `+0x00` 0x53 and `+0x04` a small word (2 to 7), data only; `+0x08` record pointer; `+0x0C` type, `+0x0D` pass (bytes); `+0x1C`, `+0x20` textures; `+0x3C` pointer to a 3x4 float matrix | `Sg_DrawListPass`, `SgPass0_BeginDraw`, `SgPass0_EndDraw`, `fn_801776C8` |
 | texture of a material | a texture header (same schema as above), the draw adds 4 to the pointer; pixel data and palette stay in GX layout | `GX_LoadTextureState` |
-| type 0 record | `+0x00` the material (checked), `+0x04`, `+0x05` bytes, `+0x08`..`+0x44` sixteen floats, `+0x4C`, `+0x50` floats, `+0x54` word, `+0x58`..`+0x5A` and `+0x64`..`+0x67` bytes, `+0x5C`, `+0x60` words | `fn_80176E20`, `fn_80177940` |
+| type 0 record | `+0x00` the material (checked), `+0x04`, `+0x05` bytes, `+0x08`..`+0x44` sixteen floats, `+0x4C`, `+0x50` floats, `+0x54` word, `+0x58`..`+0x5A` and `+0x64`..`+0x67` bytes, `+0x5C`, `+0x60` words | `SgPass0_BeginDraw`, `SgPass0_EndDraw` |
 
 Not converted: `+0x10`, `+0x14`, `+0x18` of a type 0 material, `+0x48` of its record and its bytes
 `+0x06`, `+0x07` (no reader).
 
-A type 1 material (`fn_80181DE0` before the batch, `fn_80181F80` after it) has eight textures at
+A type 1 material (`SgPass1_BeginDraw` before the batch, `SgPass1_EndDraw` after it) has eight textures at
 `+0x1C` and eight matrix pointers at `+0x3C`, one per texture unit. Its record is a GX state of
 0xD20 bytes that `Rend_SendPassState` compares with the last state sent (`gPassStateRecords[pass]`) and sends
 where it differs. It is words (and floats) except where `SirGxStateSlot` says bytes or halves:
@@ -885,7 +885,7 @@ where it differs. It is words (and floats) except where `SirGxStateSlot` says by
 - An entity's attach points (`+0x98`, count `+0x94`) are 0xC8-byte records that `AttachedEffects_Update` updates
   every frame: `+0x00` name hash, `+0x04` bone index (-1: the entity), `+0x08` local matrix, `+0x38`
   world matrix, `+0x68` eight effect ids, `+0x88` the running effects, `+0xA8` started flags.
-- Slot object type 16 (`CIPanner_Construct`, vtable `lbl_80360200`) aims between locators: its four
+- Slot object type 16 (`CIPanner_Construct`, vtable `gCIPannerVtable`) aims between locators: its four
   reference words at `+0xA8`..`+0xB7` are converted (`fn_800E5684` resolves them with `fn_801ED684`).
 
 ### Batches of mesh parts
@@ -959,7 +959,7 @@ converted:
 | | `+0x120` first child, `+0x124` next sibling, `+0x128` parent | `UIWidgetWalkTree`, `UIElement_UpdateTransform` |
 | | `+0x130` a widget drawn before this one | `ScreenSet_Draw` |
 | picture (kind 2, sub-kind 0) | `+0x140` pointer to the word that holds its texture, `+0x144` a texture set by a script (it wins) | `UIImage_Draw`, `fn_801A1208` |
-| model (kind 2, sub-kind 2; vtable `lbl_80382F1C`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `UIModel_Update`, `UIModel_Draw` |
+| model (kind 2, sub-kind 2; vtable `gUIModelVtable`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `UIModel_Update`, `UIModel_Draw` |
 | | `+0x148` width and height | `UIImage_GetWidth`, `UIImage_GetScaledWidth` |
 | | `+0x180` texture coordinates of the four corners | `UIImage_SetVertexColours` |
 | animation (value of a node of the table at `+0x20`) | `+0x04` five tracks (position, scale, colour, rotation, pivot), `+0x18` its events, `+0x1C` flags, `+0x20` length, `+0x24` start position, `+0x28` speed, `+0x2C` a word | `UIAnimPlayer_Alloc`, `UIAnimPlayer_CopyFrom`, `UIAnimPlayer_BindTracks` |
@@ -1083,7 +1083,7 @@ Read when the first map level (`village_level.sir`) starts:
 | three of a zone record's four lists | `+0x04`, `+0x1C`, `+0x28` | none found yet |
 | render objects | pool items of fix-up 655 | `RenderObject_TeardownByType` |
 | animation tables of props | definition `+0x48`, in zone 0 | `AnimDefFindByHandle`, when a prop whose definition has the byte `+0x1C` set changes state |
-| type 1 materials, and the skinned pass of a batch (`+0x1C`, `+0x28`) | zone images | `fn_8017ACCC`..`fn_80182A14` (type 1 draws through `Rend_SendPassState`, a record of more than 0xD20 bytes), `Sg_SkinVertices` |
+| type 1 materials, and the skinned pass of a batch (`+0x1C`, `+0x28`) | zone images | `SgPass1_Create`..`SgPass1_GetSize` (type 1 draws through `Rend_SendPassState`, a record of more than 0xD20 bytes), `Sg_SkinVertices` |
 | value tables of the HUD's machines | another zone's image | `HudEvalTrigger`, as soon as a state runs an action |
 | zone action tables and their records | slot `+0xD4` | `TriggerDoAction`; `ActionRecordPlan` applies |
 | the shared zones (`shared_ui.sir`, `shared_parts.sir`), textures, models, collision | the rest | - |

@@ -12,8 +12,8 @@ extern f32 lbl_803C699C[];         // 0x803C699C (3 floats)
 extern f32 gBrainChunkGravity[];         // 0x803C6990 (3 floats)
 extern u8  lbl_803465C0[];         // 0x803465C0 (s32 table indexed by Experiment_GetGrade)
 extern u8  gBrainChunkPropStates[];         // 0x80347D88 (s32 table of prop states)
-extern u8  lbl_8035B268[];         // 0x8035B268 (vtable)
-extern u8  lbl_8035B638[];         // 0x8035B638 (vtable)
+extern u8  gEntityBrainTossHeadVtable[];         // 0x8035B268 (vtable)
+extern u8  gBTPUDropMeatVtable[];         // 0x8035B638 (vtable)
 extern u8  lbl_803464C8[];         // 0x803464C8 (f32 scale table indexed by Experiment_GetGrade)
 extern f32 lbl_805FD770;           // 0x805FD770 (float constant)
 extern f32 lbl_805FD788;           // 0x805FD788 (float constant)
@@ -155,7 +155,7 @@ void* BrainHead_Construct(void* obj, s32 a, void* params, s32 b) {
     f32 f = lbl_805FD878;
     u8* p = (u8*)obj;
     *(u8*)(p + 0x284) = 0;
-    *(u8**)p = lbl_8035B268;
+    *(u8**)p = gEntityBrainTossHeadVtable;
     *(u8*)(p + 0x285) = 0;
     *(f32*)(p + 0x288) = f;
     *(u8*)(p + 0x28C) = 0;
@@ -225,7 +225,7 @@ void* BTPU_DropMeat_Delete(void* obj, s32 del) {
     if (p != 0) {
         f32 f = *(f32*)(p + 0x10);
         u8* inner = *(u8**)(p + 4);
-        *(u8**)p = lbl_8035B638;
+        *(u8**)p = gBTPUDropMeatVtable;
         *(f32*)(inner + 0xBC) = f;
         if (del > 0) operator_delete(obj);
     }

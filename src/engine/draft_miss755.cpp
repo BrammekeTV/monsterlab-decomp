@@ -38,7 +38,7 @@ s32 BlendFactor_FromGlEnum(s32 id) {
 
 // 0x8017A090
 // Sets byte +0xD of the sub-record at +0x50 from byte +0x136 (2 -> 2, 3 -> 3, else 1), and +0xE = 1.
-void fn_8017A090(u8* p) {
+void PassParams_UpdateOwnerClass(u8* p) {
     switch (*(u8*)(p + 0x136)) {
     case 2:  *(u8*)(*(u8**)(p + 0x50) + 0xD) = 2; break;
     case 3:  *(u8*)(*(u8**)(p + 0x50) + 0xD) = 3; break;
@@ -50,7 +50,7 @@ void fn_8017A090(u8* p) {
 // 0x80181DE0
 // If lighting is enabled: normalises the vector at arg1+0x68 and writes it (scaled by 1e19) into
 // four XF light/matrix register loads; then draws via Rend_SendPassState with the record for the type.
-void fn_80181DE0(u8** arg0, u8* arg1) {
+void SgPass1_BeginDraw(u8** arg0, u8* arg1) {
     f32 d[3];
     u8* rec_p = *(u8**)(gPassStateRecords + (*(u8*)(*arg0 + 0xD)) * 4);
     if (lbl_805FB618 != 0) {
@@ -97,7 +97,7 @@ void fn_80181DE0(u8** arg0, u8* arg1) {
 
 // 0x80181F80
 // Tail call: Rend_SendPassState(record for type at (*p)+0xD, &lbl_805FB598, p, 0).
-s32 fn_80181F80(u8** p) {
+s32 SgPass1_EndDraw(u8** p) {
     return Rend_SendPassState(*(u8**)(gPassStateRecords + (*(u8*)(*p + 0xD)) * 4), &lbl_805FB598, p, 0);
 }
 

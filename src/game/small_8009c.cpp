@@ -33,7 +33,7 @@ extern "C" void RobotEvolutionExperiment_DoorClosed(u8* p);
 
 extern "C++" void* gEventMgr;                                           // 0x805FB6C8
 extern u8    lbl_8035BD58[];                                      // registration name block
-extern u8    lbl_8035C3F0[];                                      // vtable
+extern u8    gEntityReactorLeakScrewVtable[];                                      // vtable
 extern u8    gSmasherCallbackNames[];                                      // smasher callback names
 extern u8*   gRobotTable[3];                                     // robot table (key at +4)
 extern u8*   gSmasherTable[3];                                     // smasher table (key at +4)
@@ -324,7 +324,7 @@ void ReactorFastener_UpdateTimer(u8* p, f32 dt) {
 extern "C" void* Entity_ReactorLeakScrew_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(void**)(p + 0x0) = (void*)lbl_8035C3F0;
+    *(void**)(p + 0x0) = (void*)gEntityReactorLeakScrewVtable;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;
     *(u8*)(p + 0x26C) = 0;

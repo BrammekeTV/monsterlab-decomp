@@ -33,7 +33,7 @@ extern s32  sRendKeptDLStart;                // 0x805FB4E4 (kept display-list ri
 extern s32  sRendKeptDLCount;                // 0x805FB4E8 (kept display-list count)
 extern s32  sRendDLBalance;                // 0x805FB4EC (display-list balance)
 
-extern u8   lbl_80348F38[];              // 0x80348F38 (shader overlay dispatch table)
+extern u8   gSgPassTypeFuncs[];              // 0x80348F38 (shader overlay dispatch table)
 
 extern u8*  gSgMem;                // 0x805FB608 (heap object: alloc fn at +0, free fn at +4)
 }
@@ -238,7 +238,7 @@ s32 SgMaterial_Release(u8* arg0) {
             (*(HeapFreeFn*)(gSgMem + 4))(sub, gSgMem);
             *(void**)(arg0 + 0x7C) = NULL;
         }
-        (*(OverlayFn*)(lbl_80348F38 + *(u8*)(arg0 + 0xC) * 4 + 0x18))(*(void**)(arg0 + 0x8));
+        (*(OverlayFn*)(gSgPassTypeFuncs + *(u8*)(arg0 + 0xC) * 4 + 0x18))(*(void**)(arg0 + 0x8));
         *(s32*)(arg0 + 0x8) = 0;
         *(s32*)(arg0 + 0x0) = 0;
         (*(HeapFreeFn*)(gSgMem + 4))(arg0, gSgMem);

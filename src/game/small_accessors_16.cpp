@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x8009F5A8
-extern "C" f32 fn_8009F5A8(u8* a3) {
+extern "C" f32 CameraSource_GetWeight(u8* a3) {
     return *(f32*)(a3 + 0x44);
 }
 

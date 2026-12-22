@@ -32,7 +32,7 @@ extern "C" u8* fn_8006FBDC(void) {
 
 // 1 when the second argument equals the cell.
 // 0x800CD7C0
-extern "C" s32 fn_800CD7C0(s32 a3, s32 a4) {
+extern "C" s32 Stitching_TileGroups_Contains(s32 a3, s32 a4) {
     if ((u32)a4 != *(u32*)lbl_805F8C88) return 0;
     return 1;
 }
@@ -58,7 +58,7 @@ extern "C" s32 Junction_GetCurrentId(void) {
 }
 
 // 0x800DD8A0
-extern "C" void fn_800DD8A0(u8* a3) {
+extern "C" void GameCamera_EndSpecialMode(u8* a3) {
     *(s32*)(a3 + 8) = 0;
     gSpecialCameraSlerping = 0;
     lbl_805FB1A0 = 0;
@@ -66,13 +66,13 @@ extern "C" void fn_800DD8A0(u8* a3) {
 
 // The byte at +1 of the cell gCameraControlFlags: set (returning the cell) and get.
 // 0x800DD3BC
-extern "C" u8* fn_800DD3BC(s32 a3, s32 a4) {
+extern "C" u8* GameCamera_SetControlFlag(s32 a3, s32 a4) {
     gCameraControlFlags[1] = (u8)a4;
     return gCameraControlFlags;
 }
 
 // 0x800DD3C8
-extern "C" u32 fn_800DD3C8(void) { return gCameraControlFlags[1]; }
+extern "C" u32 GameCamera_GetControlFlag(void) { return gCameraControlFlags[1]; }
 
 // 0x800CAAC4
 extern "C" void fn_800CAAC4(u8* a3) {

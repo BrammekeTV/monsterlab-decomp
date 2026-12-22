@@ -1301,7 +1301,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
             ptr(t), u(o), h16(o + 4), h16(o + 6), h16(o + 8), h16(o + 10), sec[o + 0xC:o + 0x18].hex(), u(o + 0x18), ptr(u(o + 0x1C)),
             ptr(u(o + 0x20)), u(o + 0x24), ptr(u(o + 0x28)), ptr(u(o + 0x2C)), ptr(u(o + 0x30))))
     def material(a):
-        """A mesh part's material and what fn_80176E20, fn_80177940, fn_801776C8 read of it (type 0)."""
+        """A mesh part's material and what SgPass0_BeginDraw, SgPass0_EndDraw, fn_801776C8 read of it (type 0)."""
         if not inz(a, 0x40) or a in mats: return
         mats.add(a)
         o = off(a)
@@ -1311,7 +1311,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
         mat_texture(u(o + 0x20))
         x, r = u(o + 0x3C), u(o + 8)
         if sec[o + 0xC] == 1 and inz(a, 0x5C):
-            # Type 1 (fn_80181DE0 -> Rend_SendPassState): eight textures, eight matrices, the record is a GX state.
+            # Type 1 (SgPass1_BeginDraw -> Rend_SendPassState): eight textures, eight matrices, the record is a GX state.
             L.append('material1 %s tex %s matrices %s' % (ptr(a), ' '.join(ptr(u(o + 0x1C + k * 4)) for k in range(8)),
                 ' '.join(ptr(u(o + 0x3C + k * 4)) for k in range(8))))
             for k in range(2, 8): mat_texture(u(o + 0x1C + k * 4))

@@ -1272,7 +1272,7 @@ extern "C" {
 // 0x800DD3D4
 // Copies the transform (7 floats from src+0..0x18), stores its axis-Y and the two points,
 // normalises the direction arg2 - arg1 and builds the quaternion from it into arg0+0x1A0.
-void fn_800DD3D4(u8* arg0, u8* arg1, u8* arg2) {
+void GameCamera_SlerpToLookAt(u8* arg0, u8* arg1, u8* arg2) {
     u8* src = *(u8**)(arg0 + 0x4);
     Vec3 ax;
     f32 dx;

@@ -41,7 +41,7 @@ extern "C++" void* gEventMgr;                 // 0x805FB6C8
 extern u8    gWorldState[];             // 0x803E6D00 (+0xC: frame delta)
 extern u8    gDanceObject[];            // dance object pointer block
 extern u8    gWeldingState[];            // welding state pointer block
-extern u8    lbl_8035ADA0[];            // vtable
+extern u8    gWeldingCameraVtable[];            // vtable
 extern u8    gCamera[];            // camera
 extern u8    gParticleEffectMgr[];            // effect manager
 extern u8    lbl_803C6900[];            // block passed to fn_8006FA44
@@ -164,7 +164,7 @@ void InterpolateGunToOutroPosition(void) {
 // base destructor (del 0), and frees the object when del > 0.
 u8* WeldingCamera_Delete(u8* p, s32 del) {
     if (p) {
-        *(void**)p = (void*)lbl_8035ADA0;
+        *(void**)p = (void*)gWeldingCameraVtable;
         CameraSetFov(gCamera, *(f32*)(p + 0x3C));
         PathCamera_Delete(p, 0);
         if (del > 0) operator_delete(p);

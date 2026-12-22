@@ -31,7 +31,7 @@ char*   Path_GetFileName(char* s);                                   // 0x801D8A
 extern "C++" void* gScreenSets;                                       // 0x805FB654
 extern f32   lbl_805FF930;                                      // float constant
 extern void* gUiRenderModule;                                      // global object pointer
-extern u8    lbl_80382778[];                                    // vtable (second, +0x138)
+extern u8    gUIScreenVtable[];                                    // vtable (second, +0x138)
 extern const char gUIStrTextureIndexOutOfRange[];                               // string (index out of range)
 extern const char gUIStrSoundIndexOutOfRange[];                               // string (index out of range)
 
@@ -100,7 +100,7 @@ s32 UIScreen_FixupCallback(void* a, void* obj) {
     if (obj == NULL) {
         return -2;
     }
-    *(void**)((u8*)obj + 0x138) = lbl_80382778;
+    *(void**)((u8*)obj + 0x138) = gUIScreenVtable;
     UIWidgetWalkTree(obj, (void*)fn_80199534, NULL);
     return 0;
 }

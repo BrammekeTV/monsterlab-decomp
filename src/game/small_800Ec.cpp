@@ -9,7 +9,7 @@ extern u8  gFlag805FB948;           // 0x805FB948 (two-player mode flag)
 extern "C++" void* gEventMgr;             // 0x805FB6C8
 extern u8  gScriptCtx[];          // 0x803C4298
 extern u8  lbl_803C7110[];          // 0x803C7110 (three floats)
-extern u8  lbl_803601B8[];          // 0x803601B8 (vtable)
+extern u8  gCIAnimatedPropVtable[];          // 0x803601B8 (vtable)
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 extern void* gQuestCounterState;          // 0x805FB1C8 (texture/state record pointer)
@@ -85,7 +85,7 @@ static BOOL AttackAnimationAtEnd(u8* obj) {
 // 0x800E04CC
 // If the record's +0xD4 flag is clear, initialises the sub-object (FollowCamera_SetState with 2) and
 // stores the facing angle of the owner's rotation axis Y at +0x5C, enabling it with flag +0x60.
-void fn_800E04CC(u8* p) {
+void FollowCamera_TurnBehindPlayer(u8* p) {
     if (*(s32*)(p + 0xd4) != 0) return;
     FollowCamera_SetState(p, 2);
     u8* a = *(u8**)(gScriptCtx + 0x8);
@@ -125,7 +125,7 @@ s32 ZoneEffectsTask_Callback(u8* p, f32 dt) {
 void NISCamera_Construct(u8* p) {
     CameraMode_Construct(p, 0xf);
     *(u8*)(p + 0x74) = 0;
-    *(void**)p = lbl_803601B8;
+    *(void**)p = gCIAnimatedPropVtable;
     *(f32*)(p + 0x44) = lbl_805FEA50;
     *(s32*)(p + 0x78) = 0;
     gBattleMirrorY = 0;

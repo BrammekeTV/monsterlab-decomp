@@ -16,7 +16,7 @@ void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                        
 void  PathBindNode(u8* holder, u8* obj, u8* data);                      // 0x800D5110
 }
 
-extern u8  lbl_8035F850[];   // 0x8035F850 (vtable)
+extern u8  gCIStitchingVtable[];   // 0x8035F850 (vtable)
 extern u8  gScriptCtx[];   // 0x803C4298 (level info block)
 extern u8  lbl_803C6F10[];   // 0x803C6F10 (block passed to fn_8006FA44)
 extern u8  lbl_803C6F24[];   // 0x803C6F24 (three floats)
@@ -50,7 +50,7 @@ void fn_800D0068(void) {
 // Constructor for a record: runs the base setup with type 0x12, then sets the vtable.
 u8* Stitching_Camera_Construct(u8* p) {
     CameraMode_Construct(p, 0x12);
-    *(void**)(p + 0x0) = lbl_8035F850;
+    *(void**)(p + 0x0) = gCIStitchingVtable;
     return p;
 }
 
@@ -59,7 +59,7 @@ u8* Stitching_Camera_Construct(u8* p) {
 // base dtor on the subobject at +0xC, then frees the record if del > 0.
 u8* Stitching_Camera_Delete(u8* p, s32 del) {
     if (p) {
-        *(void**)(p + 0x0) = lbl_8035F850;
+        *(void**)(p + 0x0) = gCIStitchingVtable;
         u8* lvl = *(u8**)(gScriptCtx + 0x4);
         *(u8*)(lvl + 0xFC) = 0;
         SphereGraph_Delete(p + 0xC, -1);

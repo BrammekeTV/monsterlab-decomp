@@ -33,7 +33,7 @@ void* TomatoSlapMob_Delete(void* p, s32 del);
 extern "C" {
 extern u8 gScriptCtx[];            // level info block
 
-extern u8 lbl_80358218[];
+extern u8 gAngryMobVtable[];
 
 extern s32 gChallengeMusicHash;
 
@@ -264,7 +264,7 @@ extern "C" {
 // entries, sets layout floats, clears state and registers two sub-objects.
 u8* TomatoSlap_Construct(u8* p) {
     Challenge_Init(p, 5, 0xB8221B4C);
-    *(void**)(p + 4) = lbl_80358218;
+    *(void**)(p + 4) = gAngryMobVtable;
     __construct_array(p + 0x90, (void (*)(void))((void*)TomatoSlapMob_Construct), (void (*)(void*, s32))((void*)TomatoSlapMob_Delete), 0x34, 7);
     *(f32*)(p + 0x378) = 25.0f;
     *(f32*)(p + 0x37C) = 300.0f;
@@ -357,7 +357,7 @@ u8* TomatoSlap_Construct(u8* p) {
 // runs the base destructor, and frees the object when del > 0.
 u8* TomatoSlap_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_80358218;
+        *(void**)(arg0 + 0x4) = gAngryMobVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x868);
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x3E4);
         ScreenspacePositionDetector_Delete(arg0 + 0x868, -1);

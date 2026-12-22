@@ -11,12 +11,12 @@ void* CatchObject_Remove(u8* p);                                       // 0x8003
 void  CatchObject_PlayAnim(u8* p, f32 f1);                               // 0x80030554
 s32   CatchObject_HitTest(u8* p, const f32* v);                         // 0x800304DC
 
-extern u8  lbl_80357A98[];   // 0x80357A98 (vtable)
-extern u8  lbl_80357BA8[];   // 0x80357BA8 (vtable)
-extern u8  lbl_80357B70[];   // 0x80357B70 (vtable)
-extern u8  lbl_80357B38[];   // 0x80357B38 (vtable)
-extern u8  lbl_80357B00[];   // 0x80357B00 (vtable)
-extern u8  lbl_80357AC8[];   // 0x80357AC8 (vtable)
+extern u8  gSewerItemVtable[];   // 0x80357A98 (vtable)
+extern u8  gSewerBottleVtable[];   // 0x80357BA8 (vtable)
+extern u8  gSewerMetalVtable[];   // 0x80357B70 (vtable)
+extern u8  gSewerRingVtable[];   // 0x80357B38 (vtable)
+extern u8  gSewerBubbleVtable[];   // 0x80357B00 (vtable)
+extern u8  gSewerFishVtable[];   // 0x80357AC8 (vtable)
 extern f32 lbl_805FCCA0;     // 0x805FCCA0
 extern f32 lbl_805FCCA4;     // 0x805FCCA4
 extern f32 lbl_805FCCD0;     // 0x805FCCD0
@@ -49,9 +49,9 @@ void CatchMinigame_PlayChatter1(u8* p) {
 }
 
 // 0x80030228
-// Base init: sets vtable lbl_80357A98, clears fields, sets +0x10 = -1, and the floats at +0x18 and +0x28.
+// Base init: sets vtable gSewerItemVtable, clears fields, sets +0x10 = -1, and the floats at +0x18 and +0x28.
 void CatchObject_Init(u8* p) {
-    *(u8**)(p + 0x0)   = lbl_80357A98;
+    *(u8**)(p + 0x0)   = gSewerItemVtable;
     *(s32*)(p + 0x10)  = -1;
     *(s32*)(p + 0x24)  = 0;
     *(s32*)(p + 0x4)   = 0;
@@ -72,11 +72,11 @@ u8* CatchObject_Delete(u8* p, s32 del) {
 }
 
 // 0x80030604
-// Base init, then sets vtable lbl_80357BA8 and type field +0x1C = 4.
+// Base init, then sets vtable gSewerBottleVtable and type field +0x1C = 4.
 u8* CatchObject4_Init(u8* p) {
     CatchObject_Init(p);
     *(s32*)(p + 0x1c) = 4;
-    *(u8**)(p + 0x0)  = lbl_80357BA8;
+    *(u8**)(p + 0x0)  = gSewerBottleVtable;
     return p;
 }
 
@@ -98,11 +98,11 @@ s32 CatchObject4_HitTest(u8* p, f32* v) {
 }
 
 // 0x80030754
-// Base init, then sets vtable lbl_80357B70 and type field +0x1C = 2.
+// Base init, then sets vtable gSewerMetalVtable and type field +0x1C = 2.
 u8* CatchObject2_Init(u8* p) {
     CatchObject_Init(p);
     *(s32*)(p + 0x1c) = 2;
-    *(u8**)(p + 0x0)  = lbl_80357B70;
+    *(u8**)(p + 0x0)  = gSewerMetalVtable;
     return p;
 }
 
@@ -124,11 +124,11 @@ s32 CatchObject2_HitTest(u8* p, f32* v) {
 }
 
 // 0x800308A4
-// Base init, then sets vtable lbl_80357B38 and type field +0x1C = 3.
+// Base init, then sets vtable gSewerRingVtable and type field +0x1C = 3.
 u8* CatchObject3_Init(u8* p) {
     CatchObject_Init(p);
     *(s32*)(p + 0x1c) = 3;
-    *(u8**)(p + 0x0)  = lbl_80357B38;
+    *(u8**)(p + 0x0)  = gSewerRingVtable;
     return p;
 }
 
@@ -150,10 +150,10 @@ s32 CatchObject3_HitTest(u8* p, f32* v) {
 }
 
 // 0x800309F4
-// Base init, then sets vtable lbl_80357B00, type field +0x1C = 5, and +0x38 = 0.
+// Base init, then sets vtable gSewerBubbleVtable, type field +0x1C = 5, and +0x38 = 0.
 u8* CatchObject5_Init(u8* p) {
     CatchObject_Init(p);
-    *(u8**)(p + 0x0)  = lbl_80357B00;
+    *(u8**)(p + 0x0)  = gSewerBubbleVtable;
     *(s32*)(p + 0x1c) = 5;
     *(s32*)(p + 0x38) = 0;
     return p;
@@ -170,11 +170,11 @@ u8* CatchObject5_Delete(u8* p, s32 del) {
 }
 
 // 0x80030B6C
-// Base init, then sets vtable lbl_80357AC8, +0x3C = 1, +0x40 = 0, +0x1C = 1, +0x38 = 0, and float +0x28.
+// Base init, then sets vtable gSewerFishVtable, +0x3C = 1, +0x40 = 0, +0x1C = 1, +0x38 = 0, and float +0x28.
 u8* CatchObject1_Init(u8* p) {
     CatchObject_Init(p);
     *(s32*)(p + 0x3c) = 1;
-    *(u8**)(p + 0x0)  = lbl_80357AC8;
+    *(u8**)(p + 0x0)  = gSewerFishVtable;
     *(s32*)(p + 0x40) = 0;
     *(s32*)(p + 0x1c) = 1;
     *(s32*)(p + 0x38) = 0;

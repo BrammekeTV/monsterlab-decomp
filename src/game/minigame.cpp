@@ -71,7 +71,7 @@ extern u8 gWorldState[];                // first word is a pointer to the world 
 
 extern u8   gChallengeChatterVoices[];             // 0x80355940 (4 ints, reset to -1)
 
-extern u8   lbl_80355970[];             // 0x80355970
+extern u8   gChallengeGameVtable[];             // 0x80355970
 
 extern u8   gParticleEffectMgr[];             // 0x8047C760 (effect manager)
 
@@ -143,7 +143,7 @@ u8*   AudioListeners_Reset(u8* v);                                              
 
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 
-extern u8    lbl_8035B068[];       // 0x8035B068 (vtable)
+extern u8    gEntityBrainChunkVtable[];       // 0x8035B068 (vtable)
 
 extern s32   lbl_80346520[];       // 0x80346520
 
@@ -223,25 +223,25 @@ extern f32 lbl_80346730[];          // 0x80346730
 
 extern f32 lbl_80346740[];          // 0x80346740
 
-extern u8  lbl_8035B4B8[];          // 0x8035B4B8 (power-up effect vtables, one per type)
+extern u8  gBTPUSpreadShotVtable[];          // 0x8035B4B8 (power-up effect vtables, one per type)
 
-extern u8  lbl_8035B4E8[];          // 0x8035B4E8
+extern u8  gBTPUHeatSeekerVtable[];          // 0x8035B4E8
 
-extern u8  lbl_8035B518[];          // 0x8035B518
+extern u8  gBTPUFlickerVtable[];          // 0x8035B518
 
-extern u8  lbl_8035B548[];          // 0x8035B548
+extern u8  gBTPUFreezeVtable[];          // 0x8035B548
 
-extern u8  lbl_8035B570[];          // 0x8035B570
+extern u8  gBTPUAimSpeedVtable[];          // 0x8035B570
 
-extern u8  lbl_8035B5A0[];          // 0x8035B5A0
+extern u8  gBTPURangeLockVtable[];          // 0x8035B5A0
 
-extern u8  lbl_8035B5D0[];          // 0x8035B5D0
+extern u8  gBTPUMultishotVtable[];          // 0x8035B5D0
 
-extern u8  lbl_8035B600[];          // 0x8035B600
+extern u8  gBTPUPointMultiplierVtable[];          // 0x8035B600
 
-extern u8  lbl_8035B638[];          // 0x8035B638
+extern u8  gBTPUDropMeatVtable[];          // 0x8035B638
 
-extern u8  lbl_8035B668[];          // 0x8035B668
+extern u8  gBTPURechargeVtable[];          // 0x8035B668
 
 extern u8  lbl_8035B698[];          // 0x8035B698 (base effect vtable)
 }
@@ -344,7 +344,7 @@ u8* CatchObject5_Init(u8* p);
 
 u8* CatchObject5_Delete(u8* p, s32 del);
 
-extern u8 lbl_803579D8[];
+extern u8 gSewerScooperVtable[];
 
 extern f32 lbl_805FC5E8[];
 
@@ -471,7 +471,7 @@ void  PtrArray_Remove(u8* p, u8* key);                              // 0x801B337
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
-extern u8  lbl_80357408[];       // 0x80357408 (vtable)
+extern u8  gAncientPuzzleVtable[];       // 0x80357408 (vtable)
 
 void  fn_8002238C(void);                                                       // 0x8002238C
 
@@ -528,7 +528,7 @@ void RegisterGemMiningScriptFuncs(void);
 
 extern "C++" u8    lbl_80346700[];             // s32 table indexed by Experiment_GetGrade
 
-extern "C++" u8    lbl_8035B6C0[];             // vtable
+extern "C++" u8    gEntityBrainTossHandVtable[];             // vtable
 
 extern "C" {
 u8* BrainTossFindTurntableLocator(void);                   // 0x80081A34
@@ -1095,7 +1095,7 @@ void minigame_gameflow_control_result_animate_quality_exit(void) {
 u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     Instructions_Construct(p, 0);
     *(s32*)(p + 0x7C) = a1;
-    *(u8**)(p + 0x4) = lbl_80355970;
+    *(u8**)(p + 0x4) = gChallengeGameVtable;
     *(s32*)(p + 0x68) = 0;
     f32 c = lbl_805FC8E0;
     *(f32*)(p + 0x6C) = c;
@@ -1112,7 +1112,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     lbl_805FAF9C = a2;
     gChallengeMusicHash = 0;
     (*(s32*)&gCursorElementHash) = 0;
-    // asm passes the leftover r3 (address of lbl_80355970) as the id; not representable on x64
+    // asm passes the leftover r3 (address of gChallengeGameVtable) as the id; not representable on x64
     u8* prop = World_FindObjectKind15(0);
     if (prop != 0) {
         NISCamera_SetPropFlag(prop);
@@ -1131,7 +1131,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
 u8* Challenge_Delete(u8* p, s32 del) {
     if (p != 0) {
         *(s32*)(p + 0x68) = 0;
-        *(u8**)(p + 0x4) = lbl_80355970;
+        *(u8**)(p + 0x4) = gChallengeGameVtable;
         Challenge_ReleaseSlot(gParticleEffectMgr, *(s32*)(p + 0x88));
         *(s32*)(gParticleEffectMgr + 0x24) = *(s32*)(p + 0x8C);
         // asm passes the leftover r3 (address of gParticleEffectMgr) as the id; not representable on x64
@@ -1631,7 +1631,7 @@ void DiggingChallenge_BuildDirtDistances(u8* arg0) {
 // deletes the object when del > 0. Returns the object.
 u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        *(void**)(arg0 + 0x4) = lbl_80357408;
+        *(void**)(arg0 + 0x4) = gAncientPuzzleVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xCC);
         gSkullPuzzle = 0;
         for (s32 i = 0; i < 0xF; i++) {
@@ -2101,7 +2101,7 @@ const char* SkullPuzzle_PieceTextureName(u8* p, s32 idx, const char* name) {
 // arrays, replaces the global instance, and rolls two random timing values (0xF58 / 0xF5C).
 u8* CatchMinigame_Init(u8* p) {
     Challenge_Init(p, 6, 0xEC8941AD);
-    *(void**)(p + 4) = lbl_803579D8;
+    *(void**)(p + 4) = gSewerScooperVtable;
     CatchObject_Init(p + 0x90);
     CatchObject_Init(p + 0xC8);
     ScreenspacePositionDetector_Construct(p + 0x100, *(s32*)(gScriptCtx + 0x38));
@@ -2179,7 +2179,7 @@ u8* CatchMinigame_Init(u8* p) {
 // then frees the object when del > 0.
 u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_803579D8;
+        *(void**)(arg0 + 0x4) = gSewerScooperVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x100);
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1BC);
         s32 h = *(s32*)(arg0 + 0xF78);
@@ -3199,12 +3199,12 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
 
 // 0x80081AF4
 // Brain chunk constructor: base ctor, then zero the state block (+0x264..+0x2AC), default speed
-// from lbl_803464F0 at +0x2B0, vtable lbl_8035B068.
+// from lbl_803464F0 at +0x2B0, vtable gEntityBrainChunkVtable.
 u8* BrainChunk_Construct(u8* obj, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(obj, a, params, b);
     f32 zero = 0.0f;
     *(s32*)(obj + 0x264) = 0;
-    *(u8**)(obj + 0x0) = lbl_8035B068;
+    *(u8**)(obj + 0x0) = gEntityBrainChunkVtable;
     *(u8*)(obj + 0x268) = 0;
     *(s32*)(obj + 0x26C) = 1;
     *(f32*)(obj + 0x270) = zero;
@@ -3234,7 +3234,7 @@ u8* BrainChunk_Construct(u8* obj, s32 a, void* params, s32 b) {
 // Brain chunk deleting destructor: reset vtable and pose, run the base dtor, free if del > 0.
 u8* BrainChunk_Delete(u8* obj, s32 del) {
     if (obj != NULL) {
-        *(u8**)(obj + 0x0) = lbl_8035B068;
+        *(u8**)(obj + 0x0) = gEntityBrainChunkVtable;
         *(s32*)(obj + 0x2C0) = 0;
         BrainChunkResetPose(obj);
         *(f32*)(obj + 0x274) = 0.0f;
@@ -4090,7 +4090,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
                 *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B638;
+                *(u8**)node = gBTPUDropMeatVtable;
                 *(f32*)(node + 0x10) = -1.0f;
                 *(s32*)(node + 8) = 0;
                 *(f32*)(node + 0xC) = 100000.0f;
@@ -4102,7 +4102,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)node = lbl_8035B698;
                 *(f32*)(node + 0xC) = 0.0f;
                 *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B4E8;
+                *(u8**)node = gBTPUHeatSeekerVtable;
                 *(s32*)(node + 8) = 1;
                 *(f32*)(node + 0xC) = lbl_80346720[Experiment_GetGrade(NULL)];
             }
@@ -4113,7 +4113,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)node = lbl_8035B698;
                 *(f32*)(node + 0xC) = 0.0f;
                 *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B600;
+                *(u8**)node = gBTPUPointMultiplierVtable;
                 *(s32*)(node + 0x10) = 2;
                 *(s32*)(node + 8) = 2;
                 *(f32*)(node + 0xC) = lbl_80346710[Experiment_GetGrade(NULL)];
@@ -4124,7 +4124,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B668;
+                *(u8**)node = gBTPURechargeVtable;
                 *(s32*)(node + 0x10) = 2;
                 *(s32*)(node + 8) = 3;
                 *(f32*)(node + 0xC) = 100000.0f;
@@ -4136,7 +4136,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
                 *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B5D0;
+                *(u8**)node = gBTPUMultishotVtable;
                 *(s32*)(node + 0x10) = 3;
                 *(s32*)(node + 0x14) = 0;
                 *(s32*)(node + 0x18) = 0;
@@ -4151,7 +4151,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B5A0;
+                *(u8**)node = gBTPURangeLockVtable;
                 *(u8*)(node + 0x10) = 0;
                 *(s32*)(node + 8) = 5;
                 *(f32*)(node + 0xC) = 3.0f;
@@ -4164,7 +4164,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
                 *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B570;
+                *(u8**)node = gBTPUAimSpeedVtable;
                 *(f32*)(node + 0x10) = 1.5f;
                 *(s32*)(node + 8) = 6;
                 *(f32*)(node + 0xC) = 3.0f;
@@ -4177,7 +4177,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
                 *(s32*)(node + 8) = -1;
-                *(u8**)node = lbl_8035B548;
+                *(u8**)node = gBTPUFreezeVtable;
                 *(f32*)(node + 0x10) = 3.0f;
                 *(s32*)(node + 8) = 7;
                 *(f32*)(node + 0xC) = 100000.0f;
@@ -4188,7 +4188,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
-                *(u8**)node = lbl_8035B518;
+                *(u8**)node = gBTPUFlickerVtable;
                 *(f32*)(node + 0x10) = 0.0f;
                 *(s32*)(node + 8) = 8;
                 *(f32*)(node + 0xC) = 15.0f;
@@ -4201,7 +4201,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             node = (u8*)MemAllocCounted(0x18);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
-                *(u8**)node = lbl_8035B4B8;
+                *(u8**)node = gBTPUSpreadShotVtable;
                 *(s32*)(node + 8) = 1;
                 *(f32*)(node + 0xC) = 100000.0f;
                 *(u8**)(node + 4) = owner;
@@ -4244,7 +4244,7 @@ void fn_80086760(void) {
 void* BrainHand_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(void**)p = lbl_8035B6C0;
+    *(void**)p = gEntityBrainTossHandVtable;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;
     return obj;
@@ -4434,7 +4434,7 @@ void BrainTossResetEntityPose(u8* self);
 void Sound_ClearReverb(void* handle, s32 a);
 }
 
-extern u8 lbl_8035AFD0[];
+extern u8 gBrainTossExperimentVtable[];
 
 extern "C" {
 void ExperimentBase_Delete(u8* p, s32 a);
@@ -4565,7 +4565,7 @@ extern "C" {
 u8* BrainToss_Delete(u8* p, s32 del) {
     s32 i;
     if (p == NULL) return p;
-    *(void**)(p + 0x4) = lbl_8035AFD0;
+    *(void**)(p + 0x4) = gBrainTossExperimentVtable;
     if (PtrListContains(MotionRecognizers_GetList(), p + 0xC8)) {
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0xC8);
     }
@@ -4892,12 +4892,12 @@ s32 ChallengeCheckDebugCheat(void) { return 0; }
 
 extern "C" {
 // 0x8007D4DC
-// Constructor for an experiment object (vtable lbl_8035AFD0): base setup, a controller-bound
+// Constructor for an experiment object (vtable gBrainTossExperimentVtable): base setup, a controller-bound
 // sub-object at +0xC8, zeroed state fields (some are bytes) and two follow-up init calls.
 u8* BrainToss_Construct(u8* arg0) {
     ExperimentBase_Construct(arg0, 3);
     *(s32*)(arg0 + 0x8C) = 0;
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035AFD0;
+    *(void**)(arg0 + 0x4) = (void*)gBrainTossExperimentVtable;
     *(f32*)(arg0 + 0xA8) = 0.0f;
     *(f32*)(arg0 + 0xB4) = 0.0f;
     *(f32*)(arg0 + 0xB8) = 0.0f;
@@ -5329,7 +5329,7 @@ void SetFinalChallengeScore(void) {
 // global instance (deleting the old one), finds the "ancient_puzzleA" zone object.
 u8* SkullPuzzle_Init(u8* p) {
     Challenge_Init(p, 2, 0x0F2194DF);
-    *(void**)(p + 4) = lbl_80357408;
+    *(void**)(p + 4) = gAncientPuzzleVtable;
     *(u8*)(p + 0x90) = 0;
     *(s32*)(p + 0x94) = 0;
     *(s32*)(p + 0x98) = -1;

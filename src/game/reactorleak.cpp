@@ -126,7 +126,7 @@ u8* fn_80097590(u8* p, s32 del);                          // 0x80097590
 
 void operator_delete(void* p);
 
-extern u8 lbl_8035C208[];
+extern u8 gReactorLeakExperimentVtable[];
 }
 
 // Helper types for the vtable and dispatch calls in this file.
@@ -309,7 +309,7 @@ extern "C" {
 // 0x80094330
 u8* ReactorLeak_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(u8**)(arg0 + 0x4) = lbl_8035C208;
+        *(u8**)(arg0 + 0x4) = gReactorLeakExperimentVtable;
         ReactorLeak_Clear(arg0);
         __destroy_arr(arg0 + 0x384, (void (*)(void*, s32))fn_80097590, 0x20, 0x1B);
         PlanarTiltDetector_Delete(arg0 + 0x294, -1);
@@ -917,12 +917,12 @@ typedef void (*VoidSelfIntFn)(u8* self, s32 a);
 
 extern "C" {
 // 0x800940BC
-// Constructor for an experiment object (vtable lbl_8035C208): base setup, two controller-bound
+// Constructor for an experiment object (vtable gReactorLeakExperimentVtable): base setup, two controller-bound
 // sub-objects (+0x1E0, +0x294), a random float at +0x368 in [0,1), an array of 27 at +0x384 and a
 // zeroed block (+0x9C..+0x1D7).
 u8* ReactorLeak_Construct(u8* arg0) {
     ExperimentBase_Construct(arg0, 5);
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035C208;
+    *(void**)(arg0 + 0x4) = (void*)gReactorLeakExperimentVtable;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0x94) = 0;
     *(s32*)(arg0 + 0x98) = 0;

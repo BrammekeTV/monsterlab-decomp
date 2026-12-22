@@ -22,9 +22,9 @@ u8*   MotionRecognizers_GetList(void);                                        //
 void  DebugMenu_FormatLabel(u8*, const char*);                                    // 0x801B4308
 
 extern u8  gInputLock[];   // 0x8047C7D8
-extern u8  lbl_803585A0[];   // 0x803585A0 (vtable)
-extern u8  lbl_803586D8[];   // 0x803586D8 (vtable)
-extern u8  lbl_80358978[];   // 0x80358978 (vtable)
+extern u8  gPlayerInputActionSelectionCallbackVtable[];   // 0x803585A0 (vtable)
+extern u8  gCombatOMaticDamageCallbackVtable[];   // 0x803586D8 (vtable)
+extern u8  gNetworkGestureCallbackVtable[];   // 0x80358978 (vtable)
 extern u8  gBattleScene[];   // 0x805FB014 (global object pointer)
 extern u8* lbl_805FB078[];   // 0x805FB078 (pointer table)
 extern u8* lbl_805FB080[];   // 0x805FB080 (pointer table)
@@ -47,7 +47,7 @@ void DebugActionMenu_Close(u8* p) {
 // Constructor: base init (args pass through), vtable at +0, float default at +0x4C.
 u8* HudSelection_Init(u8* p, s32 a2) {
     SelectionCallback_Init(p, a2);
-    *(u8**)p = lbl_803585A0;
+    *(u8**)p = gPlayerInputActionSelectionCallbackVtable;
     *(f32*)(p + 0x4c) = lbl_805FD0F8;
     return p;
 }
@@ -89,10 +89,10 @@ u8* BattleScene_DeletingDtor(u8* p, s32 del) {
 }
 
 // 0x800418E0
-// Constructor: base init with kind 2, vtable lbl_803586D8, stores arg at +0xC and clears +0xD.
+// Constructor: base init with kind 2, vtable gCombatOMaticDamageCallbackVtable, stores arg at +0xC and clears +0xD.
 u8* StepListener_Init(u8* p, s32 a2) {
     BattleListener_Init(p, 2);
-    *(u8**)p = lbl_803586D8;
+    *(u8**)p = gCombatOMaticDamageCallbackVtable;
     *(u8*)(p + 0xc) = (u8)a2;
     *(u8*)(p + 0xd) = 0;
     return p;
@@ -187,11 +187,11 @@ void PlayerChargeCallback_Reset(u8* p) {
 }
 
 // 0x800444FC
-// Constructor: base init (args pass through), clears the byte at +0x47, vtable lbl_80358978.
+// Constructor: base init (args pass through), clears the byte at +0x47, vtable gNetworkGestureCallbackVtable.
 u8* NoChargeCallback_Init(u8* p, s32 a2) {
     ChargeCallback_Init(p, a2);
     *(u8*)(p + 0x47) = 0;
-    *(u8**)p = lbl_80358978;
+    *(u8**)p = gNetworkGestureCallbackVtable;
     return p;
 }
 

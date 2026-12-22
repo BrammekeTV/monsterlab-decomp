@@ -18,7 +18,7 @@ extern "C" {
 // Looks up the entry of the list at +0x78 for index +0x6C (valid while within the window
 // [+0x70, +0x70 + +0x74)), stores it at +0x7C, and passes its value to AstralObstacleList_PlaceRandomFree.
 // arg1 is forwarded to DistanceTrackRing_Init (the call takes the caller's second argument as is).
-void fn_8009BEC0(u8* arg0, u8* arg1) {
+void AstralTrack_Init(u8* arg0, u8* arg1) {
     s32 r4v = 0;
     DistanceTrackRing_Init(arg0, arg1);
     s32 a = *(s32*)(arg0 + 0x6C);

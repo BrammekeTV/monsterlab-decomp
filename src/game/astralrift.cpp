@@ -97,7 +97,7 @@ extern u8   gScriptCtx[];     // 0x803C4298 (level info block)
 
 u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x800DEC78
 
-extern u8 lbl_8035CEF8[];           // 0x8035CEF8 (vtable)
+extern u8 gCIAstralVtable[];           // 0x8035CEF8 (vtable)
 
 extern u8 gRingBufferVector3Vtable[];           // 0x8035CF68 (vtable of the subobject at +0x98)
 
@@ -140,7 +140,7 @@ u8*  SpikeRecognizer_Delete(u8* p, s32 del);                                // 0
 u8*  ScreenspacePositionDetector_Delete(u8* p, s32 del);                                // 0x801F6238
 }
 
-extern "C++" u8 lbl_8035CBA8[];    // 0x8035CBA8 (vtable)
+extern "C++" u8 gEntityAstralAvatarVtable[];    // 0x8035CBA8 (vtable)
 
 extern "C" {
 void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
@@ -149,7 +149,7 @@ u8*   AstralObstacleList_Delete(u8* p, s32 del);                              //
 
 u8* AstralTrack_Delete(u8* arg0, s32 arg1);                              // 0x8009BE68
 
-extern u8  lbl_8035C890[];   // 0x8035C890 (vtable)
+extern u8  gAstralExperimentVtable[];   // 0x8035C890 (vtable)
 }
 
 // Defined in small_800C.cpp without an extern "C" block, so C++ linkage.
@@ -465,7 +465,7 @@ extern "C" {
 // Deleting destructor: sets vtable, tears down sub-objects at +0x180 and +0x9C, then frees if del > 0.
 u8* AstralRift_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035C890;
+        *(void**)(arg0 + 0x4) = gAstralExperimentVtable;
         AstralRift_Clear(arg0);
         AstralObstacleList_Delete(arg0 + 0x180, -1);
         AstralTrack_Delete(arg0 + 0x9C, -1);
@@ -883,7 +883,7 @@ void AstralObstacleList_PlaceRandomFree(u8* arg0, u8* arg1, u8* arg2) {
 // embedded sub-objects at +0x324 and +0x268, base dtor GameEntity_Delete and frees if del > 0.
 u8* AstralAvatar_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)arg0 = lbl_8035CBA8;
+        *(void**)arg0 = gEntityAstralAvatarVtable;
         AstralAvatar_Reset(arg0);
         SpikeRecognizer_Delete(arg0 + 0x324, -1);
         ScreenspacePositionDetector_Delete(arg0 + 0x268, -1);
@@ -1309,7 +1309,7 @@ void AstralPickUpCollisionCallback(void* a0, void* a1) {
 // Constructor: base init with kind 0x11, sets the vtables and clears the fields.
 void AstralFollowCamera_Construct(u8* p) {
     CameraMode_Construct(p, 0x11);
-    *(void**)p = lbl_8035CEF8;
+    *(void**)p = gCIAstralVtable;
     *(s32*)(p + 0x58) = 0;
     *(void**)(p + 0x98) = gRingBufferVector3Vtable;
     *(s32*)(p + 0x9C) = 0;
@@ -1325,7 +1325,7 @@ void AstralFollowCamera_Construct(u8* p) {
 // the base destructor on the subobject at +0xC, and frees p when del > 0. Returns p.
 u8* AstralFollowCamera_Delete(u8* p, s32 del) {
     if (p != 0) {
-        *(void**)(p + 0x0) = (void*)lbl_8035CEF8;
+        *(void**)(p + 0x0) = (void*)gCIAstralVtable;
         *(s32*)(p + 0x58) = 0;
         *(u8*)(*(u8**)(gScriptCtx + 0x4) + 0xFC) = 0;
         if (p + 0x98 != 0) {
@@ -1653,9 +1653,9 @@ typedef u8* (*GetFn)(u8*);
 // DistanceTrackRing_Delete is defined with C linkage in small_800C.cpp.
 extern "C" u8* DistanceTrackRing_Delete(u8* p, s32 del);                   // 0x800C52F0 (deleting dtor)
 
-extern "C++" u8    lbl_8035CCA0[];             // vtable
+extern "C++" u8    gEntityAstralPortalVtable[];             // vtable
 
-extern "C++" u8    lbl_8035CDE8[];             // vtable
+extern "C++" u8    gEntityAstralPickUpVtable[];             // vtable
 
 // ExWorldTrackItem_Construct is defined in small_800C.cpp with C++ linkage, so it is declared outside extern "C".
 u8*   ExWorldTrackItem_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800C5E90 (base ctor)
@@ -1686,12 +1686,12 @@ extern f32 lbl_80346418[];
 
 extern "C" {
 // 0x80099AF4
-// Constructor for an experiment object (vtable lbl_8035C890): base setup, sub-objects at +0x9C and
+// Constructor for an experiment object (vtable gAstralExperimentVtable): base setup, sub-objects at +0x9C and
 // +0x180, zeroed state, then looks up the prop of the +0x180 sub-object, sets flag bit 0x10000 on
 // its animation entry and bit 1 of its +0x15C word, and kicks its first object with time 0.
 u8* AstralRift_Construct(u8* arg0) {
     ExperimentBase_Construct(arg0, 0xC);
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035C890;
+    *(void**)(arg0 + 0x4) = (void*)gAstralExperimentVtable;
     *(f32*)(arg0 + 0x8C) = 0.0f;
     *(f32*)(arg0 + 0x94) = 0.0f;
     *(s32*)(arg0 + 0x98) = -1;
@@ -1780,7 +1780,7 @@ u8* AstralTrack_Delete(u8* arg0, s32 arg1) {
 void* AstralAvatar_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(void**)p = lbl_8035CBA8;
+    *(void**)p = gEntityAstralAvatarVtable;
     *(s32*)(p + 0x264) = 0;
     ScreenspacePositionDetector_Construct(p + 0x268, *(s32*)(gScriptCtx + 0x38));
     SpikeRecognizer_Construct(p + 0x324, *(s32*)(gScriptCtx + 0x38));
@@ -1803,7 +1803,7 @@ void* AstralAvatar_Construct(void* obj, s32 a, void* params, s32 b) {
 void* AstralObstacle_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     ExWorldTrackItem_Construct(p, a, params, b);
-    *(void**)p = lbl_8035CCA0;
+    *(void**)p = gEntityAstralPortalVtable;
     *(f32*)(p + 0x274) = 0.0f;
     *(u8*)(p + 0x278) = 0;
     return obj;
@@ -1862,7 +1862,7 @@ void AstralObstacle_Reset(u8* arg0) {
 void* AstralPickUp_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     ExWorldTrackItem_Construct(p, a, params, b);
-    *(void**)p = lbl_8035CDE8;
+    *(void**)p = gEntityAstralPickUpVtable;
     *(f32*)(p + 0x274) = 0.0f;
     *(f32*)(p + 0x278) = 0.0f;
     *(f32*)(p + 0x27C) = 0.0f;

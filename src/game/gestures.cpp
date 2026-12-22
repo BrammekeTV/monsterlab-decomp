@@ -25,9 +25,9 @@ extern f32  lbl_80600224;           // 0x80600224 (-1.0)
 
 u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                                  // 0x801FA7CC
 
-extern u8 lbl_80386428[];    // 0x80386428 (vtable)
+extern u8 gCyclicRotationRecognizerVtable[];    // 0x80386428 (vtable)
 
-extern u8 lbl_80386320[];          // 0x80386320 (vtable)
+extern u8 gMultidirectionalSpikeRecognizerVtable[];          // 0x80386320 (vtable)
 
 extern f32 lbl_80600280;
 
@@ -89,7 +89,7 @@ s32 MotionDetector_AverageAccel(u8* arg0, f32* arg1, s8* arg2);                 
 f64 fn_8033F1F4(f64 x);                                                   // 0x8033F1F4 (MSL acos)
 }
 
-extern u8 lbl_803864E0[];           // 0x803864E0 (table, stored as an object's first word)
+extern u8 gDrumMotionRecognizerVtable[];           // 0x803864E0 (table, stored as an object's first word)
 
 extern f32 lbl_80600290;            // 0x80600290 (float default)
 
@@ -100,13 +100,13 @@ u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                   
 
 extern s32  lbl_803861A8[];         // 0x803861A8 (3 columns x 4 rows of s32/f32 defaults)
 
-extern u8   lbl_803861D8[];         // 0x803861D8 (vtable)
+extern u8   gThrowRecognizerVtable[];         // 0x803861D8 (vtable)
 
-extern u8 lbl_80386128[];           // 0x80386128 (vtable)
+extern u8 gPlanarTiltDetectorVtable[];           // 0x80386128 (vtable)
 
 u8*    PositionDetector_Construct(u8* p, s32 a);                                 // 0x801B35C8
 
-extern u8   lbl_80386190[];     // 0x80386190 (vtable)
+extern u8   gTiltDetectorVtable[];     // 0x80386190 (vtable)
 
 u8* TiltDetector_Construct(u8* p, s32 a);  // 0x801F70AC
 
@@ -173,7 +173,7 @@ extern "C" {
 // forward (+0xA8..0xB0) = normalized (0,0,1), and +0xB4..0xBC = forward x (+0x90..0x98).
 u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1) {
     TiltDetector_Construct(arg0, arg1);
-    *(void**)arg0 = lbl_80386128;
+    *(void**)arg0 = gPlanarTiltDetectorVtable;
     f32 x = 0.0f, y = 0.0f, z = 1.0f;
     f32 len2 = z * z + (x * x + y * y);
     f32 nx, ny, nz;
@@ -264,7 +264,7 @@ void PlanarTiltDetector_SetBasis(u8* obj, const f32* a, const f32* b) {
 // Constructor: base init (PositionDetector_Construct), vtable, direction (0,-1,0) normalised at +0x90, zero +0x9C/+0xA0/+0xA4.
 u8* TiltDetector_Construct(u8* p, s32 a) {
     PositionDetector_Construct(p, a);
-    *(void**)p = (void*)lbl_80386190;
+    *(void**)p = (void*)gTiltDetectorVtable;
     f32 x = 0.0f, y = -1.0f, z = 0.0f;
     f32 len2 = y * y + x * x + z * z;
     f32 nx, ny, nz;
@@ -401,7 +401,7 @@ void ThrowRecognizer_FindPeak(u8* arg0, u8* arg1) {
 // 4x3 default table lbl_803861A8 into +0xC8..+0xF4.
 u8* ThrowRecognizer_Construct(u8* p, s32 a4) {
     AccelerometerMotionRecognizer_Construct(p, a4);
-    *(u8**)p = lbl_803861D8;
+    *(u8**)p = gThrowRecognizerVtable;
     *(f32*)(p + 0xAC) = 0.5f;
     *(f32*)(p + 0xB0) = 1.0f;
     *(u8*)(p + 0xB4) = 0;
@@ -604,7 +604,7 @@ void ThrowRecognizer_Recognize(u8* p) {
 // set to -1 at +0x384, slot timers at +0x2B4 set to 15.0 and decay floats at +0x1E4 set to 0.2.
 void MultidirectionalSpikeRecognizer_Construct(u8* arg0, s32 arg1) {
     AccelerometerMotionRecognizer_Construct(arg0, arg1);
-    *(void**)arg0 = lbl_80386320;
+    *(void**)arg0 = gMultidirectionalSpikeRecognizerVtable;
     *(s32*)(arg0 + 0x1E0) = 0;
     *(f32*)(arg0 + 0x3EC) = 0.001f;
     *(f32*)(arg0 + 0x3F0) = -1.0f;
@@ -861,7 +861,7 @@ void SpikeRecognizer_Recognize(u8* p, f32 dt) {
 // around the +Z axis stored at +0xA8 (forward at +0xA8, right/up vectors at +0xB4 and +0xC0).
 u8* CyclicRotationRecognizer_Construct(u8* p, s32 a4) {
     AccelerometerMotionRecognizer_Construct(p, a4);
-    *(void**)p = lbl_80386428;
+    *(void**)p = gCyclicRotationRecognizerVtable;
     *(s32*)(p + 0xCC) = 0;
     *(s32*)(p + 0xD4) = -1;
     *(f32*)(p + 0xE8) = 0.0f;
@@ -1033,7 +1033,7 @@ void DirectionalMotionRecognizer_Recognize(u8* arg0) {
 void DrumMotionRecognizer_Construct(u8* arg0, s32 arg1) {
     AccelerometerMotionRecognizer_Construct(arg0, arg1);
     *(s32*)(arg0 + 0xA8) = 0;
-    *(void**)(arg0 + 0x0) = (void*)lbl_803864E0;
+    *(void**)(arg0 + 0x0) = (void*)gDrumMotionRecognizerVtable;
     *(f32*)(arg0 + 0xAC) = lbl_80600290;
     *(s32*)(arg0 + 0xB0) = 0x28;
     *(f32*)(arg0 + 0xB4) = lbl_80600290;
