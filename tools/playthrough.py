@@ -930,15 +930,30 @@ STAGES = [
           press=("A@457922", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
           pointer=("1320,855@457867", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
           path="playthrough_neverglades_bug_path.txt"),
+    # Since #621 the moving challenge comes back onto the monster at once, and the recorded swats do not fit its bugs:
+    # the Bug Mashing driver (src/port/port_bugmash.cpp) swats them.
+    Stage("bugmash4b", "the moving challenge comes back: Bug Mashing again, won by the driver", 469500,
+          [call("StartChallenge", 465000), call("minigame_gameflow_control_success_outro_entry", 468000),
+           call("minigame_gameflow_control_success_outro_exit", 468800)],
+          press=("A@467386", "A@467786", "A@468997"),
+          pointer=("1401,786@467336", "1401,930@467736", "1320,855@468957"),
+          driver=("d@467836-468900",)),
+    Stage("trace4b", "a short LEFT to the forcefield's node (since #621 the monster is still one node east), A: Electro-Trace, won", 458100,
+          [call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000),
+           call("minigame_gameflow_control_success_outro_entry", 457000), call("SetFinalChallengeScore", 457000)],
+          press=("LEFT@454163-454193", "A@455263", "A@455863", "A@456263", "A@456760-457450", "A@457922"),
+          pointer=("1401,786@455763", "1401,786@455838", "1401,786@456138", "1401,930@456163", "1401,930@456238",
+                   "1401,930@456638", "1320,855@457867"),
+          path="playthrough_neverglades_trace_path.txt"),
     # The way to the lab: north is blocked, east a patrol holds a forcefield.
-    Stage("swpatrol2", "UP to the character node, RIGHT: a patrol, won by the battle driver, results, Field Repair", 478932,
+    Stage("swpatrol2", "UP to the character node, RIGHT: a patrol, won by the battle driver, results, Field Repair", 480055,
           [state("battle won", r"battle result: victory", 472632),
            call("ExplorationInit", 474632),
            call("DeinitChallenge", 477632)],
-          press=("UP@465142-465242", "RIGHT@467141-467241", "A@475365", "A@475715", "A@476715", "A@476965", "STICK_UP@477365-477665",
-                 "SWING@477415-478315", "STICK_LEFT@477865-478015", "STICK_RIGHT@478065-478215"),
-          pointer=("1431,939@475165", "570,849@475665", "1395,786@476685", "1389,936@476865", "1350,855@478765"),
-          driver=("d@467131-478931:2",)),
+          press=("UP@465142-465242", "RIGHT@467141-467241", "A@476488", "A@476838", "A@477838", "A@478088", "STICK_UP@478488-478788",
+                 "SWING@478538-479438", "STICK_LEFT@478988-479138", "STICK_RIGHT@479188-479338"),
+          pointer=("1431,939@476288", "570,849@476788", "1395,786@477808", "1389,936@477988", "1350,855@479888"),
+          driver=("d@467131-480054:2",)),
     Stage("trace5", "the forcefield behind the patrol: Electro-Trace, the challenge won", 458100,
           [call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000),
            call("minigame_gameflow_control_success_outro_entry", 457000), call("SetFinalChallengeScore", 457000)],
@@ -975,27 +990,27 @@ STAGES = [
           press=("STICK_LEFT@498869-498909", "STICK_DOWN@499569-499609", "A@500759", "A@501059", "A@501359", "A@501659", "A@501959", "A@502259",)),
     Stage("bugmash5", "on south: the moving challenge, Bug Mashing, won", 462867,
           [call("StartChallenge", 458867), call("minigame_gameflow_control_success_outro_entry", 460367), call("DeinitChallenge", 462367)],
-          press=("STICK_DOWN@458377-458417", "STICK_LEFT@459097-459137", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          press=("STICK_DOWN@458377-458417", "STICK_LEFT@459097-459137", "A@460450", "A@460850", "A@462530",),
           pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
+          driver=("d@461208-462400",)),
     Stage("shrub3", "to the third tree: sample 3/5, a new journal entry", 471767,
           [call("StartChallenge", 466367), call("minigame_gameflow_control_success_outro_entry", 468367), call("QuestCounterUpdateNumber", 471267)],
-          press=("STICK_DOWN@464377-464417", "STICK_RIGHT@463677-463717", "STICK_RIGHT@465377-465417", "A@466577", "A@467577", "A@467977", "RSTROKE@468337-470377", "A@471277",),
+          press=("STICK_RIGHT@462977-463017", "STICK_DOWN@464377-464417", "STICK_RIGHT@463677-463717", "STICK_RIGHT@465377-465417", "A@466577", "A@467577", "A@467977", "RSTROKE@468337-470377", "A@471277",),
           pointer=("1401,786@467487", "1401,930@467877", "1320,855@471197",),
           driver=("d@468337-470377",)),
     Stage("bugmash6", "back north: Bug Mashing again, won", 463084,
-          [call("StartChallenge", 459084), call("minigame_gameflow_control_success_outro_entry", 460784), call("DeinitChallenge", 461784)],
-          press=("STICK_LEFT@458294-458334", "STICK_UP@458994-459034", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          [call("StartChallenge", 458384), call("minigame_gameflow_control_success_outro_entry", 460784), call("DeinitChallenge", 461784)],
+          press=("STICK_LEFT@458294-458334", "STICK_UP@458994-459034", "A@460450", "A@460850", "A@462530",),
           pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
+          driver=("d@461208-462400",)),
     Stage("sonderbar2", "Dr. Sonderbar with three samples: not enough", 469584,
           [call("StartConversationID", 468384)],
-          press=("STICK_LEFT@463094-463134", "STICK_UP@463794-463834", "STICK_RIGHT@464494-464534", "STICK_LEFT@465194-465234", "STICK_LEFT@465894-465934", "STICK_UP@466594-466634", "A@468504", "A@469194",)),
+          press=("STICK_UP@462694-462734", "STICK_LEFT@463094-463134", "STICK_UP@463794-463834", "STICK_RIGHT@464494-464534", "STICK_LEFT@465194-465234", "STICK_LEFT@465894-465934", "STICK_UP@466594-466634", "A@468504", "A@469194",)),
     Stage("ivortrap", "Ivor again: the trap, a battle (won by the driver), results, Field Repair", 489684,
           [call("LoadLevel", 473784), state("battle won", r"battle result: victory", 474784), call("AssignFieldRepairHealthPointsToPlayer", 487784)],
           press=("STICK_DOWN@469594-469634", "STICK_RIGHT@470294-470334", "STICK_RIGHT@470994-471034", "STICK_DOWN@471694-471734", "A@472994", "A@473694", "A@473784", "A@485834", "A@486184", "A@487184", "A@487434", "STICK_UP@487834-488134", "SWING@487884-488784", "STICK_LEFT@488334-488484", "STICK_RIGHT@488534-488684",),
           pointer=("1431,939@485634", "570,849@486134", "1395,786@487154", "1389,936@487334", "1350,855@489234",),
-          driver=("d@473694-484984:2",)),
+          driver=("d@473694-484984:3",)),
     Stage("handin", "Dr. Sonderbar takes the samples: back in the castle, the quest ends, on to the Bio-Chamber", 498784,
           [call("StartConversationID", 492584), call("EndQuest", 497784)],
           press=("STICK_RIGHT@489794-489834", "STICK_LEFT@490494-490534", "STICK_LEFT@491194-491234", "STICK_UP@491894-491934", "A@492684", "A@493294", "A@493794", "A@494294", "A@494794", "A@495294", "A@495794", "A@496294", "A@496794", "A@497294", "A@497794",)),
@@ -1028,95 +1043,98 @@ STAGES = [
           [call("StartConversationID", 535784), call("AddJournalEntry", 536284)],
           press=("UP@534314-534414", "UP@536314-536414", "A@536994", "A@537394", "STICK_UP@537794-537834", "A@537894", "A@538244",)),
     Stage("leinad", "the patrol is fought and beaten", 549584,
-          [state("battle won", r"battle result: *victory", 547784)],
-          driver=("d@538884-548934:2",)),
-    Stage("swampbug1", "the results, then Bug Mashing on the map: won", 462683,
-          [call("StartChallenge", 458683), call("minigame_gameflow_control_success_outro_entry", 460683)],
-          press=("A@455686", "A@456036", "A@457036", "A@457286", "STICK_UP@457686-457986", "SWING@457736-458636", "STICK_LEFT@458186-458336", "STICK_RIGHT@458386-458536", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
-          pointer=("1431,939@455486", "570,849@455986", "1395,786@457006", "1389,936@457186", "1350,855@459086", "1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
+          [state("battle won", r"battle result: *victory", 541000)],
+          driver=("d@538884-548934:3",)),
+    # Since #621 Spinecracker's patrol meets the monster right after the repair (a Bug Mashing came first before).
+    Stage("swampbug1", "the results, Field Repair", 459000,
+          [call("ExplorationInit", 455700), call("AssignFieldRepairHealthPointsToPlayer", 458300)],
+          press=("A@455686", "A@456036", "A@457036", "A@457286", "STICK_UP@457686-457986", "SWING@457736-458636", "STICK_LEFT@458186-458336", "STICK_RIGHT@458386-458536",),
+          pointer=("1431,939@455486", "570,849@455986", "1395,786@457006", "1389,936@457186",)),
     Stage("spinecracker", "Spinecracker is fought and beaten", 471583,
-          [state("battle won", r"battle result: *victory", 467183)],
-          driver=("d@462683-471113:2",)),
-    Stage("swampbug2", "the results; the walk meets Bug Mashing again (left to run out)", 463186,
-          [call("StartChallenge", 458986), call("minigame_gameflow_control_failure_outro_entry", 461986)],
-          press=("A@453468", "A@453818", "A@454818", "A@455068", "STICK_UP@455468-455768", "SWING@455518-456418", "STICK_LEFT@455968-456118", "STICK_RIGHT@456168-456318", "STICK_UP@458696-458736", "STICK_LEFT@458995-459035", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          [state("battle won", r"battle result: *victory", 463500)],
+          press=("A@459080", "A@459480"),       # Dr. Sonderbar calls right after the repair; the world stands still until it is read
+          driver=("d@458600-471113:2",)),
+    Stage("swampbug2", "the results; the walk meets Bug Mashing again, won", 463186,
+          [call("StartChallenge", 456400), call("minigame_gameflow_control_success_outro_entry", 461300)],
+          press=("A@453468", "A@453818", "A@454818", "A@455068", "STICK_UP@455468-455768", "SWING@455518-456418", "STICK_LEFT@455968-456118", "STICK_RIGHT@456168-456318", "STICK_UP@458696-458736", "STICK_LEFT@458995-459035", "A@460450", "A@460850", "A@462530",),
           pointer=("1431,939@453268", "570,849@453768", "1395,786@454788", "1389,936@454968", "1350,855@456868", "1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
-    Stage("swampbug3", "the radioactive spots are walked over; another Bug Mashing runs out", 463226,
-          [call("SetQuestFlag", 456726), call("minigame_gameflow_control_failure_outro_entry", 461726)],
-          press=("STICK_UP@456733-456773", "STICK_LEFT@457032-457072", "STICK_DOWN@457331-457371", "STICK_DOWN@457630-457670", "STICK_RIGHT@457929-457969", "STICK_RIGHT@458228-458268", "STICK_LEFT@458527-458567", "STICK_DOWN@458826-458866", "STICK_UP@459125-459165", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530", "STICK_UP@463193-463233",),
-          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
+          driver=("d@461208-462400",)),
+    Stage("swampbug3", "the radioactive spots are walked over; another Bug Mashing, won", 466026,
+          [call("SetQuestFlag", 456726), call("minigame_gameflow_control_success_outro_entry", 464000)],
+          press=("STICK_UP@456733-456773", "STICK_LEFT@457032-457072", "STICK_DOWN@457331-457371", "STICK_DOWN@457630-457670", "STICK_RIGHT@457929-457969", "STICK_RIGHT@458228-458268", "STICK_LEFT@458527-458567", "STICK_DOWN@458826-458866", "STICK_UP@459125-459165", "A@463250", "A@463650", "A@465330", "STICK_UP@465993-466033",),
+          pointer=("1401,786@463200", "1401,930@463600", "1320,855@465290",),
+          driver=("d@464008-465200",)),
     Stage("swampfight", "more spots cleared, a checkpoint and the patrol it brings: won", 473726,
-          [call("SaveCheckPoint", 464226), state("battle won", r"battle result: *victory", 471226)],
-          press=("STICK_LEFT@463492-463532", "STICK_UP@463791-463831", "STICK_RIGHT@464090-464130", "STICK_LEFT@464389-464429", "STICK_LEFT@464688-464728",),
+          [call("SaveCheckPoint", 464226), state("battle won", r"battle result: *victory", 469226)],
+          press=("STICK_LEFT@463492-463532", "STICK_RIGHT@463791-463831", "STICK_RIGHT@464090-464130",),
           pointer=("1431,939@472635",),
           driver=("d@464826-473436:2",)),
     Stage("zigship", "the results and the walk to Zig's crashed ship; he cannot open it: crack the codes", 485626,
           [call("StartConversationID", 480726), call("AddJournalEntry", 484726)],
-          press=("A@472835", "A@473185", "A@474185", "A@474435", "STICK_UP@474835-475135", "SWING@474885-475785", "STICK_LEFT@475335-475485", "STICK_RIGHT@475535-475685", "A@476435", "STICK_LEFT@477377-477417", "STICK_RIGHT@478870-478910", "STICK_DOWN@480363-480403", "STICK_LEFT@480662-480702", "STICK_UP@480961-481001", "A@481550", "A@481899", "A@482248", "A@482597", "A@482946", "A@483295", "A@483644", "STICK_DOWN@483703-483743", "A@484292", "A@484641", "A@484990", "A@485339",),
+          press=("A@472835", "A@473185", "A@474185", "A@474435", "STICK_UP@474835-475135", "SWING@474885-475785", "STICK_LEFT@475335-475485", "STICK_RIGHT@475535-475685", "A@476435", "STICK_LEFT@477377-477417", "STICK_LEFT@478270-478310", "STICK_LEFT@479170-479210", "STICK_DOWN@480070-480110", "STICK_UP@480961-481001", "A@481550", "A@481899", "A@482248", "A@482597", "A@482946", "A@483295", "A@483644", "STICK_DOWN@483703-483743", "A@484292", "A@484641", "A@484990", "A@485339",),
           pointer=("570,849@473135", "1395,786@474155", "1389,936@474335", "1350,855@476235",)),
     # The lights are random: they repeat with the run's fixed seed, but an input or fix that changes the numbers drawn
     # before the talk changes them. The pads: screenshots 26 frames after each SpawnParticleAtJunction of the longer code
     # (50 apart) show which one lights. A wrong pad shows the code again; no input counts while it is shown.
     Stage("code1", "four lights repeated on the pads: the first code", 489216,
-          [call("SpawnParticleAtJunction", 488337)],
-          press=("STICK_UP@485636-485676", "STICK_UP@485935-485975", "A@486244", "A@486543", "STICK_DOWN@486832-486872", "STICK_LEFT@487131-487171", "A@487440", "STICK_UP@487729-487769", "STICK_RIGHT@488028-488068", "A@488337",)),
+          [call("SpawnParticleAtJunction", 488033)],
+          press=("STICK_UP@485636-485676", "STICK_UP@485935-485975", "A@486244", "STICK_DOWN@486533-486573", "A@486842", "STICK_UP@487131-487171", "A@487440", "STICK_DOWN@487729-487769", "A@488038",)),
     Stage("code2", "five lights: the second code", 493105,
-          [call("SpawnParticleAtJunction", 492226)],
-          press=("A@489236", "A@489535", "STICK_DOWN@489824-489864", "STICK_LEFT@490123-490163", "A@490432", "STICK_UP@490721-490761", "STICK_RIGHT@491020-491060", "A@491329", "STICK_DOWN@491618-491658", "STICK_LEFT@491917-491957", "A@492226",)),
+          [call("SpawnParticleAtJunction", 491623)],
+          press=("STICK_UP@488927-488967", "A@489236", "STICK_DOWN@489525-489565", "A@489834", "STICK_UP@490123-490163", "A@490432", "STICK_DOWN@490721-490761", "A@491030", "STICK_LEFT@491319-491359", "A@491628",)),
     Stage("code3", "six lights: the ship opens, Zig's thanks", 499604,
           [call("CompleteJournalEntryStep", 497311), call("StartConversationID", 497311), call("StopConversation", 497911)],
-          press=("STICK_UP@493115-493155", "STICK_RIGHT@493414-493454", "A@493723", "A@494022", "STICK_DOWN@494311-494351", "STICK_LEFT@494610-494650", "A@494919", "STICK_UP@495208-495248", "STICK_RIGHT@495507-495547", "A@495816", "STICK_DOWN@496105-496145", "STICK_LEFT@496404-496444", "A@496713", "STICK_UP@497002-497042", "A@497311", "A@497910", "A@498259", "A@498608", "A@498957", "STICK_DOWN@499016-499056", "STICK_RIGHT@499315-499355",)),
-    Stage("manuallabor", "the last radioactive spots: the swamp is safe, the quest ends", 503642,
-          [call("SetQuestLevel", 500842), call("EndQuest", 501742)],
-          press=("STICK_DOWN@499614-499654", "STICK_LEFT@499913-499953", "STICK_RIGHT@500212-500252", "STICK_DOWN@500511-500551", "STICK_RIGHT@500511-500551", "STICK_UP@500810-500850", "STICK_DOWN@501109-501149", "STICK_RIGHT@501408-501448", "STICK_RIGHT@501707-501747", "STICK_RIGHT@502006-502046", "A@502595", "A@502944",)),
+          press=("STICK_UP@494012-494052", "STICK_RIGHT@494311-494351", "A@494620", "STICK_DOWN@494909-494949", "A@495218", "STICK_UP@495507-495547", "A@495816", "STICK_DOWN@496105-496145", "A@496414", "STICK_LEFT@496703-496743", "A@497012", "STICK_UP@497301-497341", "A@497610", "A@497910", "A@498259", "A@498608",)),
+    Stage("manuallabor", "the last radioactive spots: the swamp is safe, the quest ends", 507042,
+          [call("SetQuestLevel", 505042), call("EndQuest", 505242)],
+          press=("STICK_DOWN@499560-499600", "STICK_RIGHT@499890-499930", "STICK_DOWN@500220-500260", "STICK_LEFT@500550-500590", "STICK_RIGHT@500880-500920", "STICK_DOWN@501210-501250", "STICK_RIGHT@501210-501250", "STICK_UP@501540-501580", "STICK_DOWN@501870-501910", "STICK_RIGHT@502200-502240", "STICK_RIGHT@502530-502570", "STICK_RIGHT@502860-502900", "STICK_LEFT@503190-503230", "STICK_DOWN@503520-503560", "STICK_DOWN@503850-503890", "STICK_LEFT@504180-504220", "STICK_DOWN@504510-504550", "STICK_RIGHT@504840-504880", "STICK_RIGHT@505170-505210", "A@505860", "A@506210",)),
     # Zig's transmitter: the pieces lie on junctions with a "Search" prompt (PathGetNodeText), found by A there. The
     # checkpoint patrols beyond the wreckage are close fights for the damaged monster: they were won by stepping onto
-    # the junction a moment later than at first try; the driver's policy 1 lost them.
+    # the junction a moment later than at first try; the driver's policy 1 lost them. Since #621
+    # policy 2 loses them as well: policy 3 wins the first, the numbered policy 345 (found by trying numbers) the second.
     Stage("transmitter", "back to Zig: find the transmitter pieces with his Metal Detector; the wreckage opens", 510063,
           [call("StartQuest", 508363), call("UnlockJunctionPath", 509363)],
-          press=("STICK_LEFT@504251-504291", "STICK_LEFT@504550-504590", "STICK_LEFT@504849-504889", "STICK_LEFT@505148-505188", "STICK_LEFT@505447-505487", "STICK_UP@505746-505786", "A@506055", "A@506454", "A@506803", "A@507152", "A@507501", "A@507850", "A@508199", "A@508647", "A@508946", "A@509295", "A@509644",),
+          press=("STICK_LEFT@502776-502816", "STICK_UP@503106-503146", "STICK_LEFT@503436-503476", "STICK_UP@503766-503806", "STICK_RIGHT@504096-504136", "STICK_LEFT@504426-504466", "STICK_LEFT@504756-504796", "STICK_LEFT@505086-505126", "STICK_DOWN@505416-505456", "STICK_UP@505746-505786", "A@506055", "A@506454", "A@506803", "A@507152", "A@507501", "A@507850", "A@508199", "A@508647", "A@508946", "A@509295", "A@509644",),
           pointer=("1212,594@508548",)),
-    Stage("wreck1", "past the wreckage: a checkpoint and its patrol, won", 519763,
-          [call("SaveCheckPoint", 511863), state("battle won", r"battle result: *victory", 514863)],
-          press=("STICK_UP@510072-510112", "STICK_UP@510371-510411", "STICK_UP@510670-510710", "STICK_DOWN@510969-511009", "STICK_UP@511268-511308", "STICK_UP@511657-511697", "A@516915", "A@517265", "A@518265", "A@518515", "STICK_UP@518915-519215", "SWING@518965-519865", "STICK_LEFT@519415-519565", "STICK_RIGHT@519615-519765",),
-          pointer=("1431,939@516715", "570,849@517215", "1395,786@518235", "1389,936@518415",),
-          driver=("d@512263-516463:2",)),
+    Stage("wreck1", "past the wreckage: a checkpoint and its patrol, won", 522763,
+          [call("SaveCheckPoint", 511563), state("battle won", r"battle result: *victory", 512863)],
+          press=("STICK_UP@510972-511012", "STICK_UP@511302-511342", "STICK_UP@511632-511672", "STICK_UP@511962-512002", "A@519915", "A@520265", "A@521265", "A@521515", "STICK_UP@521915-522215", "SWING@521965-522865", "STICK_LEFT@522415-522565", "STICK_RIGHT@522615-522765",),
+          pointer=("1431,939@519715", "570,849@520215", "1395,786@521235", "1389,936@521415",),
+          driver=("d@512263-519463:3",)),
     Stage("wreck2", "a second checkpoint and patrol, won", 530863,
-          [state("battle won", r"battle result: *victory", 528363)],
+          [state("battle won", r"battle result: *victory", 521363)],
           press=("A@520515",),
           pointer=("1350,855@520315",),
-          driver=("d@519863-530663:2",)),
-    Stage("wreckbug1", "the results; Bug Mashing on the map (left to run out)", 463397,
-          [call("StartChallenge", 458497), call("minigame_gameflow_control_failure_outro_entry", 461997)],
-          press=("A@456260", "A@456610", "A@457610", "A@457860", "STICK_UP@458260-458560", "SWING@458310-459210", "STICK_LEFT@458760-458910", "STICK_RIGHT@458960-459110", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530", "STICK_LEFT@463193-463233",),
+          driver=("d@519863-530663:345",)),
+    Stage("wreckbug1", "the results; Bug Mashing on the map, won", 463397,
+          [call("StartChallenge", 458497), call("minigame_gameflow_control_success_outro_entry", 461300)],
+          press=("A@456260", "A@456610", "A@457610", "A@457860", "STICK_UP@458260-458560", "SWING@458310-459210", "STICK_LEFT@458760-458910", "STICK_RIGHT@458960-459110", "A@460450", "A@460850", "A@462530", "STICK_LEFT@463193-463233",),
           pointer=("1431,939@456060", "570,849@456560", "1395,786@457580", "1389,936@457760", "1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
+          driver=("d@461208-462400",)),
     Stage("search2", "the junctions beyond walked; Bug Mashing again, won", 463013,
           [call("minigame_gameflow_control_success_outro_entry", 461013)],
-          press=("STICK_LEFT@456008-456048", "STICK_RIGHT@456307-456347", "STICK_LEFT@456606-456646", "STICK_DOWN@456905-456945", "STICK_DOWN@457204-457244", "STICK_DOWN@457503-457543", "STICK_DOWN@457802-457842", "STICK_UP@458101-458141", "STICK_UP@458400-458440", "STICK_UP@458699-458739", "STICK_UP@458998-459038", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          press=("STICK_LEFT@456008-456048", "STICK_RIGHT@456307-456347", "STICK_LEFT@456606-456646", "STICK_DOWN@456905-456945", "STICK_DOWN@457204-457244", "STICK_DOWN@457503-457543", "STICK_DOWN@457802-457842", "STICK_UP@458101-458141", "STICK_UP@458400-458440", "STICK_UP@458699-458739", "STICK_UP@458998-459038", "A@460450", "A@460850", "A@462530",),
           pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
-    Stage("search3", "more walking; another Bug Mashing runs out", 463009,
-          [call("minigame_gameflow_control_failure_outro_entry", 461709)],
-          press=("STICK_RIGHT@456389-456429", "STICK_DOWN@456688-456728", "STICK_UP@456987-457027", "STICK_RIGHT@457286-457326", "STICK_LEFT@457585-457625", "STICK_RIGHT@457884-457924", "STICK_LEFT@458183-458223", "STICK_LEFT@458482-458522", "STICK_LEFT@458781-458821", "STICK_RIGHT@459080-459120", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          driver=("d@461208-462400",)),
+    Stage("search3", "more walking; another Bug Mashing, won", 464909,
+          [call("minigame_gameflow_control_success_outro_entry", 463200)],
+          press=("STICK_RIGHT@456389-456429", "STICK_DOWN@456688-456728", "STICK_UP@456987-457027", "STICK_RIGHT@457286-457326", "STICK_LEFT@457585-457625", "STICK_RIGHT@457884-457924", "STICK_LEFT@458183-458223", "STICK_LEFT@458482-458522", "STICK_LEFT@458781-458821", "STICK_RIGHT@459080-459120", "A@462350", "A@462750", "A@464430",),
+          pointer=("1401,786@462300", "1401,930@462700", "1320,855@464390",),
+          driver=("d@463108-464300",)),
+    Stage("search4", "more walking; another Bug Mashing, won", 463070,
+          [call("minigame_gameflow_control_success_outro_entry", 461300)],
+          press=("STICK_DOWN@456454-456494", "STICK_UP@456753-456793", "STICK_UP@457052-457092", "STICK_LEFT@457351-457391", "STICK_RIGHT@457650-457690", "STICK_UP@457949-457989", "STICK_DOWN@458248-458288", "STICK_UP@458547-458587", "STICK_DOWN@458846-458886", "STICK_DOWN@459145-459185", "A@460450", "A@460850", "A@462530",),
           pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
-    Stage("search4", "more walking; another Bug Mashing runs out", 463070,
-          [call("minigame_gameflow_control_failure_outro_entry", 461470)],
-          press=("STICK_DOWN@456454-456494", "STICK_UP@456753-456793", "STICK_UP@457052-457092", "STICK_LEFT@457351-457391", "STICK_RIGHT@457650-457690", "STICK_UP@457949-457989", "STICK_DOWN@458248-458288", "STICK_UP@458547-458587", "STICK_DOWN@458846-458886", "STICK_DOWN@459145-459185", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
-          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
+          driver=("d@461208-462400",)),
     Stage("pieces", "A on the Search junctions: three transmitter pieces (1/3 to 3/3)", 466043,
-          [call("minigame_gameflow_control_success_outro_entry", 461543), call("AddJournalEntry", 464543), call("QuestCounterCleanUp", 464543)],
-          press=("STICK_DOWN@456266-456306", "STICK_UP@456565-456605", "STICK_DOWN@456864-456904", "STICK_DOWN@457163-457203", "A@457472", "A@457771", "A@458070", "STICK_DOWN@458359-458399", "STICK_UP@458658-458698", "STICK_UP@458957-458997", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530", "STICK_UP@463193-463233", "STICK_LEFT@463492-463532", "A@463801", "STICK_RIGHT@464190-464230", "STICK_DOWN@464489-464529", "STICK_RIGHT@464788-464828", "A@465097", "STICK_RIGHT@465486-465526", "STICK_LEFT@465785-465825",),
+          [call("minigame_gameflow_control_success_outro_entry", 461300), call("AddJournalEntry", 464543), call("QuestCounterCleanUp", 464543)],
+          press=("STICK_DOWN@456266-456306", "STICK_UP@456565-456605", "STICK_DOWN@456864-456904", "STICK_DOWN@457163-457203", "A@457472", "A@457771", "A@458070", "STICK_DOWN@458359-458399", "STICK_UP@458658-458698", "STICK_UP@458957-458997", "A@460450", "A@460850", "A@462530", "STICK_UP@463193-463233", "STICK_LEFT@463492-463532", "A@463801", "STICK_RIGHT@464190-464230", "STICK_DOWN@464489-464529", "STICK_RIGHT@464788-464828", "A@465097",),
           pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
-          path="playthrough_neverglades_bug_path.txt"),
-    Stage("zigtimer", "the pieces to Zig: two more, against the clock", 469443,
-          [call("StartQuestTimer", 469043)],
-          press=("STICK_LEFT@466084-466124", "STICK_DOWN@466383-466423", "STICK_DOWN@466682-466722", "STICK_DOWN@466981-467021", "A@467290", "A@467919", "A@468268", "A@468617", "A@468966", "A@469315",)),
+          driver=("d@461208-462400",)),
+    # Since #621 the talk waits: the moving challenge would stop the timed walk (90 frames sooner or later works too).
+    Stage("zigtimer", "the pieces to Zig: two more, against the clock", 474633,
+          [call("StartQuestTimer", 474233)],
+          press=("STICK_LEFT@465280-465320", "STICK_LEFT@465580-465620", "STICK_DOWN@465880-465920", "STICK_DOWN@466180-466220", "STICK_DOWN@466480-466520", "A@472480", "A@473109", "A@473458", "A@473807", "A@474156", "A@474505",)),
     # Which junctions hold the two pieces is random; the countdown (60 s, the way back included) leaves no time to try
     # all five Search junctions.
     Stage("countdown", "both pieces found on the Search junctions in time", 471443,
@@ -1132,6 +1150,11 @@ STAGES = [
 # moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
 # of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
 SHIFTS = [
+    ("transmitter", 3664),   # the spots left in `manuallabor` are more than in the first recording
+    ("countdown", 5190),   # the wait before the talk in `zigtimer`
+    ("search4", 1900),   # since #621 the Bug Mashing of `search3` comes later
+    ("wreck2", 3000),   # room for the longer fight of `wreck1` (since #621)
+    ("swampfight", 2800),   # since #621 the Bug Mashing of `swampbug3` comes 2800 frames later
     ("wreckbug1", 74866),   # wreckbug1: where the Bug Mashing starts
     ("search2", 7484),   # search2: where the Bug Mashing starts
     ("search3", 6804),   # search3: where the Bug Mashing starts
@@ -1143,9 +1166,11 @@ SHIFTS = [
     ("swampbug3", 6460),   # swampbug3: where the Bug Mashing starts
     ("bugmash5", 44492),   # bugmash5: where the Bug Mashing starts
     ("bugmash6", 13583),   # bugmash6: where the Bug Mashing starts
-    ("trace5", 23773),   # the fifth forcefield
+    ("trace5", 24895),   # the fifth forcefield (24888, 24895 and 24898 draw the recorded picture since #621)
     ("bugmash4", -389),  # the moving challenge arrives at 508552
     ("trace4", 9287),    # the fourth forcefield (9281, 9287 and 9291 draw the recorded picture since #621)
+    ("trace4b", 15174),   # the forcefield beside the junction (15167, 15169, 15174 and 15180 draw the recorded picture)
+    ("swpatrol2", -6589),  # since #621 the walk leaves right after trace4b (the moving challenge comes if it waits); this start wins the fight
     ("bugmash3", -470),  # this start frame lets the recorded swats win (since #621: -440, -470, -500, -560 do)
     ("trace3", 9447),    # the third forcefield (9442 and 9447 draw the recorded picture since #621)
     ("bugmash2", 572),   # the second Bug Mashing starts at 490000
@@ -1431,7 +1456,9 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
     if gpu:
         cmd += ["--gpu"]
     env = {k: v for k, v in os.environ.items() if not k.startswith("PORT_")}
-    env.update(PORT_SCRIPT_TRACE="1", PORT_STATE_LOG="1", MONSTERLAB_SAVE=os.path.join(OUT, "save"))
+    # PORT_PLAIN_PRELOAD: castle rooms preload from their plain files, as when the route was recorded. From the packed ones
+    # (#637) they are there a few frames sooner; the particles then draw other random numbers and every later patrol moves.
+    env.update(PORT_SCRIPT_TRACE="1", PORT_STATE_LOG="1", PORT_PLAIN_PRELOAD="1", MONSTERLAB_SAVE=os.path.join(OUT, "save"))
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, errors="replace")
     lines = queue.Queue(maxsize=10000)

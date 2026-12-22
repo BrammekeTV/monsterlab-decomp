@@ -5066,7 +5066,8 @@ void PreloadLevel(u32 a0) {
         // PC port: a mod that replaces the level's plain file wins over the disc's packed copy.
         char plainPath[0x50], modFile[0x208];
         snprintf(plainPath, sizeof(plainPath), "streams/%s", sir);
-        s32 size = PortModsFindFile(plainPath, modFile, sizeof(modFile), NULL) ? 0 : SirLoader_GetPackedFileSize(gSirLoader, name, (s32)hash);
+        // PORT_PLAIN_PRELOAD (tools/playthrough.py): always the plain file, the load times the scripted run was recorded with.
+        s32 size = PortModsFindFile(plainPath, modFile, sizeof(modFile), NULL) || getenv("PORT_PLAIN_PRELOAD") ? 0 : SirLoader_GetPackedFileSize(gSirLoader, name, (s32)hash);
         if (size == 0) {
             name = (u8*)sir;
             size = SirLoader_GetFileSize(gSirLoader, (const char*)name, hash);

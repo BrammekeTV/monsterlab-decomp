@@ -174,6 +174,8 @@ load messages, never from pictures.
 | bugmash3 | LEFT past the forcefield: Bug Mashing |
 | trace4 | the next forcefield: Electro-Trace |
 | bugmash4 | the moving challenge arrives by itself: Bug Mashing |
+| bugmash4b | since #621 it comes back at once: Bug Mashing, won by the Bug Mashing driver (below), as are bugmash5, bugmash6, swampbug2, swampbug3, wreckbug1, search2, search3, search4 and pieces |
+| trace4b | a short LEFT to the next forcefield: Electro-Trace |
 | swpatrol2 | UP to the character node, RIGHT: a patrol, won by the battle driver; results, Field Repair |
 | trace5 | the forcefield behind the patrol: Electro-Trace |
 | zigdome | Zig's thanks at the dome (`AddJournalEntry`), then LEFT, LEFT, UP to `map node -210920438` |
@@ -192,21 +194,21 @@ load messages, never from pictures.
 | swampback | back to the Neverglades through the Trouble-Scope |
 | zigmeet | Zig asks for his ship; Dr. Sonderbar calls |
 | leinad | a patrol, won |
-| swampbug1 | Bug Mashing on the map, won |
+| swampbug1 | the results and a Field Repair (since #621 the next patrol comes before a Bug Mashing) |
 | spinecracker | Spinecracker, won |
-| swampbug2 | Bug Mashing again, left to run out |
-| swampbug3 | radioactive junctions walked over; another Bug Mashing runs out |
+| swampbug2 | Bug Mashing, won |
+| swampbug3 | radioactive junctions walked over; another Bug Mashing, won |
 | swampfight | a checkpoint and its patrol, won |
 | zigship | Zig's crashed ship: crack the security codes |
 | code1 | the four lights repeated on the pads |
 | code2 | five lights |
 | code3 | six lights: the ship opens |
-| manuallabor | the swamp is safe; the quest ends |
+| manuallabor | the radioactive spots that are left, all over the swamp: it is safe, the quest ends |
 | transmitter | Zig lends the Metal Detector: find his transmitter pieces; the wreckage opens |
-| wreck1, wreck2 | two checkpoint patrols beyond the wreckage, won |
-| wreckbug1, search2..search4 | the junctions beyond walked, Bug Mashing on the way |
+| wreck1, wreck2 | two checkpoint patrols beyond the wreckage, close fights, won with the driver's policies 3 and 345 |
+| wreckbug1, search2..search4 | the junctions beyond walked, Bug Mashing on the way, won |
 | pieces | three pieces found on the Search junctions |
-| zigtimer, countdown, zigdone | two more against the clock; the quest ends |
+| zigtimer, countdown, zigdone | a wait that lets the moving challenge pass, then two more against the clock; the quest ends |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
@@ -220,8 +222,18 @@ and the energy is 2 or more, an attack with 4 or more, else a recharge (action k
 jaw before the arms). It writes the action and limb into the fighter's choice (+0x38 / +0x40) and sets the player owner's done flag
 (owner +4) the way the card UI does, so no stick or pointer input is needed (the UI picks its limb from where it was left,
 which a script can not see). It prints `[state] frame N: battle result: victory` (or `defeat`) when the battle is over, which the
-stage's marker waits for. `PORT_BATTLE_LOG=1` prints each round's numbers (the sides' action, limb, energy and limb hit points, our
+stage's marker waits for; the winner is the one the game itself recorded (`gBattle+0xA4C`, as its `IsCombatWon` reads it). `PORT_BATTLE_LOG=1` prints each round's numbers (the sides' action, limb, energy and limb hit points, our
 usable cards) and the driver's decision. Any change to the driver changes the rounds, so the frames of every later stage move.
+
+`FROM-TO:N` picks a policy: 1 (none given) as above, 2 blocks and saves energy, 3 attacks first when the energy allows, and 100 and up
+play policy 2 with some choices replaced, picked by N and the round. For a close fight that all of them lose, try numbers from
+a savestate just before it: the same number always plays the same fight.
+
+### The Bug Mashing driver
+
+The bugs walk at random, so recorded swats win only the round they were recorded in. In a `driver` window `PortBugMashDriver`
+(port_bugmash.cpp) reads the bugs' positions, points the hand at where the nearest one will be, swings the Nunchuk when the hand is
+there, and leaves bugs next to a curved target alone. `PORT_BUG_LOG=1` prints each landing.
 
 ### Shrub Shakedown
 
@@ -300,5 +312,9 @@ Stage("lab", "walk back to the castle", 23000,                  # key, text, dea
   `--pointer` entry (same position) at each frame a state was loaded, or the straight run walks differently.
 
 ## After a change of the random numbers
+
+How long a room takes to load counts too: the particles draw numbers every frame. #637 (castle rooms preloaded from their packed files, a few
+frames sooner) moved every patrol from `patrol` on. The playthrough therefore sets `PORT_PLAIN_PRELOAD=1`, which keeps the plain files
+the route was recorded with; the game itself always uses the packed ones, so the playthrough does not cover that path.
 
 Walks and patrols go with the run's random numbers. A change that shifts them (as #530 did: the controller no longer reports a low battery at random) is fixed stage by stage with `--from`: a later start (`SHIFTS`) dodges a patrol or draws the same Electro-Trace picture; the Robo-Evolver's smashes and the Hyper-Chopper's tilts are searched again; long walks are recorded step by step from savestates, with the battle driver on. The lights of Zig's ship (`code1`..`code3`) are drawn from the same numbers: read them from screenshots again and rewrite the pad walks.
