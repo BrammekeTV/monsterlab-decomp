@@ -64,7 +64,7 @@ void EventMgrFilterQueue(void* mgr, BOOL (*cb)(void**));                 // 0x80
 void EventMgrRestoreQueue(u8* mgr);                                       // 0x801B9DD0
 u8* FSMState_FindTransition(u8* node, s32 id);                               // 0x801BC1C0
 void AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                         // 0x801E4918
-void fn_801E5C3C(u8* obj, s32 a, f32 t);                         // 0x801E5C3C
+void SirLoader_Update(u8* obj, s32 a, f32 t);                         // 0x801E5C3C
 
 void PlayTimeStopwatch_Update(void);                                          // 0x801F0564
 void Movie_PumpPackets(void);                                          // 0x801F357C
@@ -338,7 +338,7 @@ void Game_FrameUpdate(void) {
         ReadFileOrReportDisc(buf);
     }
     AsyncFile_PumpQueue(gAsyncFileQueue, 0, gFrameTime);
-    fn_801E5C3C(gSirLoader, 0, gFrameTime);
+    SirLoader_Update(gSirLoader, 0, gFrameTime);
     Matchup_UpdateTimers();
     OptionsScreen_Update();
     u8* world = *(u8**)(gGame + 0xD614);

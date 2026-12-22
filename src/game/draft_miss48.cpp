@@ -17,7 +17,7 @@ void* EventPost(s32 id, void* sender);                      // 0x801F3918 (retur
 
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
 
-u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
+u8* EffectTable_SpawnByHash(u8* table, s32 key);                            // 0x801C3EA4
 void  EffectBeam_Start(u8* a);                                   // 0x801C5C60
 
 extern u8 gEffectTable[];
@@ -65,7 +65,7 @@ extern "C" {
 // Starts laser a1 (slot 0 or 1) on entity a0: posts event 0x27 (unless flagged 0x4000000), then
 // for player-type entities (state flag 0x40 uses the global slots gLaserLocators/1E0, flag 0x20
 // uses the slots in the entity at +0xC2C/+0xC34) stores the target word *a2 and lazily
-// creates the laser effect (fn_801C3EA4 with a3), then starts it (EffectBeam_Start).
+// creates the laser effect (EffectTable_SpawnByHash with a3), then starts it (EffectBeam_Start).
 void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
     u8* e = (u8*)a0;
     if (!(*(s32*)(*(u8**)(e + 0x4) + 0x20) & 0x04000000)) {
@@ -81,14 +81,14 @@ void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
         if (a1 >= 0 && a1 < 2) {
             s32 had = gLaserEffects[a1];
             gLaserLocators[a1] = *(s32*)(uintptr_t)a2;
-            if (had == 0) gLaserEffects[a1] = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
+            if (had == 0) gLaserEffects[a1] = (s32)(intptr_t)EffectTable_SpawnByHash(gEffectTable, (s32)a3);  // lint:ok
             EffectBeam_Start((u8*)gLaserEffects[a1]);
         }
     } else if (flags & 0x20) {
         if (a1 >= 0 && a1 < 2) {
             u8* slot = e + a1 * 4;
             *(s32*)(slot + 0xC2C) = *(s32*)(uintptr_t)a2;
-            if (*(s32*)(slot + 0xC34) == 0) *(s32*)(slot + 0xC34) = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
+            if (*(s32*)(slot + 0xC34) == 0) *(s32*)(slot + 0xC34) = (s32)(intptr_t)EffectTable_SpawnByHash(gEffectTable, (s32)a3);  // lint:ok
             EffectBeam_Start(*(u8**)(slot + 0xC34));
         }
     }

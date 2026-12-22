@@ -204,9 +204,9 @@ s32   Zone_IndexFromId(s32 zone);                                               
 
 void  AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);
 
-void  fn_801E5C3C(u8* obj, s32 a, f32 t);
+void  SirLoader_Update(u8* obj, s32 a, f32 t);
 
-BOOL  fn_801E5E24(u8* p);
+BOOL  SirLoader_IsBusy(u8* p);
 
 void  BoundsOfFourPoints(u8* p, Vec3* a, Vec3* b);                                // 0x801F1A48
 
@@ -1695,14 +1695,14 @@ void WorldReset(u8* self, s32 flag) {
                 if (pending != 0) busy = 1;
             }
         }
-        if (fn_801E5E24(gSirLoader) == 0) busy = 0;
+        if (SirLoader_IsBusy(gSirLoader) == 0) busy = 0;
         if (busy != 0) {
             if (first != 0) {
                 ZoneLog(gSirLoader, "World::Reset waiting...");
                 first = 0;
             }
             AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
-            fn_801E5C3C(gSirLoader, 1, 0.01f);
+            SirLoader_Update(gSirLoader, 1, 0.01f);
         }
     }
     if (first == 0) ZoneLog(gSirLoader, "World::Reset wait finished");

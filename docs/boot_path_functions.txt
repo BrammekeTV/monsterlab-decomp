@@ -565,7 +565,7 @@
 - RingEntry src/game/draft_miss122.cpp
 - RingPopTail src/game/draft_miss122.cpp
 0x800554DC fn_800554DC src/game/draft_miss122.cpp
-0x801E5C3C fn_801E5C3C src/game/draft_miss122.cpp
+0x801E5C3C SirLoader_Update src/game/draft_miss122.cpp
 0x80206B6C Save_ReportError src/game/draft_miss122.cpp
 0x8006A764 Prop_UpdateNode src/game/draft_miss123.cpp
 0x8005A244 Vec3CrossNormalized src/game/draft_miss131.cpp
@@ -1274,7 +1274,7 @@
 0x80188C2C VideoMode_Select src/game/draft_miss91.cpp
 0x80188D24 VideoMode_Init src/game/draft_miss91.cpp
 0x8018CE64 fn_8018CE64 src/game/draft_miss91.cpp
-0x801E5F48 fn_801E5F48 src/game/draft_miss91.cpp
+0x801E5F48 SirLoader_GetFileSize src/game/draft_miss91.cpp
 0x8014E090 DisplayList_End src/game/draft_miss92.cpp
 0x8014E198 DisplayList_Begin src/game/draft_miss92.cpp
 0x8014E2E4 DisplayList_DrainDeferred src/game/draft_miss92.cpp
@@ -1295,7 +1295,7 @@
 0x801EBAB8 NodePool_Grow src/game/draft_pz1d.cpp
 0x80198438 ScreenSet_Update src/game/draft_pz1e.cpp
 0x801B9FA4 EventMgrDispatchTo src/game/draft_pz1e.cpp
-0x801C3C2C fn_801C3C2C src/game/draft_pz1e.cpp
+0x801C3C2C EffectTable_Update src/game/draft_pz1e.cpp
 0x801CE7FC fn_801CE7FC src/game/draft_pz1e.cpp
 0x801D6E4C Camera_BuildMatrix src/game/draft_pz1e.cpp
 0x80199738 UIScreen_StartTransition src/game/draft_pz2a.cpp
@@ -1309,8 +1309,8 @@
 - QueueTakeSlot src/game/draft_pz2e.cpp
 0x801B5BD8 Entity_Reset src/game/draft_pz2e.cpp
 0x801BE44C TrailSystem_Update src/game/draft_pz2e.cpp
-0x801C3A64 fn_801C3A64 src/game/draft_pz2e.cpp
-0x801E4E20 fn_801E4E20 src/game/draft_pz2e.cpp
+0x801C3A64 EffectTable_Draw src/game/draft_pz2e.cpp
+0x801E4E20 AsyncFileQueue_PushType3 src/game/draft_pz2e.cpp
 0x801E4FE0 AsyncFile_QueueRead src/game/draft_pz2e.cpp
 0x801F33C8 fn_801F33C8 src/game/draft_pz2e.cpp
 0x801FBE68 TextureCopyJob_Step src/game/draft_pz2e.cpp
@@ -1341,7 +1341,7 @@
 0x801FF910 Audio_SetMasterVolume src/game/draft_pz4d.cpp
 0x801B95EC InputRebuildPadWords src/game/draft_pz5a.cpp
 0x8015E7C8 RendQueue_PushType4 src/game/draft_pz5b.cpp
-0x801DA91C fn_801DA91C src/game/draft_pz5b.cpp
+0x801DA91C RenderObjectWorld_AddObjectModels src/game/draft_pz5b.cpp
 0x801EBEFC LoadTextFile src/game/draft_pz5b.cpp
 0x801F00DC StringTable_ParseLineTags src/game/draft_pz5b.cpp
 0x801F020C StringTable_ReplaceButtonTags src/game/draft_pz5c.cpp

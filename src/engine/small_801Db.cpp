@@ -204,7 +204,7 @@ u8* RenderObjectWorld_Delete(u8* p, s32 del) {
 
 // 0x801DA9C8
 // If the object's pointer at +0x4C is set and other passes fn_801DA758, passes both to RenderObjectWorld_RemoveModel.
-void fn_801DA9C8(u8* obj, void* other) {
+void RenderObjectWorld_RemoveObjectModel(u8* obj, void* other) {
     if (*(void**)(obj + 0x4c) == NULL || other == NULL) return;
     if (fn_801DA758(other) == NULL) return;
     void* r = fn_801DA758(other);

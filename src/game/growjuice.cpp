@@ -104,7 +104,7 @@ extern f32 lbl_80346CB0[];       // f32 table indexed by Experiment_GetGrade
 extern "C" {
 void  fn_801C4B90(u8* obj, f32* hi, f32* lo, s32 a, s32 b, u32 color);  // 0x801C4B90
 
-void  fn_801C5CC0(u8* obj, f32* hi, f32* lo);                       // 0x801C5CC0
+void  EffectBeam_MoveEndpoints(u8* obj, f32* hi, f32* lo);                       // 0x801C5CC0
 
 void  EffectTable_FreeTrail(u8* tbl, void* handle);                           // 0x801C3E7C
 
@@ -1343,7 +1343,7 @@ void GrowJuiceProjectile_Update(u8* arg0, f32 farg0) {
     }
     u8* strip = *(u8**)(arg0 + 0x294);
     if (strip != NULL) {
-        fn_801C5CC0(strip, hi, lo);
+        EffectBeam_MoveEndpoints(strip, hi, lo);
     }
 }
 
@@ -1410,7 +1410,7 @@ void GrowJuiceProjectile_Launch(u8* arg0, u8* arg1, u8* arg2) {
 
 // 0x800ABA44
 // Releases the two box-shaped handles at +0x290 / +0x294: sends the box (centre +0x27C..,
-// half extents +0x298..) to the handle with fn_801C4B90 / fn_801C5CC0, and frees it.
+// half extents +0x298..) to the handle with fn_801C4B90 / EffectBeam_MoveEndpoints, and frees it.
 void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
     f32 hi[3], lo[3];
     if (*(u8**)(arg0 + 0x290) != NULL) {
@@ -1447,7 +1447,7 @@ void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
         lo[0] = *(f32*)(arg0 + 0x27C) - *(f32*)(arg0 + 0x298);
         lo[1] = *(f32*)(arg0 + 0x280) - *(f32*)(arg0 + 0x29C);
         lo[2] = *(f32*)(arg0 + 0x284) - *(f32*)(arg0 + 0x2A0);
-        fn_801C5CC0(*(u8**)(arg0 + 0x294), hi, lo);
+        EffectBeam_MoveEndpoints(*(u8**)(arg0 + 0x294), hi, lo);
         EffectTable_FreeBeam(gEffectTable, *(void**)(arg0 + 0x294));
         *(void**)(arg0 + 0x294) = NULL;
     }
@@ -2173,9 +2173,9 @@ void Quat_GetMatrixAxis(f32* out, u8* quat);         // 0x801455E0
 
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);  // 0x80146180
 
-u8* fn_801C3DB8(u8* table, u32 key);          // 0x801C3DB8
+u8* EffectTable_FindDef(u8* table, u32 key);          // 0x801C3DB8
 
-void* fn_801C3F6C(u8* table, u8* entry);      // 0x801C3F6C
+void* EffectTable_Spawn(u8* table, u8* entry);      // 0x801C3F6C
 
 void EffectTrail_Restart(u8* obj);                    // 0x801C42A8
 
@@ -2311,12 +2311,12 @@ void GrowJuiceProjectile_SetupSweepBox(u8* arg0, u32 arg1) {
     *(f32*)(arg0 + 0x29C) = ny * half;
     *(f32*)(arg0 + 0x2A0) = nz * half;
 
-    u8* entry = fn_801C3DB8(gEffectTable, arg1);
+    u8* entry = EffectTable_FindDef(gEffectTable, arg1);
     if (entry == NULL) return;
     if (*(s32*)(entry + 0x4C) != 0) {
-        *(void**)(arg0 + 0x294) = fn_801C3F6C(gEffectTable, entry);
+        *(void**)(arg0 + 0x294) = EffectTable_Spawn(gEffectTable, entry);
     } else {
-        *(void**)(arg0 + 0x290) = fn_801C3F6C(gEffectTable, entry);
+        *(void**)(arg0 + 0x290) = EffectTable_Spawn(gEffectTable, entry);
     }
     u8* shape = *(u8**)(arg0 + 0x290);
     if (shape != NULL) {
@@ -2520,7 +2520,7 @@ extern "C" void fn_800B1F88(u8* a3) {
 extern "C" {
 // Looks up key in the sorted table (flag at +0x20 set) or scans it linearly; returns the entry or NULL.
 // 0x801C3DB8
-u8* fn_801C3DB8(u8* arg0, u32 arg1) {
+u8* EffectTable_FindDef(u8* arg0, u32 arg1) {
     u8* base = *(u8**)(arg0 + 0x1C);
     if (*(u8*)(arg0 + 0x20) != 0) {
         s32 lo = -1;
@@ -2551,8 +2551,8 @@ u8* fn_801C3DB8(u8* arg0, u32 arg1) {
 // 0x801C3EA4
 // Looks up the entry whose first word equals `key` in a table of 0x80-byte entries
 // (count at +0x18, base at +0x1C; binary search if the byte at +0x20 is set, else linear),
-// then tail-calls fn_801C3F6C(table, entry) (entry is NULL when not found).
-u8* fn_801C3EA4(u8* table, s32 key) {
+// then tail-calls EffectTable_Spawn(table, entry) (entry is NULL when not found).
+u8* EffectTable_SpawnByHash(u8* table, s32 key) {
     u32 k = (u32)key;
     u8* entry;
     if (*(u8*)(table + 0x20) != 0) {
@@ -2578,13 +2578,13 @@ u8* fn_801C3EA4(u8* table, s32 key) {
             }
         }
     }
-    return (u8*)fn_801C3F6C(table, entry);
+    return (u8*)EffectTable_Spawn(table, entry);
 }
 
 // 0x801C3F6C
 // Spawns an effect node for def: optionally randomizes the def's colour (+4) with a random unit vector,
 // then allocates from the pool at +0x7C (or +0x78 for plain nodes) and initialises flags.
-void* fn_801C3F6C(u8* self, u8* def) {
+void* EffectTable_Spawn(u8* self, u8* def) {
     void* result = 0;
     if (def == 0) return 0;
     if (lbl_805FB6F8 != 0) {

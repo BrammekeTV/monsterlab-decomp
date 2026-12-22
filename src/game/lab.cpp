@@ -9400,7 +9400,7 @@ s32 PartsBook_FindRecordIndex(s32 a, s32 b, s32 c) {
 // 0x801E6040
 // Copies up to 0x38 bytes of name into a stack buffer, hashes it with Crc32CaseFolded and returns
 // the value at +0x10 of the table entry whose key matches arg2 and whose hash at +0xC matches.
-s32 fn_801E6040(u8* arg0, u8* name, s32 key) {
+s32 SirLoader_GetPackedFileSize(u8* arg0, u8* name, s32 key) {
     u8 buf[0x40];
     u8* tbl;
     u8* base;

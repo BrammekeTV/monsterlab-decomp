@@ -202,9 +202,9 @@ void  fn_80133840(u8* world, s32 zone);                                // 0x8013
 
 u32   Zone_GetMemoryBudget(s32 n);                                              // 0x801D3A84
 
-s32   fn_801E5F48(u8* pool, const char* name, u32 hash);               // 0x801E5F48
+s32   SirLoader_GetFileSize(u8* pool, const char* name, u32 hash);               // 0x801E5F48
 
-s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E6040
+s32   SirLoader_GetPackedFileSize(u8* pool, u8* name, s32 hash);                       // 0x801E6040
 
 s32   SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
 
@@ -5062,10 +5062,10 @@ void PreloadLevel(u32 a0) {
             hash = 0x1E0;
         }
         u8* name = (u8*)sirc;
-        s32 size = fn_801E6040(gSirLoader, name, (s32)hash);
+        s32 size = SirLoader_GetPackedFileSize(gSirLoader, name, (s32)hash);
         if (size == 0) {
             name = (u8*)sir;
-            size = fn_801E5F48(gSirLoader, (const char*)name, hash);
+            size = SirLoader_GetFileSize(gSirLoader, (const char*)name, hash);
         }
         u32 need = ((u32)size + 0x1F) & 0xFFFFFFE0u;
         if (budget < need) continue;
@@ -5107,7 +5107,7 @@ u8* SharedTexture_FindOrRegister(char* arg0, s32 arg1) {
     char buf[0x80];
     u32 hash = StringHash(arg0);
     SysSprintf(buf, gSirNameFormat, gStrSharedTexture);
-    s32 found = fn_801E5F48(gSirLoader, buf, hash);
+    s32 found = SirLoader_GetFileSize(gSirLoader, buf, hash);
     char* name = Path_GetFileName(arg0);
     u8* tex = TextureCache_FindByName(name);
     if (tex != NULL) {

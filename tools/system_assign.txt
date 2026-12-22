@@ -203,7 +203,7 @@ GameEntity_Activate f_entity
 fn_801ACB98 f_entity
 FollowWaypointPath f_entity
 fn_801D949C f_entity
-fn_801DA91C f_entity
+RenderObjectWorld_AddObjectModels f_entity
 PlayLoopingSoundFX f_entity
 PlayLoopingSoundFXWithEffect f_entity
 StopLoopingSoundFX f_entity
@@ -241,12 +241,12 @@ fn_801FA0A8 f_gesture
 fn_801F6B78 f_gesturetest
 fn_801F9164 f_gesturetest
 fn_800B1F80 f_growjuice
-fn_801C3F6C f_growjuice
-fn_801C3DB8 f_growjuice
+EffectTable_Spawn f_growjuice
+EffectTable_FindDef f_growjuice
 fn_800AA68C f_growjuice
 fn_800B1A20 f_growjuice
 fn_800B1F88 f_growjuice
-fn_801C3EA4 f_growjuice
+EffectTable_SpawnByHash f_growjuice
 RendQueue_PushType4 f_homemenu
 fn_8015D578 f_homemenu
 PlayTimeStopwatch_Toggle f_homemenu
@@ -275,7 +275,7 @@ fn_801E27D0 f_memory
 AsyncFile_InitPools f_memory
 fn_801EE1F8 f_memory
 fn_8017385C f_model
-fn_801DAA74 f_model
+RenderObjectWorld_RemoveObjectLight f_model
 fn_801F5E44 f_movie
 fn_801F5E48 f_movie
 fn_801F5E4C f_movie
@@ -306,7 +306,7 @@ fn_800C10D0 f_mysticbrew
 fn_800C121C f_mysticbrew
 fn_800C124C f_mysticbrew
 fn_8010A374 f_netplay
-fn_801E5F48 f_netplay
+SirLoader_GetFileSize f_netplay
 IsGameFlowQuiting f_netplay
 fn_8004947C f_netplay
 Game_RegisterHandle f_netplay
@@ -714,7 +714,7 @@ fn_801E28E0 session
 fn_801D7728 session
 fn_801CD6A8 session
 fn_801CAD70 session
-fn_801C3A64 session
+EffectTable_Draw session
 fn_801620BC session
 fn_801CA7B0 session
 fn_8014C8F0 session
@@ -729,8 +729,8 @@ fn_801C5444 session
 fn_8012AAD8 session
 fn_8014B428 session
 fn_8010FA48 session
-fn_801C4338 session
-fn_801C5B0C session
+TrailEffect_Draw session
+EffectBeam_Draw session
 fn_80139684 session
 fn_8016CA24 session
 fn_8016C28C session

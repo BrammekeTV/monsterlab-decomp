@@ -612,7 +612,7 @@ static void PartSelectFeedback(u32 partEvent) {
 }
 
 extern "C" {
-// Queue slot allocation shared by fn_801E4E20 / AsyncFile_QueueRead: pops the previous slot of the ring
+// Queue slot allocation shared by AsyncFileQueue_PushType3 / AsyncFile_QueueRead: pops the previous slot of the ring
 // (head +0x10, tail +0x14, capacity +0x18, slots of 0x28 bytes at the pointer +0x1C), or NULL
 // when the ring is full.
 static u8* QueueTakeSlot(void) {
@@ -2327,7 +2327,7 @@ s32 HudEvalTrigger(u32* cond, u8* hud, s32 a) {
 
 // 0x801E4E20
 // Queues a kind-3 entry (value arg1 at +0xC) in the ring at gAsyncFileQueue and returns its handle.
-s32 fn_801E4E20(u8* arg0, s32 arg1) {
+s32 AsyncFileQueue_PushType3(u8* arg0, s32 arg1) {
     u8* taken = QueueTakeSlot();
     u32 handle = QueueMakeHandle(taken);
     u8* slot = QueueFindSlot(arg0, handle);
@@ -2426,7 +2426,7 @@ void SirLoaderShutdown(u8* a0) {
     *(void**)(a0 + 0x7B4) = NULL;
     for (s32 i = 0; i < *(s32*)(a0 + 0x7AC); i++) {
         if (*(s32*)(*(u8**)(a0 + 0x7A8) + i * 4) != 0) {
-            sp8 = fn_801E4E20(gAsyncFileQueue, *(s32*)(*(u8**)(a0 + 0x7A8) + i * 4));  // lwzx r4: the entry just tested
+            sp8 = AsyncFileQueue_PushType3(gAsyncFileQueue, *(s32*)(*(u8**)(a0 + 0x7A8) + i * 4));  // lwzx r4: the entry just tested
             AsyncFile_DrainFinished(gAsyncFileQueue, &sp8);
         }
     }
@@ -2439,7 +2439,7 @@ void SirLoaderShutdown(u8* a0) {
 // 0x801E5C3C
 // Pops finished entries off the id pool's ring buffer (tail first); when the first unfinished
 // entry accepts the update it is cleared and one more slot is popped from the global pool.
-void fn_801E5C3C(u8* pool, s32 flag, f32 t) {
+void SirLoader_Update(u8* pool, s32 flag, f32 t) {
     s32 empty = 1;
     s32 head = *(s32*)(pool + 0x10);
     if (head >= 0 && *(s32*)(pool + 0x14) >= 0) empty = 0;

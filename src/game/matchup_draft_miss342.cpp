@@ -26,7 +26,7 @@ void   LabReleasePart(u8* inv, PartInstance* p);
 int    SysSprintf(char* buf, const char* fmt, ...);
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);
 s32    ScriptTableFindIndex(void* p);                                   // 0x801DC9B0
-s32    LabBooks_801E5F48(u8* pool, const char* name, u32 hash);
+s32    SirLoader_GetFileSize(u8* pool, const char* name, u32 hash);
 void NetErrorManagerReset(void);                              // 0x801F2EE4
 void   Movie_SetCurrentTarget(u8* p);                                     // 0x801F5414
 void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270

@@ -283,7 +283,7 @@ void   fn_801D949C(u8* p);                             // 0x801D949C
 
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
 
-void   fn_801DA91C(u8* slot, u8* obj);                          // 0x801DA91C
+void   RenderObjectWorld_AddObjectModels(u8* slot, u8* obj);                          // 0x801DA91C
 
 void   AttachedEffects_Update(u8* a, u8* b);                               // 0x801EC080
 }
@@ -1055,7 +1055,7 @@ void Entity_Teardown(u8* arg0) {
 
 // 0x801B468C
 // Activates a UI object: when the zone data of its entity (+4) is loaded it queues the zone slot
-// (fn_801DA91C), then clears/sets the entity state flags (+0x20), runs AttachedEffects_Update and fires the
+// (RenderObjectWorld_AddObjectModels), then clears/sets the entity state flags (+0x20), runs AttachedEffects_Update and fires the
 // two trigger actions (+0x34, and the one inside the object at +0x9C) when arg1 is 0.
 void Entity_Activate(u8* self, s32 arg1) {
     u8* t = (*(u8* (**)(u8*))(*(u8**)self + 0xC))(self);
@@ -1066,7 +1066,7 @@ void Entity_Activate(u8* self, s32 arg1) {
             ZoneIsLoaded(gWorldState, *(u16*)(*(u8**)(self + 4) + 0x32))) {
             u8* slot = *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0) + *(u16*)(*(u8**)(self + 4) + 0x30) * 4);
             if (slot == NULL) return;
-            fn_801DA91C(slot, t);
+            RenderObjectWorld_AddObjectModels(slot, t);
         } else {
             s32 lo = *(s32*)(GetGlobalSettings() + 0x68) + 1;
             s32 z2 = *(u16*)(*(u8**)(self + 4) + 0x30);
@@ -1087,11 +1087,11 @@ void Entity_Activate(u8* self, s32 arg1) {
             if (zoned) {
                 u8* slot = *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0) + 4);
                 if (slot == NULL) return;
-                fn_801DA91C(slot, t);
+                RenderObjectWorld_AddObjectModels(slot, t);
             } else if (!(*(u32*)(*(u8**)(self + 4) + 0x20) & 0x04000000)) {
                 u8* slot = **(u8***)(*(u8**)gWorldState + 0x1B0);
                 if (slot == NULL) return;
-                fn_801DA91C(slot, t);
+                RenderObjectWorld_AddObjectModels(slot, t);
             }
         }
     }
@@ -2017,7 +2017,7 @@ extern "C" {
 // 0x801DA91C
 // For a model-like obj (type at +4 == 3) with slot+0x4C set, calls RenderObjectWorld_AddModel(slot+0x4C, item)
 // for every item 0..fn_801DA780(obj)-1.
-void fn_801DA91C(u8* slot, u8* obj) {
+void RenderObjectWorld_AddObjectModels(u8* slot, u8* obj) {
     if (*(s32*)(obj + 0x4) == 3 && *(s32*)(slot + 0x4C) != 0 && obj != NULL && fn_801DA780(obj) > 0) {
         for (s32 i = 0; i < fn_801DA780(obj); i++) {
             u8* item = fn_801DA788(obj, i);

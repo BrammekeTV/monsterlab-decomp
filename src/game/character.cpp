@@ -352,7 +352,7 @@ void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B5
 
 void  fn_801B6F34(u8* p);                                             // 0x801B6F34
 
-u8*   fn_801C3EA4(u8* table, s32 key);                                // 0x801C3EA4
+u8*   EffectTable_SpawnByHash(u8* table, s32 key);                                // 0x801C3EA4
 
 void  EffectTrail_Restart(u8* obj);                                           // 0x801C42A8
 
@@ -2003,13 +2003,13 @@ void CharacterBase_Update(u8* c, f32 dt) {
                         (u32)(intptr_t)fn_80053BF0(**(u8***)(c + 0xA4)) == 0xF9561854u) {
                         s32 key = *(s32*)(c + 0x82C);
                         if (key != 0) {
-                            *slot = fn_801C3EA4(gEffectTable, key);
+                            *slot = EffectTable_SpawnByHash(gEffectTable, key);
                         } else {
-                            *slot = fn_801C3EA4(gEffectTable, *(s32*)(def + i * 0x14 + 0xD4));
+                            *slot = EffectTable_SpawnByHash(gEffectTable, *(s32*)(def + i * 0x14 + 0xD4));
                         }
                     }
                 } else if (speedSq > 169.0f) {
-                    *slot = fn_801C3EA4(gEffectTable, (s32)0x9AE3C66Cu);
+                    *slot = EffectTable_SpawnByHash(gEffectTable, (s32)0x9AE3C66Cu);
                 }
                 if (*slot != NULL) EffectTrail_Restart(*slot);
             }

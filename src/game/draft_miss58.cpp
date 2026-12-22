@@ -199,7 +199,7 @@ void fn_801458B0(f32* arg0, f32* arg1, f32* arg2) {
 // 0x801C5CC0
 // Moves a tracked pair of points to new positions (arg1, arg2), keeping the previous ones at
 // +0x44/+0x5C; under slow motion (time scale < 1) the previous points are extrapolated back.
-void fn_801C5CC0(u8* arg0, f32* arg1, f32* arg2) {
+void EffectBeam_MoveEndpoints(u8* arg0, f32* arg1, f32* arg2) {
     s32 nearZero = 0;
     u8* src = *(u8**)arg0;
     *(f32*)(arg0 + 0x38) = *(f32*)(src + 0x38);

@@ -10,8 +10,8 @@ extern u32  gInvalidRequestHandle;                       // 0x805F9690 (-1: the 
 }
 
 // The three helpers below are inlined in every queue function of the original (the same code is in
-// draft_pz2e.cpp for fn_801E4E20 and its neighbours).
-// Queue slot allocation shared by fn_801E4E20 / AsyncFile_QueueRead: pops the previous slot of the ring
+// draft_pz2e.cpp for AsyncFileQueue_PushType3 and its neighbours).
+// Queue slot allocation shared by AsyncFileQueue_PushType3 / AsyncFile_QueueRead: pops the previous slot of the ring
 // (head +0x10, tail +0x14, capacity +0x18, slots of 0x28 bytes at the pointer +0x1C), or NULL
 // when the ring is full.
 static u8* QueueTakeSlot(void) {

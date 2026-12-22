@@ -31,8 +31,8 @@ void Projectile_UpdateNode(u8* arg0, f32 dt);                                   
 void     __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b, s32 c);    // 0x8032F1E8
 void     fn_80062C7C(void);                                                     // 0x80062C7C
 void     fn_801B6ACC(u8* obj, s32 value);                                       // 0x801B6ACC
-void     fn_801DAA40(u8* a, u8* b);                                              // 0x801DAA40
-void     fn_801DAA74(u8* a, u8* b);                                              // 0x801DAA74
+void     RenderObjectWorld_AddObjectLight(u8* a, u8* b);                                              // 0x801DAA40
+void     RenderObjectWorld_RemoveObjectLight(u8* a, u8* b);                                              // 0x801DAA74
 void     operator_delete(void* p);                                               // 0x801D426C
 void     Entity_HandleEvent(u8* obj, u8* event);                                       // 0x801B5D94
 void     EntityGroups_Free(void* p);                                                   // 0x801B1668
@@ -299,7 +299,7 @@ void ZoneEntity_Activate(u8* obj) {
         u16 zone = *(u16*)(node + 0x30);
         u8* loaded = zone == 0xFFFF ? *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0))
                                     : *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0) + zone * 4);
-        if (loaded != NULL) fn_801DAA40(loaded, attach);
+        if (loaded != NULL) RenderObjectWorld_AddObjectLight(loaded, attach);
     }
     node = *(u8**)(obj + 4);
     *(u32*)(node + 0x20) &= ~0x20500u;
@@ -329,7 +329,7 @@ void ZoneEntity_Deactivate(u8* obj) {
         u16 zone = *(u16*)(node + 0x30);
         u8* loaded = zone == 0xFFFF ? *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0))
                                     : *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0) + zone * 4);
-        if (loaded != NULL) fn_801DAA74(loaded, attach);
+        if (loaded != NULL) RenderObjectWorld_RemoveObjectLight(loaded, attach);
     }
 }
 

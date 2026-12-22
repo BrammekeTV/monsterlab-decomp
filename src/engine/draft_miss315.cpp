@@ -20,7 +20,7 @@ void* MemAllocCounted(s32 n);                                       // 0x801D40E
 
 u8*   AsyncFile_AllocRecord(u8* pool);                                    // 0x801E4B98
 s32   AsyncFile_QueueOpen(u8* pool, u8* rec, const char* name, const char* mode); // 0x801E4BE4
-s32   fn_801E4E20(u8* pool, void* rec);                         // 0x801E4E20
+s32   AsyncFileQueue_PushType3(u8* pool, void* rec);                         // 0x801E4E20
 s32   AsyncFile_QueueRead(u8* pool, void* rec, u8* buf, u32 size, s32 b); // 0x801E4FE0
 void  AsyncFile_DrainFinished(u8* pool, s32* handle);                       // 0x801E5220
 
@@ -67,7 +67,7 @@ void SirLoader_Startup(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4)
     u8* rec = AsyncFile_AllocRecord(gAsyncFileQueue);
     AsyncFile_QueueOpen(gAsyncFileQueue, rec, arg1, "r");
     AsyncFile_QueueRead(gAsyncFileQueue, rec, arg2, arg4, 0);
-    handle = fn_801E4E20(gAsyncFileQueue, rec);
+    handle = AsyncFileQueue_PushType3(gAsyncFileQueue, rec);
     AsyncFile_DrainFinished(gAsyncFileQueue, &handle);
 
     s32 n1 = *(s32*)(arg2 + 0x8);

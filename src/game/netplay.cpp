@@ -109,7 +109,7 @@ extern void*        gScreenSets;                 // 0x805FB654
 
 extern void*        gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
 
-extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by fn_801E5E24)
+extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by SirLoader_IsBusy)
 
 extern s32          gCurrentScreenHash;                // 0x805F90D8
 
@@ -146,9 +146,9 @@ void*  MemAllocCounted(s32 n);                                       // 0x801D40
 
 void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                       // 0x801E4918
 
-void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
+void   SirLoader_Update(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
 
-BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
+BOOL   SirLoader_IsBusy(u8* p);                                       // 0x801E5E24
 
 u8*    AudioListeners_Reset(u8* v);                                     // 0x80209814
 }
@@ -683,12 +683,12 @@ s32 AcquireZoneSlot(u8* world) {
     s32 free2 = -1;
     s32 free3 = -1;
     BOOL first = TRUE;
-    while (fn_801E5E24(gSirLoader)) {
+    while (SirLoader_IsBusy(gSirLoader)) {
         if (first) {
             ZoneLog(gSirLoader, "lock_available_zone_slot waiting...");
             first = FALSE;
         }
-        fn_801E5C3C(gSirLoader, 1, 0.01f);
+        SirLoader_Update(gSirLoader, 1, 0.01f);
         AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
     }
     if (!first) ZoneLog(gSirLoader, "lock_available_zone_slot wait finished");
@@ -3301,7 +3301,7 @@ void Lightning_DisplaceBolt(u8* obj, s32 lo, s32 hi, f32 scale) {
 // 0x801E5F48
 // Looks up a named entry: hashes the first 0x37 chars of name, then scans the 0x18-byte entries of the
 // table at obj+0x7B4 (base at +0, count at +4) for one whose key matches and whose hash matches. Returns its value at +8.
-s32 fn_801E5F48(u8* obj, const char* name, u32 key) {
+s32 SirLoader_GetFileSize(u8* obj, const char* name, u32 key) {
     char buf[0x38];
     const char* src = name;
     u32 n = 0;

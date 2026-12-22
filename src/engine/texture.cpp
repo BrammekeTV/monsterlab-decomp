@@ -92,7 +92,7 @@ u8*    ChunkReader_ReadTexture(u8* obj, s32 a, const char* name);               
 
 char*  Path_GetFileName(char* s);                                                                    // 0x801D8ADC
 
-s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
+s32    SirLoader_GetFileSize(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
 
 extern u8          gSirLoader[];                // 0x8048A8F0
 
@@ -330,7 +330,7 @@ void* TextureLoadShared(const char* name) {
 
     u32 hash = StringHash(name);
     SysSprintf(path1, gSirNameFormat, gStrSharedTexture);
-    s32 id = fn_801E5F48(gSirLoader, path1, hash);
+    s32 id = SirLoader_GetFileSize(gSirLoader, path1, hash);
     char* shortName = Path_GetFileName((char*)name);
     u8* tex = TextureCache_FindByName(shortName);
     if (tex != NULL) {
