@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern "C" u8*  fn_801EF894(u8*);
-extern "C" void fn_801EE2C4(u8*);
+extern "C" void BumpPool_Free(u8*);
 
 extern u8 gFriendCodeDashedText[];
 extern u8 lbl_803F2890[];
@@ -21,7 +21,7 @@ extern u8 gBumpPoolBlock[];
 
 // Data table addresses.
 // 0x8013A010
-extern "C" u8* fn_8013A010(void) { return gFriendCodeDashedText; }
+extern "C" u8* FriendCode_GetDashedText(void) { return gFriendCodeDashedText; }
 
 // 0x80142ED4
 extern "C" u8* fn_80142ED4(void) { return lbl_803F2890; }
@@ -49,4 +49,4 @@ extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
 extern "C" u8* fn_80208CDC(void) { return fn_801EF894(lbl_80556AE0); }
 
 // 0x801EFA18
-extern "C" void fn_801EFA18(void* a3) { fn_801EE2C4(gBumpPoolBlock); }
+extern "C" void BumpPool_Shutdown(void* a3) { BumpPool_Free(gBumpPoolBlock); }

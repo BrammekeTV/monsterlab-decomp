@@ -543,7 +543,7 @@ s32 SaveSetupBanner(void);                                       // 0x800118C4
 }
 
 extern "C" {
-void fn_80142870(s32 a3);                  // 0x80142870
+void SysExit_SetEnabled(s32 a3);                  // 0x80142870
 
 s32 SaveManager_CheckBannerFile(void);                     // 0x80206DA4
 
@@ -1004,7 +1004,7 @@ void SaveManager_SaveData(void) {
     alignas(32) u8 save[0x31C0];
     if (gSaveErrorFlag != 0) return;
     u8* slots = save + 0xB98;
-    fn_80142870(0);
+    SysExit_SetEnabled(0);
     __construct_array((u8*)slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void*, s32))((void (*)(void))SaveSnapshot_Delete), 0x988, 4);
     if (SaveFileExists(gSaveDirString, gSaveDirString) != 0) SaveGameRead("save", save, 0x31C0);
     s32 complete = *(s32*)(gSaveSystem + 0x924);
@@ -1017,7 +1017,7 @@ void SaveManager_SaveData(void) {
     }
     PortModGrantSaved();   // PC port: record the mod parts this save holds
     gSaveContinueSlot = gSaveCurrentSlot;
-    fn_80142870(1);
+    SysExit_SetEnabled(1);
     __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
 }
 
@@ -2597,7 +2597,7 @@ void SaveManager_LoadData(void) {
     u8 buf[0x31C0];
     s32 t;
     if (gSaveErrorFlag != 0) return;
-    fn_80142870(0);
+    SysExit_SetEnabled(0);
     __construct_array(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
     SaveGameRead(lbl_805F8FD8, buf, 0x31C0);
     SaveRestoreFromSnapshot(buf + 0xB98 + gSaveCurrentSlot * 0x988);
@@ -2607,7 +2607,7 @@ void SaveManager_LoadData(void) {
         *(s32*)(gGame + 0xD5F0) = t;
         ConversationHud_Tick(gGame + 0xD5F0);
     }
-    fn_80142870(1);
+    SysExit_SetEnabled(1);
     __destroy_arr(buf + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
 }
 

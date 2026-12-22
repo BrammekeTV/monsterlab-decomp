@@ -29,7 +29,7 @@ void CreaturesBook_UpdateMonsterImage(u8* p);                  // 0x80117430
 s32  CreaturesBook_MonstersInInventory(void);                   // 0x80117948 (takes no arguments in the leaf body)
 s32  fn_801179C0(u8* p);                  // 0x801179C0
 void CreaturesBook_AdjustPositionForLegs(u8* p);                  // 0x801179C8
-s32  fn_80117ABC(u8* p);                  // 0x80117ABC
+s32  CreaturesBook_GetSelectedIndex(u8* p);                  // 0x80117ABC
 }
 
 extern "C" {
@@ -218,10 +218,10 @@ void Creatures_AdjustPositionForLegs(void) {
 
 // 0x801138F8
 // Lab books section check forwarded to the creatures sub-object's helper (0x80117ABC).
-s32 fn_801138F8(void) {
+s32 Creatures_GetSelectedIndex(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return 0;
-    return fn_80117ABC(obj);
+    return CreaturesBook_GetSelectedIndex(obj);
 }
 
 }

@@ -867,7 +867,7 @@ void WaterFx_StepHeightField(u8* arg0) {
 }
 
 // 0x801C85E0
-extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
+extern "C" void ParticleEffectMgr_DetachItem(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
 
 extern "C" {
 // 0x801C9178
@@ -911,7 +911,7 @@ void fn_801C9178(u8* obj, u8* list) {
 // by how far the emitter moved against def+0x1E0, clamps it to 100 and the def cap (+0x1AC), spawns
 // that many particles with ParticleEffect_SpawnAlongSegment and latches the current position/direction as the previous.
 // arg1 (owner / fxMgr) is forwarded to ParticleEffect_SpawnAlongSegment; farg0 (dt) is unused.
-void fn_801C9260(u8* arg0, u8* arg1, f32 farg0) {
+void ParticleEmitter_SpawnParticles(u8* arg0, u8* arg1, f32 farg0) {
     u32 flags = *(u32*)arg0;
     if (flags & 4) return;
     f32 t = *(f32*)(arg0 + 0x4);

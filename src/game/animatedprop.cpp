@@ -13,7 +13,7 @@ f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                               // 0x801B7198
 
-s32    fn_801ED538(u8* a3);                                          // 0x801ED538
+s32    NodeRef_GetHandle(u8* a3);                                          // 0x801ED538
 
 u8*    NodeRef_GetZoneObject(u32 a0);                                          // 0x801ED6E4
 
@@ -50,7 +50,7 @@ static u8* FindAnimatedPropByProp(u32 prop) {
         for (s32 i = 0; i < *(u8*)(res + 0xAC); i++) {
             u8* obj = *(u8**)(*(u8**)(res + 0xA8) + i * 4);
             if (*(s32*)(obj + 0x8) == 0xF) {
-                s32 h = fn_801ED538(obj + 0x58);
+                s32 h = NodeRef_GetHandle(obj + 0x58);
                 if (EntityHandle_Resolve(&h, 0) == (void*)(uintptr_t)prop) return obj;
             }
         }
@@ -63,7 +63,7 @@ static u8* FindAnimatedPropByProp(u32 prop) {
 // influences are set to 2*t and 2*(1-t).
 static void UpdateInfluenceBlend(u8* p) {
     if (*(u8**)(p + 0x78) == NULL) return;
-    s32 h = fn_801ED538(p + 0x58);
+    s32 h = NodeRef_GetHandle(p + 0x58);
     u8* anim = (u8*)EntityHandle_Resolve(&h, 0);
     void* obj = (*(void* (**)(void*))(*(u8**)anim + 0x10))(anim);
     f32 t = fn_8018BE30(obj, 0.0f);
@@ -84,7 +84,7 @@ extern "C" {
 void CIAnimatedProp_PlayClip(u8* obj, s32 clip) {
     u8* cam = *(u8**)(gScriptCtx + 4);
     (*(ObjFn*)(*(u8**)cam + 0x10))(cam);
-    s32 handle = fn_801ED538(obj + 0x58);
+    s32 handle = NodeRef_GetHandle(obj + 0x58);
     u8* anim = (u8*)EntityHandle_Resolve(&handle, 0);
     u8* c = (u8*)AnimSetGetClip(*(void**)(*(u8**)(anim + 0x9C) + 0x48), clip);
     *(u32*)(c + 0xC) |= 0x10000;

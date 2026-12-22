@@ -54,8 +54,8 @@ u8* fn_80178C44(u8* arg0, u8** arg1) {
 }
 
 // 0x80178CC4
-// Maps an index 0..7 to a 16-bit id (default 0x8006); the inverse of fn_80178D2C.
-u16 fn_80178CC4(u32 arg0) {
+// Maps an index 0..7 to a 16-bit id (default 0x8006); the inverse of BlendOp_FromGlEnum.
+u16 BlendOp_ToGlEnum(u32 arg0) {
     u32 r = 0x8006;
     switch (arg0) {
     case 0: r = 0x8006; break;
@@ -73,7 +73,7 @@ u16 fn_80178CC4(u32 arg0) {
 
 // 0x80178D2C
 // Maps a 16-bit id to an index 0..7 (default 0).
-s32 fn_80178D2C(s32 arg0) {
+s32 BlendOp_FromGlEnum(s32 arg0) {
     s32 r = 0;
     switch (arg0) {
     case 0x8006: r = 0; break;
@@ -91,7 +91,7 @@ s32 fn_80178D2C(s32 arg0) {
 
 // 0x80178DEC
 // Maps an index 0..14 to a 16-bit id (default 0).
-u16 fn_80178DEC(u32 arg0) {
+u16 BlendFactor_ToGlEnum(u32 arg0) {
     u32 r = 0;
     switch (arg0) {
     case 0: r = 0; break;

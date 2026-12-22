@@ -53,9 +53,9 @@ void RecipesBook_SetCurrentScience(u8* obj, s32 hash);      // 0x801208F8
 
 void IngredientSelection_ClearPicks(void);                   // 0x80119AE0 (tail calls fn_8011A04C)
 
-s32  fn_80120504(u8* p);                  // 0x80120504
+s32  RecipesBook_GetSelectedRecipeIndex(u8* p);                  // 0x80120504
 
-u32  fn_801203C0(u8* p);                  // 0x801203C0
+u32  RecipesBook_GetSelectedTier(u8* p);                  // 0x801203C0
 
 BOOL SavePartTierOwned(u8* s, u32 part, s32 tier);  // 0x802241F0
 
@@ -256,7 +256,7 @@ void Vec2Array_Delete(u8* p, s32 del);                                 // 0x8003
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-u8* fn_801B3308(void);                                            // 0x801B3308
+u8* MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
@@ -360,7 +360,7 @@ void   fn_8014474C(u8* src, f32* out);                      // 0x8014474C (write
 
 f32    fn_8018BE30(void* obj, f32 a);                       // 0x8018BE30
 
-BOOL   fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
+BOOL   Entity_Detach(void* unused, u8* obj);                  // 0x801B50B0
 
 extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by Experiment_GetGrade result)
 
@@ -390,7 +390,7 @@ typedef u8* (*GetFn)(u8* obj);   // vtable +0x10 of a world object
 extern "C" {
 u8*   fn_8018C39C(u8* p, s32 idx);                               // 0x8018C39C
 
-s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);  // 0x801B5338
+s32   Entity_AttachToBone(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);  // 0x801B5338
 }
 
 #define MARK_DIRTY(a)                                           \
@@ -2308,12 +2308,12 @@ u8* DiggingChallenge_Init(u8* p) {
     *(void**)(p + 0xADC) = fn_8032F028(MemAllocSmall(4 * 0xC + 0x10), (void*)Vec2Array_Init, (void*)Vec2Array_Delete, 0xC, 4);
     *(s32*)(p + 0xE8) = 4;
     *(s32*)(p + 0xF8) = 0x17 / 4 + 1;
-    PtrListAddUnique(fn_801B3308(), p + 0xA1C);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0xA1C);
     *(s32*)(p + 0x1AC) = 1;
     *(f32*)(p + 0x1B0) = 0.0f;
     *(f32*)(p + 0x1B4) = -1.0f;
     *(f32*)(p + 0x1B8) = 0.0f;
-    PtrListAddUnique(fn_801B3308(), p + 0x114);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x114);
     *(s32*)(p + 0x630) = 0;
     *(f32*)(p + 0x634) = 0.0f;
     *(f32*)(p + 0x638) = -1.0f;
@@ -2321,7 +2321,7 @@ u8* DiggingChallenge_Init(u8* p) {
     *(f32*)(p + 0x62C) = 0.00001f;
     fn_801F8FA0(p + 0x598, 1e-7f);
     fn_801F8F34(p + 0x598, 0.000001f);
-    PtrListAddUnique(fn_801B3308(), p + 0x598);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x598);
     u8* g = (u8*)(*(void**)&lbl_805FAFB0);
     *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
     *(s32*)(g + 0xF0) = (*(s32*)(g + 0xEC) * *(s32*)(g + 0xE8)) / 2;
@@ -2355,9 +2355,9 @@ u8* DiggingChallenge_Init(u8* p) {
 u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = (void*)lbl_80355C80;
-        PtrArray_Remove(fn_801B3308(), arg0 + 0xA1C);
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x114);
-        PtrArray_Remove(fn_801B3308(), arg0 + 0x598);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xA1C);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x114);
+        PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x598);
         (*(void**)&lbl_805FAFB0) = NULL;
         *(s32*)(arg0 + 0x90) = 0;
         *(s32*)(arg0 + 0x94) = 0;
@@ -4876,7 +4876,7 @@ void Entity_ReactorLeakHammer_Init(u8* arg0) {
     MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x268, buf, 1);
     *(s32*)(arg0 + 0x300) = 0;
     *(f32*)(arg0 + 0x2FC) = lbl_805FDC18;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x268);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x268);
 }
 
 // 0x80098D60
@@ -5371,14 +5371,14 @@ void GrowJuiceLauncher_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x26C) = -1;
     *(s32*)(arg0 + 0x270) = 0;
     if (h != NULL) {
-        fn_801B50B0(h, arg0);
+        Entity_Detach(h, arg0);
         o = *(u8**)(arg0 + 0x4);
         *(s32*)(o + 0x20) |= 1;
         *(void**)(arg0 + 0x274) = NULL;
     }
     h = *(u8**)(arg0 + 0x278);
     if (h != NULL) {
-        fn_801B50B0(arg0, h);
+        Entity_Detach(arg0, h);
         o = *(u8**)(h + 0x4);
         *(s32*)(o + 0x20) |= 1;
         *(void**)(arg0 + 0x278) = NULL;
@@ -5419,7 +5419,7 @@ void GrowJuiceLauncher_FireSeed(void* a0_) {
     if (a0 == NULL) return;
     u8* obj = *(u8**)(a0 + 0x278);
     if (obj == NULL) return;
-    fn_801B50B0(a0, obj);
+    Entity_Detach(a0, obj);
     obj = *(u8**)(a0 + 0x278);
     u8* xf = *(u8**)(obj + 0x4);
     u8* slot = *(u8**)(a0 + 0x98) + *(s32*)(a0 + 0x264) * 0xC8;
@@ -5472,7 +5472,7 @@ s32 GrowJuiceLauncher_AttachToHeart(u8* obj, u8* target) {
     vec[3] = tx;
     vec[4] = ty;
     vec[5] = tz;
-    if (fn_801B5338(*(u8**)(obj + 0x274), obj, *(u32*)(obj + 0x268), vec, 0) == 1) {
+    if (Entity_AttachToBone(*(u8**)(obj + 0x274), obj, *(u32*)(obj + 0x268), vec, 0) == 1) {
         *(u32*)(*(u8**)(obj + 0x4) + 0x20) &= 0xFFFFFFFEu;
         return 1;
     }
@@ -5489,7 +5489,7 @@ void GrowJuiceLauncher_Trigger(u8* arg0, u8* arg1) {
     vec[0] = lbl_805FE018;
     vec[1] = lbl_805FE018;
     vec[2] = lbl_805FE018;
-    if (fn_801B5338(arg0, *(u8**)(arg0 + 0x278), 0xF5343D32U, vec, 0U) == 1) {
+    if (Entity_AttachToBone(arg0, *(u8**)(arg0 + 0x278), 0xF5343D32U, vec, 0U) == 1) {
         o = *(u8**)(*(u8**)(arg0 + 0x278) + 0x4);
         *(s32*)(o + 0x20) &= 0xFFFFFFFE;
     }
@@ -5572,7 +5572,7 @@ u8* GrowJuiceTentacle_Delete(u8* arg0, s32 arg1) {
         *(s32*)(arg0 + 0x264) = -1;
         *(s32*)(arg0 + 0x330) = 0;
         if (child != NULL) {
-            fn_801B50B0(arg0, child);
+            Entity_Detach(arg0, child);
             u8* c4 = *(u8**)(*(u8**)(arg0 + 0x26C) + 0x4);
             *(s32*)(c4 + 0x20) |= 1;
             *(void**)(arg0 + 0x26C) = NULL;
@@ -5610,7 +5610,7 @@ void GrowJuiceTentacle_Init(u8* obj, u8* target) {
     vec[3] = 1.0f;
     vec[4] = 1.0f;
     vec[5] = 1.0f;
-    if (fn_801B5338(obj, *(u8**)(obj + 0x26C), 0x5B34ECA4u, vec, 0) == 1) {
+    if (Entity_AttachToBone(obj, *(u8**)(obj + 0x26C), 0x5B34ECA4u, vec, 0) == 1) {
         *(u32*)(*(u8**)(*(u8**)(obj + 0x26C) + 0x4) + 0x20) &= 0xFFFFFFFEu;
     }
     GrowJuiceTentacle_FindNodes(obj);
@@ -5668,7 +5668,7 @@ void GrowJuiceTentacle_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x264) = -1;
     *(s32*)(arg0 + 0x330) = 0;
     if (*(u8**)(arg0 + 0x26C) != NULL) {
-        fn_801B50B0(arg0, *(u8**)(arg0 + 0x26C));
+        Entity_Detach(arg0, *(u8**)(arg0 + 0x26C));
         u8* rec = *(u8**)(*(u8**)(arg0 + 0x26C) + 0x4);
         *(u32*)(rec + 0x20) = *(u32*)(rec + 0x20) | 1;
         *(void**)(arg0 + 0x26C) = NULL;
@@ -7177,8 +7177,8 @@ void SelectRecipe(void) {
 s32 KnowsSecondaryForRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
     if (recipes != 0) {
-        u32 part = (u32)fn_80120504(recipes);
-        u8 tier = (u8)fn_801203C0(recipes);
+        u32 part = (u32)RecipesBook_GetSelectedRecipeIndex(recipes);
+        u8 tier = (u8)RecipesBook_GetSelectedTier(recipes);
         if (SavePartTierOwned(gSaveSystem, part, tier) != 0) return 1;
     }
     return 0;
@@ -7190,7 +7190,7 @@ s32 KnowsSecondaryForRecipe(void) {
 s32 HasPrimaryForRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
     if (recipes == 0) return 0;
-    s32 idx = fn_80120504(recipes);
+    s32 idx = RecipesBook_GetSelectedRecipeIndex(recipes);
     u8* rec = *(u8**)(gGameDb->data + 0x6C18) + idx * 0x24;
     s32 want = *(s32*)(rec + 0x10);
     u8* slot = gSaveSystem + 0xBE8;
@@ -7206,10 +7206,10 @@ s32 HasPrimaryForRecipe(void) {
 s32 HasSecondaryForRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
     if (recipes == 0) return 0;
-    u32 part = (u32)fn_80120504(recipes);
-    u8 tier = (u8)fn_801203C0(recipes);
+    u32 part = (u32)RecipesBook_GetSelectedRecipeIndex(recipes);
+    u8 tier = (u8)RecipesBook_GetSelectedTier(recipes);
     if (SavePartTierOwned(gSaveSystem, part, tier) == 0) return 0;
-    s32 idx = fn_80120504(recipes);
+    s32 idx = RecipesBook_GetSelectedRecipeIndex(recipes);
     u8* rec = *(u8**)(gGameDb->data + 0x6C18) + idx * 0x24;
     s32 recId = *(s32*)(rec + 0x8);
     s32 recKey = *(s32*)(rec + 0x14);
@@ -7642,7 +7642,7 @@ void CreaturesBook_AdjustPositionForLegs(u8* arg0) {
 }
 
 // 0x80117ABC
-extern "C" s32 fn_80117ABC(u8* a3) {
+extern "C" s32 CreaturesBook_GetSelectedIndex(u8* a3) {
     return *(s32*)(a3 + 0x2C);
 }
 
@@ -8776,7 +8776,7 @@ extern "C" void fn_8011C20C(u8* a3, s32 a4) {
 
 // 0x8011C214
 // The object at +0x25A8 of the entry the cursor at +0x259C selects; returns its word at +0x54.
-extern "C" s32 fn_8011C214(u8* a3) {
+extern "C" s32 PartsBook_GetSelectedRecordIndex(u8* a3) {
     u32 index = *(u32*)(a3 + 0x259C);
     u8* entry = *(u8**)(a3 + (index << 2) + 0x25A8);
     return *(s32*)(entry + 0x54);
@@ -9182,7 +9182,7 @@ u32 RecipesBook_RenderList_GetSelectedItem(u8* p) { return (u32)(*(s32*)(p + 0x9
 
 // 0x80120390
 // Word +0x18 of the selected entry, 0 past the end.
-s32 fn_80120390(u8* p) {
+s32 RecipesBook_GetSelectedPartId(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx >= *(s32*)(p + 0xA644)) return 0;
     return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x18);
@@ -9233,7 +9233,7 @@ s32 LabBooks_GetSecondaryIngredientName(u8* p) {
 }
 
 // 0x80120504
-s32 fn_80120504(u8* p) {
+s32 RecipesBook_GetSelectedRecipeIndex(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx >= *(s32*)(p + 0xA644)) return 0;
     return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x14);
@@ -9250,7 +9250,7 @@ u32 LabBooks_IsRecipePopupOn(u8* p, s32 a4) { return *(s32*)(p + 0xA688) == a4; 
 s32 LabBooks_GetCurrentScience(u8* p) { return *(s32*)(p + 0xA650); }
 
 // 0x8012A748
-u8* fn_8012A748(u8* p) { return p + 0xD5F0; }
+u8* Game_GetWorld(u8* p) { return p + 0xD5F0; }
 
 // 0x8012006C
 u32 LabBooks_SetSelectedRecipeItem(u8* p, s32 a4) {

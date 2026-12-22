@@ -31,7 +31,7 @@ BOOL  BattleIsFinalRound(void* battle);                    // 0x80212BE4
 void  BattleHudLimbLost(s32 limb);                         // 0x800477DC
 void  AttackSequence_LoseLimb(void* seq, s32 side, void* part);   // 0x8004A9DC
 BOOL  LimbUpdateFall(void* limb, f32 dt);                  // 0x8004F774
-void  fn_801F0658(f32 t);
+void  Game_SetTimeScale(f32 t);
 void  PortModPartsAttack(const void* seq, const u8* round, s32 attacker, s32 frame, s32 hitFrame);   // PC port: a mod part's attack (port_mod_parts.cpp)
 void* fn_8003F7DC(void);
 f32   fn_8018BE30(void* obj, f32 a);
@@ -284,7 +284,7 @@ void AttackSequence_Update(AttackSequence* a, f32 dt) {
             }
         }
     }
-    if (!anyFalling) fn_801F0658(1.0f);
+    if (!anyFalling) Game_SetTimeScale(1.0f);
 
     UpdateCamera(a);
 

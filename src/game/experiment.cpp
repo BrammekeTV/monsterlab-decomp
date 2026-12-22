@@ -272,7 +272,7 @@ u32   RandomU32(void);                                                  // 0x801
 
 void  GameLog(int level, int category, const char* fmt, ...);           // 0x8000B2F0
 
-u8*   fn_801B6E74(u8* a3);                                              // 0x801B6E74
+u8*   Entity_GetName(u8* a3);                                              // 0x801B6E74
 
 s32 fn_8007919C(void);
 
@@ -446,7 +446,7 @@ void SetTimeoutFromPropertyImpl(u8* p, s32 hash) {
         t = *(f32*)(p + 0x160);
         break;
     default:
-        GameLog(4, 6, "%s.SetTimeoutFromProperty(): property not found\n", fn_801B6E74(p));
+        GameLog(4, 6, "%s.SetTimeoutFromProperty(): property not found\n", Entity_GetName(p));
         break;
     }
     if (t >= 0.0f) {
@@ -459,7 +459,7 @@ void SetTimeoutFromPropertyImpl(u8* p, s32 hash) {
                 return;
             }
         }
-        GameLog(4, 6, "%s.SetTimeoutFromProperty(): not FSM\n", fn_801B6E74(p));
+        GameLog(4, 6, "%s.SetTimeoutFromProperty(): not FSM\n", Entity_GetName(p));
     }
 }
 

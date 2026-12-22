@@ -59,7 +59,7 @@ extern "C" void Vec3MulTo(Vec3* a, const Vec3* b) {
 // 0x80054AC0
 // Writes the vector (x, y, z, lbl_805FD300) into the 4-float slot at +0x10 of each
 // entry of the list at obj+0x14 (count at obj+0xC; NULL entries are skipped).
-extern "C" void fn_80054AC0(u8* obj, const Vec3* v) {
+extern "C" void ParticleEffect_SetPosition(u8* obj, const Vec3* v) {
     f32 x = v->x;
     f32 y = v->y;
     f32 z = v->z;

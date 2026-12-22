@@ -266,7 +266,7 @@ static void AddUnique(std::vector<const u8*>& list, const u8* p) {
 }
 
 // UI root, fonts, the objects of slots 0xDB4-0xDBC and the screen state machines, read at the
-// offsets the game code uses (ScreenSetsInit, fn_8018C9DC, HudReset, HudUpdateScreens, HudCheckEventTriggers,
+// offsets the game code uses (ScreenSetsInit, ScreenSets_GetFont, HudReset, HudUpdateScreens, HudCheckEventTriggers,
 // FSM_FixupVtables, ...), in the text format of `tools/sir_decoder.py --image`.
 static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* list, bool level,
                          const std::vector<const u8*>* extra = NULL);
@@ -3116,7 +3116,7 @@ static int SelfTest(void) {
         CHECK(root == img + T_UI_ROOT);
         CHECK(root[0x03] == 1 && root[0x04] == 0x90);                              // +0x00, +0x04: no reader, untouched
         CHECK(*(const u32*)(root + 0x10) == 0x7F800001);                           // a pointer the file leaves unset
-        const u8* font = *(const u8**)(root + 0x14);                               // fn_8018C9DC(root, 1)
+        const u8* font = *(const u8**)(root + 0x14);                               // ScreenSets_GetFont(root, 1)
         CHECK(font == img + T_FONT && *(const u8**)(root + 0x18) == NULL);
         CHECK(*(const f32*)(root + 0x38) == 1.0f && *(const f32*)(root + 0x20) == 0.0f);
         CHECK(root[0x80] == 0x7F && *(const u32*)(root + 0x84) == 0);              // the byte at +0x80 keeps its fill

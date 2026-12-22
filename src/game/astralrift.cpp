@@ -79,7 +79,7 @@ static const u32 kHashAstralCurved  = 0x05B0C2D7u;  // "astral_curvedA"
 extern "C" {
 void    KPADSetPosParam(s32 a, f32 b, f32 c);                    // 0x8027D270
 
-u8*     fn_801B3308(void);                                   // 0x801B3308
+u8*     MotionRecognizers_GetList(void);                                   // 0x801B3308
 
 void    PtrListAddUnique(u8* p, u8* q);                           // 0x801B3310
 
@@ -901,10 +901,10 @@ u8* AstralAvatar_Delete(u8* arg0, s32 arg1) {
 void AstralAvatar_SetParams(u8* p, u8* arg1) {
     KPADSetPosParam(*(s32*)(gScriptCtx + 0x38), lbl_805FDD18, lbl_805FDD1C);
     *(void**)(p + 0x264) = arg1;
-    PtrListAddUnique(fn_801B3308(), p + 0x268);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x268);
     *(s32*)(p + 0x3BC) = 1;
     *(f32*)(p + 0x3B8) = lbl_805FDD20;
-    PtrListAddUnique(fn_801B3308(), p + 0x324);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x324);
     u8* ray = *(u8**)(p + 0x4);
     *(f32*)(p + 0x3D8) = *(f32*)(ray + 0xC);
     *(f32*)(p + 0x3DC) = *(f32*)(ray + 0x10);
@@ -924,8 +924,8 @@ void AstralAvatar_SetParams(u8* p, u8* arg1) {
 // Resets the sub-object transform and flags, rebuilds two matrices, and releases three handles.
 void AstralAvatar_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x264) = 0;
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x268);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x324);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x268);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x324);
     *(f32*)(arg0 + 0x3E8) = lbl_805FDD18;
     *(f32*)(arg0 + 0x3EC) = lbl_805FDD24;
     *(u8*)(arg0 + 0x3F0) = 0;
@@ -2048,7 +2048,7 @@ extern u8 lbl_805FB1A1;
 extern f32 lbl_805FEA54;
 
 extern "C" {
-s32 fn_801ED538(u8* p);
+s32 NodeRef_GetHandle(u8* p);
 
 void* EntityHandle_Resolve(void* anim, s32 a);
 }
@@ -2095,7 +2095,7 @@ void fn_800E4CB0(u8* arg0) {
     u8* anim;
     u8* item;
     u8* b;
-    handle = fn_801ED538(arg0 + 0x58);
+    handle = NodeRef_GetHandle(arg0 + 0x58);
     anim = (u8*)EntityHandle_Resolve(&handle, 0);
     if (anim != NULL) {
         if (*(s32*)(arg0 + 0x5C) != 0) {

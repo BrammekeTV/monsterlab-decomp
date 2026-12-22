@@ -134,7 +134,7 @@ void GrowJuiceHeart_Reset(u8* p);                      // 0x800B1564
 
 void fn_800B1F88(u8* p);                      // 0x800B1F88
 
-u8* fn_801B3308(void);                        // 0x801B3308
+u8* MotionRecognizers_GetList(void);                        // 0x801B3308
 
 void PtrArray_Remove(u8* p, u8* key);             // 0x801B3378
 
@@ -769,8 +769,8 @@ void GrowJuice_Clear(u8* arg0) {
     *(f32*)(arg0 + 0x70C) = zero;
     *(f32*)(arg0 + 0x710) = one;
     for (s32 off = 0x714; off <= 0x724; off += 4) *(f32*)(arg0 + off) = zero;
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x160);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x21C);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x160);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x21C);
     ResetVoiceHandle();
 }
 }
@@ -978,8 +978,8 @@ void GrowJuice_ResetGame(u8* arg0) {
     src[2] = 0;
     MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x21C, src, 1);
     *(s32*)(arg0 + 0x2B4) = 1;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x160);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x21C);
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
@@ -1912,8 +1912,8 @@ u8* GrowJuice_Construct(u8* arg0) {
     mask[2] = 0;
     MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x21C, mask, 1);
     *(s32*)(arg0 + 0x2B4) = 1;
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x160);
+    PtrListAddUnique(MotionRecognizers_GetList(), arg0 + 0x21C);
     EnsureVoiceHandle();
     AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
     fn_80075264(arg0, 0x37D);

@@ -16,7 +16,7 @@ u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x800215
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-u8* fn_801B3308(void);                                            // 0x801B3308
+u8* MotionRecognizers_GetList(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
@@ -165,7 +165,7 @@ extern f32   lbl_805FCEB8;                       // float constant (-1000.0)
 extern f32   lbl_803475F8[];                     // float table indexed by state
 
 
-u32   fn_8015B82C(u8* hdr, s32 x, s32 y);                    // 0x8015B82C
+u32   Image_GetPixel(u8* hdr, s32 x, s32 y);                    // 0x8015B82C
 
 ScriptValue fn_801A1208(u8* el);                             // 0x801A1208
 
@@ -247,7 +247,7 @@ void ScrubImage_Init(u8* p, s32 arg1, s32 arg2, s32 arg3) {
         u8* hdr = (u8*)fn_801A1208(*(u8**)(p + 0x810)) + 4;
         for (s32 a = 0; a < (s32)*(u16*)(hdr + 2); a++) {
             for (s32 b = 0; b < (s32)*(u16*)(hdr + 0); b++) {
-                if ((fn_8015B82C(hdr, a, b) >> 24) == 0) {
+                if ((Image_GetPixel(hdr, a, b) >> 24) == 0) {
                     u8* w = p + ((b / 32) << 9) + (0x7F - a) * 4;
                     *(u32*)(w + 4) |= 0x80000000u >> (b & 31);
                 } else {
@@ -470,7 +470,7 @@ u8* ScrubChallenge_Construct(u8* p) {
     *(f32*)(p + 0xA70) = 0.0f;
     *(f32*)(p + 0xA74) = 0.0f;
     lbl_805FAFA0 = 0x6E59E316;
-    PtrListAddUnique(fn_801B3308(), p + 0x90);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x90);
     fn_80075264(p, 0x3DA);
     *(s32*)(p + 8) = 0x101C;
     *(s32*)(p + 0xC) = 0x101D;
@@ -519,7 +519,7 @@ u8* ScrubChallenge_Construct(u8* p) {
 u8 * ScrubChallenge_Delete(u8 * p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80357F58;
-        PtrArray_Remove(fn_801B3308(), p + 0x90);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x90);
         if (gLab != NULL) {
             *(s32*)((u8*)gLab + 0x64) = -1;
         }

@@ -19,7 +19,7 @@ extern "C" {
 // 0x801C76FC
 // Builds three object pools (0xAC-byte, 0x80-byte and 0x34-byte elements, each over a caller
 // buffer) plus a lookup block sized from the second pool; sets the state at +0x20 to 4.
-void fn_801C76FC(u8* arg0, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2) {
+void ParticleEffectMgr_CreatePools(u8* arg0, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2) {
     void* p = ObjAlloc(0x2C);
     *(void**)(arg0 + 0x14) = p;
     if (p != NULL) FixedPool_Init((u8*)p, 0xAC, 0x10, (u8*)buf0, size0);
@@ -52,7 +52,7 @@ void fn_801C76FC(u8* arg0, void* buf0, u32 size0, void* buf1, u32 size1, void* b
 
 // 0x801C7874
 // Destructor for the structure built above: releases the three pools and the lookup block.
-void fn_801C7874(u8* arg0) {
+void ParticleEffectMgr_FreePools(u8* arg0) {
     if (*(u8**)(arg0 + 0xC) != NULL) {
         NodePool_FreeBlocks(*(u8**)(arg0 + 0xC));
         BufferFree(*(u8**)(arg0 + 0xC));

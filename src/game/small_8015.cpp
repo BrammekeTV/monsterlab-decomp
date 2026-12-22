@@ -89,7 +89,7 @@ void fn_8015490C(u8* p) {
 extern "C" {
 // 0x8015846C
 // Sends one packed BP register word built from ten fields (a3 is unused).
-void fn_8015846C(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTexMode0(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u8 a11, u32 a12, u32 a13) {
     (void)a3;
     u32 v = ((a4 + 0x80) << 24) | (a12 << 19) | (a13 << 21) | (a8 << 5) | (a7 << 7) |
@@ -99,7 +99,7 @@ void fn_8015846C(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 
 // 0x801584E8
 // Sends two BP writes with the 16-bit fields at +4 and +6 of p, each minus one.
-void fn_801584E8(u8* p, u32 idx) {
+void GxBp_SetTexCoordSize(u8* p, u32 idx) {
     u32 r = idx << 1;
     GxBpWrite(((r + 0x30) << 24) | ((u32)*(u16*)(p + 0x4) - 1));
     GxBpWrite(((r + 0x31) << 24) | ((u32)*(u16*)(p + 0x6) - 1));
@@ -108,7 +108,7 @@ void fn_801584E8(u8* p, u32 idx) {
 // 0x80158870
 // Calls Rend_DrawIndexed for 17 consecutive 0x300-byte blocks starting at p.
 // r5-r7 are not forwarded (r5 and r7 are set per call, r6 is always 0x40); Rend_DrawIndexed reads five arguments.
-void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10) {
+void ScreenCapture_DrawVertexGrid(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10) {
     (void)unused5; (void)unused6; (void)unused7;
     for (s32 i = 0; i < 0x11; i++) {
         Rend_DrawIndexed(0x98, 0x40, a4, 0x40, p + i * 0x300);
@@ -128,7 +128,7 @@ void Rend_EnsureDisplayListRoom(s32 extra) {
 
 // 0x80158C34
 // Sends one packed BP register word built from ten fields (r3 is unused).
-void fn_80158C34(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTevOrder(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12) {
     (void)a3;
     u32 v = ((a4 + 0x28) << 24) | (a11 << 18) | (a12 << 19) | (a7 << 6) | (a8 << 7) |
@@ -138,7 +138,7 @@ void fn_80158C34(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 
 // 0x80158E88
 // Sends one packed BP register word built from eleven fields (r3 is unused).
-void fn_80158E88(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTevIndirect(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12, u32 a13) {
     (void)a3;
     u32 v = a5 | (a6 << 2) | (a7 << 4) | ((a4 + 0x10) << 24) | (a11 << 20) | (a12 << 19) |
@@ -148,7 +148,7 @@ void fn_80158E88(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 
 // 0x80158FBC
 // Sends one packed BP register word built from five fields (r3 is unused).
-void fn_80158FBC(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8) {
+void GxBp_SetIndTexCoordScale(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8) {
     (void)a3;
     u32 v = ((a4 + 0x25) << 24) | (a7 << 8) | (a8 << 12) | a5 | (a6 << 4);
     GxBpWrite(v);
@@ -156,7 +156,7 @@ void fn_80158FBC(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8) {
 
 // 0x80158FF4
 // Sends one packed BP register word built from nine fields plus a fixed register address (r3 unused).
-void fn_80158FF4(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11) {
+void GxBp_SetIndTexOrder(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11) {
     (void)a3;
     u32 v = a4 | 0x27000000 | (a11 << 21) | (a9 << 15) | (a10 << 18) |
             (a5 << 3) | (a6 << 6) | (a7 << 9) | (a8 << 12);

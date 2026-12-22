@@ -15,7 +15,7 @@ void   AnimPlayerRestart(void* p);                                              
 u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                       // 0x801AC184
 void*  EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
 
-s32    fn_801ED538(u8* a3);                                                  // 0x801ED538
+s32    NodeRef_GetHandle(u8* a3);                                                  // 0x801ED538
 
 f64    fn_8033E8EC(f64 x);                                                   // 0x8033E8EC (atan)
 
@@ -44,7 +44,7 @@ extern "C" {
 // Returns 0 when there is no usable object.
 s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
     if (*(u8*)(arg0 + 0x54) == 0) return 0;
-    s32 h = fn_801ED538(arg0 + 0x58);
+    s32 h = NodeRef_GetHandle(arg0 + 0x58);
     u8* o = (u8*)EntityHandle_Resolve(&h, 0);
     if (o == NULL || (*(s32*)(*(u8**)(o + 0x4) + 0x20) & 3) == 0) return 0;
     lbl_805FB1A4[1] = 0;
@@ -54,7 +54,7 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
             *(u8*)(arg0 + 0x74) = 0;
             return 0;
         }
-        s32 h2 = fn_801ED538(arg0 + 0x58);
+        s32 h2 = NodeRef_GetHandle(arg0 + 0x58);
         u8* o2 = (u8*)EntityHandle_Resolve(&h2, 0);
         if (o2 != NULL) {
             s32 anim = *(s32*)(arg0 + 0x5C);

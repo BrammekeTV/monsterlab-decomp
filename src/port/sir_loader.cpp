@@ -825,7 +825,7 @@ static SirError PtrArrayPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 // 0xDB8, 0xDB4 and 0xDBC) have no reader in the code and are left as they are.
 static const SirField kUiRootFields[] = {
     { 0x10, SIR_U32, 1 },     // code: UIImage_LoadAsset and UIModel_LoadAsset read a pointer here; the file has the fill word
-    { 0x14, SIR_PTR, UI_ROOT_FONTS },   // code: ScreenSetsInit, fn_8018C9DC (font n is root[0x14 + (n - 1) * 4])
+    { 0x14, SIR_PTR, UI_ROOT_FONTS },   // code: ScreenSetsInit, ScreenSets_GetFont (font n is root[0x14 + (n - 1) * 4])
     { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and UIParticleEffect_Unproject read (+0x20..+0x68)
     { 0x6C, SIR_U32, 5 },     // code: UIText_Update (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
     // 0x80: u8 (ScreenSetsActivate, UIEngine_Update)
@@ -833,7 +833,7 @@ static const SirField kUiRootFields[] = {
     // 0x94: u8 (UIScreen_Update)
 };
 
-// Font: the root's three objects. Only +0xCC is read (fn_8018C9DC, ScreenSetsInit); the name at
+// Font: the root's three objects. Only +0xCC is read (ScreenSets_GetFont, ScreenSetsInit); the name at
 // +0x04 is text.
 static const SirField kUiFontFields[] = {
     { 0xCC, SIR_PTR, 1 },
@@ -853,7 +853,7 @@ static const SirField kUiFontObjPages[] = {
 };
 
 // Object of slot 0xDB4 (gFontList): fn_80196D0C falls back to the font object at +0x04,
-// fn_80196E7C copies +0x04 to +0x08 or stores another font object there.
+// FontList_SetCurrent copies +0x04 to +0x08 or stores another font object there.
 static const SirField kUiFontListFields[] = {
     { 0x04, SIR_PTR, 2 },
 };
@@ -1079,8 +1079,8 @@ static const SirField kFsmSharedTransitionFields[] = {
 
 // HUD (header slot 0xD9C): the state machines of the game's screens.
 static const SirField kHudFields[] = {
-    { 0x00, SIR_U32, 1 },     // code: s32 depth of the stack below (fn_8001B128; HudInit clears it)
-    { 0x04, SIR_PTR, 8 },     // code: stack of state machines (fn_8001B128)
+    { 0x00, SIR_U32, 1 },     // code: s32 depth of the stack below (Hud_PushConversation; HudInit clears it)
+    { 0x04, SIR_PTR, 8 },     // code: stack of state machines (Hud_PushConversation)
     { 0x24, SIR_U32, 1 },     // code: HudInit stores the address of the screen-list slot (the file has a build-time address)
     { 0x28, SIR_PTR, HUD_MACHINES },   // code: HudReset, fn_8001B044
     { 0x428, SIR_U32, 1 },    // code: machine count
@@ -1092,7 +1092,7 @@ static const SirField kHudFields[] = {
 static const SirField kLevelHudFields[] = {
     { 0x00, SIR_U32, 1 },
     { 0x04, SIR_PTR, 8 },
-    { 0x24, SIR_PTR, 1 },     // code: address of the screen-list slot (fn_8001B128 reads through it)
+    { 0x24, SIR_PTR, 1 },     // code: address of the screen-list slot (Hud_PushConversation reads through it)
     { 0x28, SIR_PTR, HUD_MACHINES },
     { 0x428, SIR_U32, 1 },
     { 0x42C, SIR_PTR, 1 },
@@ -1319,7 +1319,7 @@ static void ConvertRecords(SirReloc* r, u8* p, u32 size, u32 recSize, const SirF
 // - arguments of type 0xB and 0xD are pointers into the image (42 in the shipped file). They are
 //   converted as words, which is right only while the image sits at its original address, as it
 //   does in the PC build. The objects they point at are sound objects (kSirSoundCalls below).
-#define ACTION_OP_HEADER    0x01   // fn_801E2368: a record that does not start with it is not run
+#define ACTION_OP_HEADER    0x01   // ScriptAction_IsHeader: a record that does not start with it is not run
 #define ACTION_OP_JUMP_MIN  0x04   // 4 jump, 5 jump if the result is zero, 6-17 compare and jump
 #define ACTION_OP_JUMP_MAX  0x11
 #define ACTION_OP_PUSH_INT  0x12
@@ -1332,7 +1332,7 @@ static void ConvertRecords(SirReloc* r, u8* p, u32 size, u32 recSize, const SirF
 
 static inline u32 ActionOp(u32 word)   { return word & 0xFF; }
 static inline u32 ActionLen(u32 word)  { return (word >> 8) & 0xFF; }
-static inline u32 ActionJump(u32 word) { return (word >> 16) & 0xFFF; }   // fn_801E239C
+static inline u32 ActionJump(u32 word) { return (word >> 16) & 0xFFF; }   // ScriptAction_GetJumpOffset
 
 // Words an instruction occupies; 0 if the interpreter could not step over it.
 static u32 ActionInstructionWords(u32 word) {

@@ -73,7 +73,7 @@ u8*    fn_800526DC(u8* c);                                       // 0x800526DC: 
 
 s32    fn_800544D8(u8* obj, s32 bit);                            // 0x800544D8: bit of the flag word at +4->+0x1C
 
-u32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
+u32    Entity_TestFlags(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
 
 void   CharacterFireSlotTriggers(u8* obj, s32 slot, void* arg);                  // 0x8005379C
 
@@ -121,7 +121,7 @@ void   fn_801458B0(f32* quat, f32* a, f32* b);                   // 0x801458B0
 
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 
-void   fn_801C85E0(u8* mgr, u8* obj);                            // 0x801C85E0
+void   ParticleEffectMgr_DetachItem(u8* mgr, u8* obj);                            // 0x801C85E0
 
 void   SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 
@@ -566,7 +566,7 @@ void Projectile_Destroy(u8* arg0) {
         Projectile_ReleaseSlot(h);
         *(s32*)(arg0 + 0xA0) = 0;
     }
-    if ((s32)fn_80053ACC(arg0, 0x04000000) == 0) {
+    if ((s32)Entity_TestFlags(arg0, 0x04000000) == 0) {
         u8* ev = (u8*)EventPost(1, *(void**)(arg0 + 0x24C));
         if (ev != NULL) {
             if (*(u8**)(arg0 + 0x24C) != NULL) {
@@ -767,7 +767,7 @@ void Projectile_Destroy(u8* arg0) {
             if (list == NULL || i >= *(s32*)(list + 0xC)) break;
             u8* item = *(u8**)(*(u8**)(arg0 + 0xA8) + i * 4 + 0x14);
             if (item != NULL && *(s32*)(fn_80067844(item) + 0x1D4) == 0) {
-                fn_801C85E0(gParticleEffectMgr, *(u8**)(*(u8**)(arg0 + 0xA8) + i * 4 + 0x14));
+                ParticleEffectMgr_DetachItem(gParticleEffectMgr, *(u8**)(*(u8**)(arg0 + 0xA8) + i * 4 + 0x14));
             }
         }
         if (*(u8**)(arg0 + 0xA8) != NULL) fn_801C849C(gParticleEffectMgr, *(u8**)(arg0 + 0xA8));
@@ -1166,14 +1166,14 @@ void Projectile_HandleEvent(u8* arg0, u8* arg1) {
 #include "engine/rend.h"
 #include "game/character.h"
 
-extern "C++" u8* fn_801B55A8(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
+extern "C++" u8* Entity_GetBoneCount(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 extern "C" {
 void* SpawnHelper(void* owner, void* target);                         // 0x8000C478
 
 s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 
-void fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
+void Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 
 extern f32 lbl_805FEB04;                     // 0x805FEB04 (1.0f)
 
@@ -1462,8 +1462,8 @@ void Projectile_LaunchAtTarget(u8* arg0, void* owner, u8* target, u8* info, s32 
     s32 idx = (infoFlags & 1) ? (s32)*(u8*)(info + 2) : -1;
     s32 haveLoc;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(arg0)) {
-            fn_801B55F4(arg0, (u8*)loc, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(arg0)) {
+            Entity_GetBoneMatrix(arg0, (u8*)loc, idx);
             haveLoc = 1;
         } else {
             haveLoc = 0;
@@ -1572,7 +1572,7 @@ extern "C" {
 // Per-frame update of a moving object: steps its timer and position, and sends the
 // junction/move helpers depending on the flags at +0x244 and the timer at +0x230.
 void Projectile_Update(u8* arg0, f32 dt) {
-    if (fn_80053ACC(arg0, 1) == 0) return;
+    if (Entity_TestFlags(arg0, 1) == 0) return;
 
     if (*(f32*)(arg0 + 0x230) <= lbl_805FD468 && !(*(u32*)(arg0 + 0x244) & 0x20000)) {
         Projectile_UpdateTimer(arg0, dt);
@@ -1828,11 +1828,11 @@ void VoiceIdTable_Shutdown(s32 arg5);                                      // 0x
 
 void  RumbleShutdown(void);                                      // 0x801B28C4
 
-void  fn_801B31F0(void);                                      // 0x801B31F0
+void  MotionRecognizers_Shutdown(void);                                      // 0x801B31F0
 
 void  NodePoolHolder_Release(void* obj);                                 // 0x801BA424
 
-void  fn_801C7874(u8* p);                                     // 0x801C7874
+void  ParticleEffectMgr_FreePools(u8* p);                                     // 0x801C7874
 
 void  fn_801E7574(u8* pool);                                  // 0x801E7574
 
@@ -1890,7 +1890,7 @@ void GameSession_Shutdown(void* p) {
         BufferFree(lbl_805FB6D0);
         lbl_805FB6D0 = NULL;
     }
-    fn_801C7874(gParticleEffectMgr);
+    ParticleEffectMgr_FreePools(gParticleEffectMgr);
     for (s32 off = 0xC; off <= 0x14; off += 4) {
         if (*(void**)(a + off) != NULL) {
             BufferFree(*(void**)(a + off));
@@ -1898,7 +1898,7 @@ void GameSession_Shutdown(void* p) {
         }
     }
     RumbleShutdown();
-    fn_801B31F0();
+    MotionRecognizers_Shutdown();
     fn_80006F40(gGame);
     *(s32*)(a + 0x3C) = 0;
     *(u8*)(a + 0x1C) = 0;

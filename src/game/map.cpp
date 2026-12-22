@@ -332,9 +332,9 @@ void  HudShowConversation(void* hud, s32 conversation); // 0x8001B0B8
 
 void  HudUpdateScreens(void* screens, f32 dt);          // 0x801BB5BC
 
-void  fn_8001B164(u8* hud);                             // 0x8001B164
+void  Hud_PopConversation(u8* hud);                             // 0x8001B164
 
-void  fn_8001B128(void* hud);                           // 0x8001B128
+void  Hud_PushConversation(void* hud);                           // 0x8001B128
 
 u8*   fn_8001B044(u8* hud, u32 key);                    // 0x8001B044
 
@@ -1532,7 +1532,7 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
 
     u8* hud = *(u8**)(world + 0x44);
     if (*(u8*)(hud + 0x430) != 0) {
-        fn_8001B164(hud);
+        Hud_PopConversation(hud);
         EventSend(gEventMgr, *(void**)(*(u8**)(world + 0x44) + 0x434), NULL, 0x307B3C9Fu, 0, 0, 0, 0);
         s32 conv = *(s32*)(world + 0x0);
         if (conv != 0 && *(s32*)*(u8**)(world + 0x44) == 0) {
@@ -1541,7 +1541,7 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
             *(s32*)(world + 0x0) = 0;
         }
     }
-    if (*(s32*)(*(u8**)(world + 0x44) + 0x42c) != 0) fn_8001B128(*(u8**)(world + 0x44));
+    if (*(s32*)(*(u8**)(world + 0x44) + 0x42c) != 0) Hud_PushConversation(*(u8**)(world + 0x44));
     s32 pending = *(s32*)(world + 0x38);
     if (pending != 0 && *(s32*)(world + 0x28) != 4 && *(s32*)(gSaveSystem + 0xa1c) == 0) {
         HudShowConversation(*(u8**)(world + 0x44), pending);
@@ -5993,7 +5993,7 @@ typedef void (*VFn)(void* self, ...);
 extern "C" {
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
 
-s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
+s32 TaskList_RemoveHandle(void* list, void* handle);       // 0x801E9678
 }
 
 // ---- Ray (segment) vs triangle-tree query shared by TriTree_SegmentQuery / TriTree_SegmentQueryTwoSided ----
@@ -6673,7 +6673,7 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     u8* pause = (u8*)TaskList_FindByKey(slot, kHashPause, 0xF8);
     if (pause != NULL) {
         u16 handle = *(u16*)(pause + 0x7C);
-        fn_801E9678(slot, &handle);
+        TaskList_RemoveHandle(slot, &handle);
     }
     u8* wp = (u8*)TaskList_FindByKey(slot, kHashWaypointAnim, 0x78);
     if (wp == NULL) return;
@@ -6720,7 +6720,7 @@ void ResumeFollowingWaypointPath(void* a0) {
     item = (u8*)TaskList_FindByKey(node, 0x20CE505Du, 0xF8);
     if (item != NULL) {
         u16 key2 = *(u16*)(item + 0x7C);
-        fn_801E9678(node, &key2);
+        TaskList_RemoveHandle(node, &key2);
     }
 }
 

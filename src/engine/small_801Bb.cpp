@@ -11,8 +11,8 @@ void  PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3
 void  fn_801B1778(void* p, s32 a);                               // 0x801B1778
 void  Entity_LinkChild(void* a, void* b, void* c, s32 d);             // 0x801B737C
 void* fn_801DA798(void* p);                                      // 0x801DA798
-u8* fn_801E7BC4(u8* p, s32 del);                               // 0x801E7BC4
-s32 fn_801E9678(void* list, void* handle);                          // 0x801E9678
+u8* TaskList_Delete(u8* p, s32 del);                               // 0x801E7BC4
+s32 TaskList_RemoveHandle(void* list, void* handle);                          // 0x801E9678
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                  // 0x801E9D18
 u8*  NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);      // 0x801EB7A4
 void* NodePool_AllocItem(void* p);                                      // 0x801EB94C
@@ -180,7 +180,7 @@ extern "C" u8* Entity_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)p = lbl_80383D68;
         (*(void (**)(u8*))(lbl_80383D68 + 0x40))(p);
-        fn_801E7BC4(p + 0xfc, -1);
+        TaskList_Delete(p + 0xfc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -264,7 +264,7 @@ void Entity_CreateChild(void* a, void* b) {
 
 // 0x801B55A8
 // Calls the virtual (+0x10) on the object, then follows its first pointer and returns the value at +8 of that node.
-u8* fn_801B55A8(u8* p) {
+u8* Entity_GetBoneCount(u8* p) {
     u8* ret = (*(u8* (**)(u8*))(*(u8**)p + 0x10))(p);
     if (!ret) return NULL;
     u8* q = *(u8**)ret;
@@ -274,7 +274,7 @@ u8* fn_801B55A8(u8* p) {
 
 // 0x801B6C48
 // Stops the bouncing overlay alpha on an object: resolves the effect name hash once, then reads the
-// effect's 16-bit value at +0x7C and passes it to fn_801E9678.
+// effect's 16-bit value at +0x7C and passes it to TaskList_RemoveHandle.
 void StopBouncingOverlayAlpha(void* a0) {
     u8* p = (u8*)a0;
     if (!p) return;
@@ -285,6 +285,6 @@ void StopBouncingOverlayAlpha(void* a0) {
     u8* item = (u8*)TaskList_FindByKey(p + 0xfc, lbl_806010F8, 0xf8);
     if (item) {
         u16 v = *(u16*)(item + 0x7c);
-        fn_801E9678(p + 0xfc, &v);
+        TaskList_RemoveHandle(p + 0xfc, &v);
     }
 }

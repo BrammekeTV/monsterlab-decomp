@@ -24,7 +24,7 @@ void  LimbLink_BaseDelete(u8* p, s32 del);                              // 0x802
 void  ChoiceInit(u8* c);                                        // 0x8020F36C
 void* ChoiceDestroy(void* c, s32 del);                          // 0x8020F394
 void  DebugMenu_FormatLabel(u8* p, const char* text);                     // 0x801B4308
-u8*   fn_801B3308(void);                                        // 0x801B3308: returns the global list at lbl_805FB6A0
+u8*   MotionRecognizers_GetList(void);                                        // 0x801B3308: returns the global list at lbl_805FB6A0
 u8*   MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F858C
 void  fn_8000B8D4(u8* p, s32 a2);                               // 0x8000B8D4
 void  fn_8000B8FC(u8* p, s32 a2);                               // 0x8000B8FC
@@ -155,7 +155,7 @@ void CombatOMatic_ForcedChargeText(u8* p) {
 u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)p = lbl_80358920;
-        PtrArray_Remove(fn_801B3308(), p + 0x48);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x48);
         MultidirectionalSpikeRecognizer_Delete(p + 0x48, -1);
         ChargeCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);

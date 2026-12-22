@@ -27,4 +27,4 @@ extern "C" void StatusFlags_Set(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3;
 extern "C" void fn_801FFC50(s32 a3, s32 a4) { lbl_805F98E0 = (u32)a4; }
 
 // 0x80142870
-extern "C" void fn_80142870(s32 a3) { *gSysExitEnabled = (u8)a3; }
+extern "C" void SysExit_SetEnabled(s32 a3) { *gSysExitEnabled = (u8)a3; }

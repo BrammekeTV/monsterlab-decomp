@@ -19,7 +19,7 @@ s32    Experiment_GetGrade(void* ray);                                       // 
 
 void*    WorldFindLocator(u8* world, u32 hash);                     // 0x8012AA50
 
-u8*    fn_801B3308(void);                                             // 0x801B3308
+u8*    MotionRecognizers_GetList(void);                                             // 0x801B3308
 
 void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
 
@@ -556,8 +556,8 @@ void Brazier_Init(u8* self) {
     *(f32*)(self + 0x480) = 0.0f;
     *(s32*)(self + 0x90) = 0;
     *(s32*)(self + 0x7C8) = 1;
-    PtrListAddUnique(fn_801B3308(), self + 0x730);
-    PtrListAddUnique(fn_801B3308(), self + 0x3C0);
+    PtrListAddUnique(MotionRecognizers_GetList(), self + 0x730);
+    PtrListAddUnique(MotionRecognizers_GetList(), self + 0x3C0);
     s32 d = Experiment_GetGrade(NULL);
     if (d < 0) d = 0;
     else if (d > 3) d = 3;
@@ -719,7 +719,7 @@ void Brazier_FindHudWidgets(u8* arg0) {
 
 // 0x80087720
 // Resets the castle object: frees the two handles, sends the eight castle events, clears the
-// slot tables and counters, and registers the two sub-records with the list at fn_801B3308.
+// slot tables and counters, and registers the two sub-records with the list at MotionRecognizers_GetList.
 void Brazier_Clear(u8* arg0) {
     s32 h = *(s32*)(arg0 + 0x350);
     if (h != 0) {
@@ -759,8 +759,8 @@ void Brazier_Clear(u8* arg0) {
     for (s32 off = 0x480; off <= 0x490; off += 4) *(f32*)(arg0 + off) = lbl_805FD928;
     for (s32 off = 0x494; off <= 0x4A4; off += 4) *(s32*)(arg0 + off) = 0;
     *(f32*)(arg0 + 0x4AC) = lbl_805FD928;
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x730);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x3C0);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x730);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x3C0);
     ResetVoiceHandle();
 }
 }

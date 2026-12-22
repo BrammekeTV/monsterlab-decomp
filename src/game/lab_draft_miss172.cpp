@@ -18,7 +18,7 @@ struct StringTable;
 extern "C++" void* gScreenSets;               // 0x805FB654
 extern "C++" StringTable* gStringTable;       // 0x805FB910
 extern "C++" u8 gFlag805FB948;                // 0x805FB948 (two-player mode?)
-extern "C++" u8* fn_801B55A8(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
+extern "C++" u8* Entity_GetBoneCount(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 extern "C" {
 void* CharacterFind(s32 id);                                          // 0x800E876C
@@ -53,7 +53,7 @@ u32 fn_800533A4(u8* a3);                                              // 0x80053
 void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
 void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x80054530
 void QuatNormalize(f32* q);                                             // 0x8005484C
-void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054AC0
+void ParticleEffect_SetPosition(u8* obj, const Vec3* v);                             // 0x80054AC0
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
 void Mtx43SetIdentity(u8* out);                                            // 0x800557B4
 void Rend_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
@@ -112,10 +112,10 @@ s32 DisplayList_BytesWritten(void* dl);                                         
 s32 fn_8016A324(u8* p);                                              // 0x8016A324
 s32 fn_80173568(u8* p);                                              // 0x80173568
 s32 fn_80175088(u8* p);                                              // 0x80175088
-u32 fn_8018409C(u8* p);                                               // 0x8018409C
+u32 Texture_GetMemorySize(u8* p);                                               // 0x8018409C
 void* FSM_Fixup(void* p);                                           // 0x801BC574
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334
-void Entity_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
+void Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
 void RenderObjectDebug_Construct(u8* p);                                              // 0x801D94CC
 void RenderObjectLight_Construct(u8* p);                                              // 0x801D9A24

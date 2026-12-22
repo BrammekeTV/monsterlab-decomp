@@ -1334,7 +1334,7 @@ extern "C" {
 // Resets the buffer record at `a` (flags at +0 and +0x14, buffer at +0x4, cursor at +0x8,
 // used count at +0xC, capacity at +0x10). Frees any owned buffer, then allocates `n` bytes.
 // Returns 1 on success (or when n is 0), 0 when the allocation failed.
-s32 fn_801EE1F8(u8* a, s32 n) {
+s32 BumpPool_Init(u8* a, s32 n) {
     if (*(u8*)(a + 0x0) != 0) {
         u8* buf = *(u8**)(a + 0x4);
         if (buf != NULL && *(u8*)(a + 0x14) != 0) {

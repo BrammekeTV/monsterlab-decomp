@@ -15,7 +15,7 @@ extern "C" s32 fn_801F5E3C(void) {
 
 // 0x80196E7C
 // Stores a4 at +0x8. When a4 is 0 the word at +0x4 is stored instead. Returns 0.
-extern "C" s32 fn_80196E7C(u8* a3, s32 a4) {
+extern "C" s32 FontList_SetCurrent(u8* a3, s32 a4) {
     s32 value = a4;
     if (a4 == 0) {
         value = *(s32*)(a3 + 0x4);

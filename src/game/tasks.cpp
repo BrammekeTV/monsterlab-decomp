@@ -70,7 +70,7 @@ u32 StringHash(const char* s);                                 // 0x801EB704
 
 BOOL ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
-s32 fn_801E9678(void* list, void* handle);                     // 0x801E9678
+s32 TaskList_RemoveHandle(void* list, void* handle);                     // 0x801E9678
 
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                // 0x801E9D18
 
@@ -498,7 +498,7 @@ s32 PlayEffectTask_Update(u8* arg0) {
             }
         }
         u16 handle = *(u16*)(arg0 + 0);
-        fn_801E9678(anim + 0xFC, &handle);
+        TaskList_RemoveHandle(anim + 0xFC, &handle);
     }
     return 3;
 }
@@ -867,7 +867,7 @@ void ShaderStopBouncingOverlayAlpha(void* a0, void* a1) {
     u8* node = (u8*)TaskList_FindByKey(list, StringHash((const char*)((u8*)a1 + 0x80)), 0xF8);
     if (node != NULL) {
         u16 id = *(u16*)(node + 0x7C);
-        fn_801E9678(list, &id);
+        TaskList_RemoveHandle(list, &id);
     }
 }
 
@@ -959,7 +959,7 @@ void MeshStopBouncingOverlayAlpha(void* a0, void* a1) {
     u8* entry = (u8*)TaskList_FindByKey(list, StringHash(name), 0xF8);
     if (entry == NULL) return;
     u16 handle = *(u16*)(entry + 0x7C);
-    fn_801E9678(list, &handle);
+    TaskList_RemoveHandle(list, &handle);
 }
 
 // 0x801F2984
@@ -1008,7 +1008,7 @@ void* SpawnHelper(void* owner, s32 arg);                                    // 0
 
 s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
 
 u8*   Lightning_CreateStrand(u8* list, s32 a, u8* b, u8* c, s32 d, s32 e);             // 0x801BE620 (spawns a list entry, returns it)
 
@@ -1016,10 +1016,10 @@ void  LightningTree_Free(u8* list, u8* item);                                   
 
 s32   NodeRef_IsValid(u8* ref);                                                 // 0x801ED368
 
-s32   fn_801ED538(u8* ref);                                                 // 0x801ED538
+s32   NodeRef_GetHandle(u8* ref);                                                 // 0x801ED538
 }
 
-extern "C++" u8* fn_801B55A8(u8* ent);   // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
+extern "C++" u8* Entity_GetBoneCount(u8* ent);   // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
 extern u8 gEffectEntryList[];   // 0x8047C790 (effect entry list)
 
@@ -1046,8 +1046,8 @@ static bool FetchLocator(u8* world, u8* p, s32 off, f32* out) {
     u16 fl = *(u16*)(p + off);
     s32 idx = (fl & 1) ? *(u8*)(p + off + 2) : -1;
     if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(world)) {
-            fn_801B55F4(world, (u8*)out, idx);
+        if (idx < (s32)(intptr_t)Entity_GetBoneCount(world)) {
+            Entity_GetBoneMatrix(world, (u8*)out, idx);
             return true;
         }
         return false;
@@ -1107,7 +1107,7 @@ static s32 UpdateBeamEnds(u8* p) {
     *(f32*)(p + 0x20) = v[1];
     *(f32*)(p + 0x24) = v[2];
 
-    s32 id = fn_801ED538(p + 0xC);
+    s32 id = NodeRef_GetHandle(p + 0xC);
     u8* target = (u8*)EntityHandle_Resolve(&id, 0);
     if (target != NULL && (*(u32*)(*(u8**)(target + 4) + 0x1C) & 0x10)) {
         f32 drop = -*(f32*)(target + 0x7D4);

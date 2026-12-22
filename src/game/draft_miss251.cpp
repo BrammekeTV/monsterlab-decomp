@@ -4,7 +4,7 @@
 
 extern "C" {
 
-u32      fn_801B5420(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
+u32      Entity_AttachToBoneWithRotation(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
 
 }
 
@@ -26,7 +26,7 @@ s32 ArmWrestleMechArm_AttachHand(u8* arg0, u8* arg1) {
     f32 dz = *(f32*)(ent + 0x8) - *(f32*)(rec + 0x64);
     a[0] = 0.0f; a[1] = 0.0f; a[2] = 0.0f;
     b[0] = dx; b[1] = dy; b[2] = dz;
-    if (fn_801B5420(*(u8**)(arg0 + 0x28C), arg0, *(s32*)(arg0 + 0x298), a, b, 1) == 1) {
+    if (Entity_AttachToBoneWithRotation(*(u8**)(arg0 + 0x28C), arg0, *(s32*)(arg0 + 0x298), a, b, 1) == 1) {
         u8* e = *(u8**)(arg0 + 0x4);
         *(u32*)(e + 0x20) &= 0xFFFFFFFE;
         return 1;

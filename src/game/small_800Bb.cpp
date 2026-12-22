@@ -14,7 +14,7 @@ void  GrowJuiceWeaponBase_Reset(u8* p);                                         
 void ExperimentBase_UpdateHints(u8* arg0, f32 dt);                                               // 0x800704AC
 void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                                // 0x800B82E0
 void  ArmWrestleMechArm_Reset(u8* p);                                               // 0x800B8180
-BOOL  fn_801B50B0(void* unused, u8* obj);                               // 0x801B50B0
+BOOL  Entity_Detach(void* unused, u8* obj);                               // 0x801B50B0
 s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 s32   Experiment_GetGrade(void* ray);                                          // 0x80070458
 u32   RandomU32(void);                                                  // 0x80143460
@@ -183,11 +183,11 @@ void ArmWrestleHand_Init(u8* p, s32 a, u32 hash) {
 }
 
 // 0x800B7B50
-// If a handle is stored at +0x268, releases it via fn_801B50B0, sets flag 1 on the linked object's +0x20 word, and clears the handle.
+// If a handle is stored at +0x268, releases it via Entity_Detach, sets flag 1 on the linked object's +0x20 word, and clears the handle.
 void ArmWrestleHand_Release(u8* p) {
     u8* h = *(u8**)(p + 0x268);
     if (h) {
-        fn_801B50B0(h, p);
+        Entity_Detach(h, p);
         u8* obj = *(u8**)(p + 0x4);
         *(s32*)(obj + 0x20) |= 1;
         *(void**)(p + 0x268) = 0;
@@ -217,7 +217,7 @@ u8* ArmWrestleLightBase_Delete(u8* p, s32 del) {
 }
 
 // 0x800B9008
-// Walks the linked list at +0xB0 (node: +0x4 item, +0x8 next). For each non-null item, calls fn_801B50B0
+// Walks the linked list at +0xB0 (node: +0x4 item, +0x8 next). For each non-null item, calls Entity_Detach
 // and sets flag 1 on the item's linked object +0x20 word.
 void ArmWrestleLightBase_ReleaseLights(u8* p) {
     u8* node = *(u8**)(p + 0xb0);
@@ -225,7 +225,7 @@ void ArmWrestleLightBase_ReleaseLights(u8* p) {
         u8* item = *(u8**)(node + 0x4);
         node = *(u8**)(node + 0x8);
         if (item) {
-            fn_801B50B0(p, item);
+            Entity_Detach(p, item);
             u8* obj = *(u8**)(item + 0x4);
             *(s32*)(obj + 0x20) |= 1;
         }

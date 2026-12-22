@@ -24,8 +24,8 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53
 
 f32   FieldRepairGetHealthPoints(s32 slot);                                         // 0x8002D524
 
-void  fn_8004B938(u8* chr);                                          // 0x8004B938
-void  fn_8004BA50(u8* chr);                                          // 0x8004BA50
+void  Character_AttachLimbs(u8* chr);                                          // 0x8004B938
+void  Character_DetachLimbs(u8* chr);                                          // 0x8004BA50
 void  fn_8004C710(u8* chr, s32 a, s32 b);                            // 0x8004C710
 void  CharacterRepairPart(u8* fighters, s32 slot, s32 delta);                // 0x8004E060
 s32   CharacterGetPartHealth(u8* fighters, s32 slot);                           // 0x8004E2A4
@@ -40,7 +40,7 @@ void  BrainHand_GetHoldPos(f32* out, u8* obj);                                //
 void  BadgesBook_StepType(u8* badges, s32 type);                             // 0x8011CE04
 void  Session_80146180(Quat* out, const Vec3* axis, f32 angle);           // 0x80146180
 f32   Battle_8018BE30(u8* p, f32 t);                                     // 0x8018BE30
-void  fn_801F0658(f32 t);                                            // 0x801F0658
+void  Game_SetTimeScale(f32 t);                                            // 0x801F0658
 u8*   GameDb_FindPartLimbRow(GameDb* db, s32 key);                              // 0x80216658
 void  SaveCountFullFieldRepairs(u8* save, s32 n);                                  // 0x80229030
 
@@ -112,18 +112,18 @@ void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
     if (chr != NULL) chr -= 0xC48;
     u8* chr2 = *(u8**)(chr + 0xC60);
 
-    fn_8004BA50(chr);
+    Character_DetachLimbs(chr);
     if (limbIdx == 4) {
         fn_8004C710(chr, 1, limbIdx);
     } else if (limbIdx != 1) {
         fn_8004C710(chr, 4, limbIdx);
     }
-    fn_8004B938(chr);
+    Character_AttachLimbs(chr);
     *(s32*)(*(u8**)(partp + 0x28) + 0x28) = 1;
     if (side != RoundGetAttacker(*(void**)((u8*)seq + 4))) PlayCameraAnimation(0x95F2DC8Fu);
     PlaySound(0x66BB2D2Du, 0, 0, 0, 0, 0);
     LimbStartFall(limb, 1);
-    fn_801F0658(0.25f);
+    Game_SetTimeScale(0.25f);
 
     u8* limbPart = (*(GetFn*)(*(u8**)limb + 0xCC))(limb);
     u8* list = GameDb_FindPartLimbRow(gGameDb, **(s32**)limbPart);

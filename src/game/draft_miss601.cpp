@@ -24,7 +24,7 @@ u32 UIScreen_Is_Pushed(u32 hash);
 
 s32 UIElement_SetHitTestFlag(void* el, u32 flag);
 
-void fn_801B55F4(u8* obj, u8* out, s32 idx); // 0x801B55F4
+void Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx); // 0x801B55F4
 
 s32 fn_801DA780(u8* a3);                    // 0x801DA780
 u8* fn_801DA788(u8* a3, s32 i);             // 0x801DA788

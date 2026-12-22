@@ -25,7 +25,7 @@ void PartsBook_IncrementRow(u8* p, s32 a);           // 0x8011BDA8
 const char* PartsBook_GetBodyPartSlotName(u8* p);                  // 0x8011BB28
 const char* PartsBook_GetSelectedName(u8* arg0);                  // 0x8011BF34
 const char* PartsBook_GetNameByIndex(u8* arg0, s32 arg1);           // 0x8011C018
-BOOL fn_8011C214(u8* p);                  // 0x8011C214
+BOOL PartsBook_GetSelectedRecordIndex(u8* p);                  // 0x8011C214
 BOOL PartsBook_GetImage(u8* p);                  // 0x8011C108
 s32  PartsBook_HasRecipe(u8* p);                  // 0x8011C130
 s32  PartsBook_CanDelete(u8* p);                  // 0x8011C168
@@ -210,7 +210,7 @@ ScriptValue Parts_GetNameByIndex(s32 a0) {
 BOOL Parts_GetCurrentPart(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011C214(p);
+    return PartsBook_GetSelectedRecordIndex(p);
 }
 
 // 0x80112D34

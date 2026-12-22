@@ -18,7 +18,7 @@ u32  QuestLogBook_HasMainIcon(u8* p);                  // 0x8011F1C4 (0/1 flag f
 s32  fn_8011F1D8(u8* p);                  // 0x8011F1D8 (field value from the object)
 s32  QuestLogBook_HasNextQuestLocationString(u8* p);                  // 0x8011F2FC (0/1 flag)
 void RecipesBook_SetupRenderList(u8* p);                  // 0x8011FF28
-u32  fn_801203C0(u8* p);                  // 0x801203C0 (float field converted to unsigned; return type assumed)
+u32  RecipesBook_GetSelectedTier(u8* p);                  // 0x801203C0 (float field converted to unsigned; return type assumed)
 u32  RecipesBook_RenderList_GetSelectedItem(u8* p);                  // 0x80120084 (leaf defines an s32 argument; pointer passed)
 s32  RecipesBook_GetImage(u8* p);                  // 0x80120418 (leaf defines an s32 argument; pointer passed)
 u32   RecipesBook_IsTextureAsyncLoaded(void);                   // 0x80120A84 (leaf takes no arguments)
@@ -111,11 +111,11 @@ s32 QuestLog_HasNextQuestLocationString(void) {
 
 // 0x80114E14
 
-// (not in the script table; the return type is assumed from fn_801203C0)
-u32 fn_80114E14(void) {
+// (not in the script table; the return type is assumed from RecipesBook_GetSelectedTier)
+u32 Recipes_GetSelectedTier(void) {
     u8* obj = SubQuery(kHashRecipes);
     if (obj == 0) return 0;
-    return fn_801203C0(obj);
+    return RecipesBook_GetSelectedTier(obj);
 }
 
 // 0x80114E90

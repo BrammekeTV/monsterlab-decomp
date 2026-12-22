@@ -2,7 +2,7 @@
 #include "types.h"
 #include "revolution.h"
 
-extern "C" void fn_801EF980(s32);
+extern "C" void BumpPool_Startup(s32);
 
 extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
 extern "C" s32  NodePool_ForEachUsed(u8*, void*, u8*);
@@ -16,7 +16,7 @@ extern char gMonsterNameText[];
 // 0x801210E4
 extern "C" void fn_801210E4(u8* a3) {
     *(s32*)a3 = 0;
-    fn_801EF980(0x20800);
+    BumpPool_Startup(0x20800);
 }
 
 // 0x80188EDC
@@ -31,7 +31,7 @@ extern "C" s32 fn_801BA4A0(u8* a3) {
 }
 
 // 0x8013E3F0
-extern "C" u8* fn_8013E3F0(void) { return ((u8*)gLocalMonsterName); }
+extern "C" u8* Matchup_GetLocalMonsterName(void) { return ((u8*)gLocalMonsterName); }
 
 // 0x8013E774
-extern "C" u8* fn_8013E774(void) { return ((u8*)gMonsterNameText); }
+extern "C" u8* Matchup_GetMonsterNameText(void) { return ((u8*)gMonsterNameText); }

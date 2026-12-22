@@ -25,7 +25,7 @@ extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
 
 void*       EventPost(s32 id, void* sender);                                    // 0x801F3918
 
-void        fn_801B75AC(void* p);                                               // 0x801B75AC
+void        AttachLink_UpdateChild(void* p);                                               // 0x801B75AC
 
 u32         fn_801F38F8(u8* a3);                                                // 0x801F38F8
 
@@ -1498,7 +1498,7 @@ void Entity_LinkChild(u8* node, u8* parent, u8* obj, s32 init) {
     *(f32*)(node + 0x14) = 0.0f;
     *(f32*)(node + 0x18) = 0.0f;
     if (init != 0) {
-        fn_801B75AC(node);
+        AttachLink_UpdateChild(node);
     }
 }
 
@@ -1741,7 +1741,7 @@ void EntitySyncTransform(void* entity, void* xform) {
     }
     for (u8* n = *(u8**)(e + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
         u8* child = *(u8**)(n + 0x4);
-        if (child != NULL && (*(u32*)(*(u8**)(child + 0x4) + 0x20) & 3)) fn_801B75AC(n);
+        if (child != NULL && (*(u32*)(*(u8**)(child + 0x4) + 0x20) & 3)) AttachLink_UpdateChild(n);
     }
 }
 }
@@ -1867,7 +1867,7 @@ s32   Task_IsValidId(u8* table, u16* handle);                        // 0x801E74
 
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 
-s32 fn_801E9678(void* list, void* handle);                           // 0x801E9678
+s32 TaskList_RemoveHandle(void* list, void* handle);                           // 0x801E9678
 
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                   // 0x801E9D18
 
@@ -1958,7 +1958,7 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
     u8* entry = (u8*)TaskList_FindByKey(obj + 0xFC, kHashFollowWaypointPath, 0xF8);
     if (entry != NULL) {
         u16 v = *(u16*)(entry + 0x7C);
-        fn_801E9678(obj + 0xFC, &v);
+        TaskList_RemoveHandle(obj + 0xFC, &v);
     }
     *(u32*)(tmpl + 0x64) = kHashFollowWaypointPath;
     u8 handleBuf[4];

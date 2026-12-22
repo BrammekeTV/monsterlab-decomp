@@ -7,7 +7,7 @@
 extern "C" {
 void QuatFromMtx(Quat* out, const f32 m[12]);   // 0x801456E4
 void fn_801B4EA4(u8* arg0, u8* arg1);           // 0x801B4EA4
-void fn_801B75AC(void* p);                      // 0x801B75AC
+void AttachLink_UpdateChild(void* p);                      // 0x801B75AC
 
 void Entity_StepChildren(u8* ent, f32 dt);
 void EntityTick(void* e, f32 dt);   // world_update.cpp
@@ -15,7 +15,7 @@ void EntityTick(void* e, f32 dt);   // world_update.cpp
 // 0x801B512C
 // Steps the children of an entity (list at +0xB0: nodes {+0x04 entity, +0x08 next}). A child whose
 // record flags (+0x20) have bit 0 or bit 1 set gets the frame time at +0x24 and its clock at +0x28
-// advanced, and its node is refreshed (fn_801B75AC); with bit 0 set its own step (vtable +0x20)
+// advanced, and its node is refreshed (AttachLink_UpdateChild); with bit 0 set its own step (vtable +0x20)
 // runs as well.
 void Entity_StepChildren(u8* ent, f32 dt) {
     typedef void (*ChildStepFn)(u8* self, s32 arg, f32 dt);
@@ -25,7 +25,7 @@ void Entity_StepChildren(u8* ent, f32 dt) {
         if ((*(u32*)(*(u8**)(child + 0x4) + 0x20) & 3) == 0) continue;
         *(f32*)(child + 0x24) = dt;
         *(f32*)(child + 0x28) = *(f32*)(child + 0x28) + dt;
-        fn_801B75AC(node);
+        AttachLink_UpdateChild(node);
         if (*(u32*)(*(u8**)(child + 0x4) + 0x20) & 1) {
             EntityTick(child, dt);
         }

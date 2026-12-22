@@ -23,7 +23,7 @@ s32    HudSelection_ReadStickDir(void);
 void   HudSelection_HandleInput(s32 flags);
 u32     CombatHud_ChoiceMade(void);                                        // 0x80046F54 (leaf, returns u8)
 void   CombatHud_GetChoice(u8* out);
-u32     fn_80049364(void);                                        // 0x80049364 (leaf, returns u8)
+u32     SelectionHud_IsVisible(void);                                        // 0x80049364 (leaf, returns u8)
 u32    fn_8018DEE0(u8* a3);                                      // 0x8018DEE0 (leaf, returns u32)
 
 extern u8   gGame[];                                             // 0x803B53A0
@@ -77,7 +77,7 @@ void BattleRoster_CopyActiveNames(void) {
 void HudSelection_Update(u8* p) {
     *(f32*)(p + 0x4C) = lbl_805FD0F8;
     if (gConversationStarted != 0) return;
-    if (fn_80049364() == 0) {
+    if (SelectionHud_IsVisible() == 0) {
         ShowSelectionHUD();
         return;
     }

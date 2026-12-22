@@ -266,12 +266,12 @@ extern void* lbl_805FB52C;
 
 extern u8 lbl_804DD0F0[];     // global object handle for BumpPool_StaticInit
 
-extern u8 gBumpPoolBlock[];     // bump pool block (see fn_801EE144)
+extern u8 gBumpPoolBlock[];     // bump pool block (see BumpPool_Construct)
 
 extern "C" {
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
-void fn_801EE144(u8* p);
+void BumpPool_Construct(u8* p);
 
 void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the gBumpPoolBlock pool
 
@@ -2059,7 +2059,7 @@ s32 BumpPool_Alloc(s32 a0) {
 // 0x801EFC2C
 // Initialises the bump pool at gBumpPoolBlock and registers its destructor.
 void BumpPool_StaticInit(void) {
-    fn_801EE144(gBumpPoolBlock);
+    BumpPool_Construct(gBumpPoolBlock);
     __register_global_object(gBumpPoolBlock, (void (*)(void*))fn_801EE160, lbl_804DD0F0);
 }
 }
@@ -2852,7 +2852,7 @@ void VideoGX_PresentFrame(void) {
 extern "C" {
 extern s32  lbl_805FB5C0;       // 0x805FB5C0 (disables the record's pipeline when set)
 
-s32 fn_801EE1F8(u8* a, s32 n);                           // 0x801EE1F8
+s32 BumpPool_Init(u8* a, s32 n);                           // 0x801EE1F8
 
 s32 BumpPool_AllocAligned(s32 a0, s32 a1);                                   // 0x801EFA24
 
@@ -3357,7 +3357,7 @@ void fn_80177940(u8* arg0, u8* arg1) {
 
 // 0x801EE144
 // Clears the words at +0x4, +0x8, +0xC and +0x10 and the byte at +0x0.
-extern "C" void fn_801EE144(u8* a3) {
+extern "C" void BumpPool_Construct(u8* a3) {
     *(s32*)(a3 + 0x4) = 0;
     *(s32*)(a3 + 0x10) = 0;
     *(u8*)(a3 + 0x0) = 0;
@@ -3391,9 +3391,9 @@ void * fn_801EE160(u8 * p, s32 del) {
 
 // 0x801EF980
 // Initialises the sub-object at lbl_804DD0F0+0x10 with arg0 and fills the two callback tables.
-void fn_801EF980(s32 arg0) {
+void BumpPool_Startup(s32 arg0) {
     u8* base = lbl_804DD0F0;
-    fn_801EE1F8(base + 0x10, arg0);
+    BumpPool_Init(base + 0x10, arg0);
     *(void**)(base + 0x28) = (void*)BumpPool_AllocAligned;
     *(void**)(base + 0x2C) = (void*)fn_801EFB44;
     *(void**)(base + 0x30) = (void*)BumpPool_Alloc;
@@ -3586,10 +3586,10 @@ void fn_80154974(void) {
 }
 
 // 0x80156A80
-extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
+extern "C" s32 Viewport_GetWidth(void) { return gViewportWidth; }
 
 // 0x80156A88
-extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
+extern "C" s32 Viewport_GetHeight(void) { return gViewportHeight; }
 
 // 0x8015D2E0
 extern "C" s32 fn_8015D2E0(void) { return OSSignalSemaphore(&gVideoDrawDone); }

@@ -33,7 +33,7 @@ u8* CameraMode_Construct(u8* arg0, s32 arg1);                                // 
 void  FollowCamera_SetState(void* p, int a);                              // 0x800E03F0
 void  CIAnimatedProp_PlayClip(u8* p, s32 clip);                             // 0x800E4E80
 u8*   World_FindObjectKind15(u32 a0);                                      // 0x800E4D7C
-s32   fn_801ED538(u8* a3);                                      // 0x801ED538
+s32   NodeRef_GetHandle(u8* a3);                                      // 0x801ED538
 u8*   NodeRef_GetZoneObject(u32 a0);                                      // 0x801ED6E4
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 u32   InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
@@ -44,7 +44,7 @@ void  ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 u8*   AudioListeners_Reset(u8* v);                                     // 0x80209814
 s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                   // 0x801B55F4
+void  Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                   // 0x801B55F4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 void* CharacterFind(s32 id);                                    // 0x800E876C
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -141,7 +141,7 @@ void NISCamera_Construct(u8* p) {
 // Looks up the animation set of the animated prop with handle a0 and enables clip a1 on it.
 void CIAnimatedPropEnable(u32 a0, u32 a1) {
     u8* p = NodeRef_GetZoneObject(a0);
-    s32 h = fn_801ED538(p + 0x58);
+    s32 h = NodeRef_GetHandle(p + 0x58);
     void* anim = EntityHandle_Resolve(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
     s32 clip = AnimSetFindClip(set, (s32)a1);
@@ -152,7 +152,7 @@ void CIAnimatedPropEnable(u32 a0, u32 a1) {
 // Same as CIAnimatedPropEnable, but the prop is found through World_FindObjectKind15.
 void CIAnimatedPropEnableByID(u32 a0, u32 a1) {
     u8* p = World_FindObjectKind15(a0);
-    s32 h = fn_801ED538(p + 0x58);
+    s32 h = NodeRef_GetHandle(p + 0x58);
     void* anim = EntityHandle_Resolve(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
     s32 clip = AnimSetFindClip(set, (s32)a1);
@@ -339,7 +339,7 @@ s32 IsPlayerActive(u32 a0) {
 void SpawnParticleOnBone(void* a0, u32 a1, s32 a2) {
     if (*(s32*)((u8*)a0 + 0xa0) == 0) return;
     u8 out[0x30];
-    fn_801B55F4((u8*)a0, out, a2);
+    Entity_GetBoneMatrix((u8*)a0, out, a2);
     f32 pos[4];
     pos[0] = *(f32*)(out + 0x24);
     pos[1] = *(f32*)(out + 0x28);

@@ -4,7 +4,7 @@
 
 extern "C" {
 
-void    fn_801C9260(u8* node, u8* owner, f32 dt);               // 0x801C9260
+void    ParticleEmitter_SpawnParticles(u8* node, u8* owner, f32 dt);               // 0x801C9260
 s32 fn_801EE394(u8* arg0, const char* name);                                  // 0x801EE394 (return type unknown)
 void    BufferFree(void* p);                                    // 0x801D4980
 
@@ -14,7 +14,7 @@ extern "C" {
 
 // 0x801C9B60
 // Walks the linked list of entries of arg0's owner (head at owner+0x14, next link stored
-// 4 bytes before each entry) and calls fn_801C9260 on entries whose id matches arg0's
+// 4 bytes before each entry) and calls ParticleEmitter_SpawnParticles on entries whose id matches arg0's
 // field at +0x24. Does nothing once the flag at +0x20 of arg0's sub-object is set.
 void fn_801C9B60(u8* arg0, f32 farg0) {
     if (*(u8*)(*(u8**)(arg0 + 0x1C) + 0x20) != 0) return;
@@ -24,7 +24,7 @@ void fn_801C9B60(u8* arg0, f32 farg0) {
         u8* link = *(u8**)(node - 4);
         u8* next = (link != NULL) ? link + 8 : NULL;
         if (*(s32*)(arg0 + 0x24) == *(s32*)(node + 0x7C)) {
-            fn_801C9260(node, arg0, farg0);
+            ParticleEmitter_SpawnParticles(node, arg0, farg0);
         }
         node = next;
     }

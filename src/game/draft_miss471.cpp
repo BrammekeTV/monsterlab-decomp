@@ -10,7 +10,7 @@ void* SegmentPath_Delete(void* p, s32 del);                                     
 void  ExperimentBase_Delete(u8* p, s32 a);
 u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
 
-u8*   fn_801B3308(void);
+u8*   MotionRecognizers_GetList(void);
 void  PtrArray_Remove(u8* p, u8* key);
 
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);
@@ -33,8 +33,8 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         if (h != 0) {
             SpiritDrumsMidi_Delete(h, 1);
         }
-        PtrArray_Remove(fn_801B3308(), p + 0x8C);
-        PtrArray_Remove(fn_801B3308(), p + 0x14C);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x8C);
+        PtrArray_Remove(MotionRecognizers_GetList(), p + 0x14C);
         *(u8**)gDanceObject = NULL;
         __destroy_arr(p + 0x20C, (void (*)(void*, s32))SegmentPath_Delete, 0xC, 4);
         DrumMotionRecognizer_Delete(p + 0x14C, -1);

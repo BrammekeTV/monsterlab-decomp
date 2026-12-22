@@ -21,7 +21,7 @@ u8*  SphereGraph_Delete(u8* p, s32 del);                              // 0x800DE
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* CharacterFind(s32 id);                                    // 0x800E876C
 u8*   fn_80021750(void);                                        // 0x80021750
-s32   fn_801ED538(u8* a3);
+s32   NodeRef_GetHandle(u8* a3);
 u8*   NodeRef_GetZoneObject(u32 a0);
 void* EntityHandle_Resolve(void* anim, s32 a);
 
@@ -38,14 +38,14 @@ u8* NISCamera_Delete(u8* p, s32 del) {
 // 0x800E4BFC
 // Looks up the handle at +0x58 and resolves it (returns EntityHandle_Resolve's result).
 u8* NISCamera_GetProp(u8* p) {
-    s32 h = fn_801ED538(p + 0x58);
+    s32 h = NodeRef_GetHandle(p + 0x58);
     return (u8*)EntityHandle_Resolve(&h, 0);
 }
 
 // 0x800E4C30
 // Same chain as NISCamera_GetProp, then sets bit 0x04000000 in the returned block's +0x15C word.
 void NISCamera_SetPropFlag(u8* p) {
-    s32 h = fn_801ED538(p + 0x58);
+    s32 h = NodeRef_GetHandle(p + 0x58);
     u8* r = (u8*)EntityHandle_Resolve(&h, 0);
     *(u32*)(r + 0x15c) |= 0x04000000;
 }
@@ -53,7 +53,7 @@ void NISCamera_SetPropFlag(u8* p) {
 // 0x800E4C70
 // Same chain as NISCamera_GetProp, then clears bit 0x04000000 in the returned block's +0x15C word.
 void NISCamera_ClearPropFlag(u8* p) {
-    s32 h = fn_801ED538(p + 0x58);
+    s32 h = NodeRef_GetHandle(p + 0x58);
     u8* r = (u8*)EntityHandle_Resolve(&h, 0);
     *(u32*)(r + 0x15c) &= ~0x04000000u;
 }
@@ -62,7 +62,7 @@ void NISCamera_ClearPropFlag(u8* p) {
 // Returns the handle reached through obj->+0x58 chain, as the prop lookup.
 u32 CIAnimatedPropGetProp(u32 a0) {
     u8* p = NodeRef_GetZoneObject(a0);
-    s32 h = fn_801ED538(p + 0x58);
+    s32 h = NodeRef_GetHandle(p + 0x58);
     return (u32)EntityHandle_Resolve(&h, 0);  // lint:ok 32-bit build: returns an object pointer, truncation addressed with the x64 layout work
 }
 

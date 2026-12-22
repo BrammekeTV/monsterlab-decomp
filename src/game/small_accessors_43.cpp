@@ -6,7 +6,7 @@
 extern "C" { void PortGxWrite8(u8 v); void PortGxWrite16(u16 v); void PortGxWrite32(u32 v); void PortGxWriteF32(f32 v); }
 
 // 0x80159058
-extern "C" s32 fn_80159058(void) {
+extern "C" s32 GxBp_SetBlendAdditive(void) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE000FE0u);
     PortGxWrite8(0x61);
@@ -15,7 +15,7 @@ extern "C" s32 fn_80159058(void) {
 }
 
 // 0x80158E64
-extern "C" s32 fn_80158E64(s32 a3, u32 a4) {
+extern "C" s32 GxBp_SetNumIndStages(s32 a3, u32 a4) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE070000u);
     PortGxWrite8(0x61);
@@ -24,7 +24,7 @@ extern "C" s32 fn_80158E64(s32 a3, u32 a4) {
 }
 
 // 0x80159084
-extern "C" s32 fn_80159084(s32 a3, u8* a4) {
+extern "C" s32 GxBp_SetTevDirect(s32 a3, u8* a4) {
     PortGxWrite8(0x61);
     PortGxWrite32((u32)(a4 + 16) << 24);
     return 0xCC010000;

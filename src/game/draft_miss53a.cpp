@@ -8,7 +8,7 @@ s32 Skeleton_FindBoneByHash(u8* p, s32 key);
 u8* AnimActor_Construct(u8* p);
 void* fn_80070400(u8* obj);
 
-void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
+void AttachLink_Init(void* self, void* p4, void* p5, s32 p6, f32* pos);
 
 extern u8* gProjectileSlots[16];      // per-slot record pointers
 extern s32 gProjectileSlotInUse[16];      // per-slot "in use" flags
@@ -18,7 +18,7 @@ extern s32 gProjectileSlotInUse[16];      // per-slot "in use" flags
 extern "C" {
 
 // 0x801B5338
-s32 fn_801B5338(u8* arg0, u8* arg1, u32 arg2, f32* arg3, u8 arg4) {
+s32 Entity_AttachToBone(u8* arg0, u8* arg1, u32 arg2, f32* arg3, u8 arg4) {
     // Slot 0x10 of the object's vtable, called on arg0 (result is the key's owner handle).
     if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0x10))(arg0) == NULL) {
         return 0;
@@ -29,7 +29,7 @@ s32 fn_801B5338(u8* arg0, u8* arg1, u32 arg2, f32* arg3, u8 arg4) {
     u8* obj = (u8*)ObjAlloc(0x2C);
     if (obj != NULL) {
         s32 idx = Skeleton_FindBoneByHash((*(u8* (**)(u8*))(*(u8**)arg0 + 0x10))(arg0), (s32)arg2);
-        fn_801B7410(obj, arg0, arg1, idx, arg3);
+        AttachLink_Init(obj, arg0, arg1, idx, arg3);
         *(u8*)(obj + 0x1C) = arg4;
         return 1;
     }

@@ -29,7 +29,7 @@ u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                  // 0x8015EC9C
 f32    Battle_8018BE30(void* obj, f32 a);                       // 0x8018BE30
 BOOL   ScreenSet_HasScreen(void* set, void* w);
 s32    UIElement_SetHitTestFlag(void* el, u32 flag);
-BOOL   fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
+BOOL   Entity_Detach(void* unused, u8* obj);                  // 0x801B50B0
 void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                  // 0x801E4918
 u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 val);  // 0x801E65B8
 s32    SirLoader_PumpRead(u8* ent, s32 flag, f32 t);               // 0x801E6FAC

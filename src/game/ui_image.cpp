@@ -65,7 +65,7 @@ typedef s32 (*UIVirtFn)(u8* self, s32 a);
 extern "C" {
 void fn_80149828(u8* arg0, u32* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5);   // 0x80149828
 
-u32  fn_8015B82C(u8* hdr, s32 x, s32 y);                             // 0x8015B82C
+u32  Image_GetPixel(u8* hdr, s32 x, s32 y);                             // 0x8015B82C
 }
 
 typedef void (*VFnObjS32)(u8* self, s32 a);
@@ -574,10 +574,10 @@ s32 UIImage_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     if (!(*(u32*)(arg0 + 0x64) & 0x20000)) return 1;
     u32 pix;
     if (direct != NULL) {
-        pix = fn_8015B82C(direct + 4, px, py);
+        pix = Image_GetPixel(direct + 4, px, py);
     } else {
         u8** ref = *(u8***)(arg0 + 0x140);
-        pix = ref != NULL ? fn_8015B82C(*ref + 4, px, py) : 0;
+        pix = ref != NULL ? Image_GetPixel(*ref + 4, px, py) : 0;
     }
     u8 opaque, b, c, d;
     u8** ref = *(u8***)(arg0 + 0x140);

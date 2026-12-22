@@ -38,7 +38,7 @@ extern "C" s32 fn_800CD7C0(s32 a3, s32 a4) {
 }
 
 // 0x80139FF0
-extern "C" u32 fn_80139FF0(void) { return gFriendCodeVerified == 1; }
+extern "C" u32 FriendCode_IsVerified(void) { return gFriendCodeVerified == 1; }
 
 // 0x801F581C
 extern "C" u32 fn_801F581C(void) { return lbl_805FB9E0[0] == 1; }
@@ -85,7 +85,7 @@ extern "C" void fn_800CAAC4(u8* a3) {
 
 // The next three store constants through their out pointers.
 // 0x8015EB28
-extern "C" void fn_8015EB28(s32 a3, u8* a4, u8* a5) {
+extern "C" void Rend_GetFps(s32 a3, u8* a4, u8* a5) {
     *(f32*)a4 = *(f32*)sGpuFps;
     *(f32*)a5 = *(f32*)sDisplayFps;
 }
@@ -118,7 +118,7 @@ extern "C" u32 fn_801F38F8(u8* a3) {
 
 // The 12-bit field at bits 16..27, sign-extended from bit 15 of the field (never set: the field is 12 bits).
 // 0x801E239C
-extern "C" u32 fn_801E239C(u32 a3) {
+extern "C" u32 ScriptAction_GetJumpOffset(u32 a3) {
     u32 t = (a3 >> 16) & 0xFFF;
     if ((t & 0x8000) == 0) return t;
     return t | 0xFFFF0000u;

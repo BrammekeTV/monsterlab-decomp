@@ -14,7 +14,7 @@ int   SysSprintf(char* buf, const char* fmt, ...);                 // 0x80142EF8
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                   // 0x8006FAF4
 
-u8*   fn_801B3308(void);                                           // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                           // 0x801B3308
 
 void  PtrArray_Remove(u8* p, u8* key);                                 // 0x801B3378
 
@@ -102,7 +102,7 @@ BOOL  PadButtonPressedEdge(s32 button);                              // 0x801475
 
 void  ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (draws a text line)
 
-s32   fn_80156A80(void);                                        // 0x80156A80 (screen width)
+s32   Viewport_GetWidth(void);                                        // 0x80156A80 (screen width)
 
 extern s32 gScreenHeight;      // 0x805F938C
 
@@ -438,57 +438,57 @@ void GestureTest_Init(u8* p) {
 
     RingAdvanceAndFeed(p);
 
-    PtrListAddUnique(fn_801B3308(), p + 0x1D0);
-    PtrListAddUnique(fn_801B3308(), p + 0x2D0);
-    PtrListAddUnique(fn_801B3308(), p + 0x384);
-    PtrListAddUnique(fn_801B3308(), p + 0x444);
-    PtrListAddUnique(fn_801B3308(), p + 0x8C8);
-    PtrListAddUnique(fn_801B3308(), p + 0xD4C);
-    PtrListAddUnique(fn_801B3308(), p + 0x11D0);
-    PtrListAddUnique(fn_801B3308(), p + 0x12F4);
-    PtrListAddUnique(fn_801B3308(), p + 0x13A8);
-    PtrListAddUnique(fn_801B3308(), p + 0x1464);
-    PtrListAddUnique(fn_801B3308(), p + 0x150C);
-    PtrListAddUnique(fn_801B3308(), p + 0x15CC);
-    PtrListAddUnique(fn_801B3308(), p + 0x16CC);
-    PtrListAddUnique(fn_801B3308(), p + 0x1780);
-    PtrListAddUnique(fn_801B3308(), p + 0x1840);
-    PtrListAddUnique(fn_801B3308(), p + 0x1CC4);
-    PtrListAddUnique(fn_801B3308(), p + 0x2148);
-    PtrListAddUnique(fn_801B3308(), p + 0x25CC);
-    PtrListAddUnique(fn_801B3308(), p + 0x26F0);
-    PtrListAddUnique(fn_801B3308(), p + 0x27A4);
-    PtrListAddUnique(fn_801B3308(), p + 0x2860);
-    PtrListAddUnique(fn_801B3308(), p + 0x2908);
-    PtrListAddUnique(fn_801B3308(), p + 0x29C8);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x1D0);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x2D0);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x384);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x444);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x8C8);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0xD4C);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x11D0);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x12F4);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x13A8);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x1464);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x150C);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x15CC);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x16CC);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x1780);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x1840);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x1CC4);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x2148);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x25CC);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x26F0);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x27A4);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x2860);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x2908);
+    PtrListAddUnique(MotionRecognizers_GetList(), p + 0x29C8);
 }
 
 // 0x800D14F0
-// Removes the 23 embedded members from the global list (fn_801B3308) in ascending offset order.
+// Removes the 23 embedded members from the global list (MotionRecognizers_GetList) in ascending offset order.
 void GestureTest_Unregister(u8* arg0) {
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x1D0);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x2D0);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x384);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x444);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x8C8);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0xD4C);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x11D0);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x12F4);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x13A8);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x1464);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x150C);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x15CC);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x16CC);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x1780);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x1840);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x1CC4);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x2148);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x25CC);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x26F0);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x27A4);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x2860);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x2908);
-    PtrArray_Remove(fn_801B3308(), arg0 + 0x29C8);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1D0);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x2D0);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x384);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x444);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x8C8);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xD4C);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x11D0);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x12F4);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x13A8);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1464);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x150C);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x15CC);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x16CC);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1780);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1840);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x1CC4);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x2148);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x25CC);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x26F0);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x27A4);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x2860);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x2908);
+    PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x29C8);
 }
 }
 
@@ -557,8 +557,8 @@ void GestureTest_DrawOverlay(u8* arg0, f32 dt) {
         wasClear = 1;
         *(u8*)(sSirHeader + 0x820) = 1;
     }
-    s32 xr = fn_80156A80() / 4;
-    s32 w = fn_80156A80();
+    s32 xr = Viewport_GetWidth() / 4;
+    s32 w = Viewport_GetWidth();
     s32 xl = (w * 4 - w) / 4;
     DbgText(str + 0x2C, xl, 0x28, 50.0f);
     DbgText(str + 0x38, xr, 0x28, 50.0f);
@@ -653,7 +653,7 @@ void GestureTest_DrawOverlay(u8* arg0, f32 dt) {
     DbgText(str + 0x1D0, xl, 0x15E, 50.0f);
 
     // screen position of the plane-normal pointer
-    s32 xc = fn_80156A80();
+    s32 xc = Viewport_GetWidth();
     xc = (xc + (s32)((u32)xc >> 31)) >> 1;
     f32 px = *(f32*)(arg0 + 0x2A58);
     f32 py = *(f32*)(arg0 + 0x2A5C);

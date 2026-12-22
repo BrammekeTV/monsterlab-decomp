@@ -509,9 +509,9 @@ typedef u8 (*PoolCb)(u8* self, void* arg, f32 dt);
 
 void  AudioSetPaused(void* audio, int paused);                  // 0x801FF708
 
-f32   fn_801F0650(void);                                        // 0x801F0650
+f32   Game_GetTimeScale(void);                                        // 0x801F0650
 
-void  fn_801F0658(f32 t);                                       // 0x801F0658
+void  Game_SetTimeScale(f32 t);                                       // 0x801F0658
 
 extern u8   gAudio[];                                           // 0x8048A8F0 region (audio state)
 
@@ -603,7 +603,7 @@ void fn_801D81FC(void* cam);                               // 0x801D81FC
 
 void Beam_DrawQueued(void* cam);                               // 0x801D88B0
 
-void fn_801E28E0(void* p);                                 // 0x801E28E0
+void LineStrips_Draw(void* p);                                 // 0x801E28E0
 
 extern u8  lbl_803C2A00[];             // 0x803C2A00 (+0x20: screen-set owner)
 
@@ -715,9 +715,9 @@ s32  Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const cha
 
 u32  RandomU32(void);                                                         // 0x80143460
 
-s32  fn_80156A80(void);                                                       // 0x80156A80
+s32  Viewport_GetWidth(void);                                                       // 0x80156A80
 
-s32  fn_80156A88(void);                                                       // 0x80156A88
+s32  Viewport_GetHeight(void);                                                       // 0x80156A88
 
 extern u8         gTexAddressTable[];   // 0x80348950 (0x20-byte records, u32 at +0)
 
@@ -1455,7 +1455,7 @@ void GameSession_DrawWorld(void) {
         u8* v = fn_801D66B4();
         Camera_SetAspect(*(f32*)(v + 0x8) + lbl_805FAE6C, *(f32*)(v + 0xC) - 2.0f * lbl_805FAE6C);
         ShadowDepthWrite_Disable();
-        fn_801E28E0(lbl_805FB8A8);
+        LineStrips_Draw(lbl_805FB8A8);
         Camera_RestoreSavedAspect();
         ShadowDepthWrite_Enable();
         ParticleEffects_DrawSorted(gParticleEffectMgr, 0);
@@ -1612,10 +1612,10 @@ s32 Game_AdjustPauseCounter(u8* p, s32 up, s32 unused, s32 which) {
         gEffectEntryList[2] = 0;
     }
     if (up != 0) {
-        *(f32*)(p + 0x144) = fn_801F0650();
-        fn_801F0658(1.0f);
+        *(f32*)(p + 0x144) = Game_GetTimeScale();
+        Game_SetTimeScale(1.0f);
     } else {
-        fn_801F0658(*(f32*)(p + 0x144));
+        Game_SetTimeScale(*(f32*)(p + 0x144));
     }
     return was;
 }
@@ -2405,8 +2405,8 @@ void fn_80163C60(u8* arg0, u8* arg1) {
     sRendDLBytesLeft -= size;
     u8* v = base;
     LaggedFibonacciRng_Seed(st, *(u32*)(arg1 + 0x18));
-    f32 invW = 16.0f / (f32)fn_80156A80();
-    f32 invH = 16.0f / (f32)fn_80156A88();
+    f32 invW = 16.0f / (f32)Viewport_GetWidth();
+    f32 invH = 16.0f / (f32)Viewport_GetHeight();
 
     while (left > 0) {
         s32 chunk = 0x20;
@@ -2579,8 +2579,8 @@ void FilmGrain_Draw(u8* arg0, u8* arg1) {
     s32 g = (s32)(255.0f * *(f32*)(arg1 + 0xC));
     s32 b = (s32)(255.0f * *(f32*)(arg1 + 0x10));
     s32 a = (s32)(*(f32*)(arg1 + 0x18) * (255.0f * *(f32*)(arg1 + 0x14)) / *(f32*)(arg1 + 0x0));
-    s32 cols = (fn_80156A80() + 0x1F) / 32;
-    s32 rows = (fn_80156A88() + 0x1F) / 32;
+    s32 cols = (Viewport_GetWidth() + 0x1F) / 32;
+    s32 rows = (Viewport_GetHeight() + 0x1F) / 32;
     u32 col = ((u32)(a & 0xFF)) | (((u32)b & 0xFF) << 8) | (((u32)g & 0xFF) << 16) | ((u32)r << 24);
     s32 size = (cols * 4 * 0x18 + 0x1F) & ~0x1F;
 
@@ -2591,11 +2591,11 @@ void FilmGrain_Draw(u8* arg0, u8* arg1) {
         u8* base = sRendDLCursor + pos;
         sRendDLBytesLeft -= size;
         u8* v = base;
-        f32 yTop = 1.0f - 2.0f * ((32.0f * (f32)row) / (f32)fn_80156A88());
-        f32 yBot = 1.0f - 2.0f * ((32.0f * (f32)(row + 1)) / (f32)fn_80156A88());
+        f32 yTop = 1.0f - 2.0f * ((32.0f * (f32)row) / (f32)Viewport_GetHeight());
+        f32 yBot = 1.0f - 2.0f * ((32.0f * (f32)(row + 1)) / (f32)Viewport_GetHeight());
         for (s32 i = 0; i < cols; i++) {
-            f32 xl = 2.0f * ((32.0f * (f32)i) / (f32)fn_80156A80()) - 1.0f;
-            f32 xr = 2.0f * ((32.0f * (f32)(i + 1)) / (f32)fn_80156A80()) - 1.0f;
+            f32 xl = 2.0f * ((32.0f * (f32)i) / (f32)Viewport_GetWidth()) - 1.0f;
+            f32 xr = 2.0f * ((32.0f * (f32)(i + 1)) / (f32)Viewport_GetWidth()) - 1.0f;
             f32 u = 2.3283064e-10f * (f32)RandomU32();
             f32 w = 2.3283064e-10f * (f32)RandomU32();
             *(f32*)(v + 0xC) = xl;
@@ -6380,7 +6380,7 @@ void fn_801E3FA8(u8* obj) {
 // Deleting destructor of a node-list owner: when it has nodes, runs every pending node's update
 // callback (state 0x40 -> 0x80) along the chain, sets flag 2 at +6 and, if flag 1 is clear,
 // releases nodes that finished (state 0x80) through TaskList_UnlinkEntry; then frees p if del > 0.
-u8* fn_801E7BC4(u8* p, s32 del) {
+u8* TaskList_Delete(u8* p, s32 del) {
     if (p != NULL) {
         if (*(u16*)(p + 0x4) != 0) {
             u8* n = NodeFromId(*(u16*)(p + 0x0));
@@ -6529,7 +6529,7 @@ void TaskList_UnlinkEntry(u8* list, u8* entry) {
 // Looks up the animation slot named by the handle *arg1, runs its pending callback once (marking it
 // busy 0x40 then done 0x80) and either flags the list (+6 bit 1) or calls TaskList_UnlinkEntry for it.
 // Returns 1 if the handle was valid, else 0. The list's use count at +8 is held across the call.
-s32 fn_801E9678(void* list, void* handle) {
+s32 TaskList_RemoveHandle(void* list, void* handle) {
     u8* l = (u8*)list;
     u16 h = *(u16*)handle;
     *(s32*)(l + 0x8) = *(s32*)(l + 0x8) + 1;
@@ -6564,7 +6564,7 @@ s32 fn_801E9678(void* list, void* handle) {
 }
 
 // 0x801F0650
-extern "C" f32 fn_801F0650(void) {
+extern "C" f32 Game_GetTimeScale(void) {
     return lbl_805F97F0;
 }
 

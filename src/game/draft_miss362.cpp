@@ -79,7 +79,7 @@ void fn_80139684(u8* unused, f32* from, u8* result, f32 dt) {
 // 0x801B3494
 // Updates a 5-level object tree: children first (array at +0xC, count at +0x8C), then the object's
 // own virtual update (vtable slot +0xC) with dt.
-void fn_801B3494(u8* o0, f32 dt) {
+void MotionRecognizer_UpdateTree(u8* o0, f32 dt) {
     s32 a, b, c, d;
     for (a = 0; a < *(s32*)(o0 + 0x8C); a++) {
         u8* o1 = *(u8**)(o0 + 0xC + a * 4);
@@ -88,7 +88,7 @@ void fn_801B3494(u8* o0, f32 dt) {
             for (c = 0; c < *(s32*)(o2 + 0x8C); c++) {
                 u8* o3 = *(u8**)(o2 + 0xC + c * 4);
                 for (d = 0; d < *(s32*)(o3 + 0x8C); d++) {
-                    fn_801B3494(*(u8**)(o3 + 0xC + d * 4), dt);
+                    MotionRecognizer_UpdateTree(*(u8**)(o3 + 0xC + d * 4), dt);
                 }
                 (*(VUpdateFn*)(*(u8**)o3 + 0xC))(o3, dt);
             }

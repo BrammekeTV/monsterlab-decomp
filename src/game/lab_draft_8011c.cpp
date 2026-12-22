@@ -19,10 +19,10 @@ void IngredientSelection_SetKeyIngredient(u8* entry);              // 0x80119810
 void IngredientSelection_SetSecondaryIngredient(u8* entry);              // 0x80119858
 void IngredientSelection_SetFromRecipe(s32 a, u32 b);           // 0x801198A0
 s32  IngredientSelection_GetRecipe(void);                   // 0x80119FF4 (selected entry index)
-BOOL LabBooks_8011C214(u8* p);                  // 0x8011C214
-s32  fn_80120390(u8* recipes);            // 0x80120390
-u32  fn_801203C0(u8* p);                  // 0x801203C0
-s32  fn_80120504(u8* p);                  // 0x80120504
+BOOL PartsBook_GetSelectedRecordIndex(u8* p);                  // 0x8011C214
+s32  RecipesBook_GetSelectedPartId(u8* recipes);            // 0x80120390
+u32  RecipesBook_GetSelectedTier(u8* p);                  // 0x801203C0
+s32  RecipesBook_GetSelectedRecipeIndex(u8* p);                  // 0x80120504
 }
 
 extern "C" {
@@ -73,8 +73,8 @@ static bool ScreenIs(s32 screen, u32 hash) {
 void UpdateSelectedRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
     if (recipes != 0) {
-        u32 tier = fn_801203C0(recipes);
-        s32 part = fn_80120504(recipes);
+        u32 tier = RecipesBook_GetSelectedTier(recipes);
+        s32 part = RecipesBook_GetSelectedRecipeIndex(recipes);
         IngredientSelection_SetFromRecipe(part, tier);
     }
 }

@@ -27,7 +27,7 @@ extern "C" {
 // Runs one update pass over the entries of the list at +4, bracketed by Rend_SetTex0Wrap(0,0) and
 // Rend_SetTex0Wrap(1,1). If bit 1 of the owner's flags is set the entries are processed with
 // LineStrip_DrawPlain after the camera reset, otherwise with LineStrip_DrawTextured before it.
-void fn_801E28E0(u8* arg0) {
+void LineStrips_Draw(u8* arg0) {
     if (*(u8**)(arg0 + 0x4) != NULL) {
         Rend_SetTex0Wrap(0, 0);
         if (fn_801E29C8(arg0) != 0) {

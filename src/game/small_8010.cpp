@@ -29,7 +29,7 @@ s32      fn_801DFF54(u8* base, u32 idx);                           // 0x801DFF54
 f32      fn_801DFF9C(u8* base, s32 idx);                           // 0x801DFF9C (get float)
 void     fn_801DFE94(u8* base, u8* table);                         // 0x801DFE94
 void     fn_801DC574(s32 fn);                                      // 0x801DC574 (callback slot setter)
-void     fn_801DC57C(s32 fn);                                      // 0x801DC57C (callback slot setter)
+void     ScriptType_SetWordCountHook(s32 fn);                                      // 0x801DC57C (callback slot setter)
 void     fn_801DC584(s32 fn);                                      // 0x801DC584 (callback slot setter)
 void     fn_801DC58C(s32 fn);                                      // 0x801DC58C (callback slot setter)
 void     fn_801DC594(s32 fn);                                      // 0x801DC594 (callback slot setter)
@@ -77,7 +77,7 @@ void PlayEffectTransient(void* a0, u32 a1) {
 void fn_801068A8(void) {
     fn_801DC574((s32)(uintptr_t)fn_80106900);
     fn_801DC58C((s32)(uintptr_t)fn_80106920);
-    fn_801DC57C((s32)(uintptr_t)fn_80106988);
+    ScriptType_SetWordCountHook((s32)(uintptr_t)fn_80106988);
     fn_801DC584((s32)(uintptr_t)fn_801069B0);
     fn_801DC594((s32)(uintptr_t)fn_80106A2C);
 }

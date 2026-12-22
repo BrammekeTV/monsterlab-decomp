@@ -34,7 +34,7 @@ extern "C" {
 void     EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 void     SoundVoice_ReleaseSound(s32 handle);                                // 0x8020A474
 void     ConversationAimCamera(void);                                      // 0x800508EC
-void     fn_801B55F4(u8* obj, u8* out, s32 idx);                 // 0x801B55F4
+void     Entity_GetBoneMatrix(u8* obj, u8* out, s32 idx);                 // 0x801B55F4
 void     fn_8033B310(s32 value, u8* buf, s32 n);                 // 0x8033B310 (tail-branches to fn_803340F8)
 s32      AnimSetFindClip(void* set, s32 anim);                   // 0x801AC2FC
 u8*      SaveGetCurrentMonster(u8* s);                           // 0x8022E170
@@ -240,12 +240,12 @@ void GameDbRelease(void) {
 
 // 0x8005265C
 // Copies the current position into the actor's stored vector (+0x7DC). With an active path index
-// (+0x7E8 != -1) the vector comes from fn_801B55F4; otherwise from the object at +4.
+// (+0x7E8 != -1) the vector comes from Entity_GetBoneMatrix; otherwise from the object at +4.
 void CharacterBase_StorePosition(u8* obj) {
     s32 idx = *(s32*)(obj + 0x7E8);
     if (idx != -1) {
         u8 tmp[0x34];
-        fn_801B55F4(obj, tmp, idx);
+        Entity_GetBoneMatrix(obj, tmp, idx);
         *(f32*)(obj + 0x7DC) = *(f32*)(tmp + 0x24);
         *(f32*)(obj + 0x7E0) = *(f32*)(tmp + 0x28);
         *(f32*)(obj + 0x7E4) = *(f32*)(tmp + 0x2C);

@@ -117,7 +117,7 @@ extern "C" f32 fn_800E4BF4(void) {
 }
 
 // 0x801F0658
-extern "C" void fn_801F0658(f32 f1) {
+extern "C" void Game_SetTimeScale(f32 f1) {
     lbl_805F97F0 = fabsf(f1);
 }
 

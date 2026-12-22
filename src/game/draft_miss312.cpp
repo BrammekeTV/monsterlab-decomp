@@ -17,15 +17,15 @@ void  fn_80122B98(u8* p);                                     // 0x80122B98
 
 void  RumbleInit(void);                                      // 0x801B27F4
 
-void  fn_801B313C(void);                                      // 0x801B313C
+void  MotionRecognizers_Init(void);                                      // 0x801B313C
 
 void* NodePoolHolder_Init(void* obj);                                 // 0x801BA3C4
 
 void  fn_801BC870(void);                                      // 0x801BC870
 void  fn_801BD97C(u8* p);                                     // 0x801BD97C
 void  fn_801C383C(u8* p);                                     // 0x801C383C
-void  fn_801C767C(u8* p);                                     // 0x801C767C
-void  fn_801C76FC(u8* p, void* a, u32 aSize, void* b, u32 bSize, void* c, u32 cSize);  // 0x801C76FC
+void  ParticleEffectMgr_Init(u8* p);                                     // 0x801C767C
+void  ParticleEffectMgr_CreatePools(u8* p, void* a, u32 aSize, void* b, u32 bSize, void* c, u32 cSize);  // 0x801C76FC
 
 void  fn_801E27D0(u8* p);                                     // 0x801E27D0
 void  fn_801E74AC(u8* pool);                                  // 0x801E74AC
@@ -102,14 +102,14 @@ s32 GameSession_Start(void* p) {
     fn_801E27D0(lbl_805FB8A8);
     LoadingScreenTick(0, lbl_805FC638);
     LoadingScreenTick(0, lbl_805FC634);
-    fn_801C767C(lbl_8047C730);
+    ParticleEffectMgr_Init(lbl_8047C730);
     LoadingScreenTick(0, lbl_805FC638);
 
     *(void**)(a + 0xC)  = MemAllocDefault(0x158000);
     *(void**)(a + 0x10) = MemAllocDefault(0x20000);
     *(void**)(a + 0x14) = MemAllocDefault(0x6800);
     LoadingScreenTick(0, lbl_805FC638);
-    fn_801C76FC(gParticleEffectMgr, *(void**)(a + 0xC), 0x158000, *(void**)(a + 0x10), 0x20000,
+    ParticleEffectMgr_CreatePools(gParticleEffectMgr, *(void**)(a + 0xC), 0x158000, *(void**)(a + 0x10), 0x20000,
                 *(void**)(a + 0x14), 0x6800);
     *(u8**)(gParticleEffectMgr + 0x1C) = lbl_8047C730;
     LoadingScreenTick(0, lbl_805FC638);
@@ -171,7 +171,7 @@ s32 GameSession_Start(void* p) {
     lbl_805FB8D8 = (u8*)MemAllocDefault(0x8384);
     fn_801E74AC(lbl_805FB8D8);
     RumbleInit();
-    fn_801B313C();
+    MotionRecognizers_Init();
     GameDbRestorePointer();
     return 1;
 }

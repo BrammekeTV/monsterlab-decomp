@@ -337,11 +337,11 @@ starts for an action word of type 2 (`0x17FC0002`: type 2, zone 0x1FF, record 2)
 |---|---|
 | 0-7 | opcode |
 | 8-15 | length of the instruction in words, with its operands |
-| 16-27 | script function index (opcode 22) or jump distance in words from this instruction (opcodes 4-17; `fn_801E239C`) |
+| 16-27 | script function index (opcode 22) or jump distance in words from this instruction (opcodes 4-17; `ScriptAction_GetJumpOffset`) |
 
 | Opcode | What the interpreter does | Operands |
 |---|---|---|
-| 1 | header: `fn_801E2368` runs a record only if its first word has this opcode | - |
+| 1 | header: `ScriptAction_IsHeader` runs a record only if its first word has this opcode | - |
 | 0, 2, 3, 21 | nothing | - |
 | 4 | jump | - |
 | 5 | jump if the result register is 0 | - |
@@ -450,12 +450,12 @@ Only fields with a reader in the code are converted.
 
 | Object | Converted | Left (no reader) |
 |---|---|---|
-| UI root (`0xDB0`, `gScreenSets`, 0x98 bytes) | three font pointers at `+0x14` (`ScreenSetsInit`, `fn_8018C9DC`), 19 floats at `+0x20` (a 3x4 matrix and seven more, `fn_8018CE64`), the run-time words `+0x6C`-`+0x90`, the pointer at `+0x10` (holds the fill word) | `+0x00` (1), `+0x04`-`+0x0C` (pointers to the objects of `0xDB8`, `0xDB4`, `0xDBC`) |
+| UI root (`0xDB0`, `gScreenSets`, 0x98 bytes) | three font pointers at `+0x14` (`ScreenSetsInit`, `ScreenSets_GetFont`), 19 floats at `+0x20` (a 3x4 matrix and seven more, `fn_8018CE64`), the run-time words `+0x6C`-`+0x90`, the pointer at `+0x10` (holds the fill word) | `+0x00` (1), `+0x04`-`+0x0C` (pointers to the objects of `0xDB8`, `0xDB4`, `0xDBC`) |
 | font (0xD0 bytes): `converted_rf`, `MSA_Title_rf`, `strongman_fo...` | the font object pointer at `+0xCC` | `+0x00` (1); the name at `+0x04` is text |
 | font object, kind 1 (0x128 bytes, right behind the font) | vtable slot, kind, font data pointer (`+0x08`), page texture pointers from `+0x24`, page count at `+0x124` | - |
 | font data (the four blobs the kind 1 objects name: `0x26740`, `0x38220`, `0x390E0`, `0x626C0`) | the halfword fields `UIFont_ByteSwap` swaps: glyph and kerning counts (`+0x08`, `+0x0A`), 64 hash buckets (`+0x0C`), the glyph records (0x10 bytes, count + 1) and the kerning records (6 bytes, count + 1) behind the page pointers; the page pointers at `+0x8C` (byte `+0x03` of them, texture records of slot `0xD94` + 4) | the bytes (`+0x00`-`+0x07`, glyph bytes `+0x08`-`+0x0F`) |
 | font object, kind 0 (0xC bytes; none in the file) | vtable slot, kind, pointer at `+0x08` | - |
-| `0xDB4` (`gFontList`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `fn_80196E7C`) and the font object they name | `+0x00` (1) |
+| `0xDB4` (`gFontList`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `FontList_SetCurrent`) and the font object they name | `+0x00` (1) |
 | `0xDB8` (`lbl_805FB658`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`UIRenderModule_DrawString`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
 | `0xDBC` (`gUIPadState`, 0x20 bytes) | five words from `+0x04` (button state, `UIInput_Pressed`), two floats (`UIInput_Update`) | `+0x00` (1) |
 

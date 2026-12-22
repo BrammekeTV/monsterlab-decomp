@@ -15,8 +15,8 @@ u8*  IngredientsBook_GetSelectedCount(u8* ingredients);        // 0x80118C24 (se
 void IngredientSelection_SetKeyIngredient(u8* entry);              // 0x80119810
 void IngredientSelection_SetSecondaryIngredient(u8* entry);              // 0x80119858
 
-BOOL fn_8011C214(u8* p);                  // 0x8011C214
-s32  fn_80120390(u8* recipes);            // 0x80120390
+BOOL PartsBook_GetSelectedRecordIndex(u8* p);                  // 0x8011C214
+s32  RecipesBook_GetSelectedPartId(u8* recipes);            // 0x80120390
 
 }
 
@@ -83,13 +83,13 @@ ScriptValue GetActivePartID(void) {
         u8* parts = SubQuery(4, kHashParts);
         if (parts == 0) return 0;
         u8* save = *(u8**)((u8*)&gSaveSystem);
-        s32 idx = fn_8011C214(parts);
+        s32 idx = PartsBook_GetSelectedRecordIndex(parts);
         return **(s32**)(save + idx * 4 + 0xA58);
     }
     if (ScreenIs(1, kHashRecipes)) {
         u8* recipes = SubQuery(8, kHashRecipes);
         if (recipes == 0) return 0;
-        return (ScriptValue)fn_80120390(recipes);
+        return (ScriptValue)RecipesBook_GetSelectedPartId(recipes);
     }
     if (LighthingTowerGetSelectingPart() == 1) {
         return LightningGetInventoryPartID();
@@ -105,7 +105,7 @@ ScriptValue GetCurrentInventoryPart(void) {
     }
     if (ScreenIs(0, kHashParts)) {
         u8* parts = SubQuery(4, kHashParts);
-        if (parts != 0) return fn_8011C214(parts);
+        if (parts != 0) return PartsBook_GetSelectedRecordIndex(parts);
         return 0;
     }
     return 0;
@@ -113,11 +113,11 @@ ScriptValue GetCurrentInventoryPart(void) {
 
 // 0x80112FFC
 // Byte at +0x11 of the selected part's record (0 when there is no parts screen).
-u8 fn_80112FFC(void) {
+u8 Parts_GetSelectedPartTier(void) {
     u8* parts = SubQuery(4, kHashParts);
     if (parts != 0) {
         u8* save = *(u8**)((u8*)&gSaveSystem);
-        s32 idx = fn_8011C214(parts);
+        s32 idx = PartsBook_GetSelectedRecordIndex(parts);
         return *(u8*)(*(u8**)(save + idx * 4 + 0xA58) + 0x11);
     }
     return 0;

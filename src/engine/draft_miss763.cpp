@@ -21,10 +21,10 @@ void Texture_ProgramGX(u8* a);                                                //
 void fn_80176D18(u8* p);                                                // 0x80176D18
 void fn_801776C8(f32* m);                                               // 0x801776C8
 void GX_LoadTextureState(u8* p);                                                // 0x80177748
-u16  fn_80178CC4(u32 idx);                                              // 0x80178CC4
-s32  fn_80178D2C(s32 id);                                               // 0x80178D2C
-u16  fn_80178DEC(u32 idx);                                              // 0x80178DEC
-s32  fn_80178E9C(s32 id);                                               // 0x80178E9C
+u16  BlendOp_ToGlEnum(u32 idx);                                              // 0x80178CC4
+s32  BlendOp_FromGlEnum(s32 id);                                               // 0x80178D2C
+u16  BlendFactor_ToGlEnum(u32 idx);                                              // 0x80178DEC
+s32  BlendFactor_FromGlEnum(s32 id);                                               // 0x80178E9C
 
 extern u8   gGXCopyFilter;       // 0x805F9212 (copy filter value)
 
@@ -305,12 +305,12 @@ void fn_80178FC0(u8* obj, s32 idx, s32 val) {
         *(u8*)(*(u8**)(obj + 0x50) + 0xE) = 1;
         break;
     }
-    case 2: *(u16*)(obj + 0x11C) = fn_80178CC4((u32)val); break;
-    case 3: *(u16*)(obj + 0x11E) = fn_80178DEC((u32)val); break;
-    case 4: *(u16*)(obj + 0x120) = fn_80178DEC((u32)val); break;
-    case 5: *(u16*)(obj + 0x122) = fn_80178CC4((u32)val); break;
-    case 6: *(u16*)(obj + 0x124) = fn_80178DEC((u32)val); break;
-    case 7: *(u16*)(obj + 0x126) = fn_80178DEC((u32)val); break;
+    case 2: *(u16*)(obj + 0x11C) = BlendOp_ToGlEnum((u32)val); break;
+    case 3: *(u16*)(obj + 0x11E) = BlendFactor_ToGlEnum((u32)val); break;
+    case 4: *(u16*)(obj + 0x120) = BlendFactor_ToGlEnum((u32)val); break;
+    case 5: *(u16*)(obj + 0x122) = BlendOp_ToGlEnum((u32)val); break;
+    case 6: *(u16*)(obj + 0x124) = BlendFactor_ToGlEnum((u32)val); break;
+    case 7: *(u16*)(obj + 0x126) = BlendFactor_ToGlEnum((u32)val); break;
     case 8:
         w = *(u32*)(obj + 0x128) & 0xFF00FFFFu;
         *(u32*)(obj + 0x128) = w | ((u32)ClampS((s32)lrintf(255.0f * f), 0, 0xFF) << 16);
@@ -417,12 +417,12 @@ u32 fn_801799BC(u8* obj, s32 idx) {
     switch (k) {
     case 0: r = *(u32*)(obj + 0x118); break;
     case 1: r = *(u8*)(obj + 0x136); break;
-    case 2: r = (u32)fn_80178D2C(*(u16*)(obj + 0x11C)); break;
-    case 3: r = (u32)fn_80178E9C(*(u16*)(obj + 0x11E)); break;
-    case 4: r = (u32)fn_80178E9C(*(u16*)(obj + 0x120)); break;
-    case 5: r = (u32)fn_80178D2C(*(u16*)(obj + 0x122)); break;
-    case 6: r = (u32)fn_80178E9C(*(u16*)(obj + 0x124)); break;
-    case 7: r = (u32)fn_80178E9C(*(u16*)(obj + 0x126)); break;
+    case 2: r = (u32)BlendOp_FromGlEnum(*(u16*)(obj + 0x11C)); break;
+    case 3: r = (u32)BlendFactor_FromGlEnum(*(u16*)(obj + 0x11E)); break;
+    case 4: r = (u32)BlendFactor_FromGlEnum(*(u16*)(obj + 0x120)); break;
+    case 5: r = (u32)BlendOp_FromGlEnum(*(u16*)(obj + 0x122)); break;
+    case 6: r = (u32)BlendFactor_FromGlEnum(*(u16*)(obj + 0x124)); break;
+    case 7: r = (u32)BlendFactor_FromGlEnum(*(u16*)(obj + 0x126)); break;
     case 8: w = *(u32*)(obj + 0x128); r = F2U((1.0f / 255.0f) * (f32)((w >> 16) & 0xFF)); break;
     case 9: w = *(u32*)(obj + 0x128); r = F2U((1.0f / 255.0f) * (f32)((w >> 8) & 0xFF)); break;
     case 10: w = *(u32*)(obj + 0x128); r = F2U((1.0f / 255.0f) * (f32)(w & 0xFF)); break;

@@ -37,13 +37,13 @@ void*  TextureLoadShared(const char* name);                                // 0x
 
 void*  LabUI_GetPartIconTexture(void* def, s32 flag);                             // 0x8011AD88
 
-s32    fn_8011C214(u8* p);                                           // 0x8011C214
+s32    PartsBook_GetSelectedRecordIndex(u8* p);                                           // 0x8011C214
 
-s32    fn_80120390(u8* recipes);                                     // 0x80120390
+s32    RecipesBook_GetSelectedPartId(u8* recipes);                                     // 0x80120390
 
-u32    fn_801203C0(u8* p);                                           // 0x801203C0
+u32    RecipesBook_GetSelectedTier(u8* p);                                           // 0x801203C0
 
-s32    fn_80120504(u8* p);                                           // 0x80120504
+s32    RecipesBook_GetSelectedRecipeIndex(u8* p);                                           // 0x80120504
 
 extern const char gDefectTexturePathPieces[];   // 0x8036CF70 (texture path pieces)
 
@@ -90,9 +90,9 @@ struct StringTable {
 };
 
 extern "C" {
-u8    fn_80112FFC(void);                              // 0x80112FFC
+u8    Parts_GetSelectedPartTier(void);                              // 0x80112FFC
 
-u32   fn_80114E14(void);                              // 0x80114E14
+u32   Recipes_GetSelectedTier(void);                              // 0x80114E14
 
 void* PartFormatSecondaryIconName(s32 index);                         // 0x80118A6C: texture of ingredient record `index`
 
@@ -219,8 +219,8 @@ ScriptValue PartGetSecondaryIngredientTexture(s32 a0) {
             u8* entry = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
             if (*(s32*)(entry + 0x20) != a0) continue;
             s32 tier = 0;
-            if (CurrentScreen_Recipes() != 0) tier = (s32)fn_80114E14();
-            else if (CurrentScreen_Parts() == 1) tier = (s32)fn_80112FFC();
+            if (CurrentScreen_Recipes() != 0) tier = (s32)Recipes_GetSelectedTier();
+            else if (CurrentScreen_Parts() == 1) tier = (s32)Parts_GetSelectedPartTier();
             for (s32 j = 0; j < 0x3C; j++) {
                 u8* rec = *(u8**)(gGameDb->data + 0x5328) + j * 0x18;
                 if (*(s32*)(rec + 0x8) == *(s32*)(entry + 0x14) &&
@@ -241,8 +241,8 @@ ScriptValue PartGetSecondaryIngredientName(s32 a0) {
             u8* entry = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
             if (*(s32*)(entry + 0x20) != a0) continue;
             s32 tier = 0;
-            if (CurrentScreen_Recipes() != 0) tier = (s32)fn_80114E14();
-            else if (CurrentScreen_Parts() == 1) tier = (s32)fn_80112FFC();
+            if (CurrentScreen_Recipes() != 0) tier = (s32)Recipes_GetSelectedTier();
+            else if (CurrentScreen_Parts() == 1) tier = (s32)Parts_GetSelectedPartTier();
             for (s32 j = 0; j < 0x3C; j++) {
                 u8* rec = *(u8**)(gGameDb->data + 0x5328) + j * 0x18;
                 if (*(s32*)(rec + 0x8) == *(s32*)(entry + 0x14) &&
@@ -265,14 +265,14 @@ void PartInfo_LoadModel(void) {
     if (PageActive(0, kHashParts)) {
         u8* page = SubQuery(4, kHashParts);
         if (page != NULL) {
-            s32 idx = fn_8011C214(page);
+            s32 idx = PartsBook_GetSelectedRecordIndex(page);
             partId = **(s32**)(gSaveSystem + 0xA58 + idx * 4);
         } else {
             partId = 0;
         }
     } else if (PageActive(1, kHashRecipes)) {
         u8* page = SubQuery(8, kHashRecipes);
-        partId = (page != NULL) ? fn_80120390(page) : 0;
+        partId = (page != NULL) ? RecipesBook_GetSelectedPartId(page) : 0;
     } else if (LighthingTowerGetSelectingPart() == 1) {
         partId = LightningGetInventoryPartID();
     } else {
@@ -285,9 +285,9 @@ void PartInfo_LoadModel(void) {
     gPartDefectTexture = NULL;
     if (PageActive(1, kHashRecipes)) {
         u8* page = SubQuery(8, kHashRecipes);
-        u8 tier = (u8)fn_801203C0(page);
-        s32 part = fn_80120504(page);
-        s32 recipePart = fn_80120390(page);
+        u8 tier = (u8)RecipesBook_GetSelectedTier(page);
+        s32 part = RecipesBook_GetSelectedRecipeIndex(page);
+        s32 recipePart = RecipesBook_GetSelectedPartId(page);
         if (SavePartTierOwned(gSaveSystem, (u32)part, (s32)tier)) {
             PartDef def2;
             PartDbGetDef(&def2, gGameDb, partId);
@@ -305,7 +305,7 @@ void PartInfo_LoadModel(void) {
     s32 idx;
     if (PageActive(0, kHashParts)) {
         u8* page = SubQuery(4, kHashParts);
-        idx = fn_8011C214(page);
+        idx = PartsBook_GetSelectedRecordIndex(page);
     } else {
         idx = LightningGetInventoryPos();
     }

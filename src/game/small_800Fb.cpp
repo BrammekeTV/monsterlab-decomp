@@ -36,9 +36,9 @@ f32   fn_801D8AD4(u8* p);                             // 0x801D8AD4
 void  fn_8010A374(void);                              // 0x8010A374
 void  Network_RegisterScriptNames(void);                              // 0x8010A28C
 void* fn_8010A578(s32 arg0);                              // 0x8010A578
-void  fn_802209D0(void (*cb)(void));                  // 0x802209D0
+void  DebugRecord_SetAllocHook(void (*cb)(void));                  // 0x802209D0
 void  fn_80220A1C(s32 a);                             // 0x80220A1C
-void  fn_80220A0C(s32 a);                             // 0x80220A0C
+void  NetBattle_SetIsGuest(s32 a);                             // 0x80220A0C
 }
 
 // Returns the inventory part at index idx, or null if the index is out of range or the slot is empty.
@@ -175,18 +175,18 @@ void SendSignalCombatExitLocation(void) {
 void InitNetwork(void) {
     fn_8010A374();
     Network_RegisterScriptNames();
-    fn_802209D0((void (*)(void))fn_8010A578);  // lint:ok callback ignores the pointer return
+    DebugRecord_SetAllocHook((void (*)(void))fn_8010A578);  // lint:ok callback ignores the pointer return
     fn_80220A1C(1);
     lbl_805FB974 = 1;
 }
 
 // 0x800F5F30
-// Hosts a game when the network object exists: calls its vtable slot 0x20, then fn_80220A0C(0).
+// Hosts a game when the network object exists: calls its vtable slot 0x20, then NetBattle_SetIsGuest(0).
 void HostGame(void) {
     if (lbl_805FB964 != 0) {
         void* obj = lbl_805FB964;
         (*(void (**)(void*))(*(u8**)obj + 0x20))(obj);
-        fn_80220A0C(0);
+        NetBattle_SetIsGuest(0);
     }
 }
 
@@ -197,7 +197,7 @@ void JoinGame(s32 a0) {
     if (obj != 0) {
         u8* entry = lbl_804DD180 + a0 * 0xA0;
         s32 ok = (*(s32 (**)(void*, u8*))(*(u8**)obj + 0x24))(obj, entry);
-        if (ok != 0) fn_80220A0C(1);
+        if (ok != 0) NetBattle_SetIsGuest(1);
     }
 }
 

@@ -47,7 +47,7 @@ void  fn_8016EB60(u8* v, u8* w);                                  // 0x8016EB60 
 void  fn_8016F6F0(u8* out, u8* v);                                // 0x8016F6F0 (out = v.w)
 void   fn_8016F718(u8* out, u8* v);                                // 0x8016F718 (dot product with itself)
 void  ParticleEmitter_EmitRibbonSegment(u8* a, u8* p0, u8* p1, u8* color, f32 t);       // 0x801C4F30
-void  fn_801C85E0(u8* mgr, u8* obj);                              // 0x801C85E0
+void  ParticleEffectMgr_DetachItem(u8* mgr, u8* obj);                              // 0x801C85E0
 void  fn_801C908C(u8* track, u8* dst, f32 t);                     // 0x801C908C
 void  fn_801C9148(u8* track, u8* dst, f32 t);                     // 0x801C9148
 void  Particle_Step(u8* obj, f32 dt);                               // 0x801C9C0C
@@ -448,7 +448,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
         fn_801CE2D4(obj, 1);
     }
     if (fn_801CE2FC(obj) != 0 && fn_801CC8AC(fn_801CC8A4(obj)) == NULL) {
-        fn_801C85E0(mgr, obj);
+        ParticleEffectMgr_DetachItem(mgr, obj);
         return;
     }
     fn_801CE308(obj, fn_801CE310(obj) - dt);

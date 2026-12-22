@@ -54,11 +54,11 @@ s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
 
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
 
-s32   fn_80156A80(void);                                        // 0x80156A80
+s32   Viewport_GetWidth(void);                                        // 0x80156A80
 
-s32   fn_80156A88(void);                                        // 0x80156A88
+s32   Viewport_GetHeight(void);                                        // 0x80156A88
 
-u8*   fn_801B3308(void);                                        // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                        // 0x801B3308
 
 void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
 
@@ -72,7 +72,7 @@ void  KPADSetPosParam(s32 a, f32 b, f32 c);                         // 0x8027D27
 
 void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
 
-s32    fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);           // 0x801B5510
+s32    Entity_AttachToBoneIndex(u8* a, u8* b, s32 c, f32* v, s32 d);           // 0x801B5510
 
 s32    AttachedEffects_FindRecord(u8* p, u32 hash);                              // 0x801EC880
 
@@ -144,7 +144,7 @@ void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
 
 void fn_800CD014(void);                        // 0x800CD014
 
-BOOL  fn_801B50B0(void* unused, u8* obj);               // 0x801B50B0
+BOOL  Entity_Detach(void* unused, u8* obj);               // 0x801B50B0
 
 void  Stitching_Item_InitGuide(u8* slot, u8* owner, u8* e);                      // 0x800C6D98
 
@@ -1132,7 +1132,7 @@ void Stitching_Reticle_Reset(u8* arg0) {
         u8* item = *(u8**)(node + 0x4);
         u8* next = *(u8**)(node + 0x8);
         if (item != NULL) {
-            fn_801B50B0(arg0, item);
+            Entity_Detach(arg0, item);
             u8* sub = *(u8**)(item + 0x4);
             *(u32*)(sub + 0x20) |= 0x1u;
         }
@@ -1152,7 +1152,7 @@ void Stitching_Reticle_Update(u8* p, f32 delta) {
 // 0x800CC3E8
 // If a target id is set (+0x268): measures it with Stitching_Objects_ScoreStaple(id +0x264, target, &flag), stores
 // the distance (+0x278) and a "far/blocked" byte (+0x27C = 0 only when dist >= 0.75 and flag 0),
-// then looks the target object up, reparents it (fn_801B50B0), raises its flag bit 0, copies
+// then looks the target object up, reparents it (Entity_Detach), raises its flag bit 0, copies
 // its +0xCC float into its y position and clears the target id.
 void Stitching_Reticle_FireStapleImpl(u8* arg0) {
     fn_8006FBDC();
@@ -1168,7 +1168,7 @@ void Stitching_Reticle_FireStapleImpl(u8* arg0) {
         }
         u8* obj = StitchingItem_AsStaple((u8*)(intptr_t)*(s32*)(arg0 + 0x268));
         if (obj != NULL) {
-            fn_801B50B0(arg0, obj);
+            Entity_Detach(arg0, obj);
             *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x1;
             u8* p = *(u8**)(obj + 4);
             f32 y = *(f32*)(obj + 0xCC);
@@ -1212,7 +1212,7 @@ void Stitching_Reticle_ReadyToFire(void* a0) {
                 pos[0] = *(f32*)(m + 0x2C) + (*(f32*)(m + 0x20) * k + (*(f32*)(m + 0x8) * k + *(f32*)(m + 0x14) * k));
                 pos[1] = *(f32*)(m + 0x30) + (*(f32*)(m + 0x24) * k + (*(f32*)(m + 0xC) * k + *(f32*)(m + 0x18) * k));
                 pos[2] = *(f32*)(m + 0x34) + (*(f32*)(m + 0x28) * k + (*(f32*)(m + 0x10) * k + *(f32*)(m + 0x1C) * k));
-                if (fn_801B5510(r, obj, *(s32*)(m + 0x4), pos, 1) != 0) {
+                if (Entity_AttachToBoneIndex(r, obj, *(s32*)(m + 0x4), pos, 1) != 0) {
                     *(s32*)(*(u8**)(obj + 0x4) + 0x20) &= ~1;
                 }
             }
@@ -1232,7 +1232,7 @@ extern "C" {
 // 0x800CC854
 // Sets up the object at its saved start position (captured on first call at +0x268..), plays the
 // 0x73CDBFAC clip if the prop has an anim set, configures the sub-object at +0x334 and records the
-// half-screen centre at +0x7B8/+0x7BC. Returns the raw result of fn_80156A80.
+// half-screen centre at +0x7B8/+0x7BC. Returns the raw result of Viewport_GetWidth.
 s32 Stitching_Aim_Init(u8* obj, u8* arg1) {
     *(u8**)(obj + 0x7C4) = arg1;
     if (*(u8*)(obj + 0x264) == 0) {
@@ -1266,12 +1266,12 @@ s32 Stitching_Aim_Init(u8* obj, u8* arg1) {
     mask[2] = 0;
     MultidirectionalSpikeRecognizer_SetAxisDirections(obj + 0x334, mask, 1);
     *(s32*)(obj + 0x3CC) = 1;
-    PtrListAddUnique(fn_801B3308(), obj + 0x278);
-    PtrListAddUnique(fn_801B3308(), obj + 0x334);
+    PtrListAddUnique(MotionRecognizers_GetList(), obj + 0x278);
+    PtrListAddUnique(MotionRecognizers_GetList(), obj + 0x334);
     KPADSetPosParam(0, 0.0f, 1.0f);
-    s32 w = fn_80156A88();
+    s32 w = Viewport_GetHeight();
     f32 cx = (f32)(w / 2);
-    s32 h = fn_80156A80();
+    s32 h = Viewport_GetWidth();
     f32 cy = (f32)(h / 2);
     *(f32*)(obj + 0x7BC) = cx;
     *(f32*)(obj + 0x7C0) = 0.0f;
@@ -1378,7 +1378,7 @@ void Stitching_Aim_FindReticle(u8* arg0) {
         v[0] = *(f32*)(node + 0x2C) + (*(f32*)(node + 0x20) * z + (*(f32*)(node + 0x8) * z + *(f32*)(node + 0x14) * z));
         v[1] = *(f32*)(node + 0x30) + (*(f32*)(node + 0x24) * z + (*(f32*)(node + 0xC) * z + *(f32*)(node + 0x18) * z));
         v[2] = *(f32*)(node + 0x34) + (*(f32*)(node + 0x28) * z + (*(f32*)(node + 0x10) * z + *(f32*)(node + 0x1C) * z));
-        if (fn_801B5510(active, arg0, *(s32*)(node + 0x4), v, 1) != 0) {
+        if (Entity_AttachToBoneIndex(active, arg0, *(s32*)(node + 0x4), v, 1) != 0) {
             *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= 0xFFFFFFFEu;
         }
     }
@@ -1723,10 +1723,10 @@ void Stitching_Item_UpdateVisibility(u8* arg0) {
         p[1] = pos[1];
         p[2] = pos[2];
         ScreenNormToPixels(NULL, p, &sx, &sy);
-        if ((f32)(s32)sx < -(lbl_805FE44C * (f32)fn_80156A80()) ||
-            (f32)(s32)sy < -(lbl_805FE44C * (f32)fn_80156A88()) ||
-            (f32)(s32)sx > lbl_805FE450 * (f32)fn_80156A80() ||
-            (f32)(s32)sy > lbl_805FE450 * (f32)fn_80156A88()) {
+        if ((f32)(s32)sx < -(lbl_805FE44C * (f32)Viewport_GetWidth()) ||
+            (f32)(s32)sy < -(lbl_805FE44C * (f32)Viewport_GetHeight()) ||
+            (f32)(s32)sx > lbl_805FE450 * (f32)Viewport_GetWidth() ||
+            (f32)(s32)sy > lbl_805FE450 * (f32)Viewport_GetHeight()) {
             *(s32*)(arg0 + 0x10) = 5;
         }
     }
@@ -3073,7 +3073,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
 
     // clamp cursor X to [0, width] (or [width, 0] when the width is not positive)
     x = *(f32*)(arg0 + 0x7B8);
-    w = (f32)fn_80156A80();
+    w = (f32)Viewport_GetWidth();
     if (zero < w) {
         if (x >= zero) {
             y = (x > w) ? w : x;
@@ -3091,7 +3091,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
 
     // clamp cursor Y likewise
     x = *(f32*)(arg0 + 0x7BC);
-    h = (f32)fn_80156A88();
+    h = (f32)Viewport_GetHeight();
     if (zero < h) {
         if (x >= zero) {
             y = (x > h) ? h : x;
@@ -3181,7 +3181,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
     EntitySyncTransform(ent, 0);
     AttachedEffects_Update(ent + 0x94, ent);
     frac = *(f32*)(arg0 + 0x7BC);
-    frac = frac / (f32)fn_80156A88();
+    frac = frac / (f32)Viewport_GetHeight();
     AnimPlayer_SetTimeFraction((*(VFnObjRetPtr*)(*(u8**)arg0 + 0x10))(arg0), frac);
 }
 

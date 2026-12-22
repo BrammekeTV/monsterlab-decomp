@@ -123,7 +123,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142E
 
 u64    TimeStamp_ElapsedMicros(u8* timer);                                       // 0x801425DC
 
-void   fn_8015EB28(u8* a, f32* outA, f32* outB);                     // 0x8015EB28
+void   Rend_GetFps(u8* a, f32* outA, f32* outB);                     // 0x8015EB28
 
 void   fn_8016DAE8(void);                                            // 0x8016DAE8
 
@@ -208,7 +208,7 @@ void Vec4SetAll(u8* out, u8* in);                       // 0x8015FD30 (splat flo
 
 void fn_8015FD48(f32* out, s32 v);                       // 0x8015FD48 (int to float)
 
-f32  fn_8015FD74(u8* out, u8* in);                       // 0x8015FD74 (clamp to 0..1)
+f32  ScalarSaturate(u8* out, u8* in);                       // 0x8015FD74 (clamp to 0..1)
 
 void Vec4Sum(u8* out, u8* a, u8* b);                 // 0x8015FDA4 (vec4 add)
 
@@ -226,7 +226,7 @@ void Vec4ToInts(u8* in, s32* out);                      // 0x8015FF90 (vec4 to 4
 
 void Vec4AddTo(u8* a, u8* b);                          // 0x8015FFEC (a += b, vec4)
 
-void  fn_80160030(u8* out, u8* in);                       // 0x80160030 (out = sum of the 4 lanes)
+void  Vec4SumToScalar(u8* out, u8* in);                       // 0x80160030 (out = sum of the 4 lanes)
 
 f64  fn_8033F20C(f64 x, f64 y);                          // 0x8033F20C (pow)
 
@@ -424,7 +424,7 @@ void ColorRampFade_BuildTables(u8* p) {
     f32 range = *(f32*)(p + 0xC0) - lo;
     if (range > 0.0f) {
         ScalarSet(&s38, (*(f32*)(p + 0x14C) - lo) / range);
-        fn_8015FD74((u8*)&s1C, (u8*)&s38);
+        ScalarSaturate((u8*)&s1C, (u8*)&s38);
         ScalarCopy((u8*)&s38, (u8*)&s1C);
         Vec4MulScalar((u8*)tmp, p + 0xF0, &s38);
         ScalarSetOne((u8*)&s14);
@@ -520,11 +520,11 @@ void ColorRampFade_BuildTables(u8* p) {
     fn_8015EC78((u8*)v380, (u8*)v3B0);
     fn_8015EC78((u8*)v370, (u8*)v3A0);
     Vec4Mul((u8*)tmp, (u8*)v3C0, (u8*)v3F0);
-    fn_80160030((u8*)&s30, (u8*)tmp);
+    Vec4SumToScalar((u8*)&s30, (u8*)tmp);
     Vec4Mul((u8*)tmp, (u8*)v3B0, (u8*)v3F0);
-    fn_80160030((u8*)&s2C, (u8*)tmp);
+    Vec4SumToScalar((u8*)&s2C, (u8*)tmp);
     Vec4Mul((u8*)tmp, (u8*)v3A0, (u8*)v3F0);
-    fn_80160030((u8*)&s28, (u8*)tmp);
+    Vec4SumToScalar((u8*)&s28, (u8*)tmp);
     ScalarSet(&s8, *(f32*)(p + 0xCC));
     ScalarMul(&s24, &s34, &s8);
     Vec4MulScalar((u8*)tmp, (u8*)v3D0, &s30);
@@ -655,7 +655,7 @@ void DebugDrawStats(void) {
         strcat(sp210, sp110);
     }
     if (lbl_805FB5CC != 0) {
-        fn_8015EB28(gRendThreadState, &spC, &sp8);
+        Rend_GetFps(gRendThreadState, &spC, &sp8);
         SysSprintf(sp10, "  FPS=%.1f/%d (%.2fmsec)", spC, (s32)(0.5f + sp8), 1000.0f / spC);
         strcat(sp210, sp10);
     }
@@ -1160,7 +1160,7 @@ void fn_8015FD48(f32* out, s32 v) {
 
 // Clamps *src into [lbl_805FF22C, lbl_805FF228] (NaN gives the low bound), stores the result and returns it.
 // 0x8015FD74
-extern "C" f32 fn_8015FD74(u8* a3, u8* a4) {
+extern "C" f32 ScalarSaturate(u8* a3, u8* a4) {
     f32 v = *(f32*)a4;
     f32 r;
     if (!(v >= lbl_805FF22C)) r = lbl_805FF22C;
@@ -1171,7 +1171,7 @@ extern "C" f32 fn_8015FD74(u8* a3, u8* a4) {
 }
 
 // 0x80160030
-extern "C" void fn_80160030(u8* dst, u8* a) {
+extern "C" void Vec4SumToScalar(u8* dst, u8* a) {
     f32 s = *(f32*)a + *(f32*)(a + 0x4);
     s = *(f32*)(a + 0x8) + s;
     s = *(f32*)(a + 0xC) + s;

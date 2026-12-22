@@ -139,7 +139,7 @@ u8*   fn_8019BF64(u8* widget, u32 hash);                          // 0x8019BF64
 
 s32   fn_8019BC80(u8* w, u32 a);                                  // 0x8019BC80
 
-u8*   fn_801B3308(void);                                          // 0x801B3308
+u8*   MotionRecognizers_GetList(void);                                          // 0x801B3308
 
 void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 
@@ -1277,11 +1277,11 @@ void ScreenSetsActivate(u8* a, u32 hash) {
         if (w != NULL) ScreenSetsClearTint(w);
         w = fn_8019BF64(*(u8**)(a + 0x7c), 0x382C6918u);
         if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u8**)(a + 0x78));
+        if (MotionRecognizers_GetList() != NULL) PtrArray_Remove(MotionRecognizers_GetList(), *(u8**)(a + 0x78));
         cur = *(u8**)(a + 0x7c);
         if (cur != NULL) {
             (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
-            if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u8**)(a + 0x78));
+            if (MotionRecognizers_GetList() != NULL) PtrArray_Remove(MotionRecognizers_GetList(), *(u8**)(a + 0x78));
         } else {
             UILogDebugf("UIEngine::ShowCursor : cursor not defined ...\n");
         }
@@ -1309,7 +1309,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
     cur = *(u8**)(a + 0x7c);
     if (cur != NULL) {
         (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x2c))(cur, 2);
-        if (fn_801B3308() != NULL) {
+        if (MotionRecognizers_GetList() != NULL) {
             if (*(u8**)(a + 0x78) == NULL) {
                 u8* o = (u8*)MemAllocCounted(0xbc);
                 if (o != NULL) o = ScreenspacePositionDetector_Construct(o, 0);
@@ -1317,7 +1317,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
                 *(f32*)(o + 0xb0) = 1.0f;
                 *(f32*)(o + 0xb4) = 1.25f;
             }
-            PtrListAddUnique(fn_801B3308(), *(u8**)(a + 0x78));
+            PtrListAddUnique(MotionRecognizers_GetList(), *(u8**)(a + 0x78));
         }
     } else {
         UILogDebugf("UIEngine::ShowCursor : cursor not defined ...\n");
@@ -3768,42 +3768,42 @@ void Rend_SetTex0Filter(s32 a, s32 b);                                         /
 
 void GX_ResendVertexDesc(void);                                                 // 0x80149594
 
-void fn_8015846C(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTexMode0(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u8 a11, u32 a12, u32 a13);                             // 0x8015846C
 
 void Rend_EnsureDisplayListRoom(s32 extra);                                            // 0x80158BC4
 
-void fn_80158C34(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTevOrder(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12);                                     // 0x80158C34
 
-void fn_80158C94(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTevColorEnv(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12, u32 a13);                            // 0x80158C94
 
-void fn_80158D58(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTevAlphaEnv(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12, u32 a13, u32 a14, u32 a15);          // 0x80158D58
 
-u32 fn_80158E64(s32 a3, s32 a4);                                        // 0x80158E64
+u32 GxBp_SetNumIndStages(s32 a3, s32 a4);                                        // 0x80158E64
 
-void fn_80158E88(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTevIndirect(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12, u32 a13);                            // 0x80158E88
 
-void fn_80158F04(u32 a3, s32 a4, s32* tbl, s32 a6);                     // 0x80158F04
+void GxBp_SetIndTexMtx(u32 a3, s32 a4, s32* tbl, s32 a6);                     // 0x80158F04
 
-void fn_80158FBC(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8);       // 0x80158FBC
+void GxBp_SetIndTexCoordScale(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8);       // 0x80158FBC
 
-void fn_80158FF4(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11);  // 0x80158FF4
+void GxBp_SetIndTexOrder(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11);  // 0x80158FF4
 
 void ScreenCapture_LoadImageSampler(u8* p, s32 a, s32 b);                                  // 0x80158228
 
 void ScreenCapture_BuildVertexGrid(u8* a, u8* b, u8** outBuf, u8** outSize, f32 f1, f32 f2);  // 0x80158530
 
-void fn_801584E8(u8* p, u32 idx);                                       // 0x801584E8
+void GxBp_SetTexCoordSize(u8* p, u32 idx);                                       // 0x801584E8
 
-void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10);  // 0x80158870
+void ScreenCapture_DrawVertexGrid(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10);  // 0x80158870
 
-u32 fn_80159058(void);                                                  // 0x80159058
+u32 GxBp_SetBlendAdditive(void);                                                  // 0x80159058
 
-u32 fn_80159084(s32 a3, u8* a4);                                        // 0x80159084
+u32 GxBp_SetTevDirect(s32 a3, u8* a4);                                        // 0x80159084
 
 void GX_SendVertexDescOnce(void);                                                 // 0x801590A0
 
@@ -3984,35 +3984,35 @@ void ScreenCapture_SetupGX(void) {
     Rend_EnsureDisplayListRoom(0x7800);
     Rend_SetTex0Filter(0, 0);
     // The original passes &lbl_805FB598 as r3 to the fn_80158xxx BP helpers; they ignore it.
-    fn_8015846C(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    fn_80158C34(0, 0, 0, 1, 1, 0, 0, 0, 0, 7);
-    fn_80158C94(0, 0, 0xF, 8, 0xA, 0xF, 0, 0, 0, 1, 0);
-    fn_80158D58(0, 0, 7, 7, 7, 5, 0, 0, 0, 1, 0, 0, 0);
-    fn_80158E64(0, 1);
-    fn_80158E88(0, 0, 0, 0, 0, 1, 6, 6, 0, 0, 0);
+    GxBp_SetTexMode0(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    GxBp_SetTevOrder(0, 0, 0, 1, 1, 0, 0, 0, 0, 7);
+    GxBp_SetTevColorEnv(0, 0, 0xF, 8, 0xA, 0xF, 0, 0, 0, 1, 0);
+    GxBp_SetTevAlphaEnv(0, 0, 7, 7, 7, 5, 0, 0, 0, 1, 0, 0, 0);
+    GxBp_SetNumIndStages(0, 1);
+    GxBp_SetTevIndirect(0, 0, 0, 0, 0, 1, 6, 6, 0, 0, 0);
     for (s32 i = 0; i < 6; i++) tbl[i] = lbl_80348938[i];
-    fn_80158F04(0, 0, tbl, 1);
-    fn_80158FBC(0, 0, 0, 0, 0, 0);
-    fn_80158FF4(0, 0, 0, 0, 0, 0, 0, 0, 0);
+    GxBp_SetIndTexMtx(0, 0, tbl, 1);
+    GxBp_SetIndTexCoordScale(0, 0, 0, 0, 0, 0);
+    GxBp_SetIndTexOrder(0, 0, 0, 0, 0, 0, 0, 0, 0);
     ScreenCapture_BuildVertexGrid(gScreenGridPositions, gScreenGridColors, &buf, (u8**)(&bufSize), lbl_805FF1BC, lbl_805FF1BC);
     s32 flip = lbl_805FB518 & 1;
     ScreenCapture_LoadImageSampler(lbl_8040AC50, 0, 0);
-    fn_801584E8(lbl_8040AC50, 0);
+    GxBp_SetTexCoordSize(lbl_8040AC50, 0);
     u8* alt = lbl_8040ACB0 + flip * 0x60;
     ScreenCapture_LoadImageSampler(alt, 1, 1);
-    fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
+    ScreenCapture_DrawVertexGrid(buf, bufSize, 0, 0, 0, 0, 0, 0);
     Rend_EnableBlend();
-    fn_80159058();
+    GxBp_SetBlendAdditive();
     ScreenCapture_LoadImageSampler(lbl_8040AC50 + 0x20, 0, 0);
-    fn_801584E8(lbl_8040AC50 + 0x20, 0);
+    GxBp_SetTexCoordSize(lbl_8040AC50 + 0x20, 0);
     ScreenCapture_LoadImageSampler(alt + 0x20, 1, 1);
-    fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
+    ScreenCapture_DrawVertexGrid(buf, bufSize, 0, 0, 0, 0, 0, 0);
     ScreenCapture_LoadImageSampler(lbl_8040AC50 + 0x40, 0, 0);
-    fn_801584E8(lbl_8040AC50 + 0x40, 0);
+    GxBp_SetTexCoordSize(lbl_8040AC50 + 0x40, 0);
     ScreenCapture_LoadImageSampler(alt + 0x40, 1, 1);
-    fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
-    fn_80158E64(0, 0);
-    fn_80159084(0, 0);
+    ScreenCapture_DrawVertexGrid(buf, bufSize, 0, 0, 0, 0, 0, 0);
+    GxBp_SetNumIndStages(0, 0);
+    GxBp_SetTevDirect(0, 0);
     GX_ResendVertexDesc();
     GX_SendVertexDescOnce();
 }
@@ -4069,11 +4069,11 @@ void ScreenSetsFlush(void* sets) {
     w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918);
     if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
 
-    if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
+    if (MotionRecognizers_GetList() != NULL) PtrArray_Remove(MotionRecognizers_GetList(), (u8*)(*(u32*)(s + 0x78)));
     u8* cursor = *(u8**)(s + 0x7C);
     if (cursor != NULL) {
         (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
-        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
+        if (MotionRecognizers_GetList() != NULL) PtrArray_Remove(MotionRecognizers_GetList(), (u8*)(*(u32*)(s + 0x78)));
     } else {
         UILogDebugf(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
     }
@@ -4474,7 +4474,7 @@ void fn_80137684(u8* world, s32 slot) {
 // 0x80158D58
 // Sends one packed BP register word built from twelve fields (a3 is unused). The bit layout
 // depends on bit 1 of a9.
-void fn_80158D58(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+void GxBp_SetTevAlphaEnv(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12, u32 a13, u32 a14, u32 a15) {
     (void)a3;
     u32 v;

@@ -26,7 +26,7 @@ s32 fn_80173568(u8* p);                                              // 0x801735
 
 s32 fn_80175088(u8* p);                                              // 0x80175088
 
-u32 fn_8018409C(u8* p);                                               // 0x8018409C
+u32 Texture_GetMemorySize(u8* p);                                               // 0x8018409C
 
 extern const char lbl_80376850[];            // 0x80376850 (format strings)
 
@@ -517,7 +517,7 @@ u8* TextureList_FindByName(u8* arg0, const char* name) {
 
 // 0x80169C6C
 // Debug dump of the lists of a resource manager: for each entry of its four lists it runs the
-// per-entry pass (fn_8018409C / fn_8016A324 / fn_80175088 / fn_80173568) and, when arg1 is 0,
+// per-entry pass (Texture_GetMemorySize / fn_8016A324 / fn_80175088 / fn_80173568) and, when arg1 is 0,
 // formats a description line into a local buffer.
 void TextureDescribe(u8* arg0, s32 arg1) {
     char buf208[0x100];
@@ -563,7 +563,7 @@ void TextureDescribe(u8* arg0, s32 arg1) {
             default: break;
             }
         }
-        fn_8018409C(item);
+        Texture_GetMemorySize(item);
         if (arg1 == 0) {
             SysSprintf(buf208, lbl_80376850 + 0x68, (s32)*(u16*)(item + 0x4), (s32)*(u16*)(item + 0x6),
                        (s32)*(u8*)(item + 0x13), s1, s2, s3);
