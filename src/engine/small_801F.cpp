@@ -124,7 +124,7 @@ u8* fn_801F5DE4(u8* p, s32 del) {
 
 // 0x801F5E50
 // Copies the position from the pointer chain at gWorldState into out, adding dz to the third component.
-void fn_801F5E50(u8* out, f32 dz) {
+void World_GetPlayerPositionPlusZ(u8* out, f32 dz) {
     u8* a = *(u8**)gWorldState;
     u8* b = *(u8**)(a + 0x8);
     u8* c = *(u8**)(b + 0x4);

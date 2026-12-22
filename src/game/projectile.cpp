@@ -1830,7 +1830,7 @@ void  RumbleShutdown(void);                                      // 0x801B28C4
 
 void  fn_801B31F0(void);                                      // 0x801B31F0
 
-void  fn_801BA424(void* obj);                                 // 0x801BA424
+void  NodePoolHolder_Release(void* obj);                                 // 0x801BA424
 
 void  fn_801C7874(u8* p);                                     // 0x801C7874
 
@@ -1886,7 +1886,7 @@ void GameSession_Shutdown(void* p) {
     }
     *(u8**)(gScriptCtx + 0x4) = NULL;
     if (lbl_805FB6D0 != NULL) {
-        fn_801BA424(lbl_805FB6D0);
+        NodePoolHolder_Release(lbl_805FB6D0);
         BufferFree(lbl_805FB6D0);
         lbl_805FB6D0 = NULL;
     }

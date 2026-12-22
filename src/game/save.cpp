@@ -771,7 +771,7 @@ static void CheckCounterBadge(u8* s, s32 id, s32 tuning, s32 count) {
 extern "C" {
 // 0x80010FF4
 // Sets the 3-float state block lbl_803C49A8 (c1, c2, c1), then tail-calls TimeStamp_SetNow on sDiscErrorTimer.
-u8* fn_80010FF4(void) {
+u8* DiscErrorTimer_StaticInit(void) {
     *(f32*)(lbl_803C49A8 + 0x0) = lbl_805FC6C4;
     *(f32*)(lbl_803C49A8 + 0x4) = lbl_805FC6C8;
     *(f32*)(lbl_803C49A8 + 0x8) = lbl_805FC6C4;
@@ -1709,7 +1709,7 @@ void SaveSetBestHit(u8* s, s32 hit) {
 
 // 0x8022C2BC
 // Add to the counter at +0x9F8 and unlock any of the three badges (0x49-0x4B) it now reaches.
-void fn_8022C2BC(u8* s, s32 amount) {
+void Save_AddFieldRepairCount(u8* s, s32 amount) {
     static const s32 ids[3]    = { 0x49, 0x4A, 0x4B };
     static const s32 tuning[3] = { 0x7A, 0xA7, 0xA8 };
     s32 count = *(s32*)(s + 0x9F8) + amount;
@@ -2531,7 +2531,7 @@ void fn_8022E3D8(u8* save, u8* name);                         // 0x8022E3D8
 typedef void (*MonsterSetPartFn)(u8* m, s32 slot, void* part);
 
 extern "C" {
-void fn_8022C2BC(u8* s, s32 amount);  // 0x8022C2BC
+void Save_AddFieldRepairCount(u8* s, s32 amount);  // 0x8022C2BC
 }
 
 #define SAVE_SLOT_CTOR ((void (*)(void))SaveSnapshot_Init)
@@ -2688,7 +2688,7 @@ void SaveRestoreFromSnapshot(u8* snap) {
     SaveCountBlocks(gSaveSystem, snap[0x3BF]);
     SaveCountDodges(gSaveSystem, snap[0x3C0]);
     SaveCountBattleResult(gSaveSystem, snap[0x3C1]);
-    fn_8022C2BC(gSaveSystem, snap[0x3C2]);
+    Save_AddFieldRepairCount(gSaveSystem, snap[0x3C2]);
     SaveCountMerchantTrades(gSaveSystem, snap[0x3C3]);
     fn_802280D0(gSaveSystem, snap[0x3C4]);
 

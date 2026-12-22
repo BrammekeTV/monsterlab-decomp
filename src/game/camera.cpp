@@ -1125,7 +1125,7 @@ extern "C" void Camera_RestoreSavedAspect(void) {
 }
 
 extern "C" {
-void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
+void World_GetPlayerPositionPlusZ(u8* out, f32 dz);                        // 0x801F5E50
 
 extern f32 lbl_805FE820;
 
@@ -1430,7 +1430,7 @@ s32 CIFixedPlayerTracking_DJ1_Update(u8* arg0, u8* arg1, u8* arg2) {
     *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0xC);
     *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x10);
     *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x14);
-    fn_801F5E50((u8*)vec, lbl_805FE820);
+    World_GetPlayerPositionPlusZ((u8*)vec, lbl_805FE820);
     dx = vec[0] - *(f32*)(arg1 + 0x0);
     dy = vec[1] - *(f32*)(arg1 + 0x4);
     dz = vec[2] - *(f32*)(arg1 + 0x8);

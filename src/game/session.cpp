@@ -766,7 +766,7 @@ u8* fn_8015ECA0(u8* a3);                                        // 0x8015ECA0
 extern u8 lbl_8040D500[];                                       // 0x8040D500
 }
 
-void fn_8015A2E8(u8* p, u32 unused4, u32 flush);             // 0x8015A2E8
+void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);             // 0x8015A2E8
 
 extern "C" {
 u8*  fn_8015A210(u8* p, s32 a, s32* out, s32 b);             // 0x8015A210
@@ -2493,7 +2493,7 @@ void FilmGrain_FillNoise(u8* arg0, u8* arg1) {
         }
         row += stride;
     }
-    fn_8015A2E8(tex, 0, 1);
+    Image_RowsToTilesAndFlush(tex, 0, 1);
 }
 
 // 0x80164864
