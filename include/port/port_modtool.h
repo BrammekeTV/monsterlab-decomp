@@ -69,9 +69,25 @@ void    MtViewDestroy(MtView* v);
 struct MtCamera { f32 yaw = 0.6f, pitch = 0.35f, dist = 2.2f; bool textured = true, wire = false; f32 time = 0;
                   bool game = true; bool room = true; bool glow = true; bool effects = true;   // effects: a level's flames and smoke
                   int anim = -1; f32 animTime = 0; bool play = false;
+                  bool zUp = false;   // a level: up is +z (else +y, as the models of parts are turned)
                   f32 pivot[3] = {0, 0, 0}; f32 pivotRadius = 0; };   // a radius > 0: turn around pivot (the level editor)   // anim: index into MtZone::anims; -1: the bind pose   // game: through the game's own draw and renderer (port_modtool_game.cpp); else the flat debug view
 // The orbit camera's eye, the point it looks at and the near and far planes, around the box of what is shown.
 void MtOrbit(const MtZone& z, int only, const MtCamera& cam, f32* eye, f32* mid, f32* nearZ, f32* farZ);
+// The axes of that camera, of length 1: right, up and back (from what it looks at to the eye).
+void MtOrbitAxes(const MtCamera& cam, const f32* eye, const f32* mid, f32* right, f32* up, f32* back);
+// The camera at `eye`, looking at `target`: it turns around a point in front of it, near enough to stay in a room.
+void MtLookFrom(MtCamera* cam, const f32* eye, const f32* target);
+// How much of a zone (up is +z) a view shows: how many of its draws rays over the picture hit, more than 2
+// units away and nearer than `reach` (where its fog hides all). The rays pass what they meet from behind: it is not drawn.
+// *filled: the part of the rays that hit, 0 to 1. fine: more rays, for a last choice.
+struct MtSight {
+    explicit MtSight(const MtZone& z);
+    f32 Hit(const f32* from, const f32* dir, f32 reach, int* draw = NULL) const;   // the distance (dir: length 1), or -1
+    int Score(const f32* eye, const f32* target, f32 reach, bool fine, f32* filled) const;
+private:
+    const MtZone& zone;
+    std::vector<f32> boxes;       // of zone.draws, six floats each
+};
 // An RGBA8 picture (the game view's) as a picture the tool shows.
 ID3D11ShaderResourceView* MtViewUpload(MtView* v, ID3D11DeviceContext* ctx, const u32* rgba, u32 w, u32 h);
 

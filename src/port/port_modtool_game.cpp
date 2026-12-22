@@ -718,6 +718,7 @@ void MtGameViewProfile(void) {
 struct ViewKey {
     const void* zone; u32 size, base, batches, w, h, generation; s32 only;
     f32 yaw, pitch, dist, animTime, pivot[3], pivotRadius;
+    s32 zUp;
     s32 anim; u8 room, glow, play, pad;
     const void* roomBytes; const char* part;
 };
@@ -786,7 +787,7 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     ViewKey k;
     memset(&k, 0, sizeof(k));
     k.zone = zone; k.size = size; k.base = z.base; k.batches = (u32)z.batches.size(); k.w = w; k.h = h; k.generation = sGeneration; k.only = only;
-    k.yaw = cam.yaw; k.pitch = cam.pitch; k.dist = cam.dist; k.animTime = cam.animTime; k.pivotRadius = cam.pivotRadius;
+    k.yaw = cam.yaw; k.pitch = cam.pitch; k.dist = cam.dist; k.animTime = cam.animTime; k.pivotRadius = cam.pivotRadius; k.zUp = cam.zUp;
     memcpy(k.pivot, cam.pivot, sizeof(k.pivot));
     k.anim = cam.anim; k.room = room != NULL; k.glow = cam.glow; k.play = cam.play;
     k.roomBytes = room; k.part = part;
@@ -901,7 +902,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     }
     // A monster part's own space has its up along +z and its front along +y (the skull's, the shoulder's bone: the
     // monster it is put on stands it up). Alone in the view it is turned so: x -> -x, z -> up, y -> to the camera.
-    const bool stand = !z.anims.empty() && only < 0;
+    const bool stand = !z.anims.empty() && only < 0 && !cam.zUp;
     if (stand) {
         if (box.verts.empty()) {
             box.verts.push_back(MtVert{});
@@ -912,14 +913,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         for (MtVert& v : box.verts) { const f32 y = v.p[1]; v.p[0] = -v.p[0]; v.p[1] = v.p[2]; v.p[2] = y; }
     }
     MtOrbit(box.verts.empty() ? z : box, box.verts.empty() ? only : -1, cam, eye, mid, &nz, &fz);
-    f32 zx[3] = {eye[0] - mid[0], eye[1] - mid[1], eye[2] - mid[2]};
-    f32 l = sqrtf(zx[0] * zx[0] + zx[1] * zx[1] + zx[2] * zx[2]);
-    for (f32& c : zx) c /= l;
-    f32 xx[3] = {zx[2], 0, -zx[0]};                   // up (0, 1, 0) x z
-    l = sqrtf(xx[0] * xx[0] + xx[2] * xx[2]);
-    if (l < 1e-6f) { xx[0] = 1; xx[2] = 0; l = 1; }
-    xx[0] /= l; xx[2] /= l;
-    f32 yx[3] = {zx[1] * xx[2] - zx[2] * xx[1], zx[2] * xx[0] - zx[0] * xx[2], zx[0] * xx[1] - zx[1] * xx[0]};
+    f32 xx[3], yx[3], zx[3];
+    MtOrbitAxes(cam, eye, mid, xx, yx, zx);
     f32 view[12] = {xx[0], xx[1], xx[2], -(xx[0] * eye[0] + xx[1] * eye[1] + xx[2] * eye[2]),
                     yx[0], yx[1], yx[2], -(yx[0] * eye[0] + yx[1] * eye[1] + yx[2] * eye[2]),
                     zx[0], zx[1], zx[2], -(zx[0] * eye[0] + zx[1] * eye[1] + zx[2] * eye[2])};
