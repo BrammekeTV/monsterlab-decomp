@@ -112,7 +112,7 @@ extern u8*         lbl_805FB224;             // 0x805FB224
 
 extern u8          lbl_805FB228;             // 0x805FB228
 
-extern s32         lbl_805FB22C;             // 0x805FB22C
+extern s32         gTextureLoadSlot;             // 0x805FB22C
 
 extern s32         gNextTextureSlot;             // 0x805FB230
 
@@ -148,7 +148,7 @@ extern "C++" void* gScreenSets;   // 0x805FB654
 extern void* gQuestCounterState;        // 0x805FB1C8 (state record pointer)
 
 extern "C" {
-u8*    fn_801D8D80(char* path, const char* name);                // 0x801D8D80 (texture file load)
+u8*    BuildWiiTextureFileName(char* path, const char* name);                // 0x801D8D80 (texture file load)
 
 void   UIElement_PlayUIAnim(u32 element, u32 anim);
 
@@ -196,7 +196,7 @@ void* fn_80150DD4(void);                                                // 0x801
 
 void Rend_SubmitDLAndWaitIdle(void);                                                 // 0x80151014
 
-void fn_80151244(void);                                                 // 0x80151244
+void Rend_WaitIdle(void);                                                 // 0x80151244
 
 extern s32 gFrameBufferWidth;               // stride element count
 
@@ -343,7 +343,7 @@ void* TextureLoadShared(const char* name) {
     if (gTextureLoadBuffer == NULL) {
         gNextTextureSlot = 1;
         u8* rec = gTextureSlots;
-        lbl_805FB22C = 1;
+        gTextureLoadSlot = 1;
         gTextureSlotsInUse = 0;
         lbl_805FB228 = 0;
         for (s32 i = 0; i < 0x7D0; i++) {
@@ -467,7 +467,7 @@ void TextureCopyJob_CopySlice(void* arg0, u8* arg1, s32 arg2) {
     (void)arg0;
 
     Rend_SubmitDLAndWaitIdle();
-    fn_80151244();
+    Rend_WaitIdle();
     while (i < gFrameBufferHeight) {
         u8* src = (u8*)fn_80150DD4();
         memcpy(arg1 + off, src + i * gFrameBufferWidth * 2, gFrameBufferWidth * 2);
@@ -713,12 +713,12 @@ void* TextureLoad(const char* name) {
         *(s32*)(tex + 0x24) += 1;
         return tex;
     }
-    tex = fn_801D8D80(path, file);
+    tex = BuildWiiTextureFileName(path, file);
     if (tex != NULL) {
         TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
     }
-    tex = fn_801D8D80(path, file);
+    tex = BuildWiiTextureFileName(path, file);
     if (tex != NULL) {
         TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
@@ -730,12 +730,12 @@ void* TextureLoad(const char* name) {
         *(s32*)(tex + 0x24) += 1;
         return tex;
     }
-    tex = fn_801D8D80(path, file);
+    tex = BuildWiiTextureFileName(path, file);
     if (tex != NULL) {
         TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
     }
-    tex = fn_801D8D80(path, file);
+    tex = BuildWiiTextureFileName(path, file);
     if (tex != NULL) {
         TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
@@ -749,7 +749,7 @@ void   Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);                
 extern "C" {
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
 
-s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
+s32    VideoGX_GetFrameBufferSize(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
 
 void   TextureCopyJob_CopySlice(void* v, u8* a, s32 b);                     // 0x8015DE90
 
@@ -757,9 +757,9 @@ void   YuyvRowToRgb(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF
 
 extern u8 lbl_805F98B0;             // 0x805F98B0
 
-extern u8 lbl_805FBA38;             // 0x805FBA38
+extern u8 gTextureCopyJobActive;             // 0x805FBA38
 
-extern u8* lbl_805FBA3C;            // 0x805FBA3C
+extern u8* gTextureCopyJobTexture;            // 0x805FBA3C
 
 extern s32 (*lbl_805FBA40)(void);   // 0x805FBA40
 
@@ -769,9 +769,9 @@ extern s32 (*lbl_805FBA48)(void);   // 0x805FBA48
 
 extern s32 (*lbl_805FBA4C)(void);   // 0x805FBA4C
 
-extern s32 lbl_805FBA50;            // 0x805FBA50
+extern s32 gTextureCopyJobSliceCount;            // 0x805FBA50
 
-extern s32 lbl_805FBA54;            // 0x805FBA54
+extern s32 gTextureCopyJobSlice;            // 0x805FBA54
 
 extern u8* lbl_805FBA58;            // 0x805FBA58
 
@@ -786,23 +786,23 @@ extern s32 lbl_805FBA68;            // 0x805FBA68
 
 extern "C" {
 // 0x801FBE68
-// Incremental texture-copy job (state lbl_805FBA38): on the first step runs the optional
-// callbacks and sets up the copy (fn_8015DE74 / fn_8015A210 / TextureCopyJob_CopySlice), then copies one slice
-// of the rows per call (slice lbl_805FBA54 of lbl_805FBA50) with YuyvRowToRgb, and on the last
+// Incremental texture-copy job (state gTextureCopyJobActive): on the first step runs the optional
+// callbacks and sets up the copy (VideoGX_GetFrameBufferSize / fn_8015A210 / TextureCopyJob_CopySlice), then copies one slice
+// of the rows per call (slice gTextureCopyJobSlice of gTextureCopyJobSliceCount) with YuyvRowToRgb, and on the last
 // slice finishes (Image_RowsToTilesAndFlush) and clears the job. A callback returning 0 aborts the step.
 void TextureCopyJob_Step(void) {
-    if (lbl_805FBA38 == 0) {
+    if (gTextureCopyJobActive == 0) {
         return;
     }
-    if (lbl_805FBA54 == 0) {
+    if (gTextureCopyJobSlice == 0) {
         if (lbl_805FBA40 != NULL && lbl_805FBA40() == 0) {
             return;
         }
-        u8* tex = lbl_805FBA3C + 4;
+        u8* tex = gTextureCopyJobTexture + 4;
         u8 fmt = *(u8*)(tex + 0x9);
         lbl_805FBA60 = fmt;
         s32 sp8 = 0;
-        fn_8015DE74(&gVideo, &sp8, &lbl_805FBA64, &lbl_805FBA68);
+        VideoGX_GetFrameBufferSize(&gVideo, &sp8, &lbl_805FBA64, &lbl_805FBA68);
         lbl_805FBA58 = fn_8015A210(tex, 0, &lbl_805FBA5C, 0);
         TextureCopyJob_CopySlice(&gVideo, lbl_805FBA58, (u16)lbl_805FBA5C);
         if (lbl_805FBA44 != NULL && lbl_805FBA44() == 0) {
@@ -811,14 +811,14 @@ void TextureCopyJob_Step(void) {
     }
     s32 row = 0;
     s32 end = lbl_805FBA68;
-    if (lbl_805FBA50 > 0) {
-        if (lbl_805FBA54 == 0) {
+    if (gTextureCopyJobSliceCount > 0) {
+        if (gTextureCopyJobSlice == 0) {
             end = 0;
-        } else if (lbl_805FBA50 > 1) {
-            s32 per = end / lbl_805FBA50;
-            row = per * (lbl_805FBA54 - 1);
-            if (lbl_805FBA54 != lbl_805FBA50) {
-                end = per * lbl_805FBA54;
+        } else if (gTextureCopyJobSliceCount > 1) {
+            s32 per = end / gTextureCopyJobSliceCount;
+            row = per * (gTextureCopyJobSlice - 1);
+            if (gTextureCopyJobSlice != gTextureCopyJobSliceCount) {
+                end = per * gTextureCopyJobSlice;
             }
         }
     }
@@ -830,16 +830,16 @@ void TextureCopyJob_Step(void) {
     if (lbl_805FBA48 != NULL && lbl_805FBA48() == 0) {
         return;
     }
-    if (lbl_805FBA54 == lbl_805FBA50) {
+    if (gTextureCopyJobSlice == gTextureCopyJobSliceCount) {
         lbl_805F98B0 = 1;
-        lbl_805FBA38 = 0;
-        Image_RowsToTilesAndFlush(lbl_805FBA3C + 4, 0, 1);
+        gTextureCopyJobActive = 0;
+        Image_RowsToTilesAndFlush(gTextureCopyJobTexture + 4, 0, 1);
         if (lbl_805FBA4C != NULL && lbl_805FBA4C() == 0) {
             return;
         }
-        lbl_805FBA3C = NULL;
+        gTextureCopyJobTexture = NULL;
     }
-    lbl_805FBA54 = lbl_805FBA54 + 1;
+    gTextureCopyJobSlice = gTextureCopyJobSlice + 1;
 }
 }
 
@@ -854,7 +854,7 @@ u32   strlen(const char* s);
 extern "C" void RendQueue_WaitIdle(void);
 
 // 0x80151244
-extern "C" void fn_80151244(void) { RendQueue_WaitIdle(); }
+extern "C" void Rend_WaitIdle(void) { RendQueue_WaitIdle(); }
 
 extern "C" {
 // 0x8016A324

@@ -16,12 +16,12 @@ void   fn_801DFAC0(u8* a3, s32 a4, s32 a5);                               // 0x8
 void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x801DFB58
 void   fn_801DFE7C(s32 a);                                                // 0x801DFE7C (tail-jumps through a hook pointer)
 
-extern u8   lbl_804FB5A8[];          // 0x804FB5A8
-extern u8   lbl_804FB5C4[];          // 0x804FB5C4
+extern u8   gNetOutgoingStream[];          // 0x804FB5A8
+extern u8   gNetIncomingStream[];          // 0x804FB5C4
 
 extern s32  lbl_80386064[];          // 0x80386064
 
-extern void* gMovieCurrentTarget;           // 0x805FB968
+extern void* gNetCurrentTarget;           // 0x805FB968
 extern u32  lbl_805FB9B4;            // 0x805FB9B4
 extern u32  lbl_805FB9BC;            // 0x805FB9BC
 extern u32  lbl_805FB9C4;            // 0x805FB9C4
@@ -66,8 +66,8 @@ void BoundsOfFourPoints(u8* p, f32* center, f32* half) {
 // Processes one script/stream command word: bits 5-11 hold an id; its size (table lookup for ids
 // 0x5F-0x7F, else a script function) is added to the running counters lbl_805FB9B4/BC and the
 // peak counters B9C4/B9CC. Then ids 0x65/0x66/0x6D-0x70 handle the two stream buffers
-// (lbl_804FB5C4 / lbl_804FB5A8: start, append, finish) and any other id goes to the generic hook.
-void fn_801F4E8C(u8* p) {
+// (gNetIncomingStream / gNetOutgoingStream: start, append, finish) and any other id goes to the generic hook.
+void Net_HandleEvent(u8* p) {
     if (lbl_805F9808 != -1) ((ScriptCbV)gScriptFuncs[lbl_805F9808].fn)(p);
     u32 id = (*(u32*)p >> 20) & 0x7f;
     u32 size = (u32)EventPacket_SizeForType((s32)id);
@@ -83,7 +83,7 @@ void fn_801F4E8C(u8* p) {
         s32 w8 = *(s32*)(p + 0x8);
         s32 wc = *(s32*)(p + 0xc);
         s32 w10 = *(s32*)(p + 0x10);
-        u8* b = lbl_804FB5C4;
+        u8* b = gNetIncomingStream;
         if (*(s32*)b == 0) {
             u8* rec = (u8*)MemAllocDefault(0xc);
             *(u8**)(b + 0xc) = rec;
@@ -100,7 +100,7 @@ void fn_801F4E8C(u8* p) {
     }
     case 0x6F: {   // append a chunk of w4 bytes; flag completion when the buffer is full
         s32 len = *(s32*)(p + 0x4);
-        u8* b = lbl_804FB5C4;
+        u8* b = gNetIncomingStream;
         if (*(s32*)b != 0) {
             u8* rec = *(u8**)(b + 0xc);
             memcpy(*(u8**)(rec + 0x8) + *(s32*)(b + 0x8), p + 0x8, (size_t)len);
@@ -111,14 +111,14 @@ void fn_801F4E8C(u8* p) {
         break;
     }
     case 0x6D: {   // free the buffers: first one when w4 == 1, second one when w4 == 0
-        u8* b = lbl_804FB5C4;
+        u8* b = gNetIncomingStream;
         if (*(s32*)b != 0 && *(s32*)(p + 0x4) == 1) {
             BufferFree(*(void**)(*(u8**)(b + 0xc) + 0x8));
             BufferFree(*(void**)(b + 0xc));
             *(void**)(b + 0xc) = NULL;
             *(s32*)b = 0;
         }
-        u8* b2 = lbl_804FB5A8;
+        u8* b2 = gNetOutgoingStream;
         if (*(s32*)b2 != 0 && *(s32*)(p + 0x4) == 0) {
             BufferFree(*(void**)(*(u8**)(b2 + 0xc) + 0x8));
             BufferFree(*(void**)(b2 + 0xc));
@@ -128,7 +128,7 @@ void fn_801F4E8C(u8* p) {
         break;
     }
     case 0x6E: {   // finish the second buffer: run its callback (if any), then free it
-        u8* b = lbl_804FB5A8;
+        u8* b = gNetOutgoingStream;
         if (*(s32*)b != 0) {
             s32 cb = *(s32*)(b + 0x14);
             if (cb != -1) ((ScriptCbV)gScriptFuncs[cb].fn)(*(void**)(b + 0xc));
@@ -153,7 +153,7 @@ void fn_801F4E8C(u8* p) {
         break;
     default: {
         s32 r = ((ScriptCbP)gScriptFuncs[lbl_805F9804].fn)(p);
-        if (r == 0 && (intptr_t)gMovieCurrentTarget == 3) fn_801F4DFC(p);
+        if (r == 0 && (intptr_t)gNetCurrentTarget == 3) fn_801F4DFC(p);
         break;
     }
     }

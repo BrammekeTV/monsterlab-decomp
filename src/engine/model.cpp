@@ -31,11 +31,11 @@ extern u8  gParticleEffectMgr[];       // 0x8047C760 (effect manager)
 typedef void* (*VirtGetFn)(void*);
 
 extern "C" {
-void     fn_801732B0(u8* p);                                      // 0x801732B0
+void     SgGeometry_Destroy(u8* p);                                      // 0x801732B0
 
 void     fn_8017385C(void* p);                                    // 0x8017385C
 
-void     fn_8017493C(void* p);                                    // 0x8017493C
+void     SgAnimPlayer_Destroy(void* p);                                    // 0x8017493C
 
 u8*      RenderObjectWorld_FromModelList(u8* p);                                      // 0x801842B0
 
@@ -104,7 +104,7 @@ void RenderObjectModel_Teardown(u8* arg0) {
         rc = *(s32*)(tmp + 0x10) - 1;
         *(s32*)(tmp + 0x10) = rc;
         if (rc == 0) {
-            fn_801732B0(tmp);
+            SgGeometry_Destroy(tmp);
         }
         *(void**)(arg0 + 0x10) = NULL;
     }
@@ -113,7 +113,7 @@ void RenderObjectModel_Teardown(u8* arg0) {
         *(void**)(arg0 + 0x38) = NULL;
     }
     if (*(u8**)(arg0 + 0xB0) != NULL) {
-        fn_8017493C(*(void**)(arg0 + 0xB0));
+        SgAnimPlayer_Destroy(*(void**)(arg0 + 0xB0));
         *(void**)(arg0 + 0xB0) = NULL;
     }
     *(s32*)(arg0 + 0x30) = 0;

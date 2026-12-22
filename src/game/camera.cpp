@@ -162,7 +162,7 @@ extern f32 lbl_805FE758;       // 0x805FE758 (0.5)
 
 extern f32 lbl_805FE76C;       // 0x805FE76C (0.01)
 
-extern u8  lbl_805FB1A1;       // 0x805FB1A1
+extern u8  gSpecialCameraSlerping;       // 0x805FB1A1
 
 void   SphereGraph_Construct(u8* p);                                                // 0x800DE5B4
 
@@ -437,14 +437,14 @@ void GameCamera_RefreshFollow(u8* arg0) {
             *(f32*)(arg0 + 0x1DC) = lbl_805FE758 * (len / lbl_805FE74C);
         }
         *(f32*)(arg0 + 0x1D8) = *(f32*)(arg0 + 0x1DC);
-        lbl_805FB1A1 = 1;
+        gSpecialCameraSlerping = 1;
     } else if (mode == 4) {
         *(u8*)(arg0 + 0x18) = 1;
         (*(VFnQuery*)(*(u8**)(arg0 + 0x68) + 0xC))(arg0 + 0x68, cc, b, lbl_805FE76C);
         *(f32*)(arg0 + 0x1EC) = cc[0];
         *(f32*)(arg0 + 0x1F0) = cc[1];
         *(f32*)(arg0 + 0x1F4) = cc[2];
-        lbl_805FB1A1 = 1;
+        gSpecialCameraSlerping = 1;
     }
 }
 }
@@ -1301,7 +1301,7 @@ void CIDynamic_Construct(u8* arg0, void* arg1) {
 // Timed blend of two vectors: while the timer in +0x5C runs, blends the stored vectors with
 // a cosine ease and renormalises the quaternion; afterwards copies the rest pose into a and b.
 s32 CIFixed_DJ1_Update(u8* p, f32* a, f32* b, f32 dt) {
-    if (lbl_805FB1A1 != 0) {
+    if (gSpecialCameraSlerping != 0) {
         f32 rem = *(f32*)(p + 0x5C) - dt;
         *(f32*)(p + 0x5C) = rem;
         if (rem > lbl_805FE7D0) {
@@ -1333,10 +1333,10 @@ s32 CIFixed_DJ1_Update(u8* p, f32* a, f32* b, f32 dt) {
             b[1] = ax.y;
             b[2] = ax.z;
         } else {
-            lbl_805FB1A1 = 0;
+            gSpecialCameraSlerping = 0;
         }
     }
-    if (lbl_805FB1A1 == 0) {
+    if (gSpecialCameraSlerping == 0) {
         a[0] = *(f32*)(p + 0xC);
         a[1] = *(f32*)(p + 0x10);
         a[2] = *(f32*)(p + 0x14);
@@ -1426,7 +1426,7 @@ s32 CIFixedPlayerTracking_DJ1_Update(u8* arg0, u8* arg1, u8* arg2) {
     f32 dy;
     f32 dz;
 
-    lbl_805FB1A1 = 0;
+    gSpecialCameraSlerping = 0;
     *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0xC);
     *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x10);
     *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x14);

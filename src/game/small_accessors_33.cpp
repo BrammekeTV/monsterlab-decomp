@@ -12,7 +12,7 @@ extern u8   gFaderInitialized;
 
 extern u8*  gEventTargetList;
 extern u8   lbl_805FB1A0;
-extern u8   lbl_805FB1A1;
+extern u8   gSpecialCameraSlerping;
 extern u8   lbl_805FB1A4[];
 
 extern f32  lbl_805FE4B8;
@@ -60,7 +60,7 @@ extern "C" s32 Junction_GetCurrentId(void) {
 // 0x800DD8A0
 extern "C" void fn_800DD8A0(u8* a3) {
     *(s32*)(a3 + 8) = 0;
-    lbl_805FB1A1 = 0;
+    gSpecialCameraSlerping = 0;
     lbl_805FB1A0 = 0;
 }
 

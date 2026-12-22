@@ -71,7 +71,7 @@ struct View;
 
 extern "C" View* gMainView;             // 0x805FB75C
 
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+extern void* gUiRenderModule;          // 0x805FB658 (global render object)
 
 void Quat_GetMatrixAxis(f32* out, u8* quat);                          // 0x801455E0
 
@@ -200,7 +200,7 @@ s32 UIEntity_Draw(u8* arg0) {
         void* child = EntityHandle_Resolve(arg0 + 0x140, 0);
         (*(VFn*)(*(u8**)child + 0x34))(child);
         CameraStack_Pop(gMainView);
-        UIRenderModule_BeginFrame(lbl_805FB658);
+        UIRenderModule_BeginFrame(gUiRenderModule);
     }
     return 0;
 }

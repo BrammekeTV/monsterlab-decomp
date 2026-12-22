@@ -22,7 +22,7 @@ extern u8  gVoiceSlots[];          // 0x8051E6A8 (voice slot table, 0x114 bytes 
 extern u8  lbl_805F98C0;            // 0x805F98C0
 extern u8  lbl_805F98C1;            // 0x805F98C1
 extern f32 gMasterVolume;            // 0x805F98C4
-extern f32 lbl_805F98C8;            // 0x805F98C8
+extern f32 gSfxVolumeScale;            // 0x805F98C8
 
 extern f32 lbl_805F98D4;            // 0x805F98D4
 extern f32 lbl_805F996C;            // 0x805F996C
@@ -37,7 +37,7 @@ extern f32 lbl_805FBAE8;            // 0x805FBAE8
 extern f32 lbl_805FBAEC;            // 0x805FBAEC
 extern f32 lbl_805FBAF0;            // 0x805FBAF0
 extern f32 lbl_805FBAF4;            // 0x805FBAF4
-extern s32 lbl_805FBAF8;            // 0x805FBAF8
+extern s32 gMusicDuckActive;            // 0x805FBAF8
 extern s32 lbl_805FBAFC;            // 0x805FBAFC
 extern u8  lbl_805FBB78;            // 0x805FBB78
 
@@ -99,14 +99,14 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         if (v != NULL && *(s32*)(v + 0x14) == 2) active = 1;
     }
 
-    switch (lbl_805FBAF8) {
+    switch (gMusicDuckActive) {
     case 0:
         if (active != 0) {
-            lbl_805FBAEC = lbl_805F98C8;
+            lbl_805FBAEC = gSfxVolumeScale;
             lbl_805FBAF0 = gMasterVolume;
             lbl_805FBAF4 = lbl_805F98D4;
             lbl_805FBAE8 = 0.5f;
-            lbl_805FBAF8 = 1;
+            gMusicDuckActive = 1;
         }
         break;
     case 1: {
@@ -123,19 +123,19 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         Audio_SetVoiceVolumeScale(f1);
         Audio_SetMasterVolume(f30);
         ApplyFadeVolume(Clamp01(f31));
-        if (lbl_805FBAE8 <= 0.0f) lbl_805FBAF8 = 2;
+        if (lbl_805FBAE8 <= 0.0f) gMusicDuckActive = 2;
         if (active == 0) {
             f32 v = 1.5f * ((lbl_805FBAE8 - 0.5f) / -0.5f);
             if (v < 0.0f) v = 0.0f;
             else if (v > 1.5f) v = 1.5f;
             lbl_805FBAE8 = v;
-            lbl_805FBAF8 = 3;
+            gMusicDuckActive = 3;
         }
         break;
     }
     case 2:
         if (active == 0) {
-            lbl_805FBAF8 = 3;
+            gMusicDuckActive = 3;
             lbl_805FBAE8 = 1.5f;
         }
         break;
@@ -152,13 +152,13 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         Audio_SetVoiceVolumeScale(f1);
         Audio_SetMasterVolume(f30);
         ApplyFadeVolume(Clamp01(f31));
-        if (lbl_805FBAE8 <= 0.0f) lbl_805FBAF8 = 0;
+        if (lbl_805FBAE8 <= 0.0f) gMusicDuckActive = 0;
         if (active != 0) {
             f32 v = 0.5f * ((lbl_805FBAE8 - 1.5f) / -1.5f);
             if (v < 0.0f) v = 0.0f;
             else if (v > 0.5f) v = 0.5f;
             lbl_805FBAE8 = v;
-            lbl_805FBAF8 = 1;
+            gMusicDuckActive = 1;
         }
         break;
     }

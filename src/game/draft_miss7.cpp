@@ -22,15 +22,15 @@ s32    fn_8000C30C(u8* ctx);                                     // 0x8000C30C
 s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);              // 0x8004EED0
 
 void*  fn_800E6228(void);                                        // 0x800E6228
-u32    fn_80122E88(u32 button);                                  // 0x80122E88
+u32    ButtonToMask(u32 button);                                  // 0x80122E88
 
 u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 
 u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
-void   Movie_PumpPackets(void);                                        // 0x801F357C
-void   fn_801F3BB8(void);                                        // 0x801F3BB8
+void   Net_PumpPackets(void);                                        // 0x801F357C
+void   Net_SubmitCurrentPacket(void);                                        // 0x801F3BB8
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
-s32    fn_801F525C(void);                                        // 0x801F525C
+s32    Net_HasCurrentPacket(void);                                        // 0x801F525C
 
 extern u8   gScriptCtx[];           // 0x803C4298 (+4: camera object with vtable)
 
@@ -38,9 +38,9 @@ extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
 
 extern s32 gScriptResultRegister;           // 0x805FB89C (float result register)
 
-extern void* lbl_805FB964;            // 0x805FB964 (movie player)
-extern s32  lbl_805FB970;             // 0x805FB970
-extern s32  lbl_805FB974;             // 0x805FB974
+extern void* gNetDriver;            // 0x805FB964 (network driver)
+extern s32  gNetActive;             // 0x805FB970
+extern s32  gNetEnabled;             // 0x805FB974
 
 }
 
@@ -61,7 +61,7 @@ u32 /*0x06*/ WasButtonPressed(u32 /*0x36*/ a0) {
     if (fn_8000C30C(gScriptCtx) != 0) return 0;
     void* prof = fn_800E6228();
     if (prof != NULL) {
-        mask = fn_80122E88(a0);
+        mask = ButtonToMask(a0);
     } else {
         mask = InputButtonMask(prof, a0);
     }
@@ -81,8 +81,8 @@ f32 fGetResultRegister(void) {
 // at +0x134 (arg1 != 0) or +0x130; otherwise (unless in state 6 / byte 0x43) pauses and posts event 0x65.
 void fn_8000B6A0(u8* arg0, s32 arg1) {
     BOOL ready = FALSE;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) {
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+        (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0) {
         ready = TRUE;
     }
     if (ready) {
@@ -95,9 +95,9 @@ void fn_8000B6A0(u8* arg0, s32 arg1) {
             return;
         }
         if (*(s32*)(arg0 + 0x18) != 6 || *(u8*)(arg0 + 0x1D) != 0x43) {
-            if (fn_801F525C() == 0) Movie_PumpPackets();
+            if (Net_HasCurrentPacket() == 0) Net_PumpPackets();
             if (EventPost(0x65, NULL) == NULL) EventQueue_InsertSorted(-0x5FC00);
-            fn_801F3BB8();
+            Net_SubmitCurrentPacket();
         }
     }
 }

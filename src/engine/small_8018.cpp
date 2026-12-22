@@ -18,14 +18,14 @@ extern f32 lbl_805FF780;            // 0x805FF780
 extern f32 lbl_805FF784;            // 0x805FF784
 extern f32 lbl_805FF830;            // 0x805FF830 (default result)
 extern f32 lbl_805FF838;            // 0x805FF838 (default result)
-extern u8  lbl_80412B20[];          // 0x80412B20 (static record)
-extern u8  lbl_80412B80[];          // 0x80412B80 (static record)
-extern u8  lbl_80412BC0[];          // 0x80412BC0 (static table)
+extern u8  gSgDrawQueue[];          // 0x80412B20 (static record)
+extern u8  gScreenTextImage[];          // 0x80412B80 (static record)
+extern u8  gScreenTextAtlas[];          // 0x80412BC0 (static table)
 extern u8  gScreenSize[];          // 0x80412BE0 (static record)
 extern u8* gSgMem;            // 0x805FB608 (global object pointer)
-extern s32 lbl_805FB628;            // 0x805FB628
-extern s32 lbl_805FB62C;            // 0x805FB62C
-extern s32 lbl_805FB630;            // 0x805FB630
+extern s32 gScreenTextX;            // 0x805FB628
+extern s32 gScreenTextY;            // 0x805FB62C
+extern s32 gScreenTextColor;            // 0x805FB630
 
 extern "C" {
 
@@ -45,9 +45,9 @@ void fn_80181D84(u8* p) {
 }
 
 // 0x80183F20
-// Resets the static record at lbl_80412B20: six counters, the first word and two float defaults.
-void fn_80183F20(void) {
-    u8* g = lbl_80412B20;
+// Resets the static record at gSgDrawQueue: six counters, the first word and two float defaults.
+void SgDrawQueue_Reset(void) {
+    u8* g = gSgDrawQueue;
     *(s32*)(g + 0x30) = 0;
     *(s32*)(g + 0x18) = 0;
     *(s32*)(g + 0x1c) = 0;
@@ -78,7 +78,7 @@ void* SgDrawArrayPool_Alloc(u8* p) {
 // when either limit is reached.
 // The list pointer (+8 + idx*4) and the count (+0x18 + idx*4) ranges overlap for idx >= 4 in the
 // asm; kept as is.
-void* fn_80183FCC(u8* p, s32 idx) {
+void* SgDrawQueue_AllocItem(u8* p, s32 idx) {
     u8* slot = p + idx * 4;
     s32 count = *(s32*)(slot + 0x18);
     if (count >= 0x2000) return NULL;
@@ -157,7 +157,7 @@ void RenderObjectWorld_RemoveLight(u8* owner, u8* node) {
 
 // 0x80187D18
 // Frees the two sub-objects at +4 and +8 of p.
-void fn_80187D18(u8* p) {
+void UIAtlasPool_Free(u8* p) {
     fn_80330E20(*(void**)(p + 0x8));
     fn_80330E20(*(void**)(p + 0x4));
 }
@@ -165,7 +165,7 @@ void fn_80187D18(u8* p) {
 // 0x80187D50
 // Walks the 12-byte entry table at +4 (count at +0): every entry with a non-null word at +4 is
 // moved onto the list headed at +0xC, and its +4 and +8 words are cleared.
-void fn_80187D50(u8* p) {
+void UIAtlasPool_Recycle(u8* p) {
     for (s32 i = 0, off = 0; i < *(s32*)p; i++, off += 0xc) {
         u8* e = *(u8**)(p + 0x4) + off;
         if (*(s32*)(e + 0x4) == 0) continue;
@@ -177,24 +177,24 @@ void fn_80187D50(u8* p) {
 }
 
 // 0x80188E14
-// Tears down the two static records: the table at lbl_80412BC0 and two sub-objects of lbl_80412B80.
-void fn_80188E14(void) {
-    fn_80187D18(lbl_80412BC0);
-    Texture_FreeBlocks(lbl_80412B80);
-    Texture_FreeBlocks(lbl_80412B80 + 0x20);
+// Tears down the two static records: the table at gScreenTextAtlas and two sub-objects of gScreenTextImage.
+void ScreenText_Shutdown(void) {
+    UIAtlasPool_Free(gScreenTextAtlas);
+    Texture_FreeBlocks(gScreenTextImage);
+    Texture_FreeBlocks(gScreenTextImage + 0x20);
 }
 
 // 0x80188E5C
-// Resets the static state: initialises gScreenSize, runs the lbl_80412BC0 setup with p, clears
-// its entries, zeroes the two counters at lbl_805FB628/2C, sets lbl_805FB630 to -1, then calls
+// Resets the static state: initialises gScreenSize, runs the gScreenTextAtlas setup with p, clears
+// its entries, zeroes the two counters at gScreenTextX/2C, sets gScreenTextColor to -1, then calls
 // VideoMode_Select.
 void ScreenText_DrawAtlas(u8* p) {
     UI_ComputeViewport(gScreenSize);
-    UIAtlas_DrawAll(lbl_80412BC0, gScreenSize, p);
-    fn_80187D50(lbl_80412BC0);
-    lbl_805FB628 = 0;
-    lbl_805FB62C = 0;
-    lbl_805FB630 = -1;
+    UIAtlas_DrawAll(gScreenTextAtlas, gScreenSize, p);
+    UIAtlasPool_Recycle(gScreenTextAtlas);
+    gScreenTextX = 0;
+    gScreenTextY = 0;
+    gScreenTextColor = -1;
     VideoMode_Select();
 }
 

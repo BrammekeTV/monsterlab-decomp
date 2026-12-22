@@ -6,7 +6,7 @@ void* ObjAlloc(u32 size);                                       // 0x801D4414
 
 void  AttachLink_Init(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
 
-extern s32       lbl_805FB6B8;
+extern s32       gInvalidEntityHandle;
 
 }
 
@@ -15,7 +15,7 @@ extern "C" {
 // 0x801ED538
 // The reference word is read as a whole so the code does not depend on byte order.
 s32 NodeRef_GetHandle(u8* a3) {
-    s32 result = lbl_805FB6B8;
+    s32 result = gInvalidEntityHandle;
     u32 w = NodeRefWord(a3);
     if (NodeRefIsId(w)) {
         result = (s32)w;

@@ -6,13 +6,13 @@
 
 extern "C" {
 
-void     fn_801785A8(void* p);                                    // 0x801785A8
+void     PassParams_InitDefaults(void* p);                                    // 0x801785A8
 
 }
 
 extern u8*        gSgMem;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
 
-extern u8         lbl_80412B00[];    // 0x80412B00 (4 record pointers)
+extern u8         gDefaultPassParams[];    // 0x80412B00 (4 record pointers)
 
 extern "C" {
 
@@ -32,16 +32,16 @@ s32 fn_80173400(u8* arg0, s32 arg1) {
 }
 
 // 0x8017A56C
-// Create the four 0x13C-byte records stored in lbl_80412B00; record 0 also clears its byte at +0x139 and word at +0x12C.
-void fn_8017A56C(void) {
+// Create the four 0x13C-byte records stored in gDefaultPassParams; record 0 also clears its byte at +0x139 and word at +0x12C.
+void PassParams_CreateDefaults(void) {
     s32 i;
     u8* rec;
 
     for (i = 0; i < 4; i++) {
         rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))gSgMem)(0x13C, 0x10, 0x12, 0, 0);
         *(s32*)(rec + 0x50) = 0;
-        fn_801785A8(rec);
-        *(void**)(lbl_80412B00 + i * 4) = rec;
+        PassParams_InitDefaults(rec);
+        *(void**)(gDefaultPassParams + i * 4) = rec;
         if (i == 0) {
             *(u8*)(rec + 0x139) = 0;
             *(s32*)(rec + 0x12C) = 0;

@@ -83,7 +83,7 @@ extern u8 gWorldState[];
 extern u8 gGame[];
 extern void* gObjDb;
 extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
-extern u8* lbl_805FAF78;                     // monster-builder UI state
+extern u8* gOperatingTable;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
 void SaveCountMonstersSaved(u8* save, s32 a);            // 0x80226C3C
@@ -99,7 +99,7 @@ s32 ObjDbReleasePath(void* db, void* path, f32 a, f32 b);  // 0x800D3C60
 void fn_80053550(u8* ent, s32 a);             // 0x80053550
 void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);      // 0x8015EC9C
-extern u8 lbl_8040D500[];
+extern u8 gLightFogSettings[];
 u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
 
 BOOL ZoneIsLoaded(void* world, s32 zone);
@@ -141,7 +141,7 @@ extern const char gStrHdrRed[];                    // "hdrRed"
 extern const char gStrHdrBlue[];                    // "hdrBlue"
 extern void* lbl_805FB528;
 extern void* lbl_805FB52C;
-extern u8* lbl_805FB8D8;
+extern u8* gTaskTable;
 extern u32 gLightningHashCache;
 extern u8 gLightningHashCached;
 extern const char gLightningEffectName[];
@@ -296,7 +296,7 @@ static void EntitySetShown(u8* e, s32 shown) {
 }
 
 
-// Maps a brightness level (0..10) onto the colour-curve entries at lbl_8040D500: entry +4 gets a
+// Maps a brightness level (0..10) onto the colour-curve entries at gLightFogSettings: entry +4 gets a
 // gamma in [1.0, 1.4] and entry +8 a bias in [-0.15, 0.15] taken from the world block (+0x1A84/+0x1A88),
 // interpolated around the middle level.
 static void ApplyBrightness(u32 level) {
@@ -319,17 +319,17 @@ static void ApplyBrightness(u32 level) {
     if (t < 0.5f) {
         f32 u = t / 0.5f;
         f32 v = 1.4f + u * (gamma - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, u) + 4) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, 1.4f, u) + 4) = v;
         u = t / 0.5f;
         v = -0.15f + u * (bias - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, u) + 8) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, -0.15f, u) + 8) = v;
     } else {
         f32 u = (t - 0.5f) / 0.5f;
         f32 v = gamma + u * (1.0f - gamma);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 4) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, u, 0.5f) + 4) = v;
         u = (t - 0.5f) / 0.5f;
         v = bias + u * (0.15f - bias);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 8) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, u, 0.5f) + 8) = v;
     }
 }
 

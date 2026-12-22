@@ -13,7 +13,7 @@ void UIDebugLog(const char* fmt, ...);                                     // 0x
 
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);         // 0x8018D428 (alloc)
 
-s32 fn_8018E208(void* table, u32 hash, void* entry);                        // 0x8018E208
+s32 UIHashTree_Load(void* table, u32 hash, void* entry);                        // 0x8018E208
 
 char* Path_GetFileName(char* s);                                                 // 0x801D8ADC
 
@@ -40,9 +40,9 @@ void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x
 
 u8*   fn_80196D04(void* obj, const char* name, const char* arg); // 0x80196D04
 
-u8*   fn_80196D0C(void* obj, const char* name, s32 flag);     // 0x80196D0C
+u8*   UIFont_Create(void* obj, const char* name, s32 flag);     // 0x80196D0C
 
-extern void* lbl_805FB658;              // 0x805FB658 (global render object)
+extern void* gUiRenderModule;              // 0x805FB658 (global render object)
 
 extern void* gFontList;              // 0x805FB660
 
@@ -114,26 +114,26 @@ void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
     } else {
         strcpy((char*)(e + 0x68), lbl_805F93F0);
     }
-    fn_8018E208(*(void**)(obj + 0x18 + kind * 4), StringHash(Path_GetFileName(name)), e);
+    UIHashTree_Load(*(void**)(obj + 0x18 + kind * 4), StringHash(Path_GetFileName(name)), e);
     gCurrentMemPool = savedPool;
     return e;
 }
 
 // 0x8019B1C8
-// UI asset loader (UIAssetMgr.cpp): kind 0/1 -> fn_80196D0C(flag 0/1), 2 -> UIAssetMgr_LoadTexture,
+// UI asset loader (UIAssetMgr.cpp): kind 0/1 -> UIFont_Create(flag 0/1), 2 -> UIAssetMgr_LoadTexture,
 // 4 -> fn_80196D04, 3 -> logs an unsupported-kind error with the "dir\name" path, other kinds log.
 void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
     char buf[0xD0];
     u8* result = NULL;
     switch (kind) {
     case 0:
-        result = fn_80196D0C(gFontList, name, 0);
+        result = UIFont_Create(gFontList, name, 0);
         break;
     case 1:
-        result = fn_80196D0C(gFontList, name, 1);
+        result = UIFont_Create(gFontList, name, 1);
         break;
     case 2:
-        result = (u8*)UIAssetMgr_LoadTexture(lbl_805FB658, name);
+        result = (u8*)UIAssetMgr_LoadTexture(gUiRenderModule, name);
         break;
     case 3:
         if (arg != NULL) {
@@ -145,7 +145,7 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
         UIDebugLog(gStrUIAssetMgrSource + 0xF4);
         break;
     case 4:
-        result = fn_80196D04(lbl_805FB658, name, arg);
+        result = fn_80196D04(gUiRenderModule, name, arg);
         break;
     default:
         UIDebugLog(gStrUIAssetMgrSource + 0xA8, kind);
@@ -179,7 +179,7 @@ extern "C" {
 // font init on it. Returns the object. name and tag are only passed on to the
 // init in the original, and the callee does not read them (see TextureSlot_Init).
 // 0x80196E98
-u8* fn_80196E98(u8* obj, const char* name, void* tag) {
+u8* UIReapFont_Create(u8* obj, const char* name, void* tag) {
     u8* p;
     (void)name;
     (void)tag;

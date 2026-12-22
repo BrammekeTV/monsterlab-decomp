@@ -7,4 +7,4 @@
 extern "C" s32  UIList_Realloc(u8*, void*, s32);                 // 0x80195608
 
 // 0x80195564
-extern "C" s32 fn_80195564(u8* a3, u8* a4) { return UIList_Realloc(a3, a4, *(s32*)a3 - 1); }  // lint:ok UIList_Realloc is fn_80195608 in the asm
+extern "C" s32 Thunk_UIList_Realloc(u8* a3, u8* a4) { return UIList_Realloc(a3, a4, *(s32*)a3 - 1); }  // lint:ok UIList_Realloc is UIList_Realloc in the asm

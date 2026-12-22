@@ -25,8 +25,8 @@ void*    CreateEntityByType(void* mem, u32 typeHash, void* params); // entity_fa
 void     CharacterExplode(u8* obj);                                     // 0x8005F204
 void     AiCharacterJumpToPlatform(void* a0, void* a1, void* a2);                // 0x80061A64 (signature not confirmed)
 s32      LevelVars_GetBit(u8* base, s32 idx);                           // 0x801DFF00 (get bit)
-s32      fn_801DFF54(u8* base, u32 idx);                           // 0x801DFF54 (get int)
-f32      fn_801DFF9C(u8* base, s32 idx);                           // 0x801DFF9C (get float)
+s32      LevelVars_GetInt(u8* base, u32 idx);                           // 0x801DFF54 (get int)
+f32      LevelVars_GetFloat(u8* base, s32 idx);                           // 0x801DFF9C (get float)
 void     fn_801DFE94(u8* base, u8* table);                         // 0x801DFE94
 void     fn_801DC574(s32 fn);                                      // 0x801DC574 (callback slot setter)
 void     ScriptType_SetWordCountHook(s32 fn);                                      // 0x801DC57C (callback slot setter)
@@ -104,7 +104,7 @@ void PrintBit(u32 a0) {
 // Debug log of one global int: idx and value.
 void PrintInt(u32 a0) {
     s32 idx = (s32)a0;
-    s32 value = fn_801DFF54(gGame + 0x5C8, idx);
+    s32 value = LevelVars_GetInt(gGame + 0x5C8, idx);
     GameLog(1, 3, gStrPrintIntFormat, gPrintTableName, idx, value);
 }
 
@@ -112,7 +112,7 @@ void PrintInt(u32 a0) {
 // Debug log of one global float: idx, then the value (returned in f1 and passed to the log).
 void PrintFloat(u32 a0) {
     s32 idx = (s32)a0;
-    f32 value = fn_801DFF9C(gGame + 0x5C8, idx);
+    f32 value = LevelVars_GetFloat(gGame + 0x5C8, idx);
     GameLog(1, 3, gStrPrintFloatFormat, gPrintTableName, idx, value);
 }
 
@@ -128,7 +128,7 @@ void Level_PrintBit(u32 a0) {
 // Same as PrintInt, for the level table (gGame + 0x6C8).
 void Level_PrintInt(u32 a0) {
     s32 idx = (s32)a0;
-    s32 value = fn_801DFF54(gGame + 0x6C8, idx);
+    s32 value = LevelVars_GetInt(gGame + 0x6C8, idx);
     GameLog(1, 3, gStrPrintIntFormat, gPrintTableName, idx, value);
 }
 
@@ -136,7 +136,7 @@ void Level_PrintInt(u32 a0) {
 // Same as PrintFloat, for the level table (gGame + 0x6C8).
 void Level_PrintFloat(u32 a0) {
     s32 idx = (s32)a0;
-    f32 value = fn_801DFF9C(gGame + 0x6C8, idx);
+    f32 value = LevelVars_GetFloat(gGame + 0x6C8, idx);
     GameLog(1, 3, gStrPrintFloatFormat, gPrintTableName, idx, value);
 }
 
@@ -218,7 +218,7 @@ extern u8 lbl_803E69C8[];          // three-float table written by TextureSlots_
 extern u8 gScriptCtx[];          // level info block (flags at +0x3C, byte at +0x1F)
 extern u8 gSirLoader[];               // 0x8048A8F0
 extern const char gIdNameFormat[];  // format string for the id-name buffer (SysSprintf, no args)
-extern void* lbl_805FB964;         // movie player object
+extern void* gNetDriver;         // network driver
 extern u8 gGXShadowFlags;            // GX shadow flags byte
 extern u8 gGXCopyFilter;            // GX copy filter value
 extern f32 lbl_805FEBF8;           // float constant (first table entry)
@@ -305,7 +305,7 @@ void FSM_PrintBit(ScriptCtx* a0, u32 a1) {
 // Debug log of one FSM int: "NAME[idx] = value" (format gStrPrintIntFormat).
 void FSM_PrintInt(ScriptCtx* a0, u32 a1) {
     s32 idx = (s32)a1;
-    s32 value = fn_801DFF54(FsmPrintBase(a0), idx);
+    s32 value = LevelVars_GetInt(FsmPrintBase(a0), idx);
     GameLog(1, 3, gStrPrintIntFormat, gPrintTableName, idx, value);
 }
 
@@ -313,7 +313,7 @@ void FSM_PrintInt(ScriptCtx* a0, u32 a1) {
 // Debug log of one FSM float: "f32 NAME[idx] = value" (format gStrPrintFloatFormat).
 void FSM_PrintFloat(ScriptCtx* a0, u32 a1) {
     s32 idx = (s32)a1;
-    f32 value = fn_801DFF9C(FsmPrintBase(a0), idx);
+    f32 value = LevelVars_GetFloat(FsmPrintBase(a0), idx);
     GameLog(1, 3, gStrPrintFloatFormat, gPrintTableName, idx, value);
 }
 
@@ -391,7 +391,7 @@ void ProcessHelloPayloadCallback(BOOL a0) {
 // then signals the game flow with event 0xA6DC3EC0.
 void GameNetStartHostGame(void) {
     fn_80132094();
-    u8* movie = (u8*)lbl_805FB964;
+    u8* movie = (u8*)gNetDriver;
     u32 r = (*(u32 (**)(u8*))(*(u8**)movie + 0x3C))(movie);
     if ((r >> 30) & 1) *(u32*)(gScriptCtx + 0x3C) |= 0x20;
     GameFlowSignal((s32)0xA6DC3EC0u, 0, 0);

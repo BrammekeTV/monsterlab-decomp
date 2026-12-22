@@ -40,7 +40,7 @@ void fn_80107120(void);
 void WorldUpdateZoneTransition(void* world);
 void WorldUnloadLevel(u8* w);
 void fn_80132FE4(u8* w);
-void Movie_SetCurrentTarget(u8* p);
+void Net_SetCurrentTarget(u8* p);
 BOOL NetDriver_IsServerOrOffline(void);
 u32 World_CalcDataSize(void);
 void fn_8012A790(void* dst, void* src);
@@ -66,7 +66,7 @@ extern u8 gFlag805FB948;
 
 extern u8 gScriptCtx[];
 
-extern u8 lbl_8040D500[];
+extern u8 gLightFogSettings[];
 
 extern s8 lbl_805FB210;
 extern "C" s32 gCurrentMemPool;
@@ -388,14 +388,14 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
             fn_8012A76C(c, 0x80);
         }
         *(u8*)(gScriptCtx + 0x1F) = 0;
-        Movie_SetCurrentTarget((u8*)(uintptr_t)3);
+        Net_SetCurrentTarget((u8*)(uintptr_t)3);
         u32 off = *(u32*)(GetGlobalSettings() + 4);
         u32* zone = (u32*)fn_8012F62C(&gZoneBase, 0);
         u32 zbase = *zone;
         u32* e = (u32*)fn_8012F63C(*(u8**)self + 0x1B0, 0);
         fn_8012A77C(*e, zbase + off);
         u8* ws = fn_8012A780(gGame);
-        fn_8012A79C(fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f), ws + 0x18A0);
+        fn_8012A79C(fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f), ws + 0x18A0);
         SetOptionsBrightnessTmp(GetOptionsBrightness());
         fn_80132FE4(self);
     }

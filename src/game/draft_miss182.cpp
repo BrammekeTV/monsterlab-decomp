@@ -54,9 +54,9 @@ extern s32 gCombatPartZoneLoaded[];               // 0x803C4E28
 
 extern const char gEmptyString[];        // 0x805F8200 (empty string)
 
-extern u8* lbl_805FAF78;                 // 0x805FAF78 (lightning manager)
-extern s32 lbl_805FB034;                 // 0x805FB034
-extern s32 lbl_805FB038;                 // 0x805FB038
+extern u8* gOperatingTable;                 // 0x805FAF78 (lightning manager)
+extern s32 gCombatPartZonesRequested;                 // 0x805FB034
+extern s32 gCombatPartZonesExpected;                 // 0x805FB038
 
 extern u8* gSaveSystem;                 // 0x805FBBE0 (save block pointer)
 }
@@ -92,15 +92,15 @@ extern "C" {
 // main table object, looks up the five characters at +0xC04.., sets up the five selector records at
 // +0x8.. (0x1A4 bytes each) and the table's effect hashes.
 void InitializeOperatingTable(void) {
-    if (lbl_805FAF78 == NULL) {
+    if (gOperatingTable == NULL) {
         for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
-        lbl_805FB038 = 10;
-        lbl_805FB034 = 0;
+        gCombatPartZonesExpected = 10;
+        gCombatPartZonesRequested = 0;
         u8* mem = (u8*)MemAllocCounted(0xC48);
         if (mem != NULL) mem = OperatingTable_Init(mem);
-        lbl_805FAF78 = mem;
+        gOperatingTable = mem;
     }
-    u8* t = lbl_805FAF78;
+    u8* t = gOperatingTable;
     if (t == NULL) return;
 
     *(u8**)t = OperatingTable_FindZoneObjects(t);
@@ -117,7 +117,7 @@ void InitializeOperatingTable(void) {
         KillHighlights();
     }
 
-    u8* tt = lbl_805FAF78;
+    u8* tt = gOperatingTable;
     *(void**)(tt + 0xC04) = CharacterFind((s32)0x5DABD780);
     *(void**)(tt + 0xC08) = CharacterFind(0x07406296);
     *(void**)(tt + 0xC14) = CharacterFind(0x08CA9823);
@@ -145,7 +145,7 @@ void InitializeOperatingTable(void) {
         }
     }
 
-    u8* sl = lbl_805FAF78;
+    u8* sl = gOperatingTable;
     for (s32 j = 0; j < 5; j++) {
         u8* s = sl + j * 0x1A4;
         if ((u32)(j - 2) <= 1u) {
@@ -162,28 +162,28 @@ void InitializeOperatingTable(void) {
         *(s32*)(s + 0x19C) = n;
     }
 
-    u8* t2 = lbl_805FAF78;
+    u8* t2 = gOperatingTable;
     if (*(u8**)t2 != NULL) {
         PlaceOnTableLocator(t2);
     }
     LightningTowerShowMonster(0);
-    if (lbl_805FAF78 != NULL) {
-        u8* obj = *(u8**)lbl_805FAF78;
+    if (gOperatingTable != NULL) {
+        u8* obj = *(u8**)gOperatingTable;
         if (obj != NULL) (s32)CharacterPlayLimbAnim(obj, "hanging", 0, 1);
     }
-    *(s32*)(lbl_805FAF78 + 0xAE4) = 1;
+    *(s32*)(gOperatingTable + 0xAE4) = 1;
     fn_800D83B8(gGame + 0xD5F0, 7);
-    *(u8*)(lbl_805FAF78 + 0xC18) = 1;
-    *(u32*)(lbl_805FAF78 + 0xC1C) = 0xC83D3EE7u;
-    *(u32*)(lbl_805FAF78 + 0xC2C) = 0xF5D84CD2u;
-    *(u32*)(lbl_805FAF78 + 0xC20) = 0xE8D268F2u;
-    *(u32*)(lbl_805FAF78 + 0xC24) = 0xEBB4BC19u;
-    *(u32*)(lbl_805FAF78 + 0xC28) = 0x28C540ACu;
-    *(u32*)(lbl_805FAF78 + 0xC30) = 0x51A47EE5u;
-    *(u32*)(lbl_805FAF78 + 0xC40) = 0xBA4581F0u;
-    *(u32*)(lbl_805FAF78 + 0xC34) = 0xBCDA44A1u;
-    *(u32*)(lbl_805FAF78 + 0xC38) = 0x9D8A82EFu;
-    *(u32*)(lbl_805FAF78 + 0xC3C) = 0x3FB16D4Eu;
+    *(u8*)(gOperatingTable + 0xC18) = 1;
+    *(u32*)(gOperatingTable + 0xC1C) = 0xC83D3EE7u;
+    *(u32*)(gOperatingTable + 0xC2C) = 0xF5D84CD2u;
+    *(u32*)(gOperatingTable + 0xC20) = 0xE8D268F2u;
+    *(u32*)(gOperatingTable + 0xC24) = 0xEBB4BC19u;
+    *(u32*)(gOperatingTable + 0xC28) = 0x28C540ACu;
+    *(u32*)(gOperatingTable + 0xC30) = 0x51A47EE5u;
+    *(u32*)(gOperatingTable + 0xC40) = 0xBA4581F0u;
+    *(u32*)(gOperatingTable + 0xC34) = 0xBCDA44A1u;
+    *(u32*)(gOperatingTable + 0xC38) = 0x9D8A82EFu;
+    *(u32*)(gOperatingTable + 0xC3C) = 0x3FB16D4Eu;
 }
 
 }  // extern "C"

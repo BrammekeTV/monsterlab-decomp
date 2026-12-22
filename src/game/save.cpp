@@ -86,7 +86,7 @@ extern u8   gFlag805FB948;               ORIG(0x805FB948)
 extern StringTable* gStringTable;      // 0x805FB910
 extern void* gStringTable2;     ORIG(0x805FB90C)
 extern u8*  gSaveSystem;               ORIG(0x805FBBE0)
-extern "C" s32  lbl_805FB51C;
+extern "C" s32  gRendFrameOpen;
 extern void* gTextureCache;            ORIG(0x805FB5A8)
 extern u8   gGame[];                   // 0x803B53A0
 
@@ -249,7 +249,7 @@ s32 DrawLoadingImage(BOOL draw) {
         }
         tex = strlen(name) == 0 ? NULL : (u8*)TextureLoad(name);
         Rend_ResetTexBindCache();
-        if (lbl_805FB51C == 0) RendBeginFrame();
+        if (gRendFrameOpen == 0) RendBeginFrame();
     }
 
     if (draw) {
@@ -425,7 +425,7 @@ extern s32  gSaveCurrentSlot;          // 0x805FB2C8
 
 extern s32  gSaveContinueSlot;          // 0x805FB2CC
 
-extern u8*  lbl_805FB2D0;          // 0x805FB2D0
+extern u8*  gSaveTmpData;          // 0x805FB2D0
 
 extern u8   gSaveErrorFlag;          // 0x805FB2D5
 
@@ -589,7 +589,7 @@ u8* TimeStamp_SetNow(void* p);                                    // 0x80142500
 
 s32    fn_8026829C(u32* freeBlocks, u32* freeInodes);            // 0x8026829C
 
-void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
+void   FlushDataCache(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
 void   RendThread_WaitQueueEmpty(void* p);                                              // 0x8015EA40
 
@@ -1041,7 +1041,7 @@ void SaveManager_EraseData(s32 a0) {
     else if (slot < gSaveCurrentSlot) gSaveCurrentSlot = gSaveCurrentSlot - 1;
     if (gSaveContinueSlot == slot) gSaveContinueSlot = -1;
     else if (slot < gSaveContinueSlot) gSaveContinueSlot = gSaveContinueSlot - 1;
-    u8* save = lbl_805FB2D0;
+    u8* save = gSaveTmpData;
     if (save == NULL) {
         save = (u8*)MemAllocCounted(0x31C0);
         if (save != NULL) {
@@ -1065,7 +1065,7 @@ void SaveManager_EraseData(s32 a0) {
         SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
         SaveGameWrite("save", save, 0x31C0);
     }
-    if (lbl_805FB2D0 == NULL && save != NULL) {
+    if (gSaveTmpData == NULL && save != NULL) {
         __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
         operator_delete(save);
     }
@@ -1095,12 +1095,12 @@ u32 SaveManager_DoesProfileNameExist(BOOL a0) {
 // 0x80124340
 // Destroys the temporary save data block (slot array and buffer) and clears the pointer.
 void SaveManager_FreeTmpData(void) {
-    u8* tmp = lbl_805FB2D0;
+    u8* tmp = gSaveTmpData;
     if (tmp != NULL) {
         __destroy_arr(tmp + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
         operator_delete(tmp);
     }
-    lbl_805FB2D0 = NULL;
+    gSaveTmpData = NULL;
 }
 
 // 0x80151014
@@ -1111,7 +1111,7 @@ void Rend_SubmitDLAndWaitIdle(void) {
         RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
         s32 unflushed = 0x24000 - gFrameBudget;
         if (unflushed != 0) {
-            fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
+            FlushDataCache(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
         }
         if (sRendDeferSubmit != 0) {
             sRendDeferCount += 1;
@@ -2184,7 +2184,7 @@ extern void (*gSaveErrorCallback)(s32);                               // 0x805FB
 
 s32   NANDInitBanner(u8* p, s32 a, s16* name, s16* comment);         // 0x80267F44
 
-void  fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt);  // 0x80206E40
+void  TextureCacheFetch(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt);  // 0x80206E40
 
 s32   fn_80265C18(const char* path, s32 mode, s32 a);            // 0x80265C18
 
@@ -2206,22 +2206,22 @@ void SaveCheckPoint(void) {
 
 // 0x801242E4
 s32 SaveManager_GetPlayerRankFromTmp(s32 a3) {
-    return *(s32*)(lbl_805FB2D0 + a3 * 0x988 + 0xC1C);
+    return *(s32*)(gSaveTmpData + a3 * 0x988 + 0xC1C);
 }
 
 // 0x801242F8
 s32 SaveManager_GetPlayerTimeHourFromTmp(s32 a3) {
-    return *(s32*)(lbl_805FB2D0 + a3 * 0x988 + 0xBEC);
+    return *(s32*)(gSaveTmpData + a3 * 0x988 + 0xBEC);
 }
 
 // 0x8012430C
 s32 SaveManager_GetPlayerTimeMinFromTmp(s32 a3) {
-    return *(s32*)(lbl_805FB2D0 + a3 * 0x988 + 0xBEC);
+    return *(s32*)(gSaveTmpData + a3 * 0x988 + 0xBEC);
 }
 
 // 0x80124320
 u32 SaveManager_CheckIfSlotEmptyFromTmp(s32 a3) {
-    return *(s8*)(lbl_805FB2D0 + a3 * 0x988 + 0xE00) == 0;
+    return *(s8*)(gSaveTmpData + a3 * 0x988 + 0xE00) == 0;
 }
 
 // 0x80206AA0
@@ -2275,12 +2275,12 @@ void Save_BuildBanner(u8* p, const char* title, const char* subtitle) {
     while (*subtitle != 0) *d++ = (s16)(s8)*subtitle++;
     *d = 0;
     NANDInitBanner(p, 0x11, wTitle, wSub);
-    fn_80206E40(gStrSaveBannerPath, p + 0xA0, 0xC0, 0x40, 0x6000, 0x17);
+    TextureCacheFetch(gStrSaveBannerPath, p + 0xA0, 0xC0, 0x40, 0x6000, 0x17);
     u8* icon = p + 0x60A0;
     s32 shift = 0;
     for (s32 i = 0; i < 7; i++) {
         SysSprintf(name, gSaveIconNameFormat, i);
-        fn_80206E40(name, icon, 0x30, 0x30, 0x1200, 0x17);
+        TextureCacheFetch(name, icon, 0x30, 0x30, 0x1200, 0x17);
         u16 v = *(u16*)(p + 0x8);
         *(u16*)(p + 0x8) = (u16)((v & ~(3 << shift)) | (1 << shift));
         shift += 2;
@@ -2396,7 +2396,7 @@ s32 SaveFindPartsOfDef(u8* out, s32 target) {
 #include "port/port.h"
 
 extern "C" {
-extern u8* lbl_805FAF78;                     // monster-builder UI state
+extern u8* gOperatingTable;                     // monster-builder UI state
 
 u8* LabAllocMonster(u8* inv);
 
@@ -2418,26 +2418,26 @@ static inline s32 SaveMonsterSlotValue(u8* slot) {
 
 extern "C" {
 // 0x8001E03C
-// Commits the monster being built in the lab UI (lbl_805FAF78) into the save: a new monster
+// Commits the monster being built in the lab UI (gOperatingTable) into the save: a new monster
 // when the selected slot (+0xAD8) is negative, else updates the existing one, then sets its name.
 void SaveMonster(void) {
-    u8* ui = lbl_805FAF78;
+    u8* ui = gOperatingTable;
     u8* save;
     if (*(s32*)ui == 0) return;
     s32 sel = *(s32*)(ui + 0xAD8);
     if (sel < 0) {
         u8* mon = LabAllocMonster(gSaveSystem + 0xA30);
         for (s32 i = 0; i < 5; i++) {
-            u8* cur = lbl_805FAF78;
+            u8* cur = gOperatingTable;
             (*(void (**)(void*, s32))(*(u8**)(cur + 0x940) + 0x18))(cur + 0x940, i);
-            u8* slot = lbl_805FAF78 + i * 0x1A4 + 8;
+            u8* slot = gOperatingTable + i * 0x1A4 + 8;
             s32 v = SaveMonsterSlotValue(slot);
             if (v >= 0) {
                 s32 v2 = SaveMonsterSlotValue(slot);
                 (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, *(s32*)(gSaveSystem + v2 * 4 + 0xA58));
             }
         }
-        MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
+        MonsterSetName(mon, (const char*)(gOperatingTable + 0xAE8));
         SaveCountMonstersSaved(gSaveSystem, 1);
         *(u8**)(gSaveSystem + 0x114) = mon;
         return;
@@ -2448,7 +2448,7 @@ void SaveMonster(void) {
     for (s32 i = 0; i < 5; i++) (*(void (**)(void*, s32))(*(u8**)mon + 0x18))(mon, i);
     for (s32 i = 0; i < 5; i++) {
         s32 part = 0;
-        u8* ui2 = lbl_805FAF78;
+        u8* ui2 = gOperatingTable;
         u8* slot = ui2 + i * 0x1A4 + 8;
         if (SaveMonsterSlotValue(slot) >= 0 && *(s32*)(ui2 + i * 4 + 0x944) != 0) {
             s32 v2 = SaveMonsterSlotValue(slot);
@@ -2459,7 +2459,7 @@ void SaveMonster(void) {
             (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, part);
         }
     }
-    MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
+    MonsterSetName(mon, (const char*)(gOperatingTable + 0xAE8));
     *(u8**)(gSaveSystem + 0x114) = mon;
 }
 }
@@ -2612,18 +2612,18 @@ void SaveManager_LoadData(void) {
 }
 
 // 0x8012423C
-// Loads the save file into a freshly allocated temporary block (kept in lbl_805FB2D0).
+// Loads the save file into a freshly allocated temporary block (kept in gSaveTmpData).
 void SaveManager_LoadDataToTmp(void) {
     u8* t;
     if (gSaveErrorFlag != 0) return;
-    if (lbl_805FB2D0 != NULL) {
-        fn_8032F358(lbl_805FB2D0, (void*)fn_80123364);
+    if (gSaveTmpData != NULL) {
+        fn_8032F358(gSaveTmpData, (void*)fn_80123364);
     }
     t = (u8*)MemAllocCounted(0x31C0);
     if (t != NULL) {
         __construct_array(t + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
     }
-    lbl_805FB2D0 = t;
+    gSaveTmpData = t;
     SaveGameRead(lbl_805F8FD8, t, 0x31C0);
 }
 
@@ -2760,7 +2760,7 @@ u64    TimeStamp_ElapsedMicros(u8* timer);                          // 0x801425D
 
 extern u8   gPlayTimeTimer[];                             // 0x805FB768 (timer object)
 
-extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
+extern f32  gGameTimeScale;                               // 0x805F97F0 (float scale)
 
 extern f32  lbl_805F95E0;                               // 0x805F95E0
 
@@ -2811,7 +2811,7 @@ void Rend_SubmitCurrentDL(void) {
     RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     s32 unflushed = 0x24000 - gFrameBudget;
     if (unflushed != 0) {
-        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
+        FlushDataCache(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
     }
     if (sRendDeferSubmit != 0) {
         sRendDeferCount += 1;
@@ -2872,8 +2872,8 @@ void PlayTimeStopwatch_Update(void) {
     u64 stamp = TimeStamp_ElapsedMicros(gPlayTimeTimer);
     gPlayTimeHi = (s32)(stamp >> 32);
     gPlayTimeLo = (u32)stamp;
-    lbl_805FB920 = (__cvt_ull_flt(delta) * lbl_805F97F0) / lbl_80600088;
-    f32 rate = (lbl_805F97F0 * __cvt_ull_flt(TimeStamp_ElapsedMicros(gPlayTimeTimer))) / lbl_80600088;
+    lbl_805FB920 = (__cvt_ull_flt(delta) * gGameTimeScale) / lbl_80600088;
+    f32 rate = (gGameTimeScale * __cvt_ull_flt(TimeStamp_ElapsedMicros(gPlayTimeTimer))) / lbl_80600088;
     lbl_805FB924 = rate;
     if (lbl_805FB920 < lbl_80600090) {
         lbl_805FB920 = lbl_8060008C;
@@ -2882,8 +2882,8 @@ void PlayTimeStopwatch_Update(void) {
         lbl_805FB920 = lbl_8060008C;
     }
     if (lbl_805FB930 == 0) {
-        gEventMgrTimeStep = rate * lbl_805F97F0;
-        gFrameTime = lbl_805FB920 * lbl_805F97F0;
+        gEventMgrTimeStep = rate * gGameTimeScale;
+        gFrameTime = lbl_805FB920 * gGameTimeScale;
     }
     lbl_805F95E0 = gFrameTime;
 }
@@ -2906,7 +2906,7 @@ s32 SaveManager_CheckBannerFile(void) {
 // size, format and dimensions, copies its data into dst. Drops one reference and
 // releases the entry when the count reaches zero. dst is cleared first.
 // 0x80206E40
-void fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
+void TextureCacheFetch(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt) {
     u8* ent;
     s32 refs;
 

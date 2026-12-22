@@ -13,7 +13,7 @@ extern "C" {
 // 0x80156CDC
 // Optionally fills buffer set idx with an 18-row, 32-column vertical gradient grid (x in -1..1,
 // y from 1 down to -1, z = 1, colors all 0xFFFFFFFF); returns the set's buffers via c/out.
-void fn_80156CDC(s32 idx, s32 flag, void** c, u32** out) {
+void ScreenGrid_GetBuffers(s32 idx, s32 flag, void** c, u32** out) {
     u8* verts = lbl_80404050 + idx * 0x1B00;
     u8* cols = lbl_80409150 + idx * 0x900;
     if (flag != 0) {

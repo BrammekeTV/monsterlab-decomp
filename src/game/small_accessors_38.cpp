@@ -24,7 +24,7 @@ extern u8 gBumpPoolBlock[];
 extern "C" u8* FriendCode_GetDashedText(void) { return gFriendCodeDashedText; }
 
 // 0x80142ED4
-extern "C" u8* fn_80142ED4(void) { return lbl_803F2890; }
+extern "C" u8* Rend_GetScratchBuffer(void) { return lbl_803F2890; }
 
 // 0x801F5408
 extern "C" u8* fn_801F5408(void) { return lbl_804FB5F8; }

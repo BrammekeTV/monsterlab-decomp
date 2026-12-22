@@ -313,7 +313,7 @@ const char* Matchup_GetLocalMonsterName(void);                                  
 
 u32    Matchup_IsLocalConfirmed(void);                                               // 0x8013E444 (returns sMatchupLocalConfirmed)
 
-s32   Matchup_GetRemoteCharacter(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
+s32   Matchup_GetRemoteCharacter(void);                                               // 0x8013E44C (returns gMatchupRemoteCharacter)
 
 const char* Matchup_GetMonsterNameText(void);                                         // 0x8013E774 (returns &gMonsterNameText)
 
@@ -321,7 +321,7 @@ void  Net_ClearConnectionFlags(s32 mask);                                       
 
 extern s8   gMatchupTextBuffer[];        // 0x803F2098 (text buffer)
 
-extern u8   lbl_803F20C4[];        // 0x803F20C4
+extern u8   gMatchupRemoteMonster[];        // 0x803F20C4
 
 extern f32  lbl_80346014[];        // 0x80346014 (3-float offset)
 
@@ -363,7 +363,7 @@ extern u8*  sMatchupLocalPreview;          // 0x805FB3BC
 
 extern u8*  sMatchupRemotePreview;          // 0x805FB3C8
 
-extern u8* lbl_805FB3CC;          // 0x805FB3CC
+extern u8* gMatchupRemoteCharacter;          // 0x805FB3CC
 
 extern s32  lbl_805FB3E0;          // 0x805FB3E0
 
@@ -397,11 +397,11 @@ void  NetError_PollAndAlert(void);                                              
 
 BOOL  fn_80142358(void);                                              // 0x80142358
 
-void  fn_801F33C8(f32 a, f32 b);                                      // 0x801F33C8
+void  Net_Update(f32 a, f32 b);                                      // 0x801F33C8
 
 BOOL  StatusFlags_Test(s32 flags);                                         // 0x801F56FC
 
-extern f32     lbl_805FB424;        // 0x805FB424
+extern f32     gMatchupCleanupTimer;        // 0x805FB424
 
 extern f32     lbl_805FB428;        // 0x805FB428
 
@@ -456,7 +456,7 @@ extern f32         lbl_805F90C8;             // 0x805F90C8
 
 extern char        lbl_805F90CC[];           // 0x805F90CC
 
-extern s32         lbl_805FB408;             // 0x805FB408
+extern s32         gMPNameLength;             // 0x805FB408
 
 extern s32         lbl_805FB40C;             // 0x805FB40C
 
@@ -506,9 +506,9 @@ typedef void (*VFnThis)(void*);
 
 typedef void (*VFnThisS32)(void*, s32);
 
-extern void* lbl_805FB964;              // 0x805FB964 movie player
+extern void* gNetDriver;              // 0x805FB964 network driver
 
-extern s32  lbl_805FB378;               // 0x805FB378
+extern s32  gMatchupRequestPending;               // 0x805FB378
 
 extern s32  gInvitedFriendCodeHi;               // 0x805FB388 (invited code, high word)
 
@@ -585,7 +585,7 @@ extern u8 lbl_805FB3B4;                 // 0x805FB3B4
 
 extern u8 sMatchupRemoteReady;                 // 0x805FB3B5
 
-extern u8 lbl_805FB3DC;                 // 0x805FB3DC
+extern u8 gMatchupRemotePartsReceived;                 // 0x805FB3DC
 
 extern u8 lbl_805FB3DD;                 // 0x805FB3DD
 
@@ -615,9 +615,9 @@ extern s32     gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-
 
 extern f32     lbl_805F90D0;           // 0x805F90D0
 
-extern s32     lbl_805FB034;           // 0x805FB034
+extern s32     gCombatPartZonesRequested;           // 0x805FB034
 
-extern s32     lbl_805FB038;           // 0x805FB038 (number of combat part zones)
+extern s32     gCombatPartZonesExpected;           // 0x805FB038 (number of combat part zones)
 
 extern s32     gPendingResponseId;           // 0x805FB438
 
@@ -682,10 +682,10 @@ extern "C" {
 // matchup state words and resets the alert word, then signals the matchup-exit event.
 void MatchupCleanup(void) {
     if ((NetMatchTimer_IsRunning() == 0) && ((StatusFlags_Test(0x800) == 0) || (IsShowingError() != 0))) {
-        if ((lbl_805FB964 != NULL) && (*(u8*)((u8*)lbl_805FB964 + 0xB0) == 0)) {
-            (*(VFnThis*)(*(u8**)lbl_805FB964 + 0x54))(lbl_805FB964);
+        if ((gNetDriver != NULL) && (*(u8*)((u8*)gNetDriver + 0xB0) == 0)) {
+            (*(VFnThis*)(*(u8**)gNetDriver + 0x54))(gNetDriver);
         }
-        lbl_805FB378 = 0;
+        gMatchupRequestPending = 0;
         NetDriver_SetConnected(NULL);
         fn_801F5794(0);
         NetDriver_SetServerMode(0);
@@ -920,10 +920,10 @@ void MatchupPreInit(void) {
     sMatchupCountdownOn = 0;
     lbl_805FB3B4 = 0;
     sMatchupRemoteReady = 0;
-    lbl_805FB3DC = 0;
+    gMatchupRemotePartsReceived = 0;
     lbl_805FB3DD = 0;
     sMatchupNamesShown = 0;
-    (*(s32*)&lbl_805FB3CC) = 0;
+    (*(s32*)&gMatchupRemoteCharacter) = 0;
     lbl_805FB3E0 = 0;
     InitLabBooks();
     SetBook(0xF5EF54D9u);     // "inventory"
@@ -968,7 +968,7 @@ void MatchupInit(void) {
             lbl_805F9094 = *(f32*)(el + 0x6C);
             lbl_805F9098 = *(f32*)(el + 0x70);
         }
-        if ((*(s32*)&lbl_805FB3CC) != 0) *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
+        if ((*(s32*)&gMatchupRemoteCharacter) != 0) *(s32*)(gMatchupRemoteMonster + 0x44) = 0x39;
         u8* widget = (u8*)ScreenSetFindWidget(set, 0x9631294Eu);
         if (widget != NULL && UIWidgetFindChild(widget, 0x4DD41D3Du) != NULL) {
             u8* a = (u8*)UIWidgetFindChild(widget, 0x514126CCu);
@@ -1141,7 +1141,7 @@ extern "C" void fn_8013E454(s32 a3) {
 
 // 0x8013E45C
 extern "C" void Matchup_SetRemotePartsReceived(s32 a3) {
-    lbl_805FB3DC = (u8)a3;
+    gMatchupRemotePartsReceived = (u8)a3;
 }
 
 extern "C" {
@@ -1153,8 +1153,8 @@ void fn_8013E46C(void) {
     *(f32*)(st + 0x0) = lbl_805FEFB4;
     *(f32*)(st + 0x4) = lbl_805FEFBC;
     *(f32*)(st + 0x8) = lbl_805FEFB4;
-    XNonInventoryMonster_Construct(lbl_803F20C4);
-    __register_global_object(lbl_803F20C4, (void (*)(void*))OwnedMonster_Delete, lbl_803F20B8);
+    XNonInventoryMonster_Construct(gMatchupRemoteMonster);
+    __register_global_object(gMatchupRemoteMonster, (void (*)(void*))OwnedMonster_Delete, lbl_803F20B8);
 }
 
 // 0x8013E4D0
@@ -1295,7 +1295,7 @@ void fn_8013EAFC(void) {
 // text to its default.
 void EnterScientistNameInit(void) {
     gNameEditBuffer[0] = 0;
-    lbl_805FB408 = 0;
+    gMPNameLength = 0;
     void* set = *(void**)((u8*)gScreenSets + 0x88);
     if (set != NULL) {
         void* w = ScreenSetFindWidget(set, 0x68B693B2u);   // "NAME"
@@ -1339,13 +1339,13 @@ void CheckName(void) {
 // 0x8013ECD4
 // Appends one character (*a0) to the name buffer (max 15) and refreshes the name widget.
 void MPNameAddLetter(u8* a0) {
-    s32 idx = lbl_805FB408;
+    s32 idx = gMPNameLength;
     u8* screens;
     if ((u32)idx >= 0xFU) {
         return;
     }
     gNameEditBuffer[idx] = (char)*a0;
-    lbl_805FB408 = idx + 1;
+    gMPNameLength = idx + 1;
     gNameEditBuffer[idx + 1] = 0;
     screens = *(u8**)((u8*)gScreenSets + 0x88);
     if (screens != NULL) {
@@ -1362,9 +1362,9 @@ void MPNameAddLetter(u8* a0) {
 // 0x8013ED6C
 // Deletes the last letter of the multiplayer name entry and refreshes the name text.
 void MPNameDeleteLetter(void) {
-    if (lbl_805FB408 != 0) {
-        lbl_805FB408 -= 1;
-        gNameEditBuffer[lbl_805FB408] = 0;
+    if (gMPNameLength != 0) {
+        gMPNameLength -= 1;
+        gNameEditBuffer[gMPNameLength] = 0;
         NameRefreshText();
     }
 }
@@ -1400,10 +1400,10 @@ void MPNameEntryUpdateCursor(void) {
 // 0x8013EF74
 // Adds a space to the multiplayer name entry (up to 15 chars) and refreshes the name text.
 void MPNameAddSpace(void) {
-    s32 n = lbl_805FB408;
+    s32 n = gMPNameLength;
     if (n != 0 && (u32)n < 0xF) {
         gNameEditBuffer[n] = 0x20;
-        lbl_805FB408 = n + 1;
+        gMPNameLength = n + 1;
         gNameEditBuffer[n + 1] = 0;
         NameRefreshText();
     }
@@ -1423,11 +1423,11 @@ void fn_8013F014(void) {
 void MultiPlayerInit(void) {
     s32 i;
 
-    for (i = 0; i < lbl_805FB038; i++) {
+    for (i = 0; i < gCombatPartZonesExpected; i++) {
         gCombatPartZoneLoaded[i] = 0;
     }
-    lbl_805FB038 = 0;
-    lbl_805FB034 = 0;
+    gCombatPartZonesExpected = 0;
+    gCombatPartZonesRequested = 0;
     StatusFlags_Clear(-1);
     fn_801F5814(0);
     PauseSFX(1U);
@@ -1435,7 +1435,7 @@ void MultiPlayerInit(void) {
     lbl_805F90D0 = 10.0f;
     fn_801420EC();
     gPendingResponseId = 0;
-    lbl_805FB424 = 0.0f;
+    gMatchupCleanupTimer = 0.0f;
     lbl_805FB428 = 0.0f;
     MultiplayerCleanup();
 }
@@ -1444,13 +1444,13 @@ void MultiPlayerInit(void) {
 // Per-frame timers: the matchup cleanup countdown (runs MatchupCleanup at zero) and the second
 // countdown that raises the matchup timeout event unless an error or the cancel input is active.
 void Matchup_UpdateTimers(void) {
-    fn_801F33C8(gFrameTime, gEventMgrTimeStep);
+    Net_Update(gFrameTime, gEventMgrTimeStep);
     NetError_PollAndAlert();
-    if (lbl_805FB424 > 0.0f) {
-        f32 t = lbl_805FB424 - gFrameTime;
-        lbl_805FB424 = t;
+    if (gMatchupCleanupTimer > 0.0f) {
+        f32 t = gMatchupCleanupTimer - gFrameTime;
+        gMatchupCleanupTimer = t;
         if (t <= 0.0f) {
-            lbl_805FB424 = 0.0f;
+            gMatchupCleanupTimer = 0.0f;
             MatchupCleanup();
         }
     }
@@ -1690,7 +1690,7 @@ void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
 extern "C" u32 Matchup_IsLocalConfirmed(void) { return sMatchupLocalConfirmed; }
 
 // 0x8013E44C
-extern "C" s32 Matchup_GetRemoteCharacter(void) { return (*(s32*)&lbl_805FB3CC); }
+extern "C" s32 Matchup_GetRemoteCharacter(void) { return (*(s32*)&gMatchupRemoteCharacter); }
 
 // 0x8013E464
 extern "C" u32 fn_8013E464(void) { return lbl_805FB3DD; }
@@ -1753,42 +1753,42 @@ void Matchup_FreeMonsterEntries(void) {
         sMatchupRemoteData = NULL;
     }
     *(s32*)lbl_805FB3C4 = 0;
-    if (lbl_805FB3CC != NULL) {
+    if (gMatchupRemoteCharacter != NULL) {
         for (i = 0; i < 5; i++) {
-            u8* elem = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
-            CharacterSetLimb(lbl_805FB3CC, i, NULL);
+            u8* elem = *(u8**)(gMatchupRemoteCharacter + 0xC50 + i * 4);
+            CharacterSetLimb(gMatchupRemoteCharacter, i, NULL);
             LimbRelease(elem);
         }
-        lbl_805FB3CC = NULL;
+        gMatchupRemoteCharacter = NULL;
     }
-    OwnedMonster_Reset(lbl_803F20C4);
+    OwnedMonster_Reset(gMatchupRemoteMonster);
 }
 }
 
 extern "C" {
-void   Movie_Shutdown(void);                                           // 0x801F31A8
+void   Net_Shutdown(void);                                           // 0x801F31A8
 
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
 
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
 
-extern u8 lbl_804DD180[];           // 0x804DD180
+extern u8 gNetFoundGames[];           // 0x804DD180
 
-extern s32 lbl_805FB970;            // 0x805FB970
+extern s32 gNetActive;            // 0x805FB970
 
-extern s32 lbl_805FB974;            // 0x805FB974
+extern s32 gNetEnabled;            // 0x805FB974
 
 extern f32 lbl_805FB99C;            // 0x805FB99C
 
 extern f32 lbl_805FB9A0;            // 0x805FB9A0
 
-extern s32 lbl_805FB9A8;            // 0x805FB9A8
+extern s32 gNetShutdownRequested;            // 0x805FB9A8
 
-extern s32 lbl_805FB9EC;            // 0x805FB9EC
+extern s32 gNetShutdownPending;            // 0x805FB9EC
 
-extern s32 lbl_805FBB64;            // 0x805FBB64
+extern s32 gWiiDriverThreadStarting;            // 0x805FBB64
 
-extern s32 lbl_805FBB68;            // 0x805FBB68
+extern s32 gWiiDriverThreadRunning;            // 0x805FBB68
 }
 
 extern s32  lbl_805FB440;
@@ -1816,47 +1816,47 @@ extern "C" void fn_801420EC(void) {
 
 extern "C" {
 // 0x801F33C8
-// Per-frame update of the list/overlay object lbl_805FB964: runs its virtual slot 0x10 and expires
+// Per-frame update of the list/overlay object gNetDriver: runs its virtual slot 0x10 and expires
 // slots (3 per 0x1E0-byte record, flag byte set and time older than 10s) decrementing the counter
-// at lbl_804DD180+0x3C0. Stores the two time arguments first; defers to Movie_Shutdown on the
+// at gNetFoundGames+0x3C0. Stores the two time arguments first; defers to Net_Shutdown on the
 // one-shot flags.
-void fn_801F33C8(f32 a0, f32 a1) {
-    if (lbl_805FB9A8 != 0) {
-        Movie_Shutdown();
-        lbl_805FB9A8 = 0;
+void Net_Update(f32 a0, f32 a1) {
+    if (gNetShutdownRequested != 0) {
+        Net_Shutdown();
+        gNetShutdownRequested = 0;
         return;
     }
     lbl_805FB9A0 = a0;
     lbl_805FB99C = a1;
-    if (lbl_805FB9EC != 0 && lbl_805FB964 != NULL && lbl_805FBB64 == 0 && lbl_805FBB68 == 0) {
-        Movie_Shutdown();
-        lbl_805FB9EC = 0;
+    if (gNetShutdownPending != 0 && gNetDriver != NULL && gWiiDriverThreadStarting == 0 && gWiiDriverThreadRunning == 0) {
+        Net_Shutdown();
+        gNetShutdownPending = 0;
         return;
     }
-    if (lbl_805FB970 == 0) {
+    if (gNetActive == 0) {
         return;
     }
-    (*(void (**)(void*))(*(u8**)lbl_805FB964 + 0x10))(lbl_805FB964);
-    if (lbl_805FB974 == 0) {
+    (*(void (**)(void*))(*(u8**)gNetDriver + 0x10))(gNetDriver);
+    if (gNetEnabled == 0) {
         return;
     }
-    fn_801F5E4C(lbl_804DD180 + 0x3C4, 0);
-    u8* rec = lbl_804DD180;
+    fn_801F5E4C(gNetFoundGames + 0x3C4, 0);
+    u8* rec = gNetFoundGames;
     for (s32 i = 0; i < 2; i++) {
         static const s32 kFlag[3] = {0x94, 0x134, 0x1D4};
         static const s32 kTime[3] = {0x9C, 0x13C, 0x1DC};
         for (s32 j = 0; j < 3; j++) {
             if (*(u8*)(rec + kFlag[j]) != 0 && a1 > 10.0f + *(f32*)(rec + kTime[j])) {
                 *(u8*)(rec + kFlag[j]) = 0;
-                s32 n = *(s32*)(lbl_804DD180 + 0x3C0) - 1;
-                *(s32*)(lbl_804DD180 + 0x3C0) = n;
+                s32 n = *(s32*)(gNetFoundGames + 0x3C0) - 1;
+                *(s32*)(gNetFoundGames + 0x3C0) = n;
                 if (n < 0) {
-                    *(s32*)(lbl_804DD180 + 0x3C0) = 0;
+                    *(s32*)(gNetFoundGames + 0x3C0) = 0;
                 }
             }
         }
         rec += 0x1E0;
     }
-    fn_801F5E48(lbl_804DD180 + 0x3C4, 0);
+    fn_801F5E48(gNetFoundGames + 0x3C4, 0);
 }
 }

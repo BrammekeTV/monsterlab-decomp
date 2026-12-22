@@ -6,8 +6,8 @@ extern "C" s32  PartGetMaxHealth(u8*);
 
 extern u8* gBugCatching;
 
-extern s32 lbl_805FAFD8;
-extern u8* lbl_805FAFE8;
+extern s32 gFieldRepair;
+extern u8* gGemMining;
 
 extern u8* gGameDb;
 extern "C" u8 sSirHeader[];
@@ -30,7 +30,7 @@ extern "C" void ResetCounter(void) {
 }
 
 // 0x8002D538
-extern "C" u32 MachineIsOn(void) { return lbl_805FAFD8 != 0; }
+extern "C" u32 MachineIsOn(void) { return gFieldRepair != 0; }
 
 // 0x80030348
 extern "C" void CatchObject_SetLane(u8* a3, u8* a4) {
@@ -50,7 +50,7 @@ extern "C" void CatchObject_SetLane(u8* a3, u8* a4) {
 extern "C" void CatchObject_Release(u8* a3, s32 a4) { *(s32*)(a3 + 0x38) = a4; }
 
 // 0x800320A4
-extern "C" s32 CheckResult(void) { return *(s32*)(*(u8**)(lbl_805FAFE8 + 0xCC) + 0x48); }
+extern "C" s32 CheckResult(void) { return *(s32*)(*(u8**)(gGemMining + 0xCC) + 0x48); }
 
 // Character.
 // 0x8004CED8

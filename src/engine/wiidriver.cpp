@@ -37,11 +37,11 @@ extern s32 lbl_805FB380;         // 0x805FB380
 
 extern s32 gConnectionNesting;         // 0x805FBB48 (connection nesting counter)
 
-extern s32 lbl_805FBB64;         // 0x805FBB64
+extern s32 gWiiDriverThreadStarting;         // 0x805FBB64
 
-extern s32 lbl_805FBB68;         // 0x805FBB68
+extern s32 gWiiDriverThreadRunning;         // 0x805FBB68
 
-extern s32 lbl_805FBB6C;         // 0x805FBB6C
+extern s32 gWiiDriverThreadKeepRunning;         // 0x805FBB6C
 
 extern s32 lbl_805FBB70;         // 0x805FBB70
 }
@@ -59,7 +59,7 @@ void  DWC_Init(s32 a, const char* name, s32 b, void* cb0, void* cb1, f32 timeout
 
 void  DWC_SetReportLevel(s32 id);                       // 0x802E4D98
 
-extern u8  lbl_805FBB54[];                       // 0x805FBB54 (byte flag)
+extern u8  gWiiDriverHasError[];                       // 0x805FBB54 (byte flag)
 
 extern u8  lbl_8038743C[];                       // 0x8038743C (string)
 
@@ -105,13 +105,13 @@ extern s32 lbl_805FB374;
 
 extern s32 lbl_805FB384;
 
-void fn_801F5540(void);                                                     // 0x801F5540
+void Net_ResetSession(void);                                                     // 0x801F5540
 
 s32 DWC_SetOwnStatusData(s32* args, s32 a, s32 b, s32 c, s32 d);                     // 0x802E6528
 
 s32 DWC_CancelMatching(void);                                                      // 0x802EB534
 
-extern s32 lbl_805FB994;                                                    // 0x805FB994
+extern s32 gNetThrottled;                                                    // 0x805FB994
 
 void OSReport(const char* fmt, ...);
 
@@ -134,9 +134,9 @@ extern s32 lbl_805FBB50;        // 0x805FBB50
 
 u32 Crc32Update(s32 seed, void* data, u32 len);  // camera_collision.cpp
 
-void Movie_Shutdown(void);                          // src/leaf
+void Net_Shutdown(void);                          // src/leaf
 
-void fn_801F38E8(s32 a);                         // disc_error.cpp
+void Net_SetShutdownPending(s32 a);                         // disc_error.cpp
 
 s32 OSInitMutex(u8* p);
 
@@ -154,17 +154,17 @@ void  StatusFlags_Set(u32 button);                                           // 
 
 BOOL  StatusFlags_Test(s32 flags);                                            // 0x801F56FC
 
-s32   Movie_ReadPackets(void);                                       // 0x801F43B0 (result unused by callers here)
+s32   Net_ReadPackets(void);                                       // 0x801F43B0 (result unused by callers here)
 
 void  ConnectionLock_Step(u8* self);                                             // 0x8020890C
 
 extern u8  gNetLock[];
 
-extern void* lbl_805FB964;
+extern void* gNetDriver;
 
-extern s32 lbl_805FB970;
+extern s32 gNetActive;
 
-extern s32 lbl_805FB974;
+extern s32 gNetEnabled;
 
 extern s32 lbl_805FB978;
 
@@ -256,14 +256,14 @@ void WiiDriver_OnPacketReceived(u32 unusedR3, const void* src) {
 }
 
 // 0x80207AB8
-// Sends the home/A button request to the movie player when it is active (lbl_805FB964 virtual +0x34),
+// Sends the home/A button request to the network driver when it is active (gNetDriver virtual +0x34),
 // then clears the pending input state.
 void WiiDriver_OnConnectionClosed(s32 arg) {
     if (arg == 0) NetDriver_IsServerOrOffline();
     if (fn_801F581C() == 0) {
         s32 active = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            (*(VBoolFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
+        if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+            (*(VBoolFn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0)
             active = 1;
         if (active != 0 && lbl_805FB978 != 0) {
             StatusFlags_Set(8);
@@ -272,8 +272,8 @@ void WiiDriver_OnConnectionClosed(s32 arg) {
     }
     {
         s32 active = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            (*(VBoolFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
+        if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+            (*(VBoolFn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0)
             active = 1;
         if (active != 0) StatusFlags_Set(0x1000);
     }
@@ -285,19 +285,19 @@ done:
 }
 
 // 0x80207C5C
-// Loop while lbl_805FBB6C is set: lock/unlock gConnectionLock around a sleep of
+// Loop while gWiiDriverThreadKeepRunning is set: lock/unlock gConnectionLock around a sleep of
 // (bus clock / 4000) ticks, and clear +0xB4 once the flag is seen. Returns 0.
 s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
     typedef s32 (*Fn50)(void*);
-    lbl_805FBB68 = 1;
+    gWiiDriverThreadRunning = 1;
     s32 r = (*(Fn50*)(*(u8**)arg0 + 0x50))(arg0);
     lbl_805FB380 = 1;
     lbl_805FBB70 = r;
-    lbl_805FBB64 = 0;
-    while (lbl_805FBB6C != 0) {
+    gWiiDriverThreadStarting = 0;
+    while (gWiiDriverThreadKeepRunning != 0) {
         OSLockMutex(gConnectionLock);
         gConnectionNesting += 1;
-        if (lbl_805FBB6C != 0 && *(s32*)(arg0 + 0xB4) > 0) {
+        if (gWiiDriverThreadKeepRunning != 0 && *(s32*)(arg0 + 0xB4) > 0) {
             DWC_ProcessFriendsMatch();
             *(s32*)(arg0 + 0xB4) = 0;
         }
@@ -305,7 +305,7 @@ s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
         gConnectionNesting -= 1;
         OSSleepTicks(0, OSGetBusClock() / 4000);
     }
-    lbl_805FBB68 = 0;
+    gWiiDriverThreadRunning = 0;
     return 0;
 }
 
@@ -388,16 +388,16 @@ s32 WiiDriver_Receive(u8* arg0, u8* dst, u32* outSize) {
 
 // 0x8020832C
 // Starts the background thread (gWiiDriverPacketRing+0x21760, entry WiiDriver_ThreadMain, param arg0). If a
-// thread is already running (lbl_805FBB64 or lbl_805FBB68), it only sets lbl_805FB384.
+// thread is already running (gWiiDriverThreadStarting or gWiiDriverThreadRunning), it only sets lbl_805FB384.
 void WiiDriver_StartThread(u8* arg0) {
     u8* base = gWiiDriverPacketRing + 0x20000;
-    if (lbl_805FBB64 != 0 || lbl_805FBB68 != 0) {
-        Movie_Shutdown();
+    if (gWiiDriverThreadStarting != 0 || gWiiDriverThreadRunning != 0) {
+        Net_Shutdown();
         lbl_805FB384 = 1;
         return;
     }
-    fn_801F38E8(0);
-    lbl_805FBB64 = 1;
+    Net_SetShutdownPending(0);
+    gWiiDriverThreadStarting = 1;
     lbl_805FB380 = 0;
     *(s32*)(arg0 + 0xB4) = 0;
     *(u8*)(arg0 + 0xB0) = 0;
@@ -409,7 +409,7 @@ void WiiDriver_StartThread(u8* arg0) {
         OSInitMutex(base + 0x848);
         lbl_805FBB35 = 1;
     }
-    lbl_805FBB6C = 1;
+    gWiiDriverThreadKeepRunning = 1;
     OSLockMutex(base + 0x830);
     if (gConnectionNesting < 0) {
         gConnectionNesting = 0;
@@ -433,7 +433,7 @@ s32 WiiDriver_Startup(u8* arg0) {
         void* vt = *(void**)arg0;
         ((void (*)(u8*, s32))(*(void**)((u8*)vt + 0x30)))(arg0, 0);
     }
-    *(u8*)lbl_805FBB54 = 0;
+    *(u8*)gWiiDriverHasError = 0;
     NANDInit();
     if (WiiDriver_InitSockets() == 0) {
         gConnectionState = 0;
@@ -459,7 +459,7 @@ extern "C" {
 // 0x8020852C
 // Resets the global state of the 0x8020 subsystem (counters, timers and the pending flag).
 void WiiDriver_Shutdown(u8* arg0) {
-    lbl_805FBB6C = 0;
+    gWiiDriverThreadKeepRunning = 0;
     OSUnlockMutex(gConnectionLock);
     DWC_ClearError();
     DWC_CloseAllConnectionsHard(fn_802E925C());
@@ -502,7 +502,7 @@ void WiiDriver_Update(u8* arg0) {
         OSSleepTicks(0, (OSGetBusClock() >> 2) / 4000);
         ConnectionLock_Step(arg0);
     } else {
-        lbl_805FBB6C = 0;
+        gWiiDriverThreadKeepRunning = 0;
         if (*(u8*)(arg0 + 0xB0) == 0) {
             OSUnlockMutex(gConnectionLock);
         } else {
@@ -515,24 +515,24 @@ void WiiDriver_Update(u8* arg0) {
     if (StatusFlags_Test(4) != 0) {
         return;
     }
-    if (lbl_805FBB54[0] != 0) {
+    if (gWiiDriverHasError[0] != 0) {
         return;
     }
 
     s32 movieOk = 0;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        ((s32 (*)(u8*))(*(void**)(*(u8**)lbl_805FB964 + 0x34)))((u8*)lbl_805FB964) != 0) {
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+        ((s32 (*)(u8*))(*(void**)(*(u8**)gNetDriver + 0x34)))((u8*)gNetDriver) != 0) {
         movieOk = 1;
     }
-    if (lbl_805FB994 != 0) {
+    if (gNetThrottled != 0) {
         if (movieOk == 0) {
-            lbl_805FB994 = 0;
+            gNetThrottled = 0;
         }
     }
-    if (lbl_805FB994 != 0) {
+    if (gNetThrottled != 0) {
         s32 movieOk2 = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            ((s32 (*)(u8*))(*(void**)(*(u8**)lbl_805FB964 + 0x34)))((u8*)lbl_805FB964) != 0) {
+        if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+            ((s32 (*)(u8*))(*(void**)(*(u8**)gNetDriver + 0x34)))((u8*)gNetDriver) != 0) {
             movieOk2 = 1;
         }
         s32 active = 0;
@@ -556,7 +556,7 @@ void WiiDriver_Update(u8* arg0) {
     } else {
         lbl_805FBB3C = lbl_80600480;
     }
-    Movie_ReadPackets(); /* r3/r4 = 0 are unused by the callee */
+    Net_ReadPackets(); /* r3/r4 = 0 are unused by the callee */
 }
 }
 
@@ -576,7 +576,7 @@ extern "C" void WiiDriver_ResetErrorState(u8* a3) {
     *(s32*)(a3 + 0xB8) = 0;
     *(s32*)(a3 + 0xBC) = -1;
     *(s32*)(a3 + 0xC0) = 0;
-    lbl_805FBB54[0] = 0;
+    gWiiDriverHasError[0] = 0;
 }
 
 extern "C" {
@@ -587,13 +587,13 @@ extern "C" {
 s32 WiiDriver_PollError(u8* arg0) {
     s32 code = lbl_805FBB4C;
     if (code == -0x1C || code == -0x31) {
-        lbl_805FBB54[0] = 1;
+        gWiiDriverHasError[0] = 1;
         lbl_805FBB58 = fn_8032D3C0(code);
         return 1;
     }
     s32 pending = lbl_805FBB50;
     if (pending != 0) {
-        lbl_805FBB54[0] = 1;
+        gWiiDriverHasError[0] = 1;
         lbl_805FBB58 = fn_8032D3C0(pending);
         return 1;
     }
@@ -607,33 +607,33 @@ s32 WiiDriver_PollError(u8* arg0) {
             *(s32*)(arg0 + 0xC0) = lbl_805FBB5C;
             switch ((u32)lbl_805FBB5C) {
             case 0:
-                lbl_805FBB54[0] = 0;
+                gWiiDriverHasError[0] = 0;
                 break;
             case 1:
-                lbl_805FBB54[0] = 0;
+                gWiiDriverHasError[0] = 0;
                 DWC_ClearError();
                 break;
             case 2:
-                lbl_805FBB54[0] = 1;
+                gWiiDriverHasError[0] = 1;
                 break;
             case 3:
-                lbl_805FBB54[0] = 1;
+                gWiiDriverHasError[0] = 1;
                 fn_802E925C();
                 break;
             case 4:
-                lbl_805FBB54[0] = 1;
+                gWiiDriverHasError[0] = 1;
                 break;
             case 5:
-                lbl_805FBB54[0] = 1;
+                gWiiDriverHasError[0] = 1;
                 fn_80320968();
                 break;
             case 6:
-                lbl_805FBB54[0] = 1;
+                gWiiDriverHasError[0] = 1;
                 fn_802E925C();
                 fn_80320968();
                 break;
             case 7:
-                lbl_805FBB54[0] = 1;
+                gWiiDriverHasError[0] = 1;
                 break;
             default:
                 break;
@@ -651,7 +651,7 @@ s32 WiiDriver_PollError(u8* arg0) {
 extern "C" u32 WiiDriver_GetErrorState(s32 a3, u8* a4, u8* a5) {
     *(s32*)a4 = lbl_805FBB5C;
     *(s32*)a5 = lbl_805FBB58;
-    return lbl_805FBB54[0];
+    return gWiiDriverHasError[0];
 }
 
 extern "C" {
@@ -673,8 +673,8 @@ void WiiDriver_CloseConnections(u8* p) {
     args[1] = 0;
     // r5..r7 are not set in this function (stale), so they are passed as 0.
     DWC_SetOwnStatusData(args, 8, 0, 0, 0);
-    fn_801F5540();
-    lbl_805FB994 = 0;
+    Net_ResetSession();
+    gNetThrottled = 0;
     lbl_805FBB3C = lbl_80600480;
 }
 }
@@ -704,11 +704,11 @@ void* Heap_AllocAligned(u8* obj, u32 a, u32 v);
 
 extern const char lbl_80387380[];
 
-extern u8 lbl_80556A98[];
+extern u8 gWiiDriverHeapLock[];
 
-void MoviePacketBuf_Reset(u8* slot);                    // 0x801F5B30
+void NetPacketBuf_Reset(u8* slot);                    // 0x801F5B30
 
-void fn_801F3BB8(void);                        // 0x801F3BB8
+void Net_SubmitCurrentPacket(void);                        // 0x801F3BB8
 
 s32 fn_801F5E3C(void);  // 0x801F5E3C
 
@@ -716,19 +716,19 @@ void fn_801F5E48(void* a, s32 b);              // 0x801F5E48
 
 void fn_801F5E4C(void* a, s32 b);              // 0x801F5E4C
 
-extern u8 lbl_804DD180[];
+extern u8 gNetFoundGames[];
 
 extern u8 gPacketRing[];
 
-extern u8 gMoviePacketRing[];
+extern u8 gNetReceiveRing[];
 
-extern u8 lbl_804FB5A8[];
+extern u8 gNetOutgoingStream[];
 
-extern u8 lbl_804FB5C4[];
+extern u8 gNetIncomingStream[];
 
 extern u8 gStrCreatedGameTrackerSema[];
 
-extern u8* lbl_805FB95C;
+extern u8* gNetCurrentPacket;
 
 extern s32 lbl_805F97F8;
 
@@ -744,7 +744,7 @@ extern s32 lbl_805FB98C;
 
 extern s32 lbl_805FB990;
 
-extern s32 lbl_805FB9A8;
+extern s32 gNetShutdownRequested;
 
 extern s32 lbl_805FB9AC;
 
@@ -798,10 +798,10 @@ extern const char lbl_805F9930[];  // 0x805F9930
 
 s32 OSTryLockMutex(u8* p);
 
-extern s32 lbl_805FB378;                         // small_8013.cpp
+extern s32 gMatchupRequestPending;                         // small_8013.cpp
 }
 
-extern s32 lbl_805FB9EC;
+extern s32 gNetShutdownPending;
 
 extern "C" {
 // 0x801D54B0
@@ -831,14 +831,14 @@ s32 Heap_CreateFromMain(u8* obj, s32 size) {
 }
 
 // 0x801F38E8
-extern "C" void fn_801F38E8(s32 a3) {
-    lbl_805FB9EC = a3;
+extern "C" void Net_SetShutdownPending(s32 a3) {
+    gNetShutdownPending = a3;
 }
 
 extern "C" {
 // 0x801F5540
-void fn_801F5540(void) {
-    u8* base = lbl_804DD180;
+void Net_ResetSession(void) {
+    u8* base = gNetFoundGames;
     s32 k;
 
     lbl_805FB980 = 0;
@@ -846,9 +846,9 @@ void fn_801F5540(void) {
     lbl_805FB988 = 0;
     lbl_805FB98C = 0;
     lbl_805FB990 = 0;
-    if (lbl_805FB95C != NULL) {
-        MoviePacketBuf_Reset(lbl_805FB95C);
-        fn_801F3BB8();
+    if (gNetCurrentPacket != NULL) {
+        NetPacketBuf_Reset(gNetCurrentPacket);
+        Net_SubmitCurrentPacket();
     }
     lbl_805F97F8 = 1;
     lbl_805F97FC = 1;
@@ -882,9 +882,9 @@ void fn_801F5540(void) {
     fn_801F5E48(base + 0x3C4, 0);
     *(s32*)(gPacketRing + 0xC) = -1;
     *(s32*)(gPacketRing + 0x8) = -1;
-    *(s32*)(gMoviePacketRing + 0xC) = -1;
-    *(s32*)(gMoviePacketRing + 0x8) = -1;
-    lbl_805FB9A8 = 0;
+    *(s32*)(gNetReceiveRing + 0xC) = -1;
+    *(s32*)(gNetReceiveRing + 0x8) = -1;
+    gNetShutdownRequested = 0;
     lbl_805FB9AC = 0;
     lbl_805FB96C = 0;
     lbl_805FB9D4 = 0;
@@ -896,15 +896,15 @@ void fn_801F5540(void) {
     lbl_805FB9C4 = 0;
     lbl_805FB9C8 = 0;
     lbl_805FB9CC = 0;
-    *(s32*)(lbl_804FB5C4 + 0x0) = 0;
-    *(s32*)(lbl_804FB5C4 + 0xC) = 0;
-    *(s32*)(lbl_804FB5C4 + 0x8) = 0;
-    *(s32*)(lbl_804FB5C4 + 0x10) = 0;
-    *(s32*)(lbl_804FB5A8 + 0x0) = 0;
-    *(s32*)(lbl_804FB5A8 + 0xC) = 0;
-    *(s32*)(lbl_804FB5A8 + 0x8) = 0;
-    *(s32*)(lbl_804FB5A8 + 0x10) = 0;
-    lbl_805FB994 = 0;
+    *(s32*)(gNetIncomingStream + 0x0) = 0;
+    *(s32*)(gNetIncomingStream + 0xC) = 0;
+    *(s32*)(gNetIncomingStream + 0x8) = 0;
+    *(s32*)(gNetIncomingStream + 0x10) = 0;
+    *(s32*)(gNetOutgoingStream + 0x0) = 0;
+    *(s32*)(gNetOutgoingStream + 0xC) = 0;
+    *(s32*)(gNetOutgoingStream + 0x8) = 0;
+    *(s32*)(gNetOutgoingStream + 0x10) = 0;
+    gNetThrottled = 0;
 }
 
 // 0x8020716C
@@ -1005,12 +1005,12 @@ const char* SoErrorName(s32 code) {
 }
 
 // 0x80207734
-// Runs Heap_AllocAligned on lbl_80556AE0 under the lock at lbl_80556A98 and reports a debug message on
+// Runs Heap_AllocAligned on lbl_80556AE0 under the lock at gWiiDriverHeapLock and reports a debug message on
 // failure. Returns the result of Heap_AllocAligned.
 void* WiiDriverHeap_Alloc(s32 /*user*/, s32 arg1, s32 arg2) {
-    OSLockMutex(lbl_80556A98);
+    OSLockMutex(gWiiDriverHeapLock);
     void* r = Heap_AllocAligned(lbl_80556AE0, arg2, arg1);
-    OSUnlockMutex(lbl_80556A98);
+    OSUnlockMutex(gWiiDriverHeapLock);
     if (r == NULL) {
         OSReport(lbl_80387380);
     }
@@ -1098,8 +1098,8 @@ void ConnectionLock_Step(u8* arg0) {
             if (spin >= 0x3E8) {
                 OSLockMutex(gNetLock);
                 *(u8*)(arg0 + 0xB0) = 1;
-                lbl_805FBB6C = 0;
-                if (lbl_805FB378 == 0) {
+                gWiiDriverThreadKeepRunning = 0;
+                if (gMatchupRequestPending == 0) {
                     StatusFlags_Set(0x10000u);
                 }
             }

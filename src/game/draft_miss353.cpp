@@ -52,7 +52,7 @@ extern u8  gCollectedTriangles[];      // 0x803EA0D0 (array of 0x48-byte collisi
 
 extern s32 lbl_8048A830[];      // 0x8048A830 (16 corner masks, built by fn_801E40DC)
 
-extern s32 lbl_805FB330;        // 0x805FB330
+extern s32 gCollectedTriangleCount;        // 0x805FB330
 extern s8  lbl_805FB8B0;        // 0x805FB8B0 (init guard)
 extern f32 lbl_805FB8B4;        // 0x805FB8B4
 extern s8  lbl_805FB8B8;        // 0x805FB8B8 (init guard)
@@ -354,7 +354,7 @@ void fn_801E3CFC(u8* obj) {
         boxMin[0] = cx - ext[0];
         boxMin[1] = cy - ext[1];
         boxMin[2] = cz - ext[2];
-        if (SegmentVsTriangles(boxMin, boxMax, gCollectedTriangles, lbl_805FB330, out) != 0) {
+        if (SegmentVsTriangles(boxMin, boxMax, gCollectedTriangles, gCollectedTriangleCount, out) != 0) {
             *(f32*)(corner + 0x50) = out[0] + off[0];
             *(f32*)(corner + 0x54) = out[1] + off[1];
             *(f32*)(corner + 0x58) = out[2] + off[2];

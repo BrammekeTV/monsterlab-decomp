@@ -16,11 +16,11 @@ s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801
 
 void   Heap_Free(u8* heap, void* p);                           // 0x801EF070 (heap free)
 u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
-void   Movie_PumpPackets(void);                                        // 0x801F357C
-void   fn_801F3BB8(void);                                        // 0x801F3BB8
-void   Movie_FlushPackets(void);                                        // 0x801F401C
-s32    fn_801F5B44(u8* p, s32 id);                               // 0x801F5B44
-void*  MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
+void   Net_PumpPackets(void);                                        // 0x801F357C
+void   Net_SubmitCurrentPacket(void);                                        // 0x801F3BB8
+void   Net_FlushPackets(void);                                        // 0x801F401C
+s32    NetPacketBuf_HasRoom(u8* p, s32 id);                               // 0x801F5B44
+void*  NetPacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
 
 s32    MemOwnsPointer(void* p);                                     // 0x801D4790
 
@@ -41,11 +41,11 @@ extern u8   sMemPoolObj[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second 
 extern u32  gFreeCountHi;            // 0x805FB7B8 (free count, high word)
 extern u32  gFreeCountLo;            // 0x805FB7BC (free count, low word)
 
-extern u8*  lbl_805FB95C;            // 0x805FB95C (event pool)
-extern void* lbl_805FB964;           // 0x805FB964 (object with a virtual ready check at vtable +0x34)
-extern s32  lbl_805FB970;            // 0x805FB970
-extern s32  lbl_805FB974;            // 0x805FB974
-extern s32  lbl_805FB994;            // 0x805FB994
+extern u8*  gNetCurrentPacket;            // 0x805FB95C (event pool)
+extern void* gNetDriver;           // 0x805FB964 (object with a virtual ready check at vtable +0x34)
+extern s32  gNetActive;            // 0x805FB970
+extern s32  gNetEnabled;            // 0x805FB974
+extern s32  gNetThrottled;            // 0x805FB994
 extern u32  gWorldLockFlag;            // 0x805FB9A4 (lock flag)
 extern u32  gEventPostCurrentSize;            // 0x805FB9B0 (current posted size)
 extern s32  gEventPostTotalSize;            // 0x805FB9B8 (total posted size)
@@ -147,22 +147,22 @@ void BufferFree(void* p) {
 void* EventPost(s32 id, void* sender) {
     u8* target = (u8*)sender;
     s32 ready;
-    if (lbl_805FB970 == 0 || lbl_805FB974 == 0) return NULL;
+    if (gNetActive == 0 || gNetEnabled == 0) return NULL;
     ready = 0;
-    if (lbl_805FB964 != NULL &&
-        (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) {
+    if (gNetDriver != NULL &&
+        (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0) {
         ready = 1;
     }
     if (ready == 0) return NULL;
-    if (lbl_805FB95C == NULL) return NULL;
+    if (gNetCurrentPacket == NULL) return NULL;
     if (gWorldLockFlag != 0) return NULL;
-    if (lbl_805FB994 != 0) {
+    if (gNetThrottled != 0) {
         ready = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) {
+        if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+            (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0) {
             ready = 1;
         }
-        if (ready == 0) lbl_805FB994 = 0;
+        if (ready == 0) gNetThrottled = 0;
     }
     s32 var_r28 = 0;
     u16 var_r29 = 0;
@@ -174,23 +174,23 @@ void* EventPost(s32 id, void* sender) {
             var_r31 = 1;
             var_r29 = *(u16*)(child + 0x32);
             var_r30 = (*(u32*)(*(u8**)(target + 0x4) + 0x1C) >> 3) & 1;
-            if (lbl_805FB970 != 0 && lbl_805FB974 != 0) {
+            if (gNetActive != 0 && gNetEnabled != 0) {
                 var_r28 = Entity_GetZoneResourceIndex(target);
             } else {
                 var_r28 = 0;
             }
         }
     }
-    if (fn_801F5B44(lbl_805FB95C, id) == 0) {
-        fn_801F3BB8();
-        Movie_FlushPackets();
-        Movie_PumpPackets();
-        if (lbl_805FB95C == NULL) {
+    if (NetPacketBuf_HasRoom(gNetCurrentPacket, id) == 0) {
+        Net_SubmitCurrentPacket();
+        Net_FlushPackets();
+        Net_PumpPackets();
+        if (gNetCurrentPacket == NULL) {
             EventQueue_InsertSorted(0xFFFA0400);
             return NULL;
         }
     }
-    if (lbl_805FB95C == NULL) return NULL;
+    if (gNetCurrentPacket == NULL) return NULL;
     s32 size;
     if ((u32)id >= 0x5F && (u32)id <= 0x7F) {
         size = lbl_80386064[id - 0x5F];
@@ -203,7 +203,7 @@ void* EventPost(s32 id, void* sender) {
     gEventPostTotalSize += size;
     if (cur > gEventPostPeakSize) gEventPostPeakSize = cur;
     if (cur > lbl_805FB9C8) lbl_805FB9C8 = cur;
-    return MoviePacketBuf_Append(lbl_805FB95C, id, var_r31, var_r30, var_r29, var_r28);
+    return NetPacketBuf_Append(gNetCurrentPacket, id, var_r31, var_r30, var_r29, var_r28);
 }
 
 // 0x801D426C

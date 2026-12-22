@@ -25,7 +25,7 @@ void  TaskList_UnlinkEntry(u8* list, u8* entry);                          // 0x8
 
 
 
-extern u8* lbl_805FB8D8;         // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C, generation counter at +0x8380)
+extern u8* gTaskTable;         // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C, generation counter at +0x8380)
 }
 
 typedef u8 (*PoolCb)(u8* self, void* arg, f32 dt);
@@ -176,16 +176,16 @@ static void PoolReclaim(u8* pool) {
                 if (owner == NULL) {
                     stale = (st != 1) ? 1 : 0;
                 } else {
-                    u8* self = PoolRec(lbl_805FB8D8, h);
+                    u8* self = PoolRec(gTaskTable, h);
                     s32 found = 0;
                     if (self != NULL) {
-                        u8* cur = PoolRec(lbl_805FB8D8, *owner);
+                        u8* cur = PoolRec(gTaskTable, *owner);
                         while (cur != NULL) {
                             if (cur == self) {
                                 found = 1;
                                 break;
                             }
-                            cur = PoolRecChecked(lbl_805FB8D8, *(u16*)(cur + 0x78));
+                            cur = PoolRecChecked(gTaskTable, *(u16*)(cur + 0x78));
                         }
                     }
                     stale = (found == 0) ? 1 : 0;
@@ -222,7 +222,7 @@ static void PoolSpawn(u16* out, u8* list, void* owner, u8* tmpl, s32 atTail) {
     *(s32*)(list + 8) = *(s32*)(list + 8) + 1;
     u16 h = 0xFFFF;
     if (*(PoolCb*)(tmpl + 0x6C) != NULL) {
-        u8* pool = lbl_805FB8D8;
+        u8* pool = gTaskTable;
         if (*(s32*)(pool + 0x837C) < 0) {
             PoolReclaim(pool);
         }
@@ -233,7 +233,7 @@ static void PoolSpawn(u16* out, u8* list, void* owner, u8* tmpl, s32 atTail) {
         }
     }
 
-    u8* e = PoolRec(lbl_805FB8D8, h);
+    u8* e = PoolRec(gTaskTable, h);
     if (e != NULL) {
         memcpy(e, tmpl, 0x64);
         *(u32*)(e + 0x64) = *(u32*)(tmpl + 0x64);
@@ -252,13 +252,13 @@ static void PoolSpawn(u16* out, u8* list, void* owner, u8* tmpl, s32 atTail) {
 
     *(void**)(e + 0x68) = owner;
     u16 link = *(u16*)(list + (atTail ? 2 : 0));
-    if (PoolRec(lbl_805FB8D8, link) == NULL) {
+    if (PoolRec(gTaskTable, link) == NULL) {
         // list was empty
         u16 nh = *(u16*)(e + 0x7C);
         *(u16*)(list + 2) = nh;
         *(u16*)(list + 0) = nh;
     } else {
-        u8* r = PoolRec(lbl_805FB8D8, link);
+        u8* r = PoolRec(gTaskTable, link);
         if (atTail) {
             *(u16*)(r + 0x78) = *(u16*)(e + 0x7C);
             *(u16*)(e + 0x7A) = *(u16*)(r + 0x7C);
@@ -1255,7 +1255,7 @@ s32 fn_801B82A8(u8* p, u8* a4);  // 0x801B82A8
 
 extern "C" {
 // 0x801B7B60
-void fn_801B7B60(void* anim, s32 mode, f32 rate) {
+void BounceOverlayAlphaTask_Init(void* anim, s32 mode, f32 rate) {
     u8* obj = (u8*)anim;
     f32 scaled;
 

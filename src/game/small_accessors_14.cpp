@@ -11,7 +11,7 @@ extern "C" s32 NoChargeCallback_Poll(u8* a3) {
 }
 
 // 0x800526D4
-extern "C" u8* fn_800526D4(u8* a3) {
+extern "C" u8* Mtx43_GetTranslation(u8* a3) {
     return a3 + 0x24;
 }
 

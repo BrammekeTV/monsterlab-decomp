@@ -30,7 +30,7 @@ u8*  fn_801F59B0(u8* p, s32 del);
 
 extern u8* gGameDb;
 
-extern u8  lbl_804DD140[];
+extern u8  gEventQueueCodes[];
 extern u8* gSaveSystem;
 extern const char* gQuestIconPrefix;
 extern s32 lbl_805FB960;
@@ -135,9 +135,9 @@ void RecipesBook_Close(u8* arg0) {
 }
 
 // 0x801F5830
-// Clears the global state blocks at lbl_804DD140 and registers their destructors.
+// Clears the global state blocks at gEventQueueCodes and registers their destructors.
 void fn_801F5830(void) {
-    u8* b = lbl_804DD140;
+    u8* b = gEventQueueCodes;
 
     __construct_array(b, (void (*)(void))fn_801F59A4, (void (*)(void*, s32))0, 4, 0xA);
 

@@ -994,7 +994,7 @@ void DebugMenu_AddEntry(u8* obj, const char* name, u8* a2, u8* a3, u8* a4, u8* a
 
 // Walks the list at +0 (flag byte) / +4 (head) and frees each node through NodePool_FreeItem.
 // 0x801B4160
-void fn_801B4160(u8* arg0) {
+void FreeNodeList(u8* arg0) {
     while (*(u8*)arg0 != 0) {
         u8* node = *(u8**)(arg0 + 0x4);
         if (node != NULL) {
@@ -1182,7 +1182,7 @@ void LightningTree_Free(u8* arg0, u8* arg1) {
 // Clears the 12 bytes at +0x18, frees the two list buffers at +0x10 / +0x14 and allocates
 // fresh ones (0x2C bytes each, initialised with sizes 0x3A0 and 0x68).
 // 0x801C383C
-void fn_801C383C(u8* arg0) {
+void ResetListBuffers(u8* arg0) {
     memset(arg0 + 0x18, 0, 0xC);
     if (*(u8**)(arg0 + 0x10)) {
         NodePool_FreeBlocks(*(u8**)(arg0 + 0x10));
@@ -1210,7 +1210,7 @@ void fn_801C383C(u8* arg0) {
 // the object at +0x7C (if entry flag +0x4C is set) or +0x78, calling NodePool_FreeItem per node.
 // Nodes link through the pointer at node-4; a node pointer is that link + 8.
 // 0x801C3924
-void fn_801C3924(u8* arg0) {
+void DrainNodeLists(u8* arg0) {
     s32 i = 0;
     u8* e = *(u8**)(arg0 + 0x1C);
     while (i < *(s32*)(arg0 + 0x18)) {
@@ -1259,7 +1259,7 @@ void DebugQuad_Queue(u8* arg0, f32* arg1, f32* arg2, f32* arg3, u32 arg4) {
 // 0x801E27D0
 // Rebuilds the list object at arg0+4: releases every node's texture reference (freeing at zero),
 // removes the nodes, frees the list, then allocates and initialises a fresh one.
-void fn_801E27D0(u8* arg0) {
+void LineStrips_Reset(u8* arg0) {
     u8* list = *(u8**)(arg0 + 0x4);
     if (list != NULL) {
         u8* head = *(u8**)(list + 0x14);

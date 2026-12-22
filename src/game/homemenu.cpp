@@ -46,7 +46,7 @@ s32   UIRenderModule_EndFrame(void* gx);                                   // 0x
 
 extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (fade quad vertices, 0x18 bytes each)
 
-extern void* lbl_805FB658;          // 0x805FB658
+extern void* gUiRenderModule;          // 0x805FB658
 
 void*  MEMAllocFromAllocator(MEMAllocator* allocator, u32 size);
 
@@ -492,8 +492,8 @@ extern "C" {
 // the quad through UIRenderModule_DrawQuad, then writes the two BP register commands.
 void HomeButtonIcon_Draw(void) {
     if (gHomeButtonIconFade == 0) return;
-    UIRenderModule_BeginFrame(lbl_805FB658);
-    UIRenderModule_EndFrame(lbl_805FB658);
+    UIRenderModule_BeginFrame(gUiRenderModule);
+    UIRenderModule_EndFrame(gUiRenderModule);
     ShadowDepthTest_Disable();
     f32 one = 1.0f;
     f32 alpha = (1.0f / 255.0f) * (f32)gHomeButtonIconFade;
@@ -512,7 +512,7 @@ void HomeButtonIcon_Draw(void) {
         col[2] = (u8)b;
         col[3] = (u8)a;
     }
-    UIRenderModule_DrawQuad(lbl_805FB658, lbl_805FBA78, (u8*)gHomeButtonIconTransform, gHomeButtonIconFadeQuad);
+    UIRenderModule_DrawQuad(gUiRenderModule, lbl_805FBA78, (u8*)gHomeButtonIconTransform, gHomeButtonIconFadeQuad);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8 = 0x61;

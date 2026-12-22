@@ -27,7 +27,7 @@ void* MemAllocCounted(s32 n);                                           // 0x801
 u8*   AudioListeners_Reset(u8* v);                                         // 0x80209814
 void  SetMusicLevelClamped(f32 v);                                           // 0x8020B024
 f32   AudioGetMusicVolume(void);                                            // 0x8020B05C
-f32   fn_8020B154(void);                                            // 0x8020B154
+f32   Audio_GetSfxVolume(void);                                            // 0x8020B154
 s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 f32   cosf(f32 x);                                                  // 0x8033EC98 (MSL)
 
@@ -192,7 +192,7 @@ f32 GetGlobalMusicVolume(void) {
 // 0x801DC364
 f32 GetGlobalSfxVolume(void) {
     EnsureVoiceSfxHandle();
-    return fn_8020B154();
+    return Audio_GetSfxVolume();
 }
 
 // Looks up the script table entry whose hash equals the key and returns its index,

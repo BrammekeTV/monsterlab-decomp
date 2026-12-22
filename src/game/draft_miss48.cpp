@@ -42,11 +42,11 @@ extern const char gDefaultSystemMessage[];          // default system message
 extern const char gSystemMessageLineSeparator[];          // line separator
 extern const char gSystemMessageLineFormat[];          // line format
 extern f32 lbl_80600078;
-extern "C" s32 lbl_805FB51C;
+extern "C" s32 gRendFrameOpen;
 extern s32 lbl_805FB63C;
-extern s32 lbl_805FB630;
-extern s32 lbl_805FB628;
-extern s32 lbl_805FB62C;
+extern s32 gScreenTextColor;
+extern s32 gScreenTextX;
+extern s32 gScreenTextY;
 extern s32 gAudioOverride;
 // @@DECLS@@
 }
@@ -104,7 +104,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
     const char* msg = a0;
     if (msg == NULL) msg = gDefaultSystemMessage;
     s32 wasRendering = 0;
-    if (lbl_805FB51C != 0) {
+    if (gRendFrameOpen != 0) {
         wasRendering = 1;
         Rend_ApplyPendingRenderMode();
         HomeButtonIcon_UpdateFade();
@@ -131,7 +131,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
                 lines += 1;
             }
         }
-        lbl_805FB630 = -1;
+        gScreenTextColor = -1;
         char* cur = buf;
         s32 y = 0;
         for (s32 i = 0; i < lines; i++) {
@@ -143,8 +143,8 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
             }
             s32 w, h;
             ScreenText_MeasureString(line, &w, &h);
-            lbl_805FB628 = (*(s32*)gScreenSize - w) / 2;
-            lbl_805FB62C = y + (*(s32*)(gScreenSize + 4) / 2 - h);
+            gScreenTextX = (*(s32*)gScreenSize - w) / 2;
+            gScreenTextY = y + (*(s32*)(gScreenSize + 4) / 2 - h);
             ScreenText_Printf(gSystemMessageLineFormat, line);
             y += lineH;
         }

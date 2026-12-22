@@ -11,18 +11,18 @@ void* BattleScene_Delete(u8* arg0, s32 arg1);                       // 0x80040A0
 
 extern u8   lbl_803584A0[];         // 0x803584A0 (vtable)
 extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
-extern void* lbl_805FB010;          // 0x805FB010
+extern void* gCombatContext;          // 0x805FB010
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 extern u8*  lbl_805FB018;           // 0x805FB018
 extern u8* gStoredFighterA;          // 0x805FB01C
 extern u8* gStoredFighterB;          // 0x805FB020
 extern u8   lbl_805FB024;           // 0x805FB024
 extern u8   lbl_805FB025;           // 0x805FB025
-extern s32  lbl_805FB028;           // 0x805FB028
+extern s32  gNextCombatType;           // 0x805FB028
 extern s32  lbl_805FB02C;           // 0x805FB02C
-extern u8   lbl_805FB030;           // 0x805FB030
-extern s32  lbl_805FB034;           // 0x805FB034
-extern s32  lbl_805FB038;           // 0x805FB038 (number of combat part zones)
+extern u8   gIsBossFight;           // 0x805FB030
+extern s32  gCombatPartZonesRequested;           // 0x805FB034
+extern s32  gCombatPartZonesExpected;           // 0x805FB038 (number of combat part zones)
 
 extern u8   gBattleMirrorY;           // 0x805FB1C0
 extern u8   gBattleMirrorX;           // 0x805FB1C1
@@ -55,17 +55,17 @@ u8* CombatContext_Delete(u8* p, s32 del) {
         operator_delete(lbl_805FB018);
         lbl_805FB018 = NULL;
     }
-    lbl_805FB010 = NULL;
+    gCombatContext = NULL;
     (*(void**)&gStoredFighterA) = NULL;
     (*(void**)&gStoredFighterB) = NULL;
     lbl_805FB024 = 0;
     lbl_805FB025 = 0;
-    lbl_805FB028 = 0;
+    gNextCombatType = 0;
     lbl_805FB02C = 0;
-    lbl_805FB030 = 0;
-    for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;
-    lbl_805FB038 = 0;
-    lbl_805FB034 = 0;
+    gIsBossFight = 0;
+    for (s32 i = 0; i < gCombatPartZonesExpected; i++) gCombatPartZoneLoaded[i] = 0;
+    gCombatPartZonesExpected = 0;
+    gCombatPartZonesRequested = 0;
     if (del > 0) operator_delete(p);
     return p;
 }

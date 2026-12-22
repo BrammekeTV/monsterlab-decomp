@@ -25,7 +25,7 @@ void  UIPlayAnim(void* el, u32 anim);                                // 0x8019BE
 
 s32   BattleHud_SetActionLabel(s32 side);                                         // 0x80048CB4
 
-extern s32 lbl_805FB0B0[];           // 0x805FB0B0
+extern s32 gBattleHudSideHasTurn[];           // 0x805FB0B0
 
 extern const u32 gBattleHudElementHashes[];     // 0x805F8630 (HUD element hashes)
 
@@ -45,7 +45,7 @@ void   fn_801F5814(s32 a);                                           // 0x801F58
 
 extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 
-extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
+extern s32  gCombatPartZonesExpected;                  // 0x805FB038 (number of combat part zones)
 }
 
 typedef s32  (*VGetIntFn)(void* obj);                 // vtable +0x34 / +0xBC
@@ -87,7 +87,7 @@ u8*   AttackSequence_Init(u8* p);                                               
 
 void  BattlePresenter_Init(u8* p);                                                       // 0x8004AC68
 
-void  fn_801B4160(u8* p);                                                       // 0x801B4160
+void  FreeNodeList(u8* p);                                                       // 0x801B4160
 
 void* MemAllocCounted(s32 n);                                                       // 0x801D40E0
 
@@ -101,17 +101,17 @@ extern u8  gInputLock[];         // 0x8047C7D8
 
 extern s32 gBattleSceneMode;           // 0x805F8538
 
-extern s32 lbl_805FB028;           // 0x805FB028
+extern s32 gNextCombatType;           // 0x805FB028
 
 extern void* gCombatOMatic;         // 0x805FB058
 
 extern u8  lbl_805FB070[];         // 0x805FB070
 
-extern void* lbl_805FB964;           // 0x805FB964
+extern void* gNetDriver;           // 0x805FB964
 
-extern s32 lbl_805FB970;           // 0x805FB970
+extern s32 gNetActive;           // 0x805FB970
 
-extern s32 lbl_805FB974;           // 0x805FB974
+extern s32 gNetEnabled;           // 0x805FB974
 }
 
 extern "C++" u8*   gBattle;                // 0x805FBBB8
@@ -297,11 +297,11 @@ extern const char gStrNotFoundUpper[];   // 0x8035480C "NOT FOUND"
 
 extern const char gEmptyString[];   // 0x805F8200 (empty string)
 
-extern f32  lbl_805FB05C;           // 0x805FB05C
+extern f32  gBattleTotalCombatTime;           // 0x805FB05C
 
-extern f32  lbl_805FB060;           // 0x805FB060
+extern f32  gBattleTotalAnimationTime;           // 0x805FB060
 
-extern f32  lbl_805FB064;           // 0x805FB064
+extern f32  gBattleLastCombatTime;           // 0x805FB064
 
 extern f32  lbl_805FD138;           // 0x805FD138
 
@@ -325,7 +325,7 @@ u32 PadGetButtons(s32 chan);                                    // 0x801B9B40
 
 void BattleRoster_CopyActiveNames(void);                                         // 0x8003D7A8
 
-void* fn_8003E39C(void);                                        // 0x8003E39C
+void* CombatContext_Get(void);                                        // 0x8003E39C
 
 void BattleTimer_Reset(void);                                         // 0x8004183C
 
@@ -376,9 +376,9 @@ void FighterPlayReaction(u8* arg0, s32* arg1, s32 arg2, u8* arg3, s32 arg4);  //
 
 extern "C" {
 // 0x8003CF40
-// Script callback: true when every combat part zone slot (lbl_805FB038 of them) is loaded.
+// Script callback: true when every combat part zone slot (gCombatPartZonesExpected of them) is loaded.
 u32 /*0x06*/ CombatPartZonesAreLoaded(void) {
-    for (s32 i = 0; i < lbl_805FB038; i++) {
+    for (s32 i = 0; i < gCombatPartZonesExpected; i++) {
         if (gCombatPartZoneLoaded[i] == 0) return 0;
     }
     return 1;
@@ -437,7 +437,7 @@ void* BattleScene_Delete(u8* arg0, s32 arg1) {
 // stats owners and HUD records, picks the music.
 void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     gBattleSceneMode = 8;
-    *(s32*)(gBattle + 0xAD0) = lbl_805FB028;
+    *(s32*)(gBattle + 0xAD0) = gNextCombatType;
     BattleSetFighter(gBattle, 0, arg1, 0);
     BattleSetFighter(gBattle, 1, arg2, 0);
 
@@ -476,7 +476,7 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     u8* ch = (u8*)CharacterFind(0x01AE9B07);
     *(u8**)(arg0 + 0x4D4) = ch;
     *(u32*)(ch + 0x15C) |= 0x400000;
-    fn_801B4160(gInputLock);
+    FreeNodeList(gInputLock);
 
     u8* f0 = ((u8**)(gBattle + 0xA00))[0];
     ((void**)(gBattle + 0xA54))[0] = NULL;
@@ -491,8 +491,8 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     u8* f1 = ((u8**)(gBattle + 0xA00))[1];
     ((void**)(gBattle + 0xA54))[1] = NULL;
     BOOL alt = FALSE;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && (*(u8**)&lbl_805FB964) != NULL &&
-        (*(VGetIntFn*)(*(u8**)(*(u8**)&lbl_805FB964) + 0x34))((*(u8**)&lbl_805FB964)) != 0) {
+    if (gNetActive != 0 && gNetEnabled != 0 && (*(u8**)&gNetDriver) != NULL &&
+        (*(VGetIntFn*)(*(u8**)(*(u8**)&gNetDriver) + 0x34))((*(u8**)&gNetDriver)) != 0) {
         alt = TRUE;
     }
     if (alt) {
@@ -543,7 +543,7 @@ void BattleScene_NextMode(u8* p) {
             if (bit == 2) {
                 *(u8**)(gBattle + 0xA54) = NULL;
                 *(u8**)(gBattle + 0xA58) = NULL;
-                fn_801B4160(gInputLock);
+                FreeNodeList(gInputLock);
                 FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, (u32)lbl_803C51D8[4]);
                 *(void**)(gBattle + 0xA54) = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 0);
                 FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, (u32)lbl_803C51D8[3]);
@@ -689,12 +689,12 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
         }
     }
 
-    lbl_805FB05C = lbl_805FB05C + dt;
-    SysSprintf(buf, "Total combat time: %.0f", (f64)lbl_805FB05C);
+    gBattleTotalCombatTime = gBattleTotalCombatTime + dt;
+    SysSprintf(buf, "Total combat time: %.0f", (f64)gBattleTotalCombatTime);
     ScreenText_Queue(buf, 0x1A4, 0x64, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
-    SysSprintf(buf, "Total animation time: %.0f", (f64)lbl_805FB060);
+    SysSprintf(buf, "Total animation time: %.0f", (f64)gBattleTotalAnimationTime);
     ScreenText_Queue(buf, 0x1A4, 0x78, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
-    SysSprintf(buf, "Last combat time: %.0f", (f64)lbl_805FB064);
+    SysSprintf(buf, "Last combat time: %.0f", (f64)gBattleLastCombatTime);
     ScreenText_Queue(buf, 0x1A4, 0x8C, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
 
     sSirHeader[0x820] = saved;
@@ -1028,8 +1028,8 @@ s32 BattleIntroOutro_TickOutro(u8* arg0) {
     }
     arg0[0x8] = (fighterB == *(u8**)(gBattle + 0xA00));
     u8 final = gBattle[0xA5C];
-    if (fn_8003E39C() != NULL) {
-        fn_8003E39C();
+    if (CombatContext_Get() != NULL) {
+        CombatContext_Get();
         BattleRoster_CopyActiveNames();
     }
     if (arg0[0x8] != 0) {
@@ -1050,8 +1050,8 @@ void BattleHudSetTurn(s32 side, BOOL on) {
     if (set == NULL) return;
     if (*(u32*)set != kHashHudScreen) return;
     void* el = ScreenSetFindElement(set, gBattleHudElementHashes[side]);
-    if (el != NULL && on != lbl_805FB0B0[side] && (on == 1 || BattleHud_SetActionLabel(side) != 0)) {
-        lbl_805FB0B0[side] = on;
+    if (el != NULL && on != gBattleHudSideHasTurn[side] && (on == 1 || BattleHud_SetActionLabel(side) != 0)) {
+        gBattleHudSideHasTurn[side] = on;
         UIPlayAnim(el, gBattleHudAnimHashes[side * 2 + on]);
     }
 }
@@ -1498,9 +1498,9 @@ void  fn_801DB398(u8* a, u32 hash, u8* b);     // 0x801DB398
 
 void  FighterSlot_Delete(u8* p, s32 del);                      // 0x8020E864
 
-extern s32 lbl_805FB034;            // 0x805FB034
+extern s32 gCombatPartZonesRequested;            // 0x805FB034
 
-extern u8 lbl_805FB030;           // 0x805FB030
+extern u8 gIsBossFight;           // 0x805FB030
 }
 
 extern "C++" s32 gZoneResourceSize; // 0x805FB94C
@@ -1664,11 +1664,11 @@ extern u8 lbl_80388EE8[];             // 0x80388EE8 (vtable)
 extern const char lbl_80388EC8[];     // 0x80388EC8 (string copied into the object)
 
 // Debug hook globals (C++ linkage, like the other lbl_ globals). Null in retail builds.
-extern void* lbl_805FBBD0;   // 0x805FBBD0 (allocator hook, called with r3 passed through)
+extern void* gDebugRecordAllocHook;   // 0x805FBBD0 (allocator hook, called with r3 passed through)
 
-extern void* lbl_805FBBD4;   // 0x805FBBD4 (finish hook, called with r3/r4 passed through)
+extern void* gDebugRecordFinishHook;   // 0x805FBBD4 (finish hook, called with r3/r4 passed through)
 
-extern u8 lbl_805FBBD8[];
+extern u8 gNetBattleIsGuest[];
 
 extern "C" {
 void LimbStartFall(u8* self, s32 flag);  // 0x8004F3E4
@@ -1730,8 +1730,8 @@ void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
         strcat(key, "_propgroup1");
         hash = StringHash(key);
         r = CharacterFind((s32)hash);
-        gCombatPartZoneLoaded[lbl_805FB034++] = 1;
-        ((u8*)&lbl_805FB030)[0] = 1;
+        gCombatPartZoneLoaded[gCombatPartZonesRequested++] = 1;
+        ((u8*)&gIsBossFight)[0] = 1;
     } else {
         strcat(key, "A");
         hash = StringHash(key);
@@ -1755,7 +1755,7 @@ void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
 
 // 0x8004182C
 extern "C" void BattleTimer_AddAnimationTime(f32 f1) {
-    lbl_805FB060 = lbl_805FB060 + f1;
+    gBattleTotalAnimationTime = gBattleTotalAnimationTime + f1;
 }
 
 extern "C" {
@@ -3432,38 +3432,38 @@ void* fn_802209CC(void* dst, s32 val, u32 n) {
 
 // 0x802209D0
 extern "C" void DebugRecord_SetAllocHook(s32 a3) {
-    *(s32*)&lbl_805FBBD0 = a3;
+    *(s32*)&gDebugRecordAllocHook = a3;
 }
 
 extern "C" {
 // 0x802209D8
-// Debug record allocator: forwards to the hook in lbl_805FBBD0, or returns NULL when none is set.
+// Debug record allocator: forwards to the hook in gDebugRecordAllocHook, or returns NULL when none is set.
 void* DebugRecord_Alloc(s32 kind) {
-    if (lbl_805FBBD0 == nullptr) {
+    if (gDebugRecordAllocHook == nullptr) {
         return nullptr;
     }
-    return ((void* (*)(s32))lbl_805FBBD0)(kind);
+    return ((void* (*)(s32))gDebugRecordAllocHook)(kind);
 }
 
 // 0x802209F4
-// Debug record finish: forwards (data, len) to the hook in lbl_805FBBD4 when one is set.
+// Debug record finish: forwards (data, len) to the hook in gDebugRecordFinishHook when one is set.
 void DebugRecord_Finish(u8* data, s32 len) {
-    if (lbl_805FBBD4 != nullptr) {
-        ((void (*)(u8*, s32))lbl_805FBBD4)(data, len);
+    if (gDebugRecordFinishHook != nullptr) {
+        ((void (*)(u8*, s32))gDebugRecordFinishHook)(data, len);
     }
 }
 }
 
 // 0x80220A0C
 extern "C" void NetBattle_SetIsGuest(s32 a3) {
-    *(u8*)lbl_805FBBD8 = (u8)a3;
+    *(u8*)gNetBattleIsGuest = (u8)a3;
 }
 
 // 0x8003F8D4
-extern "C" s32 Battle_IsBossFight(void) { return ((u8*)&lbl_805FB030)[0]; }
+extern "C" s32 Battle_IsBossFight(void) { return ((u8*)&gIsBossFight)[0]; }
 
 // 0x80220A14
-extern "C" u32 NetBattle_IsGuest(void) { return lbl_805FBBD8[0]; }
+extern "C" u32 NetBattle_IsGuest(void) { return gNetBattleIsGuest[0]; }
 
 extern u8  lbl_80600610[];
 
@@ -3605,7 +3605,7 @@ static const s32 kOneBits = 0x3F800000;   // 1.0f
 extern "C++" {
 extern u8 lbl_805FB1A4[];
 
-extern void* lbl_805FB010;
+extern void* gCombatContext;
 
 extern u8 lbl_803584A0[];
 }
@@ -3760,17 +3760,17 @@ void CombatContext_Construct(void) {
         temp = (u8*)MemAllocCounted(4);
         if (temp != NULL) {
             *(void**)temp = (void*)lbl_803584A0;
-            old = (u8*)lbl_805FB010;
+            old = (u8*)gCombatContext;
             if (old != NULL) {
                 ((void (*)(void*, s32))(*(void**)(*(u8**)old + 0x8)))(old, 1);
-                lbl_805FB010 = NULL;
+                gCombatContext = NULL;
             }
             var = (u8*)MemAllocCounted(0xB04);
             if (var != NULL) {
                 var = BattleCtor(var);
             }
             gBattle = var;
-            lbl_805FB010 = temp;
+            gCombatContext = temp;
         }
     }
     WorldFindLocator((u8*)gWorldState, 0x834C7963u);
@@ -3811,9 +3811,9 @@ void Battle_ReapplyStoredFighters(void) {
         FighterStatsSetOwner(gStoredFighterB + 0x20, (u32)owner);
     }
     lbl_805FB024 = 1;
-    for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;
-    lbl_805FB034 = 0;
-    lbl_805FB038 = 0;
+    for (s32 i = 0; i < gCombatPartZonesExpected; i++) gCombatPartZoneLoaded[i] = 0;
+    gCombatPartZonesRequested = 0;
+    gCombatPartZonesExpected = 0;
 }
 
 // 0x8003E560
@@ -4025,20 +4025,20 @@ extern void* lbl_80358470[];
 
 extern "C" {
 // 0x8003F75C
-// Maps a combat type hash to its index in lbl_805FB028 (normal, 1, 2, 3). Unknown hashes do nothing.
+// Maps a combat type hash to its index in gNextCombatType (normal, 1, 2, 3). Unknown hashes do nothing.
 void SetNextCombatType(u32 a0) {
     switch (a0) {
     case kHashNormal:
-        lbl_805FB028 = 0;
+        gNextCombatType = 0;
         break;
     case 0x463377A0u:
-        lbl_805FB028 = 2;
+        gNextCombatType = 2;
         break;
     case 0x7EDD0A3Du:
-        lbl_805FB028 = 1;
+        gNextCombatType = 1;
         break;
     case 0xAFB915F6u:
-        lbl_805FB028 = 3;
+        gNextCombatType = 3;
         break;
     }
 }
@@ -4051,7 +4051,7 @@ void* fn_8003F7DC(void) {
     if (gBattle == NULL) {
         return NULL;
     }
-    if (((u8*)&lbl_805FB030)[0] != 0) {
+    if (((u8*)&gIsBossFight)[0] != 0) {
         for (i = 0; i < 6; i++) {
             if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
                 result = lbl_80358470[i];
@@ -4263,10 +4263,10 @@ extern "C" {
 void Battle_SetupStoredFighters(u8* arg) {
     (*(s32*)&gStoredFighterA) = 0;
     (*(s32*)&gStoredFighterB) = 0;
-    ((u8*)&lbl_805FB030)[0] = 0;
-    lbl_805FB038 = 10;
+    ((u8*)&gIsBossFight)[0] = 0;
+    gCombatPartZonesExpected = 10;
     for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
-    lbl_805FB034 = 0;
+    gCombatPartZonesRequested = 0;
     lbl_805FB025 = 1;
     s32 idxA = *(s32*)(gGame + 0xD62C);
     s32 idxB = *(s32*)(gGame + 0xD630);
@@ -4568,9 +4568,9 @@ void* PartResource_Acquire(u32 hash, s32 a, s32 b) {
                 if (b == 0) {
                     s32 zone = *(s32*)(e2 + 0xc);
                     fn_80133698(gWorldState, zone);
-                    gCombatPartZoneLoaded[lbl_805FB034] = 0;
-                    ZoneLoadAsync(gWorldState, zone, 1, CombatPartZone_MarkLoaded, lbl_805FB034);
-                    lbl_805FB034 += 1;
+                    gCombatPartZoneLoaded[gCombatPartZonesRequested] = 0;
+                    ZoneLoadAsync(gWorldState, zone, 1, CombatPartZone_MarkLoaded, gCombatPartZonesRequested);
+                    gCombatPartZonesRequested += 1;
                 }
             } else {
                 busy = *(s32*)(slot + 8);
@@ -4723,7 +4723,7 @@ extern "C" s32 fn_800505E0(u8* a3) {
 }
 
 // 0x800505E8
-extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4); }  // lint:ok Limb_Delete is fn_8004E7D4 in the asm
+extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4); }  // lint:ok Limb_Delete is Limb_Delete in the asm
 
 extern "C" {
 // 0x801DB398
@@ -4792,7 +4792,7 @@ u32 Battle_GetBossCameraAnim(void) {
     if (gBattle == NULL) {
         return 0;
     }
-    if (((u8*)&lbl_805FB030)[0] != 0) {
+    if (((u8*)&gIsBossFight)[0] != 0) {
         for (i = 0; i < 6; i++) {
             if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
                 result = lbl_80358488[i];

@@ -13,7 +13,7 @@ extern "C" {
 extern "C" {
 u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                  // 0x8015EC9C
 
-extern u8  lbl_8040D500[];             // 0x8040D500
+extern u8  gLightFogSettings[];             // 0x8040D500
 
 extern u8  gWorldState[];              // 0x803E6D00
 
@@ -51,7 +51,7 @@ static void EnsureVolumeHandle(void) {
     }
 }
 
-// Maps a brightness level (0..10) onto the colour-curve entries at lbl_8040D500: entry +4 gets a
+// Maps a brightness level (0..10) onto the colour-curve entries at gLightFogSettings: entry +4 gets a
 // gamma in [1.0, 1.4] and entry +8 a bias in [-0.15, 0.15] taken from the world block (+0x1A84/+0x1A88),
 // interpolated around the middle level.
 static void ApplyBrightness(u32 level) {
@@ -74,17 +74,17 @@ static void ApplyBrightness(u32 level) {
     if (t < 0.5f) {
         f32 u = t / 0.5f;
         f32 v = 1.4f + u * (gamma - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, u) + 4) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, 1.4f, u) + 4) = v;
         u = t / 0.5f;
         v = -0.15f + u * (bias - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, u) + 8) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, -0.15f, u) + 8) = v;
     } else {
         f32 u = (t - 0.5f) / 0.5f;
         f32 v = gamma + u * (1.0f - gamma);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 4) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, u, 0.5f) + 4) = v;
         u = (t - 0.5f) / 0.5f;
         v = bias + u * (0.15f - bias);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 8) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, u, 0.5f) + 8) = v;
     }
 }
 }
@@ -239,7 +239,7 @@ BOOL GetOptionsBrightness(void) {
 extern "C" {
 // 0x800FB258
 // Changes the brightness option by a0 steps (0..10) and rewrites the two brightness curve
-// points (+4, +8) of the table at lbl_8040D500 from the world-state limits.
+// points (+4, +8) of the table at gLightFogSettings from the world-state limits.
 void IncOptionsBrightness(s32 a0) {
     s32 v = (s32)*(u16*)(gSaveSystem + 0x91A) + a0;
     if (v < 0) {
@@ -266,17 +266,17 @@ void IncOptionsBrightness(s32 a0) {
     if (t < 0.5f) {
         f32 k = t / 0.5f;
         f32 val = 1.4f + k * (hi - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, k) + 0x4) = val;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, 1.4f, k) + 0x4) = val;
         f32 k2 = t / 0.5f;
         f32 val2 = -0.15f + k2 * (oHi - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, k2) + 0x8) = val2;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, -0.15f, k2) + 0x8) = val2;
     } else {
         f32 k = (t - 0.5f) / 0.5f;
         f32 val = hi + k * (1.0f - hi);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, k, 0.5f) + 0x4) = val;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, k, 0.5f) + 0x4) = val;
         f32 k2 = (t - 0.5f) / 0.5f;
         oHi = oHi + k2 * (0.15f - oHi);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, k2, 0.5f) + 0x8) = oHi;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, k2, 0.5f) + 0x8) = oHi;
     }
     *(u16*)(gSaveSystem + 0x91A) = (u16)v;
 }

@@ -160,7 +160,7 @@ void Challenge_LatchCountdown(void* a0) {
 // 0x80022D34
 // If the hash gCursorElementHash is set: activate it in gScreenSets, then call vslot 0x2C (arg 2)
 // on the element found in the current set.
-void fn_80022D34(void) {
+void ShowChallengeCursor(void) {
     u32 hash = gCursorElementHash;
     if (hash == 0) return;
     ScreenSetsActivate(gScreenSets, hash);
@@ -173,7 +173,7 @@ void fn_80022D34(void) {
 // 0x80022D88
 // If the hash gCursorElementHash is set: flush gScreenSets, then call vslot 0x30 (arg 2)
 // on the element found in the current set.
-void fn_80022D88(void) {
+void HideChallengeCursor(void) {
     u32 hash = gCursorElementHash;
     if (hash == 0) return;
     ScreenSetsFlush(gScreenSets);

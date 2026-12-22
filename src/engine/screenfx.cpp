@@ -26,7 +26,7 @@ s32   UIRenderModule_EndFrame(void* gx);                                     // 
 
 extern u8    gFaderColor[];     // 0x8047D248 (fader colour: 4 floats R,G,B,A in 0..1, then GX state blocks)
 
-extern void* lbl_805FB658;       // 0x805FB658 (global render object)
+extern void* gUiRenderModule;       // 0x805FB658 (global render object)
 
 extern u8    gFaderInitialized;       // 0x805FB7F0 (fader initialized)
 
@@ -157,11 +157,11 @@ extern u32  gStatsPrevTimeLo;                  // 0x805FB5EC (last timestamp, lo
 
 extern u8   gStatsTimer[];                // 0x805FB5F0 (timer object)
 
-extern s32  lbl_805FB628;                  // 0x805FB628
+extern s32  gScreenTextX;                  // 0x805FB628
 
-extern s32  lbl_805FB62C;                  // 0x805FB62C
+extern s32  gScreenTextY;                  // 0x805FB62C
 
-extern s32  lbl_805FB630;                  // 0x805FB630
+extern s32  gScreenTextColor;                  // 0x805FB630
 
 extern s32  lbl_805FB644;                  // 0x805FB644
 
@@ -589,17 +589,17 @@ void ColorRampFade_BuildGammaTables(u8* arg0) {
 
 // 0x8016D8C4
 // Formats the 17 frame-stat counters (gZcullStats) with their format strings (gZcullStatFormats,
-// variable stride), setting up lbl_805FB628/62C/630 before each print.
+// variable stride), setting up gScreenTextX/62C/630 before each print.
 void DebugDrawZcullStats(void) {
     static const u16 kOff[17] = {
         0x00, 0x14, 0x28, 0x3C, 0x50, 0x64, 0x78, 0x90, 0xA8,
         0xC0, 0xD8, 0xF0, 0x108, 0x11C, 0x130, 0x144, 0x158,
     };
     s32 step = lbl_805FB63C;
-    lbl_805FB630 = -1;
+    gScreenTextColor = -1;
     for (s32 k = 0; k < 17; k++) {
-        lbl_805FB628 = 0;
-        lbl_805FB62C = step * (k + 1);
+        gScreenTextX = 0;
+        gScreenTextY = step * (k + 1);
         ScreenText_Printf(gZcullStatFormats + kOff[k], gZcullStats[k]);
     }
 }
@@ -661,9 +661,9 @@ void DebugDrawStats(void) {
     }
     if (sp210[0] != 0) {
         s32 v = lbl_805FB644;
-        lbl_805FB62C = 0;
-        lbl_805FB628 = v;
-        lbl_805FB630 = -1;
+        gScreenTextY = 0;
+        gScreenTextX = v;
+        gScreenTextColor = -1;
         ScreenText_Printf("%s", sp210, v);
     }
     if (lbl_805FB5C8 != 0) DebugDrawZcullStats();
@@ -811,15 +811,15 @@ void Fader_Draw(void) {
     if (*(void**)gFaderTexture == NULL) return;
     f32 alpha = *(f32*)(gFaderColor + 0xC);
     if (alpha > -0.0001f && alpha < 0.0001f) return;     // fully transparent: nothing to draw
-    UIRenderModule_BeginFrame(lbl_805FB658);
-    UIRenderModule_EndFrame(lbl_805FB658);
+    UIRenderModule_BeginFrame(gUiRenderModule);
+    UIRenderModule_EndFrame(gUiRenderModule);
     ShadowDepthTest_Disable();
     u32 col = FaderPackedColor();
     *(u32*)(gFaderColor + 0x18) = col;
     *(u32*)(gFaderColor + 0x30) = col;
     *(u32*)(gFaderColor + 0x48) = col;
     *(u32*)(gFaderColor + 0x60) = col;
-    UIRenderModule_DrawQuad(lbl_805FB658, *(void**)gFaderTexture, gFaderColor + 0x70, gFaderColor + 0x10);
+    UIRenderModule_DrawQuad(gUiRenderModule, *(void**)gFaderTexture, gFaderColor + 0x70, gFaderColor + 0x10);
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8  = 0x61;
@@ -1180,7 +1180,7 @@ extern "C" void Vec4SumToScalar(u8* dst, u8* a) {
 
 // 0x8016DAE8
 extern "C" void fn_8016DAE8(void) {
-    lbl_805FB630 = -1;
+    gScreenTextColor = -1;
 }
 
 // 0x8016EB20
@@ -1240,7 +1240,7 @@ extern "C" {
 // (delta of the 64-bit timer, clamped to 0x7FFFFFFF) and shifts the stats block at +0x50 into
 // +0x94, taking the two counters gTextureLoadCounter/B4.
 // (The original also fills unused stack locals with the same default values; omitted.)
-void fn_8016DFF0(void) {
+void SgInitDefaultLight(void) {
     VideoMode_Init();
     gDefaultLight = (u8*)SgLight_Create(0, "defaultLight");   // string at 0x80376BC4
     *(f32*)(gDefaultLight + 0x20) = 0.0f;

@@ -22,7 +22,7 @@ extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointe
 }
 extern "C++" s32 gZoneResourceSize;            // 0x805FB94C
 extern u8  gCollectedTriangles[];         // 0x803EA0D0 (collected triangles, 0x48 bytes each: three corners first)
-extern s32 lbl_805FB330;           // 0x805FB330 (their count)
+extern s32 gCollectedTriangleCount;           // 0x805FB330 (their count)
 extern u8  lbl_805FB198[];         // 0x805FB198 ([0]: draw the triangles when there are more than 0x40)
 extern u8  lbl_805FB1A4[];         // 0x805FB1A4 ([3]: draw the triangles, each in its own colour)
 extern u8  gCamera[];         // 0x8047C640
@@ -45,9 +45,9 @@ extern "C" void CameraCollision_CollectTriangles(f32* centre, s32 a, s32 b, f32 
     for (s32 off = 0x58; off < 0x6C; off += 4) *(s32*)(rec + off) = 0;
     fn_80139684(gWorldState, centre, rec, radius);
 
-    if (lbl_805FB330 > 0x40 && lbl_805FB198[0] != 0) {
+    if (gCollectedTriangleCount > 0x40 && lbl_805FB198[0] != 0) {
         f32* tri = (f32*)gCollectedTriangles;
-        for (s32 i = 0; i < lbl_805FB330; i++, tri += 0x12) {
+        for (s32 i = 0; i < gCollectedTriangleCount; i++, tri += 0x12) {
             f32 p0[3] = { tri[0], tri[1], tri[2] };
             f32 p1[3] = { tri[3], tri[4], tri[5] };
             f32 p2[3] = { tri[6], tri[7], tri[8] };
@@ -56,7 +56,7 @@ extern "C" void CameraCollision_CollectTriangles(f32* centre, s32 a, s32 b, f32 
     }
     if (lbl_805FB1A4[3] != 0) {
         f32* tri = (f32*)gCollectedTriangles;
-        for (s32 i = 0; i < lbl_805FB330; i++, tri += 0x12) {
+        for (s32 i = 0; i < gCollectedTriangleCount; i++, tri += 0x12) {
             f32 sum = tri[8] + (tri[7] + (tri[6] + (tri[5] + (tri[4] + (tri[3] + (tri[2] + (tri[0] + tri[1])))))));
             u32 colour = (Crc32Update(0, &sum, 4) & 0x00FFFFFF) | 0x80000000;
             f32 p0[3] = { tri[0], tri[1], tri[2] };
@@ -152,7 +152,7 @@ extern "C" void CameraCollision_ClosestPointOnTriangle(u8* triRec, f32* point, f
 // Closest point and distance of every collected triangle to `p` (solver units).
 static inline void TrisMeasure(f32 px, f32 py, f32 pz) {
     f32* tri = (f32*)gCollectedTriangles;
-    for (s32 i = 0; i < lbl_805FB330; i++, tri += TRI_FLOATS) {
+    for (s32 i = 0; i < gCollectedTriangleCount; i++, tri += TRI_FLOATS) {
         f32 p[3] = { px, py, pz };
         CameraCollision_ClosestPointOnTriangle((u8*)tri, p, tri + 12);
         f32 dx = px - tri[12], dy = py - tri[13], dz = pz - tri[14];
@@ -169,7 +169,7 @@ static inline s32 TrisNearest(BOOL facing, f32 stepX, f32 stepY, f32 stepZ) {
     f32* tri = (f32*)gCollectedTriangles;
     f32 best = 1000000000.0f;
     s32 idx = -1;
-    for (s32 i = 0; i < lbl_805FB330; i++, tri += TRI_FLOATS) {
+    for (s32 i = 0; i < gCollectedTriangleCount; i++, tri += TRI_FLOATS) {
         f32 d = tri[15];
         if (d < best) {
             if (facing && stepZ * tri[11] + (stepX * tri[9] + stepY * tri[10]) >= 0.1f) {
@@ -268,7 +268,7 @@ extern "C" void CameraCollision_SolveSphere(u8* query, u8* result) {
         while (found && rounds-- != 0) {
             f32 ax = 0.0f, ay = 0.0f, az = 0.0f;
             f32* tri = (f32*)gCollectedTriangles;
-            for (s32 i = 0; i < lbl_805FB330; i++, tri += TRI_FLOATS) {
+            for (s32 i = 0; i < gCollectedTriangleCount; i++, tri += TRI_FLOATS) {
                 f32 d = tri[15];
                 if (d < 1.0f) {
                     f32 w = (1.0f - d) * tri[16];

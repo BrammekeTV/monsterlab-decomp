@@ -323,7 +323,7 @@ void  GameLog(int level, int category, const char* fmt, ...);        // 0x8000B2
 
 f32   fn_801D0354(u32 bits);                                         // 0x801D0354 (u32 bits -> f32)
 
-u32   fn_801D0340(f32 v);                                            // 0x801D0340 (f32 -> u32 bits)
+u32   F32ToBits(f32 v);                                            // 0x801D0340 (f32 -> u32 bits)
 
 s32   TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 
@@ -335,7 +335,7 @@ void  PortHookJump(const u32* pc, u32 op, u32 a, u32 b, s32 taken);             
 
 u32   ScriptAction_IsHeader(u8* code);                                         // 0x801E2368 (first word has opcode 1)
 
-u32   fn_801E2380(u32 value, u32 width, u32 shift);                  // 0x801E2380 (bit field extract)
+u32   ExtractBits(u32 value, u32 width, u32 shift);                  // 0x801E2380 (bit field extract)
 
 u32   ScriptAction_GetJumpOffset(s32 word);                                         // 0x801E239C (signed 12-bit jump offset)
 
@@ -394,14 +394,14 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
     if (pc == NULL) {
         return 0;
     }
-    while ((fn_801E2380(*pc, 8, 0) & 0xFF) != 0xFF) {
+    while ((ExtractBits(*pc, 8, 0) & 0xFF) != 0xFF) {
         u32 word = *pc;
-        u32 op = fn_801E2380(word, 8, 0) & 0xFF;
-        u32 len = fn_801E2380(word, 8, 8) & 0xFF;
+        u32 op = ExtractBits(word, 8, 0) & 0xFF;
+        u32 len = ExtractBits(word, 8, 8) & 0xFF;
 
         if (op == 0x16) {
             // Call a script function through its signature.
-            u32 funcIdx = fn_801E2380(word, 12, 16);
+            u32 funcIdx = ExtractBits(word, 12, 16);
             u32 type = ScriptFunc_GetType(funcIdx);
             if (fn_801E23D8((s32)type) == -2) {
                 u32 buf[9];
@@ -542,13 +542,13 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
             pc += len;
             break;
         case 19:  // push float immediate
-            *sp++ = fn_801D0340(*(f32*)(pc + 1));
+            *sp++ = F32ToBits(*(f32*)(pc + 1));
             pc += len;
             break;
         case 20: {  // int -> float on top of stack
             s32 v = (s32)sp[-1];
             sp[-1] = 0;
-            sp[-1] = fn_801D0340((f32)v);
+            sp[-1] = F32ToBits((f32)v);
             pc += len;
             break;
         }
@@ -571,7 +571,7 @@ ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
             break;
         }
         case 26:  // push result register as float bits
-            *sp++ = fn_801D0340(fn_801D0354(*(u32*)((u8*)&gScriptResultRegister)));
+            *sp++ = F32ToBits(fn_801D0354(*(u32*)((u8*)&gScriptResultRegister)));
             pc += len;
             break;
         case 27: {  // pop float into result register as int
@@ -658,7 +658,7 @@ typedef void (*VcallObjArgFlag)(u8*, void*, s32, s32);
 extern "C" {
 // 0x800195A4
 // Registers the camera script callbacks (names are the callback identifiers).
-void fn_800195A4(void) {
+void RegisterCameraScriptFuncs(void) {
     RegisterScriptFunc("acquire_camera_semaphore", 0x4E, (void*)acquire_camera_semaphore);
     RegisterScriptFunc("release_camera_semaphore", 0x4E, (void*)release_camera_semaphore);
     RegisterScriptFunc("set_igc_mode", 0x4E, (void*)set_igc_mode);
@@ -706,7 +706,7 @@ s32 ScriptSound_LoopCallback(u8* arg0) {
 
 // Float to its 32-bit pattern (no conversion).
 // 0x801D0340
-u32 fn_801D0340(f32 v) {
+u32 F32ToBits(f32 v) {
     return *(u32*)&v;
 }
 
@@ -765,7 +765,7 @@ extern "C" {
 // Extracts a bit field: width bits starting at bit shift, moved down to bit 0.
 // Shift amounts use the PowerPC rules (low 6 bits, 32..63 gives 0).
 // 0x801E2380
-u32 fn_801E2380(u32 value, u32 width, u32 shift) {
+u32 ExtractBits(u32 value, u32 width, u32 shift) {
     u32 mask = (PpcSlw(1u, width) - 1u);
     mask = PpcSlw(mask, shift);
     return PpcSrw(value & mask, shift);
@@ -773,7 +773,7 @@ u32 fn_801E2380(u32 value, u32 width, u32 shift) {
 }
 
 // 0x8010CD18
-extern "C" BOOL fn_8010CD18(s32 a3, s32 a4, u8* a5, u8* a6) {
+extern "C" BOOL Thunk_ScriptDispatch(s32 a3, s32 a4, u8* a5, u8* a6) {
     return ScriptDispatch(a3, (u32)a4, (u32*)a5, (u32*)a6);
 }
 

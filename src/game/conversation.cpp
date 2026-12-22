@@ -46,7 +46,7 @@ extern s32 gConversationNameId;
 
 extern u8  gConversationStarted;
 
-extern u8  lbl_805FB0E1;
+extern u8  gNisFsmActive;
 
 extern u8 lbl_805FB0E3;
 
@@ -105,7 +105,7 @@ void EnqueIdleAnim(u32 a0) {
 // 0x800517C0
 extern "C" s32 Conversation_IsActive(void) {
     if (gConversationStarted != 0) return 1;
-    if (lbl_805FB0E1 != 0) return 1;
+    if (gNisFsmActive != 0) return 1;
     if (((u8*)&lbl_805FB0E3)[0] == 0) return 0;
     return 1;
 }
@@ -147,7 +147,7 @@ void   fn_8001B09C(u8* hud, s32 a);                                       // 0x8
 
 s32    fn_8001B094(u8* hud);                                              // 0x8001B094
 
-u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8001B044
+u8*    Hud_FindConversation(u8* hud, u32 key);                                     // 0x8001B044
 
 void   Hud_PushConversation(void* hud);                                            // 0x8001B128
 
@@ -172,7 +172,7 @@ extern u8* gConversationTextWidget;
 extern "C" void Conversation_ClearState(void) {
     if (*(s32*)&gActiveConversation != 0) *(s32*)&gActiveConversation = 0;
     gConversationStarted = 0;
-    lbl_805FB0E1 = 0;
+    gNisFsmActive = 0;
     *(s32*)&gConversationTextWidget = 0;
     lbl_805FB0E8 = 0;
 }
@@ -200,7 +200,7 @@ void ConversationHud_Tick(u8* arg0) {
                 HudShowConversation(hud, conv);
                 return;
             }
-            if (fn_8001B044(*(u8**)(arg0 + 0x44), (u32)conv) != 0) {
+            if (Hud_FindConversation(*(u8**)(arg0 + 0x44), (u32)conv) != 0) {
                 HudShowConversation(*(u8**)(arg0 + 0x44), *(s32*)(arg0 + 0x30));
                 Hud_PushConversation(*(u8**)(arg0 + 0x44));
             }
@@ -217,7 +217,7 @@ void ConversationHud_ShowQuestGiver(u8* arg0) {
     if ((u32)(*(s32*)(*(u8**)gWorldState + 0x1E0) - 1) <= 1U) {
         SysSprintf(name, "%s_questgiver_fsm", *(const char**)(gLevelFlags + gScriptCtx[0x1C] * 0x20));
         u32 hash = StringHash(name);
-        if (fn_8001B044(*(u8**)(arg0 + 0x44), hash) != 0 && *(s32*)(gScriptCtx + 0x18) == 5) {
+        if (Hud_FindConversation(*(u8**)(arg0 + 0x44), hash) != 0 && *(s32*)(gScriptCtx + 0x18) == 5) {
             u8* hud = *(u8**)(arg0 + 0x44);
             s32 saved = fn_8001B094(*(u8**)(arg0 + 0x44));
             u8 flag = *(u8*)(hud + 0x430);

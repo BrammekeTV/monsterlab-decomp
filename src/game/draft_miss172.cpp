@@ -30,7 +30,7 @@ void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);                // 0x80053
 void ScalarSet(Scalar* out, f32 v);
 
 void fn_8005263C(f32* q);                                             // 0x8005263C
-u8* fn_800526D4(u8* a3);                                              // 0x800526D4
+u8* Mtx43_GetTranslation(u8* a3);                                              // 0x800526D4
 u8* fn_800526DC(u8* a3);                                             // 0x800526DC
 void QuatSetIdentity(u8* a3);                                              // 0x80053208
 u32 fn_800533A4(u8* a3);                                              // 0x800533A4
@@ -371,8 +371,8 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             u32 hash = 0x0B478219u;
             u8* entry = *(u8**)(arg0 + 0x98) + idx * 0xC8;
             if (*(s32*)(arg0 + 0x264) == 3) hash = 0xC467864Eu;
-            SpawnEffectAtVec3(gParticleEffectMgr, hash, (const f32*)fn_800526D4(entry + 0x38), &sp14);
-            ParticleEffect_SetPosition(sp14, (const Vec3*)fn_800526D4(entry + 0x38));
+            SpawnEffectAtVec3(gParticleEffectMgr, hash, (const f32*)Mtx43_GetTranslation(entry + 0x38), &sp14);
+            ParticleEffect_SetPosition(sp14, (const Vec3*)Mtx43_GetTranslation(entry + 0x38));
             fn_800359F4((u8*)sp84, lbl_805FD800, lbl_805FD824, lbl_805FD800);
             fn_80082C04(sp14, sp84);
             fn_80082D88(sp14, sp84);

@@ -21,7 +21,7 @@ extern u8*  gSaveSystem;                     // 0x805FBBE0
 extern u8*  lbl_805FBBC8;
 extern f32  gTimeScale, lbl_805FB314, lbl_805FB300;
 extern u8 gIgcMode;     // gIgcMode: camera_script.cpp
-extern u8 lbl_805FB1A1;
+extern u8 gSpecialCameraSlerping;
 extern u8 lbl_805FB1A0;
 extern s32  gCameraLocks;
 struct Character;
@@ -77,7 +77,7 @@ extern "C" void GameStateReset(GameState* g) {
     gTimeScale = 1.0f;
     lbl_805FB314 = 0.0f;
     gIgcMode = 0;
-    lbl_805FB1A1 = 0;
+    gSpecialCameraSlerping = 0;
     gCameraLocks = 0;
     gCameraOwner = 0;
     lbl_805FB1A0 = 0;

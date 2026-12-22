@@ -34,7 +34,7 @@ extern const char lbl_803838D0[];   // 0x803838D0 (string)
 
 s32   fn_801AAEE4(u8* a3, u8* a4);                      // 0x801AAEE4
 
-s32 fn_801AA79C(u8* dst, u8* src);                    // 0x801AA79C
+s32 UIAnimTrack_CopyFrom(u8* dst, u8* src);                    // 0x801AA79C
 
 u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0);                                     // 0x801AA898
 
@@ -44,7 +44,7 @@ s32    UIAnimTrack_SetValue(u8* dst, u8* src);                          // 0x801
 extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to UIAnimTrack_FindKeyFrame)
 
 extern "C" {
-s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2);              // 0x801AA85C
+s32 UIAnimTrack_Bind(u8* arg0, u8* arg1, s32 arg2);              // 0x801AA85C
 
 s32   fn_801AB3CC(u8* arg, u8* owner, s32 flag);              // 0x801AB3CC
 
@@ -63,7 +63,7 @@ s32 UIAnimPlayer_CopyFrom(u8* dst, u8* src) {
     *(s32*)(dst + 0x2C) = *(s32*)(src + 0x2C);
     for (i = 0; i < 5; i++) {
         u8* s = *(u8**)(src + 0x4 + i * 4);
-        if (s != NULL) fn_801AA79C(*(u8**)(dst + 0x4 + i * 4), s);
+        if (s != NULL) UIAnimTrack_CopyFrom(*(u8**)(dst + 0x4 + i * 4), s);
     }
     if (*(u8**)(src + 0x18) != NULL) fn_801AAEE4(*(u8**)(dst + 0x18), *(u8**)(src + 0x18));
     return 0;
@@ -93,7 +93,7 @@ extern "C" s32 UIAnimPlayer_SetRate(u8* a3, f32 f1) {
 extern "C" {
 // 0x801AB820
 // For each of the 5 slot objects at +4..+0x14: copies bit 3 of the flags at +0x1C into the slot
-// object's byte +0x1C and runs fn_801AA85C on the matching sub-record of arg1 (+0x68, +0x74, +0x80
+// object's byte +0x1C and runs UIAnimTrack_Bind on the matching sub-record of arg1 (+0x68, +0x74, +0x80
 // (count 4), +0x90, +0x9C). If +0x18 is set, calls fn_801AB3CC(*(+0x18), arg1, 0). Returns 0.
 s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 5; i++) {
@@ -101,11 +101,11 @@ s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
         if (slot != NULL) {
             *(u8*)(slot + 0x1C) = (u8)((*(u32*)(arg0 + 0x1C) >> 3) & 1);
             switch (i) {
-            case 0: fn_801AA85C(slot, arg1 + 0x68, 3); break;
-            case 1: fn_801AA85C(slot, arg1 + 0x74, 3); break;
-            case 2: fn_801AA85C(slot, arg1 + 0x80, 4); break;
-            case 3: fn_801AA85C(slot, arg1 + 0x90, 3); break;
-            case 4: fn_801AA85C(slot, arg1 + 0x9C, 3); break;
+            case 0: UIAnimTrack_Bind(slot, arg1 + 0x68, 3); break;
+            case 1: UIAnimTrack_Bind(slot, arg1 + 0x74, 3); break;
+            case 2: UIAnimTrack_Bind(slot, arg1 + 0x80, 4); break;
+            case 3: UIAnimTrack_Bind(slot, arg1 + 0x90, 3); break;
+            case 4: UIAnimTrack_Bind(slot, arg1 + 0x9C, 3); break;
             default: UIDebugLog("UIAnim : how did you get here ...\n"); break;
             }
         }
@@ -262,7 +262,7 @@ void UIAnimPlayer_CreatePools(void) {
 extern "C" {
 // 0x801AA79C
 // Copies the record at src into dst (fields +0x4, +0x8..+0x14), clears +0x0 (byte) and +0x18.
-s32 fn_801AA79C(u8* dst, u8* src) {
+s32 UIAnimTrack_CopyFrom(u8* dst, u8* src) {
     *(s32*)(dst + 0x8) = *(s32*)(src + 0x8);
     *(s32*)(dst + 0xC) = *(s32*)(src + 0xC);
     *(s32*)(dst + 0x10) = *(s32*)(src + 0x10);
@@ -276,7 +276,7 @@ s32 fn_801AA79C(u8* dst, u8* src) {
 // 0x801AA85C
 // Stores the track's value and source pointer; when the flag byte at +0x1C is set, copies
 // four floats from the source into +0x20..+0x2C.
-s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
+s32 UIAnimTrack_Bind(u8* arg0, u8* arg1, s32 arg2) {
     *(s32*)(arg0 + 0x14) = arg2;
     *(void**)(arg0 + 0x18) = arg1;
     if (*(u8*)(arg0 + 0x1C) != 0) {

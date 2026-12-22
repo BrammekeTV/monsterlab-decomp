@@ -627,7 +627,7 @@ def other_ptr(v):
 def texture_stream_dump(path):
     """shared_texture.sir: one line per section. A section is a stream that starts with the tags
     "SG21" "WI00" and holds one texture record at 0x10: s32 size, name, four bytes, padding to a
-    multiple of four, u16 width, u16 height, pixel data (fn_8016B5E0, ChunkReader_ReadTexture, TextureRecord_ReadFromStream)."""
+    multiple of four, u16 width, u16 height, pixel data (CheckWiiFileVersion, ChunkReader_ReadTexture, TextureRecord_ReadFromStream)."""
     L = []
     for s in read_archive(path)[1]:
         d = s['data']
@@ -1257,7 +1257,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
             L.append('entdef %s f24 %08x w2c %08x acts %s %s %08x wbc %08x state %s anims %s' % (
                 ptr(u(o + 0x9C)), U(img, q + 0x24), U(img, q + 0x2C), W(img, q + 0x68, 3), W(img, q + 0x78, 4), U(img, q + 0x98), U(img, q + 0xBC),
                 W(img, q + 0x0C, 4), ptr(U(img, q + 0x48))))
-            # The definition's animation table, as Prop_SetState uses it (fn_801AC184, AnimSet_GetSubAnim).
+            # The definition's animation table, as Prop_SetState uses it (AnimDefFindByHandle, AnimSet_GetSubAnim).
             st = U(img, q + 0x48)
             sl = loc(st, 0x20)
             if sl and st not in animsets:

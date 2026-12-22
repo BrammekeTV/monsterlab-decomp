@@ -124,9 +124,9 @@ s32   Fader_IsDone(void);                                                 // 0x8
 
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 
-extern u8    lbl_805FB0E1;  // 0x805FB0E1
+extern u8    gNisFsmActive;  // 0x805FB0E1
 
-extern u8    lbl_805FB1A1;  // 0x805FB1A1
+extern u8    gSpecialCameraSlerping;  // 0x805FB1A1
 }
 
 #define PLAYER_ENT() (*(u8**)(gGame + 0xD614))
@@ -275,7 +275,7 @@ void   HideAlertBox(void);
 
 void   SetResponse(u32 a3);
 
-s32 fn_8010A49C(u8* p, s32 kind);                                            // 0x8010A49C
+s32 BattleRecord_CheckCrc(u8* p, s32 kind);                                            // 0x8010A49C
 
 void   fn_8013A4A0(s32 a, s32 b);                                     // 0x8013A4A0
 
@@ -329,9 +329,9 @@ extern u8  gNetPlayerData[];               // 0x80556E80 (player data block)
 
 extern u32 gAlertPlayerWord;                 // 0x805F9030
 
-extern s32 lbl_805FB23C;                 // 0x805FB23C
+extern s32 gMultiplayerLevel;                 // 0x805FB23C
 
-extern s32 lbl_805FB378;                 // 0x805FB378
+extern s32 gMatchupRequestPending;                 // 0x805FB378
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);              // 0x801456E4
 }
@@ -407,7 +407,7 @@ BOOL   Task_IsValidId(u8* base, u16* id);                                   // 0
 
 extern u8   gScriptCtx[];                // 0x803C4298
 
-extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (handle table)
+extern u8*  gTaskTable;                  // 0x805FB8D8 (handle table)
 }
 
 typedef s32  (*FnS32Obj)(void*);
@@ -489,11 +489,11 @@ extern "C++" u8 gFlag805FB948;
 extern "C" {
 s32    fn_801DC9B0(void* p);                                   // 0x801DC9B0
 
-void fn_801F2EE4(void);                              // 0x801F2EE4
+void Net_Init(void);                              // 0x801F2EE4
 
-void   Movie_SetCurrentTarget(u8* p);                                     // 0x801F5414
+void   Net_SetCurrentTarget(u8* p);                                     // 0x801F5414
 
-void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270
+void   Net_SetScriptIndices(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270
 
 extern s32 lbl_805FBB38;
 
@@ -894,11 +894,11 @@ extern "C" s32 LevelVars_GetBit(u8*, u32);
 
 extern "C" u8* fn_801DFF3C(u8*, u32, s32);
 
-extern "C" s32 fn_801DFF54(u8*, u32);
+extern "C" s32 LevelVars_GetInt(u8*, u32);
 
 extern "C" void fn_801DFF74(u8*, u32, f32);
 
-extern "C" f32 fn_801DFF9C(u8*, u32);
+extern "C" f32 LevelVars_GetFloat(u8*, u32);
 
 extern "C" void LevelVars_AddToInt(u8*, s32, s32);
 
@@ -2618,7 +2618,7 @@ void PropAttachProjectile(u32 a0, u32 a1, u32 a2) {
 
 // Thin wrappers.
 // 0x800ED1FC
-u32 PropHasAttachedProjectile(u32 a3) {  // lint:ok Prop_HasAttachedProjectile is fn_8006B9CC in the asm
+u32 PropHasAttachedProjectile(u32 a3) {  // lint:ok Prop_HasAttachedProjectile is Prop_HasAttachedProjectile in the asm
     return Prop_HasAttachedProjectile((u8*)(uintptr_t)a3);
 }
 
@@ -2718,7 +2718,7 @@ void RemoveLightning(void* a0, u32 a1) {
     u8* tbl = *(u8**)(*(u8**)gWorldState + 0x1C8);
     u16 id = *(u16*)(tbl + idx * 0xC + 0x2);
     u32 hash = gLightningHashCache;
-    u8* node = Task_GetById(lbl_805FB8D8, &id);
+    u8* node = Task_GetById(gTaskTable, &id);
     while (node != NULL) {
         if ((s8)gLightningHashCached == 0) {
             hash = StringHash(gLightningEffectName);  // "Lightning"
@@ -2727,7 +2727,7 @@ void RemoveLightning(void* a0, u32 a1) {
         }
         if (*(u32*)(node + 0x64) == hash && a1 == *(u32*)(node + 0x4C)) break;
         u16 next = *(u16*)(node + 0x7A);
-        u8* base = lbl_805FB8D8;
+        u8* base = gTaskTable;
         id = next;
         if (Task_IsValidId(base, &id)) node = base + ((next & 0xFF) << 7);
         else node = NULL;
@@ -2950,7 +2950,7 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
     u8* entry = *(u8**)(world + 0x1C8) + slot * 0xC;
     u16 h = *(u16*)(entry + 0x2);
     u32 hash = gLightningHashCache;
-    u8* rec = Task_GetById(lbl_805FB8D8, &h);
+    u8* rec = Task_GetById(gTaskTable, &h);
     while (rec != NULL) {
         if ((s8)gLightningHashCached == 0) {
             hash = StringHash(gLightningEffectName);
@@ -2959,7 +2959,7 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
         }
         if (*(u32*)(rec + 0x64) == hash && a1 == *(u32*)(rec + 0x4C)) break;
         u16 next = *(u16*)(rec + 0x7A);
-        u8* table = lbl_805FB8D8;
+        u8* table = gTaskTable;
         h = next;
         if (Task_IsValidId(table, &h)) {
             rec = table + (((u32)next & 0xFF) << 7);
@@ -3052,12 +3052,12 @@ void MoveCursorToContinueButtonPS2(void) {
 }
 
 // 0x800EFE24
-void LoadChallengeUI(void) {  // lint:ok ChallengeLoadUI is fn_80022D10 in the asm
+void LoadChallengeUI(void) {  // lint:ok ChallengeLoadUI is ChallengeLoadUI in the asm
     ChallengeLoadUI();
 }
 
 // 0x800EFE28
-void PlayChallengeMusic(void) {  // lint:ok ChallengePlayMusic is fn_80022D1C in the asm
+void PlayChallengeMusic(void) {  // lint:ok ChallengePlayMusic is ChallengePlayMusic in the asm
     ChallengePlayMusic();
 }
 
@@ -3068,7 +3068,7 @@ void ForceTracingGame(u32 a3) {
 }
 
 // 0x800EFE48
-s32 IsTimerCountdown(void) {  // lint:ok ChallengeTakeCountdownFlag is fn_80021DAC in the asm
+s32 IsTimerCountdown(void) {  // lint:ok ChallengeTakeCountdownFlag is ChallengeTakeCountdownFlag in the asm
     return ChallengeTakeCountdownFlag();
 }
 
@@ -3360,7 +3360,7 @@ void SetEntityMoveInNIS(void* a0, u32 /*0x06*/ a1) {
         if ((s32)a1 != 0) {
             CharacterSetMoveInNIS(ent, 1);
             u8* path = *(u8**)(ent + 0xA00);
-            if (lbl_805FB0E1 != 0) {
+            if (gNisFsmActive != 0) {
                 if (path != NULL && PathAtWaypoint((PathFollower*)path) != 0) {
                     EventSend(gEventMgr, ent, NULL, 0x33EE55C6u, 0, 0, 0, 0);
                     return;
@@ -3369,7 +3369,7 @@ void SetEntityMoveInNIS(void* a0, u32 /*0x06*/ a1) {
             }
         } else {
             CharacterSetMoveInNIS(ent, 0);
-            if (lbl_805FB0E1 != 0) {
+            if (gNisFsmActive != 0) {
                 EventSend(gEventMgr, ent, NULL, 0x4F9213C1u, 0, 0, 0, 0);
             }
         }
@@ -3467,7 +3467,7 @@ u32 /*0x06*/ CheckNoGameEventsActive(void) {
     u8* b = (u8*)World_FindEntityType16();
     if (Conversation_IsActiveOrPending() != 0 || Fader_IsDone() == 0 ||
         (a != NULL && *(u8*)(a + 0x54) != 0 && WorldGetPhase(gGame + 0xD5F0) != 6) ||
-        (b != NULL && *(u8*)(b + 0xA4) != 0) || lbl_805FB1A1 != 0) {
+        (b != NULL && *(u8*)(b + 0xA4) != 0) || gSpecialCameraSlerping != 0) {
         result = 0;
     }
     return result;
@@ -3634,7 +3634,7 @@ s32 CanDoFieldRepair(void) {
 
 // Save and journal wrappers.
 // 0x800F49AC
-void ShowQuestCompleteEvent(u32 a3) {  // lint:ok the callee is fn_8022DE8C in the asm
+void ShowQuestCompleteEvent(u32 a3) {  // lint:ok the callee is SaveQueueNotice in the asm
     SaveQueueNotice(gSaveSystem, 3, (s32)a3);
 }
 
@@ -3877,7 +3877,7 @@ void StartNISFSM(u32 a0) {
         fn_8018DEF4(gScreenSets);
         if (a0 != 0) {
             fn_800D816C(gGame + 0xD5F0, (s32)a0);
-            lbl_805FB0E1 = 1;
+            gNisFsmActive = 1;
             ConversationHideHUDInfo();
         }
         if (WorldGetPhase(gGame + 0xD5F0) == 2) {
@@ -4135,7 +4135,7 @@ u32 IsWiiSelectorActive(void) {
 }
 
 // 0x800F85F4
-void RemoveCharacterParticleEffect(u32 a3, u32 a4) {  // lint:ok the callee is fn_800598E8 in the asm
+void RemoveCharacterParticleEffect(u32 a3, u32 a4) {  // lint:ok the callee is CharacterRemoveParticleEffect in the asm
     CharacterRemoveParticleEffect((u8*)(uintptr_t)a3, a4 != 0);
 }
 
@@ -4355,27 +4355,27 @@ void PlayInjuredAnimation(void* a0) {
 }
 
 // 0x800F969C
-void AddJournalEntry(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is fn_8022E178 in the asm
+void AddJournalEntry(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is SaveAddJournalEntry in the asm
     SaveAddJournalEntry(gSaveSystem, (s32)a3, (s32)a4, (s32)a5, a6, 1);
 }
 
 // 0x800F96C4
-void AddJournalEntryNoPopup(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is fn_8022E178 in the asm
+void AddJournalEntryNoPopup(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is SaveAddJournalEntry in the asm
     SaveAddJournalEntry(gSaveSystem, (s32)a3, (s32)a4, (s32)a5, a6, 0);
 }
 
 // 0x800F96EC
-void UpdateJournalEntryCount(u32 a3, s32 a4, u32 a5) {  // lint:ok the callee is fn_8022E2A4 in the asm
+void UpdateJournalEntryCount(u32 a3, s32 a4, u32 a5) {  // lint:ok the callee is SaveUpdateJournalEntryCount in the asm
     SaveUpdateJournalEntryCount(gSaveSystem, (s32)a3, a4, a5 != 0);
 }
 
 // 0x800F971C
-void UpdateJournalEntryIcon(u32 a3, u32 a4) {  // lint:ok the callee is fn_8022E330 in the asm
+void UpdateJournalEntryIcon(u32 a3, u32 a4) {  // lint:ok the callee is SaveSetJournalEntryIcon in the asm
     SaveSetJournalEntryIcon(gSaveSystem, (s32)a3, (s32)a4);
 }
 
 // 0x800F9730
-void CompleteJournalEntryStep(u32 a3) {  // lint:ok the callee is fn_8022E354 in the asm
+void CompleteJournalEntryStep(u32 a3) {  // lint:ok the callee is SaveCompleteJournalEntryStep in the asm
     SaveCompleteJournalEntryStep(gSaveSystem, (s32)a3);
 }
 
@@ -4407,17 +4407,17 @@ s32 GetExperimentScienceType(void) {
 }
 
 // 0x800FA5E8
-u32 InitializeMerchantIngredients(s32 a3) {  // lint:ok the callee is fn_8022E440 in the asm
+u32 InitializeMerchantIngredients(s32 a3) {  // lint:ok the callee is SaveInitMerchantIngredients in the asm
     return SaveInitMerchantIngredients(gSaveSystem, a3);
 }
 
 // 0x800FA5F4
-void DoTradeWithMerchant(void) {  // lint:ok the callee is fn_8022E658 in the asm
+void DoTradeWithMerchant(void) {  // lint:ok the callee is SaveDoMerchantTrade in the asm
     SaveDoMerchantTrade(gSaveSystem);
 }
 
 // 0x800FA5FC
-void DebugSetPlayerRank(u32 a3) {  // lint:ok the callee is fn_8022E3E0 in the asm
+void DebugSetPlayerRank(u32 a3) {  // lint:ok the callee is SaveDebugSetRank in the asm
     SaveDebugSetRank(gSaveSystem, (s32)a3);
 }
 
@@ -4881,7 +4881,7 @@ void SetRenderObjectAttachPoint(u32 a3, u32 a4) {
 }
 
 // 0x80103958
-void SetRival(u32 a3, u32 a4, s32 a5) {  // lint:ok the callee is fn_800609E0 in the asm
+void SetRival(u32 a3, u32 a4, s32 a5) {  // lint:ok the callee is AiCharacterSetRival in the asm
     AiCharacterSetRival((u8*)(uintptr_t)a3, (s32)a4, a5 & 0xFF);
 }
 
@@ -4892,7 +4892,7 @@ void SetTimeoutFromProperty(u32 a3, u32 a4) {
 }
 
 // 0x80103970
-void SetTurningRate(u32 a3, f32 f1) {  // lint:ok the callee is fn_8005B648 in the asm
+void SetTurningRate(u32 a3, f32 f1) {  // lint:ok the callee is CharacterSetTurningRate in the asm
     CharacterSetTurningRate((u8*)(uintptr_t)a3, f1);
 }
 
@@ -4923,7 +4923,7 @@ void SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_801DFF
 
 // 0x80106AEC
 s32 GetInt(u32 a3) {
-    return fn_801DFF54(gGame + 0x5C8, (s32)a3);
+    return LevelVars_GetInt(gGame + 0x5C8, (s32)a3);
 }
 
 // 0x80106B00
@@ -4933,7 +4933,7 @@ void SetFloat(u32 a3, f32 f1) {
 
 // 0x80106B14
 f32 GetFloat(u32 a3) {
-    return fn_801DFF9C(gGame + 0x5C8, a3);
+    return LevelVars_GetFloat(gGame + 0x5C8, a3);
 }
 
 // 0x80106B28
@@ -5153,15 +5153,15 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
     case 9:
         return 1;
     case 50:
-        fn_8010A49C(msg + 4, (s32)type);  // r4 still holds the type in the asm
+        BattleRecord_CheckCrc(msg + 4, (s32)type);  // r4 still holds the type in the asm
         return 1;
     case 51:
-        fn_8010A49C(msg + 4, (s32)type);  // r4 still holds the type in the asm
+        BattleRecord_CheckCrc(msg + 4, (s32)type);  // r4 still holds the type in the asm
         if (gBattle != NULL) RngSeed(gBattle + 4, *(s32*)(msg + 4 + 0x2C));
         return 1;
     case 52: {
         u8* q = msg + 4;
-        fn_8010A49C(q, (s32)type);  // r4 still holds the type in the asm
+        BattleRecord_CheckCrc(q, (s32)type);  // r4 still holds the type in the asm
         if (gBattle != NULL) {
             u8* base = *(u8**)(gBattle + 0xA04);
             if (base != NULL) {
@@ -5176,7 +5176,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
     }
     case 53: {
         u8* q = msg + 4;
-        fn_8010A49C(q, (s32)type);  // r4 still holds the type in the asm
+        BattleRecord_CheckCrc(q, (s32)type);  // r4 still holds the type in the asm
         if (gBattle != NULL) {
             u8* o = *(u8**)(gBattle + 0xA58);
             if (o != NULL) (*(MsgFn*)(*(u8**)o + 0x14))(o, q);
@@ -5185,7 +5185,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
     }
     case 54:
         fn_801F57A4(1);
-        if (lbl_805FB378 != 0) {
+        if (gMatchupRequestPending != 0) {
             SetResponse(0x099E8EEDu);
             HideAlertBox();
         } else {
@@ -5194,7 +5194,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         }
         return 1;
     case 55:
-        lbl_805FB378 = 0;
+        gMatchupRequestPending = 0;
         SetResponse(0xAB6207C8u);
         HideAlertBox();
         fn_801F5814(1);
@@ -5222,7 +5222,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         EventPost(0x48, NULL);
         return 1;
     case 61:
-        (*(u32*)&lbl_805FB23C) = *(u32*)(msg + 4);
+        (*(u32*)&gMultiplayerLevel) = *(u32*)(msg + 4);
         return 1;
     case 62:
         fn_8013E41C(*(s32*)(msg + 4));
@@ -5338,7 +5338,7 @@ void StartLobbyCallback(void) {
 
 extern "C" {
 // 0x8010A28C
-// Sets the start-up flags and registers the eight hashed script names with fn_801F5270.
+// Sets the start-up flags and registers the eight hashed script names with Net_SetScriptIndices.
 void Network_RegisterScriptNames(void) {
     s32 t25;
     s32 t26;
@@ -5351,8 +5351,8 @@ void Network_RegisterScriptNames(void) {
 
     gFlag805FB948 = 1;
     lbl_805FBB38 = 0x524D3745;
-    fn_801F2EE4();
-    Movie_SetCurrentTarget((u8*)1);
+    Net_Init();
+    Net_SetCurrentTarget((u8*)1);
     t25 = fn_801DC9B0((u8*)0xF200EC1E);
     t26 = fn_801DC9B0((u8*)0x5D8630F8);
     t27 = fn_801DC9B0((u8*)0x2BFC9A28);
@@ -5361,7 +5361,7 @@ void Network_RegisterScriptNames(void) {
     t30 = fn_801DC9B0((u8*)0x3220DC3F);
     t31 = fn_801DC9B0((u8*)0x9C194337);
     t3 = fn_801DC9B0((u8*)0x8AECDF1F);
-    fn_801F5270(t3, t31, t30, t29, t28, t27, t26, t25);
+    Net_SetScriptIndices(t3, t31, t30, t29, t28, t27, t26, t25);
 }
 
 // 0x8010A634
@@ -5997,38 +5997,38 @@ void LockInput(s32 a3) {
 
 // Ingredient selection forwards.
 // 0x801124BC
-void EndIngredientsSelection(void) {  // lint:ok the callee is fn_80119C58 in the asm
+void EndIngredientsSelection(void) {  // lint:ok the callee is IngredientSelection_End in the asm
     IngredientSelection_End();
 }
 
 // 0x801124C0
-u32 GetSelectedKeyIngredient(void) {  // lint:ok the callee is fn_80119FFC in the asm
+u32 GetSelectedKeyIngredient(void) {  // lint:ok the callee is IngredientSelection_GetKeyIngredient in the asm
     return IngredientSelection_GetKeyIngredient();
 }
 
 // 0x801124C4
-u32 GetSelectedSecondaryIngredient(void) {  // lint:ok the callee is fn_8011A004 in the asm
+u32 GetSelectedSecondaryIngredient(void) {  // lint:ok the callee is IngredientSelection_GetSecondaryIngredient in the asm
     return IngredientSelection_GetSecondaryIngredient();
 }
 
 // 0x801124C8
-u32 GetSelectedPartForIngredients(void) {  // lint:ok the callee is fn_8011A00C in the asm
+u32 GetSelectedPartForIngredients(void) {  // lint:ok the callee is IngredientSelection_GetPart in the asm
     return IngredientSelection_GetPart();
 }
 
 // 0x801124CC
-u32 GetEnhancementDefectForIngredients(void) {  // lint:ok the callee is fn_8011A014 in the asm
+u32 GetEnhancementDefectForIngredients(void) {  // lint:ok the callee is IngredientSelection_GetEnhancementDefect in the asm
     return IngredientSelection_GetEnhancementDefect();
 }
 
 // Ingredient selection.
 // 0x801124D8
-void SetStoredTextForIngredientSelection(u32 a3) {  // lint:ok the callee is fn_8011A03C in the asm
+void SetStoredTextForIngredientSelection(u32 a3) {  // lint:ok the callee is IngredientSelection_SetStoredText in the asm
     IngredientSelection_SetStoredText((s32)a3);
 }
 
 // 0x801124DC
-u32 GetStoredTextForIngredientSelection(void) {  // lint:ok the callee is fn_8011A044 in the asm
+u32 GetStoredTextForIngredientSelection(void) {  // lint:ok the callee is IngredientSelection_GetStoredText in the asm
     return IngredientSelection_GetStoredText();
 }
 
@@ -6074,7 +6074,7 @@ void GotoCastleLocation(u32 /*0x4B*/ a0) {
 
 // 0x800F656C
 u32 IsCameraMoving(void) {
-    return (u32)*(u8*)((u8*)&lbl_805FB1A1);
+    return (u32)*(u8*)((u8*)&gSpecialCameraSlerping);
 }
 
 extern "C" {
@@ -6374,11 +6374,11 @@ typedef s32 (*FnObjS32)(u8* obj);
 extern "C" {
 u32      Crc32_Buffer(u8* data, s32 len);                     // CRC-32
 
-extern s32  lbl_805FB970;
+extern s32  gNetActive;
 
-extern s32  lbl_805FB974;
+extern s32  gNetEnabled;
 
-extern void* lbl_805FB964;
+extern void* gNetDriver;
 
 extern s32  lbl_805F9688;
 
@@ -6428,9 +6428,9 @@ extern const char gStrCreatedGameTrackerSema[];   // 0x80385FC0 ("CreatedGameTra
 
 extern const char gStrNetErrorManager[];   // 0x80385FD8 ("NetErrorManager")
 
-extern u8   lbl_804DD140[];         // 0x804DD140 (network manager block)
+extern u8   gEventQueueCodes[];         // 0x804DD140 (network manager block)
 
-extern u8   gMoviePacketRing[];         // 0x804EC590 (movie packet ring)
+extern u8   gNetReceiveRing[];         // 0x804EC590 (received packet ring)
 
 extern s32  lbl_805F97F8;           // 0x805F97F8
 
@@ -6444,9 +6444,9 @@ extern s32  lbl_805FB954;           // 0x805FB954
 
 extern s32  lbl_805FB958;           // 0x805FB958
 
-extern u8*  lbl_805FB95C;           // 0x805FB95C
+extern u8*  gNetCurrentPacket;           // 0x805FB95C
 
-extern void* gMovieCurrentTarget;          // 0x805FB968
+extern void* gNetCurrentTarget;          // 0x805FB968
 
 extern u32  lbl_805FB96C;           // 0x805FB96C
 
@@ -6460,9 +6460,9 @@ extern s32  lbl_805FB98C;           // 0x805FB98C
 
 extern s32  lbl_805FB990;           // 0x805FB990
 
-extern s32  lbl_805FB994;           // 0x805FB994
+extern s32  gNetThrottled;           // 0x805FB994
 
-extern s32  lbl_805FB9A8;           // 0x805FB9A8
+extern s32  gNetShutdownRequested;           // 0x805FB9A8
 
 extern s32  lbl_805FB9AC;           // 0x805FB9AC
 
@@ -6541,7 +6541,7 @@ extern "C" {
 f64     fn_8033E8EC(f64 x);                                                       // 0x8033E8EC
 }
 
-extern f32 lbl_805FB424;
+extern f32 gMatchupCleanupTimer;
 
 extern u8  lbl_805FEFEC[];
 
@@ -6723,7 +6723,7 @@ u32 fn_8010720C(u32 arg0) {
 
 // 0x8010A49C
 // Tests the record at p against kind (0x32..0x35) and, if it matches, runs Crc32_Buffer over it.
-s32 fn_8010A49C(u8* p, s32 kind) {
+s32 BattleRecord_CheckCrc(u8* p, s32 kind) {
     s32 match = 0;
     u32 want;
     s32 saved;
@@ -6893,7 +6893,7 @@ void fn_8013A4A0(s32 hi, s32 lo) {
 }
 
 // 0x80140B30
-extern "C" void Matchup_StartCleanupTimer(void) { lbl_805FB424 = *(f32*)lbl_805FEFEC; }
+extern "C" void Matchup_StartCleanupTimer(void) { gMatchupCleanupTimer = *(f32*)lbl_805FEFEC; }
 
 // 0x801DB194
 extern "C" void* fn_801DB194(u8* a3) {
@@ -6920,8 +6920,8 @@ s32 fn_801DFAE0(void) {
     s32 active = 0;
     u8* obj;
 
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0) {
-        obj = (u8*)lbl_805FB964;
+    if (gNetActive != 0 && gNetEnabled != 0) {
+        obj = (u8*)gNetDriver;
         if (obj != NULL && (*(FnObjS32*)(*(u8**)obj + 0x34))(obj) != 0) {
             active = 1;
         }
@@ -6935,8 +6935,8 @@ s32 fn_801DFAE0(void) {
 // 0x801F2EE4
 // Network manager reset: allocates the receive buffer and the movie player once, sets up the
 // semaphores and clears every queue counter.
-void fn_801F2EE4(void) {
-    u8* net = lbl_804DD140;
+void Net_Init(void) {
+    u8* net = gEventQueueCodes;
     u8* sema = net + 0x40;
     u8* base = net + 0x20000;
 
@@ -6945,12 +6945,12 @@ void fn_801F2EE4(void) {
         lbl_805FB9F8 = (u8*)MemAllocSmall(0x20000U);
     }
     lbl_805FB9E0[0] = 0;
-    if (lbl_805FB964 == NULL) {
+    if (gNetDriver == NULL) {
         void* player = MemAllocCounted(0xC4);
         if (player != NULL) {
             player = WiiDriver_Construct(player);
         }
-        lbl_805FB964 = player;
+        gNetDriver = player;
         (*(VFn*)(*(u8**)player + 0xC))(player);
     }
     ((void (*)(void*, const void*, s32))fn_801F5E3C)(base - 0x1B60, lbl_805F9828, 1);
@@ -6964,9 +6964,9 @@ void fn_801F2EE4(void) {
     lbl_805FB984 = 0;
     lbl_805FB988 = 0;
     lbl_805FB98C = 0;
-    lbl_805FB970 = 1;
+    gNetActive = 1;
     lbl_805FB990 = 0;
-    lbl_805FB95C = NULL;
+    gNetCurrentPacket = NULL;
     lbl_805F97F8 = 1;
     lbl_805F97FC = 1;
     ((void (*)(void*, const void*, s32))fn_801F5E3C)(sema + 0x3C4, gStrCreatedGameTrackerSema, 1);
@@ -7000,14 +7000,14 @@ void fn_801F2EE4(void) {
     u8* peer = net + 0x428;
     *(s32*)(peer + 0xC) = -1;
     *(s32*)(peer + 0x8) = -1;
-    *(s32*)(gMoviePacketRing + 0xC) = -1;
-    *(s32*)(gMoviePacketRing + 0x8) = -1;
-    lbl_805FB9A8 = 0;
-    if (lbl_805FB970 != 0) {
+    *(s32*)(gNetReceiveRing + 0xC) = -1;
+    *(s32*)(gNetReceiveRing + 0x8) = -1;
+    gNetShutdownRequested = 0;
+    if (gNetActive != 0) {
         if (gLockDepth == 0) {
             fn_801F5E4C(base - 0x1B60, 6);
         }
-        gMovieCurrentTarget = NULL;
+        gNetCurrentTarget = NULL;
         if (gLockDepth == 0) {
             fn_801F5E48(base - 0x1B60, 6);
         }
@@ -7034,7 +7034,7 @@ void fn_801F2EE4(void) {
     *(s32*)(ringA + 0xC) = 0;
     *(s32*)(ringA + 0x8) = 0;
     *(s32*)(ringA + 0x10) = 0;
-    lbl_805FB994 = 0;
+    gNetThrottled = 0;
     lbl_805FB9DC = 0;
     lbl_805FB9E4 = 0;
     lbl_805FB9E8 = (s32)gEventMgrTimeStep;
@@ -7046,7 +7046,7 @@ void fn_801F2EE4(void) {
 
 // Stores its eight arguments into eight consecutive cells.
 // 0x801F5270
-extern "C" void fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
+extern "C" void Net_SetScriptIndices(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10) {
     gEventFallbackScriptIndex = a3;
     lbl_805F9804 = a4;
     lbl_805F9808 = a5;

@@ -330,13 +330,13 @@ typedef struct SirActionTable {
 #define UI_ROOT_SIZE            0x98
 #define UI_ROOT_FONTS           3
 #define UI_FONT_SIZE            0xD0
-#define UI_FONT_KIND_0          0      // class of vtable 0x803821D0 (fn_80196E98), 0xC bytes
+#define UI_FONT_KIND_0          0      // class of vtable 0x803821D0 (UIReapFont_Create), 0xC bytes
 #define UI_FONT_KIND_1          1      // class of vtable 0x80382380 (UIRfFont_Init), 0x128 bytes
 #define UI_FONT_OBJ_SIZE_KIND0  0x0C
 #define UI_FONT_OBJ_SIZE_KIND1  0x128
 #define UI_FONT_PAGES           64     // page pointers at +0x24..+0x123
 #define UI_FONT_LIST_SIZE       0x0C   // slot 0xDB4 (gFontList)
-#define UI_DRAW_SIZE            0x408  // slot 0xDB8 (lbl_805FB658)
+#define UI_DRAW_SIZE            0x408  // slot 0xDB8 (gUiRenderModule)
 #define UI_PAD_SIZE             0x20   // slot 0xDBC (gUIPadState)
 
 // ---------------------------------------------------------------------------------------------
@@ -488,7 +488,7 @@ typedef struct LevelZoneRoots {
 } LevelZoneRoots;
 
 // A texture section of shared_texture.sir: a stream that starts with the tags "SG21" "WI00"
-// (fn_8016B5E0 compares them as two words) and holds one texture record (ChunkReader_ReadTexture ->
+// (CheckWiiFileVersion compares them as two words) and holds one texture record (ChunkReader_ReadTexture ->
 // TextureRecord_ReadFromStream): {s32 size, name, four bytes, padding to a multiple of four, u16 width, u16
 // height, pixel data}. Converts the two tags, the size, the width and the height in place; the
 // pixel data stays in GX layout. Nothing is changed when a check fails (SIR_ERR_TEXTURE).

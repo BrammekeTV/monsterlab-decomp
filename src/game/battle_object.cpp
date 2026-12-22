@@ -24,7 +24,7 @@ BOOL  BattleCommitAction(u8* battle, s32 side);         // 0x80211F98
 u32   BattleIsFinalRound(u8* b);                        // 0x80212BE4
 void  BattleAwardWin(u8* b);                            // 0x80213428
 u32   RngBelow(void* rng, u32 max);
-u32   fn_8022123C(u8* rng);                             // raw 32-bit random
+u32   Thunk_RngNext(u8* rng);                             // raw 32-bit random
 s32   PartActionStat1(void* p, u32 actionKey);          // 0x8021DE10
 void* ChoiceDestroy(void* c, s32 del);                  // 0x8020F394
 void  FighterStatsGetChoice(u8* dst, u8* src);                    // copy a choice (action, limb flag, limb)
@@ -416,7 +416,7 @@ void BattleSpeedRoll(u8* b) {
     }
     if (acted > 1) b[0xA50] = 1;
     if (roll[0] == roll[1]) {
-        u32 coin = fn_8022123C(b + 4) & 1;
+        u32 coin = Thunk_RngNext(b + 4) & 1;
         if (NetBattle_IsGuest() != 0) roll[1 - coin]++; else roll[coin]++;
     }
     *(u32*)(b + 0xA08) = roll[0] <= roll[1];

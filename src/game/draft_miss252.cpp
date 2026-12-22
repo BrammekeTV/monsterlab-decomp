@@ -30,7 +30,7 @@ extern "C" {
 // (looked up by hash) at +0x290/+0x294 and the id at +0x298, plays "wrestling_arm_extension" if
 // the model has an animation set, and initialises the motion state from the distance between
 // the two slots' x coordinates.
-void fn_800B7F8C(u8* self, s32 id, u32 hashA, u32 hashB) {
+void Wrestling_PlayArmExtension(u8* self, s32 id, u32 hashA, u32 hashB) {
     u8* pos = *(u8**)(self + 0x4);
     u8* model;
     u8* slots;

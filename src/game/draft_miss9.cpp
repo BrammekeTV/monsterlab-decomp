@@ -53,7 +53,7 @@ s32 fn_8019BC80(u8* arg0, u32 arg1) {
 
 // 0x80122E88
 // Maps a button id (0..16) to its input bit mask; other ids give 0.
-u32 fn_80122E88(u32 button) {
+u32 ButtonToMask(u32 button) {
     u32 mask = 0;
     switch (button) {
     case 1:  mask |= 0x40; break;

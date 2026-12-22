@@ -69,15 +69,15 @@ u8*  Rend_BuildScreenGrid(s32 a);                                        // 0x80
 
 void fn_80156CD8(void);                                         // 0x80156CD8 (empty)
 
-void fn_80156CDC(s32 idx, s32 flag, void* c, u32** out);          // 0x80156CDC
+void ScreenGrid_GetBuffers(s32 idx, s32 flag, void* c, u32** out);          // 0x80156CDC
 
 void fn_80156F3C(s32 idx);                                      // 0x80156F3C (empty)
 
 typedef s32 (*TrajectoryFn)(f32* in, f32* outPos, f32* outScale);
 
-u8* fn_8015ECA0(u8* a3);  // 0x8015ECA0
+u8* LightFog_GetCurrentParams(u8* a3);  // 0x8015ECA0
 
-extern u8 lbl_8040D500[];
+extern u8 gLightFogSettings[];
 
 u32  HslToColor(f32 x, f32 s, f32 v);  // 0x8014B1A8 (hue -> packed RGBA, x = hue fraction)
 
@@ -85,11 +85,11 @@ extern f32 gHueCycleChannelWeights[4];             // 0x80376840 (per-channel we
 
 void Mtx43RotateZ(u8* m, f32 angle);                              // 0x801451A0
 
-void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes lbl_8040D500)
+void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes gLightFogSettings)
 
 extern u8   gEffectHandlePool[];
 
-void   fn_801601DC(u8* p);                                                 // 0x801601DC
+void   LightFogSettings_Init(u8* p);                                                 // 0x801601DC
 
 void   fn_801608C8(u8* p);                                                 // 0x801608C8
 }
@@ -146,11 +146,11 @@ static s32 ResolveLocator(u8* obj, u8* ref, f32 loc[12]) {
 static void BlendSlot(u32 off, const f32* src, f32 t) {
     f32 mul[4];
     for (int i = 0; i < 4; i++) mul[i] = src[i] * t;
-    u8* rec = fn_8015ECA0(lbl_8040D500);
+    u8* rec = LightFog_GetCurrentParams(gLightFogSettings);
     f32 w = 1.0f - t;
     f32 res[4];
     for (int i = 0; i < 4; i++) res[i] = *(f32*)(rec + off + i * 4) * w + mul[i];
-    rec = fn_8015ECA0(lbl_8040D500);
+    rec = LightFog_GetCurrentParams(gLightFogSettings);
     for (int i = 0; i < 4; i++) *(f32*)(rec + off + i * 4) = res[i];
 }
 
@@ -359,7 +359,7 @@ void FrameFx_ApplySlot(u32 kind, u8* p) {
 
 // 0x80162840
 // Initialises a record: 64 entries (stride 0xD8 from +0xC0) with {j|0x40, j+1, 0} at +0/+8/+0x10,
-// plus the tail fields, then runs fn_801601DC / fn_801608C8 on the two global tables.
+// plus the tail fields, then runs LightFogSettings_Init / fn_801608C8 on the two global tables.
 void FrameFx_InitRecords(u8* arg0) {
     for (s32 j = 0; j < 0x40; j++) {
         u8* e = arg0 + 0xC0 + j * 0xD8;
@@ -378,7 +378,7 @@ void FrameFx_InitRecords(u8* arg0) {
     *(s32*)(arg0 + 0x3608) = 0;
     *(s32*)(arg0 + 0x360C) = 0;
     *(s32*)(arg0 + 0x3610) = 0;
-    fn_801601DC(lbl_8040D500);
+    LightFogSettings_Init(gLightFogSettings);
     fn_801608C8(gEffectHandlePool);
 }
 
@@ -446,7 +446,7 @@ void FrameFx_InitSlots(void) {
         e += 0x6C0;
     }
     FrameFx_StepRingCursors(gEffectHandlePool);
-    fn_801604F4(lbl_8040D500);
+    fn_801604F4(gLightFogSettings);
 }
 
 // 0x80162D70
@@ -494,7 +494,7 @@ void FrameFx_Flash_Apply(u8* arg0, u8* arg1) {
         u8* slot = arg0 + idx * 4;
         u32 color = 0xFFFFFFu | ((u32)(s32)(255.0f * a) << 24);
         s32 i;
-        fn_80156CDC(idx, *(s32*)(slot + 0x3608) == 0, NULL, &buf);
+        ScreenGrid_GetBuffers(idx, *(s32*)(slot + 0x3608) == 0, NULL, &buf);
         for (i = 0; i < 0x24 * 16; i++) {
             buf[i] = color;
         }
@@ -870,30 +870,30 @@ void FrameFx_ColorOverride_Apply(void* fx, u8* p) {
     if (*(f32*)(p + 0x20) > 0.0f) {
         static const f32 kQuarter3 = 0.75f;
         f32 c75[4] = {kQuarter3, kQuarter3, kQuarter3, kQuarter3};
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x04) = 1.35f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x08) = 0.0f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x0C) = 1.0f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x10) = 1.0f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x14) = 0.1f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x18) = 0.0f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x1C) = 0.01f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x20) = 1.0f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x24) = 0.75f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x28) = 0.0f;
-        *(f32*)(fn_8015ECA0(lbl_8040D500) + 0x2C) = 0.0f;
-        u8* r = fn_8015ECA0(lbl_8040D500);
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x04) = 1.35f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x08) = 0.0f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x0C) = 1.0f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x10) = 1.0f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x14) = 0.1f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x18) = 0.0f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x1C) = 0.01f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x20) = 1.0f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x24) = 0.75f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x28) = 0.0f;
+        *(f32*)(LightFog_GetCurrentParams(gLightFogSettings) + 0x2C) = 0.0f;
+        u8* r = LightFog_GetCurrentParams(gLightFogSettings);
         for (int i = 0; i < 4; i++) *(f32*)(r + 0x30 + i * 4) = *(f32*)(p + 0x10 + i * 4);
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         for (int i = 0; i < 4; i++) *(f32*)(r + 0x40 + i * 4) = *(f32*)(p + i * 4);
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         for (int i = 0; i < 4; i++) *(f32*)(r + 0x50 + i * 4) = *(f32*)(p + i * 4);
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         for (int i = 0; i < 4; i++) *(f32*)(r + 0x60 + i * 4) = c75[i];
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         for (int i = 0; i < 4; i++) *(f32*)(r + 0x70 + i * 4) = c75[i];
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         for (int i = 0; i < 4; i++) *(f32*)(r + 0x80 + i * 4) = c75[i];
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         for (int i = 0; i < 4; i++) *(f32*)(r + 0x90 + i * 4) = 0.0f;
     }
 }
@@ -1006,17 +1006,17 @@ void FrameFx_HueCycle_Apply(void* fx, u8* p) {
             + (w3 * c[3] + (w2 * c[2] + (w0 * c[0] + w1 * c[1])));
     f32 inv = 1.0f / sum;
 
-    u8* r = fn_8015ECA0(lbl_8040D500);
+    u8* r = LightFog_GetCurrentParams(gLightFogSettings);
     *(f32*)(r + 0x60) = a[0] * inv;
     *(f32*)(r + 0x64) = a[1] * inv;
     *(f32*)(r + 0x68) = a[2] * inv;
     *(f32*)(r + 0x6C) = a[3] * inv;
-    r = fn_8015ECA0(lbl_8040D500);
+    r = LightFog_GetCurrentParams(gLightFogSettings);
     *(f32*)(r + 0x70) = b[0] * inv;
     *(f32*)(r + 0x74) = b[1] * inv;
     *(f32*)(r + 0x78) = b[2] * inv;
     *(f32*)(r + 0x7C) = b[3] * inv;
-    r = fn_8015ECA0(lbl_8040D500);
+    r = LightFog_GetCurrentParams(gLightFogSettings);
     *(f32*)(r + 0x80) = c[0] * inv;
     *(f32*)(r + 0x84) = c[1] * inv;
     *(f32*)(r + 0x88) = c[2] * inv;
@@ -1086,12 +1086,12 @@ void FrameFx_ColorTint_Apply(void* fx, u8* p) {
             f32 add2 = *(f32*)(p + 0x8) * k;
             f32 add3 = *(f32*)(p + 0xC) * k;
             f32 keep = 1.0f - k;
-            u8* r = fn_8015ECA0(lbl_8040D500);
+            u8* r = LightFog_GetCurrentParams(gLightFogSettings);
             f32 v0 = *(f32*)(r + off + 0x0) * keep;
             f32 v1 = *(f32*)(r + off + 0x4) * keep;
             f32 v2 = *(f32*)(r + off + 0x8) * keep;
             f32 v3 = *(f32*)(r + off + 0xC) * keep;
-            r = fn_8015ECA0(lbl_8040D500);
+            r = LightFog_GetCurrentParams(gLightFogSettings);
             *(f32*)(r + off + 0x0) = v0 + add0;
             *(f32*)(r + off + 0x4) = v1 + add1;
             *(f32*)(r + off + 0x8) = v2 + add2;
@@ -1151,7 +1151,7 @@ void FrameFx_Vignette_Apply(u8* mgr, u8* p) {
     u8* slot = mgr + idx * 4;
     u32* col = NULL;
     u8* verts = NULL;
-    fn_80156CDC(idx, *(s32*)(slot + 0x3608) == 0, &verts, &col);
+    ScreenGrid_GetBuffers(idx, *(s32*)(slot + 0x3608) == 0, &verts, &col);
 
     f32 a = 255.0f * *(f32*)(p + 0x8);
     f32 scale = a / (*(f32*)(p + 0x4) - *(f32*)(p + 0x0));
@@ -1248,7 +1248,7 @@ void FrameFx_Tint_Apply(u8* mgr, u8* p) {
     u8* slot = mgr + idx * 4;
     u32* col = NULL;
     u8* verts = NULL;
-    fn_80156CDC(idx, *(s32*)(slot + 0x3608) == 0, &verts, &col);
+    ScreenGrid_GetBuffers(idx, *(s32*)(slot + 0x3608) == 0, &verts, &col);
     ApplyMtx(m, verts);
     for (s32 i = 0; i < 0x240; i++) col[i] = color;
     fn_80156F3C(idx);
@@ -1450,7 +1450,7 @@ extern "C" {
 // 0x801601DC
 // Initialises a camera/light record: copies the 10 floats at +0x78 to +0x118, the bytes at +0/+1 and 29
 // floats at +4..+0x74 to +0xA0/+0xA1/+0xA4.., and sets the default state fields.
-void fn_801601DC(u8* p) {
+void LightFogSettings_Init(u8* p) {
     LightFogParams_Init(p);
     for (s32 i = 0; i < 10; i++) {
         *(f32*)(p + 0x118 + i * 4) = *(f32*)(p + 0x78 + i * 4);

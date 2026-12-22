@@ -41,7 +41,7 @@ extern u8 gGXCopyFilter;             // 0x805F9212 (copy filter value)
 
 extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+extern void* gUiRenderModule;          // 0x805FB658 (global render object)
 
 void* UIAssetMgr_GetTexture(void* obj, char* name, u32 arg);                  // 0x8019AF88
 
@@ -263,7 +263,7 @@ u8* UIImage_Create(s32 x, s32 y, u32 color) {
     *(f32*)(o + 0x194) = 1.0f;
     *(f32*)(o + 0x198) = 1.0f;
     *(f32*)(o + 0x19C) = 1.0f;
-    u8* m = UIRenderModule_TopColor((u8*)lbl_805FB658);
+    u8* m = UIRenderModule_TopColor((u8*)gUiRenderModule);
     if (m != NULL) {
         *(f32*)(o + 0x270) = *(f32*)(o + 0x80) * *(f32*)(m + 0x0);
         *(f32*)(o + 0x274) = *(f32*)(o + 0x84) * *(f32*)(m + 0x4);
@@ -307,7 +307,7 @@ s32 UIImage_LoadAsset(u8* arg0, char* name, u32 arg) {
         *(f32*)(arg0 + 0x14C) = (f32)(s32)*(u16*)(*entry + 0x6);
     }
 
-    u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
+    u8* tint = UIRenderModule_TopColor((u8*)gUiRenderModule);
     if (tint != NULL) {
         *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x80) * *(f32*)(tint + 0x0);
         *(f32*)(arg0 + 0x274) = *(f32*)(arg0 + 0x84) * *(f32*)(tint + 0x4);
@@ -360,7 +360,7 @@ extern "C" {
 s32 UIImage_Update(u8* p, f32 dt) {
     UIElement_Update(p, dt);
     if ((*(u32*)(p + 0x64) & 0x20) != 0) {
-        u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
+        u8* tint = UIRenderModule_TopColor((u8*)gUiRenderModule);
         if (tint != NULL) {
             f32 r = *(f32*)(p + 0x80) * *(f32*)(tint + 0x0);
             f32 g = *(f32*)(p + 0x84) * *(f32*)(tint + 0x4);
@@ -395,7 +395,7 @@ s32 UIImage_Update(u8* p, f32 dt) {
         (*(UIVirtFn*)(*(u8**)(p + 0x138) + 0x30))(p, 0x20);
     }
     if ((*(u32*)(p + 0x64) & 0x10) != 0) {
-        u8* m = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
+        u8* m = UIRenderModule_TopMatrix((u8*)gUiRenderModule);
         if (m != NULL) {
             ComposeMatrix(m, p, p + 0x240);
         } else {
@@ -418,13 +418,13 @@ s32 UIImage_Draw(u8* arg0) {
     GXWGFifo._u32 = 0;
     UIElement_ApplyBlendMode(arg0);
     if (*(s32*)(arg0 + 0x144) != 0) {
-        UIRenderModule_DrawQuad(lbl_805FB658, *(void**)(arg0 + 0x144), arg0 + 0x240, arg0 + 0x1E0);
+        UIRenderModule_DrawQuad(gUiRenderModule, *(void**)(arg0 + 0x144), arg0 + 0x240, arg0 + 0x1E0);
     } else {
         u8** rec = *(u8***)(arg0 + 0x140);
         if (rec != NULL) {
-            UIRenderModule_DrawQuad(lbl_805FB658, *rec, arg0 + 0x240, arg0 + 0x1E0);
+            UIRenderModule_DrawQuad(gUiRenderModule, *rec, arg0 + 0x240, arg0 + 0x1E0);
         } else {
-            UIRenderModule_DrawQuad(lbl_805FB658, NULL, arg0 + 0x240, arg0 + 0x1E0);
+            UIRenderModule_DrawQuad(gUiRenderModule, NULL, arg0 + 0x240, arg0 + 0x1E0);
         }
     }
     gGXShadowFlags |= 8;
@@ -469,7 +469,7 @@ s32 UIImage_SetRect(u8* obj, f32* box) {
     *(f32*)(obj + 0x194) = z;
     *(f32*)(obj + 0x198) = w;
     *(f32*)(obj + 0x19c) = z;
-    f32* tint = (f32*)UIRenderModule_TopColor((u8*)lbl_805FB658);
+    f32* tint = (f32*)UIRenderModule_TopColor((u8*)gUiRenderModule);
     if (tint != NULL) {
         *(f32*)(obj + 0x270) = *(f32*)(obj + 0x80) * tint[0];
         *(f32*)(obj + 0x274) = *(f32*)(obj + 0x84) * tint[1];

@@ -1637,9 +1637,9 @@ static const u32 kHashMat9    = 0x1A811CBEu;
 static const u32 kHashDefault = 0xDC1BFEC5u;  // "default"
 
 extern "C" {
-void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
+void  SgAnimData_Destroy(u8* p);                                      // 0x8016A2B8
 
-void  fn_8017493C(void* p);                                    // 0x8017493C
+void  SgAnimPlayer_Destroy(void* p);                                    // 0x8017493C
 
 void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
 
@@ -1651,7 +1651,7 @@ extern u8* gSgMem;     // 0x805FB608 (heap-like object, free function at +4)
 typedef void (*HeapFreeFn)(void* p, void* heap);
 
 extern "C" {
-// Releases a counted sub-object at +0x14 of o (calls fn_8016A2B8 when its count at +0x10 reaches
+// Releases a counted sub-object at +0x14 of o (calls SgAnimData_Destroy when its count at +0x10 reaches
 // zero), clears o+0 and frees o through the heap object.
 static void ReleaseHeapObject(u8* o) {
     u8* sub = *(u8**)(o + 0x14);
@@ -1659,7 +1659,7 @@ static void ReleaseHeapObject(u8* o) {
         s32 n = *(s32*)(sub + 0x10) - 1;
         *(s32*)(sub + 0x10) = n;
         if (n == 0) {
-            fn_8016A2B8(sub);
+            SgAnimData_Destroy(sub);
         }
         *(u8**)(o + 0x14) = NULL;
     }
@@ -1787,7 +1787,7 @@ u8* fn_8018A41C(u8* arg0, s32 arg1) {
         u8* slot = arg0;
         for (s32 i = 0; i < 3; i++, slot += 0x24) {
             if (*(u8**)(slot + 0x8) != NULL) {
-                fn_8017493C(*(u8**)(slot + 0x8));
+                SgAnimPlayer_Destroy(*(u8**)(slot + 0x8));
                 *(u8**)(slot + 0x8) = NULL;
                 u8* o = *(u8**)(slot + 0x1C);
                 ReleaseHeapObject(o);
@@ -1834,13 +1834,13 @@ void  NodePoolHolder_Release(void* obj);                                 // 0x80
 
 void  ParticleEffectMgr_FreePools(u8* p);                                     // 0x801C7874
 
-void  fn_801E7574(u8* pool);                                  // 0x801E7574
+void  TaskTable_Shutdown(u8* pool);                                  // 0x801E7574
 
 extern u8   gGame[];                // 0x803B53A0
 
 extern void* lbl_805FB6D0;          // 0x805FB6D0
 
-extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (effect pool)
+extern u8*  gTaskTable;           // 0x805FB8D8 (effect pool)
 }
 
 typedef void (*VFn)(u8*);
@@ -1855,10 +1855,10 @@ extern "C" {
 // per-slot records, the manager objects and the three big buffers, then clears the state flags.
 void GameSession_Shutdown(void* p) {
     u8* a = (u8*)p;
-    if (lbl_805FB8D8 != NULL) {
-        fn_801E7574(lbl_805FB8D8);
-        BufferFree(lbl_805FB8D8);
-        lbl_805FB8D8 = NULL;
+    if (gTaskTable != NULL) {
+        TaskTable_Shutdown(gTaskTable);
+        BufferFree(gTaskTable);
+        gTaskTable = NULL;
     }
     *(s32*)(a + 0x50) = 0;
     while (!(*(s32*)(a + 0x5C) < 0 || *(s32*)(a + 0x60) < 0)) {

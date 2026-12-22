@@ -30,7 +30,7 @@ char*   Path_GetFileName(char* s);                                   // 0x801D8A
 
 extern "C++" void* gScreenSets;                                       // 0x805FB654
 extern f32   lbl_805FF930;                                      // float constant
-extern void* lbl_805FB658;                                      // global object pointer
+extern void* gUiRenderModule;                                      // global object pointer
 extern u8    lbl_80382778[];                                    // vtable (second, +0x138)
 extern const char gUIStrTextureIndexOutOfRange[];                               // string (index out of range)
 extern const char gUIStrSoundIndexOutOfRange[];                               // string (index out of range)
@@ -170,16 +170,16 @@ s32 UIElement_UpdateCallback(void* obj, f32* t) {
     }
     u8* o = (u8*)obj;
     s32 r = (*(VFnF32Ret*)(*(u8**)(o + 0x138) + 0x18))(obj, v);
-    UIRenderModule_PushMatrix(lbl_805FB658, o + 0xF0, v);
-    UIRenderModule_PushColor((u8*)lbl_805FB658, (const f32*)(o + 0x80));
+    UIRenderModule_PushMatrix(gUiRenderModule, o + 0xF0, v);
+    UIRenderModule_PushColor((u8*)gUiRenderModule, (const f32*)(o + 0x80));
     return r;
 }
 
 // 0x80199DA4
 // Runs UIRenderModule_PopMatrix and UIRenderModule_PopColor on the global object. Returns 0.
 s32 UIElement_UpdatePostCallback(void) {
-    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
-    UIRenderModule_PopColor((u8*)lbl_805FB658);
+    UIRenderModule_PopMatrix((u8*)gUiRenderModule);
+    UIRenderModule_PopColor((u8*)gUiRenderModule);
     return 0;
 }
 

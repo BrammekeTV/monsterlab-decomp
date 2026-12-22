@@ -31,19 +31,19 @@ s32    Zone_IndexFromId(s32 zone);                                // 0x801D3A60
 void   Camera_RestoreSavedAspect(void);                                    // 0x801D6780
 void   Fog_ApplyRecord(u8* cam);                                 // 0x801D7F18
 void   HardwareLights_Reset(void* zoneObj);                           // 0x801DAAFC
-void   fn_801DAFEC(void* obj, f32* e, f32* d, f32* c);      // 0x801DAFEC
-void   fn_801DB0A0(void* obj, s32 a, s32 b);                 // 0x801DB0A0
+void   RenderObjectWorld_SubmitLight(void* obj, f32* e, f32* d, f32* c);      // 0x801DAFEC
+void   RenderObjectWorld_Draw(void* obj, s32 a, s32 b);                 // 0x801DB0A0
 
 extern u8   gWorldState[];       // 0x803E6D00
 extern u8*  gBattle;             // 0x805FBBB8
 extern u8   gScriptCtx[];      // 0x803C4298 (level info block)
 extern u8   gZoneLightTable[];      // 0x803E9FC8 (accumulated light/shadow data)
-extern u8   lbl_80412B20[];      // 0x80412B20
+extern u8   gSgDrawQueue[];      // 0x80412B20
 extern u8   gCamera[];      // 0x8047C640 (camera)
 extern u8   lbl_805F9000;        // 0x805F9000
 extern u8   gGXCopyFilter;        // 0x805F9212 (copy filter value)
 extern f32  lbl_805FB320;        // 0x805FB320
-extern u32  lbl_805FB324;        // 0x805FB324
+extern u32  gZoneLightCount;        // 0x805FB324
 extern u8   lbl_805FB328;        // 0x805FB328
 extern u8   gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
 extern "C" u8*  gMainView;        // 0x805FB75C (main view)
@@ -137,8 +137,8 @@ static void DrawZoneObj(void* obj) {
     e[0] = *(f32*)(gZoneLightTable + 0xE0);
     e[1] = *(f32*)(gZoneLightTable + 0xE4);
     e[2] = *(f32*)(gZoneLightTable + 0xE8);
-    fn_801DAFEC(obj, e, d, c);
-    fn_801DB0A0(obj, 0, 0);
+    RenderObjectWorld_SubmitLight(obj, e, d, c);
+    RenderObjectWorld_Draw(obj, 0, 0);
 }
 
 extern "C" {
@@ -165,7 +165,7 @@ void fn_80133E60(u8* arg0) {
     if (lbl_805FB328 != 0) return;
 
     Camera_RestoreSavedAspect();
-    lbl_805FB324 = 0;
+    gZoneLightCount = 0;
     lbl_805FB320 = 0.0f;
     // Find the first zone for which ZoneLightAppend reports 0 (it fills the gZoneLightTable tables).
     for (s32 i = 0; i <= *(s32*)(*(u8**)gWorldState + 0x4); i++) {
@@ -190,7 +190,7 @@ void fn_80133E60(u8* arg0) {
     u8* tbl84 = *(u8**)(gZoneLightTable + 0x84);
     u8* tbl9C = *(u8**)(gZoneLightTable + 0x9C);
     f32 total = lbl_805FB320;
-    u32 count = lbl_805FB324;
+    u32 count = gZoneLightCount;
     for (u32 i = 0; i < count; i++) {
         f32 w;
         if (total > -0.0001f && total < 0.0001f) {
@@ -241,7 +241,7 @@ void fn_80133E60(u8* arg0) {
     *(f32*)(gCamera + 0x68) = sumC;
     Fog_ApplyRecord(gCamera);
     View_PushCamera(gMainView);
-    SgDrawQueue_Init(lbl_80412B20);
+    SgDrawQueue_Init(gSgDrawQueue);
 
     // The zone's own object.
     DrawZoneObj(((void**)*(u8**)(*(u8**)arg0 + 0x1B0))[0]);
@@ -313,8 +313,8 @@ void fn_80133E60(u8* arg0) {
         if (tmp != NULL) BufferFree(tmp);
     }
 
-    SgDrawQueue_Flush(lbl_80412B20);
-    SgDrawQueue_Free(lbl_80412B20);
+    SgDrawQueue_Flush(gSgDrawQueue);
+    SgDrawQueue_Free(gSgDrawQueue);
 
     u32 charHash = *(u32*)(*(u8**)(*(u8**)(*(u8**)arg0 + 0x8) + 0x9C) + 0x8);
     if (charHash != kHashCompositeCharacter) {

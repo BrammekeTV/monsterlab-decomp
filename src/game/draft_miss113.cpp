@@ -67,10 +67,10 @@ void AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                         // 0x80
 void SirLoader_Update(u8* obj, s32 a, f32 t);                         // 0x801E5C3C
 
 void PlayTimeStopwatch_Update(void);                                          // 0x801F0564
-void Movie_PumpPackets(void);                                          // 0x801F357C
-void fn_801F3BB8(void);                                          // 0x801F3BB8
-void Movie_FlushPackets(void);                                          // 0x801F401C
-s32 fn_801F525C(void);                                           // 0x801F525C
+void Net_PumpPackets(void);                                          // 0x801F357C
+void Net_SubmitCurrentPacket(void);                                          // 0x801F3BB8
+void Net_FlushPackets(void);                                          // 0x801F401C
+s32 Net_HasCurrentPacket(void);                                           // 0x801F525C
 void ReadFileOrReportDisc(const char* s);                                 // 0x80204978
 void Save_ReportError(s32 code, const u8* msg);                       // 0x80206B6C
 void AudioUpdate(u8* p, f32 a, f32 b);                           // 0x8020B5E8
@@ -381,11 +381,11 @@ void Game_FrameUpdate(void) {
         ScriptCtx_ClearResumeRequest(gScriptCtx);
     }
     Game_UpdateMode();
-    if (fn_801F525C() == 0) Movie_PumpPackets();
+    if (Net_HasCurrentPacket() == 0) Net_PumpPackets();
     UIEngine_Update((u8*)gScreenSets, gFrameTime);
     UiUpdate(gFrameTime);
-    fn_801F3BB8();
-    Movie_FlushPackets();
+    Net_SubmitCurrentPacket();
+    Net_FlushPackets();
     fn_801B9CA8((u8*)gEventMgr);
     if (gViewportCount != 0) {
         if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) Rend_NextDisplayList();

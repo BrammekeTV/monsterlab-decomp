@@ -30,11 +30,11 @@ extern u8   gWorldState[];                                      // 0x803E6D00
 extern u8   gMusicNameBuffer[];                                     // 0x80559CF8 (music name buffer)
 extern u8   gSoundVoiceRecords[];                                     // 0x80559D78 (0x28-byte audio voice records)
 extern s32  gAudioIdentityTable[];                                     // 0x8055C578 (voice order table, 256 entries)
-extern f32  lbl_805F9970;                                       // 0x805F9970
-extern f32  lbl_805F9974;                                       // 0x805F9974
+extern f32  gMusicFadeDuration;                                       // 0x805F9970
+extern f32  gMusicFadeTimeLeft;                                       // 0x805F9974
 extern f32  gMusicLevelClamped;                                       // 0x805F9978
-extern f32  lbl_805F997C;                                       // 0x805F997C
-extern s32  lbl_805FB6B8;                                       // 0x805FB6B8
+extern f32  gMusicFadeStartLevel;                                       // 0x805F997C
+extern s32  gInvalidEntityHandle;                                       // 0x805FB6B8
 extern u8   lbl_805FBBA8;                                       // 0x805FBBA8
 extern u8   lbl_805FBBB1;                                       // 0x805FBBB1
 extern u8   gMusicLoaded;                                       // 0x805FBBB3 (music enabled flag)
@@ -66,7 +66,7 @@ static inline void VoiceClear(u8* v) {
         *(s32*)(v + 0x14) = -1;
     }
     *(s32*)(v + 0x0) = 0;
-    *(s32*)(v + 0x4) = lbl_805FB6B8;
+    *(s32*)(v + 0x4) = gInvalidEntityHandle;
     *(f32*)(v + 0x8) = 0.0f;
     *(f32*)(v + 0xC) = 0.0f;
     *(f32*)(v + 0x10) = 0.0f;
@@ -98,16 +98,16 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
         u8* o = fn_80208CE8();
         (*(void (**)(u8*))(o + 0x8))(o);
     }
-    if (lbl_805F9974 >= 0.0f) {
-        f32 t = lbl_805F9974 - farg1;
-        lbl_805F9974 = t;
+    if (gMusicFadeTimeLeft >= 0.0f) {
+        f32 t = gMusicFadeTimeLeft - farg1;
+        gMusicFadeTimeLeft = t;
         if (t >= 0.0f) {
-            gMusicLevelClamped = Clamp01(lbl_805F997C * (t / lbl_805F9970));
+            gMusicLevelClamped = Clamp01(gMusicFadeStartLevel * (t / gMusicFadeDuration));
             Audio_SetMasterVolumeClamped(gAudio, gMusicLevelClamped);
         } else {
             gMusicLoaded = 0;
             Music_StartByName((const char*)gMusicNameBuffer, lbl_805FBBA8);
-            gMusicLevelClamped = Clamp01(lbl_805F997C);
+            gMusicLevelClamped = Clamp01(gMusicFadeStartLevel);
             Audio_SetMasterVolumeClamped(gAudio, gMusicLevelClamped);
         }
     }

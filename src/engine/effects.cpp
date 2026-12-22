@@ -567,7 +567,7 @@ void  FrameFx_StepSlot(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  //
 
 void  WaterFx_StepHeightField(u8* p);                                      // 0x80161464
 
-extern u8  lbl_8040D500[];   // 0x8040D500
+extern u8  gLightFogSettings[];   // 0x8040D500
 
 extern f32 lbl_805FF2C4;     // 0x805FF2C4 (1.0f)
 
@@ -627,7 +627,7 @@ void EffectManager_Update(u8* arg0, f32 dt) {
     } else {
         *(f32*)(arg0 + 0x40C0) = lbl_805FF2C8;
     }
-    ColorRampFade_Update(lbl_8040D500, dt);
+    ColorRampFade_Update(gLightFogSettings, dt);
 }
 
 // 0x801C7B20
@@ -754,7 +754,7 @@ void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                   // 0x
 
 void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
 
-void   fn_801EBDF0(u8* list, u8* node);                        // 0x801EBDF0
+void   ListMoveNodeToTail(u8* list, u8* node);                        // 0x801EBDF0
 }
 
 extern "C" void EffectItem_Detach(u8*, u8*);
@@ -873,7 +873,7 @@ extern "C" {
 // 0x801C9178
 // Removes a node from a list. obj holds a count at +0, a table of list pointers at +0xC and
 // a parallel slot table at +8. If list is found in the table, its slot is cleared and every
-// node of list is removed via fn_801EBDF0 (walking the next pointer at node+4).
+// node of list is removed via ListMoveNodeToTail (walking the next pointer at node+4).
 void fn_801C9178(u8* obj, u8* list) {
     s32 count = *(s32*)(obj + 0x0);
     s32 found = -1;
@@ -896,7 +896,7 @@ void fn_801C9178(u8* obj, u8* list) {
             if (nextNode != NULL) {
                 nextCur = nextNode + 8;
             }
-            fn_801EBDF0(list, cur);
+            ListMoveNodeToTail(list, cur);
             cur = nextCur;
         }
     }

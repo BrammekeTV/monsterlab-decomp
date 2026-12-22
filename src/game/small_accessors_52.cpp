@@ -19,23 +19,23 @@ extern "C" void BufferFree(void*);
 extern "C" u32 RngNext(void*);
 
 // 0x80106884
-extern "C" void fn_80106884(void) {
+extern "C" void Thunk_RegisterGameScriptSigs(void) {
     RegisterGameScriptSigs();
 }
 
 // Shims.
 // 0x80142E90
-extern "C" void fn_80142E90(void) {
+extern "C" void Thunk_SysInit(void) {
     SysInit();
 }
 
 // 0x80142ED0
-extern "C" void fn_80142ED0(u8* a3, s32 a4) {
+extern "C" void FlushDataCache(u8* a3, s32 a4) {
     DCFlushRange(a3, (u32)a4);
 }
 
 // 0x80146A74
-extern "C" void fn_80146A74(void) {  // lint:ok callers ignore the result of DVDInit
+extern "C" void Thunk_DVDInit(void) {  // lint:ok callers ignore the result of DVDInit
     DVDInit();
 }
 
@@ -76,6 +76,6 @@ extern "C" void fn_80204474(u8* a3) {
 }
 
 // 0x8022123C
-extern "C" u32 fn_8022123C(u8* a3) {
+extern "C" u32 Thunk_RngNext(u8* a3) {
     return RngNext(a3);
 }

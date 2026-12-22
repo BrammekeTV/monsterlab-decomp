@@ -67,13 +67,13 @@ extern const char gStrNotFound[];          // 0x80354800 ("Not found")
 extern const char gStrNotFoundUpper[];          // 0x8035480C ("NOT FOUND")
 extern const char gLightningEffectName[];          // 0x8036045C
 extern const char gEmptyString[];          // 0x805F8200 (empty string)
-extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
-extern s32  lbl_805FB034;                  // 0x805FB034
-extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
+extern u8*  gOperatingTable;                  // 0x805FAF78 (operating table / lightning manager)
+extern s32  gCombatPartZonesRequested;                  // 0x805FB034
+extern s32  gCombatPartZonesExpected;                  // 0x805FB038 (number of combat part zones)
 extern u32  gLightningHashCache;                  // 0x805FB1EC (cached string hash)
 extern u8   gLightningHashCached;                  // 0x805FB1F0 (hash cached flag)
 extern u8   gDefaultNodeRef[];                // 0x805FB710 (default id record)
-extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (handle table)
+extern u8*  gTaskTable;                  // 0x805FB8D8 (handle table)
 extern u8*  gSaveSystem;                  // 0x805FBBE0 (save block pointer)
 extern f32  lbl_80600028;                  // 0x80600028 (0.0)
 extern f32  lbl_8060002C;                  // 0x8060002C (0.0001)

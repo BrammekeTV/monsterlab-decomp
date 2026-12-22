@@ -8,9 +8,9 @@ extern "C" {
 void GX_SendFogRange(void);                 // 0x80151264: re-sends the fog registers
 void Image_AllocData(u8* p, s32 a);         // 0x8015A5A4: derives sizes of an image header and allocates its data
 
-extern f32 lbl_80401030[6];             // 0x80401030: projection as GX takes it (6 values)
-extern f32 lbl_805F9220;                // 0x805F9220: projection near
-extern f32 lbl_805F9224;                // 0x805F9224: projection far
+extern f32 gRendProjection[6];             // 0x80401030: projection as GX takes it (6 values)
+extern f32 gRendProjectionNear;                // 0x805F9220: projection near
+extern f32 gRendProjectionFar;                // 0x805F9224: projection far
 extern u8  lbl_805F9230;                // 0x805F9230: cleared when the projection changes
 extern s32 gProjectionType;                // 0x805FB4B8: projection type (1 = orthographic)
 extern u8  gFogEnabled;                // 0x805FB524: fog enabled
@@ -19,21 +19,21 @@ extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 // 0x801567CC
 // Perspective projection from the half extents at distance 1 (x, y) and the near/far distances.
 extern "C" void Rend_SetPerspectiveProjection(f32 halfX, f32 halfY, f32 n, f32 f) {
-    lbl_805F9220 = n;
-    lbl_805F9224 = f;
+    gRendProjectionNear = n;
+    gRendProjectionFar = f;
     lbl_805F9230 = 1;
-    lbl_80401030[0] = 1.0f / halfX;
-    lbl_80401030[1] = 0.0f;
-    lbl_80401030[2] = 1.0f / halfY;
-    lbl_80401030[3] = 0.0f;
+    gRendProjection[0] = 1.0f / halfX;
+    gRendProjection[1] = 0.0f;
+    gRendProjection[2] = 1.0f / halfY;
+    gRendProjection[3] = 0.0f;
     gProjectionType = 0;
-    lbl_80401030[4] = (2.0f * n) / (n - f);
-    lbl_80401030[5] = (f * n) / (n - f);
+    gRendProjection[4] = (2.0f * n) / (n - f);
+    gRendProjection[5] = (f * n) / (n - f);
 
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 6;
     GXWGFifo._u16 = 0x1020;
-    for (int i = 0; i < 6; i++) GXWGFifo._f32 = lbl_80401030[i];
+    for (int i = 0; i < 6; i++) GXWGFifo._f32 = gRendProjection[i];
     GXWGFifo._u32 = 0;
 
     if (gFogEnabled) GX_SendFogRange();
@@ -99,20 +99,20 @@ extern "C" s32 Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b,
 extern "C" void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     f32 farZ = f * 1.0000153f;
     lbl_805F9230 = 0;
-    lbl_805F9220 = n;
-    lbl_805F9224 = farZ;
+    gRendProjectionNear = n;
+    gRendProjectionFar = farZ;
     gProjectionType = 1;
-    lbl_80401030[0] = 2.0f / (r - l);
-    lbl_80401030[2] = 2.0f / (t - b);
-    lbl_80401030[1] = -(r + l) / (r - l);
-    lbl_80401030[3] = -(t + b) / (t - b);
-    lbl_80401030[4] = 1.0f / (n - farZ);
-    lbl_80401030[5] = farZ / (n - farZ);
+    gRendProjection[0] = 2.0f / (r - l);
+    gRendProjection[2] = 2.0f / (t - b);
+    gRendProjection[1] = -(r + l) / (r - l);
+    gRendProjection[3] = -(t + b) / (t - b);
+    gRendProjection[4] = 1.0f / (n - farZ);
+    gRendProjection[5] = farZ / (n - farZ);
 
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 6;
     GXWGFifo._u16 = 0x1020;
-    for (int i = 0; i < 6; i++) GXWGFifo._f32 = lbl_80401030[i];
+    for (int i = 0; i < 6; i++) GXWGFifo._f32 = gRendProjection[i];
     GXWGFifo._u32 = 1;
 
     if (gFogEnabled) GX_SendFogRange();
@@ -120,8 +120,8 @@ extern "C" void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f
 
 extern "C" {
 void Image_ComputeSize(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
-s32  fn_80142EE0(void);                 // 0x80142EE0: size of the renderer's scratch buffer
-void* fn_80142ED4(void);                // 0x80142ED4: the renderer's scratch buffer
+s32  Rend_GetScratchBufferSize(void);                 // 0x80142EE0: size of the renderer's scratch buffer
+void* Rend_GetScratchBuffer(void);                // 0x80142ED4: the renderer's scratch buffer
 }
 #include <string.h>
 #include "engine/engine.h"
@@ -165,10 +165,10 @@ extern "C" void Image_RowsToTiles(u8* image, s32 level) {
 
     s32 chunk = stride * rowsPerTile;   // one row of tiles
     u8* tmp;
-    if (chunk > fn_80142EE0()) {
+    if (chunk > Rend_GetScratchBufferSize()) {
         tmp = (u8*)gRendMem->allocTemp((u32)chunk);
     } else {
-        tmp = (u8*)fn_80142ED4();
+        tmp = (u8*)Rend_GetScratchBuffer();
     }
 
     s32 tilesAcross = stride / unit;    // stride >> 4, >> 3, >> 2
@@ -194,7 +194,7 @@ extern "C" void Image_RowsToTiles(u8* image, s32 level) {
         data += chunk;
     }
 
-    if (chunk > fn_80142EE0()) {
+    if (chunk > Rend_GetScratchBufferSize()) {
         gRendMem->freeAny(tmp);
     }
 }

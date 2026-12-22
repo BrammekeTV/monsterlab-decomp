@@ -18,21 +18,21 @@ u32   Crc32Update(s32 seed, void* data, u32 len);                 // 0x80143974
 void  fn_801F5E48(void* a, s32 b);                                // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                                // 0x801F5E4C
 s32   fn_801F5A90(u8* pkt);                                       // 0x801F5A90
-u32   MoviePacketBuf_BytesFree(u8* pkt);                                       // 0x801F5B94
-u8*   MoviePacketBuf_TakeRest(u8* pkt);                                       // 0x801F5BA0
+u32   NetPacketBuf_BytesFree(u8* pkt);                                       // 0x801F5B94
+u8*   NetPacketBuf_TakeRest(u8* pkt);                                       // 0x801F5BA0
 void* memcpy(void* d, const void* s, size_t n);
 extern u8   gScriptFuncs[];         // 0x80484230 (0xC bytes each: type, fn, hash)
 extern u8   gPacketRing[];         // 0x804DD568 (packet ring: +8 head, +0xC tail, +0x10 size)
-extern u8   lbl_804FB5A8[];         // 0x804FB5A8 (pending receive queue)
-extern u8   lbl_804FB5C4[];         // 0x804FB5C4 (pending message)
-extern u8   gMovieLock[];         // 0x804FB5E0 (lock)
+extern u8   gNetOutgoingStream[];         // 0x804FB5A8 (pending receive queue)
+extern u8   gNetIncomingStream[];         // 0x804FB5C4 (pending message)
+extern u8   gNetPacketLock[];         // 0x804FB5E0 (lock)
 extern s32  lbl_80386064[];         // 0x80386064 (thresholds)
-extern u8*  lbl_805FB95C;           // 0x805FB95C (current packet)
-extern void* lbl_805FB964;          // 0x805FB964 (link object)
+extern u8*  gNetCurrentPacket;           // 0x805FB95C (current packet)
+extern void* gNetDriver;          // 0x805FB964 (link object)
 extern u32  lbl_805FB96C;           // 0x805FB96C (retry counter)
-extern s32  lbl_805FB970;           // 0x805FB970
-extern s32  lbl_805FB974;           // 0x805FB974
-extern s32  lbl_805FB994;           // 0x805FB994
+extern s32  gNetActive;           // 0x805FB970
+extern s32  gNetEnabled;           // 0x805FB974
+extern s32  gNetThrottled;           // 0x805FB994
 extern f32  lbl_805FB99C;           // 0x805FB99C
 extern s32  gLockDepth;           // 0x805FB9D8 (lock depth)
 extern s32  lbl_805F97F8;           // 0x805F97F8
@@ -108,36 +108,36 @@ static void PacketRingStepBack(void) {
 // Processes the current network packet under the packet lock: drops it if the link is down,
 // otherwise feeds pending queue data into it, completes a pending message, and either retries
 // (type 0x18 packets, up to 30 times) or finalises it with a checksum.
-void fn_801F3BB8(void) {
-    if (lbl_805FB95C == NULL) return;
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 2);
+void Net_SubmitCurrentPacket(void) {
+    if (gNetCurrentPacket == NULL) return;
+    if (gLockDepth == 0) fn_801F5E4C(gNetPacketLock, 2);
     gLockDepth += 1;
-    if (lbl_805FB970 == 0 || (*(LinkQueryFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) == 0 ||
-        lbl_805FB974 == 0) {
+    if (gNetActive == 0 || (*(LinkQueryFn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) == 0 ||
+        gNetEnabled == 0) {
         PacketRingStepBack();
-        lbl_805FB95C = NULL;
+        gNetCurrentPacket = NULL;
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
+        if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 2);
         return;
     }
-    if (*(s32*)(lbl_804FB5A8 + 0) != 0 && *(s32*)(lbl_804FB5A8 + 4) != 0 && lbl_805FB994 == 0) {
+    if (*(s32*)(gNetOutgoingStream + 0) != 0 && *(s32*)(gNetOutgoingStream + 4) != 0 && gNetThrottled == 0) {
         s32 limit = lbl_80386064[0x10];
-        if (MoviePacketBuf_BytesFree(lbl_805FB95C) > (u32)limit) {
+        if (NetPacketBuf_BytesFree(gNetCurrentPacket) > (u32)limit) {
             u8* ev = (u8*)EventPost(0x6f, NULL);
-            s32 n = (s32)MoviePacketBuf_BytesFree(lbl_805FB95C);
-            u8* dst = MoviePacketBuf_TakeRest(lbl_805FB95C);
+            s32 n = (s32)NetPacketBuf_BytesFree(gNetCurrentPacket);
+            u8* dst = NetPacketBuf_TakeRest(gNetCurrentPacket);
             s32 cnt;
-            if (*(s32*)(lbl_804FB5A8 + 0) == 0) {
+            if (*(s32*)(gNetOutgoingStream + 0) == 0) {
                 cnt = 0;
             } else {
-                u8* blk = *(u8**)(lbl_804FB5A8 + 0xc);
-                s32 pos = *(s32*)(lbl_804FB5A8 + 0x8);
+                u8* blk = *(u8**)(gNetOutgoingStream + 0xc);
+                s32 pos = *(s32*)(gNetOutgoingStream + 0x8);
                 cnt = *(s32*)(blk + 4) - pos;
                 if (n < cnt) cnt = n;
                 memcpy(dst, *(u8**)(blk + 8) + pos, (size_t)cnt);
-                *(s32*)(lbl_804FB5A8 + 0x8) = pos + cnt;
-                if ((u32)(pos + cnt) == *(u32*)(*(u8**)(lbl_804FB5A8 + 0xc) + 4)) {
-                    *(s32*)(lbl_804FB5A8 + 0x4) = 0;
+                *(s32*)(gNetOutgoingStream + 0x8) = pos + cnt;
+                if ((u32)(pos + cnt) == *(u32*)(*(u8**)(gNetOutgoingStream + 0xc) + 4)) {
+                    *(s32*)(gNetOutgoingStream + 0x4) = 0;
                 }
             }
             *(s32*)(ev + 4) = cnt;
@@ -145,8 +145,8 @@ void fn_801F3BB8(void) {
     }
     {
         s32 need = lbl_80386064[0xf];
-        if (MoviePacketBuf_BytesFree(lbl_805FB95C) >= (u32)need) {
-            u8* msg = lbl_804FB5C4;
+        if (NetPacketBuf_BytesFree(gNetCurrentPacket) >= (u32)need) {
+            u8* msg = gNetIncomingStream;
             if (*(s32*)(msg + 0) != 0 && *(s32*)(msg + 0x10) != 0) {
                 if (EventPost(0x6e, NULL) != NULL) {
                     s32 id = *(s32*)(msg + 0x18);
@@ -154,45 +154,45 @@ void fn_801F3BB8(void) {
                         u8* e = gScriptFuncs + id * 0xc;
                         (*(MsgFn*)(e + 4))(*(void**)(msg + 0xc), e);
                     }
-                    BufferFree(*(void**)(*(u8**)(lbl_804FB5C4 + 0xc) + 8));
-                    BufferFree(*(void**)(lbl_804FB5C4 + 0xc));
-                    *(void**)(lbl_804FB5C4 + 0xc) = NULL;
-                    *(s32*)(lbl_804FB5C4 + 0) = 0;
-                    *(s32*)(lbl_804FB5C4 + 0x10) = 0;
+                    BufferFree(*(void**)(*(u8**)(gNetIncomingStream + 0xc) + 8));
+                    BufferFree(*(void**)(gNetIncomingStream + 0xc));
+                    *(void**)(gNetIncomingStream + 0xc) = NULL;
+                    *(s32*)(gNetIncomingStream + 0) = 0;
+                    *(s32*)(gNetIncomingStream + 0x10) = 0;
                 }
             }
         }
     }
-    if (lbl_805FB994 != 0) {
+    if (gNetThrottled != 0) {
         s32 up = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            (*(LinkQueryFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) {
+        if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+            (*(LinkQueryFn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0) {
             up = 1;
         }
-        if (up == 0) lbl_805FB994 = 0;
+        if (up == 0) gNetThrottled = 0;
     }
-    if (lbl_805FB994 != 0 && MoviePacketBuf_BytesFree(lbl_805FB95C) > 0x64) {
+    if (gNetThrottled != 0 && NetPacketBuf_BytesFree(gNetCurrentPacket) > 0x64) {
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
+        if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 2);
         return;
     }
-    u8* pkt = lbl_805FB95C;
+    u8* pkt = gNetCurrentPacket;
     if (*(u32*)(pkt + 0x10) == 0x18 && lbl_805FB96C < 0x1e) {
         PacketRingStepBack();
-        lbl_805FB95C = NULL;
+        gNetCurrentPacket = NULL;
         lbl_805FB96C += 1;
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
+        if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 2);
     } else {
         lbl_805FB96C = 0;
         lbl_805F97F8 += 1;
         *(f32*)(pkt + 0x8) = -1.0f;
-        *(f32*)(lbl_805FB95C + 0xc) = lbl_805FB99C;
-        if (fn_801F5A90(lbl_805FB95C) == 0) fn_801F5A90(lbl_805FB95C);
-        *(u32*)lbl_805FB95C = Crc32Update(0, lbl_805FB95C + 0x18, *(s32*)(lbl_805FB95C + 0x10) - 0x18);
-        lbl_805FB95C = NULL;
+        *(f32*)(gNetCurrentPacket + 0xc) = lbl_805FB99C;
+        if (fn_801F5A90(gNetCurrentPacket) == 0) fn_801F5A90(gNetCurrentPacket);
+        *(u32*)gNetCurrentPacket = Crc32Update(0, gNetCurrentPacket + 0x18, *(s32*)(gNetCurrentPacket + 0x10) - 0x18);
+        gNetCurrentPacket = NULL;
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
+        if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 2);
     }
 }
 

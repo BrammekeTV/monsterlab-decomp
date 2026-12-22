@@ -10,7 +10,7 @@ void* ScreenSetFindWidget(void* set, u32 hash);         // 0x80198E34
 BOOL  ScreenSetWidgetVisible(void* set, void* widget);  // 0x80198C34
 void  UiHideByHash(u32 hash, int a);                    // 0x8018F618
 BOOL  NetDriver_IsServerOrOffline(void);
-s32   fn_801F5484(void);
+s32   Net_FinishOutgoingStream(void);
 void* EventPost(s32 id, void* flags);                     // 0x801F3918: returns the payload to fill
 void  SessionBegin(void* session);                      // 0x80013690
 }
@@ -102,7 +102,7 @@ extern "C" f32 SessionGetTimer(u8* s) {
 void SessionStart(u8* s) {
     if (NetDriver_IsServerOrOffline()) {
         if (gFlag805FB948) {
-            fn_801F5484();
+            Net_FinishOutgoingStream();
             EventPost(0x11, 0);
         }
         gWorldState[0xF4] = 1;
@@ -284,7 +284,7 @@ typedef void (*FnV1)(void* self);
 
 typedef void (*FnV2)(void* self, s32 a);
 
-extern u8* lbl_805FB010;
+extern u8* gCombatContext;
 
 extern u8* gSavedAspectPtr;
 
@@ -407,8 +407,8 @@ void SessionBegin(void* session) {
 }
 
 // 0x8003E39C
-extern "C" u8* Session_8003E39C(void) {
-    return *(u8**)&lbl_805FB010;
+extern "C" u8* CombatContext_Get(void) {
+    return *(u8**)&gCombatContext;
 }
 
 // 0x801CCFC4
@@ -464,9 +464,9 @@ extern s32 sRendDLBytesLeft;                  // 0x805FB4CC (temp buffer bytes l
 
 extern u8* sRendDLCursor;                  // 0x805FB4D0 (temp buffer base)
 
-extern u8* lbl_805FB728;                  // 0x805FB728 (vertex batch start)
+extern u8* gVertexBatchStart;                  // 0x805FB728 (vertex batch start)
 
-extern u8* lbl_805FB72C;                  // 0x805FB72C (vertex batch write cursor)
+extern u8* gVertexBatchCursor;                  // 0x805FB72C (vertex batch write cursor)
 
 extern f32 lbl_805FFDB8;                  // 0x805FFDB8 (lower bound of the float compare)
 
@@ -494,7 +494,7 @@ void  Mtx43RotateZ(u8* m, f32 angle);                              // 0x801451A0
 
 void  Sg_DrawDebugRecords(u8* batch, s32 count, u8* p);                   // 0x801CAA10 (submit particle batch)
 
-extern u8   lbl_80478570[];         // 0x80478570 (camera data: axes at +0xC/+0x18/+0x30, pos +0x3C, particle batch +0x48)
+extern u8   gParticleCamera[];         // 0x80478570 (camera data: axes at +0xC/+0x18/+0x30, pos +0x3C, particle batch +0x48)
 
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 
@@ -502,7 +502,7 @@ void TaskList_UnlinkEntry(u8* list, u8* entry);                          // 0x80
 
 }
 
-extern u8* lbl_805FB8D8;                                        // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
+extern u8* gTaskTable;                                        // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
 
 extern "C" {
 typedef u8 (*PoolCb)(u8* self, void* arg, f32 dt);
@@ -519,9 +519,9 @@ extern u8   gEffectEntryList[];                                     // 0x8047C79
 
 extern f32  gCameraShakeAmount;                                       // 0x805FB80C
 
-extern void* lbl_805FB964;             // 0x805FB964 (movie player)
+extern void* gNetDriver;             // 0x805FB964 (network driver)
 
-extern s32  lbl_805FB970;              // 0x805FB970 (movie player active flag)
+extern s32  gNetActive;              // 0x805FB970 (network driver active flag)
 
 u8*      fn_80138864(u8* p, s32 idx);
 
@@ -583,7 +583,7 @@ void MemStats_Reset(void* p);                                 // 0x801B42B4
 
 void EffectTable_Draw(u8* p);                                   // 0x801C3A64
 
-void fn_801CAD70(void);                   // 0x801CAD70
+void VertexBatchReset(void);                   // 0x801CAD70
 
 u8*  fn_801D66B4(void);                                    // 0x801D66B4
 
@@ -605,7 +605,7 @@ void Beam_DrawQueued(void* cam);                               // 0x801D88B0
 
 void LineStrips_Draw(void* p);                                 // 0x801E28E0
 
-extern u8  lbl_803C2A00[];             // 0x803C2A00 (+0x20: screen-set owner)
+extern u8  gGameSession[];             // 0x803C2A00 (+0x20: screen-set owner)
 
 extern u8  gFrameFx[];             // 0x8040E5F0 (frame effects object)
 
@@ -619,7 +619,7 @@ extern u8  gInputLock[];             // 0x8047C7D8
 
 extern u8  lbl_805F81A4;               // 0x805F81A4
 
-extern u8  lbl_805F9211;               // 0x805F9211
+extern u8  gAlphaTestFunc;               // 0x805F9211
 
 extern u8  gGXCopyFilter;               // 0x805F9212 (copy filter value)
 
@@ -637,13 +637,13 @@ extern u8  lbl_805FB2F3;               // 0x805FB2F3
 
 extern u8  gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
 
-extern u8  lbl_805FB50E;               // 0x805FB50E
+extern u8  gAlphaTestRef;               // 0x805FB50E
 
 extern s32 gGXShadowWord;               // 0x805FB514 (GX shadow word)
 
 extern s32 sPendingWorldReset;               // 0x805FB790
 
-extern u8  lbl_805FB8A8[];             // 0x805FB8A8
+extern u8  gLineStrips[];             // 0x805FB8A8
 }
 
 extern "C++" u8   sWorldReady;         // 0x805FB2F0
@@ -697,7 +697,7 @@ extern f32 lbl_805F9208;     // 0x805F9208
 
 void fn_80185C98(f32* out, u8* src, s32 n, s32 idx);               // 0x80185C98
 
-extern u8  lbl_80400FF0[];      // 0x80400FF0 (the renderer's matrix block)
+extern u8  gRendMatrices[];      // 0x80400FF0 (the renderer's matrix block)
 
 extern f32 gViewMatrix[12];    // 0x804010D8 (3x4 matrix)
 
@@ -755,15 +755,15 @@ extern "C++" f32 lbl_805FF390;      // 0x805FF390 (float constant)
 extern "C++" f32 lbl_805FF394;      // 0x805FF394 (float constant)
 
 extern "C" {
-void fn_80156CDC(s32 idx, s32 flag, void* c, u32** out);        // 0x80156CDC
+void ScreenGrid_GetBuffers(s32 idx, s32 flag, void* c, u32** out);        // 0x80156CDC
 
 void fn_80156F3C(s32 idx);                                      // 0x80156F3C (empty)
 
 void Texture_FreeBlocks(void* p);                                      // 0x8015AAE8
 
-u8* fn_8015ECA0(u8* a3);                                        // 0x8015ECA0
+u8* LightFog_GetCurrentParams(u8* a3);                                        // 0x8015ECA0
 
-extern u8 lbl_8040D500[];                                       // 0x8040D500
+extern u8 gLightFogSettings[];                                       // 0x8040D500
 }
 
 void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);             // 0x8015A2E8
@@ -795,7 +795,7 @@ void  SetVoiceLevelClamped(f32 v);                               // 0x8020B160
 
 void* memcpy(void* d, const void* s, size_t n);
 
-extern s32 lbl_805FB974;            // 0x805FB974
+extern s32 gNetEnabled;            // 0x805FB974
 
 int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 
@@ -827,7 +827,7 @@ extern u8 lbl_803E6BF0[];  // 0x803E6BF0 (vec3 global)
 
 s32    VerletSystem_Step(u8* obj, f64 dt);                                   // 0x801D0C04
 
-void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
+void  TrailEffectUpdate(u8* node, f32 dt);                          // 0x801C5444
 
 void  NodePool_FreeItem(void* list, void* item);                    // 0x801EBA20
 
@@ -858,7 +858,7 @@ extern u32  gFreeCallsHi;           // 0x805FB7D8
 extern u32  gFreeCallsLo;           // 0x805FB7DC
 }
 
-extern "C++" u8 lbl_8047C730[];  // 0x8047C730 (combat results state)
+extern "C++" u8 gParticleLibrary[];  // 0x8047C730 (combat results state)
 
 extern "C" {
 void BufferFree(void* p);                   // 0x801D4980
@@ -897,9 +897,9 @@ s32  Camera_GetCurrent(void);                     // 0x801CB938 (leaf)
 
 void Entity_TestCameraPlanes(u8* e);                    // 0x801CB988
 
-u32  fn_801CBCDC(s32 list, u8* e);          // 0x801CBCDC (leaf)
+u32  NodeList_GetNext(s32 list, u8* e);          // 0x801CBCDC (leaf)
 
-s32  fn_801CC928(u8* e);                    // 0x801CC928
+s32  ParticleEmitter_DrawQuads(u8* e);                    // 0x801CC928
 
 s32  fn_801CD044(u8* e, u8* ref, f32 v);    // 0x801CD044
 
@@ -938,7 +938,7 @@ extern f32 lbl_805FFDA4;    // 0x805FFDA4 (float constant)
 
 extern u8 lbl_805F91E0[];
 
-extern u8* lbl_805FB95C;
+extern u8* gNetCurrentPacket;
 
 extern f32 lbl_805FD378;
 
@@ -966,7 +966,7 @@ void Trail_Draw(u8* node);  // 0x801BF714
 
 extern "C" u32 fn_801CB95C(s32 a3, s32 a4);  // 0x801CB95C
 
-extern "C" u32 fn_801CB96C(u8* a3);  // 0x801CB96C
+extern "C" u32 NodeList_GetFirst(u8* a3);  // 0x801CB96C
 
 extern "C" {
 s32 fn_801CBCF8(u8* p, s32 bit);  // 0x801CBCF8
@@ -1024,7 +1024,7 @@ static s32 ClampByte(s32 v) {
 
 // Resolves a pool handle (low byte = slot, high byte = generation) to its entry, or NULL.
 static u8* PoolEntry(u16 h) {
-    u8* pool = lbl_805FB8D8;
+    u8* pool = gTaskTable;
     u32 idx = h & 0xFF;
     if (idx < 0xFF && (h & 0xFF00) != 0) return pool + (idx << 7);
     return NULL;
@@ -1266,12 +1266,12 @@ static void FontQueueGlyph(u8* table, u8* g, s32 x, s32 y, s32 tag) {
     *(s16*)(node + 0xA) = (s8)g[0xD];
 }
 
-// True when the movie player exists, is active (lbl_805FB970 and lbl_805FB974) and its virtual
+// True when the network driver exists, is active (gNetActive and gNetEnabled) and its virtual
 // slot 0x34 reports ready.
 static BOOL MoviePlayerReady(void) {
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL) {
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
         typedef BOOL (*Fn)(void*);
-        return (*(Fn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0;
+        return (*(Fn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0;
     }
     return FALSE;
 }
@@ -1424,10 +1424,10 @@ void fn_80009BE0(void) {
 // 0x8000A6AC
 // World draw pass. With the world ready: sets up the main view and camera, runs the effect and
 // screen-set passes, then renders the mirrored (negated first row) view into the camera copy at
-// lbl_803C2A00+0x1680 and makes it the active camera. Without a world: draws an empty frame
+// gGameSession+0x1680 and makes it the active camera. Without a world: draws an empty frame
 // with an identity camera.
 void GameSession_DrawWorld(void) {
-    u8* sets = lbl_803C2A00 + 0x20;
+    u8* sets = gGameSession + 0x20;
     u8* view;
     if (sWorldReady != 0 && lbl_805FB2F3 != 0) {
         if (gViewMatrixMode != 1) {
@@ -1455,7 +1455,7 @@ void GameSession_DrawWorld(void) {
         u8* v = fn_801D66B4();
         Camera_SetAspect(*(f32*)(v + 0x8) + lbl_805FAE6C, *(f32*)(v + 0xC) - 2.0f * lbl_805FAE6C);
         ShadowDepthWrite_Disable();
-        LineStrips_Draw(lbl_805FB8A8);
+        LineStrips_Draw(gLineStrips);
         Camera_RestoreSavedAspect();
         ShadowDepthWrite_Enable();
         ParticleEffects_DrawSorted(gParticleEffectMgr, 0);
@@ -1483,8 +1483,8 @@ void GameSession_DrawWorld(void) {
             gGXShadowWord = w;
             GXWGFifo._u8  = 0x61;
             GXWGFifo._u32 = (u32)w | 0x43000000u;
-            u32 b = lbl_805FB50E;
-            b = (b & ~0x00FF0000u) | ((u32)lbl_805F9211 << 16);
+            u32 b = gAlphaTestRef;
+            b = (b & ~0x00FF0000u) | ((u32)gAlphaTestFunc << 16);
             GXWGFifo._u8  = 0x61;
             GXWGFifo._u32 = b | 0xF3380000u;
         }
@@ -1523,13 +1523,13 @@ void GameSession_DrawWorld(void) {
         View_PushCamera((void*)gMainView);
 
         // Mirrored view record (0x1A4 bytes) copied from the main view, first three floats negated.
-        u8* mir = lbl_803C2A00 + 0x1680;
+        u8* mir = gGameSession + 0x1680;
         view = (u8*)gMainView;
         for (u32 off = 0; off < 0x1A4; off += 4) {
             *(u32*)(mir + off) = *(u32*)(view + off);
         }
         view = (u8*)gMainView;
-        u8* mir2 = lbl_803C2A00 + 0x1828;
+        u8* mir2 = gGameSession + 0x1828;
         for (u32 off = 0; off < 0x30; off += 4) {
             *(u32*)(mir2 + off) = *(u32*)(view + off);
         }
@@ -1547,7 +1547,7 @@ void GameSession_DrawWorld(void) {
         ParticleEffects_DrawSorted(gParticleEffectMgr, 1);
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 2);
         *(s32*)((u8*)gMainView + 0x188) = 1;
-        fn_801CAD70();
+        VertexBatchReset();
         CameraStack_Pop((void*)gMainView);
         RendBudgetCheck();
     } else {
@@ -1833,24 +1833,24 @@ void GameSettings_SetDefaults(u8* r) {
     if (t < 0.5f) {
         f32 u = t / 0.5f;
         f32 v = 1.4f + u * (hi - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, u) + 0x4) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, 1.4f, u) + 0x4) = v;
         u = t / 0.5f;
         v = -0.15f + u * (lo - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, u) + 0x8) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, -0.15f, u) + 0x8) = v;
     } else {
         f32 u = (t - 0.5f) / 0.5f;
         f32 v = hi + u * (1.0f - hi);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 0x4) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, u, 0.5f) + 0x4) = v;
         u = (t - 0.5f) / 0.5f;
         v = lo + u * (0.15f - lo);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 0x8) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, u, 0.5f) + 0x8) = v;
     }
 }
 
 // 0x80013F8C
 // Maps three 0..10 settings from the record onto the audio/shadow tuning: the first two go to
 // SetMusicLevelClamped / SetMasterVolumeFractionClamped (as 0..1), the third (+0xC) drives a two-segment curve through the
-// world tuning values (+0x1A84 clamped to 1..1.4, +0x1A88 clamped to -0.15..0.15) into table lbl_8040D500.
+// world tuning values (+0x1A84 clamped to 1..1.4, +0x1A88 clamped to -0.15..0.15) into table gLightFogSettings.
 void GameSettings_Apply(u8* arg0) {
     u32 s2 = *(u32*)(arg0 + 0xC);
     u32 c2 = 10;
@@ -1887,18 +1887,18 @@ void GameSettings_Apply(u8* arg0) {
     if (t < 0.5f) {
         f32 k = t / 0.5f;
         f32 v = 1.4f + k * (hi - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, k) + 4) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, 1.4f, k) + 4) = v;
         k = t / 0.5f;
         v = -0.15f + k * (lo - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, k) + 8) = v;
+        *(f32*)(fn_8015EC9C(gLightFogSettings, -0.15f, k) + 8) = v;
         return;
     }
     f32 k = (t - 0.5f) / 0.5f;
     f32 v = hi + k * (1.0f - hi);
-    *(f32*)(fn_8015EC9C(lbl_8040D500, k, 0.5f) + 4) = v;
+    *(f32*)(fn_8015EC9C(gLightFogSettings, k, 0.5f) + 4) = v;
     k = (t - 0.5f) / 0.5f;
     v = lo + k * (0.15f - lo);
-    *(f32*)(fn_8015EC9C(lbl_8040D500, k, 0.5f) + 8) = v;
+    *(f32*)(fn_8015EC9C(gLightFogSettings, k, 0.5f) + 8) = v;
 }
 }
 
@@ -2181,7 +2181,7 @@ void Rend_DrawPointStrip(u8* verts, s32 count) {
 void Rend_DrawIndexedQuads(s32 quads, void* verts) {
     u8* v = (u8*)verts;
     s32 vcount = quads << 2;
-    fn_80142ED0(v, vcount * 0x18);
+    FlushDataCache(v, vcount * 0x18);
     XfHead(0, 0x1008);
     GXWGFifo._u32 = 0x11;
     Cp(0xA0, (u32)((uintptr_t)(v + 0xC) & 0x3FFFFFFF));
@@ -2257,36 +2257,36 @@ void fn_801630F0(u8* arg0, u8* arg1) {
         s32 i;
 
         k = (1.0f - t) + (*(f32*)(arg1 + 0x0) * t);
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         v[0] = *(f32*)(r + 0x60) * k;
         v[1] = *(f32*)(r + 0x64) * k;
         v[2] = *(f32*)(r + 0x68) * k;
         v[3] = *(f32*)(r + 0x6C) * k;
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         *(f32*)(r + 0x60) = v[0];
         *(f32*)(r + 0x64) = v[1];
         *(f32*)(r + 0x68) = v[2];
         *(f32*)(r + 0x6C) = v[3];
 
         k = (1.0f - t) + (*(f32*)(arg1 + 0x4) * t);
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         v[0] = *(f32*)(r + 0x70) * k;
         v[1] = *(f32*)(r + 0x74) * k;
         v[2] = *(f32*)(r + 0x78) * k;
         v[3] = *(f32*)(r + 0x7C) * k;
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         *(f32*)(r + 0x70) = v[0];
         *(f32*)(r + 0x74) = v[1];
         *(f32*)(r + 0x78) = v[2];
         *(f32*)(r + 0x7C) = v[3];
 
         k = (1.0f - t) + (*(f32*)(arg1 + 0x8) * t);
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         v[0] = *(f32*)(r + 0x80) * k;
         v[1] = *(f32*)(r + 0x84) * k;
         v[2] = *(f32*)(r + 0x88) * k;
         v[3] = *(f32*)(r + 0x8C) * k;
-        r = fn_8015ECA0(lbl_8040D500);
+        r = LightFog_GetCurrentParams(gLightFogSettings);
         *(f32*)(r + 0x80) = v[0];
         *(f32*)(r + 0x84) = v[1];
         *(f32*)(r + 0x88) = v[2];
@@ -2296,7 +2296,7 @@ void fn_801630F0(u8* arg0, u8* arg1) {
         k = (pf != NULL) ? *pf : 0.5f;
         buf = NULL;
         color = 0xFFFFFFu | ((u32)(s32)(255.0f * (*(f32*)(arg1 + 0x18) * (1.0f - k))) << 24);
-        fn_80156CDC(1, *(s32*)(arg0 + 0x360C) == 0, NULL, &buf);
+        ScreenGrid_GetBuffers(1, *(s32*)(arg0 + 0x360C) == 0, NULL, &buf);
         for (i = 0; i < 0x24 * 16; i++) {
             buf[i] = color;
         }
@@ -2365,7 +2365,7 @@ void FrameFx_FilmDust_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
 // 0x80163C60
 // Film dust overlay: builds the 32x32 dust texture on first use, then draws arg1[4] randomly
 // placed, randomly tinted textured quads (alpha scaled by arg1[8]) when arg1[0x10] > 0.
-void fn_80163C60(u8* arg0, u8* arg1) {
+void FilmDustEffect(u8* arg0, u8* arg1) {
     u32 st[32];
     u8  tex[0x200];
 
@@ -2677,7 +2677,7 @@ void Sg_BuildFlaggedTransforms(f32* out, u8* src, s32 n, s32 stride) {
     f32 m[12];   // m[0..8]: basis (row-major), m[9..11]: translation
     s32 flags = gMatrixBuildFlags;
     if (flags & 1) {
-        const f32* c = (const f32*)lbl_80400FF0;
+        const f32* c = (const f32*)gRendMatrices;
         const f32* u = gViewMatrix;
         f32 px = u[9] + ((u[6] * c[2]) + ((u[0] * c[0]) + (u[3] * c[1])));
         f32 py = u[10] + ((u[7] * c[2]) + ((u[1] * c[0]) + (u[4] * c[1])));
@@ -2760,9 +2760,9 @@ void Sg_BuildFlaggedBasis(u8* arg0) {
     f32* m = gViewMatrix;
     f32* o = (f32*)arg0;
     if (gMatrixBuildFlags & 1) {
-        f32 c0 = *(f32*)(lbl_80400FF0 + 0x0);
-        f32 c1 = *(f32*)(lbl_80400FF0 + 0x4);
-        f32 c2 = *(f32*)(lbl_80400FF0 + 0x8);
+        f32 c0 = *(f32*)(gRendMatrices + 0x0);
+        f32 c1 = *(f32*)(gRendMatrices + 0x4);
+        f32 c2 = *(f32*)(gRendMatrices + 0x8);
         f32 x = m[9] + (m[6] * c2 + (m[0] * c0 + m[3] * c1));
         f32 y = m[10] + (m[7] * c2 + (m[1] * c0 + m[4] * c1));
         f32 z = -(m[11] + (m[8] * c2 + (m[2] * c0 + m[5] * c1)));
@@ -3572,7 +3572,7 @@ void Trail_Draw(u8* node) {
 // 0x801C3C2C
 // Per-frame update of all groups (count +0x18, 0x80-byte records at +0x1C): resets the counter at +0x24,
 // then for each group either counts its entries (when +0x4C != 0) or updates every node of the list at
-// +0x78 with fn_801C5444, retiring flagged nodes (clears bits 0/1/6/7 and removes via NodePool_FreeItem).
+// +0x78 with TrailEffectUpdate, retiring flagged nodes (clears bits 0/1/6/7 and removes via NodePool_FreeItem).
 void EffectTable_Update(u8* p, f32 dt) {
     *(s32*)(p + 0x24) = 0;
     u8* grp = *(u8**)(p + 0x1c);
@@ -3591,7 +3591,7 @@ void EffectTable_Update(u8* p, f32 dt) {
             while (node != NULL) {
                 u8* l = *(u8**)(node - 4);
                 u8* next = l ? l + 8 : NULL;
-                fn_801C5444(node, dt);
+                TrailEffectUpdate(node, dt);
                 if (*(u32*)(node + 0x8) < 2) {
                     s32 flags = *(s32*)(node + 0x4);
                     if (flags & 2) {
@@ -3720,10 +3720,10 @@ void ParticleEffects_SortRecords(void* recs, s32 count) {
 // into 16-byte records (entity, distance along the camera direction plus its radius, flag, id word),
 // sorts them and then handles each one by mode (arg1: 0 = only entities with +0x74 == 0,
 // 1 = only those with +0x74 != 0): flagged ones are released with ParticleEffect_DrawParticleMeshes, the first remaining
-// one is processed with fn_801CC928 or fn_801CD044 depending on the flags word at +0x20 (bit 1/2,
+// one is processed with ParticleEmitter_DrawQuads or fn_801CD044 depending on the flags word at +0x20 (bit 1/2,
 // otherwise by distance thresholds). Finally adds the counters at +0/+4/+8 to the running totals.
 void ParticleEffects_DrawSorted(u8* arg0, s32 arg1) {
-    u8* cache = lbl_80478570;
+    u8* cache = gParticleCamera;
     if (Camera_GetCurrent() == 0) return;
     if (*(s32*)(arg0 + 0x18) == 0) return;
     if (lbl_805F98A0 != lbl_805F95D8 || lbl_805F95D4 != 0) lbl_805F95D8 = lbl_805F98A0;
@@ -3747,10 +3747,10 @@ void ParticleEffects_DrawSorted(u8* arg0, s32 arg1) {
     s32 base = Camera_GetCurrent();
     u8* ref = (u8*)(uintptr_t)fn_801CB95C(base, 1);
     u8* rec = recs;
-    u8* ent = (u8*)(uintptr_t)fn_801CB96C(*(u8**)(arg0 + 0x18));
+    u8* ent = (u8*)(uintptr_t)NodeList_GetFirst(*(u8**)(arg0 + 0x18));
     while (ent != NULL) {
         Entity_TestCameraPlanes(ent);
-        u8* next = (u8*)(uintptr_t)fn_801CBCDC(*(s32*)(arg0 + 0x18), ent);
+        u8* next = (u8*)(uintptr_t)NodeList_GetNext(*(s32*)(arg0 + 0x18), ent);
         if (fn_801CBCF8(ent, 5) == 0 && fn_801CBD10(arg0, ent) != 0) {
             Vec3 entPos, refPos;
             f32 dot, refW, diff;
@@ -3808,7 +3808,7 @@ void ParticleEffects_DrawSorted(u8* arg0, s32 arg1) {
                 Rend_LoadIdentityMatrix();
             }
             if (fn_8010A9F4(arg0 + 0x20, 1) != 0) {
-                result = fn_801CC928(e);
+                result = ParticleEmitter_DrawQuads(e);
             } else if (fn_8010A9F4(arg0 + 0x20, 2) != 0) {
                 result = fn_801CD044(e, ref, spread);
             } else {
@@ -3825,7 +3825,7 @@ void ParticleEffects_DrawSorted(u8* arg0, s32 arg1) {
                         continue;
                     }
                 }
-                result = fn_801CC928(e);
+                result = ParticleEmitter_DrawQuads(e);
             }
         }
     }
@@ -3837,9 +3837,9 @@ void ParticleEffects_DrawSorted(u8* arg0, s32 arg1) {
         lbl_805FB724 = 0;
         Rend_LoadIdentityMatrix();
     }
-    *(s32*)(lbl_8047C730 + 0x2C) += *(s32*)(arg0 + 0x8);
-    *(s32*)(lbl_8047C730 + 0x28) += *(s32*)(arg0 + 0x4);
-    *(s32*)(lbl_8047C730 + 0x24) += *(s32*)(arg0 + 0x0);
+    *(s32*)(gParticleLibrary + 0x2C) += *(s32*)(arg0 + 0x8);
+    *(s32*)(gParticleLibrary + 0x28) += *(s32*)(arg0 + 0x4);
+    *(s32*)(gParticleLibrary + 0x24) += *(s32*)(arg0 + 0x0);
 }
 }
 
@@ -3861,7 +3861,7 @@ extern "C" u32 fn_801CB95C(s32 a3, s32 a4) {
 
 // 0x801CB96C
 // Returns the address 8 bytes past the pointer at +0x14, or 0 when that pointer is NULL.
-extern "C" u32 fn_801CB96C(u8* a3) {
+extern "C" u32 NodeList_GetFirst(u8* a3) {
     u8* block = *(u8**)(a3 + 0x14);
     if (block != 0) {
         return (u32)(block + 0x8);
@@ -3904,7 +3904,7 @@ extern "C" {
 // batches of 0x100 (Sg_DrawDebugRecords). Particle orientation: camera aligned (flag bit 2), velocity
 // aligned (bit 5) or rotated by the particle's own angles.
 void ParticleEffect_DrawParticleMeshes(u8* arg0) {
-    u8* cam = lbl_80478570;
+    u8* cam = gParticleCamera;
     u8* proto = *(u8**)(arg0 + 0x5C);
     u8* link = *(u8**)(proto + 0x1D8);
     if (link == NULL || gCurrentCamera == NULL) return;
@@ -4080,13 +4080,13 @@ void ParticleEffect_DrawParticleMeshes(u8* arg0) {
 }
 
 // 0x801CC8A4
-extern "C" u8* fn_801CC8A4(u8* a3) {
+extern "C" u8* ParticleEmitter_GetParticleList(u8* a3) {
     return *(u8**)(a3 + 0x60);
 }
 
 // 0x801CC8AC
 // Returns the address 8 bytes past the pointer at +0x0, or 0 when that pointer is NULL.
-extern "C" u8* fn_801CC8AC(u8* a3) {
+extern "C" u8* ParticleList_GetFirst(u8* a3) {
     u8* block = *(u8**)(a3 + 0x0);
     if (block != 0) {
         return (block + 0x8);
@@ -4097,7 +4097,7 @@ extern "C" u8* fn_801CC8AC(u8* a3) {
 extern "C" {
 // Bit test on the flags word at +0x98 of a node: returns the bit as 0 or 1.
 // 0x801CC8C8
-s32 fn_801CC8C8(u8* node, s32 bit) {
+s32 GetNodeFlagBit(u8* node, s32 bit) {
     u32 flags = *(u32*)(node + 0x98);
     return (s32)PpcSrw(flags & PpcSlw(1u, bit), bit);
 }
@@ -4122,14 +4122,14 @@ extern "C" u8* fn_801CC8EC(u8* a3) {
 extern "C" {
 // Bit test on the flags word at +0x1A8 of an object: returns the bit as 0 or 1.
 // 0x801CC8F4
-s32 fn_801CC8F4(u8* obj, s32 bit) {
+s32 GetObjFlagBit(u8* obj, s32 bit) {
     u32 flags = *(u32*)(obj + 0x1A8);
     return (s32)PpcSrw(flags & PpcSlw(1u, bit), bit);
 }
 }
 
 // 0x801CC90C
-// Like fn_801CBCDC: returns the address 8 bytes past the pointer stored 4 bytes before a4, or 0 when NULL.
+// Like NodeList_GetNext: returns the address 8 bytes past the pointer stored 4 bytes before a4, or 0 when NULL.
 extern "C" u8* fn_801CC90C(u8* a3, u8* a4) {
     (void)a3;
     u8* block = *(u8**)(a4 - 0x4);
@@ -4147,15 +4147,15 @@ extern "C" s32 fn_801CCDBC(u8* a3) {
 extern "C" {
 // Starts a new vertex batch at the current end of the temp buffer.
 // 0x801CCDC4
-void fn_801CCDC4(void) {
+void VertexBatchBegin(void) {
     u8* start;
 
     if (sRendDLBytesLeft < 0x400) {
         Rend_ReserveDLBytes(0x400);
     }
     start = sRendDLCursor + sRendDLCapacity;
-    lbl_805FB728 = start;
-    lbl_805FB72C = start;
+    gVertexBatchStart = start;
+    gVertexBatchCursor = start;
 }
 
 // 0x801CCE08
@@ -4201,8 +4201,8 @@ extern "C" void fn_801CCFB8(u8* a3, u8* a4) {
 extern "C" {
 // Commits the vertices written since the batch started (the batch size rounded to 32 bytes).
 // 0x801CCFE0
-void fn_801CCFE0(void) {
-    s32 n = (s32)(lbl_805FB72C - lbl_805FB728);
+void VertexBatchEnd(void) {
+    s32 n = (s32)(gVertexBatchCursor - gVertexBatchStart);
     n = (n + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < n) {
         Rend_ReserveDLBytes(n);
@@ -4213,7 +4213,7 @@ void fn_801CCFE0(void) {
 
 // Returns 1 when a - b lies strictly between the two float bounds, 0 otherwise.
 // 0x801CD648
-s32 fn_801CD648(f32* a, f32* b) {
+s32 FloatDiffInBounds(f32* a, f32* b) {
     f32 d = *a - *b;
 
     // 1 when the difference is in [lbl_805FFDBC, lbl_805FFDB8]: "<= lbl_805FFDB8", then ">= lbl_805FFDBC".
@@ -4251,7 +4251,7 @@ void TaskList_RunAndFree(u8* arg0) {
             *(u16*)(arg0 + 6) = *(u16*)(arg0 + 6) & 0xFFFD;
         }
     }
-    u8* pool = lbl_805FB8D8;
+    u8* pool = gTaskTable;
     if (pool != NULL) {
         u8* it = pool;
         for (s32 i = 0; i < 0xFF; i++) {
@@ -4297,8 +4297,8 @@ extern "C" {
 // While networking is on, returns the network driver virtual slot 0x38 (server or offline);
 // otherwise 1.
 BOOL NetDriver_IsServerOrOffline(void) {
-    if (lbl_805FB970 != 0) {
-        return (*(BOOL (**)(void*))(*(u8**)lbl_805FB964 + 0x38))(lbl_805FB964);
+    if (gNetActive != 0) {
+        return (*(BOOL (**)(void*))(*(u8**)gNetDriver + 0x38))(gNetDriver);
     }
     return 1;
 }
@@ -4311,7 +4311,7 @@ extern "C" u32 NetworkDriver_IsServer(u8* a3) {
 }
 
 // 0x801F525C
-extern "C" u32 fn_801F525C(void) { return *(s32*)&lbl_805FB95C != 0; }
+extern "C" u32 Net_HasCurrentPacket(void) { return *(s32*)&gNetCurrentPacket != 0; }
 
 #include "game/node_ref.h"
 #include "system/sys.h"
@@ -4345,7 +4345,7 @@ void        fn_801F5E48(void* a, s32 b);                                        
 
 void        fn_801F5E4C(void* a, s32 b);                                        // 0x801F5E4C
 
-extern u32 lbl_804DD140[];          // 0x804DD140 (sorted queue, 10 entries)
+extern u32 gEventQueueCodes[];          // 0x804DD140 (sorted queue, 10 entries)
 
 extern u8  lbl_804DD168[];          // 0x804DD168 (queue lock object)
 
@@ -4355,7 +4355,7 @@ extern s32 lbl_805FB954;            // 0x805FB954
 
 extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
 
-extern s32 lbl_805FB9A8;            // 0x805FB9A8
+extern s32 gNetShutdownRequested;            // 0x805FB9A8
 
 extern u32 lbl_805FB9F0;            // 0x805FB9F0
 
@@ -4448,7 +4448,7 @@ void   operator_delete(void* p);                                 // 0x801D426C
 
 extern f32 lbl_805FFFD0;
 
-extern f32 lbl_805F97F0;
+extern f32 gGameTimeScale;
 
 extern "C" void fn_8000B6A0(u8*, s32);
 
@@ -4633,7 +4633,7 @@ static inline u8* RingPush(u8* q, u32 headOff, u32 tailOff, u32 dataOff) {
 // Returns the effect-pool record for a handle (low byte = index, high byte = generation), or NULL.
 static u8* PoolRecord(u16 h) {
     u8 idx = (u8)h;
-    if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return lbl_805FB8D8 + ((u32)idx << 7);
+    if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return gTaskTable + ((u32)idx << 7);
     return NULL;
 }
 
@@ -4709,15 +4709,15 @@ static bool EdgeRejects(const f32* p, const f32* q, const f32* other, f32 r2) {
 // high byte = generation (0 = invalid). Returns the 0x80-byte entry or NULL.
 static inline u8* SlotFromHandle(u16 h) {
     u32 idx = h & 0xFF;
-    if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return lbl_805FB8D8 + (idx << 7);
+    if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return gTaskTable + (idx << 7);
     return NULL;
 }
 
-// Node of the 0x80-byte table at lbl_805FB8D8 named by a packed id (low byte index, byte 1 != 0
+// Node of the 0x80-byte table at gTaskTable named by a packed id (low byte index, byte 1 != 0
 // and low byte < 0xFF means valid).
 static inline u8* NodeFromId(u16 h) {
     u32 lo = h & 0xFF;
-    if (lo < 0xFF && ((h >> 8) & 0xFF) != 0) return lbl_805FB8D8 + lo * 0x80;
+    if (lo < 0xFF && ((h >> 8) & 0xFF) != 0) return gTaskTable + lo * 0x80;
     return NULL;
 }
 
@@ -4740,13 +4740,13 @@ void fn_8000C380(void) {
     u8* v5;
     u8* v4;
 
-    obj = lbl_803C2A00 + 0x20;
+    obj = gGameSession + 0x20;
     *(f32*)(lbl_803C4258 + 0x0) = lbl_805FC630;
     *(f32*)(lbl_803C4258 + 0x4) = lbl_805FC660;
     *(f32*)(lbl_803C4258 + 0x8) = lbl_805FC630;
     fn_80121494(obj + 0x10, lbl_803C4258, lbl_805FC630);
-    __register_global_object(obj, (void (*)(void*))fn_8000C41C, lbl_803C2A00);
-    p = lbl_803C2A00 + 0x1680;
+    __register_global_object(obj, (void (*)(void*))fn_8000C41C, gGameSession);
+    p = gGameSession + 0x1680;
     v5 = p + 0xC0;
     v4 = p + 0x120;
     do {
@@ -4754,7 +4754,7 @@ void fn_8000C380(void) {
     } while (v5 < v4);
     do {
         v4 += 0xC;
-    } while (v4 < lbl_803C2A00 + 0x1680 + 0x180);
+    } while (v4 < gGameSession + 0x1680 + 0x180);
 }
 
 // 0x800130E8
@@ -5084,7 +5084,7 @@ void ColorGrade_Apply(u8* arg0, u8* arg1) {
     u32* t2 = ColorTable_FillRamp(2, 0);
     f32 wShift = *(f32*)(arg1 + 0x18) / *(f32*)(arg1 + 0x0);
     f32 wOrig = 1.0f - wShift;
-    f32 offset = *(f32*)(arg1 + 0x4) * (255.0f * fn_8015EF5C(lbl_8040D500));
+    f32 offset = *(f32*)(arg1 + 0x4) * (255.0f * fn_8015EF5C(gLightFogSettings));
 
     RampColourTable(t0, out0, offset, *(f32*)(arg1 + 0x8), wShift, wOrig);
     RampColourTable(t1, out1, offset, *(f32*)(arg1 + 0xC), wShift, wOrig);
@@ -5596,7 +5596,7 @@ void TrailEffect_Draw(u8* arg0) {
 // Per-frame update of a trail/ribbon effect (arg0) by dt (farg0): ages the 32 per-segment
 // timers, fades the vertex alpha bytes, scrolls the texture coordinates and applies drift.
 // 0x801C5444
-void fn_801C5444(u8* arg0, f32 farg0) {
+void TrailEffectUpdate(u8* arg0, f32 farg0) {
     u8* def = *(u8**)arg0;
     if (*(s32*)(def + 0x54) != 0) {
         f32 v = *(f32*)(arg0 + 0x394) - farg0 * *(f32*)(def + 0x5C);
@@ -5766,14 +5766,14 @@ void fn_801CA7B0(u32 mode) {
 }
 
 // 0x801CAD70
-extern "C" void fn_801CAD70(void) {
-    *(s32*)&lbl_805FB728 = 0;
-    *(s32*)&lbl_805FB72C = 0;
+extern "C" void VertexBatchReset(void) {
+    *(s32*)&gVertexBatchStart = 0;
+    *(s32*)&gVertexBatchCursor = 0;
 }
 
 // 0x801CBCDC
 // Returns the address 8 bytes past the pointer stored 4 bytes before a4, or 0 when that pointer is NULL.
-extern "C" u32 fn_801CBCDC(s32 a3, u8* a4) {
+extern "C" u32 NodeList_GetNext(s32 a3, u8* a4) {
     (void)a3;
     u8* block = *(u8**)(a4 - 0x4);
     if (block != 0) {
@@ -5785,7 +5785,7 @@ extern "C" u32 fn_801CBCDC(s32 a3, u8* a4) {
 extern "C" {
 // Cosine and sine of angle * scale (scale constant at lbl_805FFDE8).
 // 0x801CD6A8
-void fn_801CD6A8(f32* angle, f32* cosOut, f32* sinOut) {
+void AngleSinCos(f32* angle, f32* cosOut, f32* sinOut) {
     f32 a = lbl_805FFDE8 * *angle;
 
     *cosOut = cosf(a);
@@ -6413,7 +6413,7 @@ u8* TaskList_Delete(u8* p, s32 del) {
 // then clears the list fields.
 void TaskList_Release(void* p) {
     u8* obj = (u8*)p;
-    if (lbl_805FB8D8 != NULL) {
+    if (gTaskTable != NULL) {
         u8* head = PoolRecord(*(u16*)obj);
         if (head != NULL && *(u8**)(head + 0x74) == obj && *(u16*)(obj + 4) != 0) {
             f32 z = lbl_80600020;
@@ -6436,7 +6436,7 @@ void TaskList_Release(void* p) {
             }
         }
         // Look up this list's own handle among the 0xFF pool records.
-        u8* pool = lbl_805FB8D8;
+        u8* pool = gTaskTable;
         u16 mine = 0xFFFF;
         for (s32 i = 0; i < 0xFF; i++) {
             u8* r = pool + i * 0x80;
@@ -6499,7 +6499,7 @@ void TaskList_UnlinkEntry(u8* list, u8* entry) {
         *(u16*)(prev + 0x78) = *(u16*)(next + 0x7C);
         *(u16*)(next + 0x7A) = *(u16*)(prev + 0x7C);
     }
-    u8* pool = lbl_805FB8D8;
+    u8* pool = gTaskTable;
     s32 valid = 0;
     if ((u8)h < 0xFF && ((h >> 8) & 0xFF) != 0 && *(u16*)(pool + ((u32)(u8)h << 7) + 0x7C) == h) valid = 1;
     if (valid) {
@@ -6565,7 +6565,7 @@ s32 TaskList_RemoveHandle(void* list, void* handle) {
 
 // 0x801F0650
 extern "C" f32 Game_GetTimeScale(void) {
-    return lbl_805F97F0;
+    return gGameTimeScale;
 }
 
 extern "C" {
@@ -6583,7 +6583,7 @@ u32 EventQueue_InsertSorted(u32 key) {
     u32 prio = (key >> 16) & 0xff;
     if (n > 0) {
         for (s32 i = 0; i < n; i++) {
-            u32 e = lbl_804DD140[i];
+            u32 e = gEventQueueCodes[i];
             u32 k = 0xffffffffu;
             if ((u32)(e + 0x10000) != 0xffffu) {
                 k = (e >> 16) & 0xff;
@@ -6595,25 +6595,25 @@ u32 EventQueue_InsertSorted(u32 key) {
         }
     }
     for (s32 i = n; i > idx; i--) {
-        lbl_804DD140[i] = lbl_804DD140[i - 1];
+        gEventQueueCodes[i] = gEventQueueCodes[i - 1];
     }
     u32 serial = (u32)(lbl_805FB958 + 1) & 0xff;
     lbl_805FB958 = (s32)serial;
-    lbl_804DD140[idx] = key | serial;
+    gEventQueueCodes[idx] = key | serial;
     if (idx == 0) {
         lbl_805FB954 = 1;
     }
-    u32 e = lbl_804DD140[idx];
+    u32 e = gEventQueueCodes[idx];
     u32 k = 0xffffffffu;
     gEventQueueCount = gEventQueueCount + 1;
     if ((u32)(e + 0x10000) != 0xffffu) {
         k = (e >> 8) & 0xff;
     }
     if (k & 4) {
-        lbl_805FB9A8 = 1;
+        gNetShutdownRequested = 1;
     }
     fn_801F5E48(lbl_804DD168, 0);
-    return lbl_804DD140[idx];
+    return gEventQueueCodes[idx];
 }
 }
 
@@ -6622,7 +6622,7 @@ void   Fog_ApplyRecord(u8* cam);                            // 0x801D7F18
 
 void   SgLights_Accumulate(s32 h);                              // 0x80184604
 
-void   fn_80185A64(s32 h, s32 b);                       // 0x80185A64
+void   Sg_DrawWorldList(s32 h, s32 b);                       // 0x80185A64
 
 extern s32 lbl_8048A830[];      // 0x8048A830 (16 corner masks, built by fn_801E40DC)
 
@@ -6678,7 +6678,7 @@ void fn_8010A678(void) {
 }
 
 // 0x801DB0A0
-void fn_801DB0A0(u8* arg0, s32 arg1, s32 arg2) {
+void RenderObjectWorld_Draw(u8* arg0, s32 arg1, s32 arg2) {
     if (*(s32*)(arg0 + 0x4C) != 0 && gCurrentCamera != NULL) {
         if (arg2 != 0) {
             Fog_ApplyRecord(gCamera);
@@ -6691,7 +6691,7 @@ void fn_801DB0A0(u8* arg0, s32 arg1, s32 arg2) {
         if (arg1 != 0) {
             SgLights_Accumulate(*(s32*)(arg0 + 0x4C));
         }
-        fn_80185A64(*(s32*)(arg0 + 0x4C), *fn_8015ECA0(lbl_8040D500));
+        Sg_DrawWorldList(*(s32*)(arg0 + 0x4C), *LightFog_GetCurrentParams(gLightFogSettings));
     }
 }
 
@@ -6734,10 +6734,10 @@ void fn_801E40DC(void) {
 
 // 0x801E47BC
 extern "C" u8* fn_801E47BC(void) {
-    *(s32*)lbl_805FB8A8 = 0;
-    *(s32*)(lbl_805FB8A8 + 4) = 0;
-    *(s32*)lbl_805FB8A8 = 1;
-    return lbl_805FB8A8;
+    *(s32*)gLineStrips = 0;
+    *(s32*)(gLineStrips + 4) = 0;
+    *(s32*)gLineStrips = 1;
+    return gLineStrips;
 }
 
 extern "C" {

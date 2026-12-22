@@ -67,9 +67,9 @@ extern f32   lbl_805FF5B0;                                         // 0x805FF5B0
 typedef void (*FreeFn)(void* p, void* heap);
 
 extern "C" {
-void fn_8016A2B8(u8* p);                                                                       // 0x8016A2B8
+void SgAnimData_Destroy(u8* p);                                                                       // 0x8016A2B8
 
-void   fn_8017493C(void* p);                                                                    // 0x8017493C
+void   SgAnimPlayer_Destroy(void* p);                                                                    // 0x8017493C
 }
 
 extern f32  lbl_805FF830;                // 0x805FF830 (float constant)
@@ -86,13 +86,13 @@ u32    fn_8018C8CC(u8* anim);                                     // 0x8018C8CC
 void AnimTrack_Sample(u8* a);  // 0x8016A788
 
 // Releases a pooled UI slot object: drops the refcount of its resource at +0x14 (calling
-// fn_8016A2B8 when it reaches 0), clears the slot and frees it through the heap object.
+// SgAnimData_Destroy when it reaches 0), clears the slot and frees it through the heap object.
 static void FreeUiSlot(u8* obj) {
     u8* res = *(u8**)(obj + 0x14);
     if (res != NULL) {
         s32 rc = *(s32*)(res + 0x10) - 1;
         *(s32*)(res + 0x10) = rc;
-        if (rc == 0) fn_8016A2B8(res);
+        if (rc == 0) SgAnimData_Destroy(res);
         *(void**)(obj + 0x14) = NULL;
     }
     *(s32*)obj = 0;
@@ -544,7 +544,7 @@ void AnimActor_Destroy(u8* arg0) {
     u8* e = arg0;
     for (s32 i = 0; i < 3; i++) {
         if (*(s32*)(e + 0x8) != 0) {
-            fn_8017493C(*(void**)(e + 0x8));
+            SgAnimPlayer_Destroy(*(void**)(e + 0x8));
             *(void**)(e + 0x8) = NULL;
             FreeUiSlot(*(u8**)(e + 0x1C));
             *(void**)(e + 0x1C) = NULL;
@@ -1094,7 +1094,7 @@ static void AnimPlayerBind(u8* dst, u8* src) {
     if (old != NULL) {
         s32 c = *(s32*)(old + 0x10) - 1;
         *(s32*)(old + 0x10) = c;
-        if (c == 0) fn_8016A2B8(old);
+        if (c == 0) SgAnimData_Destroy(old);
     }
     *(u8**)(dst + 0x14) = src;
     s32 n = *(s32*)(src + 0x18);
@@ -1115,7 +1115,7 @@ static inline void BindTrack(u8* track, u8* anim) {
         s32 refs = *(s32*)(old + 0x10) - 1;
         *(s32*)(old + 0x10) = refs;
         if (refs == 0) {
-            fn_8016A2B8(old);
+            SgAnimData_Destroy(old);
         }
     }
     *(u8**)(track + 0x14) = anim;
@@ -1301,7 +1301,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
             s32 refs = *(s32*)(old + 0x10) - 1;
             *(s32*)(old + 0x10) = refs;
             if (refs == 0) {
-                fn_8016A2B8(old);
+                SgAnimData_Destroy(old);
             }
             *(u8**)(track + 0x14) = NULL;
         }

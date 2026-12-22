@@ -31,7 +31,7 @@ u8*   WaypointRef_GetRecord(u8* key);                                 // 0x801C6
 
 extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first word points at the world data)
 
-extern s32 lbl_805FB6B8;                 // 0x805FB6B8
+extern s32 gInvalidEntityHandle;                 // 0x805FB6B8
 }
 
 // Packed id record used by NodeRef_GetPosition: byte, byte, halfword.
@@ -137,7 +137,7 @@ void NodeRef_GetPosition(f32* out, u8* ref) {
     u32 w = NodeRefWord(ref);
     switch (NodeRefKind(w)) {
     case 1: {
-        u32 hash = (u32)lbl_805FB6B8;
+        u32 hash = (u32)gInvalidEntityHandle;
         if (NodeRefIsId(w)) hash = w;
         u8* node = (u8*)EntityHandle_Resolve(&hash, 0);
         if (node != NULL) {
@@ -227,7 +227,7 @@ f32 NodeRef_GetFloat(u8* ref) {
     u32 w = NodeRefWord(ref);
     switch (NodeRefKind(w)) {
     case 1: {
-        s32 v = lbl_805FB6B8;
+        s32 v = gInvalidEntityHandle;
         if (NodeRefIsId(w)) v = (s32)w;
         s32 tmp = v;
         u8* r = (u8*)EntityHandle_Resolve(&tmp, 0);
@@ -275,7 +275,7 @@ f32 NodeRef_GetFloat(u8* ref) {
 
 // 0x801EDF58
 // Resolves a node reference (4 bytes: kind in the low nibble, bit 7 = "by id") to a value:
-//   kind 1: id of an entity (from the ref or the global lbl_805FB6B8) -> u16 at +0x30 of its state
+//   kind 1: id of an entity (from the ref or the global gInvalidEntityHandle) -> u16 at +0x30 of its state
 //   kind 4: world zone table entry (u16 index at +2) -> word at +4
 //   other:  world position lookup through NodeRef_GetPosition + World_FindZoneSlotAtPoint
 // The reference word is read as a whole so the code does not depend on byte order.
@@ -291,7 +291,7 @@ s32 NodeRef_Resolve(u8* ref) {
         return *(s32*)(zone + 4);
     }
     if (kind == 1) {
-        s32 id = lbl_805FB6B8;
+        s32 id = gInvalidEntityHandle;
         if (NodeRefIsId(w)) id = (s32)w;
         u8* obj = (u8*)EntityHandle_Resolve(&id, 0);
         if (obj == NULL) return 0;
@@ -322,7 +322,7 @@ void fn_801EDA4C(u8* out, u8* a1) {
     u32 kind = NodeRefKind(w);
     switch (kind) {
     case 1: {
-        s32 v = lbl_805FB6B8;
+        s32 v = gInvalidEntityHandle;
         if (NodeRefIsId(w)) v = (s32)w;
         s32 sp10 = v;
         u8* r = (u8*)EntityHandle_Resolve(&sp10, 0);

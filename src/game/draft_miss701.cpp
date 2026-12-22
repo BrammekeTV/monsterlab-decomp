@@ -30,22 +30,22 @@ extern u8   gGame[];                                             // 0x803B53A0
 extern u8*  gBattle;                                             // 0x805FBBB8
 
 extern s32  gCombatPartZoneLoaded[];
-extern s32  lbl_805FB034;
-extern s32  lbl_805FB038;
+extern s32  gCombatPartZonesRequested;
+extern s32  gCombatPartZonesExpected;
 extern u8   lbl_805FB024;
 extern u8   lbl_805FB025;
-extern s32  lbl_805FB028;
+extern s32  gNextCombatType;
 extern u8   gConversationStarted;
-extern s32  lbl_805FB970;
-extern s32  lbl_805FB974;
-extern void* lbl_805FB964;
+extern s32  gNetActive;
+extern s32  gNetEnabled;
+extern void* gNetDriver;
 
 extern f32  lbl_805FD0F8;
 extern f32  lbl_805FD0FC;
 
 // 0x8003D7A8
 // Copies the two active battle monsters' names into the roster, then zeroes gCombatPartZoneLoaded[0..count)
-// (count = lbl_805FB038) and resets the roster state globals.
+// (count = gCombatPartZonesExpected) and resets the roster state globals.
 void BattleRoster_CopyActiveNames(void) {
     s32 idxA = *(s32*)(gGame + 0xD62C);
     s32 idxB = *(s32*)(gGame + 0xD630);
@@ -63,13 +63,13 @@ void BattleRoster_CopyActiveNames(void) {
             MonsterCopyName((u8*)gGame + 0xAB98 + idxB * 0x13C, d + 0x898);
         }
     }
-    s32 count = lbl_805FB038;
+    s32 count = gCombatPartZonesExpected;
     for (s32 i = 0; i < count; i++) gCombatPartZoneLoaded[i] = 0;
-    lbl_805FB038 = 0;
-    lbl_805FB034 = 0;
+    gCombatPartZonesExpected = 0;
+    gCombatPartZonesRequested = 0;
     lbl_805FB024 = 0;
     lbl_805FB025 = 0;
-    lbl_805FB028 = 0;
+    gNextCombatType = 0;
 }
 
 // 0x800403E4
@@ -95,8 +95,8 @@ void HudSelection_Update(u8* p) {
         return;
     }
     s32 active = 0;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL) {
-        s32 r = ((FnObjRetS32)(*(void**)(*(u8**)lbl_805FB964 + 0x34)))(lbl_805FB964);
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
+        s32 r = ((FnObjRetS32)(*(void**)(*(u8**)gNetDriver + 0x34)))(gNetDriver);
         if (r != 0) active = 1;
     }
     if (active != 0 && *(f32*)(p + 0x4C) > lbl_805FD0FC) {

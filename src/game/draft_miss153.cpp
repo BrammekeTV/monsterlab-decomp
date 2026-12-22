@@ -15,7 +15,7 @@ extern "C" {
 // 0x801785A8
 // Resets a render-state record: unit colour/scale floats, four 0x30-byte texture-stage entries
 // with default wrap/filter/mapping bytes, then the blend and flag fields at +0x118.
-void fn_801785A8(u8* p) {
+void PassParams_InitDefaults(u8* p) {
     *(s32*)(p + 0x54) = 0;
     for (s32 i = 0; i < 0x50; i += 4) {
         f32 v = 1.0f;

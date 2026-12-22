@@ -17,7 +17,7 @@ void RendSetDefaultState(void);                           // 0x8014855C
 void RendThread_WaitForFrame(void* unused, s32 frame, s32 maxAhead);  // 0x8015E9D8: wait for the render thread
 void RendQueue_PushType4(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E7C8: queue "timer start"
 void GX_SetupFieldPass(s32 field);                              // 0x8014ED64
-void fn_80142ED0(u8* base, s32 size);                     // 0x80142ED0
+void FlushDataCache(u8* base, s32 size);                     // 0x80142ED0
 s32  DisplayList_BytesWritten(void* dl);                               // 0x8015BA30: bytes written to a display list
 void Rend_ResetTexBindCache(void);                                   // 0x8015B7D4
 
@@ -44,8 +44,8 @@ extern s32  lbl_805FB504;               // 0x805FB504
 extern u8   gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;               // 0x805FB50D (GX shadow mask byte)
 extern s32  gGXShadowWord;               // 0x805FB514 (GX shadow word)
-extern s32  lbl_805FB518;               // 0x805FB518 (frame counter)
-extern s32  lbl_805FB51C;               // 0x805FB51C
+extern s32  gRendFrameCount;               // 0x805FB518 (frame counter)
+extern s32  gRendFrameOpen;               // 0x805FB51C
 extern s32  gPendingRenderMode;               // 0x805FB520
 extern s32  gUseAltRenderSetup;               // 0x805F9214
 extern s32  gViewportWidth;               // 0x805F9234 (viewport width)
@@ -95,7 +95,7 @@ static inline void CloseDL(void) {
     RendDLEnd(CurDL());
     s32 rem = 0x24000 - sRendDLFlushedEnd;
     if (rem != 0) {
-        fn_80142ED0(RendDLGetBase(CurDL()) + sRendDLFlushedEnd, rem);
+        FlushDataCache(RendDLGetBase(CurDL()) + sRendDLFlushedEnd, rem);
     }
     if (sRendDeferSubmit != 0) {
         sRendDeferCount++;

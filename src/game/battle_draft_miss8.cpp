@@ -36,7 +36,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x8
 void*  UIWidgetFindChild(void* widget, u32 hash);                         // 0x80199AEC
 void   Session_8001B09C(u8* hud, s32 a);                                       // 0x8001B09C
 s32    fn_8001B094(u8* hud);                                              // 0x8001B094
-u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8001B044
+u8*    Hud_FindConversation(u8* hud, u32 key);                                     // 0x8001B044
 void   Hud_PushConversation(void* hud);                                            // 0x8001B128
 void   Hud_PopConversation(u8* hud);                                              // 0x8001B164
 s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);                    // 0x8004EED0

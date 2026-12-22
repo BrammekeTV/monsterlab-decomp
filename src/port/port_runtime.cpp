@@ -325,7 +325,7 @@ extern u8* gCurrentExperiment;   // 0x805FB134 (src/game/minigame.cpp): the runn
 extern u8 lbl_80357E80[];        // the DropCatch challenge's vtable (src/game/dropcatch.cpp)
 void PortInputDriverStick(f32 x, f32 y);
 void PortStitchDriver(s32 frame);   // port_stitch.cpp
-extern "C" { extern s32 gCombatPartZoneLoaded[]; extern s32 lbl_805FB038; extern s32 lbl_805FB034; }   // combat part zones: loaded flags, wanted, requested
+extern "C" { extern s32 gCombatPartZoneLoaded[]; extern s32 gCombatPartZonesExpected; extern s32 gCombatPartZonesRequested; }   // combat part zones: loaded flags, wanted, requested
 extern "C" {
 s32  PathGetNodeId(u8* p);        // 0x800D56F8
 s32  PathGetNodeType(u8* p);      // 0x800D5944
@@ -350,7 +350,7 @@ static void PortStateLog(void) {
     for (s32 i = 0; i < 10; i++) if (gCombatPartZoneLoaded[i]) loaded |= 1 << i;
     s32 now[12] = { gGameMode, sModeTable[0].sub, sModeTable[0].unkC, *(s32*)(gScriptCtx + 0x18), *(s32*)(gScriptCtx + 0x3C),
                    *(s32*)(gWorldState + 0x114), *(s32*)(gWorldState + 0x1A8), sWorldReady,
-                    *(s32*)(gWorldState + 0x290), lbl_805FB038, lbl_805FB034, loaded };
+                    *(s32*)(gWorldState + 0x290), gCombatPartZonesExpected, gCombatPartZonesRequested, loaded };
     // The HUD's current state machine (HudShowConversation: hud +0x24 -> slot -> machine; +0x00 the stack depth):
     // the machine's key (definition +0x30), its state (machine +0x04) and that state's key (state +0x04).
     u32* lastFsm = sLogLastFsm;

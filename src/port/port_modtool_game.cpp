@@ -76,7 +76,7 @@ void Skeleton_BuildBoneMatrices(u8* skeleton);                                  
 u8*  SgModel_RebuildBoneMatrices(u8* item, f32* scale);                               // 0x801704F8: the skinned draw's matrix palette
 extern void* gCurrentCamera;     // 0x805FB5F8: the camera in use (its view at +0x90)
 extern s32   gCameraSetCounter;     // 0x805FB5FC: counts the cameras set (an item's palette is made once per camera)
-extern u8 lbl_8040D500[];      // 0x8040D500: the picture settings in use
+extern u8 gLightFogSettings[];      // 0x8040D500: the picture settings in use
 extern u8 gRenderTargetTables[];      // 0x80401C30 (render targets; the first three words: the colour tables)
 extern u8 lbl_805FB598[];      // 0x805FB598
 // The SDK's GX state calls (port_gxstate.cpp)
@@ -117,7 +117,7 @@ void Fog_Disable(void);                                               // 0x80151
 extern u8 gFogEnabled;                                                // 0x805FB524
 void SgLights_Accumulate(u8* list);                                   // 0x80184604: a scene list's ambient and directional lights
 void RenderObjectWorld_AddModelEx(void* list, void* item, s32 owned);  // 0x80184314: puts an item on a scene list
-void fn_80185A64(u8* list, s32 bloom);                                // 0x80185A64: draws a scene list (culling, lights per item, the draw queue)
+void Sg_DrawWorldList(u8* list, s32 bloom);                                // 0x80185A64: draws a scene list (culling, lights per item, the draw queue)
 // The particle effects (effects.cpp, particle.cpp, session.cpp).
 void ParticleEffectMgr_CreatePools(u8* mgr, void* buf0, u32 size0, void* buf1, u32 size1, void* buf2, u32 size2);   // 0x801C76FC: the manager's pools
 void ParticleEffectMgr_FreePools(u8* mgr);                                            // 0x801C7874: and their release
@@ -150,7 +150,7 @@ extern s32 sRendDLBytesLeft;      // 0x805FB4CC (display list bytes left)
 extern u8* sRendDLCursor;      // 0x805FB4D0 (base of the open display list)
 extern u8  lbl_805FB618;      // 0x805FB618: type 1 materials put light 4 at the item's light direction
 }
-extern u8 lbl_8047C730[];     // 0x8047C730 (0x30 bytes): the effect library in use (+0x0C count, +0x10 records, +0x14 sorted)
+extern u8 gParticleLibrary[];     // 0x8047C730 (0x30 bytes): the effect library in use (+0x0C count, +0x10 records, +0x14 sorted)
 
 namespace {
 
@@ -159,7 +159,7 @@ u8*  sFifo;
 const u32 kFifoSize = 1u << 20;
 u32  sLoadedBase, sLoadedSize;
 // A level zone's type 2 scene objects (Wii addresses) and their item lists (+0x4C): what the game draws the zone with
-// (fn_801DB0A0: SgLights_Accumulate, fn_80185A64).
+// (RenderObjectWorld_Draw: SgLights_Accumulate, Sg_DrawWorldList).
 std::vector<u32> sSceneObjects, sSceneLists;
 const void* sLoadedKey;
 std::string sLoadError;
@@ -369,16 +369,16 @@ void EffectsStart(const MtEffects& fx) {
         if (!pools) return;
         HeapInit(gMainHeap, pools + kItems + kEmitters + kGroups, kHeap);
     }
-    memset(lbl_8047C730, 0, 0x30);
-    *(u32*)(lbl_8047C730 + 0xC) = fx.count;
-    *(u32*)(lbl_8047C730 + 0x10) = fx.library;
-    lbl_8047C730[0x14] = fx.sorted;
+    memset(gParticleLibrary, 0, 0x30);
+    *(u32*)(gParticleLibrary + 0xC) = fx.count;
+    *(u32*)(gParticleLibrary + 0x10) = fx.library;
+    gParticleLibrary[0x14] = fx.sorted;
     const u8* rec = (const u8*)(uintptr_t)fx.library;
     for (u32 i = 0; i < fx.count; i++, rec += 0xEC)            // each emitter's definition names its library (fn_8012FFA4)
-        for (u32 k = 0; k < *(const u32*)(rec + 4); k++) *(u8**)(*(u8* const*)(rec + 0xC + k * 0x1C) + 0x1DC) = lbl_8047C730;
+        for (u32 k = 0; k < *(const u32*)(rec + 4); k++) *(u8**)(*(u8* const*)(rec + 0xC + k * 0x1C) + 0x1DC) = gParticleLibrary;
     memset(gParticleEffectMgr, 0, 0x30);
     ParticleEffectMgr_CreatePools(gParticleEffectMgr, pools, kItems, pools + kItems, kEmitters, pools + kItems + kEmitters, kGroups);
-    *(u8**)(gParticleEffectMgr + 0x1C) = lbl_8047C730;
+    *(u8**)(gParticleEffectMgr + 0x1C) = gParticleLibrary;
     sFx.running = true;
     gRandomSeed = 1;                                          // the same picture each time
     gRandomIndex = 0x271;
@@ -636,12 +636,12 @@ void RoomSettings(const u8* room, bool adapt) {
     memcpy(host, room, 4);                                              // two flag bytes
     for (u32 o = 4; o < sizeof(host); o += 4)
         for (u32 k = 0; k < 4; k++) host[o + k] = room[o + 3 - k];      // floats
-    u8* p = lbl_8040D500 + 0xA0;
+    u8* p = gLightFogSettings + 0xA0;
     fn_8012A79C(p, host);
-    *(s32*)(lbl_8040D500 + 0x140) = 0;
-    if (!adapt || !sAdaptPrimed) *(f32*)(lbl_8040D500 + 0x14C) = *(const f32*)(lbl_8040D500 + 0xBC);   // the lower bound
-    *(f32*)(lbl_8040D500 + 0x158) = 0.0f;                               // the gamma tables again
-    ColorRampFade_BuildTables(lbl_8040D500);
+    *(s32*)(gLightFogSettings + 0x140) = 0;
+    if (!adapt || !sAdaptPrimed) *(f32*)(gLightFogSettings + 0x14C) = *(const f32*)(gLightFogSettings + 0xBC);   // the lower bound
+    *(f32*)(gLightFogSettings + 0x158) = 0.0f;                               // the gamma tables again
+    ColorRampFade_BuildTables(gLightFogSettings);
 }
 // A level's exposure, as the game's ColorRampFade_Update settles it (ColorRampFade_SampleLuma, at once as with +0x140):
 // the average luma of the picture at 48x36 (drawn at exposure 1), pow(luma, +0xC4) + +0xC8, doubled, within the
@@ -649,12 +649,12 @@ void RoomSettings(const u8* room, bool adapt) {
 // stay on the card, so it takes the shown picture at that size. < 0: not measured yet.
 f32 sLevelExposure = -1;
 void SetExposure(f32 e) {
-    *(f32*)(lbl_8040D500 + 0x14C) = e;
-    *(f32*)(lbl_8040D500 + 0x158) = 0.0f;
-    ColorRampFade_BuildTables(lbl_8040D500);
+    *(f32*)(gLightFogSettings + 0x14C) = e;
+    *(f32*)(gLightFogSettings + 0x158) = 0.0f;
+    ColorRampFade_BuildTables(gLightFogSettings);
 }
 void MeasureExposure(void) {
-    u8* p = lbl_8040D500;
+    u8* p = gLightFogSettings;
     static u8 px[48 * 36 * 4];
     if (!PortGfxThumbnail(48, 36, px)) return;
     const s32 w = (s32)(0.5f + 48.0f * *(f32*)(p + 0xAC)), h = (s32)(0.5f + 36.0f * *(f32*)(p + 0xB0));
@@ -1108,7 +1108,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         // With the game's camera in place: the scene lists (`scene`) and the placed effects over them.
         auto gameDraw = [&](bool scene) {
             // A level: the game's own draw of its scene lists, from a camera of its own (View_PushCamera: billboard axes,
-            // projection, view, frustum), as fn_801DB0A0 draws a zone: the lists' lights, then each list (items culled
+            // projection, view, frustum), as RenderObjectWorld_Draw draws a zone: the lists' lights, then each list (items culled
             // by the frustum, three of the scene's lights picked per item, the draw queue sorted by pass and depth).
             static u8 camBuf[0x200 + 32];
             u8* cam = (u8*)(((uintptr_t)camBuf + 31) & ~(uintptr_t)31);
@@ -1125,7 +1125,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             *(f32*)(cam + 0x198) = fz;
             void* keepMem = gSgMem;
             gSgMem = (u8*)&sSgMemTool;
-            if (!gDefaultLight) {                     // as the scene graph's init makes it (fn_8016DFF0)
+            if (!gDefaultLight) {                     // as the scene graph's init makes it (SgInitDefaultLight)
                 gDefaultLight = (u8*)SgLight_Create(0, "defaultLight");
                 const f32 v[13] = {0, 0, 0, 0, 0, 0, -0.0f, -0.0f, -1.0f, 0.5f, 0.5f, 0.5f, 1.0f};   // +0x20..+0x50
                 for (int k = 0; k < 13; k++) if (k < 3 || k >= 6) *(f32*)(gDefaultLight + 0x20 + k * 4) = v[k];
@@ -1148,7 +1148,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             FrameVertexState();
             for (u32 list : scene ? sSceneLists : std::vector<u32>()) {
                 SgLights_Accumulate((u8*)(uintptr_t)list);
-                fn_80185A64((u8*)(uintptr_t)list, 0);
+                Sg_DrawWorldList((u8*)(uintptr_t)list, 0);
                 GXFlush();
             }
             if (effects) {                            // the placed effects over the scene, still in its fog, as the game draws them

@@ -14,30 +14,30 @@ extern "C" {
 }
 
 extern "C" {
-void fn_801F3BB8(void);                                         // 0x801F3BB8
+void Net_SubmitCurrentPacket(void);                                         // 0x801F3BB8
 
 void fn_801F5E48(void* a, s32 b);                               // 0x801F5E48
 
 void fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
 
-void MoviePacketBuf_Reset(u8* slot);                                     // 0x801F5B30
+void NetPacketBuf_Reset(u8* slot);                                     // 0x801F5B30
 }
 
 extern u8 gPacketRing[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
 
-extern u8 gMovieLock[];                                       // 0x804FB5E0
+extern u8 gNetPacketLock[];                                       // 0x804FB5E0
 
-extern u8* lbl_805FB95C;                                        // 0x805FB95C (current movie slot)
+extern u8* gNetCurrentPacket;                                        // 0x805FB95C (current packet)
 
-extern void* lbl_805FB964;                                      // 0x805FB964 (movie player)
+extern void* gNetDriver;                                      // 0x805FB964 (network driver)
 
-extern void* gMovieCurrentTarget;                                      // 0x805FB968 (current target)
+extern void* gNetCurrentTarget;                                      // 0x805FB968 (current target)
 
-extern s32 lbl_805FB970;                                        // 0x805FB970
+extern s32 gNetActive;                                        // 0x805FB970
 
-extern s32 lbl_805FB974;                                        // 0x805FB974
+extern s32 gNetEnabled;                                        // 0x805FB974
 
-extern s32 lbl_805FB994;                                        // 0x805FB994
+extern s32 gNetThrottled;                                        // 0x805FB994
 
 extern s32 gLockDepth;                                        // 0x805FB9D8
 
@@ -50,7 +50,7 @@ typedef s32 (*VFn_ret)(void*);
 
 u32 Crc32Update(s32 seed, void* data, u32 len);
 
-u8* MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);
+u8* NetPacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);
 
 extern s32 lbl_804FB698[];
 
@@ -82,7 +82,7 @@ void* MemAllocDefault(u32 size);                                   // 0x801D4650
 
 char* fn_80338BC0(char* s, const char* sub);                       // 0x80338BC0 (strstr)
 
-extern void* lbl_805FB700;  // 0x805FB700
+extern void* gSubtitleText;  // 0x805FB700
 
 extern void* gSubtitleTable;  // 0x805FB704
 
@@ -166,9 +166,9 @@ extern u8  lbl_80600301;            // 0x80600301
 
 extern u8  lbl_80600302;            // 0x80600302
 
-extern s32 lbl_805FB628;            // 0x805FB628
+extern s32 gScreenTextX;            // 0x805FB628
 
-extern s32 lbl_805FB62C;            // 0x805FB62C
+extern s32 gScreenTextY;            // 0x805FB62C
 
 extern s32 lbl_805FB63C;            // 0x805FB63C
 
@@ -263,11 +263,11 @@ extern u8   lbl_8060044A;           // 0x8060044A
 
 extern u8   lbl_8060044B;           // 0x8060044B
 
-u8*   MoviePacketBuf_First(u8* p);                                            // 0x801F59F0
+u8*   NetPacketBuf_First(u8* p);                                            // 0x801F59F0
 
-u8*   MoviePacketBuf_Next(u8* p, u8* q);                                     // 0x801F5A14
+u8*   NetPacketBuf_Next(u8* p, u8* q);                                     // 0x801F5A14
 
-extern u8  gMoviePacketRing[];  // 0x804EC590 (movie packet ring, same layout, +0 flag)
+extern u8  gNetReceiveRing[];  // 0x804EC590 (received packet ring, same layout, +0 flag)
 
 extern s32 lbl_805F97FC;    // 0x805F97FC
 
@@ -285,7 +285,7 @@ typedef s32 (*PlayerReadFn)(void* player, u8* buf, s32* size);
 
 void   fn_801F5E44(void);                                         // 0x801F5E44
 
-extern u8   lbl_804DD180[];     // 0x804DD180
+extern u8   gNetFoundGames[];     // 0x804DD180
 
 extern f32  lbl_805F9820;       // 0x805F9820 (countdown float)
 
@@ -295,13 +295,13 @@ extern s32  lbl_805FB978;       // 0x805FB978
 
 extern s32  lbl_805FB97C;       // 0x805FB97C
 
-extern s32  lbl_805FB9EC;       // 0x805FB9EC
+extern s32  gNetShutdownPending;       // 0x805FB9EC
 
-extern s32  lbl_805FBB64;       // 0x805FBB64
+extern s32  gWiiDriverThreadStarting;       // 0x805FBB64
 
-extern s32  lbl_805FBB68;       // 0x805FBB68
+extern s32  gWiiDriverThreadRunning;       // 0x805FBB68
 
-extern s32  lbl_805FBB6C;       // 0x805FBB6C
+extern s32  gWiiDriverThreadKeepRunning;       // 0x805FBB6C
 
 typedef void (*DtorFn)(void* obj, s32 del);
 
@@ -490,20 +490,20 @@ char* Subtitles_ParseBlock(char* arg0, u8* arg1) {
 }
 
 // 0x801C63E4
-// Loads a text file into lbl_805FB700 and parses it line by line into the table at
+// Loads a text file into gSubtitleText and parses it line by line into the table at
 // gSubtitleTable (0x10 bytes per line); returns 0 if the file cannot be opened.
 s32 Subtitles_Load(const char* path) {
     u8 file[0x60];
     if (FileStream_Open(file, path, "rt") == 0) return 0;
 
-    lbl_805FB700 = MemAllocDefault(FileStream_GetSize(file) + 1);
+    gSubtitleText = MemAllocDefault(FileStream_GetSize(file) + 1);
     s32 off = 0;
-    s32 got = FileStream_Read(file, lbl_805FB700, FileStream_GetSize(file));
-    ((char*)lbl_805FB700)[got] = 0;
-    Subtitles_CountBlocks((char*)lbl_805FB700);
+    s32 got = FileStream_Read(file, gSubtitleText, FileStream_GetSize(file));
+    ((char*)gSubtitleText)[got] = 0;
+    Subtitles_CountBlocks((char*)gSubtitleText);
     gSubtitleTable = MemAllocDefault((u32)(gSubtitleCount * 0x10));
 
-    char* p = (char*)lbl_805FB700;
+    char* p = (char*)gSubtitleText;
     while (p != NULL && *p != 0) {
         u8* entry = (u8*)gSubtitleTable + off;
         off += 0x10;
@@ -549,99 +549,99 @@ const char* Subtitles_GetLine(s32 a, s32 b) {
 }
 
 // 0x801F31A8
-// Movie shutdown: if the movie flag (lbl_805FB970) is set, clears the three pending bytes per 0x1E0
-// record of lbl_804DD180 (decrementing the counter at +0x3C0 and flooring it at 0), resets the
+// Network shutdown: if the active flag (gNetActive) is set, clears the three pending bytes per 0x1E0
+// record of gNetFoundGames (decrementing the counter at +0x3C0 and flooring it at 0), resets the
 // movie state globals. Then, if a movie player exists, stops it and deletes it unless a lock is held.
-void Movie_Shutdown(void) {
-    if (lbl_805FB970 != 0) {
-        fn_801F5E4C(lbl_804DD180 + 0x3c4, 0);
-        u8* rec = lbl_804DD180;
+void Net_Shutdown(void) {
+    if (gNetActive != 0) {
+        fn_801F5E4C(gNetFoundGames + 0x3c4, 0);
+        u8* rec = gNetFoundGames;
         for (s32 i = 0; i < 2; i++) {
             if (*(u8*)(rec + 0x94) != 0) {
                 *(u8*)(rec + 0x94) = 0;
-                s32 c = *(s32*)(lbl_804DD180 + 0x3c0) - 1;
-                *(s32*)(lbl_804DD180 + 0x3c0) = c;
-                if (c < 0) *(s32*)(lbl_804DD180 + 0x3c0) = 0;
+                s32 c = *(s32*)(gNetFoundGames + 0x3c0) - 1;
+                *(s32*)(gNetFoundGames + 0x3c0) = c;
+                if (c < 0) *(s32*)(gNetFoundGames + 0x3c0) = 0;
             }
             if (*(u8*)(rec + 0x134) != 0) {
                 *(u8*)(rec + 0x134) = 0;
-                s32 c = *(s32*)(lbl_804DD180 + 0x3c0) - 1;
-                *(s32*)(lbl_804DD180 + 0x3c0) = c;
-                if (c < 0) *(s32*)(lbl_804DD180 + 0x3c0) = 0;
+                s32 c = *(s32*)(gNetFoundGames + 0x3c0) - 1;
+                *(s32*)(gNetFoundGames + 0x3c0) = c;
+                if (c < 0) *(s32*)(gNetFoundGames + 0x3c0) = 0;
             }
             if (*(u8*)(rec + 0x1d4) != 0) {
                 *(u8*)(rec + 0x1d4) = 0;
-                s32 c = *(s32*)(lbl_804DD180 + 0x3c0) - 1;
-                *(s32*)(lbl_804DD180 + 0x3c0) = c;
-                if (c < 0) *(s32*)(lbl_804DD180 + 0x3c0) = 0;
+                s32 c = *(s32*)(gNetFoundGames + 0x3c0) - 1;
+                *(s32*)(gNetFoundGames + 0x3c0) = c;
+                if (c < 0) *(s32*)(gNetFoundGames + 0x3c0) = 0;
             }
             rec += 0x1e0;
         }
-        fn_801F5E48(lbl_804DD180 + 0x3c4, 0);
+        fn_801F5E48(gNetFoundGames + 0x3c4, 0);
         fn_801F5E44();
-        if (lbl_805FB970 != 0) {
-            if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 6);
+        if (gNetActive != 0) {
+            if (gLockDepth == 0) fn_801F5E4C(gNetPacketLock, 6);
             s32 locked = gLockDepth;
-            gMovieCurrentTarget = NULL;
-            if (locked == 0) fn_801F5E48(gMovieLock, 6);
+            gNetCurrentTarget = NULL;
+            if (locked == 0) fn_801F5E48(gNetPacketLock, 6);
         }
         fn_801F5E44();
-        lbl_805FB974 = 0;
-        lbl_805FB970 = 0;
+        gNetEnabled = 0;
+        gNetActive = 0;
         lbl_805FB978 = 0;
         lbl_805FB97C = 0;
         lbl_805FB96C = 0;
         lbl_805F9820 = -1.0f;
-        lbl_805FB994 = 0;
+        gNetThrottled = 0;
     }
-    void* mv = lbl_805FB964;
+    void* mv = gNetDriver;
     if (mv != NULL) {
-        lbl_805FBB6C = 0;
-        if (lbl_805FBB64 == 0 && lbl_805FBB68 == 0) {
+        gWiiDriverThreadKeepRunning = 0;
+        if (gWiiDriverThreadStarting == 0 && gWiiDriverThreadRunning == 0) {
             (*(StopFn*)(*(u8**)mv + 0x14))(mv);
-            mv = lbl_805FB964;
+            mv = gNetDriver;
             if (mv != NULL) (*(DtorFn*)(*(u8**)mv + 0x8))(mv, 1);
-            lbl_805FB964 = NULL;
-            lbl_805FB9EC = 0;
+            gNetDriver = NULL;
+            gNetShutdownPending = 0;
         } else {
-            lbl_805FB9EC = 1;
+            gNetShutdownPending = 1;
         }
     }
 }
 
 // 0x801F357C
 // Movie streaming pump: keeps a ring of 0x400-byte slots filled while the movie player is
-// ready, throttling (lbl_805FB994) when the ring runs low/high, and grabs the next free slot.
-void Movie_PumpPackets(void) {
-    if (lbl_805FB970 == 0) return;
-    if (lbl_805FB974 == 0) return;
-    if (gMovieCurrentTarget == NULL) return;
-    if ((uintptr_t)gMovieCurrentTarget == 2) return;
+// ready, throttling (gNetThrottled) when the ring runs low/high, and grabs the next free slot.
+void Net_PumpPackets(void) {
+    if (gNetActive == 0) return;
+    if (gNetEnabled == 0) return;
+    if (gNetCurrentTarget == NULL) return;
+    if ((uintptr_t)gNetCurrentTarget == 2) return;
     s32 ok = 0;
-    if (lbl_805FB964 != NULL && (*(VFn_ret*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) ok = 1;
+    if (gNetDriver != NULL && (*(VFn_ret*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0) ok = 1;
     if (ok == 0) return;
-    if (lbl_805FB994 != 0) {
+    if (gNetThrottled != 0) {
         s32 ok2 = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            (*(VFn_ret*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) ok2 = 1;
-        if (ok2 == 0) lbl_805FB994 = 0;
+        if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+            (*(VFn_ret*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0) ok2 = 1;
+        if (ok2 == 0) gNetThrottled = 0;
     }
-    if (lbl_805FB994 != 0) {
-        lbl_805FB994 = lbl_805FB994 + 1;
+    if (gNetThrottled != 0) {
+        gNetThrottled = gNetThrottled + 1;
         if (RingCount() < 2) {
-            lbl_805FB994 = 0;
-            fn_801F3BB8();
-        } else if (lbl_805FB95C != NULL) {
+            gNetThrottled = 0;
+            Net_SubmitCurrentPacket();
+        } else if (gNetCurrentPacket != NULL) {
             return;
         }
     }
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 1);
+    if (gLockDepth == 0) fn_801F5E4C(gNetPacketLock, 1);
     s32 n = gLockDepth + 1;
     gLockDepth = n;
-    if (RingCount() > 0x1E && lbl_805FB994 == 0) lbl_805FB994 = 1;
-    if (lbl_805FB95C != NULL) {
+    if (RingCount() > 0x1E && gNetThrottled == 0) gNetThrottled = 1;
+    if (gNetCurrentPacket != NULL) {
         gLockDepth = n - 1;
-        if (n - 1 == 0) fn_801F5E48(gMovieLock, 1);
+        if (n - 1 == 0) fn_801F5E48(gNetPacketLock, 1);
         return;
     }
     s32 cap = *(s32*)(gPacketRing + 0x10);
@@ -674,31 +674,31 @@ void Movie_PumpPackets(void) {
         if (valid != 0) slot = *(u8**)(gPacketRing + 0x14) + (t << 10);
         else slot = NULL;
     }
-    lbl_805FB95C = slot;
+    gNetCurrentPacket = slot;
     if (slot != NULL) {
-        MoviePacketBuf_Reset(slot);
-        *(s32*)(lbl_805FB95C + 4) = lbl_805F97F8;
-        *(s32*)(lbl_805FB95C + 0x14) = lbl_805FB9AC;
+        NetPacketBuf_Reset(slot);
+        *(s32*)(gNetCurrentPacket + 4) = lbl_805F97F8;
+        *(s32*)(gNetCurrentPacket + 0x14) = lbl_805FB9AC;
     }
     s32 m = gLockDepth - 1;
     gLockDepth = m;
-    if (m == 0) fn_801F5E48(gMovieLock, 1);
+    if (m == 0) fn_801F5E48(gNetPacketLock, 1);
 }
 
 // 0x801F401C
-// Movie player: flushes the queued 0x400-byte packets to the player (vtable slot 0x18), at most
+// Flushes the queued 0x400-byte packets to the network driver (vtable slot 0x18), at most
 // three stale ones per call, and sends a freshly built command packet when pending.
-void Movie_FlushPackets(void) {
+void Net_FlushPackets(void) {
     u32 packet[0x100];
     u8* buf = (u8*)packet;
     s32 sent;
     u8* cur;
 
-    if (lbl_805FB970 == 0) return;
-    if (lbl_805FB974 == 0) return;
-    if ((*(MovieFn0*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) == 0) return;
+    if (gNetActive == 0) return;
+    if (gNetEnabled == 0) return;
+    if ((*(MovieFn0*)(*(u8**)gNetDriver + 0x34))(gNetDriver) == 0) return;
 
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 3);
+    if (gLockDepth == 0) fn_801F5E4C(gNetPacketLock, 3);
     gLockDepth = gLockDepth + 1;
 
     s32 head = *(s32*)(gPacketRing + 0x8);
@@ -715,23 +715,23 @@ void Movie_FlushPackets(void) {
     }
 
     if (lbl_805FB990 != 0 && lbl_805FB9E4 < 9u) {
-        MoviePacketBuf_Reset(buf);
+        NetPacketBuf_Reset(buf);
         s32* src = lbl_804FB698;
         for (u32 i = 0; i < (u32)lbl_805FB990; i++) {
-            u8* cmd = MoviePacketBuf_Append(buf, 0x7E, 0, 0, 0, 0);
+            u8* cmd = NetPacketBuf_Append(buf, 0x7E, 0, 0, 0, 0);
             if (cmd != NULL) *(s32*)(cmd + 0x4) = *src;
             src++;
         }
         lbl_805FB990 = 0;
         *(u32*)(buf + 0x4) = 0;
         *(u32*)(buf + 0x0) = Crc32Update(0, buf + 0x18, *(u32*)(buf + 0x10) - 0x18);
-        (*(MovieFnSend*)(*(u8**)lbl_805FB964 + 0x18))(lbl_805FB964, buf, *(s32*)(buf + 0x10));
+        (*(MovieFnSend*)(*(u8**)gNetDriver + 0x18))(gNetDriver, buf, *(s32*)(buf + 0x10));
     }
 
-    while (cur != NULL && cur != lbl_805FB95C && lbl_805FB9E4 < 9u) {
+    while (cur != NULL && cur != gNetCurrentPacket && lbl_805FB9E4 < 9u) {
         if ((lbl_805FB99C > 0.15f + *(f32*)(cur + 0x8) && sent < 3) || *(f32*)(cur + 0x8) < 0.0f) {
             *(f32*)(cur + 0x8) = lbl_805FB99C;
-            (*(MovieFnSend*)(*(u8**)lbl_805FB964 + 0x18))(lbl_805FB964, cur, *(s32*)(cur + 0x10));
+            (*(MovieFnSend*)(*(u8**)gNetDriver + 0x18))(gNetDriver, cur, *(s32*)(cur + 0x10));
             sent++;
         }
         u8* base = *(u8**)(gPacketRing + 0x14);
@@ -748,26 +748,26 @@ void Movie_FlushPackets(void) {
     }
 
     gLockDepth = gLockDepth - 1;
-    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 3);
+    if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 3);
 }
 
 // 0x801F43B0
 // Movie packet reader loop: reads packets from the player (virtual slot 0x1C), drops ring
 // entries the packet list has passed, tracks the sequence numbers (lbl_804FB698) and copies the
 // packet for the current sequence into the movie packet ring. Runs while lbl_805FB998 is set.
-s32 Movie_ReadPackets(void) {
+s32 Net_ReadPackets(void) {
     u8 pkt[0x400];
     s32 got;
     lbl_805FB998 = 1;
     while (lbl_805FB998 != 0) {
         lbl_805FB998 = 0;
-        if (lbl_805FB970 == 0 || lbl_805FB974 == 0 || (u32)lbl_805FB990 == 0x20 || gMovieCurrentTarget == NULL) continue;
-        fn_801F5E4C(gMovieLock, 4);
+        if (gNetActive == 0 || gNetEnabled == 0 || (u32)lbl_805FB990 == 0x20 || gNetCurrentTarget == NULL) continue;
+        fn_801F5E4C(gNetPacketLock, 4);
         s32 tries = 2;
         while (tries > 0) {
             got = 0x400;
             s32 ended = 0;
-            s32 rc = (*(PlayerReadFn*)(*(u8**)lbl_805FB964 + 0x1C))(lbl_805FB964, pkt, &got);
+            s32 rc = (*(PlayerReadFn*)(*(u8**)gNetDriver + 0x1C))(gNetDriver, pkt, &got);
             if (rc == -1) {
                 tries -= 1;
                 continue;
@@ -782,9 +782,9 @@ s32 Movie_ReadPackets(void) {
             }
             u32 seq = *(u32*)(pkt + 4);
             if (seq == 0) {
-                u8* e = MoviePacketBuf_First(pkt);
+                u8* e = NetPacketBuf_First(pkt);
                 while (e != NULL) {
-                    u8* cur = lbl_805FB95C;
+                    u8* cur = gNetCurrentPacket;
                     for (;;) {
                         s32 head = *(s32*)(gPacketRing + 0x8);
                         u8* s = RingSlot(gPacketRing, head);
@@ -799,7 +799,7 @@ s32 Movie_ReadPackets(void) {
                             *(s32*)(gPacketRing + 0x8) = (*(s32*)(gPacketRing + 0x8) + 1) % *(s32*)(gPacketRing + 0x10);
                         }
                     }
-                    e = MoviePacketBuf_Next(pkt, e);
+                    e = NetPacketBuf_Next(pkt, e);
                 }
             } else if (seq < (u32)lbl_805F97FC) {
                 u32 idx = (u32)lbl_805FB990;
@@ -816,8 +816,8 @@ s32 Movie_ReadPackets(void) {
                 continue;
             }
             if (seq == (u32)lbl_805F97FC) {
-                if (gMovieCurrentTarget != NULL) {
-                    u8* q = gMoviePacketRing;
+                if (gNetCurrentTarget != NULL) {
+                    u8* q = gNetReceiveRing;
                     s32 next = (*(s32*)(q + 0xC) + 1) % *(s32*)(q + 0x10);
                     s32 head = *(s32*)(q + 0x8);
                     u8* slot;
@@ -847,7 +847,7 @@ s32 Movie_ReadPackets(void) {
                 lbl_805FB988 += got;
             }
         }
-        fn_801F5E48(gMovieLock, 4);
+        fn_801F5E48(gNetPacketLock, 4);
     }
     return 0;
 }
@@ -930,8 +930,8 @@ void Movie_DrawSubtitles(u8* arg0) {
         const char* text = Subtitles_GetLine(block, i);
         ScreenText_MeasureString(text, &spC, &sp8);
         s32 w = *(s32*)gScreenSize - spC;
-        lbl_805FB62C = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * lbl_805FB63C;
-        lbl_805FB628 = (w + (s32)((u32)w >> 31)) >> 1;
+        gScreenTextY = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * lbl_805FB63C;
+        gScreenTextX = (w + (s32)((u32)w >> 31)) >> 1;
         ScreenText_Printf(lbl_805F98F8, text);
     }
     ScreenText_DrawAtlas((u8*)fn_802044C0);
@@ -1230,7 +1230,7 @@ void   DCFlushRange(void* addr, u32 size);
 
 u8     SCGetAspectRatio(void);                                     // 0x8026A9D8: 1 = 16:9
 
-void   fn_801F4E8C(u8* p);                                               // 0x801F4E8C
+void   Net_HandleEvent(u8* p);                                               // 0x801F4E8C
 
 extern s32 lbl_805FB9D0;            // 0x805FB9D0
 
@@ -1252,19 +1252,19 @@ extern "C" s32 Subtitle_GetLineCount(s32 a3) { return *(s32*)(*(u8**)&gSubtitleT
 
 extern "C" {
 // 0x801F487C
-// Movie packet pump: while the movie system is active and not locked, walks the ring of 1KB packet
-// blocks from head to tail; in each block, calls fn_801F4E8C on every entry of a "movie" type (ids
+// Received packet pump: while the network is active and not locked, walks the ring of 1KB packet
+// blocks from head to tail; in each block, calls Net_HandleEvent on every entry of a stream type (ids
 // 0x6D..0x70) or belonging to the current owner (+0x14 == lbl_805FB9AC), resuming at the saved index
 // lbl_805FB9D4 after an interruption. Fully processed blocks are popped off the ring.
-void fn_801F487C(void) {
-    if (lbl_805FB970 == 0) return;
-    if (lbl_805FB974 == 0) return;
+void Net_DispatchPackets(void) {
+    if (gNetActive == 0) return;
+    if (gNetEnabled == 0) return;
     if (lbl_805FB9D0 != 0) return;
 
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 5);
+    if (gLockDepth == 0) fn_801F5E4C(gNetPacketLock, 5);
     gLockDepth++;
 
-    u8* ring = gMoviePacketRing;
+    u8* ring = gNetReceiveRing;
     s32 head = *(s32*)(ring + 0x8);
     u8* blk;
     {
@@ -1285,26 +1285,26 @@ void fn_801F487C(void) {
     }
 
     while (blk != NULL) {
-        u8* ent = MoviePacketBuf_First(blk);
+        u8* ent = NetPacketBuf_First(blk);
         s32 resume = lbl_805FB9D4;
         s32 count = 0;
         if (resume > 0) {
             lbl_805FB9D4 = 0;
             count = resume;
-            for (s32 i = 0; i < resume; i++) ent = MoviePacketBuf_Next(blk, ent);
+            for (s32 i = 0; i < resume; i++) ent = NetPacketBuf_Next(blk, ent);
         }
         while (ent != NULL) {
             s32 take = 0;
             s32 id = (s32)((*(u32*)ent >> 20) & 0x7F);
             if (id < 0x71 && id >= 0x6D) take = 1;
             else if (*(s32*)(blk + 0x14) == lbl_805FB9AC) take = 1;
-            if (take) fn_801F4E8C(ent);
+            if (take) Net_HandleEvent(ent);
             count++;
             if (lbl_805FB9D0 != 0) {
                 lbl_805FB9D4 = count;
                 break;
             }
-            ent = MoviePacketBuf_Next(blk, ent);
+            ent = NetPacketBuf_Next(blk, ent);
         }
         s32 locked = lbl_805FB9D0;
         if (locked == 0) {
@@ -1345,13 +1345,13 @@ void fn_801F487C(void) {
     }
 
     gLockDepth--;
-    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 5);
+    if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 5);
 }
 }
 
 // 0x801F59F0
 // Returns the address a3 + 0x18 when 0x18 is below the word at +0x10 (unsigned), else NULL.
-extern "C" u8* MoviePacketBuf_First(u8* a3) {
+extern "C" u8* NetPacketBuf_First(u8* a3) {
     if (0x18u < *(u32*)(a3 + 0x10)) {
         return a3 + 0x18;
     }
@@ -1360,7 +1360,7 @@ extern "C" u8* MoviePacketBuf_First(u8* a3) {
 
 // 0x801F5B30
 // Sets the word at +0x10 to 0x18 and clears the word at +0x0.
-extern "C" void MoviePacketBuf_Reset(u8* a3) {
+extern "C" void NetPacketBuf_Reset(u8* a3) {
     *(s32*)(a3 + 0x10) = 0x18;
     *(s32*)(a3 + 0x0) = 0;
 }
@@ -1589,8 +1589,8 @@ void   BufferFree(void* p);                             // 0x801D4980
 extern "C" {
 // 0x801C64E8
 void Subtitles_Free(void) {
-    BufferFree(lbl_805FB700);
-    lbl_805FB700 = NULL;
+    BufferFree(gSubtitleText);
+    gSubtitleText = NULL;
     for (s32 i = 0; i < gSubtitleCount; i++) {
         BufferFree(*(u8**)((u8*)gSubtitleTable + i * 0x10 + 0x8));
     }

@@ -29,7 +29,7 @@ u8*   WorldFindZoneEntry(u8* a, u32 key);                                  // 0x
 extern s32 gScreenHeight;         // 0x805F938C
 extern s32 gScreenWidth;          // 0x805F9388
 
-extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
+extern void* gSkullPuzzle;        // 0x805FAFB8 (puzzle object)
 
 extern f32 gTimeScale;          // 0x805F95A0 (time scale)
 
@@ -58,7 +58,7 @@ extern "C" {
 // 0x8002605C
 // Moves the cursor object to the screen position of the cursor and refreshes it.
 void PuzzleRepositionCursor(void) {
-    u8* g = (u8*)lbl_805FAFB8;
+    u8* g = (u8*)gSkullPuzzle;
     f32 hh = 0.5f * (f32)gScreenHeight;
     f32 hw = 0.5f * (f32)gScreenWidth;
     f32 kx = *(f32*)(g + 0x17c) * *(f32*)(g + 0x15c);
@@ -69,18 +69,18 @@ void PuzzleRepositionCursor(void) {
     u8* cur = *(u8**)(g + 0xb4);
     *(f32*)(cur + 0x68) = cx;
     *(f32*)(cur + 0x6c) = cy;
-    g = (u8*)lbl_805FAFB8;
+    g = (u8*)gSkullPuzzle;
     if (*(s32*)(g + 0x98) > -1) {
         *(f32*)(*(u8**)(g + 0xb4) + 0x98) = ang;
     }
-    cur = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
+    cur = *(u8**)((u8*)gSkullPuzzle + 0xb4);
     CallSlot2C(cur, 0x1a);
 }
 
 // 0x80026194
 // Drags the held piece to the cursor (minus grab offset) and wraps its angle to [-pi, pi].
 void PuzzleMovePiece(void) {
-    u8* g = (u8*)lbl_805FAFB8;
+    u8* g = (u8*)gSkullPuzzle;
     f32 hh = 0.5f * (f32)gScreenHeight;
     f32 hw = 0.5f * (f32)gScreenWidth;
     f32 kx = *(f32*)(g + 0x17c) * *(f32*)(g + 0x15c);
@@ -95,7 +95,7 @@ void PuzzleMovePiece(void) {
     f32 ang = *(f32*)(g + 0x168) - *(f32*)(g + 0xa8);
     while (ang > 3.1415927f) ang -= 6.2831855f;
     while (ang < -3.1415927f) ang += 6.2831855f;
-    g = (u8*)lbl_805FAFB8;
+    g = (u8*)gSkullPuzzle;
     u8* pieces = *(u8**)(g + 0xb0);
     s32 off = *(s32*)(g + 0x98) * 0x48;
     *(f32*)(*(u8**)(pieces + off) + 0x68) = px;
@@ -109,21 +109,21 @@ void PuzzleMovePiece(void) {
 // Drops the held piece: snaps it into place if aligned (returns 2 when all pieces are placed, else 1),
 // otherwise returns it to its start pose (returns 0).
 s32 PuzzlePiecePlaced(void) {
-    u8* g = (u8*)lbl_805FAFB8;
+    u8* g = (u8*)gSkullPuzzle;
     u8* piece = *(u8**)(g + 0xb0) + *(s32*)(g + 0x98) * 0x48;
     s32 aligned = PuzzlePieceAligned(piece);
     *(s32*)(g + 0x98) = -1;
     if (aligned != 0) {
-        UIElement_AttachToParent(*(void**)((u8*)lbl_805FAFB8 + 0xc8), *(u8**)piece);
+        UIElement_AttachToParent(*(void**)((u8*)gSkullPuzzle + 0xc8), *(u8**)piece);
         *(f32*)(*(u8**)piece + 0x68) = *(f32*)(piece + 0x4);
         *(f32*)(*(u8**)piece + 0x6c) = *(f32*)(piece + 0x8);
         *(f32*)(*(u8**)piece + 0x70) = *(f32*)(piece + 0xc);
         *(f32*)(*(u8**)piece + 0x98) = 0.0f;
         CallSlot2C(*(u8**)piece, 0x18);
-        CallSlot2C(*(u8**)((u8*)lbl_805FAFB8 + 0xc8), 0x1a);
-        *(f32*)(*(u8**)((u8*)lbl_805FAFB8 + 0xc8) + 0x70) = 0.065f;
-        UIWidgetPlayAnimLoop(*(void**)((u8*)lbl_805FAFB8 + 0xc8), StringHash(lbl_80357368), 10);
-        u8* pieces = *(u8**)((u8*)lbl_805FAFB8 + 0xb0);
+        CallSlot2C(*(u8**)((u8*)gSkullPuzzle + 0xc8), 0x1a);
+        *(f32*)(*(u8**)((u8*)gSkullPuzzle + 0xc8) + 0x70) = 0.065f;
+        UIWidgetPlayAnimLoop(*(void**)((u8*)gSkullPuzzle + 0xc8), StringHash(lbl_80357368), 10);
+        u8* pieces = *(u8**)((u8*)gSkullPuzzle + 0xb0);
         s32 allDone = 1;
         for (s32 i = 0; i < 8; i++) {
             u8* p = pieces + i * 0x48;

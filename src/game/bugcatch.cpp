@@ -40,7 +40,7 @@ extern u8 gWorldState[];             // 0x803E6D00
 
 extern u8 lbl_80357528[];
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
 extern void* gBugCatching;
 
@@ -304,7 +304,7 @@ u8* BugCatching_Init(u8* p) {
     *(s32*)(p + 0x11C) = 0;
     *(s32*)(p + 0x120) = 0;
     gBugCatching = p;
-    lbl_805FAFA0 = 0xA750E8D9;
+    gChallengeMusicHash = 0xA750E8D9;
     *(s32*)(p + 0xC0) = 0x1E;
     *(s32*)(p + 0xC4) = 3;
     *(s32*)(p + 0xC8) = 0xA;

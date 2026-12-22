@@ -9,7 +9,7 @@ s32   fn_8019555C(u8* a3);                              // 0x8019555C
 
 void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
 void  EffectTable_FreeTrail(u8* tbl, u8* obj);                    // 0x801C3E7C
-void  fn_801EBDF0(u8* a, u8* b);                        // 0x801EBDF0
+void  ListMoveNodeToTail(u8* a, u8* b);                        // 0x801EBDF0
 
 f32   fn_801D8AD4(u8* p);                               // 0x801D8AD4
 void  View_SetProjectionFov(f32 fov);                             // 0x801D89C8
@@ -66,7 +66,7 @@ void EffectOwner_ReleaseList(u8* arg0, u8* arg1, u8* arg2) {
     }
     if (list != NULL) fn_801C849C(arg2, list);
     if (*(u8**)(arg1 + 0x94) != NULL) EffectTable_FreeTrail(gEffectTable, *(u8**)(arg1 + 0x94));
-    fn_801EBDF0(*(u8**)(arg0 + 0x60), arg1);
+    ListMoveNodeToTail(*(u8**)(arg0 + 0x60), arg1);
     *(s32*)(arg0 + 0x64) = *(s32*)(arg0 + 0x64) - 1;
 }
 

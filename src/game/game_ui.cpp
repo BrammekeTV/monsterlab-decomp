@@ -75,7 +75,7 @@ s32          gPendingScreenArg2;                ORIG(0x805FAE9C)
 f32          gPendingScreenTimer;               ORIG(0x805FAEA0)
 void*        gEventMgr;                        ORIG(0x805FB6C8)
 void*        gScreenSets;                       ORIG(0x805FB654)
-extern void* lbl_805FB658; extern void* gFontList; extern void* gUIPadState;
+extern void* gUiRenderModule; extern void* gFontList; extern void* gUIPadState;
 extern "C" u32   gGlobalBinaryField844;             // 0x805FB888
 struct StringTable;
 extern StringTable* gStringTable;                      // 0x805FB910
@@ -184,8 +184,8 @@ void UiInit(void) {
     ScreenSetsInit(gScreenSets);
 
     gFontList = SIR_PTR(0xDB4);
-    lbl_805FB658 = SIR_PTR(0xDB8);
-    ((void**)lbl_805FB658)[1] = gCamera;
+    gUiRenderModule = SIR_PTR(0xDB8);
+    ((void**)gUiRenderModule)[1] = gCamera;
     gUIPadState = SIR_PTR(0xDBC);
     gGlobalBinaryField844 = *(u32*)(sSirHeader + 0x844);
     gStringTable = (StringTable*)SIR_PTR(0xDA8);

@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x8015ECA0
-extern "C" u8* fn_8015ECA0(u8* a3) {
+extern "C" u8* LightFog_GetCurrentParams(u8* a3) {
     return a3 + 0xA0;
 }
 

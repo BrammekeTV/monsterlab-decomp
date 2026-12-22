@@ -36,7 +36,7 @@ static inline void SetVertexArrays(u8* verts, s32 numVerts) {
 // Draws `count` vertices of the array in order (index i for position, colour and texture
 // coordinate). `prim` is the GX draw command byte.
 extern "C" void Rend_DrawVertexArray(s32 prim, s32 count, u8* verts) {
-    fn_80142ED0(verts, count * 0x18);
+    FlushDataCache(verts, count * 0x18);
     SetVertexArrays(verts, count);
     if (count < 0xFF) {
         EnsureDLRoom(count * 3 + 0x10C0);
@@ -62,7 +62,7 @@ extern "C" void Rend_DrawVertexArray(s32 prim, s32 count, u8* verts) {
 // 0x80152D84
 // Draws `indexCount` vertices picked from the array by `indices`.
 extern "C" void Rend_DrawIndexed(s32 prim, s32 indexCount, const u16* indices, s32 numVerts, u8* verts) {
-    fn_80142ED0(verts, numVerts * 0x18);
+    FlushDataCache(verts, numVerts * 0x18);
     SetVertexArrays(verts, numVerts);
     if (numVerts < 0xFF) {
         EnsureDLRoom(indexCount * 3 + 0x10C0);
@@ -204,11 +204,11 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
 extern "C" {
 void GX_SendFogRange(void);                 // 0x80151264: re-sends the fog registers
 void Rend_ReserveDLBytes(s32 bytes);            // 0x8014E3EC: reserves vertex space at the end of the display list
-extern u8  lbl_80400FF0[];              // 0x80400FF0: the renderer's matrix block (+0x10 GX position matrix, +0x40 projection)
+extern u8  gRendMatrices[];              // 0x80400FF0: the renderer's matrix block (+0x10 GX position matrix, +0x40 projection)
 extern s32 gProjectionType;                // 0x805FB4B8: projection type (1 = orthographic)
-extern u8  lbl_805FB50E;                // 0x805FB50E
+extern u8  gAlphaTestRef;                // 0x805FB50E
 extern u8  gFogEnabled;                // 0x805FB524: fog enabled
-extern u8  lbl_805F9211;                // 0x805F9211
+extern u8  gAlphaTestFunc;                // 0x805F9211
 extern u8  gGXCopyFilter;                // 0x805F9212
 extern u8  gShadowDepthTest;                // 0x805F9231: depth test on (shadow)
 extern u8  gShadowDepthWrite;                // 0x805F9232: depth write on (shadow)
@@ -217,7 +217,7 @@ extern u8  gShadowDepthWrite;                // 0x805F9232: depth write on (shad
 // 0x80152620
 // Draws `count` vertices in order from an array of {u32 colour; f32 x, y, z} (0x10 bytes).
 extern "C" void Rend_DrawColoredVertices(s32 prim, s32 count, u8* verts) {
-    fn_80142ED0(verts, count * 0x10);
+    FlushDataCache(verts, count * 0x10);
     Cp(0x60, 0);
     XfHead(0, 0x1008); GXWGFifo._u32 = 1;           // 1 colour, no texture coordinate
     Cp(0xA0, (u32)(uintptr_t)(verts + 4) & 0x3FFFFFFF);   // lint:ok
@@ -368,11 +368,11 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     }
     Rend_DrawColoredVertices(0x98, 4, v);
 
-    const f32* proj = (const f32*)(lbl_80400FF0 + 0x40);
+    const f32* proj = (const f32*)(gRendMatrices + 0x40);
     XfHead(6, 0x1020);
     for (s32 i = 0; i < 6; i++) GXWGFifo._f32 = proj[i];
     GXWGFifo._u32 = (u32)gProjectionType;
-    const f32* pos = (const f32*)(lbl_80400FF0 + 0x10);
+    const f32* pos = (const f32*)(gRendMatrices + 0x10);
     XfHead(0xB, 0);
     for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = pos[i];
 
@@ -382,7 +382,7 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
         gGXShadowFlags |= 4;
         gGXShadowWord &= ~0x40;
         Bp((u32)gGXShadowWord | 0x43000000);
-        Bp((u32)lbl_805FB50E | 0xF3380000 | ((u32)lbl_805F9211 << 16));
+        Bp((u32)gAlphaTestRef | 0xF3380000 | ((u32)gAlphaTestFunc << 16));
     }
     if (gShadowDepthTest == 0) {
         gShadowDepthTest = 1;

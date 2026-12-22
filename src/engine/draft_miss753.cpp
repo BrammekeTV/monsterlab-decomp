@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern "C" {
-extern u8  lbl_80400FF0[];        // 0x80400FF0 (renderer matrix block)
+extern u8  gRendMatrices[];        // 0x80400FF0 (renderer matrix block)
 
 }
 
@@ -11,9 +11,9 @@ extern "C" {
 // 0x80156A90
 // Zeroes the first three floats of the renderer matrix block.
 void fn_80156A90(void) {
-    *(f32*)(lbl_80400FF0 + 0x8) = 0.0f;
-    *(f32*)(lbl_80400FF0 + 0x4) = 0.0f;
-    *(f32*)(lbl_80400FF0 + 0x0) = 0.0f;
+    *(f32*)(gRendMatrices + 0x8) = 0.0f;
+    *(f32*)(gRendMatrices + 0x4) = 0.0f;
+    *(f32*)(gRendMatrices + 0x0) = 0.0f;
 }
 
 // 0x8015B82C

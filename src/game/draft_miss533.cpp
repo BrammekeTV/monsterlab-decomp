@@ -6,7 +6,7 @@ extern "C" {
 extern "C" {
 
 extern u8 lbl_805FB1A0;
-extern u8 lbl_805FB1A1;
+extern u8 gSpecialCameraSlerping;
 }
 
 extern "C" {
@@ -22,7 +22,7 @@ void fn_800DD85C(u8* arg0, s32 arg1) {
     } else if (arg1 == 7) {
         *(s32*)(arg0 + 0x8) = 4;
     }
-    lbl_805FB1A1 = 1;
+    gSpecialCameraSlerping = 1;
     lbl_805FB1A0 = 1;
 }
 

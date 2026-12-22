@@ -233,7 +233,7 @@ extern "C" void fn_8016E304(u8* view) {
             Vec3* c = V(view, 0x120 + i * 0xC);
             Vec3Assign(&dir, c);
             Vec3MulScalar(&scaled, &dir, &nearD);
-            Vec3Add(&at, V(view, 0x24), &scaled);       // fn_800526D4(view): the position
+            Vec3Add(&at, V(view, 0x24), &scaled);       // Mtx43_GetTranslation(view): the position
             Vec3Copy(c, &at);
             Vec3MulScalar(&scaled, &dir, &farD);
             Vec3Add(&at, V(view, 0x24), &scaled);

@@ -12,9 +12,9 @@ extern u8*  gBattle;                  // 0x805FBBB8
 extern u8   gScriptCtx[];           // 0x803C4298 (level info block)
 extern u8* gSaveSystem;           // 0x805FBBE0 (inventory block pointer)
 extern u8   gBattleScene[];           // 0x805FB014 (global object pointer)
-extern void* lbl_805FB964;            // 0x805FB964 (network object)
-extern s32  lbl_805FB974;             // 0x805FB974
-extern u8   lbl_804DD180[];           // 0x804DD180 (0xA0-byte entries)
+extern void* gNetDriver;            // 0x805FB964 (network object)
+extern s32  gNetEnabled;             // 0x805FB974
+extern u8   gNetFoundGames[];           // 0x804DD180 (0xA0-byte entries)
 extern u8   gCamera[];           // 0x8047C640 (camera)
 extern f32  lbl_805FEB0C;             // 0x805FEB0C (float constant)
 extern f32  lbl_805FEB78;             // 0x805FEB78 (float constant)
@@ -177,14 +177,14 @@ void InitNetwork(void) {
     Network_RegisterScriptNames();
     DebugRecord_SetAllocHook((void (*)(void))fn_8010A578);  // lint:ok callback ignores the pointer return
     fn_80220A1C(1);
-    lbl_805FB974 = 1;
+    gNetEnabled = 1;
 }
 
 // 0x800F5F30
 // Hosts a game when the network object exists: calls its vtable slot 0x20, then NetBattle_SetIsGuest(0).
 void HostGame(void) {
-    if (lbl_805FB964 != 0) {
-        void* obj = lbl_805FB964;
+    if (gNetDriver != 0) {
+        void* obj = gNetDriver;
         (*(void (**)(void*))(*(u8**)obj + 0x20))(obj);
         NetBattle_SetIsGuest(0);
     }
@@ -193,9 +193,9 @@ void HostGame(void) {
 // 0x800F5F74
 // Joins the game at slot a0 (0xA0-byte entry) when the network object accepts it.
 void JoinGame(s32 a0) {
-    void* obj = lbl_805FB964;
+    void* obj = gNetDriver;
     if (obj != 0) {
-        u8* entry = lbl_804DD180 + a0 * 0xA0;
+        u8* entry = gNetFoundGames + a0 * 0xA0;
         s32 ok = (*(s32 (**)(void*, u8*))(*(u8**)obj + 0x24))(obj, entry);
         if (ok != 0) NetBattle_SetIsGuest(1);
     }

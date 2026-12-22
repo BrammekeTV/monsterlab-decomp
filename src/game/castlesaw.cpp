@@ -2169,7 +2169,7 @@ u8* BuzzsawTrack_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x800A1988
-void PlaceSaw(void) {  // lint:ok the callee is fn_800A6704 in the asm
+void PlaceSaw(void) {  // lint:ok the callee is SawBlade_Place in the asm
     SawBlade_Place(*(u8**)(lbl_805FB158 + 0xC8C), lbl_805FB158 + 0x8C);
 }
 

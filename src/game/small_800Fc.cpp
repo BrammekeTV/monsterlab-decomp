@@ -14,10 +14,10 @@ extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world 
 extern u8   gScriptCtx[];         // 0x803C4298 (level info block)
 extern u8* gSaveSystem;         // 0x805FBBE0 (holds the save/session pointer)
 extern "C" u8   lbl_805FAE8C[];         // 0x805FAE8C (global word, cleared in SetupGame)
-extern u8   lbl_805FB0E1[];         // 0x805FB0E1 (global byte, cleared in StopNISFSM)
-extern s32  lbl_805FB970;           // 0x805FB970
-extern void* lbl_805FB964;          // 0x805FB964 (network object)
-extern s32  lbl_805FB974;           // 0x805FB974
+extern u8   gNisFsmActive[];         // 0x805FB0E1 (global byte, cleared in StopNISFSM)
+extern s32  gNetActive;           // 0x805FB970
+extern void* gNetDriver;          // 0x805FB964 (network object)
+extern s32  gNetEnabled;           // 0x805FB974
 extern "C++" void* gEventMgr;             // 0x805FB6C8 (ai_states.cpp)
 extern "C++" void* gScreenSets;           // 0x805FB654 (small_8019.cpp)
 
@@ -252,8 +252,8 @@ void VSHACKSetFightTextVisible(void) {
 // Returns 1 when a network session is active and its object reports multiplayer (slot 0x34).
 u32 IsMultiPlayer(void) {
     u32 result = 0;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != 0) {
-        void* obj = lbl_805FB964;
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != 0) {
+        void* obj = gNetDriver;
         s32 r = ((s32(*)(void*))(*(void**)(*(u8**)obj + 0x34)))(obj);
         if (r != 0) result = 1;
     }
@@ -288,7 +288,7 @@ void SetFreezePlayer(u32 a0) {
 void StopNISFSM(void) {
     u8* hud = *(u8**)(gGame + 0xD634);
     *(u8*)(hud + 0x430) = 1;
-    *(u8*)lbl_805FB0E1 = 0;
+    *(u8*)gNisFsmActive = 0;
     SessionResetUnk204(gGame + 0x5C8);
     ConversationShowHUDInfo();
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {

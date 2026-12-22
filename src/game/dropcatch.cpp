@@ -44,7 +44,7 @@ extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80357E80[];
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
 typedef void (*ObjVFn)(void* obj, s32 arg);         // virtual call taking one int argument
 
@@ -240,7 +240,7 @@ u8* DropCatch_Init(u8* p) {
     *(s32*)(p + 0x63C) = 0;
     *(f32*)(p + 0x640) = 0.0f;
     *(u8*)(p + 0x644) = 0;
-    lbl_805FAFA0 = 0x92AE284A;
+    gChallengeMusicHash = 0x92AE284A;
     fn_80075264(p, 0x3DC);
     *(s32*)(p + 8) = 0x1088;
     *(s32*)(p + 0xC) = 0x1089;

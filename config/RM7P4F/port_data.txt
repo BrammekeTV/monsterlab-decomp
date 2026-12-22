@@ -26,7 +26,7 @@ gLevelFlags 4 4 4 4 4 4 1x8
 lbl_80348268 2
 # Field Repair tuning: five floats, then its strings ("fr_paper_doll_sparks_particle_%d", FSM value names):
 # symbols.txt hints the whole block as float
-lbl_80357748 4 4 4 4 4 1x252
+gFieldRepairHealthPoints 4 4 4 4 4 1x252
 # HOME menu: 16 pointers, then the names "arc", "back_01", "back_00", "back_02" (hinted 4byte as a whole)
 lbl_803A9FD8 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 1x32
 # Float tables dtk calls strings (their bytes happen to print, "?333" is 0.7f): 4-byte words.

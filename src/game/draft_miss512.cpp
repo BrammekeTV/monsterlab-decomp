@@ -13,7 +13,7 @@ void* memcpy(void* d, const void* s, unsigned long n);
 void  operator_delete(void* p);                                 // 0x801D426C
 
 extern u8  lbl_803584D4[];   // 0x803584D4 (vtable)
-extern u8  lbl_80478570[];   // 0x80478570
+extern u8  gParticleCamera[];   // 0x80478570
 
 extern f32 lbl_805FFD98;     // 0x805FFD98
 
@@ -43,11 +43,11 @@ s32 ReadCursor_Read(u8* arg0, u8* arg1, s32 arg2, u32 arg3) {
 // 0x801CD718
 // Zeroes three float fields of the global block and sets up two pooled arrays with their callbacks.
 void fn_801CD718(void) {
-    *(f32*)(lbl_80478570 + 0x24) = lbl_805FFD98;
-    *(f32*)(lbl_80478570 + 0x28) = lbl_805FFD98;
-    *(f32*)(lbl_80478570 + 0x2C) = lbl_805FFD98;
-    __construct_array(lbl_80478570 + 0x48, (void (*)(void))fn_800526D0, (void (*)(void*, s32))0, 0x30, 0x100);
-    __construct_array(lbl_80478570 + 0x3048, fn_801467D4, (void (*)(void*, s32))0, 0x10, 0x100);
+    *(f32*)(gParticleCamera + 0x24) = lbl_805FFD98;
+    *(f32*)(gParticleCamera + 0x28) = lbl_805FFD98;
+    *(f32*)(gParticleCamera + 0x2C) = lbl_805FFD98;
+    __construct_array(gParticleCamera + 0x48, (void (*)(void))fn_800526D0, (void (*)(void*, s32))0, 0x30, 0x100);
+    __construct_array(gParticleCamera + 0x3048, fn_801467D4, (void (*)(void*, s32))0, 0x10, 0x100);
 }
 
 // 0x8003F994

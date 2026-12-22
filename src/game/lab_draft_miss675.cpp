@@ -57,7 +57,7 @@ extern u8        gGame[];            // 0x803B53A0
 extern u8        gScriptCtx[];     // 0x803C4298 (+0x38: pad channel)
 extern u8*       gSaveSystem;       // 0x805FBBE0 (save block pointer)
 extern u8        lbl_805FB2B0[];     // 0x805FB2B0
-extern void*     lbl_805FB658;       // 0x805FB658 (global render object)
+extern void*     gUiRenderModule;       // 0x805FB658 (global render object)
 extern const char gEmptyString[];    // 0x805F8200 (empty string)
 extern const char gStrNotFound[];    // 0x80354800 ("Not found")
 extern const char gStrNotFoundUpper[];    // 0x8035480C ("NOT FOUND")

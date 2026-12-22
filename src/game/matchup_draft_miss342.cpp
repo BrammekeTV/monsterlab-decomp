@@ -27,9 +27,9 @@ int    SysSprintf(char* buf, const char* fmt, ...);
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);
 s32    ScriptTableFindIndex(void* p);                                   // 0x801DC9B0
 s32    SirLoader_GetFileSize(u8* pool, const char* name, u32 hash);
-void NetErrorManagerReset(void);                              // 0x801F2EE4
-void   Movie_SetCurrentTarget(u8* p);                                     // 0x801F5414
-void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270
+void Net_Init(void);                              // 0x801F2EE4
+void   Net_SetCurrentTarget(u8* p);                                     // 0x801F5414
+void   Net_SetScriptIndices(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270
 void   fn_80333B34(char* dst, char* src);                      // 0x80333B34
 void*  UTF8ToUCS2String(const char* path, const char* mode);        // 0x80333D50
 void   fclose(void* obj);                                 // 0x80333B60
@@ -42,7 +42,7 @@ extern u8  gScriptCtx[];
 extern u8  gTextureSlots[];
 extern u8  gInput[];
 extern char gLocalMonsterName[];
-extern s32 lbl_805FB22C;
+extern s32 gTextureLoadSlot;
 extern s32 gNextTextureSlot;
 extern s32 gTextureSlotsInUse;
 extern u8  lbl_805FB228;
@@ -72,7 +72,7 @@ static void ResetIdTable(s32 arg5) {
     s32 i = 0;
 
     gNextTextureSlot = 1;
-    lbl_805FB22C = 1;
+    gTextureLoadSlot = 1;
     gTextureSlotsInUse = 0;
     lbl_805FB228 = 0;
     do {

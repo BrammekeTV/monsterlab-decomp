@@ -22,7 +22,7 @@ u8*   SgLightPool_Alloc(u8* a);                                          // 0x80
 
 extern u8* lbl_805FB5D8;      // 0x805FB5D8 (single light override, or NULL)
 
-extern u8  lbl_80412B20[];    // 0x80412B20 (static record)
+extern u8  gSgDrawQueue[];    // 0x80412B20 (static record)
 }
 
 extern "C++" {
@@ -34,9 +34,9 @@ extern f32   lbl_805FF648;  // 0x805FF648 (0.0f)
 extern "C" {
 void  fn_80142EE8(void);               // 0x80142EE8 (auto_03_80142E94_text.cpp)
 
-void* fn_80142EEC(s32 a3);             // 0x80142EEC (auto_03_80142E94_text.cpp)
+void* SgDrawQueue_MemAlloc(s32 a3);             // 0x80142EEC (auto_03_80142E94_text.cpp)
 
-void  fn_80142EF0(u8* a3);             // 0x80142EF0 (auto_03_80142E94_text.cpp)
+void  SgDrawQueue_MemFree(u8* a3);             // 0x80142EF0 (auto_03_80142E94_text.cpp)
 
 void  fn_80142EF4(void);               // 0x80142EF4 (auto_03_80142E94_text.cpp)
 
@@ -60,7 +60,7 @@ extern u8   gSgDrawListEnabled;           // 0x805F9339 (draw enabled)
 
 extern u8   lbl_80348F38[];         // 0x80348F38 (per-type dispatch table)
 
-extern u8   lbl_80400FF0[];         // 0x80400FF0 (GX state block)
+extern u8   gRendMatrices[];         // 0x80400FF0 (GX state block)
 
 extern u8   gSgDrawStats[];         // 0x804129E8 (draw statistics)
 
@@ -110,15 +110,15 @@ void      fn_80174A20(void);
 
 void      fn_8016B894(void);
 
-void   fn_8016A2B8(u8* p);                       // 0x8016A2B8
+void   SgAnimData_Destroy(u8* p);                       // 0x8016A2B8
 
 void   SgList_Remove(void* p);                     // 0x801731C8
 
-s32    fn_80174C2C(u8* p);                       // 0x80174C2C
+s32    SgMaterial_Release(u8* p);                       // 0x80174C2C
 
 void   TextureRelease(void* tex);                // 0x80184028
 
-void   fn_801732B0(u8* p);                       // 0x801732B0
+void   SgGeometry_Destroy(u8* p);                       // 0x801732B0
 
 void   fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 
@@ -401,7 +401,7 @@ void SgOwner_ReleaseAll(u8* arg0) {
             SgList_Remove(base + 4);
             cnt = *(s32*)(base + 0x10) - 1;
             *(s32*)(base + 0x10) = cnt;
-            if (cnt <= 0 && cnt == 0) fn_801732B0(base);
+            if (cnt <= 0 && cnt == 0) SgGeometry_Destroy(base);
         }
     }
     while ((node = *(u8**)(arg0 + 0x10)) != NULL) {
@@ -410,7 +410,7 @@ void SgOwner_ReleaseAll(u8* arg0) {
         owner = owner != NULL ? owner - 0x10 : NULL;
         if (owner == arg0) {
             SgList_Remove(base + 0x10);
-            fn_80174C2C(base);
+            SgMaterial_Release(base);
         }
     }
     while ((node = *(u8**)(arg0 + 0x4)) != NULL) {
@@ -432,7 +432,7 @@ void SgOwner_ReleaseAll(u8* arg0) {
             SgList_Remove(base + 4);
             cnt = *(s32*)(base + 0x10) - 1;
             *(s32*)(base + 0x10) = cnt;
-            if (cnt <= 0 && cnt == 0) fn_8016A2B8(base);
+            if (cnt <= 0 && cnt == 0) SgAnimData_Destroy(base);
         }
     }
 }
@@ -660,14 +660,14 @@ void SgMem_Free3(void* p) {
 void SgDrawQueue_Init(u8* obj) {
     *(s32*)(obj + 0x30) = 1;
     fn_80142EE8();
-    *(void**)(obj + 0x0) = fn_80142EEC(0x90000);
+    *(void**)(obj + 0x0) = SgDrawQueue_MemAlloc(0x90000);
     *(s32*)(obj + 0x4) = 0;
-    *(void**)(obj + 0x2C) = fn_80142EEC(0x1C00);
+    *(void**)(obj + 0x2C) = SgDrawQueue_MemAlloc(0x1C00);
     *(s32*)(obj + 0x38) = 0;
-    *(void**)(obj + 0x28) = fn_80142EEC(0xC000);
+    *(void**)(obj + 0x28) = SgDrawQueue_MemAlloc(0xC000);
     *(s32*)(obj + 0x34) = 0;
     for (s32 i = 0; i < 4; i++) {
-        *(void**)(obj + 0x8 + i * 4) = fn_80142EEC(0x8000);
+        *(void**)(obj + 0x8 + i * 4) = SgDrawQueue_MemAlloc(0x8000);
         *(s32*)(obj + 0x18 + i * 4) = 0;
     }
 }
@@ -787,9 +787,9 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
             }
         }
         mdl = *(u8**)(e + 0xC);
-        *(f32*)(lbl_80400FF0 + 0) = *(f32*)(mdl + 0x24);
-        *(f32*)(lbl_80400FF0 + 4) = *(f32*)(mdl + 0x28);
-        *(f32*)(lbl_80400FF0 + 8) = *(f32*)(mdl + 0x2C);
+        *(f32*)(gRendMatrices + 0) = *(f32*)(mdl + 0x24);
+        *(f32*)(gRendMatrices + 4) = *(f32*)(mdl + 0x28);
+        *(f32*)(gRendMatrices + 8) = *(f32*)(mdl + 0x2C);
         mdl = *(u8**)(e + 0xC);
         inst = *(u8**)(e + 8);
         savedByte = *(u8*)(inst + 0xD);
@@ -837,9 +837,9 @@ void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
                     Rend_SetUniformScale(*(f32*)(o + 0x18));
                 }
                 u8* t = *(u8**)(o + 0xC);
-                *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(t + 0x24);
-                *(f32*)(lbl_80400FF0 + 0x4) = *(f32*)(t + 0x28);
-                *(f32*)(lbl_80400FF0 + 0x8) = *(f32*)(t + 0x2C);
+                *(f32*)(gRendMatrices + 0x0) = *(f32*)(t + 0x24);
+                *(f32*)(gRendMatrices + 0x4) = *(f32*)(t + 0x28);
+                *(f32*)(gRendMatrices + 0x8) = *(f32*)(t + 0x2C);
                 Sg_DrawRecordedMesh(*(void**)(o + 0x4), *(s32*)(o + 0x14), *(s32*)(*(u8**)(o + 0xC) + 0xC) & 0x80);
             }
         }
@@ -854,14 +854,14 @@ void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
 // the active flag at +0x30.
 void SgDrawQueue_Free(u8* obj) {
     for (s32 i = 0; i < 4; i++) {
-        fn_80142EF0(*(u8**)(obj + 0x8 + i * 4));
+        SgDrawQueue_MemFree(*(u8**)(obj + 0x8 + i * 4));
         *(void**)(obj + 0x8 + i * 4) = NULL;
     }
-    fn_80142EF0(*(u8**)(obj + 0x28));
+    SgDrawQueue_MemFree(*(u8**)(obj + 0x28));
     *(void**)(obj + 0x28) = NULL;
-    fn_80142EF0(*(u8**)(obj + 0x2C));
+    SgDrawQueue_MemFree(*(u8**)(obj + 0x2C));
     *(void**)(obj + 0x2C) = NULL;
-    fn_80142EF0(*(u8**)(obj + 0x0));
+    SgDrawQueue_MemFree(*(u8**)(obj + 0x0));
     *(void**)(obj + 0x0) = NULL;
     fn_80142EF4();
     *(s32*)(obj + 0x30) = 0;
@@ -923,7 +923,7 @@ void SgLights_Accumulate(u8* arg0) {
     }
 
     if (count > 0) {
-        *(u8**)(arg0 + 0x58) = SgLightPool_Alloc(lbl_80412B20);
+        *(u8**)(arg0 + 0x58) = SgLightPool_Alloc(gSgDrawQueue);
         f32 dir[3];
         Normalize3(dirSum, dir);
         u8* rec = *(u8**)(arg0 + 0x58);
@@ -1651,7 +1651,7 @@ void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
                     ok = cb(e, *(s32*)(e + 0x34));
                 }
                 if (ok != 0) {
-                    u32* slot = (u32*)SgDrawArrayPool_Alloc(lbl_80412B20);
+                    u32* slot = (u32*)SgDrawArrayPool_Alloc(gSgDrawQueue);
                     if (slot != NULL) {
                         slot[0] = 0;
                         slot[1] = 0;
@@ -1721,17 +1721,17 @@ void ShadowDepthWrite_Enable(void);                                           //
 
 extern s32 lbl_805F9330;       // 0x805F9330
 
-extern u8  lbl_805F9211;       // 0x805F9211
+extern u8  gAlphaTestFunc;       // 0x805F9211
 
 extern u8  gGXCopyFilter;       // 0x805F9212
 
-extern u8  lbl_805FB50E;       // 0x805FB50E
+extern u8  gAlphaTestRef;       // 0x805FB50E
 
 extern u32 gGXShadowWord;       // 0x805FB514
 
 void   SgLight_Destroy(void* p);                                                    // 0x80173164
 
-void   fn_80188E14(void);                                                       // 0x80188E14
+void   ScreenText_Shutdown(void);                                                       // 0x80188E14
 
 extern void* gDefaultLight;
 }
@@ -1762,12 +1762,12 @@ static void GxXfWrite(u8 op, u16 a, u16 b, u32 value) {
 extern "C" void fn_80142EE8(void) {}
 
 // 0x80142EEC
-extern "C" void* fn_80142EEC(s32 a3) {
+extern "C" void* SgDrawQueue_MemAlloc(s32 a3) {
     return fn_80330D80(a3);
 }
 
 // 0x80142EF0
-extern "C" void fn_80142EF0(u8* a3) {
+extern "C" void SgDrawQueue_MemFree(u8* a3) {
     fn_80330E20(a3);
 }
 
@@ -1776,22 +1776,22 @@ extern "C" void fn_80142EF4(void) {}
 
 extern "C" {
 // 0x801697E0
-// If arg1 is owned by arg0 (owner = arg1+0x18 - 0x10), release its sub-object at +0x10 and clear it via fn_80174C2C.
-void fn_801697E0(u8* arg0, u8* arg1) {
+// If arg1 is owned by arg0 (owner = arg1+0x18 - 0x10), release its sub-object at +0x10 and clear it via SgMaterial_Release.
+void SgOwner_ReleaseMaterial(u8* arg0, u8* arg1) {
     u8* owner = NULL;
     if (*(u8**)(arg1 + 0x18) != NULL) {
         owner = *(u8**)(arg1 + 0x18) - 0x10;
     }
     if (owner == arg0) {
         SgList_Remove(arg1 + 0x10);
-        fn_80174C2C(arg1);
+        SgMaterial_Release(arg1);
     }
 }
 
 // 0x80169854
 // If the owner of arg1 (its +0xC pointer minus 0x1C) is arg0, releases arg1's header block and
-// drops its refcount at +0x10, calling fn_8016A2B8 when it reaches zero.
-void fn_80169854(void* arg0, void* arg1) {
+// drops its refcount at +0x10, calling SgAnimData_Destroy when it reaches zero.
+void SgOwner_ReleaseAnimData(void* arg0, void* arg1) {
     u8* p = (u8*)arg1;
     u8* data = *(u8**)(p + 0xC);
     u8* owner = data ? data - 0x1C : NULL;
@@ -1800,14 +1800,14 @@ void fn_80169854(void* arg0, void* arg1) {
         s32 rc = *(s32*)(p + 0x10) - 1;
         *(s32*)(p + 0x10) = rc;
         if (rc == 0) {
-            fn_8016A2B8(p);
+            SgAnimData_Destroy(p);
         }
     }
 }
 
 // 0x801698C0
 // If arg1 is owned by arg0 (owner = arg1+0xC - 0x28), drop one reference on arg1 and free it at zero.
-void fn_801698C0(u8* arg0, u8* arg1) {
+void SgOwner_ReleaseGeometry(u8* arg0, u8* arg1) {
     u8* owner = NULL;
     s32 cnt;
     if (*(u8**)(arg1 + 0xC) != NULL) {
@@ -1818,7 +1818,7 @@ void fn_801698C0(u8* arg0, u8* arg1) {
         cnt = *(s32*)(arg1 + 0x10) - 1;
         *(s32*)(arg1 + 0x10) = cnt;
         if (cnt == 0) {
-            fn_801732B0(arg1);
+            SgGeometry_Destroy(arg1);
         }
     }
 }
@@ -1826,7 +1826,7 @@ void fn_801698C0(u8* arg0, u8* arg1) {
 // 0x80169AA8
 // Releases every entry of the four resource lists (+0x28, +0x10, +0x4, +0x1C) that is owned by
 // arg0: unlinks it and drops its refcount, freeing it when the count reaches zero.
-void fn_80169AA8(u8* arg0) {
+void SgOwner_ReleaseUnreferenced(u8* arg0) {
     u8* node = *(u8**)(arg0 + 0x28);
     while (node != NULL) {
         u8* item = node - 0x4;
@@ -1839,7 +1839,7 @@ void fn_80169AA8(u8* arg0) {
                 s32 rc = *(s32*)(item + 0x10) - 1;
                 *(s32*)(item + 0x10) = rc;
                 if (rc == 0) {
-                    fn_801732B0(item);
+                    SgGeometry_Destroy(item);
                 }
             }
         }
@@ -1853,7 +1853,7 @@ void fn_80169AA8(u8* arg0) {
             u8* owner = (o != NULL) ? o - 0x10 : NULL;
             if (owner == arg0) {
                 SgList_Remove(item + 0x10);
-                fn_80174C2C(item);
+                SgMaterial_Release(item);
             }
         }
     }
@@ -1886,7 +1886,7 @@ void fn_80169AA8(u8* arg0) {
                 s32 rc = *(s32*)(item + 0x10) - 1;
                 *(s32*)(item + 0x10) = rc;
                 if (rc == 0) {
-                    fn_8016A2B8(item);
+                    SgAnimData_Destroy(item);
                 }
             }
         }
@@ -1899,11 +1899,11 @@ extern "C" void fn_8016B894(void) {}
 
 extern "C" {
 // 0x8016E2CC
-// Releases the object at gDefaultLight, clears the pointer and runs fn_80188E14.
+// Releases the object at gDefaultLight, clears the pointer and runs ScreenText_Shutdown.
 void DefaultLight_Release(void) {
     SgLight_Destroy(gDefaultLight);
     gDefaultLight = NULL;
-    fn_80188E14();
+    ScreenText_Shutdown();
 }
 }
 
@@ -1966,7 +1966,7 @@ void Sg_ResetPipelineState(void) {
         u32 r = gGXShadowWord & 0xFFFFFFBFu;
         gGXShadowWord = r;
         GxBpWrite(r | 0x43000000u);
-        GxBpWrite((u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16));
+        GxBpWrite((u32)gAlphaTestRef | 0xF3380000u | ((u32)gAlphaTestFunc << 16));
     }
     GxBpWrite(0xFE000001);
     GxBpWrite(0x41000001);
@@ -1999,8 +1999,8 @@ void Sg_ResetPipelineState(void) {
             GxBpWrite(0xC108FFD0);
         }
     }
-    lbl_805F9211 = 6;
-    lbl_805FB50E = 8;
+    gAlphaTestFunc = 6;
+    gAlphaTestRef = 8;
     if (gGXShadowFlags & 4) {
         GxBpWrite(0xF33E0008);
     }
@@ -2089,14 +2089,14 @@ extern "C" {
 // 0x80185A64
 // Tears down a record: releases each of its 0x20-byte entries, calls the global object's
 // hook with the record's pointer, and clears the record slots.
-void fn_80185A64(u8* arg0, s32 arg1) {
+void Sg_DrawWorldList(u8* arg0, s32 arg1) {
     s32 temp_r31;
     s32 i;
     u8* item;
 
-    temp_r31 = *(s32*)(lbl_80412B20 + 0x30);
+    temp_r31 = *(s32*)(gSgDrawQueue + 0x30);
     if (temp_r31 == 0) {
-        SgDrawQueue_Init(lbl_80412B20);
+        SgDrawQueue_Init(gSgDrawQueue);
     }
     SgScene_BuildDrawArrays(arg0, arg1);
     SgLights_SelectForRecords(arg0);
@@ -2110,8 +2110,8 @@ void fn_80185A64(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x60) = 0;
     *(s32*)(arg0 + 0x64) = 0;
     if (temp_r31 == 0) {
-        SgDrawQueue_Flush(lbl_80412B20);
-        SgDrawQueue_Free(lbl_80412B20);
+        SgDrawQueue_Flush(gSgDrawQueue);
+        SgDrawQueue_Free(gSgDrawQueue);
     }
 }
 }

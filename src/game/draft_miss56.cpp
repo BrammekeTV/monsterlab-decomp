@@ -11,8 +11,8 @@ extern "C" {
 extern "C" {
 
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (arc-cosine-like, f64 in/out)
-void  fn_8017493C(void* p);                                         // 0x8017493C
-void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
+void  SgAnimPlayer_Destroy(void* p);                                         // 0x8017493C
+void SgAnimData_Destroy(u8* p);                                            // 0x8016A2B8
 void  AnimActor_InitSlots(void* p);                                         // 0x8018A5F4
 
 }
@@ -64,13 +64,13 @@ void fn_80145F9C(f32* arg0, f32* arg1, f32* arg2, f32 farg0) {
 typedef void (*FreeFn)(void* p, void* heap);
 
 // Releases a pooled slot object: drops the refcount of its resource at +0x14 (calling
-// fn_8016A2B8 when it reaches 0), clears the slot and frees it through the heap object.
+// SgAnimData_Destroy when it reaches 0), clears the slot and frees it through the heap object.
 static void FreeSlotObj(u8* obj) {
     u8* res = *(u8**)(obj + 0x14);
     if (res != NULL) {
         s32 rc = *(s32*)(res + 0x10) - 1;
         *(s32*)(res + 0x10) = rc;
-        if (rc == 0) fn_8016A2B8(res);
+        if (rc == 0) SgAnimData_Destroy(res);
         *(s32*)(obj + 0x14) = 0;
     }
     *(s32*)obj = 0;
@@ -90,14 +90,14 @@ static s32 FindTableKey(u8* tbl, u32 key) {
 
 // 0x8018C0A8
 // Resets the three 0x24-byte slots (each with an owned object at +0x1C, notified through
-// fn_8017493C) and the three objects at +0x74/+0x78/+0x7C, runs AnimActor_InitSlots, stores arg1 at
+// SgAnimPlayer_Destroy) and the three objects at +0x74/+0x78/+0x7C, runs AnimActor_InitSlots, stores arg1 at
 // +0x70, then (after releasing the slots again) looks up the table at *(+0x70)+0x4C and caches the
 // indices of the entries with keys 0x8AF38396 (+0xA0) and 0xBD126405 (+0xA4).
 void AnimActor_Reset(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 3; i++) {
         u8* slot = arg0 + i * 0x24;
         if (*(s32*)(slot + 8) != 0) {
-            fn_8017493C(*(void**)(slot + 8));
+            SgAnimPlayer_Destroy(*(void**)(slot + 8));
             *(s32*)(slot + 8) = 0;
             FreeSlotObj(*(u8**)(slot + 0x1C));
             *(s32*)(slot + 0x1C) = 0;
@@ -116,7 +116,7 @@ void AnimActor_Reset(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 3; i++) {
         u8* slot = arg0 + i * 0x24;
         if (*(s32*)(slot + 8) != 0) {
-            fn_8017493C(*(void**)(slot + 8));
+            SgAnimPlayer_Destroy(*(void**)(slot + 8));
             *(s32*)(slot + 8) = 0;
             FreeSlotObj(*(u8**)(slot + 0x1C));
             *(s32*)(slot + 0x1C) = 0;

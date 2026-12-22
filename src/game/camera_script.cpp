@@ -10,7 +10,7 @@ s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 void  RegisterAiStateCallbacks(void);                   // 0x80014350
 void  RegisterCountDeathsScriptFunc(void);
 void  fn_80019CC8(void);
-void  fn_800195A4(void);
+void  RegisterCameraScriptFuncs(void);
 void  RegisterMinigameScriptFuncs(void);
 void  fn_800197A8(void);
 s32   AnimSetFindClip(void* set, s32 anim);             // 0x801AC2FC
@@ -65,7 +65,7 @@ void RegisterScriptFunctions(void) {
     RegisterAiStateCallbacks();
     RegisterCountDeathsScriptFunc();
     fn_80019CC8();
-    fn_800195A4();
+    RegisterCameraScriptFuncs();
     RegisterMinigameScriptFuncs();
     fn_800197A8();
 }
@@ -199,7 +199,7 @@ void  RequestComplete(void* ctx, u32 request, u32 arg); // 0x801BBB0C
 void  DebugPing(const char* msg, u32 color);            // 0x80121898 (empty in release)
 }
 extern "C++" void* gEventMgr;            // 0x805FB6C8
-extern u8    lbl_805FB1A1;
+extern u8    gSpecialCameraSlerping;
 
 #define SCRIPT_ARG2(ctx) (*(u32*)((u8*)(ctx) + 0x20))
 
@@ -277,7 +277,7 @@ void clear_igc_mode(ScriptCtx* ctx) {
 // 0x80019594
 BOOL special_camera_done_slerping(ScriptCtx* ctx) {
     (void)ctx;
-    return lbl_805FB1A1 == 0;
+    return gSpecialCameraSlerping == 0;
 }
 
 // ---------------------------------------------------------------- camera placement

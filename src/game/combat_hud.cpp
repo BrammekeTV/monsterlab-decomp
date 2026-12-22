@@ -1349,7 +1349,7 @@ void* PrescriptedSelection_Init(void* mem, u8* owner);  // 0x8020F564
 
 extern u8 gInputLock[];
 
-void fn_801B4160(u8* arg0);  // 0x801B4160
+void FreeNodeList(u8* arg0);  // 0x801B4160
 }
 
 extern u8  lbl_805F865D;
@@ -1387,7 +1387,7 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
         }
     }
     BattleReset(gBattle);
-    fn_801B4160(gInputLock);
+    FreeNodeList(gInputLock);
 }
 }
 
@@ -1405,10 +1405,10 @@ extern "C" void CombatOMatic_OnResetBattle(void) { BattleReset(gBattle); }
 
 // Combat HUD.
 // 0x80043CE8
-extern "C" void CombatOMatic_ModItemPrev(u8* a3) { CombatOMatic_ModItemStep(a3, 1); }  // lint:ok CombatOMatic_ModItemStep is fn_80043D84 in the asm
+extern "C" void CombatOMatic_ModItemPrev(u8* a3) { CombatOMatic_ModItemStep(a3, 1); }  // lint:ok CombatOMatic_ModItemStep is CombatOMatic_ModItemStep in the asm
 
 // 0x80043CF0
-extern "C" void CombatOMatic_ModItemNext(u8* a3) { CombatOMatic_ModItemStep(a3, 0); }  // lint:ok CombatOMatic_ModItemStep is fn_80043D84 in the asm
+extern "C" void CombatOMatic_ModItemNext(u8* a3) { CombatOMatic_ModItemStep(a3, 0); }  // lint:ok CombatOMatic_ModItemStep is CombatOMatic_ModItemStep in the asm
 
 // 0x80044078
 extern "C" u32 CombatOMatic_NumberItemNext(u8* a3) {
@@ -1466,7 +1466,7 @@ void CombatHud_ResetSelection(void) {
 }
 
 // 0x80049374
-void CombatHUDStoreDisableState(void) {  // lint:ok CombatHud_SetLimbWidgetsFlag is fn_800493A8 in the asm
+void CombatHUDStoreDisableState(void) {  // lint:ok CombatHud_SetLimbWidgetsFlag is CombatHud_SetLimbWidgetsFlag in the asm
     CombatHud_SetLimbWidgetsFlag(0);
 }
 

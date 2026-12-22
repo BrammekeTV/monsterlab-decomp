@@ -74,10 +74,10 @@ extern "C" void CombatOMatic_OwnerNameText(u8* a3) {
 }
 
 // 0x8004D2B8
-extern "C" void CharacterSetInCombat(u8* a3, s32) { CharacterPlayLimbAnim(a3, (char*)lbl_805F86F8, 1, 1); }  // lint:ok CharacterPlayLimbAnim is fn_8004D3F8 in the asm
+extern "C" void CharacterSetInCombat(u8* a3, s32) { CharacterPlayLimbAnim(a3, (char*)lbl_805F86F8, 1, 1); }  // lint:ok CharacterPlayLimbAnim is CharacterPlayLimbAnim in the asm
 
 // 0x800D6A00
-extern "C" void PathReverse(u8* a3) {  // lint:ok PathAdvanceWaypoint is fn_800D6A24 in the asm
+extern "C" void PathReverse(u8* a3) {  // lint:ok PathAdvanceWaypoint is PathAdvanceWaypoint in the asm
     u8* p = *(u8**)a3;
     p[4] = p[4] == 0;
     PathAdvanceWaypoint((u8**)a3);

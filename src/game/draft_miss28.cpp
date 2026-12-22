@@ -15,7 +15,7 @@ extern "C" {
 
 void  GameSetNextMode(s32 mode);
 
-void  fn_801B4160(u8* p);  // 0x801B4160
+void  FreeNodeList(u8* p);  // 0x801B4160
 
 void* MemAllocCounted(s32 n);
 
@@ -34,7 +34,7 @@ extern "C" {
 // 0x8000B7A8
 void GameFlow_RequestLevelChange(u8* arg0, s32 arg1, s32 arg2) {
     *(u8*)(gScriptCtx + 0x1D) = (u8)arg1;
-    fn_801B4160(gInputLock);
+    FreeNodeList(gInputLock);
     if (!(*(s32*)(gScriptCtx + 0x3C) & 1)) {
         GameSetNextMode(0);
     } else {

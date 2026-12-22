@@ -16,9 +16,9 @@ u8*    SgLightPool_Alloc(u8* a);                              // 0x80183FA0
 
 extern u8  lbl_80478470[];
 
-extern u8* lbl_805FB8D8;
+extern u8* gTaskTable;
 
-extern u8  lbl_80412B20[];
+extern u8  gSgDrawQueue[];
 
 extern u8  gScriptFuncs[];
 
@@ -55,7 +55,7 @@ void fn_801BC870(void) {
 }
 
 // 0x801C767C
-void ParticleEffectMgr_Init(u8* arg0) {
+void ParticleLibrary_Init(u8* arg0) {
     memset(arg0, 0, 0xC);
     memset(arg0 + 0xC, 0, 0xC);
     s32 off = 0;
@@ -76,9 +76,9 @@ f32 Emitter_GetScale(u8* arg0) {
 }
 
 // 0x801DAFEC
-void fn_801DAFEC(u8* arg0, f32* arg1, f32* arg2, u8* arg3) {
+void RenderObjectWorld_SubmitLight(u8* arg0, f32* arg1, f32* arg2, u8* arg3) {
     if (*(s32*)(arg0 + 0x4C) != 0) {
-        u8* p = SgLightPool_Alloc(lbl_80412B20);
+        u8* p = SgLightPool_Alloc(gSgDrawQueue);
         if (p != NULL) {
             *(f32*)(p + 0xC) = arg2[0];
             *(f32*)(p + 0x10) = arg2[1];
@@ -109,15 +109,15 @@ void fn_801DB248(u8* arg0) {
 }
 
 // 0x801E74AC
-void fn_801E74AC(u8* arg0) {
+void TaskTable_Init(u8* arg0) {
     InitRecordTable(arg0);
-    lbl_805FB8D8 = arg0;
+    gTaskTable = arg0;
 }
 
 // 0x801E7574
-void fn_801E7574(u8* arg0) {
+void TaskTable_Shutdown(u8* arg0) {
     InitRecordTable(arg0);
-    lbl_805FB8D8 = arg0;
+    gTaskTable = arg0;
 }
 
 }  // extern "C"

@@ -59,7 +59,7 @@ extern u8   gGame[];                // 0x803B53A0
 extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
-extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
+extern u8*  gTaskTable;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 }
 

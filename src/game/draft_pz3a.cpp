@@ -26,7 +26,7 @@ extern f32 lbl_805FF64C;               // float default for the object's scale f
 
 extern u8* gSgMem;               // heap object (slot +0 = alloc)
 
-extern u8 lbl_805F96B8[];              // file mode string used by fn_801EE394
+extern u8 lbl_805F96B8[];              // file mode string used by LoadFileIntoBuffer
 }
 
 extern "C" {
@@ -67,7 +67,7 @@ u8* SgModel_Alloc(s32 arg0) {
 // Opens the file, reads its contents into a freshly allocated buffer (arg0+0x4, size at +0x8).
 // Shows the loading ticks in between. Returns 1 when the full size was read.
 // 0x801EE394
-s32 fn_801EE394(u8* arg0, const char* name) {
+s32 LoadFileIntoBuffer(u8* arg0, const char* name) {
     u8 file[0x60];
     s32 got;
     u8* buf;

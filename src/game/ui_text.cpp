@@ -63,7 +63,7 @@ extern f32 lbl_805FF8A4;                   // 0x805FF8A4 (1.0f)
 
 u8* UIRenderModule_TopMatrix(u8* obj);   // returns the transform at the top of the stack (leaf wrongly says u32)
 
-extern void* lbl_805FB658;
+extern void* gUiRenderModule;
 }
 
 typedef s32 (*ObjCmdFn)(void*, s32);
@@ -560,7 +560,7 @@ s32 UIText_Update(u8* p, f32 dt) {
         UIText_WordWrap(p);
     }
     if ((*(u32*)(p + 0x64) & 0x10) != 0) {
-        u8* m = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
+        u8* m = UIRenderModule_TopMatrix((u8*)gUiRenderModule);
         if (m != NULL) {
             ComposeMatrix(m, p, p + 0x17C);
         } else {
@@ -603,7 +603,7 @@ s32 UIText_Draw(u8* arg0) {
     UIElement_ApplyBlendMode(arg0);
     FontList_SetCurrent((u8*)gFontList, ScreenSets_GetFont(gScreenSets, *(s32*)(arg0 + 0x15C)));
     if (*(s32*)(arg0 + 0x64) & 0x10) {
-        u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
+        u8* a = UIRenderModule_TopMatrix((u8*)gUiRenderModule);
 #define A(r, c) (*(f32*)(a + (r) * 0xC + (c) * 4))
 #define B(r, c) (*(f32*)(arg0 + 0xF0 + (r) * 0xC + (c) * 4))
 #define OUT(r, c) (*(f32*)(arg0 + 0x17C + (r) * 0xC + (c) * 4))
@@ -644,7 +644,7 @@ s32 UIText_Draw(u8* arg0) {
             extra = *(s32*)(arg0 + 0x1E4);
         }
     }
-    rec = UIRenderModule_DrawString(lbl_805FB658, str, (const f32*)(arg0 + 0x17C), 100000, extra, len,
+    rec = UIRenderModule_DrawString(gUiRenderModule, str, (const f32*)(arg0 + 0x17C), 100000, extra, len,
                       *(s32*)(arg0 + 0x154), *(s32*)(arg0 + 0x158), 0);
     if (rec != NULL) {
         memcpy(arg0 + 0x1B0, rec, 0x30);
@@ -715,11 +715,11 @@ u32 UIText_IsLastPageShown(u8* p) {
 
 // 0x8019DC58
 // Composes the object's local 3x4 transform (+0xF0..+0x11C) with the matrix returned by
-// UIRenderModule_TopMatrix (render object lbl_805FB658) into +0x17C..+0x1A8, or copies it unchanged when there
+// UIRenderModule_TopMatrix (render object gUiRenderModule) into +0x17C..+0x1A8, or copies it unchanged when there
 // is none. Mirrors the last element (+0x1A8) to +0x5C, then calls vtable slots 0x30 (with 0x10)
 // and 0x1C of the vtable at +0x138.
 void UIText_UpdateMatrix(u8* self) {
-    u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
+    u8* a = UIRenderModule_TopMatrix((u8*)gUiRenderModule);
     if (a != NULL) {
         f32 a0 = *(f32*)(a + 0x0), a1 = *(f32*)(a + 0x4), a2 = *(f32*)(a + 0x8);
         f32 a3 = *(f32*)(a + 0xC), a4 = *(f32*)(a + 0x10), a5 = *(f32*)(a + 0x14);
@@ -763,7 +763,7 @@ void UIText_BuildCharColours(u8* el) {
     u32* out = *(u32**)(el + 0x178);
     u8* run = *(u8**)(el + 0x140);
     f32 base[4];
-    u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
+    u8* tint = UIRenderModule_TopColor((u8*)gUiRenderModule);
     if (tint != NULL) {
         base[0] = *(f32*)(el + 0x80) * *(f32*)(tint + 0);
         base[1] = *(f32*)(el + 0x84) * *(f32*)(tint + 4);

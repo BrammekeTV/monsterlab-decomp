@@ -11,7 +11,7 @@ void fn_8016CA24(void* a, void* query, void* cb, void* result);  // 0x8016CA24
 extern u8  gWorldState[];       // 0x803E6D00
 
 extern s32 sZoneBudget;        // 0x805FB30C (entity slot count)
-extern s32 lbl_805FB330;        // 0x805FB330
+extern s32 gCollectedTriangleCount;        // 0x805FB330
 
 typedef void (*VUpdateFn)(u8* obj, f32 dt);
 
@@ -33,7 +33,7 @@ void fn_80139684(u8* unused, f32* from, u8* result, f32 dt) {
     for (i = 0; i < (s32)sizeof(res); i += 4) *(s32*)((u8*)&res + i) = 0;
     res.in50 = *(s32*)(result + 0x50);
     res.in54 = *(s32*)(result + 0x54);
-    lbl_805FB330 = 0;
+    gCollectedTriangleCount = 0;
     res.hit[6] = 1.1f;
 
     if (dt > -0.0001f && dt < 0.0001f) return;

@@ -32,7 +32,7 @@ extern u8      lbl_8040ACB0[];      // 0x8040ACB0
 
 extern s32     sZoneBudget;        // 0x805FB30C (world object count)
 
-extern u8      lbl_805FB518[];      // 0x805FB518
+extern u8      gRendFrameCount[];      // 0x805FB518
 
 }
 
@@ -116,7 +116,7 @@ s32 World_SegmentQuery(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 
 void Palette_ConvertTables(void) {
     s32 sp8;
     u8** tables = (u8**)gRenderTargetTables;
-    u8* block = lbl_8040ACB0 + (*(u32*)lbl_805FB518 & 1) * 0x60;
+    u8* block = lbl_8040ACB0 + (*(u32*)gRendFrameCount & 1) * 0x60;
     for (s32 t = 0; t < 3; t++) {
         u32* d = (u32*)fn_8015A210(block, 0, &sp8, 6);
         u32* s = (u32*)tables[t];

@@ -220,7 +220,7 @@ void fn_80176E20(u8* a, u8* b) {
 // Property setter by id: 0x3A4 sets the state word, 0x3A5..0x3B6 are raw float copies, 0x3B7..0x476
 // address eight 0x18-byte sub-records (24 properties each), 0x477..0x48C the trailing parameter
 // block. Float values arrive as raw 32-bit words (val).
-void fn_80178FC0(u8* obj, s32 idx, s32 val) {
+void PassParams_SetProperty(u8* obj, s32 idx, s32 val) {
     if (idx < 0x3A5) {
         if (idx == 0x3A4) *(s32*)(obj + 0x54) = val;
         return;
@@ -350,9 +350,9 @@ void fn_80178FC0(u8* obj, s32 idx, s32 val) {
 }
 
 // 0x801799BC
-// Property getter matching fn_80178FC0 (same ids): returns the value as a raw 32-bit word (floats
+// Property getter matching PassParams_SetProperty (same ids): returns the value as a raw 32-bit word (floats
 // as their bit pattern; sub-record ids select one of eight 0x18-byte records). 0x3A3 reads 1.
-u32 fn_801799BC(u8* obj, s32 idx) {
+u32 PassParams_GetProperty(u8* obj, s32 idx) {
     u32 r = 0;
     if (idx < 0x3A5) {
         if (idx == 0x3A4) return (u32) * (s32*)(obj + 0x54);
