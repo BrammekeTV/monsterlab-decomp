@@ -20,7 +20,7 @@ void  LabShowBattleResult(void* lab, const void* result);         // 0x802186D8
 void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);         // 0x801D6814
 void* fn_801DA758(void* v);                                       // 0x801DA758
 void* Lab_GetHudConfig(void);                                          // 0x800701A4
-void  fn_80070FD8(u8* p);                                         // 0x80070FD8
+void  Experiment_UpdateMeterBars(u8* p);                                         // 0x80070FD8
 void  UIView_BeginFrame(u8* p);                                         // 0x80009840
 s32   Instructions_GetProgressFlagId(u8* p);                                         // 0x8007532C
 void  fn_8007043C(void);                                          // 0x8007043C
@@ -76,7 +76,7 @@ void ExperimentBase_Reset(u8* p) {
     *(f32*)(p + 0x6C) = lbl_805FD5D8;
     *(f32*)(p + 0x80) = lbl_805FD5DC;
     *(f32*)(p + 0x84) = lbl_805FD5DC;
-    fn_80070FD8(p);
+    Experiment_UpdateMeterBars(p);
     *(f32*)(p + 0x88) = lbl_805FD5D8;
 }
 

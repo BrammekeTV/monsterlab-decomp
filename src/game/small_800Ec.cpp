@@ -38,8 +38,8 @@ u8*   NodeRef_GetZoneObject(u32 a0);                                      // 0x8
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 u32   InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 u8*   SaveFindCountedJournalEntry(u8* save);                                    // 0x8022E2F0
-void  fn_801E7E28(void* p);                                     // 0x801E7E28
-void  fn_801E839C(u8* p);                                       // 0x801E839C
+void  TaskList_Release(void* p);                                     // 0x801E7E28
+void  TaskList_RunAndFree(u8* p);                                       // 0x801E839C
 void  ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 u8*   AudioListeners_Reset(u8* v);                                     // 0x80209814
@@ -99,7 +99,7 @@ void fn_800E04CC(u8* p) {
 
 // 0x800E2F10
 // Per-zone state dispatch on the mode byte at +0x7F: 0x20 updates zone effects (state 2),
-// 0x40 runs fn_801E839C (state 3), 0x08 runs fn_801E7E28 and 0x10 both yield state 2.
+// 0x40 runs TaskList_RunAndFree (state 3), 0x08 runs TaskList_Release and 0x10 both yield state 2.
 // Any other mode yields 0.
 s32 ZoneEffectsTask_Callback(u8* p, f32 dt) {
     switch (*(u8*)(p + 0x7f)) {
@@ -107,10 +107,10 @@ s32 ZoneEffectsTask_Callback(u8* p, f32 dt) {
         ZoneEffectsUpdate(p, dt);
         return 2;
     case 0x40:
-        fn_801E839C(p);
+        TaskList_RunAndFree(p);
         return 3;
     case 0x08:
-        fn_801E7E28(p);
+        TaskList_Release(p);
         return 2;
     case 0x10:
         return 2;

@@ -167,7 +167,7 @@ extern u8* lbl_805FBB98;            // 0x805FBB98
 
 extern u32 lbl_805FBB9C;            // 0x805FBB9C
 
-s32   fn_800DB944(f32* out, u8* obj);                           // 0x800DB944
+s32   CameraObject_GetPosition(f32* out, u8* obj);                           // 0x800DB944
 
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 }
@@ -626,7 +626,7 @@ void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
         pos[1] = *(f32*)(arg1 + 0x4);
         pos[2] = *(f32*)(arg1 + 0x8);
     }
-    if (fn_800DB944(lst, arg1) == 0) {
+    if (CameraObject_GetPosition(lst, arg1) == 0) {
         *(f32*)(arg0 + 0x18) = 0.0f;
         return;
     }
@@ -969,7 +969,7 @@ extern const char gIdNameFormat[];
 
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 
-s32   fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t);         // 0x802097CC (vcall slot 0x54)
+s32   SoundVoice_UpdatePosition(u8* obj, f32* a, f32* b, f32* c, f32 t);         // 0x802097CC (vcall slot 0x54)
 
 s32   AXARTRemoveArticulator(u8* list, u8* item);                             // 0x80264A24 (unlink item from list)
 
@@ -2023,7 +2023,7 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
     sp8 = *(f32*)(arg0 + 0x38);
     sp10 = 0.5f;
     spC = 0.5f;
-    s32 r31 = fn_802097CC(arg0, &sp10, &spC, &sp8, *(f32*)(arg0 + 0x38));
+    s32 r31 = SoundVoice_UpdatePosition(arg0, &sp10, &spC, &sp8, *(f32*)(arg0 + 0x38));
     u8* slot = gVoiceSlots + *(s32*)(arg0 + 0x8) * 0x114;
     if (*(u8*)(slot + 0xFC) != 0) {
         f32 f30 = (f32)fn_8033F20C(10.0, (f64)(((f32)(*(s32*)(slot + 0x70) >> 16) / 10.0f) / 30.0f));
@@ -4191,7 +4191,7 @@ extern "C" {
 // 0x800DB944
 // Copies the position (3 floats) of the current entry of the level info block into arg0.
 // Returns 1 when a block is present, 0 otherwise.
-s32 fn_800DB944(f32* out, u8* obj) {
+s32 CameraObject_GetPosition(f32* out, u8* obj) {
     u8* p = *(u8**)(gScriptCtx + 0x4);
     if (p == NULL) {
         return 0;
@@ -4487,7 +4487,7 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
 
 // 0x802097CC
 // Calls the object's override function pointer (+0x54) if set, else the default fn_802095B0.
-s32 fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t) {
+s32 SoundVoice_UpdatePosition(u8* obj, f32* a, f32* b, f32* c, f32 t) {
     typedef s32 (*Override)(u8*, f32*, f32*, f32*, f32);
     Override fn = *(Override*)(obj + 0x54);
     if (fn) return fn(obj, a, b, c, t);

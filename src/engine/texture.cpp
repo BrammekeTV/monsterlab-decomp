@@ -194,7 +194,7 @@ s32   Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const ch
 
 void* fn_80150DD4(void);                                                // 0x80150DD4
 
-void fn_80151014(void);                                                 // 0x80151014
+void Rend_SubmitDLAndWaitIdle(void);                                                 // 0x80151014
 
 void fn_80151244(void);                                                 // 0x80151244
 
@@ -466,7 +466,7 @@ void TextureCopyJob_CopySlice(void* arg0, u8* arg1, s32 arg2) {
     s32 off = 0;
     (void)arg0;
 
-    fn_80151014();
+    Rend_SubmitDLAndWaitIdle();
     fn_80151244();
     while (i < gFrameBufferHeight) {
         u8* src = (u8*)fn_80150DD4();
@@ -744,7 +744,7 @@ void* TextureLoad(const char* name) {
 }
 }
 
-void   fn_8015A2E8(u8* p, u32 unused4, u32 flush);                  // 0x8015A2E8
+void   Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);                  // 0x8015A2E8
 
 extern "C" {
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
@@ -789,7 +789,7 @@ extern "C" {
 // Incremental texture-copy job (state lbl_805FBA38): on the first step runs the optional
 // callbacks and sets up the copy (fn_8015DE74 / fn_8015A210 / TextureCopyJob_CopySlice), then copies one slice
 // of the rows per call (slice lbl_805FBA54 of lbl_805FBA50) with YuyvRowToRgb, and on the last
-// slice finishes (fn_8015A2E8) and clears the job. A callback returning 0 aborts the step.
+// slice finishes (Image_RowsToTilesAndFlush) and clears the job. A callback returning 0 aborts the step.
 void TextureCopyJob_Step(void) {
     if (lbl_805FBA38 == 0) {
         return;
@@ -833,7 +833,7 @@ void TextureCopyJob_Step(void) {
     if (lbl_805FBA54 == lbl_805FBA50) {
         lbl_805F98B0 = 1;
         lbl_805FBA38 = 0;
-        fn_8015A2E8(lbl_805FBA3C + 4, 0, 1);
+        Image_RowsToTilesAndFlush(lbl_805FBA3C + 4, 0, 1);
         if (lbl_805FBA4C != NULL && lbl_805FBA4C() == 0) {
             return;
         }

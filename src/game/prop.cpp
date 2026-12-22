@@ -1142,7 +1142,7 @@ void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 
 void   EffectTable_FreeBeam(u8* tbl, void* handle);                                 // 0x801C3E88
 
-void  fn_801E839C(u8* p);                                               // 0x801E839C
+void  TaskList_RunAndFree(u8* p);                                               // 0x801E839C
 
 BOOL  NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
 
@@ -1218,7 +1218,7 @@ void Prop_Despawn(u8* p, s32 mode) {
             if ((*(u32*)(p + 0x48) >> 27) & 0xF) TriggerDoAction(p + 0x48, p, NULL);
             *(u32*)(*(u8**)(p + 4) + 0x20) |= 0x08000000;
         }
-        fn_801E839C(p + 0xfc);
+        TaskList_RunAndFree(p + 0xfc);
         *(u8*)(*(u8**)(p + 4) + 0x35) = 0;
         *(u8*)(*(u8**)(p + 4) + 0x36) = 0;
         if (NetDriver_IsServerOrOffline() != 0 || *(u32*)(p + 0xec) == 0x6C938971u) {
@@ -1548,7 +1548,7 @@ s32 fn_800637AC(u8* p, u8* arg1) {
 // Tears down a spawned object's attachments: removes its two possible effect handles (+0x234 /
 // +0x238, with the box centred on its position +/- the offset at +0x188), sound, hooks, zone
 // registrations; if `notify` is set also calls World_RecordZoneResource for the world.
-void fn_80068B50(u8* p, s32 notify) {
+void Projectile_ReleaseAttachments(u8* p, s32 notify) {
     if (*(u8**)(p + 0x234) != NULL) {
         u8* pos = *(u8**)(p + 4);
         f32 hi[3], lo[3];
@@ -1584,7 +1584,7 @@ void fn_80068B50(u8* p, s32 notify) {
         *(s32*)(p + 0x250) = -1;
     }
     Entity_UnregisterOnDespawn(p, 0);
-    fn_801E839C(p + 0xfc);
+    TaskList_RunAndFree(p + 0xfc);
     u8* q = *(u8**)(p + 0x228);
     if (q != NULL) {
         u32 key = *(u32*)(q + 0x104);

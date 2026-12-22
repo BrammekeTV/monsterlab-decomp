@@ -668,7 +668,7 @@ extern "C" {
 // 0x800E6BD4
 // TRUE when the world is in phase 6 and (flag byte or the state record's byte +0x10 is set), or
 // in another phase and (Conversation_IsActive or the state record's byte +0x10 is set).
-BOOL fn_800E6BD4(void) {
+BOOL Conversation_IsActiveOrPending(void) {
     BOOL r = 0;
     if (WorldGetPhase(gGame + 0xD5F0) == 6) {
         if (((u8*)&gConversationStarted)[0] != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) r = 1;

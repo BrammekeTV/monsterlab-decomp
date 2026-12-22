@@ -32,7 +32,7 @@ void fn_801214E4(void* p);
 void fn_801B9E7C(u8* a3);
 s32 fn_801BA4A0(u8* a3);
 void fn_801BDA0C(void* a0);
-void fn_801E839C(u8* p);
+void TaskList_RunAndFree(u8* p);
 void TexturePopup_Close(s32);
 u8* EffectHandlePool_FreeAll(u8* arg0);
 void FrameFx_RequestStopAll(u8* p);
@@ -63,7 +63,7 @@ void fn_80009748(void* arg0, u8 arg1) {
     fn_801B9E7C((u8*)gEventMgr);
     fn_801BA4A0((u8*)lbl_805FB6D0);
     fn_801BDA0C(gEffectEntryList);
-    fn_801E839C((u8*)arg0 + 0x40);
+    TaskList_RunAndFree((u8*)arg0 + 0x40);
     TexturePopup_Close(1);
     EffectHandlePool_FreeAll(gEffectHandlePool);
     FrameFx_RequestStopAll(gFrameFx);

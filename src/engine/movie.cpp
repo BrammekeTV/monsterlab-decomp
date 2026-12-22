@@ -185,9 +185,9 @@ u32    strlen(const char* s);
 
 extern u8 lbl_803B4DD0[];     // 0x803B4DD0 (+0x38: locale block, +8: char class table)
 
-s32   fn_80205208(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205208 (returns the bytes used)
+s32   Movie_BuildRowMaskTexture(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205208 (returns the bytes used)
 
-void  fn_80205310(u8* p, s32* a, s32* b, s32* c, s32* d, s32* e, u32* f, s32* g);  // 0x80205310
+void  Movie_ComputePlaneSizes(u8* p, s32* a, s32* b, s32* c, s32* d, s32* e, u32* f, s32* g);  // 0x80205310
 
 void  GXInitTexObj(u8* obj, void* image, s32 w, s32 h, s32 fmt, s32 wrapS, s32 wrapT, s32 mip);  // 0x8024C3B8
 
@@ -950,7 +950,7 @@ s32 Movie_AllocPlaneTextures(u8* arg0) {
     u32 width;
     s32 height;
 
-    fn_80205310(arg0 + 0x100, &planeB, &planeA, &planeC, &stride, &extra, &width, &height);
+    Movie_ComputePlaneSizes(arg0 + 0x100, &planeB, &planeA, &planeC, &stride, &extra, &width, &height);
     if (width > 0x400U) {
         return 0;
     }
@@ -991,8 +991,8 @@ s32 Movie_AllocPlaneTextures(u8* arg0) {
         }
         *(s32*)(arg0 + 0x17C) = stride;
         // The first lookup texture is placed after the planes, the second after the first.
-        s32 used = fn_80205208(cur, arg0 + 0x190, (s32*)(arg0 + 0x180), (s32*)(arg0 + 0x184), *(s32*)(arg0 + 0x104));
-        fn_80205208(cur + used, arg0 + 0x1B0, (s32*)(arg0 + 0x188), (s32*)(arg0 + 0x18C), *(s32*)(arg0 + 0x10C));
+        s32 used = Movie_BuildRowMaskTexture(cur, arg0 + 0x190, (s32*)(arg0 + 0x180), (s32*)(arg0 + 0x184), *(s32*)(arg0 + 0x104));
+        Movie_BuildRowMaskTexture(cur + used, arg0 + 0x1B0, (s32*)(arg0 + 0x188), (s32*)(arg0 + 0x18C), *(s32*)(arg0 + 0x10C));
         return 1;
     }
     u8* old = *(u8**)(arg0 + 0x178);
@@ -1503,7 +1503,7 @@ void fn_80205134(u8* dst, u8* src, s32 arg2, s32 arg3, s32 arg4) {
 // 0x80205208
 // Builds a 4-row texture in buf from n bits: width = n/8 rounded to 4 and then up to a power of
 // two. Returns the flushed byte count (width * 8 rounded to 0x80).
-s32 fn_80205208(u8* buf, u8* texObj, s32* outWidth, s32* outHeight, s32 n) {
+s32 Movie_BuildRowMaskTexture(u8* buf, u8* texObj, s32* outWidth, s32* outHeight, s32 n) {
     u8 tmp[0x800];
     u32 width = (((u32)n >> 3) + 3) & 0xFFFFFFFCu;
     if (width & (width - 1)) {
@@ -1523,7 +1523,7 @@ s32 fn_80205208(u8* buf, u8* texObj, s32* outWidth, s32* outHeight, s32 n) {
 // 0x80205310
 // Computes plane sizes/offsets (all rounded to 0x80) of a video frame descriptor: luma and two
 // chroma planes, and the total size of the two power-of-two row buffers.
-void fn_80205310(u8* p, s32* arg1, s32* arg2, s32* arg3, s32* arg4, s32* arg5, u32* arg6, s32* arg7) {
+void Movie_ComputePlaneSizes(u8* p, s32* arg1, s32* arg2, s32* arg3, s32* arg4, s32* arg5, u32* arg6, s32* arg7) {
     u32 a = (*(s32*)(p + 0x18) != 0) ? *(u32*)(p + 0x4) : 0;
     u32 b = (*(s32*)(p + 0x3C) != 0) ? *(u32*)(p + 0x4) : 0;
     u32 c = (*(s32*)(p + 0x24) != 0) ? *(u32*)(p + 0xC) : 0;

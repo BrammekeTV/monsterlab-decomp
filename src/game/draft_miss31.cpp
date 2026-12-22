@@ -18,12 +18,12 @@ void  fn_8018DEF4(void* sets);                                   // 0x8018DEF4
 void  UIScreen_StopLoopingSfx(void* obj);                                    // 0x80199C30
 void  UIWidgetWalkTree(void* obj, void* cb, void* arg);               // 0x8019BFF8
 s32   fn_80199094(void* obj);                                    // 0x80199094
-s32   fn_80199100(void* obj);                                    // 0x80199100
+s32   UIParticleEffect_ReleaseIfDone(void* obj);                                    // 0x80199100
 
 s32   MemOwnsPointer(void* p);                                      // 0x801D4790
 void  fn_801D65C0(void);                                         // 0x801D65C0
 
-void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
+void  Heap_Free(u8* heap, void* p);                            // 0x801EF070
 
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
@@ -48,7 +48,7 @@ s32 UIScreenSet_RemoveWidget(u8* arg0, u8* arg1) {
     fn_8018DEF4(gScreenSets);
     *(s32*)((u8*)gScreenSets + 0x74) = 0;
     UIWidgetWalkTree(arg1, (void*)fn_80199094, NULL);
-    UIWidgetWalkTree(arg1, (void*)fn_80199100, NULL);
+    UIWidgetWalkTree(arg1, (void*)UIParticleEffect_ReleaseIfDone, NULL);
     UIScreen_StopLoopingSfx(arg1);
 
     s32 count = *(s32*)(arg0 + 0x60);
@@ -103,7 +103,7 @@ void MemFree(void* arg0) {
     gFreeCallsLo += 1;
     if (gFreeCallsLo == 0) gFreeCallsHi += 1;
     u8* heap = HeapFor(arg0);
-    if (heap != NULL) fn_801EF070(heap, arg0);
+    if (heap != NULL) Heap_Free(heap, arg0);
 }
 
 }  // extern "C"

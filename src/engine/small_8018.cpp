@@ -63,7 +63,7 @@ void fn_80183F20(void) {
 // 0x80183F64
 // Hands out the next 12-byte entry of the table at +0x28 (up to 0x1000 entries); NULL when full
 // or when the table has not been allocated.
-void* fn_80183F64(u8* p) {
+void* SgDrawArrayPool_Alloc(u8* p) {
     s32 n = *(s32*)(p + 0x34);
     if (n >= 0x1000) return NULL;
     u8* table = *(u8**)(p + 0x28);
@@ -208,7 +208,7 @@ void fn_801894B8(u8* p) {
 
 // 0x8018A3EC
 // Runs AnimActor_InitSlots on p and returns p.
-u8* fn_8018A3EC(u8* p) {
+u8* AnimActor_Construct(u8* p) {
     AnimActor_InitSlots(p);
     return p;
 }

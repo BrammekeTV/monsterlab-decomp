@@ -1051,7 +1051,7 @@ void Token_UpdateMove(u8* arg0, f32 dt) {
 extern "C" void StartBrokenGunLightingEffect(u8* a3) { WeldLightingSetBrokenGunPreset(*(u8**)(a3 + 0x10)); }
 
 extern "C" {
-void fn_80070FD8(u8* obj);                                            // 0x80070FD8
+void Experiment_UpdateMeterBars(u8* obj);                                            // 0x80070FD8
 
 s32  LabExperimentGrade(u8* lab);
 
@@ -1156,7 +1156,7 @@ void Experiment_Setup(void) {
     *(f32*)(AsExperiment(gCurrentExperiment) + 0x7C) = 0.5f;
     *(f32*)(AsExperiment(gCurrentExperiment) + 0x80) = 0.5f;
     *(f32*)(AsExperiment(gCurrentExperiment) + 0x84) = 0.5f;
-    fn_80070FD8(AsExperiment(gCurrentExperiment));
+    Experiment_UpdateMeterBars(AsExperiment(gCurrentExperiment));
     *(f32*)(AsExperiment(gCurrentExperiment) + 0x88) = 0.0f;
 }
 }
@@ -1356,7 +1356,7 @@ extern "C" {
 // 0x80070FD8
 // Updates the three bar widgets from the value at +0x84: the first is placed directly, the
 // other two ease toward it (rise / fall per frame delta); the second is recoloured in four steps.
-void fn_80070FD8(u8* arg0) {
+void Experiment_UpdateMeterBars(u8* arg0) {
     u8* screen = HudScreen(0x1, 0x634B9C91);
     if (screen == NULL) return;
 

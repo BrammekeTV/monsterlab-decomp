@@ -16,7 +16,7 @@ void  BattleIntroOutro_BaseDelete(u8* p, s32 del);                              
 void  BattleListener_Init(u8* p, s32 a2);                               // 0x8020F228
 void  ChargeCallback_Init(u8* p, s32 a2);                               // 0x8020F498
 u8* ChargeCallback_Delete(u8* p, s32 del);                              // 0x8020F4F0
-void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
+void  Rend_ReserveDLBytes(s32 n);                                       // 0x8014E3EC
 void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  DebugMenu_FormatLabel(u8*, const char*);                                    // 0x801B4308
@@ -218,7 +218,7 @@ u8* HudPowerMeter_Delete(u8* p, s32 del) {
 // Carves a 32-byte aligned block from the pool (sRendDLCapacity offset, sRendDLBytesLeft remaining, base sRendDLCursor).
 u8* Rend_AllocDLBytes(s32 n) {
     s32 sz = (n + 31) & ~31;
-    if (sRendDLBytesLeft < sz) fn_8014E3EC(sz);
+    if (sRendDLBytesLeft < sz) Rend_ReserveDLBytes(sz);
     s32 old = sRendDLCapacity;
     sRendDLCapacity = old + sz;
     sRendDLBytesLeft = sRendDLBytesLeft - sz;

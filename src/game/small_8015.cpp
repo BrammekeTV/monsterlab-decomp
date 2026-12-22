@@ -8,7 +8,7 @@ void     Rend_DrawIndexed(u32 a, u32 b, s32 c, u32 d, u8* e);                   
 s32      DisplayList_BytesWritten(void* p);                                                     // 0x8015BA30
 void     Image_RowsToTiles(u8* p, s32 level);                                                       // 0x8015AB70
 void     Rend_ResetFrameState(s32 a);                                                       // 0x8015BBC0
-void     fn_8015EA40(void* p);                                                     // 0x8015EA40
+void     RendThread_WaitQueueEmpty(void* p);                                                     // 0x8015EA40
 GXFifoObj* GXInit(void* base, u32 size);                                           // 0x802488E8
 
 extern u8  gShadowDepthTest;            // 0x805F9231 (GX display-state flag)
@@ -168,7 +168,7 @@ void fn_80158FF4(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 // Clears bit 0x2 of the flags byte at +0xB, calls Image_RowsToTiles (the second argument, the mip
 // level, is passed through in r4), then flushes the cache range (+0x18, size +0x14) when bit 0
 // of flush is set.
-void fn_8015A2E8(u8* p, u32 unused4, u32 flush) {
+void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush) {
     p[0xb] &= ~0x2;
     Image_RowsToTiles(p, (s32)unused4);
     if (flush & 1) {
@@ -212,10 +212,10 @@ void Rend_DispatchDrawSync(u32 arg) {
 }
 
 // 0x8015D530
-// Initialises the video GX state: runs fn_8015EA40 on gRendThreadState, takes gVideoGXLock, marks the
+// Initialises the video GX state: runs RendThread_WaitQueueEmpty on gRendThreadState, takes gVideoGXLock, marks the
 // FIFO active and calls GXInit with a 64 KB buffer.
 void VideoGX_Init(void) {
-    fn_8015EA40((void*)&gRendThreadState);
+    RendThread_WaitQueueEmpty((void*)&gRendThreadState);
     OSWaitSemaphore(&gVideoGXLock);
     gVideoCapturing = 1;
     gVideoMainFifo = GXInit(gGXFifoMemory, 0x10000);

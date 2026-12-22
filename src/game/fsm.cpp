@@ -26,12 +26,12 @@ void    fn_801DFEA8(u8* p, s32 a, s32 b);                // 0x801DFEA8 (script F
 
 void    fn_801DFF74(u8* p, u32 idx, f32 v);              // 0x801DFF74 (asm: idx < 0x20, stores f1)
 
-void    fn_801DFFCC(u8* p, s32 a, s32 b);                // 0x801DFFCC (script FSM add int)
+void    LevelVars_AddToInt(u8* p, s32 a, s32 b);                // 0x801DFFCC (script FSM add int)
 
 extern u8         gDefaultFsmTable[];
 }
 
-extern "C" s32 fn_801DFF00(u8*, u32);
+extern "C" s32 LevelVars_GetBit(u8*, u32);
 
 extern "C" u8* fn_801DFF3C(u8*, u32, s32);
 
@@ -39,7 +39,7 @@ extern "C" s32 fn_801DFF54(u8*, u32);
 
 extern "C" f32 fn_801DFF9C(u8*, u32);
 
-extern "C" void fn_801E0004(u8*, u32, f32);
+extern "C" void LevelVars_AddToFloat(u8*, u32, f32);
 
 extern "C" {
 void FSM_FixupVtables(void* obj);  // 0x801BC5F0
@@ -58,7 +58,7 @@ void FSM_SetBit(ScriptCtx* a0, u32 a1, s32 a2) {
 // 0x80106E5C
 s32 FSM_GetBit(ScriptCtx* a3, u32 a4) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF00(t != 0 ? t : gDefaultFsmTable, a4);
+    return LevelVars_GetBit(t != 0 ? t : gDefaultFsmTable, a4);
 }
 
 // 0x80106E80
@@ -95,14 +95,14 @@ extern "C" {
 void FSM_AddToInt(ScriptCtx* a0, u32 a1, s32 a2) {
     u8* t = (a0 != NULL) ? *(u8**)((u8*)a0 + 0x58) : NULL;
     if (t == NULL) t = gDefaultFsmTable;
-    fn_801DFFCC(t, (s32)a1, a2);
+    LevelVars_AddToInt(t, (s32)a1, a2);
 }
 }
 
 // 0x80106F34
 void FSM_AddToFloat(ScriptCtx* a3, u32 a4, f32 f1) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    fn_801E0004(t != 0 ? t : gDefaultFsmTable, a4, f1);
+    LevelVars_AddToFloat(t != 0 ? t : gDefaultFsmTable, a4, f1);
 }
 
 extern "C" {

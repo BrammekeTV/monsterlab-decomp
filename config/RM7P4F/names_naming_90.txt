@@ -1,0 +1,26 @@
+# naming_90: names from reading the code/asm (old new  # evidence)
+Entity_801443B0 Mat3_Orthonormalize  # Gram-Schmidt on the three rows of a 3x3 matrix, keeping row 0; called by CollisionPrimitive_OBBox_UpdateTransform
+Rend_8014ACCC Image_ComputeSize  # row stride and byte size of a GX texture format at w x h; called by the Image_* functions
+Rend_8015A5A4 Image_AllocData  # fills in the derived header fields and allocates the image data blocks; called by Image_InitHeader
+Rend_8014E3EC Rend_ReserveDLBytes  # makes room for n bytes in the current display list, submitting it and opening the next when it does not fit
+Save_80150DEC Rend_SubmitCurrentDL  # ends, flushes and submits the display list being recorded and starts the next one; called by MoviePlay and DrawLoadingImage
+Save_80151014 Rend_SubmitDLAndWaitIdle  # flushes the display list being recorded, then waits until the render queue is empty
+Rend_8015E7C8 RendQueue_PushType4  # pushes a type-4 record into the render request ring, same shape as RendQueue_PushType2
+Rend_8015E9D8 RendThread_WaitForFrame  # waits until the render thread is at most maxAhead frames behind the given frame
+Save_8015EA40 RendThread_WaitQueueEmpty  # waits until all 0x40 slots of the render command queue are free again
+Camera_8016BB04 TriTree_SegmentQuery  # walks the triangle box tree with a segment and reports front-facing hits; called by World_SegmentQuery
+Camera_8016C2AC TriTree_SegmentQueryTwoSided  # the same walk reporting back faces too, with a 1e-5 barycentric tolerance
+fn_80183F64 SgDrawArrayPool_Alloc  # hands out the next 12-byte entry of a 0x1000-entry pool; called by SgScene_BuildDrawArrays
+fn_80183FA0 SgLightPool_Alloc  # hands out the next 28-byte entry of a 4096-entry pool; called by SgLights_Accumulate
+Session_80175C48 Sg_ResetPipelineState  # puts the GX pipeline back to the full-screen default state; called by SgDrawQueue_Flush
+Session_801AB56C UIAnimPlayer_Advance  # advances the animation player's playhead by dt with loop or clamp at the ends
+Session_801BF4B8 Trail_BuildRibbon  # builds the two-sided ribbon vertices along the node's points; called by Trail_Draw
+Heap_801EF070 Heap_Free  # dlmalloc-style free with fast bins and coalescing; called by operator_delete and UIFree
+Heap_801EF1A8 Heap_Consolidate  # dlmalloc malloc_consolidate: empties the fast bins into the unsorted bin or the top chunk
+Session_801E7E28 TaskList_Release  # runs the list's pending records to completion, unlinks the finished ones and frees the list
+Session_801E839C TaskList_RunAndFree  # runs every pending entry owned by the list, then returns all its pool entries to the free list
+Session_801E93EC TaskList_UnlinkEntry  # unlinks one pool entry from the handle-linked list and returns it to the pool; called by TaskList_AddHead and TaskList_AddTail
+fn_801EBFBC AttachedEffects_CopyFrom  # replaces the array with a copy of another one's 0xC8-byte entries, the record size AttachedEffects_FindRecord uses
+fn_802097CC SoundVoice_UpdatePosition  # calls the voice's override at +0x54, else the default camera-relative update; called by Audio_UpdateVoiceGains
+fn_80205208 Movie_BuildRowMaskTexture  # builds a 4-row texture from n bits and flushes it; called by Movie_AllocPlaneTextures
+fn_80205310 Movie_ComputePlaneSizes  # plane sizes and offsets of a video frame (luma, two chroma, row buffers); called by Movie_AllocPlaneTextures

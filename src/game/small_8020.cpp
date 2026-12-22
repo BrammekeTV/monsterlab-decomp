@@ -13,7 +13,7 @@ s32   GXReadDrawSync(void);                                         // 0x8024B34
 s32   NANDClose(u8* buf);                                      // 0x80266E24
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
-void  fn_801EF070(u8* obj, s32 v);                               // 0x801EF070
+void  Heap_Free(u8* obj, s32 v);                               // 0x801EF070
 void* Heap_AllocAligned(u8* obj, u32 a, u32 v);                        // 0x801EF6E8
 void  DWC_SetConnectionClosedCallback(void* fn, s32 arg);                            // 0x802E9C94
 void  DWC_SetUserSendCallback(void* fn);                                     // 0x802F7A2C
@@ -164,12 +164,12 @@ s32 SaveClose(s32 handle) {
 }
 
 // 0x802077B8
-// If value != 0, passes it to fn_801EF070 on the lbl_80556AE0 object, under the lock on lbl_80556A98.
+// If value != 0, passes it to Heap_Free on the lbl_80556AE0 object, under the lock on lbl_80556A98.
 void WiiDriverHeap_Free(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
         OSLockMutex(lbl_80556A98);
-        fn_801EF070(lbl_80556AE0, value);
+        Heap_Free(lbl_80556AE0, value);
         OSUnlockMutex(lbl_80556A98);
     }
 }
@@ -187,12 +187,12 @@ void* WiiDriverHeap_AllocAligned(void* unused, s32 value) {
 }
 
 // 0x8020788C
-// Same as WiiDriverHeap_Free: if value != 0, passes it to fn_801EF070 under the lock.
+// Same as WiiDriverHeap_Free: if value != 0, passes it to Heap_Free under the lock.
 void WiiDriverHeap_FreeAligned(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
         OSLockMutex(lbl_80556A98);
-        fn_801EF070(lbl_80556AE0, value);
+        Heap_Free(lbl_80556AE0, value);
         OSUnlockMutex(lbl_80556A98);
     }
 }

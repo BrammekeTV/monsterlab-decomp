@@ -71,7 +71,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);
 
 s32 fn_80199094(void* obj);   // src/engine/small_8019c.cpp
 
-s32 fn_80199100(void* obj);   // src/engine/small_8019c.cpp
+s32 UIParticleEffect_ReleaseIfDone(void* obj);   // src/engine/small_8019c.cpp
 
 extern void* gUIPadState;
 
@@ -356,7 +356,7 @@ extern u8 lbl_80375E4C[];
 
 extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 
-extern "C" void fn_801EF070(u8*, s32);
+extern "C" void Heap_Free(u8*, s32);
 
 extern "C" s32 gCurrentMemPool;
 
@@ -1256,7 +1256,7 @@ void UIDebugLog(const char* fmt, ...) {
 // 0x8018D4CC
 extern "C" void UIFree(u8* a3) {
     if (gCurrentMemPool <= 0) {
-        fn_801EF070(lbl_80412BF8, (s32)a3);
+        Heap_Free(lbl_80412BF8, (s32)a3);
         return;
     }
     BufferFree(a3);
@@ -1660,7 +1660,7 @@ s32 ScreenSet_PopScreen(u8* set) {
             fn_801D65C0();
         }
         UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
-        UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+        UIWidgetWalkTree(closing, (void*)UIParticleEffect_ReleaseIfDone, NULL);
         UIScreen_StopLoopingSfx(closing);
         s32 left = *(s32*)(set + 0x60);
         if (left > 0) {
@@ -1675,7 +1675,7 @@ s32 ScreenSet_PopScreen(u8* set) {
 
 // 0x80198C78
 // Closes every widget of the screen set (widget list at +0x40, count at +0x60), topmost first:
-// pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
+// pops it, clears its callbacks (fn_80199094 / UIParticleEffect_ReleaseIfDone / UIScreen_StopLoopingSfx) and calls fn_801D65C0
 // when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
 // child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to gUIPadState. Returns 0.
 s32 UIScreenSet_CloseAllWidgets(u8* set) {
@@ -1701,7 +1701,7 @@ s32 UIScreenSet_CloseAllWidgets(u8* set) {
             }
             if (blocking == 0) fn_801D65C0();
             UIWidgetWalkTree(closing, (void*)fn_80199094, NULL);
-            UIWidgetWalkTree(closing, (void*)fn_80199100, NULL);
+            UIWidgetWalkTree(closing, (void*)UIParticleEffect_ReleaseIfDone, NULL);
             UIScreen_StopLoopingSfx(closing);
             s32 left = *(s32*)(set + 0x60);
             if (left > 0) {
@@ -2620,7 +2620,7 @@ extern u8         gGXCopyFilter;      // 0x805F9212 (GX filter value)
 extern "C" {
 void* fn_80330D80(s32 size);                                                // 0x80330D80
 
-void fn_8014E3EC(s32 n);                                                  // 0x8014E3EC
+void Rend_ReserveDLBytes(s32 n);                                                  // 0x8014E3EC
 
 extern s32  sRendDLCapacity;           // 0x805FB4C4
 
@@ -2797,7 +2797,7 @@ extern "C" {
 static inline void FlushQuads(s32 count, u8* base) {
     s32 size = ((count * 0x18) + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
+        Rend_ReserveDLBytes(size);
     }
     sRendDLBytesLeft -= size;
     sRendDLCapacity += size;
@@ -2971,7 +2971,7 @@ extern "C" {
 // per vertex pair) and the color table `col` (byte-reversed 4-byte colors), with texture
 // coordinates scaled by (sx, sy), plus the matching u16 index buffer (*outIdx, 0x80 bytes).
 void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx, f32 sx, f32 sy) {
-    if (sRendDLBytesLeft < 0x3600) fn_8014E3EC(0x3600);
+    if (sRendDLBytesLeft < 0x3600) Rend_ReserveDLBytes(0x3600);
     s32 base = sRendDLCapacity;
     sRendDLCapacity = base + 0x3600;
     u8* v = sRendDLCursor + base;
@@ -3011,7 +3011,7 @@ void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx,
         col += 0x80;
         pos += 0x180;
     }
-    if (sRendDLBytesLeft < 0x80) fn_8014E3EC(0x80);
+    if (sRendDLBytesLeft < 0x80) Rend_ReserveDLBytes(0x80);
     s32 base2 = sRendDLCapacity;
     sRendDLCapacity = base2 + 0x80;
     sRendDLBytesLeft -= 0x80;
@@ -3176,7 +3176,7 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
         }
     }
     if (sRendDLBytesLeft < 0xC00) {
-        fn_8014E3EC(0xC00);
+        Rend_ReserveDLBytes(0xC00);
     }
     s32 nverts = 0;
     node = *(u8**)(*(u8**)(obj + 0x4) + ent + 0x4);
@@ -3227,7 +3227,7 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
         if (nverts >= 0x80) {
             FlushQuads(nverts, base);
             if (sRendDLBytesLeft < 0xC00) {
-                fn_8014E3EC(0xC00);
+                Rend_ReserveDLBytes(0xC00);
             }
             nverts = 0;
             base = sRendDLCursor + sRendDLCapacity;
@@ -3273,7 +3273,7 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
             GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108FFD0;
         }
     }
-    if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
+    if (sRendDLBytesLeft < 0xC00) Rend_ReserveDLBytes(0xC00);
     s32 n = 0;
     u8* rect = *(u8**)(*(u8**)(arg0 + 0x4) + arg3 * 0xC + 0x4);
     u8* verts = sRendDLCursor + sRendDLCapacity;
@@ -3300,11 +3300,11 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
         n += 4;
         if (n >= 0x80) {
             s32 size = (n * 0x18 + 0x1F) & ~0x1F;
-            if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+            if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
             sRendDLBytesLeft -= size;
             sRendDLCapacity += size;
             Rend_DrawIndexedQuads(n >> 2, verts);
-            if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
+            if (sRendDLBytesLeft < 0xC00) Rend_ReserveDLBytes(0xC00);
             n = 0;
             verts = sRendDLCursor + sRendDLCapacity;
         }
@@ -3312,7 +3312,7 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     }
     if (n > 0) {
         s32 size = (n * 0x18 + 0x1F) & ~0x1F;
-        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+        if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
         sRendDLBytesLeft -= size;
         sRendDLCapacity += size;
         Rend_DrawIndexedQuads(n >> 2, verts);
@@ -4595,7 +4595,7 @@ u16 fn_801BA6E4(u8* font, u16 ch) {
 u8* fn_801BB2F8(s32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < n) {
-        fn_8014E3EC(n);
+        Rend_ReserveDLBytes(n);
     }
     return sRendDLCursor + sRendDLCapacity;
 }
@@ -4605,7 +4605,7 @@ u8* fn_801BB2F8(s32 size) {
 void fn_801BB374(s32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < n) {
-        fn_8014E3EC(n);
+        Rend_ReserveDLBytes(n);
     }
     sRendDLBytesLeft -= n;
     sRendDLCapacity += n;

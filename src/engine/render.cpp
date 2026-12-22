@@ -32,7 +32,7 @@ extern s32  gTextureLoadCounter;       // 0x805FB4B0
 }
 
 // C++ linkage, as in small_8015.cpp which defines them.
-void fn_8015A2E8(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
+void Image_RowsToTilesAndFlush(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
 
 void Image_Unlock(u8* p, u32 flush);                                    // 0x8015A368
 
@@ -47,7 +47,7 @@ u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A
 
 u8*   Image_Lock(u8* p);                                      // 0x8015A340
 
-void  fn_8015A5A4(u8* p, s32 a);                                      // 0x8015A5A4
+void  Image_AllocData(u8* p, s32 a);                                      // 0x8015A5A4
 
 void  Rend_ResetTexBindCache(void);                                              // 0x8015B7D4
 
@@ -153,7 +153,7 @@ extern void* gFrameBuffers[];        // 0x805FB538 (frame buffer pointers)
 
 extern u8   gCopyVerticalFilter[];         // 0x805F9254 (copy vertical filter)
 
-void  fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);   // 0x8014ACCC
+void  Image_ComputeSize(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);   // 0x8014ACCC
 
 s32   fn_80142EE0(void);                 // 0x80142EE0: size of the renderer's scratch buffer
 
@@ -804,7 +804,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
     *(u8*)(tex + 0xE) = 0x10;
     *(u16*)(tex + 0x0) = (u16)width;
     *(u16*)(tex + 0x2) = (u16)height;
-    fn_8015A5A4(tex, fmt);
+    Image_AllocData(tex, fmt);
     *(u8*)(tex + 0xB) = (u8)(*(u8*)(tex + 0xB) | 1);
     stride = 0;
     u8* pal = Image_Lock(tex);
@@ -820,7 +820,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
         }
         dst = dst + stride;
     }
-    fn_8015A2E8(tex, 0, 3);
+    Image_RowsToTilesAndFlush(tex, 0, 3);
 }
 
 // 0x8014EAF4
@@ -1454,7 +1454,7 @@ void Image_TilesToRows(u8* tex, s32 skip) {
     u8* data = *(u8**)(tex + 0x18);
     s32 size, stride, outW, outH;
     for (;;) {
-        fn_8014ACCC(4, tex[9], w, h, &size, &stride, &outW, &outH);
+        Image_ComputeSize(4, tex[9], w, h, &size, &stride, &outW, &outH);
         if (--skip < 0) break;
         w >>= 1;
         h >>= 1;
@@ -2952,7 +2952,7 @@ void fn_801497B0(f32 farg0) {
 // the format's block size, then returns the row stride (outStride), total byte size (outSize)
 // and the rounded dimensions. mode selects the layout variant (0..6; others use the default).
 // A non-positive w or h zeroes all outputs.
-void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH) {
+void Image_ComputeSize(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH) {
     s32 stride;
     s32 size;
     if (w < 1 || h < 1) {
@@ -3042,13 +3042,13 @@ extern "C" void fn_8014E2D8(void) {
 
 extern "C" {
 // 0x80157494
-// Reads the table of 16-bit pairs at lbl_8040ADD0+0x18 (size from fn_8014ACCC) and interleaves
+// Reads the table of 16-bit pairs at lbl_8040ADD0+0x18 (size from Image_ComputeSize) and interleaves
 // it into the back buffer lbl_805FB52C (4 rows of 0xC0 bytes per pass, 9 passes), then swaps the
 // two buffers lbl_805FB528 / lbl_805FB52C.
 void fn_80157494(void) {
     s32 sp10 = 0;
     s32 spC = 0;
-    fn_8014ACCC(4, *(u8*)(lbl_8040ADD0 + 0x9), *(u16*)lbl_8040ADD0, *(u16*)(lbl_8040ADD0 + 0x2), &sp10, &spC, 0, 0);
+    Image_ComputeSize(4, *(u8*)(lbl_8040ADD0 + 0x9), *(u16*)lbl_8040ADD0, *(u16*)(lbl_8040ADD0 + 0x2), &sp10, &spC, 0, 0);
     u8* src = *(u8**)(lbl_8040ADD0 + 0x18);
     DCInvalidateRange(src, sp10);
     u8* base = (u8*)lbl_805FB52C;
@@ -3093,7 +3093,7 @@ u8* fn_8015A210(u8* arg0, s32 arg1, s32* arg2, s32 arg3) {
     u8* acc = *(u8**)(arg0 + 0x18);
     for (;;) {
         sp8 = 0;
-        fn_8014ACCC(4, *(u8*)(arg0 + 0x9), (s32)w, (s32)h, &sp8, &total, 0, 0);
+        Image_ComputeSize(4, *(u8*)(arg0 + 0x9), (s32)w, (s32)h, &sp8, &total, 0, 0);
         count -= 1;
         if (count < 0) break;
         s32 halfW = (s32)w >> 1;
@@ -3112,7 +3112,7 @@ u8* fn_8015A210(u8* arg0, s32 arg1, s32* arg2, s32 arg3) {
 // Fills in the derived fields of an image header p: power-of-two sizes (+4/+6), mip level count
 // (+0xF), data size (+0x14), then allocates the data block (+0x18) and optional second plane
 // (+0x1C) and sets the sampler format bytes (+0x10..+0x13). `a` is the allocation tag.
-void fn_8015A5A4(u8* p, s32 a) {
+void Image_AllocData(u8* p, s32 a) {
     if (p[8] & 4) {
         // Mip-mapped: round width/height up to powers of two, level count from the smaller.
         s32 t = U16(p, 0) - 1;
@@ -3132,13 +3132,13 @@ void fn_8015A5A4(u8* p, s32 a) {
         *(u32*)(p + 0x14) = 0;
         for (s32 i = 0; i < p[0xF]; i++) {
             s32 sz = 0;
-            fn_8014ACCC(4, p[9], U16(p, 4) >> i, U16(p, 6) >> i, &sz, NULL, NULL, NULL);
+            Image_ComputeSize(4, p[9], U16(p, 4) >> i, U16(p, 6) >> i, &sz, NULL, NULL, NULL);
             *(u32*)(p + 0x14) += sz;
         }
     } else {
         p[0xF] = 1;
         s32 sz = 0, w = 0, h = 0;
-        fn_8014ACCC(4, p[9], U16(p, 0), U16(p, 2), &sz, NULL, &w, &h);
+        Image_ComputeSize(4, p[9], U16(p, 0), U16(p, 2), &sz, NULL, &w, &h);
         *(u32*)(p + 0x14) = sz;
         *(u16*)(p + 4) = (u16)w;
         *(u16*)(p + 6) = (u16)h;
@@ -3443,7 +3443,7 @@ extern "C" {
 // Reserves arg0 bytes (rounded up to 0x4000) in the current display list. If it does not fit, ends the
 // list, flushes its unflushed tail, submits it (or queues it when deferring), advances to the next list
 // slot and starts it; then records the new capacity/remaining counters.
-void fn_8014E3EC(s32 arg0) {
+void Rend_ReserveDLBytes(s32 arg0) {
     s32 size = (arg0 + 0x3FFF) & 0xFFFFC000;
     if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + size + 0x10C0 > sRendDLFlushedEnd) {
         RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));

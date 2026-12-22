@@ -1125,7 +1125,7 @@ extern "C" void Camera_RestoreSavedAspect(void) {
 }
 
 extern "C" {
-void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
+void World_GetPlayerPositionPlusZ(u8* out, f32 dz);                        // 0x801F5E50
 
 extern f32 lbl_805FE820;
 
@@ -1430,7 +1430,7 @@ s32 CIFixedPlayerTracking_DJ1_Update(u8* arg0, u8* arg1, u8* arg2) {
     *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0xC);
     *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x10);
     *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x14);
-    fn_801F5E50((u8*)vec, lbl_805FE820);
+    World_GetPlayerPositionPlusZ((u8*)vec, lbl_805FE820);
     dx = vec[0] - *(f32*)(arg1 + 0x0);
     dy = vec[1] - *(f32*)(arg1 + 0x4);
     dz = vec[2] - *(f32*)(arg1 + 0x8);
@@ -1984,7 +1984,7 @@ f32 Actor_GroundHeightBelow(u8* arg0) {
 // camera target's value (Actor_GroundHeightBelow, over 5), clamps it, blends it with the previous value
 // (+0xCC) by the factor at +0xD0, converts the result to radians (+0x64) and eases the angle at
 // +0x68 towards it.
-void fn_800E0688(u8* arg0, f32 dt) {
+void FollowCamera_UpdateFov(u8* arg0, f32 dt) {
     u8* cam = *(u8**)(gScriptCtx + 0x8);
     if (*(u8**)(cam + 0x2C0) == NULL) {
         return;

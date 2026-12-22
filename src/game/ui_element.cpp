@@ -140,7 +140,7 @@ s32 UIRenderModule_SetBlendMode(u8* self, u32 mode);                            
 typedef void (*VFnVoid)(void*);
 
 extern "C" {
-s32 fn_801AB56C(void* h, f32 t);                                            // 0x801AB56C
+s32 UIAnimPlayer_Advance(void* h, f32 t);                                            // 0x801AB56C
 
 s32 fn_801AB7D4(void* h);                                                   // 0x801AB7D4
 
@@ -914,7 +914,7 @@ s32 UIElement_Update(u8* arg0, f32 farg0) {
     u32 ev = kHashUpdate;
     UIElement_PlayUIAnimByHash(arg0, &ev);
     if (*(u8**)(arg0 + 0x10) != NULL) {
-        if (fn_801AB56C(*(u8**)(arg0 + 0x10), farg0) != 0) {
+        if (UIAnimPlayer_Advance(*(u8**)(arg0 + 0x10), farg0) != 0) {
             UIAnimPlayer_Free(*(u8**)(arg0 + 0x10));
             *(u8**)(arg0 + 0x10) = NULL;
             u32 ev2 = 0x1BE90661u;
@@ -1010,7 +1010,7 @@ s32 UIElement_AllocAnimPlayer(u8* obj, void* desc, s8 prio, f32 speed) {
     s32 r = fn_801AB7D4(*(u8**)(obj + 0x10));
     if (r == 0) {
         UIAnimPlayer_SetTime(*(u8**)(obj + 0x10), speed * fn_801AB7F0(*(u8**)(obj + 0x10)));
-        fn_801AB56C(*(u8**)(obj + 0x10), 0.0f);
+        UIAnimPlayer_Advance(*(u8**)(obj + 0x10), 0.0f);
     }
     return r;
 }
@@ -1037,7 +1037,7 @@ s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2) {
     *(u8*)(player + 0x30) = (u8)arg2;
     s32 r = fn_801AB7D4(*(u8**)(arg0 + 0x10));
     if (r == 0) {
-        fn_801AB56C(*(u8**)(arg0 + 0x10), 0.0f);
+        UIAnimPlayer_Advance(*(u8**)(arg0 + 0x10), 0.0f);
     }
     return r;
 }
@@ -1435,7 +1435,7 @@ s32 fn_801AA974(u8* p, s32 unused, s32 dir, f32 t) {
 // loop flag (+0x1C bit 0) is set or clamps it at the ends and reports the end. Pushes the new time to
 // each of the five track slots (+0x4..+0x14); on a loop wrap restarts the tracks, and notifies the
 // listener (+0x18) when the time changed. Returns 1 when a non-looping animation reached its end.
-s32 fn_801AB56C(void* h, f32 dt) {
+s32 UIAnimPlayer_Advance(void* h, f32 dt) {
     u8* obj = (u8*)h;
     s32 wrapped = 0;
     s32 ended = 0;

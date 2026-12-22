@@ -47,7 +47,7 @@ extern u32  gAllocBytesLo;            // 0x805FB7C4 (alloc bytes, low word)
 
 s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                           // 0x801088F0
 
-void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070
+void   Heap_Free(u8* heap, void* p);                                // 0x801EF070
 
 void*  Heap_Realloc(u8* heap, u8* p, u32 size);                        // 0x801EF484
 
@@ -214,12 +214,12 @@ void MemFreeSmall(void* p) {
     if (p == NULL) return;
     u8* a = (u8*)p;
     if (a >= *(u8**)(gMainHeap + 0x37C) - 0x10 && a < *(u8**)(gMainHeap + 0x384)) {
-        fn_801EF070(gMainHeap, p);
+        Heap_Free(gMainHeap, p);
         return;
     }
     if (*(s32*)(sMemPoolObj + 4) == 0) return;
     if (a >= *(u8**)(gMainHeap + 0x710) - 0x10 && a < *(u8**)(gMainHeap + 0x718)) {
-        fn_801EF070(gMainHeap + 0x394, p);
+        Heap_Free(gMainHeap + 0x394, p);
     }
 }
 
@@ -356,7 +356,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         out = Heap_Alloc(gMainHeap + 0x394, size);
         if (p != NULL) {
             memcpy(out, p, *(u32*)(p - 4) & ~3u);
-            fn_801EF070(HeapOf(p), p);
+            Heap_Free(HeapOf(p), p);
         }
     }
     return out;
@@ -628,7 +628,7 @@ void* Heap_Realloc(u8* heap, u8* p, u32 size) {
                         }
                     }
                 }
-                fn_801EF070(heap, p);
+                Heap_Free(heap, p);
                 return nc + 8;
             }
         }
@@ -645,7 +645,7 @@ void* Heap_Realloc(u8* heap, u8* p, u32 size) {
         *(u32*)(c + 4) = (*(u32*)(c + 4) & 1) | nsz;
         *(u32*)(mid + 4) = rem | 1;
         *(u32*)(after + 4) |= 1;
-        fn_801EF070(heap, mid + 8);
+        Heap_Free(heap, mid + 8);
     }
     return c + 8;
 }
@@ -705,7 +705,7 @@ void* Heap_AllocAligned(u8* heap, u32 align, u32 size) {
         *(u32*)(aligned + 4) = rest | 1;
         *(u32*)(tail + 4) = *(u32*)(tail + 4) | 1;
         *(u32*)(blk + 4) = (*(u32*)(blk + 4) & 1) | gap;
-        fn_801EF070(heap, blk + 8);
+        Heap_Free(heap, blk + 8);
         blk = aligned;
     }
     w = *(u32*)(blk + 4);
@@ -715,7 +715,7 @@ void* Heap_AllocAligned(u8* heap, u32 align, u32 size) {
             tail = blk + need;
             *(u32*)(tail + 4) = (sz - need) | 1;
             *(u32*)(blk + 4) = (*(u32*)(blk + 4) & 1) | need;
-            fn_801EF070(heap, tail + 8);
+            Heap_Free(heap, tail + 8);
         }
     }
     return blk + 8;
@@ -737,7 +737,7 @@ s32 HeapInit(u8* arg0, u8* arg1, u32 arg2) {
     *(u8**)(arg0 + 0x384) = end;
     *(u8**)(arg0 + 0x388) = end;
     *(u32*)(arg0 + 0x390) = 0x696E6974u;  // "init"
-    fn_801EF070(arg0, Heap_Alloc(arg0, 1));
+    Heap_Free(arg0, Heap_Alloc(arg0, 1));
     return 1;
 }
 }
@@ -1370,7 +1370,7 @@ extern u32  gFreedBytesHi;          // 0x805FB7C8 (freed bytes, high word)
 
 extern u32  gFreedBytesLo;          // 0x805FB7CC (freed bytes, low word)
 
-void fn_801EF1A8(u8* heap, u8* arg);  // 0x801EF1A8
+void Heap_Consolidate(u8* heap, u8* arg);  // 0x801EF1A8
 }
 
 extern "C" {
@@ -1400,7 +1400,7 @@ void* ObjAlloc(u32 size) {
 // chunks on their fast bin, otherwise coalesces with the previous and next free chunks (or the top
 // chunk at +0x30), links the result into the unsorted list at +0x38 and trims the heap when the
 // merged chunk is >= 0x20000 bytes.
-void fn_801EF070(u8* heap, void* p) {
+void Heap_Free(u8* heap, void* p) {
     if (p == NULL) return;
     u8* chunk = (u8*)p - 8;
     u32 size = *(u32*)(chunk + 4) & ~3u;
@@ -1452,14 +1452,14 @@ void fn_801EF070(u8* heap, void* p) {
     }
     if (size < 0x20000) return;
     if ((*(u32*)heap & 2) == 0) return;
-    fn_801EF1A8(heap, heap);
+    Heap_Consolidate(heap, heap);
 }
 
 // 0x801EF1A8
 // Heap consolidation (dlmalloc malloc_consolidate): if the fastbin flag is set, merges every chunk in the
 // fast bins with its free neighbours and files it in the unsorted bin (or makes it the top chunk);
 // otherwise initialises the 95 bin heads and the heap tuning fields.
-void fn_801EF1A8(u8* heap, u8* arg) {
+void Heap_Consolidate(u8* heap, u8* arg) {
     s32 flags = *(s32*)(arg + 0x0);
     if (flags != 0) {
         *(s32*)(arg + 0x0) = flags & ~2;

@@ -15,7 +15,7 @@ extern "C" {
 extern "C" {
 void  EntitySyncTransform(void* entity, int a);                // 0x801B4F4C
 
-void  fn_801443B0(f32* m);                                     // 0x801443B0 (matrix op, result unused)
+void  Mat3_Orthonormalize(f32* m);                                     // 0x801443B0 (matrix op, result unused)
 void  fn_8014474C(u8* src, f32* out);                          // 0x8014474C
 
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);            // 0x80145F9C
@@ -96,7 +96,7 @@ void fn_801B75AC(void* sp) {
         f32 q[4];
         f32 qa[4];
         fn_801B55F4(srcEnt, (u8*)m, bone);
-        fn_801443B0(m);
+        Mat3_Orthonormalize(m);
         fn_8014474C((u8*)m, q);
         u8* dq = *(u8**)(*(u8**)(a + 4) + 4);
         qa[0] = *(f32*)(dq + 0xC);

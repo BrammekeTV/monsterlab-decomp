@@ -33,7 +33,7 @@ void  RendBeginFrame(void);  void RendEndFrame(void);  void RendFlush(void);   /
 void  RendClear(int flags, int a, int b, f32 depth);         // 0x801534F0
 void  RendSetDefaultState(void);                             // 0x8014855C
 void  DrawFullscreenTexture(void* tex);                      // 0x80011C90
-void  fn_80150DEC(void); void fn_80151014(void); void PlayTimeStopwatch_Update(void);
+void  Rend_SubmitCurrentDL(void); void Rend_SubmitDLAndWaitIdle(void); void PlayTimeStopwatch_Update(void);
 void  HomeButtonIcon_UpdateFade(void); void HomeButtonIcon_Draw(void);
 }
 
@@ -254,8 +254,8 @@ s32 DrawLoadingImage(BOOL draw) {
 
     if (draw) {
         DrawFullscreenTexture(tex);
-        fn_80150DEC();
-        fn_80151014();
+        Rend_SubmitCurrentDL();
+        Rend_SubmitDLAndWaitIdle();
     }
     PlayTimeStopwatch_Update();
     if (draw) {
@@ -591,7 +591,7 @@ s32    fn_8026829C(u32* freeBlocks, u32* freeInodes);            // 0x8026829C
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
-void   fn_8015EA40(void* p);                                              // 0x8015EA40
+void   RendThread_WaitQueueEmpty(void* p);                                              // 0x8015EA40
 
 extern "C" u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 
@@ -771,7 +771,7 @@ static void CheckCounterBadge(u8* s, s32 id, s32 tuning, s32 count) {
 extern "C" {
 // 0x80010FF4
 // Sets the 3-float state block lbl_803C49A8 (c1, c2, c1), then tail-calls TimeStamp_SetNow on sDiscErrorTimer.
-u8* fn_80010FF4(void) {
+u8* DiscErrorTimer_StaticInit(void) {
     *(f32*)(lbl_803C49A8 + 0x0) = lbl_805FC6C4;
     *(f32*)(lbl_803C49A8 + 0x4) = lbl_805FC6C8;
     *(f32*)(lbl_803C49A8 + 0x8) = lbl_805FC6C4;
@@ -1105,8 +1105,8 @@ void SaveManager_FreeTmpData(void) {
 
 // 0x80151014
 // Same display-list flush as Rend_NextDisplayList (skipped when nothing is being recorded), then always
-// runs fn_8015EA40 on the render-thread object.
-void fn_80151014(void) {
+// runs RendThread_WaitQueueEmpty on the render-thread object.
+void Rend_SubmitDLAndWaitIdle(void) {
     if (gViewportCount != 0) {
         RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
         s32 unflushed = 0x24000 - gFrameBudget;
@@ -1153,7 +1153,7 @@ void fn_80151014(void) {
         sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
         sRendDLBalance -= 1;
     }
-    fn_8015EA40(&gRendThreadState);
+    RendThread_WaitQueueEmpty(&gRendThreadState);
 }
 
 // 0x8020681C
@@ -1709,7 +1709,7 @@ void SaveSetBestHit(u8* s, s32 hit) {
 
 // 0x8022C2BC
 // Add to the counter at +0x9F8 and unlock any of the three badges (0x49-0x4B) it now reaches.
-void fn_8022C2BC(u8* s, s32 amount) {
+void Save_AddFieldRepairCount(u8* s, s32 amount) {
     static const s32 ids[3]    = { 0x49, 0x4A, 0x4B };
     static const s32 tuning[3] = { 0x7A, 0xA7, 0xA8 };
     s32 count = *(s32*)(s + 0x9F8) + amount;
@@ -2519,7 +2519,7 @@ void SaveSetJournalMessage(u8* s, s32 a, s32 b, u8* rec);           // 0x8022274
 
 void SaveCountMerchantTrades(u8* s, s32 n);                                 // 0x8022C7F0
 
-void fn_8022CD54(u8* s, s32 idx, u32 value);                    // 0x8022CD54
+void Save_SetExperimentBestMSP(u8* s, s32 idx, u32 value);                    // 0x8022CD54
 
 void fn_8022D460(u8* s, s32 idx, s32 value);                    // 0x8022D460
 
@@ -2531,7 +2531,7 @@ void fn_8022E3D8(u8* save, u8* name);                         // 0x8022E3D8
 typedef void (*MonsterSetPartFn)(u8* m, s32 slot, void* part);
 
 extern "C" {
-void fn_8022C2BC(u8* s, s32 amount);  // 0x8022C2BC
+void Save_AddFieldRepairCount(u8* s, s32 amount);  // 0x8022C2BC
 }
 
 #define SAVE_SLOT_CTOR ((void (*)(void))SaveSnapshot_Init)
@@ -2647,7 +2647,7 @@ void SaveRestoreFromSnapshot(u8* snap) {
         fn_80227C20(gSaveSystem, i, snap[0x3B0 + i]);
     }
     for (s32 i = 0; i < 6; i++) SaveRecordBestScore(gSaveSystem, i, *(u32*)(snap + 0x340 + i * 4));
-    for (s32 i = 0; i < 12; i++) fn_8022CD54(gSaveSystem, i, *(u32*)(snap + 0x358 + i * 4));
+    for (s32 i = 0; i < 12; i++) Save_SetExperimentBestMSP(gSaveSystem, i, *(u32*)(snap + 0x358 + i * 4));
 
     g = gSaveSystem;
     for (s32 i = 0; i < 4; i++) *(s32*)(g + 0xF0 + i * 4) = *(s32*)(snap + 0x40 + i * 4);
@@ -2688,7 +2688,7 @@ void SaveRestoreFromSnapshot(u8* snap) {
     SaveCountBlocks(gSaveSystem, snap[0x3BF]);
     SaveCountDodges(gSaveSystem, snap[0x3C0]);
     SaveCountBattleResult(gSaveSystem, snap[0x3C1]);
-    fn_8022C2BC(gSaveSystem, snap[0x3C2]);
+    Save_AddFieldRepairCount(gSaveSystem, snap[0x3C2]);
     SaveCountMerchantTrades(gSaveSystem, snap[0x3C3]);
     fn_802280D0(gSaveSystem, snap[0x3C4]);
 
@@ -2804,7 +2804,7 @@ extern "C" {
 // display-list slot and starts recording into it.
 // (The original passes the render-thread object &gRendThreadState as a hidden first argument to the
 // Rend* thread calls; the repo's prototypes drop it.)
-void fn_80150DEC(void) {
+void Rend_SubmitCurrentDL(void) {
     if (gViewportCount == 0) {
         return;
     }
@@ -2856,7 +2856,7 @@ void fn_80150DEC(void) {
 
 // 0x8015EA40
 // Blocks until the render command queue semaphore is full again (0x40 free slots).
-void fn_8015EA40(void* unused) {
+void RendThread_WaitQueueEmpty(void* unused) {
     (void)unused;
     while (OSGetSemaphoreCount((OSSemaphore*)lbl_8040D4C0) < 0x40) OSWaitSemaphore((OSSemaphore*)lbl_8040D4D8);
 }

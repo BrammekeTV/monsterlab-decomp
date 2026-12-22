@@ -49,7 +49,7 @@ void   fn_801B1988(u8* p);                                            // 0x801B1
 
 u8*    HandleList_Reset(u8* p);                                            // 0x801E763C
 
-void   fn_801E7E28(void* p);                                          // 0x801E7E28
+void   TaskList_Release(void* p);                                          // 0x801E7E28
 
 extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
 
@@ -72,7 +72,7 @@ void  EntityGroups_Free(void* p);                                      // 0x801B
 
 void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                            // 0x801C83AC
 
-void  fn_801E839C(u8* p);                                        // 0x801E839C
+void  TaskList_RunAndFree(u8* p);                                        // 0x801E839C
 
 extern u8   gParticleEffectMgr[];            // 0x8047C760 (effect manager)
 
@@ -997,7 +997,7 @@ u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
     if (gCurrentMemPool == -1 && *(s32*)(arg0 + 0x8C) != 0) {
         fn_801B1988(*(u8**)(arg0 + 0x8C));
     }
-    fn_801E7E28(arg0 + 0xFC);
+    TaskList_Release(arg0 + 0xFC);
     return arg0;
 }
 
@@ -1007,7 +1007,7 @@ u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
 // handle at +0xAC (-1 when none), destroy and free every node of the list at +0xB0 (node +4 is
 // the object, virtual slot 0x40, node +8 the next), run fn_8012F33C, free +0xA0 and clear +4.
 void Entity_Teardown(u8* arg0) {
-    fn_801E839C(arg0 + 0xFC);
+    TaskList_RunAndFree(arg0 + 0xFC);
     if (*(void**)(arg0 + 0x8C) != NULL) {
         EntityGroups_Free(*(void**)(arg0 + 0x8C));
         BufferFree(*(void**)(arg0 + 0x8C));

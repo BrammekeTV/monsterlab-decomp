@@ -2,8 +2,8 @@
 // Original: Heap_ExtendTop, Heap_Alloc 0x801EE7A4 - 0x801EF070 (auto_03_801E73E4_text.s)
 //
 // The engine's heaps (the main heap object at gMainHeap and the second one at +0x394) are
-// Doug Lea's malloc 2.7 with 16-byte alignment: this function is its _int_malloc, fn_801EF070
-// is _int_free, fn_801EF1A8 is malloc_consolidate and Heap_ExtendTop is sYSMALLOc. The layout below
+// Doug Lea's malloc 2.7 with 16-byte alignment: this function is its _int_malloc, Heap_Free
+// is _int_free, Heap_Consolidate is malloc_consolidate and Heap_ExtendTop is sYSMALLOc. The layout below
 // is read off the asm.
 //
 // Heap state:  +0x000 max fast size; bit 0 = the heap has handed out chunks, bit 1 = the fast
@@ -23,8 +23,8 @@
 #include "types.h"
 
 extern "C" {
-void  fn_801EF1A8(u8* heap, u8* arg);               // 0x801EF1A8 (merge the fast bins / first-time init)
-void  fn_801EF070(u8* heap, void* p);               // 0x801EF070 (free)
+void  Heap_Consolidate(u8* heap, u8* arg);               // 0x801EF1A8 (merge the fast bins / first-time init)
+void  Heap_Free(u8* heap, void* p);               // 0x801EF070 (free)
 void* Heap_Alloc(u8* heap, u32 size);
 }
 
@@ -71,7 +71,7 @@ extern "C" void* Heap_ExtendTop(u8* heap, u32 nb, u8* av) {
     u8* const kFail = (u8*)(intptr_t)-1;
     u32 pageMask = *(u32*)(av + 0x360) - 1;
     if (*(u32*)(av + 0x0) & 2) {
-        fn_801EF1A8(heap, av);
+        Heap_Consolidate(heap, av);
         return Heap_Alloc(heap, nb - 0xF);
     }
 
@@ -138,7 +138,7 @@ extern "C" void* Heap_ExtendTop(u8* heap, u32 nb, u8* av) {
                 if (oldSize >= 0x10) {
                     u32 saved = *(u32*)(av + 0x348);
                     *(u32*)(av + 0x348) = 0xFFFFFFFFu;
-                    fn_801EF070(heap, oldTop + 0x8);
+                    Heap_Free(heap, oldTop + 0x8);
                     *(u32*)(av + 0x348) = saved;
                 }
             }
@@ -174,7 +174,7 @@ extern "C" void* Heap_Alloc(u8* heap, u32 size) {
     u8* unsorted = heap + 0x38;
     if (!(maxFast & 1)) {
         // Nothing was ever allocated: set the heap up on first use, then carve from the top chunk.
-        if (maxFast == 0) fn_801EF1A8(heap, heap);
+        if (maxFast == 0) Heap_Consolidate(heap, heap);
         goto use_top;
     }
 
@@ -202,7 +202,7 @@ extern "C" void* Heap_Alloc(u8* heap, u32 size) {
         }
     } else {
         idx = LargeBinIndex(nb);
-        if (maxFast & 2) fn_801EF1A8(heap, heap);       // merge the fast bins before a large request
+        if (maxFast & 2) Heap_Consolidate(heap, heap);       // merge the fast bins before a large request
     }
 
     // Go through the recently freed chunks: take an exact fit, split the last remainder for a

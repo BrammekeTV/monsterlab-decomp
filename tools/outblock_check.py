@@ -5,7 +5,7 @@ CodeWarrior reserves the stack for what the callee really fills; a draft only se
 result. `fn_801A9114` reads one float of the vector a widget's scale getter (second vtable, slot 0x40) returns
 through its first argument, so the draft declared `f32 sp8` and passed `&sp8`: the getter wrote three floats,
 on the PC over the saved register and the return address (the game crashed the first time a menu particle
-effect emitted). The reverse is `fn_800DB490`: one word passed where the callee reads three.
+effect emitted). The reverse is `CollisionShapes_SweepSegment`: one word passed where the callee reads three.
 
 From the asm: how far each function reads and writes through each pointer argument (offset + width of the
 loads and stores through r3..r10 and their copies, plus what it hands on to its own callees).

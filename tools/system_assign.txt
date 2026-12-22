@@ -1,6 +1,6 @@
 # function system  (callers and neighbours decided it; tools/system_map.py reads this)
 fn_80209810 audio
-fn_800DB944 audio
+CameraObject_GetPosition audio
 fn_802044B8 audio
 fn_80147988 audio
 fn_801B62A4 audio
@@ -16,12 +16,12 @@ UpdateScreenWidthScale audio
 fn_80208CE8 audio
 fn_80208D00 audio
 fn_802095B0 audio
-fn_802097CC audio
+SoundVoice_UpdatePosition audio
 fn_802097E4 audio
 StopAllSFX audio
 PauseSFX audio
 SuspendSFX audio
-fn_8003D964 battle
+Battle_StoreTemplateFighters battle
 fn_801DB398 battle
 fn_800E75E8 battle
 Game_InitState battle
@@ -35,7 +35,7 @@ fn_800505B0 battle
 fn_800505C0 battle
 fn_800505E0 battle
 fn_800505E8 battle
-fn_801EBFBC battle
+AttachedEffects_CopyFrom battle
 fn_8020EA20 battle
 XIBasePart_Construct battle
 fn_8020E30C battle_ai
@@ -157,7 +157,7 @@ fn_8002A8CC f_bugcatch
 fn_801F903C f_bugcatch
 fn_8016DDAC f_camera
 fn_800DE28C f_camera
-fn_800E0688 f_camera
+FollowCamera_UpdateFov f_camera
 Actor_GroundHeightBelow f_camera
 fn_801D6790 f_camera
 fn_801D6808 f_camera
@@ -173,9 +173,9 @@ fn_801C3170 f_collision
 fn_801C08CC f_collision
 fn_801C1E04 f_collision
 fn_801C3074 f_collision
-fn_801443B0 f_collision
+Mat3_Orthonormalize f_collision
 fn_801C098C f_collision
-fn_800DB490 f_collision
+CollisionShapes_SweepSegment f_collision
 fn_801ACF80 f_collision
 fn_801ACF90 f_collision
 fn_801AD47C f_collision
@@ -214,7 +214,7 @@ XIBaseEntity_Construct f_entity
 EventTargetAccepts f_eventmgr
 EventSend f_eventmgr
 fn_8007919C f_experiment
-fn_80070FD8 f_experiment
+Experiment_UpdateMeterBars f_experiment
 fn_8006FA5C f_experiment
 fn_8009F730 f_experiment
 fn_80079F60 f_flow
@@ -247,7 +247,7 @@ fn_800AA68C f_growjuice
 fn_800B1A20 f_growjuice
 fn_800B1F88 f_growjuice
 fn_801C3EA4 f_growjuice
-fn_8015E7C8 f_homemenu
+RendQueue_PushType4 f_homemenu
 fn_8015D578 f_homemenu
 PlayTimeStopwatch_Toggle f_homemenu
 fn_801FB0D8 f_homemenu
@@ -286,8 +286,8 @@ MoviePacketBuf_Reset f_movie
 fn_802044C0 f_movie
 fn_802050B0 f_movie
 fn_80205134 f_movie
-fn_80205208 f_movie
-fn_80205310 f_movie
+Movie_BuildRowMaskTexture f_movie
+Movie_ComputePlaneSizes f_movie
 fn_8020574C f_movie
 fn_800BF6FC f_mysticbrew
 fn_800BE3A4 f_mysticbrew
@@ -382,7 +382,7 @@ fn_801D0524 f_particle
 fn_801D08D0 f_particle
 fn_801D0954 f_particle
 fn_801B154C f_projectile
-fn_8006784C f_projectile
+Projectile_TraceImpact f_projectile
 fn_80007C54 f_projectile
 fn_800645AC f_projectile
 fn_800651C8 f_projectile
@@ -397,7 +397,7 @@ fn_801DA750 f_prop
 fn_80063D6C f_prop
 fn_801DA344 f_prop
 fn_800645C8 f_prop
-fn_80068B50 f_prop
+Projectile_ReleaseAttachments f_prop
 fn_800637AC f_prop
 PropIncrementState f_prop
 fn_8006BA90 f_prop
@@ -413,8 +413,8 @@ fn_801497AC f_render
 fn_80142ED4 f_render
 fn_8014977C f_render
 fn_80156894 f_render
-fn_8015A5A4 f_render
-fn_8014ACCC f_render
+Image_AllocData f_render
+Image_ComputeSize f_render
 fn_80149464 f_render
 fn_8015428C f_render
 fn_800446BC f_render
@@ -436,7 +436,7 @@ fn_80173400 f_scenegraph
 fn_80174A20 f_scenegraph
 fn_8017514C f_scenegraph
 fn_80142EF4 f_scenegraph
-fn_80175C48 f_scenegraph
+Sg_ResetPipelineState f_scenegraph
 fn_801736E8 f_scenegraph
 fn_801704F4 f_scenegraph
 fn_80183F60 f_scenegraph
@@ -455,7 +455,7 @@ DefaultLight_Release f_scenegraph
 fn_801732B0 f_scenegraph
 fn_80174C2C f_scenegraph
 fn_8017630C f_scenegraph
-fn_80183FA0 f_scenegraph
+SgLightPool_Alloc f_scenegraph
 fn_80185A64 f_scenegraph
 fn_801DAFEC f_scenegraph
 fn_80157320 f_screenfx
@@ -472,7 +472,7 @@ fn_8016DAE8 f_screenfx
 InitFader f_screenfx
 fn_801D7900 f_screenfx
 fn_801F2EE4 f_script_api
-fn_800F058C f_script_api
+Junction_SetOccupantsEnabled f_script_api
 fn_80062C38 f_script_api
 fn_80220A2C f_script_api
 ControlsLock f_script_api
@@ -484,7 +484,7 @@ fn_800D3930 f_script_api
 SpawnRecord_Init f_script_api
 fn_800D816C f_script_api
 fn_800E567C f_script_api
-fn_800FB5B8 f_script_api
+HeadingFromXY f_script_api
 fn_8010720C f_script_api
 fn_8010A49C f_script_api
 fn_8010A578 f_script_api
@@ -629,11 +629,11 @@ SegmentSegmentDistSq lab
 fn_801E6570 lab
 fn_80131A18 map
 fn_801C065C map
-fn_8016C2AC map
+TriTree_SegmentQueryTwoSided map
 fn_80135220 map
 fn_8004CEE8 map
 fn_801360BC map
-fn_8016BB04 map
+TriTree_SegmentQuery map
 fn_80128318 map
 fn_8016B898 map
 fn_801DB248 map
@@ -698,11 +698,11 @@ StoppedSpinning minigame
 fn_8002DE7C minigame
 fn_8006FB68 minigame
 fn_801C79A4 minigame
-fn_8015EA40 save
+RendThread_WaitQueueEmpty save
 fn_8022CD2C save
 fn_80206E40 save
 fn_8022DE84 save
-fn_80150DEC save
+Rend_SubmitCurrentDL save
 fn_802285FC save
 DrawFullscreenTexture save
 fn_80051EFC save
@@ -718,10 +718,10 @@ fn_801C3A64 session
 fn_801620BC session
 fn_801CA7B0 session
 fn_8014C8F0 session
-fn_801BF4B8 session
+Trail_BuildRibbon session
 fn_801D81FC session
 fn_801DFB58 session
-fn_801E93EC session
+TaskList_UnlinkEntry session
 fn_801CBCDC session
 fn_80133E60 session
 fn_801BB338 session
@@ -737,7 +737,7 @@ fn_8016C28C session
 fn_8016CBC4 session
 fn_8016CD60 session
 fn_8016D814 session
-fn_801E7E28 session
+TaskList_Release session
 fn_8000C380 session
 fn_800130E8 session
 fn_8010F784 session
@@ -819,7 +819,7 @@ fn_80196D04 ui_assetmgr
 fn_80196D0C ui_assetmgr
 fn_8018E208 ui_assetmgr
 fn_80196E98 ui_assetmgr
-fn_801AB56C ui_element
+UIAnimPlayer_Advance ui_element
 fn_801AAF14 ui_element
 fn_801AA7D8 ui_element
 fn_801AA974 ui_element
@@ -959,7 +959,7 @@ fn_800E372C f_camera
 fn_800E42C8 f_camera
 fn_800E5530 f_animatedprop
 fn_800E6208 f_script_api
-fn_800E6BD4 quest
+Conversation_IsActiveOrPending quest
 fn_80108CB4 map
 fn_8010A678 session
 fn_8010B14C map
@@ -968,7 +968,7 @@ fn_8010CD18 f_scripting
 fn_80122220 f_prop
 fn_80129438 map
 fn_8012CD90 map
-fn_8014E3EC f_render
+Rend_ReserveDLBytes f_render
 fn_80154398 f_scenegraph
 fn_80154974 f_render
 fn_80156A80 f_render
@@ -1013,8 +1013,8 @@ fn_801E40DC session
 fn_801E47BC session
 fn_801EDA4C f_noderef
 fn_801EE140 f_render
-fn_801EF070 f_memory
-fn_801EF1A8 f_memory
+Heap_Free f_memory
+Heap_Consolidate f_memory
 fn_801F5CAC session
 fn_80204080 audio
 fn_80207164 save

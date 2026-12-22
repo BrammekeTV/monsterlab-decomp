@@ -57,7 +57,7 @@ void   LightSetColorRGBA(u8* a, const f32* v);                             // 0x
 void   LightSetRange(u8* attachment, f32 duration);                    // 0x8006359C
 u8*    LightAttachToZoneWorld(u8* attachment);                                  // 0x800633D4
 s32    fn_800637AC(u8* ent, u8* arg);                                // 0x800637AC
-void   fn_80068B50(u8* p, s32 notify);                               // 0x80068B50
+void   Projectile_ReleaseAttachments(u8* p, s32 notify);                               // 0x80068B50
 s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
 void   fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
 void   fn_801B4EA4(u8* obj, u8* flag);                               // 0x801B4EA4
@@ -74,7 +74,7 @@ u8*    fn_80218B8C(void* lab, s32 a);                                // 0x80218B
 
 // GX / display list
 void   Rend_NextDisplayList(void);                                            // 0x8014DE68
-void   fn_8014E3EC(s32 n);                                           // 0x8014E3EC
+void   Rend_ReserveDLBytes(s32 n);                                           // 0x8014E3EC
 void   Fog_Disable(void);                                            // 0x801514F0
 void    Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                          // 0x80151644
 void   fn_80154290(void);                                           // 0x80154290
@@ -279,7 +279,7 @@ void DrawFullscreenTexture(void* tex) {
         }
     }
     if (sRendDLBytesLeft < 0x60) {
-        fn_8014E3EC(0x60);
+        Rend_ReserveDLBytes(0x60);
     }
     s32 cap = sRendDLCapacity;
     s32 left = sRendDLBytesLeft;
@@ -356,7 +356,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     *(u8**)(arg0 + 0xA8) = NULL;
     *(u8**)(arg0 + 0x228) = def;
     if (def == NULL) {
-        fn_80068B50(arg0, 0);
+        Projectile_ReleaseAttachments(arg0, 0);
         return 0;
     }
     f32 x = *(f32*)(arg1 + 0x0);
@@ -387,7 +387,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
         SpawnEffectAt(gParticleEffectMgr, effect, posAndScale, (u8**)(arg0 + 0xA8));
     }
     if (Zone_RegisterObject(gWorldState, arg0, 7, 0) == 0) {
-        fn_80068B50(arg0, 0);
+        Projectile_ReleaseAttachments(arg0, 0);
         return 0;
     }
     def = *(u8**)(arg0 + 0x228);
@@ -444,7 +444,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
             *(u8**)(arg0 + 0x90) = *found;
             fn_801DA344(*found, arg0);
         } else {
-            fn_80068B50(arg0, 0);
+            Projectile_ReleaseAttachments(arg0, 0);
             return 0;
         }
     }

@@ -203,7 +203,7 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
 
 extern "C" {
 void GX_SendFogRange(void);                 // 0x80151264: re-sends the fog registers
-void fn_8014E3EC(s32 bytes);            // 0x8014E3EC: reserves vertex space at the end of the display list
+void Rend_ReserveDLBytes(s32 bytes);            // 0x8014E3EC: reserves vertex space at the end of the display list
 extern u8  lbl_80400FF0[];              // 0x80400FF0: the renderer's matrix block (+0x10 GX position matrix, +0x40 projection)
 extern s32 gProjectionType;                // 0x805FB4B8: projection type (1 = orthographic)
 extern u8  lbl_805FB50E;                // 0x805FB50E
@@ -352,7 +352,7 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     f32 y1 = 1.0f + -2.0f * ((f32)h / (f32)fullH);
     f32 z = 0.99998474f * depth - 1.0f;
     if (sRendDLBytesLeft < 0x40) {
-        fn_8014E3EC(0x40);
+        Rend_ReserveDLBytes(0x40);
     }
     u8* v = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += 0x40;

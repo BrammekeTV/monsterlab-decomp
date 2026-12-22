@@ -16,7 +16,7 @@ s32   fn_8016CBC4(u8* ray, u8* a, u8* b);                      // 0x8016CBC4
 s32   fn_8016CD60(u8* ray, u8* a, u8* b, u8* c, f32* t, u8* normal);  // 0x8016CD60
 
 void  fn_8017514C(s32 a);                                      // 0x8017514C
-void fn_80175C48(void);                                      // 0x80175C48
+void Sg_ResetPipelineState(void);                                      // 0x80175C48
 void  SgDrawQueue_SortByKey(u8* list, u32 count);                        // 0x80182B64
 void  SgDrawQueue_SortByDepth(u8* list, u32 count);                        // 0x80182FAC
 void  SgDrawQueue_DrawList(u8* self, u8* list, s32 count);              // 0x801833B8
@@ -105,7 +105,7 @@ void SgDrawQueue_Flush(u8* arg0) {
         SgDrawQueue_SortByKey(*(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
         SgDrawQueue_DrawObjects(arg0, *(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
         *(s32*)(arg0 + 0x18) = 0;
-        fn_80175C48();
+        Sg_ResetPipelineState();
     }
     if (*(s32*)(arg0 + 0x1C) > 0) {
         fn_8017514C(1);
@@ -113,7 +113,7 @@ void SgDrawQueue_Flush(u8* arg0) {
         SgDrawQueue_SortByKey(*(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
         SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
         *(s32*)(arg0 + 0x1C) = 0;
-        fn_80175C48();
+        Sg_ResetPipelineState();
     }
     if (*(s32*)(arg0 + 0x20) > 0) {
         fn_8017514C(2);
@@ -121,7 +121,7 @@ void SgDrawQueue_Flush(u8* arg0) {
         SgDrawQueue_SortByKey(*(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
         SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
         *(s32*)(arg0 + 0x20) = 0;
-        fn_80175C48();
+        Sg_ResetPipelineState();
     }
     if (*(s32*)(arg0 + 0x24) > 0) {
         fn_8017514C(3);
@@ -129,7 +129,7 @@ void SgDrawQueue_Flush(u8* arg0) {
         SgDrawQueue_SortByDepth(*(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
         SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
         *(s32*)(arg0 + 0x24) = 0;
-        fn_80175C48();
+        Sg_ResetPipelineState();
     }
     *(s32*)(arg0 + 0x4) = 0;
 }

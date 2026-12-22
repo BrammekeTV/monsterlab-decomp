@@ -32,7 +32,7 @@ u32   RandomU32(void);                                       // 0x80143460
 void  ScopedLockCtor(ScopedLock* l);                         // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);              // 0x801F53B0
 void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
-void  fn_80068B50(u8* p, s32 a1);                            // 0x80068B50
+void  Projectile_ReleaseAttachments(u8* p, s32 a1);                            // 0x80068B50
 void  Entity_Teardown(u8* p);                                    // 0x801B4520
 void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                    // 0x8012F8B8
 s32   AnimSetFindClip(void* set, s32 anim);                  // 0x801AC2FC
@@ -89,19 +89,19 @@ void fn_80067BB0(u8* obj, u8* item, s32 a2, void* a3, f32 t) {
 }
 
 // 0x80068AE0
-// Runs under a scoped lock: a nonzero flag calls fn_80068B50(obj, 1), a zero flag calls Entity_UnregisterOnDespawn(obj).
+// Runs under a scoped lock: a nonzero flag calls Projectile_ReleaseAttachments(obj, 1), a zero flag calls Entity_UnregisterOnDespawn(obj).
 void Projectile_Despawn(u8* obj, s32 flag) {
     ScopedLock lock;
     ScopedLockCtor(&lock);
-    if (flag != 0) fn_80068B50(obj, 1);
+    if (flag != 0) Projectile_ReleaseAttachments(obj, 1);
     if (flag == 0) Entity_UnregisterOnDespawn(obj, 0);
     ScopedLockDtor(&lock, -1);
 }
 
 // 0x80068DF0
-// Calls fn_80068B50(obj, 1), then Entity_Teardown(obj).
+// Calls Projectile_ReleaseAttachments(obj, 1), then Entity_Teardown(obj).
 void Projectile_Teardown(u8* obj) {
-    fn_80068B50(obj, 1);
+    Projectile_ReleaseAttachments(obj, 1);
     Entity_Teardown(obj);
 }
 

@@ -27,8 +27,8 @@ void   FileStream_Close(u8* file);
 
 BOOL   PadButtonPressedEdge(s32 button);
 void   Rend_ApplyPendingRenderMode(void);
-void   fn_80150DEC(void);
-void   fn_80151014(void);
+void   Rend_SubmitCurrentDL(void);
+void   Rend_SubmitDLAndWaitIdle(void);
 void   fn_80151244(void);
 
 void   fn_8015D578(void);
@@ -240,8 +240,8 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                         HomeButtonIcon_Draw();
                         RendEndFrame();
                     }
-                    fn_80150DEC();
-                    fn_80151014();
+                    Rend_SubmitCurrentDL();
+                    Rend_SubmitDLAndWaitIdle();
                     fn_80151244();
                 }
                 RendBeginFrame();

@@ -14,7 +14,7 @@ extern "C" {
 s32    Entity_GetZoneResourceIndex(u8* p);                                       // 0x801B5A60
 s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
 
-void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070 (heap free)
+void   Heap_Free(u8* heap, void* p);                           // 0x801EF070 (heap free)
 u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
 void   Movie_PumpPackets(void);                                        // 0x801F357C
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
@@ -132,11 +132,11 @@ void BufferFree(void* p) {
     if (b == NULL || MemOwnsPointer(b) != 0) return;
     Add64(&gFreeCountHi, &gFreeCountLo, 1);
     if (InHeap(gMainHeap, 0x37C, 0x384, b)) {
-        fn_801EF070(gMainHeap, b);
+        Heap_Free(gMainHeap, b);
         return;
     }
     if (*(s32*)(sMemPoolObj + 4) != 0 && InHeap(gMainHeap, 0x710, 0x718, b)) {
-        fn_801EF070(gMainHeap + 0x394, b);
+        Heap_Free(gMainHeap + 0x394, b);
     }
 }
 
@@ -213,11 +213,11 @@ void operator_delete(void* p) {
     Add64(&gFreeCountHi, &gFreeCountLo, 1);
     if (b == NULL) return;
     if (InHeap(gMainHeap, 0x37C, 0x384, b)) {
-        fn_801EF070(gMainHeap, b);
+        Heap_Free(gMainHeap, b);
         return;
     }
     if (*(s32*)(sMemPoolObj + 4) == 0) return;
-    if (InHeap(gMainHeap, 0x710, 0x718, b)) fn_801EF070(gMainHeap + 0x394, b);
+    if (InHeap(gMainHeap, 0x710, 0x718, b)) Heap_Free(gMainHeap + 0x394, b);
 }
 
 }  // extern "C"

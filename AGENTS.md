@@ -80,7 +80,7 @@ a PC port. Read this whole file before making changes. Human contributors: see
 - `python tools/thiscall_check.py [-v]`: the same question from the C side, for virtual calls whose class is known (a method calling a slot of its own
   object, a constructor that has just stored the vtable): the site's argument layout and float result against the C signature of the function that sits
   in that slot of the same vtable. Reviewed sites go in `tools/thiscall_check_ok.txt`. A block passed by pointer must also be as large as the callee reads:
-  `fn_800DB490` passed one word where the shape query's init reads three.
+  `CollisionShapes_SweepSegment` passed one word where the shape query's init reads three.
 - `python tools/outblock_check.py [-v] [--reads]`: local blocks handed to a callee that writes (with `--reads`: or reads) more than the C gave them.
   CodeWarrior reserves the stack for what the callee really fills; a draft only sees how the caller uses the result, so `f32 sp8` passed as `&sp8`
   to a getter that writes three floats overwrites the return address on the PC (`fn_801A9114`, once a menu particle effect emits;

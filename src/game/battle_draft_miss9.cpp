@@ -33,7 +33,7 @@ s32    WorldGetPhase(void* world);                                        // 0x8
 u8*    GameEntity_Delete(u8* p, s32 del);                                       // 0x80062CE0
 void   EventTargetList_FireNext(void);                                                 // 0x80126808
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
-void   Save_8015EA40(void* p);                                              // 0x8015EA40
+void   RendThread_WaitQueueEmpty(void* p);                                              // 0x8015EA40
 void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
 void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
 void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
@@ -46,7 +46,7 @@ s32    UIElement_PlayUIAnimByHash(u8* arg0, u32* arg1);                         
 u8*    Session_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 void   UIElement_UpdateTransform(void* obj);                                            // 0x8019C348
 s32 Session_801AB748(u8* p, f32 v);                                       // 0x801AB748
-s32    Session_801AB56C(void* h, f32 t);                                       // 0x801AB56C
+s32    UIAnimPlayer_Advance(void* h, f32 t);                                       // 0x801AB56C
 s32    fn_801AB7D4(void* h);                                              // 0x801AB7D4
 f32    Session_801AB7F0(void* h);                                              // 0x801AB7F0
 f32    Session_801AB818(void* h);                                              // 0x801AB818

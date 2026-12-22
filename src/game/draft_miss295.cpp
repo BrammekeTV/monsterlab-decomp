@@ -16,7 +16,7 @@ u8*   CastleSaw_PropMap_InsertNode(u8* map, u8* parent, u8 isLeft, u8 allGreater
 void  CastleSaw_PropMap_Assign(u8* dst, u8* src);                                            // 0x800A53B8
 u8*   CastleSaw_PropMap_FindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);   // 0x800A5AEC
 s32   Projectile_SweepShapeCallback(u8* obj, u8* ctx);                                            // 0x80067C30 (shape callback)
-void  fn_8006784C(u8* self);                                                    // 0x8006784C
+void  Projectile_TraceImpact(u8* self);                                                    // 0x8006784C
 s32   World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d); // 0x80138C40
 void  fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);                     // 0x801B154C
 void  fn_801B1778(u8* p, s32 a);                                                // 0x801B1778
@@ -261,7 +261,7 @@ void fn_800645C8(u8* arg0, u8* arg1) {
         *(f32*)(arg0 + 0x224) = 1.0f / spd;
         *(f32*)(arg0 + 0x21C) = spd * *(f32*)(*(u8**)(arg0 + 0x228) + 0xB8) * 0.25f;
     } else if (state & 0x800) {
-        fn_8006784C(arg0);
+        Projectile_TraceImpact(arg0);
     }
 }
 

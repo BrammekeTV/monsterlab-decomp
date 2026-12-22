@@ -46,7 +46,7 @@ extern void* gObjDb;        // 0x805FB180
 extern "C" {
 u32   RandomU32(void);
 
-void  fn_801E93EC(u8* list, u8* entry);                        // 0x801E93EC
+void  TaskList_UnlinkEntry(u8* list, u8* entry);                        // 0x801E93EC
 
 extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool)
 
@@ -513,14 +513,14 @@ static void ZonePoolRun(u8* e) {
 }
 
 // Walks the entry chain starting at the list head: entries in state 0x40 are run, entries that
-// were already finished (0x80) are handed to fn_801E93EC. Clears the dirty flag (bit 1).
+// were already finished (0x80) are handed to TaskList_UnlinkEntry. Clears the dirty flag (bit 1).
 static void ZoneFlush(u8* z) {
     u8* e = ZonePoolEntry(*(u16*)(z + 0));
     while (e != NULL) {
         u8* next = ZonePoolEntry(*(u16*)(e + 0x78));
         u8 st = e[0x7F];
         if (st == 0x40 && st != 0x80) ZonePoolRun(e);
-        if (st == 0x80) fn_801E93EC(z, e);
+        if (st == 0x80) TaskList_UnlinkEntry(z, e);
         e = next;
     }
     *(u16*)(z + 6) = *(u16*)(z + 6) & 0xFFFD;
@@ -3230,7 +3230,7 @@ void World_UpdateProximityFades(u8* arg0, s32 arg1) {
 
 // 0x801DFF00
 // Tests bit n (< 0x3FF) of the bitset starting at +4.
-s32 fn_801DFF00(u8* p, u32 n) {
+s32 LevelVars_GetBit(u8* p, u32 n) {
     if (n < 0x3ffu) {
         u32 w = *(u32*)(p + ((n >> 3) & 0x1ffffffcu) + 4);
         return ((1u << (n & 0x1f)) & w) != 0;
@@ -3257,7 +3257,7 @@ f32 fn_801DFF9C(u8* p, u32 n) {
 
 // 0x801DFFCC
 // Adds arg2 to slot arg1 (of 0x20 ints at +4) when arg1 < 0x20.
-void fn_801DFFCC(u8* arg0, s32 arg1, s32 arg2) {
+void LevelVars_AddToInt(u8* arg0, s32 arg1, s32 arg2) {
     if ((u32)arg1 < 0x20U) {
         *(s32*)(arg0 + arg1 * 4 + 0x4) = arg2 + *(s32*)(arg0 + arg1 * 4 + 0x4);
     }
@@ -4030,9 +4030,9 @@ void   fn_80132BC0(u8* self);                                       // 0x80132BC
 
 extern u8 lbl_803EA0C0[];  // 0x803EA0C0 (vec3 global)
 
-void fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016BB04
+void TriTree_SegmentQuery(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016BB04
 
-void fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016C2AC
+void TriTree_SegmentQueryTwoSided(u8* shape, f32* a, f32* b, void* cb, u8* q);       // 0x8016C2AC
 
 extern f32 lbl_805FEF78;            // 0x805FEF78 (1.1f, initial hit fraction)
 
@@ -4347,9 +4347,9 @@ s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s3
         end[1] = arg1[1] + ey;
         end[2] = arg1[2] + ez;
         if (arg5 != 0) {
-            fn_8016C2AC(shape, arg1, end, (void*)PathSegment_PointAt, hit);
+            TriTree_SegmentQueryTwoSided(shape, arg1, end, (void*)PathSegment_PointAt, hit);
         } else {
-            fn_8016BB04(shape, arg1, end, (void*)PathSegment_PointAt, hit);
+            TriTree_SegmentQuery(shape, arg1, end, (void*)PathSegment_PointAt, hit);
         }
         f32 frac = *(f32*)(hit + 0x18);
         if (frac < lbl_805FEF78) {
@@ -4433,7 +4433,7 @@ void  Zone_TeardownObjects(u8* self, u8* zones);                                
 
 void  fn_8012FF5C(u8* self, void* obj);                                                     // 0x8012FF5C
 
-void  fn_801E7E28(void* p);                                                                 // 0x801E7E28
+void  TaskList_Release(void* p);                                                                 // 0x801E7E28
 
 extern f32 lbl_805FB924;              // 0x805FB924
 
@@ -4470,15 +4470,15 @@ extern f32 lbl_805FE688;
 
 extern "C" void fn_801DFEA8(u8*, s32, s32);
 
-extern "C" s32 fn_801DFF00(u8*, u32);
+extern "C" s32 LevelVars_GetBit(u8*, u32);
 
 extern "C" void fn_801DFF74(u8*, u32, f32);
 
 extern "C" f32 fn_801DFF9C(u8*, u32);
 
-extern "C" void fn_801DFFCC(u8*, s32, s32);
+extern "C" void LevelVars_AddToInt(u8*, s32, s32);
 
-extern "C" void fn_801E0004(u8*, u32, f32);
+extern "C" void LevelVars_AddToFloat(u8*, u32, f32);
 
 extern "C" {
 u8* WorldFindZoneEntry(u8* arg0, u32 arg1);  // 0x800D8724
@@ -5009,7 +5009,7 @@ void Level_SetBit(u32 a3, s32 a4) {
 
 // 0x80106C88
 s32 Level_GetBit(u32 a3) {
-    return fn_801DFF00(gGame + 0x6C8, a3);
+    return LevelVars_GetBit(gGame + 0x6C8, a3);
 }
 
 // 0x80106CC8
@@ -5024,12 +5024,12 @@ f32 Level_GetFloat(u32 a3) {
 
 // 0x80106CF0
 void Level_AddToInt(u32 a3, s32 a4) {
-    fn_801DFFCC(gGame + 0x6C8, (s32)a3, a4);
+    LevelVars_AddToInt(gGame + 0x6C8, (s32)a3, a4);
 }
 
 // 0x80106D08
 void Level_AddToFloat(u32 a3, f32 f1) {
-    fn_801E0004(gGame + 0x6C8, a3, f1);
+    LevelVars_AddToFloat(gGame + 0x6C8, a3, f1);
 }
 
 extern "C" {
@@ -5323,7 +5323,7 @@ void ZoneSlot_Activate(u8* world, s32 index) {
     if (res != NULL && zone > 0) {
         ScopedLockCtor(&lock);
         Zone_TeardownObjects(world, res);
-        fn_801E7E28(*(u8**)(*(u8**)world + 0x1C8) + zone * 0xC);
+        TaskList_Release(*(u8**)(*(u8**)world + 0x1C8) + zone * 0xC);
         u8* ws = *(u8**)gWorldState;
         fn_8012FF5C(world, ((void**)*(u8**)(ws + 0x1B0))[zone]);
         fn_8012FF5C(world, ((void**)*(u8**)(ws + 0x1BC))[zone]);
@@ -5996,7 +5996,7 @@ void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
 s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
 }
 
-// ---- Ray (segment) vs triangle-tree query shared by fn_8016BB04 / fn_8016C2AC ----
+// ---- Ray (segment) vs triangle-tree query shared by TriTree_SegmentQuery / TriTree_SegmentQueryTwoSided ----
 //
 // shape: +0x08 node count, +0x18 vertex array (12-byte vec3), +0x1C u32 triangle-info table,
 // +0x20 node array. A node holds its box (min xyz at +0, max xyz at +0x10), a word at +0xC (top bit
@@ -6449,7 +6449,7 @@ s32 fn_8016B898(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
 // Segment a->b against the triangle tree (back-face culled, barycentric tolerance 0): walks the box
 // tree depth first; every triangle the segment crosses (front side only, det > 1e-8) is reported
 // to cb(hit, q). Stops when cb returns 0.
-void fn_8016BB04(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
+void TriTree_SegmentQuery(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
     SegQueryCb cb = (SegQueryCb)cbp;
     if (*(s32*)(shape + 0x8) <= 0) return;
 
@@ -6535,9 +6535,9 @@ void fn_8016BB04(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
 }
 
 // 0x8016C2AC
-// Same query as fn_8016BB04 but two-sided: uses 1/det so back faces are reported too (det only has
+// Same query as TriTree_SegmentQuery but two-sided: uses 1/det so back faces are reported too (det only has
 // to be non-zero) and a barycentric tolerance of 1e-5.
-void fn_8016C2AC(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
+void TriTree_SegmentQueryTwoSided(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
     SegQueryCb cb = (SegQueryCb)cbp;
     if (*(s32*)(shape + 0x8) <= 0) return;
 

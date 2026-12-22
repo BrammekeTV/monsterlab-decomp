@@ -55,7 +55,7 @@ extern f32 lbl_805FFAC4;          // 0x805FFAC4
 
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);          // 0x80143CA8
 
-void  fn_801443B0(f32* m);                                           // 0x801443B0
+void  Mat3_Orthonormalize(f32* m);                                           // 0x801443B0
 
 extern f32 lbl_805FFAC8;  // 0x805FFAC8 (+epsilon)
 
@@ -702,7 +702,7 @@ void CollisionPrimitive_OBBox_UpdateTransform(u8* obj, s32 snap) {
         unit = 0;
         f32 dev = lbl_805FFAC0 * (*(f32*)(sc + 0x10) + (*(f32*)(sc + 0x8) + *(f32*)(sc + 0xC))) - lbl_805FFABC;
         if (dev > lbl_805FFAE0 && dev < lbl_805FFAC8) unit = 1;
-        if (unit == 0) fn_801443B0(M);
+        if (unit == 0) Mat3_Orthonormalize(M);
     }
     u8* sc2 = *(u8**)(obj + 0x10);
     u8* def2 = *(u8**)(obj + 0x8);
@@ -2328,7 +2328,7 @@ typedef void (*FnShapeInit)(u8* self, s32* kind, s32 a, s32 b);                 
 
 extern "C" {
 // 0x801B0E34: defined elsewhere with a single argument (src/engine/draft_801Bb.cpp); the caller in
-// fn_800DB490 passes four (this, &kind, 0, 0).
+// CollisionShapes_SweepSegment passes four (this, &kind, 0, 0).
 u8*   fn_801B0E34(u8* self, u8* src, s32 n);       // 0x801B0E34 (r4/r5 go on to its init call)
 
 extern f32 lbl_805FE6F0;            // 0x805FE6F0 (0.0)
@@ -2343,7 +2343,7 @@ extern "C" {
 // Sweeps the segment a..b (a shape-query object of kind 5) against every sub-shape of every
 // shape in arg2 (shape array at +0xC, count at +0x10; sub-shapes at +0x24, count at +0x28) and
 // returns the smallest hit distance, 1e20 when nothing is hit.
-f32 fn_800DB490(f32* a, f32* b, u8* arg2) {
+f32 CollisionShapes_SweepSegment(f32* a, f32* b, u8* arg2) {
     u8 query[0x54];
     s32 kind[3] = { 5, 0, 0 };   // the init reads three words: shape kind 5, then two zero words (stack +0xC4..+0xCC)
     f32 zero = lbl_805FE6F0;
@@ -2401,7 +2401,7 @@ f32 fn_800DB490(f32* a, f32* b, u8* arg2) {
 // 0x801443B0
 // Gram-Schmidt: orthonormalises the three row vectors of the 3x3 matrix at m (rows at +0, +0xC,
 // +0x18), keeping row 0's direction.
-void fn_801443B0(f32* m) {
+void Mat3_Orthonormalize(f32* m) {
     f32 x0 = m[0], y0 = m[1], z0 = m[2];
     f32 inv0 = 1.0f / sqrtf(z0 * z0 + (x0 * x0 + y0 * y0));  // original: frsqrte, two Newton steps
     x0 *= inv0;

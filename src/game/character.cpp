@@ -5704,7 +5704,7 @@ void   Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 
 void   SpawnTableStartRespawnTimer(u8* arg);   // 0x800D7394
 
-void   fn_801E839C(u8* p);   // 0x801E839C
+void   TaskList_RunAndFree(u8* p);   // 0x801E839C
 }
 
 static const u32 kHash5F9EE3AD = 0x5F9EE3ADu;   // no name known
@@ -6236,7 +6236,7 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
         if ((*(u32*)(p + 0x48) >> 27) & 0xF) TriggerDoAction(p + 0x48, p, NULL);
         *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x08000000;
     }
-    fn_801E839C(p + 0xFC);
+    TaskList_RunAndFree(p + 0xFC);
     SpawnTableStartRespawnTimer(*(u8**)(p + 0x2C));
     inner = *(u8**)(p + 0x4);
     s32 st = *(s32*)(inner + 0x28);

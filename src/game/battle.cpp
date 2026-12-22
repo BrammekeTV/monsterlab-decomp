@@ -1537,7 +1537,7 @@ void Prop_Update(u8* p, f32 delta);
 
 void EffectRows_FreeAllItems(u8* p);
 
-void fn_801EBFBC(u8* arg0, u8* arg1);          // 0x801EBFBC
+void AttachedEffects_CopyFrom(u8* arg0, u8* arg1);          // 0x801EBFBC
 
 void RenderObjectModel_CopyTracks(u8* dst, u8* src, s32 mode);          // 0x801DA5F4
 
@@ -2499,7 +2499,7 @@ s32 Entity_CompositeCharacterPart_CopyState(u8* arg0, u8* arg1) {
     typedef void (*VFn20)(u8*, s32, f32);
     if (arg1 != NULL) {
         *(s32*)(arg0 + 0x9C) = *(s32*)(arg1 + 0x9C);
-        if (*(s32*)(arg1 + 0x94) > 0) fn_801EBFBC(arg0 + 0x94, arg1 + 0x94);
+        if (*(s32*)(arg1 + 0x94) > 0) AttachedEffects_CopyFrom(arg0 + 0x94, arg1 + 0x94);
         if (*(s32*)(arg0 + 0x90) != 0) {
             u8* m = (*(VFn0*)(*(u8**)arg1 + 0xC))(arg1);
             if (m != 0) RenderObjectModel_CopyTracks(*(u8**)(arg0 + 0x90), m, 1);
@@ -4225,7 +4225,7 @@ u8*   MonsterDtor(u8* m, s32 del);
 
 u8*   SaveGetCurrentMonster(u8* s);
 
-void  fn_8003D964(u8* a);                               // 0x8003D964
+void  Battle_StoreTemplateFighters(u8* a);                               // 0x8003D964
 
 extern s8 lbl_805FB025;             // 0x805FB025
 
@@ -4259,7 +4259,7 @@ extern "C" {
 // Resets the combat part-load bookkeeping, then restores every part of the two combatants to
 // full health (the second record only in online battles) and continues in Battle_StoreFighters. When there
 // is no current battle (indices at gGame+0xD62C/0xD630 negative) it builds a preset monster 4
-// (field +0x44 = 6) to compare against the saved one, or calls fn_8003D964 without a saved monster.
+// (field +0x44 = 6) to compare against the saved one, or calls Battle_StoreTemplateFighters without a saved monster.
 void Battle_SetupStoredFighters(u8* arg) {
     (*(s32*)&gStoredFighterA) = 0;
     (*(s32*)&gStoredFighterB) = 0;
@@ -4295,7 +4295,7 @@ void Battle_SetupStoredFighters(u8* arg) {
         return;
     }
     if (SaveGetCurrentMonster(gSaveSystem) == NULL) {
-        fn_8003D964(arg);
+        Battle_StoreTemplateFighters(arg);
         return;
     }
     u8 mon[0x68];
@@ -4521,7 +4521,7 @@ void Game_InitState(void) {
 // Builds two 0x13C-byte records from the game-db template at (db+0xC)->+0x9180 + 0xD8 (0x48 bytes
 // each; the first with five fields overridden by globals), tags both with 6 at +0x44, hands
 // them to Battle_StoreFighters and destroys them.
-void fn_8003D964(u8* obj) {
+void Battle_StoreTemplateFighters(u8* obj) {
     u8 a[0x13C];
     u8 b[0x13C];
     u8 t1[0x48];
@@ -4749,7 +4749,7 @@ void fn_801DB398(u8* arg0, u32 arg1, u8* arg2) {
 
 // Replaces the array in arg0 with a copy of arg1's entries (0xC8 bytes each).
 // 0x801EBFBC
-void fn_801EBFBC(u8* arg0, u8* arg1) {
+void AttachedEffects_CopyFrom(u8* arg0, u8* arg1) {
     s32 n;
 
     if (*(s32*)(arg0 + 0) > 0) {

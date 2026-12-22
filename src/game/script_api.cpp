@@ -96,7 +96,7 @@ struct ObjRefBuf { s32 w[0x101]; };
 typedef s32 (*VFn0)(void* self);
 
 extern "C" {
-void fn_800F058C(s32 arg0, s32 arg1);  // 0x800F058C
+void Junction_SetOccupantsEnabled(s32 arg0, s32 arg1);  // 0x800F058C
 
 // script_callbacks.h is not included: its PlayCharacterAnimation takes u32 for the Character*.
 void  PlayCharacterAnimation(Character* c, int a, u32 anim, int loop);
@@ -117,7 +117,7 @@ u8*   World_FindObjectKind15(u32 a0);                                           
 
 void* World_FindEntityType16(void);                                                 // 0x800E60BC
 
-BOOL  fn_800E6BD4(void);
+BOOL  Conversation_IsActiveOrPending(void);
 
 s32   Fader_IsDone(void);                                                 // 0x801D5F6C
 
@@ -548,7 +548,7 @@ u8    fn_80112FFC(void);                              // 0x80112FFC
 
 void   CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);  // 0x8005B650
 
-f32    fn_800FB5B8(f32 a, f32 b);                               // 0x800FB5B8
+f32    HeadingFromXY(f32 a, f32 b);                               // 0x800FB5B8
 }
 
 struct Locator;
@@ -623,7 +623,7 @@ extern "C" u8* sRendDLCursor;     // 0x805FB4D0 (vertex buffer base)
 extern "C" {
 void  Rend_DrawPointStrip(u8* verts, s32 count);                                     // 0x8014DB90
 
-void  fn_8014E3EC(s32 n);                                                    // 0x8014E3EC
+void  Rend_ReserveDLBytes(s32 n);                                                    // 0x8014E3EC
 
 void   Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                                   // 0x80151644
 
@@ -889,7 +889,7 @@ extern "C" void ConversationHud_ShowInfo(s32);
 
 extern "C" void fn_801DFEA8(u8*, s32, s32);
 
-extern "C" s32 fn_801DFF00(u8*, u32);
+extern "C" s32 LevelVars_GetBit(u8*, u32);
 
 extern "C" u8* fn_801DFF3C(u8*, u32, s32);
 
@@ -899,9 +899,9 @@ extern "C" void fn_801DFF74(u8*, u32, f32);
 
 extern "C" f32 fn_801DFF9C(u8*, u32);
 
-extern "C" void fn_801DFFCC(u8*, s32, s32);
+extern "C" void LevelVars_AddToInt(u8*, s32, s32);
 
-extern "C" void fn_801E0004(u8*, u32, f32);
+extern "C" void LevelVars_AddToFloat(u8*, u32, f32);
 
 extern "C" void fn_8006EC6C(u8*, s32);
 
@@ -3206,7 +3206,7 @@ void SetCurrentJunctionState(u32 /*0x06*/ a0) {
             s32 id = PathGetNodeId(*(u8**)(chr + 0xA00));
             if (id != 0) SessionReenable(gGame + 0x5C8, id);
         }
-        fn_800F058C(PathGetNodeId(*(u8**)(chr + 0xA00)), state);
+        Junction_SetOccupantsEnabled(PathGetNodeId(*(u8**)(chr + 0xA00)), state);
     }
 }
 
@@ -3228,7 +3228,7 @@ void SetJunctionState(u32 a0, u32 /*0x06*/ a1) {
                 else ExplorationPromptClear(0);
             }
         }
-        fn_800F058C((s32)a0, (s32)a1);
+        Junction_SetOccupantsEnabled((s32)a0, (s32)a1);
         ObjRefDtor((u8*)&ref, -1);
     }
 }
@@ -3464,7 +3464,7 @@ u32 /*0x06*/ CheckNoGameEventsActive(void) {
     u32 result = 1;
     u8* a = World_FindObjectKind15(0);   // asm passes caller's leftover r3 (callback has no args)
     u8* b = (u8*)World_FindEntityType16();
-    if (fn_800E6BD4() != 0 || Fader_IsDone() == 0 ||
+    if (Conversation_IsActiveOrPending() != 0 || Fader_IsDone() == 0 ||
         (a != NULL && *(u8*)(a + 0x54) != 0 && WorldGetPhase(gGame + 0xD5F0) != 6) ||
         (b != NULL && *(u8*)(b + 0xA4) != 0) || lbl_805FB1A1 != 0) {
         result = 0;
@@ -4554,7 +4554,7 @@ void SpawnParticleAtLocator(u32 a0, u32 a1) {
 
 // 0x800FB66C
 // Faces an entity toward (a1, a2) when its flag word (entity+0x4, +0x1C) has bit 0x10 set,
-// then stores the turn angle computed by fn_800FB5B8 at +0xDC.
+// then stores the turn angle computed by HeadingFromXY at +0xDC.
 void SetEntityFacing(void* a0, f32 a1, f32 a2, u32 a3) {
     u8* ent = (u8*)a0;
     if (*(s32*)(*(u8**)(ent + 0x4) + 0x1C) & 0x10) {
@@ -4563,7 +4563,7 @@ void SetEntityFacing(void* a0, f32 a1, f32 a2, u32 a3) {
         dir.y = a2;
         dir.z = lbl_805FEB0C;
         CharacterFaceDirection((Character*)a0, &dir, a3 != 0);
-        *(f32*)(ent + 0xDC) = fn_800FB5B8(a2, a1);
+        *(f32*)(ent + 0xDC) = HeadingFromXY(a2, a1);
     }
 }
 }
@@ -4912,7 +4912,7 @@ void SetBit(u32 a3, s32 a4) {
 
 // 0x80106AC0
 s32 GetBit(u32 a3) {
-    return fn_801DFF00(gGame + 0x5C8, a3);
+    return LevelVars_GetBit(gGame + 0x5C8, a3);
 }
 
 // 0x80106AD4
@@ -4937,12 +4937,12 @@ f32 GetFloat(u32 a3) {
 
 // 0x80106B28
 void AddToInt(u32 a3, s32 a4) {
-    fn_801DFFCC(gGame + 0x5C8, (s32)a3, a4);
+    LevelVars_AddToInt(gGame + 0x5C8, (s32)a3, a4);
 }
 
 // 0x80106B40
 void AddToFloat(u32 a3, f32 f1) {
-    fn_801E0004(gGame + 0x5C8, a3, f1);
+    LevelVars_AddToFloat(gGame + 0x5C8, a3, f1);
 }
 
 // 0x80107234
@@ -5413,7 +5413,7 @@ void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
     s32 uv;    // byte offset into the 0xC-byte uv/colour records
 
     if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
+        Rend_ReserveDLBytes(size);
     }
     base = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += size;
@@ -5514,7 +5514,7 @@ void Ribbon_BuildVertexList(u8* arg0, s32 arg1) {
     }
     size = ((vsize * (*(s32*)(arg0 + 0x24) * 4) * 4) + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
+        Rend_ReserveDLBytes(size);
     }
     base = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += size;
@@ -6649,7 +6649,7 @@ extern "C" {
 // For each of the junction's 3 occupants: arg1 set -> clear the 0x80 flag (enable via vtable +0x14
 // under a scoped lock if flag 0x200000 is set, else set 0x800); arg1 clear -> disable via vtable +0x18
 // under a scoped lock, then set 0x80.
-void fn_800F058C(s32 arg0, s32 arg1) {
+void Junction_SetOccupantsEnabled(s32 arg0, s32 arg1) {
     if (gObjDb != NULL) {
         ObjRefBuf ref = *(ObjRefBuf*)ObjDbLookup(gObjDb, arg0);
         for (u8 i = 0; i < 3; i++) {
@@ -6689,7 +6689,7 @@ void fn_800F058C(s32 arg0, s32 arg1) {
 // 0x800FB5B8
 // Angle-like helper: y = f1, x = f2. Returns a value in a fixed set of constants or
 // a value derived from fn_8033E8EC(y / x) when both magnitudes are large.
-f32 fn_800FB5B8(f32 y, f32 x) {
+f32 HeadingFromXY(f32 y, f32 x) {
     f32 r;
     if (fabsf(x) >= lbl_805FEBAC) {
         if (fabsf(y) >= lbl_805FEBAC) {

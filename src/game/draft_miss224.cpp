@@ -21,7 +21,7 @@ void  fn_8012FFA4(void);                                        // 0x8012FFA4
 
 void  RenderObjectWorld_Construct(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
-void  fn_801E7E28(void* p);                                     // 0x801E7E28
+void  TaskList_Release(void* p);                                     // 0x801E7E28
 
 extern u8    gGame[];             // 0x803B53A0
 
@@ -40,7 +40,7 @@ extern "C" {
 void WorldUnloadLevel(u8* self) {
     fn_8012FFA4();
     Zone_TeardownObjects(self, *(u8**)(*(u8**)self + 0x1A4));
-    fn_801E7E28(*(void**)(*(u8**)self + 0x1C8));
+    TaskList_Release(*(void**)(*(u8**)self + 0x1C8));
     u8* obj = **(u8***)(*(u8**)self + 0x1B0);
     if (obj != NULL) {
         RenderObjectWorld_Construct(obj);
