@@ -872,10 +872,31 @@ void LevelCamera(const Doc* d, int zone, const MtZone& z, MtCamera* cam) {
     if (best > 0) MtLookFrom(cam, bestEye, bestTo);
 }
 
+// A level's zone 0 in its file, and what its objects start with (MtObjectStarts).
+const u8* LevelZone0(const Doc* d, u32* size) {
+    SirSection s = {};
+    for (s32 i = 1; i < SirContainerSectionCount(d->raw.data(), (u32)d->raw.size()); i++)
+        if (SirContainerSection(d->raw.data(), (u32)d->raw.size(), i, &s) && s.type == 0 && (u64)s.offset + s.size <= d->raw.size()) {
+            *size = s.size;
+            return d->raw.data() + s.offset;
+        }
+    return NULL;
+}
+void LevelObjectStarts(const Doc* d, const u8* zb, u32 zs, MtZone* z) {
+    MtLevelBytes b = {zb, zs, z->base, NULL, 0, kZone0Base, NULL, d, 0};
+    // The Grand Hall is location 7, the only one a start script asks for (its emblem glows there, not in the Command Room).
+    if (d->path.find("castle_atrium.") != std::string::npos) b.location = 7;
+    b.zone0 = LevelZone0(d, &b.zone0Size);
+    b.scripts = [](const void* of, int zone) { const u8* slot = LevelSlot((const Doc*)of, zone); return slot ? Be32(slot + 0xD4) : 0; };
+    MtObjectStarts(b, z);
+}
+
 // The effects placed in a level's zone (WorldOnZoneLoaded): its slot's +0x80 leads to +0x9C pointers to records {the
 // effect's hash, position, direction, instance} in the zone's image; the effect library (header +0x7C count, +0x80
-// address, +0x84 sorted) lies in zone 0, which every level file loads at the same address.
-bool LevelEffects(const Doc* d, int zone, const u8* zb, u32 zs, u32 base, MtEffects* fx) {
+// address, +0x84 sorted) lies in zone 0, which every level file loads at the same address. With `objects` also those
+// its objects start with.
+bool LevelEffects(const Doc* d, int zone, const u8* zb, u32 zs, const MtZone& z, bool objects, MtEffects* fx) {
+    const u32 base = z.base;
     const u8* slot = LevelSlot(d, zone);
     SirSection s = {};
     if (!slot || !SirContainerSection(d->raw.data(), (u32)d->raw.size(), 0, &s)) return false;
@@ -884,18 +905,23 @@ bool LevelEffects(const Doc* d, int zone, const u8* zb, u32 zs, u32 base, MtEffe
     fx->library = Be32(h + 0x80);
     fx->sorted = h[0x84] != 0;
     const u32 count = Be32(slot + 0x9C), list = Be32(slot + 0x80) - base;
-    if (!count || !fx->count || (list & 3) || count > zs / 4 || (u64)list + count * 4 > zs) return false;
-    for (s32 i = 1; i < SirContainerSectionCount(d->raw.data(), (u32)d->raw.size()); i++)
-        if (SirContainerSection(d->raw.data(), (u32)d->raw.size(), i, &s) && s.type == 0 && (u64)s.offset + s.size <= d->raw.size()) {
-            fx->zone0 = d->raw.data() + s.offset;
-            fx->zone0Size = s.size;
-            fx->zone0Base = kZone0Base;
-        }
+    if (!fx->count) return false;
+    for (size_t i = 0; objects && i < z.objectEffects.size(); i++) {
+        MtEffect e = {};
+        e.hash = z.objectEffects[i].hash;
+        e.object = (s32)i;
+        fx->placed.push_back(e);
+    }
+    const bool none = !count || (list & 3) || count > zs / 4 || (u64)list + count * 4 > zs;
+    if (none && fx->placed.empty()) return false;
+    fx->zone0 = LevelZone0(d, &fx->zone0Size);
+    fx->zone0Base = kZone0Base;
     if (!fx->zone0) return false;
-    for (u32 i = 0; i < count; i++) {
+    for (u32 i = 0; !none && i < count; i++) {
         const u32 rec = Be32(zb + list + i * 4) - base;
         if ((rec & 3) || (u64)rec + 0x20 > zs) continue;                // an empty entry, too
         MtEffect e;
+        e.object = -1;
         e.hash = Be32(zb + rec);
         for (int k = 0; k < 3; k++) {
             u32 w = Be32(zb + rec + 4 + k * 4); memcpy(&e.pos[k], &w, 4);
@@ -1521,6 +1547,7 @@ void DrawModel(Tool* t) {
                          t->zone, t->row);
         if (MtLevelChanged()) {
             MtZoneScan(zb, zs, &t->zone, NULL);
+            LevelObjectStarts(d, zb, zs, &t->zone);
             MtViewForget(t->view);
             MtGameViewForget();
         }
@@ -1530,6 +1557,7 @@ void DrawModel(Tool* t) {
         t->zoneNode = key;
         if (!d->part) t->batch = -1;
         MtZoneScan(zb, zs, &t->zone, d->part ? &d->lights : NULL);
+        if (level) LevelObjectStarts(d, zb, zs, &t->zone);
         if (t->batch >= (int)t->zone.batches.size()) t->batch = -1;
         t->first = MtCamera();
         if (level) LevelCamera(d, d->secs[n.a].type, t->zone, &t->first);
@@ -1620,7 +1648,7 @@ void DrawModel(Tool* t) {
         f32 fog[6];
         MtGameViewSetFog(level && t->cam.room && LevelFog(d, d->secs[n.a].type, fog) ? fog : NULL);
         MtEffects fx;
-        MtGameViewSetEffects(level && t->cam.effects && t->batch < 0 && LevelEffects(d, d->secs[n.a].type, zb, zs, z.base, &fx) ? &fx : NULL);
+        MtGameViewSetEffects(level && t->cam.effects && t->batch < 0 && LevelEffects(d, d->secs[n.a].type, zb, zs, z, t->cam.entities && !getenv("PORT_MODTOOL_NOOBJECTS"), &fx) ? &fx : NULL);
         pic = MtGameViewShow(t->view, t->dev, t->ctx, zb, zs, z, t->batch, w, h, vc, d->part ? t->openPath.c_str() : NULL,
                              !t->cam.room ? NULL : aPart ? RoomLight() : level ? LevelPicture(d) : NULL, uv, &why);
         if (pic) { uv0 = ImVec2(uv[0], uv[1]); uv1 = ImVec2(uv[2], uv[3]); }

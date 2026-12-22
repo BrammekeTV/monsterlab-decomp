@@ -42,7 +42,13 @@ struct MtDraw { u32 batch, first, count; };   // a batch as a scene item places 
 struct MtAnim { std::string name; u32 clip = 0; f32 length = 0; };   // clip: offset in the zone; length in seconds
 // A model of a level's entity (its scene object, type 3): the file has it at the origin, the game puts it where the
 // entity starts (Entity_Reset, RenderObject_SetTransform). shown: not one of a pile of the same model on one spot.
-struct MtEntityModel { u32 object, item; f32 m[12]; bool shown; };
+// start: the animation its first script starts, idle: the one it has in the file (MtObjectStarts).
+struct MtClip { u32 at = ~0u; f32 speed = 1; bool once = false; };   // offset in the zone, ~0: none
+struct MtEntityModel { u32 entity, object, item; f32 m[12]; bool shown; MtClip start, idle; };
+// An effect an object starts with: on a bone of its skeleton, on its item (the matrix `local` behind either: three
+// axes, then the position) or at its feet (no matrix).
+enum { MT_FX_ON_ITEM = -1, MT_FX_AT_FEET = -2 };
+struct MtObjectEffect { u32 model, hash; s32 bone; f32 local[12]; };   // model: index in MtZone::entities
 struct MtZone {
     std::vector<MtAnim> anims;   // a monster part's zone: the entries of its animation set, by name; else empty
     u32 base = 0;             // the zone's Wii address: what the pointers in it are relative to
@@ -52,6 +58,7 @@ struct MtZone {
     std::vector<u32> itemAt;  // their offsets (the game's view draws these, port_modtool_game.cpp)
     std::vector<f32> itemBox; // per item: the box of what it places, lo x y z, hi x y z
     std::vector<MtEntityModel> entities;   // a level's: which of the items are entities' and where those stand
+    std::vector<MtObjectEffect> objectEffects;   // and their effects (MtObjectStarts)
     std::vector<u32> meshAt;  // offsets of the meshes the items use and of those no item uses
     std::vector<bool> meshPlaced;   // per meshAt: an item draws it
     std::vector<std::pair<f32, f32>> lightScroll;   // per MtLight: turns of the picture per second
@@ -62,6 +69,15 @@ struct MtZone {
 
 // FALSE (and why in out->error) when the image holds no display list the tool can read.
 bool MtZoneScan(const u8* zone, u32 size, MtZone* out, const std::vector<MtLight>* lights = NULL);
+// The animation and the effects each shown object of a level's zone starts with, from its player, its emitters and the
+// script of its state machine's first state (port_modtool_objects.cpp). zone0: the level's, where the definitions lie.
+struct MtLevelBytes {
+    const u8* zone; u32 size, base;
+    const u8* zone0; u32 zone0Size, zone0Base;
+    u32 (*scripts)(const void* of, int zone); const void* of;   // Wii address of a zone's script table (slot +0xD4)
+    u32 location;                                               // the level's place in a save (IsCurrentLocation), 0: other
+};
+void MtObjectStarts(const MtLevelBytes& bytes, MtZone* z);
 // The texture a batch's material draws with, as RGBA8 (the renderer's decoder).
 bool MtBatchTexture(const u8* zone, u32 size, const MtZone& z, const MtBatch& b, std::vector<u32>* rgba, u32* w, u32* h);
 bool MtTextureAt(const u8* zone, u32 size, u32 base, u32 texture, std::vector<u32>* rgba, u32* w, u32* h);
@@ -114,7 +130,8 @@ void MtGameViewSetFog(const f32* fog);
 // A level's placed effects (flames, smoke): the shown zone's, from its slot in the level header, and the library their
 // definitions come from, which lies in zone 0. The view spawns, runs and draws them with the game's code. The window
 // lets them play on; a headless picture shows them after a few seconds. NULL: none.
-struct MtEffect { u32 hash; f32 pos[3], dir[3]; };
+// An object's effects (MtZone::objectEffects) go with them, unless its objects are not drawn.
+struct MtEffect { u32 hash; f32 pos[3], dir[3]; s32 object; };   // object: index in MtZone::objectEffects, -1: placed
 struct MtEffects {
     const u8* zone0 = NULL;   // zone 0 as in the file, its size and its Wii address
     u32 zone0Size = 0, zone0Base = 0;
