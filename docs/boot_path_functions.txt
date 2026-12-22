@@ -374,7 +374,7 @@
 0x8015E5D0 RendThreadSubmitDL src/engine/rend_thread.cpp
 0x8015E838 RendQueue_SetRetraceRate src/engine/rend_thread.cpp
 0x8015E8B4 RendQueue_SetScreenOn src/engine/rend_thread.cpp
-0x8015E9D8 fn_8015E9D8 src/engine/rend_thread.cpp
+0x8015E9D8 RendThread_WaitForFrame src/engine/rend_thread.cpp
 0x8015EA34 RendWaitFreeDL src/engine/rend_thread.cpp
 0x8017A618 fn_8017A618 src/engine/sg_defaults.cpp
 0x80146930 FileStream_Read src/engine/small_8014c.cpp
@@ -632,7 +632,7 @@
 - TexFmtBits src/game/draft_miss172.cpp
 0x800446BC fn_800446BC src/game/draft_miss172.cpp
 0x8012F8B8 Entity_ConstructByType src/game/draft_miss172.cpp
-0x8014ACCC fn_8014ACCC src/game/draft_miss172.cpp
+0x8014ACCC Image_ComputeSize src/game/draft_miss172.cpp
 0x80154974 fn_80154974 src/game/draft_miss172.cpp
 0x80169C6C fn_80169C6C src/game/draft_miss172.cpp
 0x80222300 SaveReset src/game/draft_miss172.cpp
@@ -641,7 +641,7 @@
 - PoolRecord src/game/draft_miss173.cpp
 0x80195A58 UIRenderModule_DrawQuad src/game/draft_miss173.cpp
 0x801E6FAC SirLoader_PumpRead src/game/draft_miss173.cpp
-0x801E7E28 fn_801E7E28 src/game/draft_miss173.cpp
+0x801E7E28 TaskList_Release src/game/draft_miss173.cpp
 - DebugDrawStats src/game/draft_miss18.cpp
 0x801BC4C4 FSMTransition_AllowsState src/game/draft_miss181.cpp
 0x801D1AFC Camera_Refresh src/game/draft_miss181.cpp
@@ -703,7 +703,7 @@
 0x80158530 ScreenCapture_BuildVertexGrid src/game/draft_miss225.cpp
 0x80158D58 fn_80158D58 src/game/draft_miss225.cpp
 0x801590A0 GX_SendVertexDescOnce src/game/draft_miss225.cpp
-0x8015A5A4 fn_8015A5A4 src/game/draft_miss225.cpp
+0x8015A5A4 Image_AllocData src/game/draft_miss225.cpp
 0x8015BBC0 Rend_ResetFrameState src/game/draft_miss225.cpp
 0x8015EB3C LightFogParams_Init src/game/draft_miss225.cpp
 - RingEntry src/game/draft_miss23.cpp
@@ -756,7 +756,7 @@
 0x8000B2F0 GameLog src/game/draft_miss3.cpp
 0x800E6BD4 Conversation_IsActiveOrPending src/game/draft_miss3.cpp
 0x8012F408 ZoneIsLoaded src/game/draft_miss3.cpp
-0x801EF070 fn_801EF070 src/game/draft_miss3.cpp
+0x801EF070 Heap_Free src/game/draft_miss3.cpp
 - HeapFor src/game/draft_miss31.cpp
 - LoadLevel src/game/draft_miss31.cpp
 - MemAlloc src/game/draft_miss31.cpp
@@ -1247,7 +1247,7 @@
 0x801490AC RendSetLight src/game/draft_miss82.cpp
 0x8014930C RendSetLightColor src/game/draft_miss82.cpp
 0x80149594 GX_ResendVertexDesc src/game/draft_miss82.cpp
-0x8014E3EC fn_8014E3EC src/game/draft_miss82.cpp
+0x8014E3EC Rend_ReserveDLBytes src/game/draft_miss82.cpp
 - FloatBits src/game/draft_miss83.cpp
 - GxBpWrite src/game/draft_miss83.cpp
 0x80150014 Rend_ApplyPendingMode src/game/draft_miss83.cpp
@@ -1336,11 +1336,11 @@
 0x801E6934 SirLoader_AllocRequest src/game/draft_pz4c.cpp
 0x801EFC9C StringTable_LoadLanguageFile src/game/draft_pz4c.cpp
 0x801D6A4C Camera_BuildViewMatrix src/game/draft_pz4d.cpp
-0x801EF1A8 fn_801EF1A8 src/game/draft_pz4d.cpp
+0x801EF1A8 Heap_Consolidate src/game/draft_pz4d.cpp
 0x801F487C fn_801F487C src/game/draft_pz4d.cpp
 0x801FF910 Audio_SetMasterVolume src/game/draft_pz4d.cpp
 0x801B95EC InputRebuildPadWords src/game/draft_pz5a.cpp
-0x8015E7C8 fn_8015E7C8 src/game/draft_pz5b.cpp
+0x8015E7C8 RendQueue_PushType4 src/game/draft_pz5b.cpp
 0x801DA91C fn_801DA91C src/game/draft_pz5b.cpp
 0x801EBEFC LoadTextFile src/game/draft_pz5b.cpp
 0x801F00DC StringTable_ParseLineTags src/game/draft_pz5b.cpp
@@ -1722,7 +1722,7 @@
 0x80173874 fn_80173874 src/leaf/auto_03_8016E304_text.cpp
 0x80174A1C fn_80174A1C src/leaf/auto_03_8016E304_text.cpp
 0x80174A60 fn_80174A60 src/leaf/auto_03_8016E304_text.cpp
-0x80183FA0 fn_80183FA0 src/leaf/auto_03_8016E304_text.cpp
+0x80183FA0 SgLightPool_Alloc src/leaf/auto_03_8016E304_text.cpp
 0x80184260 fn_80184260 src/leaf/auto_03_8016E304_text.cpp
 0x8018430C RenderObjectWorld_AddModel src/leaf/auto_03_8016E304_text.cpp
 0x8018A3E4 fn_8018A3E4 src/leaf/auto_03_8016E304_text.cpp

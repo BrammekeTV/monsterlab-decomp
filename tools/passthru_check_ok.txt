@@ -4,7 +4,7 @@ AudioUpdateListener CameraObject_GetPosition stale r4 in the asm too: the first 
 CharacterBase_Die ObjDbReleasePath the callee does not read f1/f2 (void casts); the C passes 0
 CheckNoGameEventsActive World_FindObjectKind15 script callback without arguments: r3 is the caller's leftover; the C passes 0
 JumpTo AiCharacterJumpTo the callee's third parameter is unused
-fn_8015D578 fn_8015E7C8 stale r4..r7 in the asm; the callee's parameters are named unused
+fn_8015D578 RendQueue_PushType4 stale r4..r7 in the asm; the callee's parameters are named unused
 VideoGX_PresentFrame RendQueue_PushType3 stale r6/r7 in the asm; the callee's parameters are named unused
 CollisionShape_BuildWorldTransform fn_801ACF80 vtable thunk: the callee's extra parameters are placeholders for registers it hands on itself
 PlayLoopingSoundFX Entity_PlayLoopingSound r6 is not read by the callee

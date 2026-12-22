@@ -36,7 +36,7 @@ extern "C" u8 sRendDLs[];         // 0x80401108 (display-list records, 0x94 byte
 extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 
 extern "C" {
-void  fn_8014E3EC(s32 n);                                             // 0x8014E3EC
+void  Rend_ReserveDLBytes(s32 n);                                             // 0x8014E3EC
 
 void   Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                            // 0x80151644
 
@@ -190,7 +190,7 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
     u8* rec = (u8*)rec_;
     (void)gx;
     if (sRendDLBytesLeft < 0x60) {
-        fn_8014E3EC(0x60);
+        Rend_ReserveDLBytes(0x60);
     }
     s32 cap = sRendDLCapacity;
     s32 left = sRendDLBytesLeft;

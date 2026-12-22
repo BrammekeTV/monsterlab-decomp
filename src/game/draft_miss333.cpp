@@ -23,7 +23,7 @@ void ZoneSlot_Activate(u8* world, s32 slot);                                    
 void World_InitZoneSlot(u8* world, s32 slot, s32 a);                                       // 0x801384B0
 
 void fn_801DB248(u8* p);                                                            // 0x801DB248
-void fn_801E839C(u8* p);                                                            // 0x801E839C
+void TaskList_RunAndFree(u8* p);                                                            // 0x801E839C
 
 void World_FinishZoneLoad(u8* world, s32 slot);                                              // 0x8013786C
 void fn_801360BC(u8* world, s32 slot, s32 arg);                                     // 0x801360BC
@@ -262,7 +262,7 @@ void fn_801360BC(u8* self, s32 idx, s32 arg) {
     if (obj != NULL) (*(VoidFn*)(*(u8**)obj + 0x10))(obj);
 
     fn_801DB248(z + 0xE4);
-    fn_801E839C(*(u8**)(*(u8**)self + 0x1C8) + zone * 0xC);
+    TaskList_RunAndFree(*(u8**)(*(u8**)self + 0x1C8) + zone * 0xC);
     ZoneSlotInit(slot);
     ScopedLockDtor(&lock, -1);
 }

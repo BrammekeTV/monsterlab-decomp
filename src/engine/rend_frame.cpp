@@ -78,9 +78,9 @@ static inline void DefaultStateTail(void) {
 // 0x8014F0A0
 extern "C" void RendBeginFrame(void) {
     lbl_805FB51C = 1;
-    fn_8015E9D8(gRendThreadState, lbl_805FB518, 2);
+    RendThread_WaitForFrame(gRendThreadState, lbl_805FB518, 2);
     // The original leaves r4-r7 as they are for this call; the queued command has no arguments.
-    fn_8015E7C8(gRendThreadState, 0, 0, 0, 0);
+    RendQueue_PushType4(gRendThreadState, 0, 0, 0, 0);
 
     OpenNextDL();
 

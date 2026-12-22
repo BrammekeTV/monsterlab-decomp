@@ -21,7 +21,7 @@ extern u8   lbl_80348F38[];     // 0x80348F38 (dispatch table)
 
 typedef s32 (*QueryFn)(void* obj, s32 what);
 
-void  fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
+void  TaskList_UnlinkEntry(u8* list, u8* entry);                          // 0x801E93EC
 
 
 
@@ -289,7 +289,7 @@ static void PoolSpawn(u16* out, u8* list, void* owner, u8* tmpl, s32 atTail) {
         if (*(u16*)(list + 6) & 1) {
             *(u16*)(list + 6) = *(u16*)(list + 6) | 2;
         } else {
-            fn_801E93EC(list, e);
+            TaskList_UnlinkEntry(list, e);
         }
     } else {
         e[0x7F] = 0x10;

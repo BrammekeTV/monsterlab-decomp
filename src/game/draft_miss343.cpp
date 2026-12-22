@@ -12,7 +12,7 @@ f32    fn_801A9114(s32 n);                              // 0x801A9114
 
 void   SgLight_SetColor(s32 h, u8* a, u8* b, f32 c);         // 0x80184AB0
 
-u8*    fn_80183FA0(u8* a);                              // 0x80183FA0
+u8*    SgLightPool_Alloc(u8* a);                              // 0x80183FA0
 
 extern u8  lbl_80478470[];
 
@@ -78,7 +78,7 @@ f32 Emitter_GetScale(u8* arg0) {
 // 0x801DAFEC
 void fn_801DAFEC(u8* arg0, f32* arg1, f32* arg2, u8* arg3) {
     if (*(s32*)(arg0 + 0x4C) != 0) {
-        u8* p = fn_80183FA0(lbl_80412B20);
+        u8* p = SgLightPool_Alloc(lbl_80412B20);
         if (p != NULL) {
             *(f32*)(p + 0xC) = arg2[0];
             *(f32*)(p + 0x10) = arg2[1];

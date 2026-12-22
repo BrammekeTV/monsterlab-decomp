@@ -28,7 +28,7 @@ void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                       
 void*  fn_801DA758(void* v);                                             // 0x801DA758
 void   fn_801DA9C8(u8* a, u8* owner);                                    // 0x801DA9C8
 void   fn_801E0330(s32 func, u32 sig, u32* args, u32* result);           // 0x801E0330
-void   fn_801E839C(u8* p);                                               // 0x801E839C
+void   TaskList_RunAndFree(u8* p);                                               // 0x801E839C
 void   EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
 
 BOOL   NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
@@ -124,7 +124,7 @@ void Audio_SetMasterVolume(f32 v) {
 // bit 0x100; mode 1 notifies (+0xA4) through fn_801BB530; any mode != 0 also releases the event
 // registration, the held item (+0xA8), the handle (+0xAC) and the +0x94 sub-object. If an owner object
 // exists and is not flagged, hands it to fn_801DA9C8 for its zone (or the zone-1 entry); finally calls
-// virtual slot 0x18 on every listener in the list at +0xB0 and, for mode != 0, finishes with fn_801E839C.
+// virtual slot 0x18 on every listener in the list at +0xB0 and, for mode != 0, finishes with TaskList_RunAndFree.
 void fn_801B4944(u8* obj, s32 mode) {
     if (*(s32*)(obj + 0x4) == 0) return;
 
@@ -195,7 +195,7 @@ void fn_801B4944(u8* obj, s32 mode) {
             ScopedLockDtor(&lock, -1);
         }
     }
-    if (mode != 0) fn_801E839C(obj + 0xFC);
+    if (mode != 0) TaskList_RunAndFree(obj + 0xFC);
 }
 
 // 0x801DFB58

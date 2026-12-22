@@ -10,9 +10,9 @@ extern "C" {
 
 s32  VideoIsPal50(RendVideo* video);                                      // 0x8015DE24
 
-void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
+void Image_ComputeSize(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 void Rend_NextDisplayList(void);                                                   // 0x8014DE68
-void fn_8014E3EC(s32 n);                                                  // 0x8014E3EC
+void Rend_ReserveDLBytes(s32 n);                                                  // 0x8014E3EC
 
 void  Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                                 // 0x80151644
 s32  DisplayList_BytesWritten(void* p);                                                // 0x8015BA30
@@ -157,7 +157,7 @@ void Image_SetupTexture(u8* p, u32 a, s32 mode) {
     s32 pal = VideoIsPal50(&gVideo);
     u32 w = *(u16*)(p + 0x0);
     u32 h = *(u16*)(p + 0x2);
-    fn_8014ACCC(4, *(u8*)(p + 0x9), (s32)w, (s32)h, &sizeOut, &strideOut, NULL, NULL);
+    Image_ComputeSize(4, *(u8*)(p + 0x9), (s32)w, (s32)h, &sizeOut, &strideOut, NULL, NULL);
     u32 addr = *(u32*)(p + 0x18);
     if (mode != 0) {
         h = (u16)((s32)h >> 1);
@@ -208,7 +208,7 @@ void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode) {
     s32 pal = VideoIsPal50(&gVideo);
     u32 w = *(u16*)(p + 0x0);
     u32 h = *(u16*)(p + 0x2);
-    fn_8014ACCC(4, *(u8*)(p + 0x9), (s32)w, (s32)h, &sizeOut, &strideOut, NULL, NULL);
+    Image_ComputeSize(4, *(u8*)(p + 0x9), (s32)w, (s32)h, &sizeOut, &strideOut, NULL, NULL);
     u32 addr = *(u32*)(p + 0x18);
     if (mode != 0) {
         h = (u16)((s32)h >> 1);
@@ -292,7 +292,7 @@ void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     f32 sy = (2.0f * (f32)y) / (f32)VideoGetHeight(&gVideo);
     f32 u1 = (f32)U16(src, 0) / (f32)U16(src, 4);
     f32 v1 = (f32)U16(src, 2) / (f32)U16(src, 6);
-    if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
+    if (sRendDLBytesLeft < 0x60) Rend_ReserveDLBytes(0x60);
     sRendDLBytesLeft -= 0x60;
     u8* q = sRendDLCursor + sRendDLCapacity;
     f32 sx = -1.0f + ((2.0f * (f32)x) / (f32)vw);

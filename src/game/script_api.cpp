@@ -623,7 +623,7 @@ extern "C" u8* sRendDLCursor;     // 0x805FB4D0 (vertex buffer base)
 extern "C" {
 void  Rend_DrawPointStrip(u8* verts, s32 count);                                     // 0x8014DB90
 
-void  fn_8014E3EC(s32 n);                                                    // 0x8014E3EC
+void  Rend_ReserveDLBytes(s32 n);                                                    // 0x8014E3EC
 
 void   Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                                   // 0x80151644
 
@@ -5413,7 +5413,7 @@ void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
     s32 uv;    // byte offset into the 0xC-byte uv/colour records
 
     if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
+        Rend_ReserveDLBytes(size);
     }
     base = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += size;
@@ -5514,7 +5514,7 @@ void Ribbon_BuildVertexList(u8* arg0, s32 arg1) {
     }
     size = ((vsize * (*(s32*)(arg0 + 0x24) * 4) * 4) + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
+        Rend_ReserveDLBytes(size);
     }
     base = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += size;

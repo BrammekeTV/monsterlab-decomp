@@ -1518,7 +1518,7 @@ static const SirField kFxBoltFields[] = {
     { 0x38, SIR_U32, 1 },     // code: deepest level that still gets branches (LightningBolt_Construct; 2 for lightning_boss)
     { 0x3C, SIR_U32, 2 },     // code: Trail_Update
     { 0x44, SIR_F32, 4 },     // code: Trail_Update (+0x44, +0x48, +0x50), LightningBolt_Setup, Lightning_CreateStrand, Lightning_DisplaceBolt (+0x48, +0x4C)
-    { 0x54, SIR_F32, 1 },     // code: fn_801BF4B8
+    { 0x54, SIR_F32, 1 },     // code: Trail_BuildRibbon
     { 0x5C, SIR_F32, 1 },     // code: Trail_Update
     { 0x64, SIR_U32, 1 },     // code: GameSession_Start stores the manager here (the file has a build-time address)
     { 0x68, SIR_PTR, 1 },     // code: pool of the instances (GameSession_Start, TrailSystem_Update)
@@ -3371,7 +3371,7 @@ static const u32 kLevelSlotTables[] = { 0x120, 0x12C };
 static const u32 kLevelBlockTables[] = { 0x1B0, 0x1BC };
 // The table at +0x1C8 has one 12-byte entry per zone (World_LayoutZoneTables steps 0xC for it): the zone's
 // list of running effects, {u16 first, u16 last, u16 count, u16 flags, word} (PoolSpawn in
-// draft_miss285.cpp, fn_801E7E28). The files have it all zero.
+// draft_miss285.cpp, TaskList_Release). The files have it all zero.
 #define LEVEL_EFFECT_LISTS 0x1C8
 
 extern "C" SirError LevelHeaderConvert(SirReloc* r, u8* hdr, u32 size) {

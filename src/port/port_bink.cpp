@@ -63,7 +63,7 @@ bool ReadAt(BinkHandle* h, u32 off, void* dst, u32 len) {
 }
 
 // Plane -> the game's buffer: plain rows of 'pitch' bytes. MoviePlay's TEV set-up (indirect lookup textures
-// built by fn_80205208) reads these buffers through GX I8 textures and undoes the 8x4 tiling itself.
+// built by Movie_BuildRowMaskTexture) reads these buffers through GX I8 textures and undoes the 8x4 tiling itself.
 void CopyPlane(u8* dst, int pitch, const u8* src, int stride, int w, int h) {
     for (int y = 0; y < h; y++) memcpy(dst + (size_t)y * pitch, src + (size_t)y * stride, (size_t)w);
 }

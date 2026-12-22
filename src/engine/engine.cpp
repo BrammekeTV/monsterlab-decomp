@@ -16,7 +16,7 @@ s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);   // 0x801EF8DC
 void  fn_80146A74(void);  void PadInit(void);  void fn_80148308(void);  void fn_80146A78(void);
 void  CameraInit(void* camera);              // 0x801D8B50
 void  fn_801B402C(void*); void Audio_Teardown(void*);
-void  fn_80151014(void);  void fn_80151244(void);
+void  Rend_SubmitDLAndWaitIdle(void);  void fn_80151244(void);
 void  RendClear(int flags, int a, int b, f32 depth);   // 0x801534F0
 void  RendInit(EngineMemCallbacks* mem);     // 0x8014E664
 void  RendSetFlagA(int on);                  // 0x8015124C
@@ -238,7 +238,7 @@ static void EngineApplySuspend(void) {
     if (sEngineSuspended == sEngineSuspendRequest) return;
 
     if (sEngineSuspendRequest == 1) {
-        fn_80151014();
+        Rend_SubmitDLAndWaitIdle();
         fn_80151244();
         RendBeginFrame();
     } else {

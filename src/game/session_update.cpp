@@ -57,7 +57,7 @@ void   MemStats_Reset(void* p);
 void   Fader_Update(f32 dt);
 void   Camera_SetAspect(f32 a, f32 b);
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
-void   fn_801E7E28(void* p);
+void   TaskList_Release(void* p);
 BOOL   NetDriver_IsServerOrOffline(void);  BOOL fn_801F525C(void);
 void   Movie_PumpPackets(void);  void fn_801F3BB8(void);  void Movie_FlushPackets(void);  void fn_801F487C(void);
 s32 HomeButtonIcon_Show(f32 x, f32 y);
@@ -293,7 +293,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
 
     case 3:
         if (World_LoadLevel(gWorldState, s->level) && fn_8012CDF0(gWorldState)) {
-            fn_801E7E28(s->unk40);
+            TaskList_Release(s->unk40);
             s->unk138 = 0;
             s->unk13C = 0;
             s->flags &= ~SFLAG_PAUSED;

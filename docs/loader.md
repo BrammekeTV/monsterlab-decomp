@@ -481,7 +481,7 @@ First kind, 27 entries of 0x70 bytes (`lightning_scrying`, ...; code around `0x8
 | `0x28` | texture | `Trail_Draw` |
 | `0x2C` | draw mode | `Trail_Draw` -> `fn_801CA7B0` |
 | `0x30`, `0x34`, `0x3C`, `0x40` | words | `Trail_Update` |
-| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `Trail_Update`, `LightningBolt_Setup`, `Lightning_CreateStrand`, `Lightning_DisplaceBolt`, `fn_801BF4B8` |
+| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `Trail_Update`, `LightningBolt_Setup`, `Lightning_CreateStrand`, `Lightning_DisplaceBolt`, `Trail_BuildRibbon` |
 | `0x64` | manager, stored at level load | `GameSession_Start`, `Trail_Draw` |
 | `0x68` | pool of the instances | `TrailSystem_Update` |
 | `0x6C` | callback when an instance ends (NULL in the file) | `TrailSystem_Update` |

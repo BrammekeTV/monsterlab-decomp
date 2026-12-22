@@ -456,7 +456,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_8014E3EC(s32 n);                  // 0x8014E3EC
+void Rend_ReserveDLBytes(s32 n);                  // 0x8014E3EC
 
 extern s32 sRendDLCapacity;                  // 0x805FB4C4 (temp buffer offset of the free area)
 
@@ -498,7 +498,7 @@ extern u8   lbl_80478570[];         // 0x80478570 (camera data: axes at +0xC/+0x
 
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 
-void fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
+void TaskList_UnlinkEntry(u8* list, u8* entry);                          // 0x801E93EC
 
 }
 
@@ -841,7 +841,7 @@ u32    PadGetButtons(s32 chan);                                    // 0x801B9B40
 
 u32    PadGetHeld(s32 chan);                                       // 0x801B9B98
 
-void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
+void   Trail_BuildRibbon(u8* node);                                      // 0x801BF4B8
 
 void   fn_801CA7B0(u32 mode);                                      // 0x801CA7B0
 
@@ -2132,7 +2132,7 @@ void Rend_DrawPointStrip(u8* verts, s32 count) {
     if (count < 2) return;
     if (count == 2) {
         pairs = 2;
-        if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
+        if (sRendDLBytesLeft < 0x60) Rend_ReserveDLBytes(0x60);
         s32 off = sRendDLCapacity;
         sRendDLCapacity = off + 0x60;
         dst = sRendDLCursor + off;
@@ -2141,7 +2141,7 @@ void Rend_DrawPointStrip(u8* verts, s32 count) {
         fn_8014D834(dst + 0x18, verts + 0x18);
     } else if (count == 3) {
         pairs = 0x11;
-        if (sRendDLBytesLeft < 0x340) fn_8014E3EC(0x340);
+        if (sRendDLBytesLeft < 0x340) Rend_ReserveDLBytes(0x340);
         s32 off = sRendDLCapacity;
         sRendDLCapacity = off + 0x340;
         dst = sRendDLCursor + off;
@@ -2150,7 +2150,7 @@ void Rend_DrawPointStrip(u8* verts, s32 count) {
         fn_8014D190(dst + 0x18, verts + 0x18);
     } else if (count == 4) {
         pairs = 0x19;
-        if (sRendDLBytesLeft < 0x4C0) fn_8014E3EC(0x4C0);
+        if (sRendDLBytesLeft < 0x4C0) Rend_ReserveDLBytes(0x4C0);
         s32 off = sRendDLCapacity;
         sRendDLCapacity = off + 0x4C0;
         dst = sRendDLCursor + off;
@@ -2162,7 +2162,7 @@ void Rend_DrawPointStrip(u8* verts, s32 count) {
         s32 k = count - 5;
         pairs = k * 8 + 0x21;
         s32 size = (pairs * 2 * 0x18 + 0x1F) & ~0x1F;
-        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+        if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
         s32 off = sRendDLCapacity;
         sRendDLCapacity = off + size;
         dst = sRendDLCursor + off;
@@ -2398,7 +2398,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
 
     s32 left = *(s32*)(arg1 + 0x4);
     s32 size = (left * 4 * 0x18 + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
     s32 pos = sRendDLCapacity;
     sRendDLCapacity = pos + size;
     u8* base = sRendDLCursor + pos;
@@ -2585,7 +2585,7 @@ void FilmGrain_Draw(u8* arg0, u8* arg1) {
     s32 size = (cols * 4 * 0x18 + 0x1F) & ~0x1F;
 
     for (s32 row = 0; row < rows; row++) {
-        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+        if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
         s32 pos = sRendDLCapacity;
         sRendDLCapacity = pos + size;
         u8* base = sRendDLCursor + pos;
@@ -2953,7 +2953,7 @@ void Sg_SkinVertices(s32 n, u8* table, u8* mats, s32 flags) {
     }
     s32 size = ((n * (stride * 4)) + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
+        Rend_ReserveDLBytes(size);
     }
     s32 off = sRendDLCapacity;
     sRendDLCapacity = off + size;
@@ -3439,7 +3439,7 @@ void Trail_Draw(u8* node) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
-    fn_801BF4B8(node);
+    Trail_BuildRibbon(node);
     fn_801CA7B0(*(u32*)(*(u8**)node + 0x2C));
     gGXShadowFlags &= 0xF7;
     GxBp(0xFE00C000);
@@ -4151,7 +4151,7 @@ void fn_801CCDC4(void) {
     u8* start;
 
     if (sRendDLBytesLeft < 0x400) {
-        fn_8014E3EC(0x400);
+        Rend_ReserveDLBytes(0x400);
     }
     start = sRendDLCursor + sRendDLCapacity;
     lbl_805FB728 = start;
@@ -4205,7 +4205,7 @@ void fn_801CCFE0(void) {
     s32 n = (s32)(lbl_805FB72C - lbl_805FB728);
     n = (n + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < n) {
-        fn_8014E3EC(n);
+        Rend_ReserveDLBytes(n);
     }
     sRendDLBytesLeft -= n;
     sRendDLCapacity += n;
@@ -4228,8 +4228,8 @@ s32 fn_801CD648(f32* a, f32* b) {
 
 // 0x801E839C
 // Updates the effect list owned by arg0: runs every pending entry of its chain, hands finished
-// ones to fn_801E93EC, then frees all pool entries owned by arg0 back to the free list.
-void fn_801E839C(u8* arg0) {
+// ones to TaskList_UnlinkEntry, then frees all pool entries owned by arg0 back to the free list.
+void TaskList_RunAndFree(u8* arg0) {
     *(u16*)(arg0 + 6) = *(u16*)(arg0 + 6) & 0xFFFE;
     if (*(u16*)(arg0 + 4) != 0) {
         u8* e = PoolEntry(*(u16*)(arg0 + 0));
@@ -4245,7 +4245,7 @@ void fn_801E839C(u8* arg0) {
                 u8* next = PoolEntry(*(u16*)(e + 0x78));
                 u8 st = e[0x7F];
                 if (st == 0x40 && st != 0x80) PoolRun(e);
-                if (st == 0x80) fn_801E93EC(arg0, e);
+                if (st == 0x80) TaskList_UnlinkEntry(arg0, e);
                 e = next;
             }
             *(u16*)(arg0 + 6) = *(u16*)(arg0 + 6) & 0xFFFD;
@@ -4522,7 +4522,7 @@ static void CopyColorSwapped(u8* dst, const u8* src) {
 
 // Reserves `size` bytes in the vertex buffer (making room first if needed) and returns the slot.
 static u8* ReserveVertexBytes(s32 size) {
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
     s32 off = sRendDLCapacity;
     u8* base = sRendDLCursor;
     sRendDLCapacity = off + size;
@@ -4924,7 +4924,7 @@ void WaterFx_DrawBorder(u8* arg0) {
 
     // Strip 1: 0x20 points from the start.
     if (sRendDLBytesLeft < 0x400) {
-        fn_8014E3EC(0x400);
+        Rend_ReserveDLBytes(0x400);
     }
     out = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += 0x400;
@@ -4949,7 +4949,7 @@ void WaterFx_DrawBorder(u8* arg0) {
 
     // Strip 2: 0x12 points, stride 0x180, from the start.
     if (sRendDLBytesLeft < 0x240) {
-        fn_8014E3EC(0x240);
+        Rend_ReserveDLBytes(0x240);
     }
     out = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += 0x240;
@@ -4974,7 +4974,7 @@ void WaterFx_DrawBorder(u8* arg0) {
 
     // Strip 3: 0x12 points, stride 0x180, starting at +0x174.
     if (sRendDLBytesLeft < 0x240) {
-        fn_8014E3EC(0x240);
+        Rend_ReserveDLBytes(0x240);
     }
     out = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += 0x240;
@@ -4999,7 +4999,7 @@ void WaterFx_DrawBorder(u8* arg0) {
 
     // Strip 4: 0x20 points starting at +0x1980.
     if (sRendDLBytesLeft < 0x400) {
-        fn_8014E3EC(0x400);
+        Rend_ReserveDLBytes(0x400);
     }
     out = sRendDLCursor + sRendDLCapacity;
     sRendDLCapacity += 0x400;
@@ -5043,7 +5043,7 @@ void fn_80165EF0(u8* arg0, u8* arg1) {
         if (a > lbl_805FF488 && a < lbl_805FF458) {
             s32 alpha = (s32)(lbl_805FF48C * *(f32*)(arg1 + 0x4) * *(f32*)(arg1 + 0x24));
             if (sRendDLBytesLeft < 0x20) {
-                fn_8014E3EC(0x20);
+                Rend_ReserveDLBytes(0x20);
             }
             s32 base = sRendDLCapacity;
             s32 color = (s32)(0xFFFFFF00u | ((u32)alpha & 0xFFu));
@@ -5357,7 +5357,7 @@ void Trail_SmoothPoints(u8* obj, f32 t) {
 // from +0x4C, stride 0xC) computes the normal as cross(point - origin, segment direction),
 // normalises it and writes point +/- normal * halfWidth (halfWidth = *(f32*)(owner+0x54)) into the
 // vertex array at *(arg0+0x48), stride 0x30: +0xC..+0x14 and +0x24..+0x2C.
-void fn_801BF4B8(u8* arg0) {
+void Trail_BuildRibbon(u8* arg0) {
     u8* owner = *(u8**)arg0;
     f32 half = *(f32*)(owner + 0x54);
     f32 origin[3];   // sp68
@@ -5553,7 +5553,7 @@ void fn_801C4338(u8* arg0) {
     count = *(u32*)(arg0 + 0x8);
     s32 pairs = (s32)(count >> 1);
     s32 size = (s32)((((count & ~1u) * 0x18) + 0x1F) & ~0x1Fu);
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
     s32 pos = sRendDLCapacity;
     u8* dst = sRendDLCursor + pos;
     sRendDLCapacity = pos + size;
@@ -6174,7 +6174,7 @@ void LineStrip_DrawTextured(u8* arg0) {
 
     s32 count3 = (s32)(*(u32*)(arg0 + 0x208) * 3);
     s32 size = (count3 * 0x18 + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
     s32 pos = sRendDLCapacity;
     u8* base = sRendDLCursor;
     sRendDLCapacity = pos + size;
@@ -6258,7 +6258,7 @@ void LineStrip_DrawPlain(u8* arg0) {
 
     s32 count3 = (s32)(*(u32*)(arg0 + 0x208) * 3);
     s32 size = (count3 * 0x10 + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    if (sRendDLBytesLeft < size) Rend_ReserveDLBytes(size);
     u8 flags = gGXShadowFlags;
     s32 left = sRendDLBytesLeft - size;
     s32 pos = sRendDLCapacity;
@@ -6379,7 +6379,7 @@ void fn_801E3FA8(u8* obj) {
 // 0x801E7BC4
 // Deleting destructor of a node-list owner: when it has nodes, runs every pending node's update
 // callback (state 0x40 -> 0x80) along the chain, sets flag 2 at +6 and, if flag 1 is clear,
-// releases nodes that finished (state 0x80) through fn_801E93EC; then frees p if del > 0.
+// releases nodes that finished (state 0x80) through TaskList_UnlinkEntry; then frees p if del > 0.
 u8* fn_801E7BC4(u8* p, s32 del) {
     if (p != NULL) {
         if (*(u16*)(p + 0x4) != 0) {
@@ -6396,7 +6396,7 @@ u8* fn_801E7BC4(u8* p, s32 del) {
                     u8* next = NodeFromId(*(u16*)(n + 0x78));
                     u8 st = *(u8*)(n + 0x7F);
                     if (st == 0x40) NodeRun(n);
-                    if (st == 0x80) fn_801E93EC(p, n);
+                    if (st == 0x80) TaskList_UnlinkEntry(p, n);
                     n = next;
                 }
                 *(u16*)(p + 0x6) &= ~2;
@@ -6411,7 +6411,7 @@ u8* fn_801E7BC4(u8* p, s32 del) {
 // Releases an effect-pool list (head handle +0, tail +2, count +4, flags +6, owner word +8): when its
 // first record belongs to it, runs the pending records to completion and unlinks the finished ones,
 // then clears the list fields.
-void fn_801E7E28(void* p) {
+void TaskList_Release(void* p) {
     u8* obj = (u8*)p;
     if (lbl_805FB8D8 != NULL) {
         u8* head = PoolRecord(*(u16*)obj);
@@ -6429,7 +6429,7 @@ void fn_801E7E28(void* p) {
                     u8* next = PoolRecord(*(u16*)(cur + 0x78));
                     u8 st = cur[0x7F];
                     if (st == 0x40 && st != 0x80) RunPoolRecord(cur, z);
-                    if (st == 0x80) fn_801E93EC(obj, cur);
+                    if (st == 0x80) TaskList_UnlinkEntry(obj, cur);
                     cur = next;
                 }
                 *(u16*)(obj + 6) = (u16)(*(u16*)(obj + 6) & 0xFFFD);
@@ -6476,7 +6476,7 @@ void fn_801E7E28(void* p) {
 // Unlinks an effect-pool entry from the doubly linked list (head at +0, tail at +2, count at +4;
 // entry links at +0x78/+0x7A, own handle at +0x7C), clears the pool record and returns its index
 // to the free list.
-void fn_801E93EC(u8* list, u8* entry) {
+void TaskList_UnlinkEntry(u8* list, u8* entry) {
     if (*(u16*)(list + 6) & 1) return;
     u16 h = *(u16*)(entry + 0x7C);
     u16 head = *(u16*)(list + 0);
@@ -6527,7 +6527,7 @@ void fn_801E93EC(u8* list, u8* entry) {
 
 // 0x801E9678
 // Looks up the animation slot named by the handle *arg1, runs its pending callback once (marking it
-// busy 0x40 then done 0x80) and either flags the list (+6 bit 1) or calls fn_801E93EC for it.
+// busy 0x40 then done 0x80) and either flags the list (+6 bit 1) or calls TaskList_UnlinkEntry for it.
 // Returns 1 if the handle was valid, else 0. The list's use count at +8 is held across the call.
 s32 fn_801E9678(void* list, void* handle) {
     u8* l = (u8*)list;
@@ -6556,7 +6556,7 @@ s32 fn_801E9678(void* list, void* handle) {
     if (*(u16*)(l + 0x6) & 1) {
         *(u16*)(l + 0x6) = *(u16*)(l + 0x6) | 2;
     } else {
-        fn_801E93EC(l, e);
+        TaskList_UnlinkEntry(l, e);
     }
     *(s32*)(l + 0x8) = *(s32*)(l + 0x8) - 1;
     return 1;

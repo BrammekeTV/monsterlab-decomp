@@ -22,8 +22,8 @@ s32   PathSegment_Advance(u8* hit, u8* query);                                //
 
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
-void  fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016BB04
-void  fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
+void  TriTree_SegmentQuery(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016BB04
+void  TriTree_SegmentQueryTwoSided(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
 
 extern u8      gWorldState[];       // 0x803E6D00
 
@@ -89,9 +89,9 @@ s32 World_SegmentQuery(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 
         if (*(s32*)(shape + 0x1C) == 0) continue;
         *(u8**)(q + 0x4C) = obj;
         if (flag != 0) {
-            fn_8016C2AC(*(u8**)(shape + 0x1C), p0, p1, (void*)PathSegment_Advance, q);
+            TriTree_SegmentQueryTwoSided(*(u8**)(shape + 0x1C), p0, p1, (void*)PathSegment_Advance, q);
         } else {
-            fn_8016BB04(*(u8**)(shape + 0x1C), p0, p1, (void*)PathSegment_Advance, q);
+            TriTree_SegmentQuery(*(u8**)(shape + 0x1C), p0, p1, (void*)PathSegment_Advance, q);
         }
         if (*(f32*)(q + 0x18) < 1.1f) {
             hit = 1;

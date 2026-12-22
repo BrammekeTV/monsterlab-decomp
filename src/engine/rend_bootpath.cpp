@@ -6,7 +6,7 @@
 
 extern "C" {
 void GX_SendFogRange(void);                 // 0x80151264: re-sends the fog registers
-void fn_8015A5A4(u8* p, s32 a);         // 0x8015A5A4: derives sizes of an image header and allocates its data
+void Image_AllocData(u8* p, s32 a);         // 0x8015A5A4: derives sizes of an image header and allocates its data
 
 extern f32 lbl_80401030[6];             // 0x80401030: projection as GX takes it (6 values)
 extern f32 lbl_805F9220;                // 0x805F9220: projection near
@@ -41,7 +41,7 @@ extern "C" void Rend_SetPerspectiveProjection(f32 halfX, f32 halfY, f32 n, f32 f
 
 // 0x801499F8
 // Fills in an image header: size, pixel format, bits per pixel, and for palette formats the
-// palette size and its entry width, then lets fn_8015A5A4 allocate the pixels.
+// palette size and its entry width, then lets Image_AllocData allocate the pixels.
 extern "C" s32 Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name) {
     target[0xB] = 0;
     target[8] = (u8)b;
@@ -89,7 +89,7 @@ extern "C" s32 Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b,
     target[0xE] = paletteBits;
     *(u16*)(target + 2) = (u16)h;
 
-    fn_8015A5A4(target, (s32)(uintptr_t)name);   // lint:ok 32-bit build
+    Image_AllocData(target, (s32)(uintptr_t)name);   // lint:ok 32-bit build
     target[0xB] |= 1;
     return 0;   // the original returns nothing useful (r3 is left over from the call)
 }
@@ -119,7 +119,7 @@ extern "C" void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f
 }
 
 extern "C" {
-void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
+void Image_ComputeSize(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 s32  fn_80142EE0(void);                 // 0x80142EE0: size of the renderer's scratch buffer
 void* fn_80142ED4(void);                // 0x80142ED4: the renderer's scratch buffer
 }
@@ -141,7 +141,7 @@ extern "C" void Image_RowsToTiles(u8* image, s32 level) {
     u8* data = *(u8**)(image + 0x18);
     s32 size, stride, outW, outH;
     for (;;) {
-        fn_8014ACCC(4, image[9], w, h, &size, &stride, &outW, &outH);
+        Image_ComputeSize(4, image[9], w, h, &size, &stride, &outW, &outH);
         if (--level < 0) {
             break;
         }

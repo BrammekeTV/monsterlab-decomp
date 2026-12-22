@@ -465,7 +465,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
 }
 
 extern "C" {
-void fn_8014E3EC(s32 n);                    // 0x8014E3EC
+void Rend_ReserveDLBytes(s32 n);                    // 0x8014E3EC
 
 void Rend_DrawIndexedQuads(s32 quads, void* verts);   // 0x80151E38
 
@@ -570,7 +570,7 @@ void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f3
     GxBpWrite(((u32)*(u16*)(tex + 0x4) - 1) | 0x30000000u);
     GxBpWrite(((u32)*(u16*)(tex + 0x6) - 1) | 0x31000000u);
 
-    if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
+    if (sRendDLBytesLeft < 0x60) Rend_ReserveDLBytes(0x60);
     s32 pos = sRendDLCapacity;
     s32 left = sRendDLBytesLeft;
     u8* q = sRendDLCursor + pos;

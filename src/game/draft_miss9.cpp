@@ -21,7 +21,7 @@ extern "C" {
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 
 s32 fn_801AB748(u8* p, f32 v);                                       // 0x801AB748
-s32    fn_801AB56C(void* h, f32 t);                                       // 0x801AB56C
+s32    UIAnimPlayer_Advance(void* h, f32 t);                                       // 0x801AB56C
 
 f32    fn_801AB7F0(void* h);                                              // 0x801AB7F0
 f32    fn_801AB818(void* h);                                              // 0x801AB818
@@ -44,7 +44,7 @@ s32 fn_8019BC80(u8* arg0, u32 arg1) {
             } else {
                 fn_801AB748(*(u8**)(arg0 + 0x10), 0.0f);
             }
-            fn_801AB56C(*(u8**)(arg0 + 0x10), 0.0f);
+            UIAnimPlayer_Advance(*(u8**)(arg0 + 0x10), 0.0f);
         }
         (*(UIVisFn*)(*(u8**)(arg0 + 0x138) + 0x10))(arg0);
     }

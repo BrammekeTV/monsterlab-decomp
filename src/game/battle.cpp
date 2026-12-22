@@ -1537,7 +1537,7 @@ void Prop_Update(u8* p, f32 delta);
 
 void EffectRows_FreeAllItems(u8* p);
 
-void fn_801EBFBC(u8* arg0, u8* arg1);          // 0x801EBFBC
+void AttachedEffects_CopyFrom(u8* arg0, u8* arg1);          // 0x801EBFBC
 
 void RenderObjectModel_CopyTracks(u8* dst, u8* src, s32 mode);          // 0x801DA5F4
 
@@ -2499,7 +2499,7 @@ s32 Entity_CompositeCharacterPart_CopyState(u8* arg0, u8* arg1) {
     typedef void (*VFn20)(u8*, s32, f32);
     if (arg1 != NULL) {
         *(s32*)(arg0 + 0x9C) = *(s32*)(arg1 + 0x9C);
-        if (*(s32*)(arg1 + 0x94) > 0) fn_801EBFBC(arg0 + 0x94, arg1 + 0x94);
+        if (*(s32*)(arg1 + 0x94) > 0) AttachedEffects_CopyFrom(arg0 + 0x94, arg1 + 0x94);
         if (*(s32*)(arg0 + 0x90) != 0) {
             u8* m = (*(VFn0*)(*(u8**)arg1 + 0xC))(arg1);
             if (m != 0) RenderObjectModel_CopyTracks(*(u8**)(arg0 + 0x90), m, 1);
@@ -4749,7 +4749,7 @@ void fn_801DB398(u8* arg0, u32 arg1, u8* arg2) {
 
 // Replaces the array in arg0 with a copy of arg1's entries (0xC8 bytes each).
 // 0x801EBFBC
-void fn_801EBFBC(u8* arg0, u8* arg1) {
+void AttachedEffects_CopyFrom(u8* arg0, u8* arg1) {
     s32 n;
 
     if (*(s32*)(arg0 + 0) > 0) {

@@ -33,7 +33,7 @@ void  RendBeginFrame(void);  void RendEndFrame(void);  void RendFlush(void);   /
 void  RendClear(int flags, int a, int b, f32 depth);         // 0x801534F0
 void  RendSetDefaultState(void);                             // 0x8014855C
 void  DrawFullscreenTexture(void* tex);                      // 0x80011C90
-void  fn_80150DEC(void); void fn_80151014(void); void PlayTimeStopwatch_Update(void);
+void  Rend_SubmitCurrentDL(void); void Rend_SubmitDLAndWaitIdle(void); void PlayTimeStopwatch_Update(void);
 void  HomeButtonIcon_UpdateFade(void); void HomeButtonIcon_Draw(void);
 }
 
@@ -254,8 +254,8 @@ s32 DrawLoadingImage(BOOL draw) {
 
     if (draw) {
         DrawFullscreenTexture(tex);
-        fn_80150DEC();
-        fn_80151014();
+        Rend_SubmitCurrentDL();
+        Rend_SubmitDLAndWaitIdle();
     }
     PlayTimeStopwatch_Update();
     if (draw) {
@@ -591,7 +591,7 @@ s32    fn_8026829C(u32* freeBlocks, u32* freeInodes);            // 0x8026829C
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
-void   fn_8015EA40(void* p);                                              // 0x8015EA40
+void   RendThread_WaitQueueEmpty(void* p);                                              // 0x8015EA40
 
 extern "C" u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 
@@ -1105,8 +1105,8 @@ void SaveManager_FreeTmpData(void) {
 
 // 0x80151014
 // Same display-list flush as Rend_NextDisplayList (skipped when nothing is being recorded), then always
-// runs fn_8015EA40 on the render-thread object.
-void fn_80151014(void) {
+// runs RendThread_WaitQueueEmpty on the render-thread object.
+void Rend_SubmitDLAndWaitIdle(void) {
     if (gViewportCount != 0) {
         RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
         s32 unflushed = 0x24000 - gFrameBudget;
@@ -1153,7 +1153,7 @@ void fn_80151014(void) {
         sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
         sRendDLBalance -= 1;
     }
-    fn_8015EA40(&gRendThreadState);
+    RendThread_WaitQueueEmpty(&gRendThreadState);
 }
 
 // 0x8020681C
@@ -2804,7 +2804,7 @@ extern "C" {
 // display-list slot and starts recording into it.
 // (The original passes the render-thread object &gRendThreadState as a hidden first argument to the
 // Rend* thread calls; the repo's prototypes drop it.)
-void fn_80150DEC(void) {
+void Rend_SubmitCurrentDL(void) {
     if (gViewportCount == 0) {
         return;
     }
@@ -2856,7 +2856,7 @@ void fn_80150DEC(void) {
 
 // 0x8015EA40
 // Blocks until the render command queue semaphore is full again (0x40 free slots).
-void fn_8015EA40(void* unused) {
+void RendThread_WaitQueueEmpty(void* unused) {
     (void)unused;
     while (OSGetSemaphoreCount((OSSemaphore*)lbl_8040D4C0) < 0x40) OSWaitSemaphore((OSSemaphore*)lbl_8040D4D8);
 }

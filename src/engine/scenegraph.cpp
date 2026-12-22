@@ -18,7 +18,7 @@ extern u8* gSgMem;          // 0x805FB608 (heap object: slot +0 = alloc, slot +4
 
 typedef void  (*HeapFreeFn)(void*, void*);
 
-u8*   fn_80183FA0(u8* a);                                          // 0x80183FA0
+u8*   SgLightPool_Alloc(u8* a);                                          // 0x80183FA0
 
 extern u8* lbl_805FB5D8;      // 0x805FB5D8 (single light override, or NULL)
 
@@ -923,7 +923,7 @@ void SgLights_Accumulate(u8* arg0) {
     }
 
     if (count > 0) {
-        *(u8**)(arg0 + 0x58) = fn_80183FA0(lbl_80412B20);
+        *(u8**)(arg0 + 0x58) = SgLightPool_Alloc(lbl_80412B20);
         f32 dir[3];
         Normalize3(dirSum, dir);
         u8* rec = *(u8**)(arg0 + 0x58);
@@ -1113,7 +1113,7 @@ s32   fn_80173400(void* a, s32 b);                                          // 0
 
 void  fn_8017514C(s32 a);                                                   // 0x8017514C
 
-void fn_80175C48(void);                                                   // 0x80175C48
+void Sg_ResetPipelineState(void);                                                   // 0x80175C48
 
 extern u8   lbl_804785B8[];         // 0x804785B8 (0x30-byte matrices)
 
@@ -1447,7 +1447,7 @@ void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
                 (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), sp, e);
             }
         }
-        fn_80175C48();
+        Sg_ResetPipelineState();
     }
 }
 }
@@ -1459,7 +1459,7 @@ void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
 extern "C" {
 void SgNode_UpdateWorldTransform(u8* p);                                          // 0x80171ABC
 
-void* fn_80183F64(u8* p);                                         // 0x80183F64
+void* SgDrawArrayPool_Alloc(u8* p);                                         // 0x80183F64
 
 extern u8  lbl_805F9210;       // 0x805F9210
 
@@ -1651,7 +1651,7 @@ void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
                     ok = cb(e, *(s32*)(e + 0x34));
                 }
                 if (ok != 0) {
-                    u32* slot = (u32*)fn_80183F64(lbl_80412B20);
+                    u32* slot = (u32*)SgDrawArrayPool_Alloc(lbl_80412B20);
                     if (slot != NULL) {
                         slot[0] = 0;
                         slot[1] = 0;
@@ -1934,7 +1934,7 @@ extern "C" {
 // 0x80175C48
 // Resets the GX pipeline to the full-screen default state: identity position matrix, texture and
 // line-draw flags, then sets the colour register to opaque white (clamped 0..255 per channel).
-void fn_80175C48(void) {
+void Sg_ResetPipelineState(void) {
     if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x11DA > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
@@ -2075,7 +2075,7 @@ extern "C" void fn_80183F60(void) {}
 
 // Hands out the next 28-byte entry of a pool of 4096, or null when it is full.
 // 0x80183FA0
-extern "C" u8* fn_80183FA0(u8* a3) {
+extern "C" u8* SgLightPool_Alloc(u8* a3) {
     s32 n = *(s32*)(a3 + 0x38);
     if (n >= 4096) return 0;
     *(s32*)(a3 + 0x38) = n + 1;
@@ -2243,7 +2243,7 @@ void fn_801719DC(u8* arg0) {
             if (fn_80173400(*(void**)(arg0 + 0x10), slot) != 0) {
                 fn_8017514C(slot);
                 fn_80170C28(arg0, *(void**)(arg0 + 0x10), slot);
-                fn_80175C48();
+                Sg_ResetPipelineState();
             }
         }
         if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {

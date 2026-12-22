@@ -969,7 +969,7 @@ extern const char gIdNameFormat[];
 
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 
-s32   fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t);         // 0x802097CC (vcall slot 0x54)
+s32   SoundVoice_UpdatePosition(u8* obj, f32* a, f32* b, f32* c, f32 t);         // 0x802097CC (vcall slot 0x54)
 
 s32   AXARTRemoveArticulator(u8* list, u8* item);                             // 0x80264A24 (unlink item from list)
 
@@ -2023,7 +2023,7 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
     sp8 = *(f32*)(arg0 + 0x38);
     sp10 = 0.5f;
     spC = 0.5f;
-    s32 r31 = fn_802097CC(arg0, &sp10, &spC, &sp8, *(f32*)(arg0 + 0x38));
+    s32 r31 = SoundVoice_UpdatePosition(arg0, &sp10, &spC, &sp8, *(f32*)(arg0 + 0x38));
     u8* slot = gVoiceSlots + *(s32*)(arg0 + 0x8) * 0x114;
     if (*(u8*)(slot + 0xFC) != 0) {
         f32 f30 = (f32)fn_8033F20C(10.0, (f64)(((f32)(*(s32*)(slot + 0x70) >> 16) / 10.0f) / 30.0f));
@@ -4487,7 +4487,7 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
 
 // 0x802097CC
 // Calls the object's override function pointer (+0x54) if set, else the default fn_802095B0.
-s32 fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t) {
+s32 SoundVoice_UpdatePosition(u8* obj, f32* a, f32* b, f32* c, f32 t) {
     typedef s32 (*Override)(u8*, f32*, f32*, f32*, f32);
     Override fn = *(Override*)(obj + 0x54);
     if (fn) return fn(obj, a, b, c, t);

@@ -653,21 +653,21 @@ extern u8     sRendThread[];            // 0x8040AEA8
 
 extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
 
-void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);  // 0x8015E7C8
+void RendQueue_PushType4(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);  // 0x8015E7C8
 }
 
 extern "C" {
 // 0x8015D578
-// Runs fn_8015E7C8 on the render thread state, then Rend_ResetFrameState(0).
+// Runs RendQueue_PushType4 on the render thread state, then Rend_ResetFrameState(0).
 void fn_8015D578(void) {
-    fn_8015E7C8(gRendThreadState, 0, 0, 0, 0 /* stale regs */);
+    RendQueue_PushType4(gRendThreadState, 0, 0, 0, 0 /* stale regs */);
     Rend_ResetFrameState(0);
 }
 
 // 0x8015E7C8
 // Pushes a type-4 record (value, value) into the 0x40-entry render request ring. Only r7
 // (value) is an input; r3..r6 are overwritten before use (same shape as RendQueue_PushType2).
-void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value) {
+void RendQueue_PushType4(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value) {
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     u8* ring = sRendThread + 0x2318;
     s32 idx = sRendQueueWrite;

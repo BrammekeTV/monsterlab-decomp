@@ -74,7 +74,7 @@ u8*    fn_80218B8C(void* lab, s32 a);                                // 0x80218B
 
 // GX / display list
 void   Rend_NextDisplayList(void);                                            // 0x8014DE68
-void   fn_8014E3EC(s32 n);                                           // 0x8014E3EC
+void   Rend_ReserveDLBytes(s32 n);                                           // 0x8014E3EC
 void   Fog_Disable(void);                                            // 0x801514F0
 void    Rend_DrawVertexArray(s32 a, s32 b, u8* quad);                          // 0x80151644
 void   fn_80154290(void);                                           // 0x80154290
@@ -279,7 +279,7 @@ void DrawFullscreenTexture(void* tex) {
         }
     }
     if (sRendDLBytesLeft < 0x60) {
-        fn_8014E3EC(0x60);
+        Rend_ReserveDLBytes(0x60);
     }
     s32 cap = sRendDLCapacity;
     s32 left = sRendDLBytesLeft;

@@ -194,7 +194,7 @@ s32   Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const ch
 
 void* fn_80150DD4(void);                                                // 0x80150DD4
 
-void fn_80151014(void);                                                 // 0x80151014
+void Rend_SubmitDLAndWaitIdle(void);                                                 // 0x80151014
 
 void fn_80151244(void);                                                 // 0x80151244
 
@@ -466,7 +466,7 @@ void TextureCopyJob_CopySlice(void* arg0, u8* arg1, s32 arg2) {
     s32 off = 0;
     (void)arg0;
 
-    fn_80151014();
+    Rend_SubmitDLAndWaitIdle();
     fn_80151244();
     while (i < gFrameBufferHeight) {
         u8* src = (u8*)fn_80150DD4();
