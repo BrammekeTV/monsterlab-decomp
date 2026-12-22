@@ -196,7 +196,7 @@ void  MysticBrew_UpdateObjects(u8* p, f32 dt);                                 /
 
 void  MysticBrew_SpawnPowerUp(u8* p);                                         // 0x800BC388
 
-void  fn_800BD3D4(u8* self, u8* other);                           // 0x800BD3D4
+void  MysticBrewGhost_LoadProjectile(u8* self, u8* other);                           // 0x800BD3D4
 
 void  MysticBrew_RandomPowerUpOffset(f32* out, u8* a);                               // 0x800BE148
 
@@ -222,17 +222,17 @@ void  fn_800BD440(u8* p);                                    // 0x800BD440
 
 void  fn_800BD468(u8* p);                                    // 0x800BD468
 
-u8*   fn_800BD644(u8* p);                                    // 0x800BD644
+u8*   MysticBrewGhost_GetCollisionSphere(u8* p);                                    // 0x800BD644
 
-void  fn_800BDFD8(u8* p);                                    // 0x800BDFD8
+void  MysticBrewPowerUp_OnCollected(u8* p);                                    // 0x800BDFD8
 
-u8*   fn_800BE0B8(u8* p);                                    // 0x800BE0B8
+u8*   MysticBrewPowerUp_GetCollisionSphere(u8* p);                                    // 0x800BE0B8
 
-u8*   fn_800BF2AC(u8* p);                                    // 0x800BF2AC
+u8*   MysticBrewProjectile_UpdateCollisionSphere(u8* p);                                    // 0x800BF2AC
 
 void  MysticBrewVortex_AddMeter(u8* target, f32 v);                        // 0x800BF710
 
-u8*   fn_800BF7F0(u8* p);                                    // 0x800BF7F0
+u8*   MysticBrewVortex_GetCollisionSphere(u8* p);                                    // 0x800BF7F0
 
 void  MysticBrewZones_SwitchActive(u8* p, s32 mode, f32 v);                   // 0x800C09D8
 
@@ -942,7 +942,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
         }
         if (best != NULL) {
             u8* idle = FindIdleSlot(arg0);
-            fn_800BD3D4(best, idle);
+            MysticBrewGhost_LoadProjectile(best, idle);
             *(f32*)(arg0 + 0x3b0) = 5.0f * lbl_80346ED0[Experiment_GetGrade(NULL)];
         }
     }
@@ -989,13 +989,13 @@ extern "C" {
 // single one at +0x238); on the first hit within this step applies its effect and returns 1.
 s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
     if (arg1 == NULL) return 0;
-    u8* self = fn_800BF2AC(arg1);
+    u8* self = MysticBrewProjectile_UpdateCollisionSphere(arg1);
     if (self == NULL) return 0;
     f32 t = 0.0f;
     if ((u32)(*(s32*)(arg1 + 0x290) - 4) <= 1u) {
         for (s32 i = 0; i < 0x12; i++) {
             u8* obj = *(u8**)(arg0 + 0x94 + i * 4);
-            u8* other = fn_800BD644(obj);
+            u8* other = MysticBrewGhost_GetCollisionSphere(obj);
             if (*(u8*)(obj + 0x298) != 0 && other != NULL) {
                 if (SweepTest(other, self, &t) && t <= 1.0f) {
                     obj = *(u8**)(arg0 + 0x94 + i * 4);
@@ -1008,7 +1008,7 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
         }
         for (s32 i = 0; i < 8; i++) {
             u8* obj = *(u8**)(arg0 + 0x130 + i * 4);
-            u8* other = fn_800BE0B8(obj);
+            u8* other = MysticBrewPowerUp_GetCollisionSphere(obj);
             if (*(u8*)(obj + 0x264) != 0 && other != NULL) {
                 if (SweepTest(other, self, &t) && t <= 1.0f) {
                     switch (*(s32*)(obj + 0x268)) {
@@ -1045,13 +1045,13 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
                         break;
                     }
                     }
-                    fn_800BDFD8(*(u8**)(arg0 + 0x130 + i * 4));
+                    MysticBrewPowerUp_OnCollected(*(u8**)(arg0 + 0x130 + i * 4));
                     return 1;
                 }
             }
         }
     }
-    u8* other = fn_800BF7F0(*(u8**)(arg0 + 0x238));
+    u8* other = MysticBrewVortex_GetCollisionSphere(*(u8**)(arg0 + 0x238));
     if (other != NULL) {
         if (SweepTest(other, self, &t) && t <= 1.0f) {
             MysticBrewVortex_AddMeter(*(u8**)(arg0 + 0x238), *(f32*)(arg1 + 0x288));
@@ -1846,7 +1846,7 @@ f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD
 
 void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
 
-s32    fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
+s32    SegmentTouchesTaperedCapsule(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
 
 void   Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
 
@@ -1854,7 +1854,7 @@ f32    fn_800C11F0(f32 x);                                        // 0x800C11F0
 
 f32    fn_800C121C(u8* a3, u8* a4);                               // 0x800C121C
 
-s32    fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1);  // 0x800C124C
+s32    MovingSpheresHitTime(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1);  // 0x800C124C
 }
 
 extern u8  lbl_805FE338[];
@@ -2502,7 +2502,7 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
                 p1 = *(u8**)(ent + 0x8);
                 p0 = *(u8**)(ent + 0x0);
                 // r7 (p0) is also still live in the original call, the callee only takes four pointers
-                flags[i] = (u8)fn_800C10D0(p0 + 0x14, p1 + 0x14, arg1 + 0x20, (u8*)&dir,
+                flags[i] = (u8)SegmentTouchesTaperedCapsule(p0 + 0x14, p1 + 0x14, arg1 + 0x20, (u8*)&dir,
                                            *(f32*)(p0 + 0x3C), *(f32*)(p1 + 0x3C),
                                            *(f32*)(arg1 + 0x3C));
                 ent += 8;
@@ -2566,7 +2566,7 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
                 u8* hitEnt = *(u8**)(arg0 + best * 8 + off);
                 sc4 = zero;
                 Vec3SetZero(&zeroVec);
-                fn_800C124C(arg1 + 0x20, hitEnt + 0x14, (u8*)&dir, (u8*)&zeroVec, &sc4,
+                MovingSpheresHitTime(arg1 + 0x20, hitEnt + 0x14, (u8*)&dir, (u8*)&zeroVec, &sc4,
                             *(f32*)(arg1 + 0x3C), *(f32*)(hitEnt + 0x3C));
                 ScalarSet(&sc5, sc4);
                 Vec3MulScalar(&scaledPt, &dir, &sc5);
@@ -2596,7 +2596,7 @@ void MysticBrewProjectile_UpdateMove(u8* item, u8* ctx, u8* flag, f32 dt);      
 
 s32 MysticBrewProjectile_IsOutOfRange(u8* item, f32* vec);                   // 0x800BF044
 
-void fn_800BF158(u8* item);                                  // 0x800BF158
+void MysticBrewProjectile_OnFinished(u8* item);                                  // 0x800BF158
 
 void MysticBrewZones_Update(u8* p, f32 dt);                                      // 0x800BFF64
 
@@ -2635,7 +2635,7 @@ void MysticBrew_UpdateObjects(u8* p, f32 dt) {
             MysticBrewProjectile_UpdateMove(e, p + 0x240, &flag, dt);
             if (flag == 0) {
                 if (MysticBrew_TestProjectileHit(p, e) != 0) {
-                    fn_800BF158(e);
+                    MysticBrewProjectile_OnFinished(e);
                 } else {
                     u8* src = *(u8**)(*(u8**)(p + 0x238) + 4);
                     f32 vec[3];
@@ -2643,7 +2643,7 @@ void MysticBrew_UpdateObjects(u8* p, f32 dt) {
                     vec[1] = *(f32*)(src + 0x4);
                     vec[2] = *(f32*)(src + 0x8);
                     if (MysticBrewProjectile_IsOutOfRange(e, (f32*)vec) != 0) {
-                        fn_800BF158(e);
+                        MysticBrewProjectile_OnFinished(e);
                     }
                 }
             }
@@ -2699,7 +2699,7 @@ extern "C" {
 f32    SegmentSegmentDistSq(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1);
 }
 
-extern "C" void fn_800BF180(u8* a3);  // 0x800BF180
+extern "C" void MysticBrewProjectile_SetLoaded(u8* a3);  // 0x800BF180
 
 // Shared walk used by 0x800BE0B8, 0x800BF2AC and 0x800BF7F0: self+0x8C -> node list head
 // (+0xC) -> node (+0x24) -> record. Returns the record, or NULL when a link is missing or
@@ -2716,12 +2716,12 @@ static u8* ResolveSlotRecord(u8* self) {
 
 extern "C" {
 // 0x800BD3D4
-// If arg1 is set, stores it at +0x29C, runs fn_800BF180 on it, zeroes the float at +0x268 and
+// If arg1 is set, stores it at +0x29C, runs MysticBrewProjectile_SetLoaded on it, zeroes the float at +0x268 and
 // sends the 0x367FA727 event.
-void fn_800BD3D4(u8* arg0, u8* arg1) {
+void MysticBrewGhost_LoadProjectile(u8* arg0, u8* arg1) {
     if (arg1 != NULL) {
         *(u8**)(arg0 + 0x29C) = arg1;
-        fn_800BF180(arg1);
+        MysticBrewProjectile_SetLoaded(arg1);
         *(f32*)(arg0 + 0x268) = lbl_805FE280;
         EventSend(gEventMgr, arg0, NULL, 0x367FA727U, 0, 0, 1, 0);
     }
@@ -2742,7 +2742,7 @@ extern "C" {
 // 0x800BD644
 // Walks the chain at +0x8C -> +0xC -> +0x24 (each node tagged 1 at +0x10 / +0x28) to a leaf
 // whose +0xC is 0; when the byte at +0x298 is set its two floats are reset. Returns the leaf or NULL.
-u8* fn_800BD644(u8* arg0) {
+u8* MysticBrewGhost_GetCollisionSphere(u8* arg0) {
     u8* temp = *(u8**)(arg0 + 0x8C);
     if (temp == NULL) {
         return NULL;
@@ -2770,7 +2770,7 @@ u8* fn_800BD644(u8* arg0) {
 }
 
 // 0x800BDFD8
-extern "C" void fn_800BDFD8(u8* a3) {
+extern "C" void MysticBrewPowerUp_OnCollected(u8* a3) {
     EventSend(gEventMgr, a3, (void*)0, 0xB47A4644, 0, 0, 1, 0);
 }
 
@@ -2778,7 +2778,7 @@ extern "C" {
 // 0x800BE0B8
 // Returns the slot record of self when it is not yet armed (+0xC == 0); clears its two
 // float fields when self's flag byte at +0x264 is set.
-u8* fn_800BE0B8(u8* p) {
+u8* MysticBrewPowerUp_GetCollisionSphere(u8* p) {
     u8* rec = ResolveSlotRecord(p);
     if (rec == NULL) return NULL;
     if (*(s32*)(rec + 0xC) != 0) return NULL;
@@ -2791,12 +2791,12 @@ u8* fn_800BE0B8(u8* p) {
 }
 
 // 0x800BF158
-extern "C" void fn_800BF158(u8* a3) {
+extern "C" void MysticBrewProjectile_OnFinished(u8* a3) {
     EventSend(gEventMgr, a3, (void*)0, 0xB47A4644, 0, 0, 1, 0);
 }
 
 // 0x800BF180
-extern "C" void fn_800BF180(u8* a3) {
+extern "C" void MysticBrewProjectile_SetLoaded(u8* a3) {
     *(s32*)(a3 + 0x290) = 2;
 }
 
@@ -2804,7 +2804,7 @@ extern "C" {
 // 0x800BF2AC
 // Shifts the slot record's current vector (+0x14..) into its previous slot (+0x20..) and
 // loads a new vector from self+0x4; clears the +0x18/+0x24 fields unless self+0x290 == 5.
-u8* fn_800BF2AC(u8* p) {
+u8* MysticBrewProjectile_UpdateCollisionSphere(u8* p) {
     u8* rec = ResolveSlotRecord(p);
     if (rec == NULL) return NULL;
     if (*(s32*)(rec + 0xC) != 0) return NULL;
@@ -2824,7 +2824,7 @@ u8* fn_800BF2AC(u8* p) {
 
 // 0x800BF7F0
 // Zeroes the slot record's +0x24 and +0x18 float fields and returns the record.
-u8* fn_800BF7F0(u8* p) {
+u8* MysticBrewVortex_GetCollisionSphere(u8* p) {
     u8* rec = ResolveSlotRecord(p);
     if (rec == NULL) return NULL;
     if (*(s32*)(rec + 0xC) != 0) return NULL;
@@ -2836,7 +2836,7 @@ u8* fn_800BF7F0(u8* p) {
 // 0x800C10D0
 // Ray/sphere style test between two points: true if the closest-approach squared distance is within
 // (farg2 + lerp(farg0, farg1, t))^2. arg2/arg3 are the caller's leftover r5/r6, forwarded to SegmentSegmentDistSq.
-s32 fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2) {
+s32 SegmentTouchesTaperedCapsule(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2) {
     f32 t1 = 0.0f;
     f32 t0 = 0.0f;
     f32 d[3];
@@ -2862,7 +2862,7 @@ extern "C" {
 // 0x800C124C
 // Ray vs sphere: points arg0/arg1 give the sphere offset, arg2/arg3 the ray direction, radius
 // farg0 + farg1. Writes the first hit parameter to *arg4; returns 1 on hit (or already inside), else 0.
-s32 fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1) {
+s32 MovingSpheresHitTime(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1) {
     f32 rad = farg1 + farg0;
     f32 cx = *(f32*)(arg1 + 0x0) - *(f32*)(arg0 + 0x0);
     f32 cy = *(f32*)(arg1 + 0x4) - *(f32*)(arg0 + 0x4);

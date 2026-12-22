@@ -9,7 +9,7 @@ extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
 
 // 0x800C8300
-extern "C" void fn_800C8300(u8* a3) {
+extern "C" void Stitching_Score_Reset(u8* a3) {
     f32 v = lbl_805FE47C;
     f32 w = *(f32*)lbl_805FE478;
     *(f32*)(a3 + 0x4) = v;

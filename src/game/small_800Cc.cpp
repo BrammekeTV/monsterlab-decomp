@@ -19,8 +19,8 @@ u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                       
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 void  Stitching_Tile_CollectGuides(u8* p);                                         // 0x800C954C
-void  fn_800C72B4(u8* item, u8* base);                            // 0x800C72B4
-void  fn_800C72C4(u8* item, u8* other);                           // 0x800C72C4
+void  Stitching_Item_AssignTile(u8* item, u8* base);                            // 0x800C72B4
+void  Stitching_Item_ReturnToPool(u8* item, u8* other);                           // 0x800C72C4
 void  Stitching_Reticle_Reset(u8* p);                                         // 0x800CC29C
 void  KPADSetPosParam(s32 a, f32 b, f32 c);                           // 0x8027D270
 }
@@ -52,27 +52,27 @@ void Stitching_Tile_Setup(u8* p, s32 a, s32 b) {
 }
 
 // 0x800C94B0
-// Adds item to the first free slot of the 50-entry table at +0x39C, then calls fn_800C72B4(item, p).
+// Adds item to the first free slot of the 50-entry table at +0x39C, then calls Stitching_Item_AssignTile(item, p).
 void Stitching_Tile_AddItem(u8* p, u8* item) {
     if (item == 0) return;
     void** slots = (void**)(p + 0x39c);
     for (s32 i = 0; i < 50; ++i) {
         if (slots[i] == 0) {
             slots[i] = item;
-            return fn_800C72B4(item, p);
+            return Stitching_Item_AssignTile(item, p);
         }
     }
 }
 
 // 0x800C9500
-// Removes item from the 50-entry table at +0x39C (clears its slot), then calls fn_800C72C4(item, item).
+// Removes item from the 50-entry table at +0x39C (clears its slot), then calls Stitching_Item_ReturnToPool(item, item).
 void Stitching_Tile_RemoveItem(u8* p, u8* item) {
     if (item == 0) return;
     void** slots = (void**)(p + 0x39c);
     for (s32 i = 0; i < 50; ++i) {
         if (slots[i] == item) {
             slots[i] = 0;
-            return fn_800C72C4(item, item);
+            return Stitching_Item_ReturnToPool(item, item);
         }
     }
 }

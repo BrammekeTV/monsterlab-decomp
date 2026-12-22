@@ -1257,17 +1257,17 @@ void ReactorFastener_SetLeakLevel(u8* arg0, s32 arg1);  // 0x800980F8
 
 f32 ReactorHeart_AddPressure(u8* obj, f32 v);  // 0x800999B4
 
-void fn_800B179C(u8* arg0);  // 0x800B179C
+void GrowJuiceHeart_AddRoundHit(u8* arg0);  // 0x800B179C
 
 void GrowJuiceTentacle_FindNodes(u8* self);  // 0x800ADA70
 }
 
-extern "C" s32 fn_800AEF38(u8* a3);  // 0x800AEF38
+extern "C" s32 GrowJuiceTentacle_ClearVisibleComponents(u8* a3);  // 0x800AEF38
 
 extern "C" {
 s32 GrowJuiceTentacle_AddVisibleComponent(u8* arg0, s32 arg1, s32 arg2, s32 arg3);  // 0x800AEF48
 
-s32 fn_800AEF98(u8* arg0, s32 arg1, s32 arg2);  // 0x800AEF98
+s32 GrowJuiceTentacle_AddVisibleEndComponent(u8* arg0, s32 arg1, s32 arg2);  // 0x800AEF98
 
 s32 GrowJuiceTentacle_SweepParts(u8* arg0, u8* arg1, f32* arg2);  // 0x800AEFEC
 
@@ -2916,7 +2916,7 @@ u8* BrazierBowl_Delete(u8* p, s32 del) {
 }
 
 // 0x8008CAA4
-extern "C" void fn_8008CAA4(u8* a3) {
+extern "C" void BrazierBowl_Init(u8* a3) {
     f32 t0 = lbl_805FDA08;
     *(s32*)(a3 + 0x264) = 0;
     *(f32*)(a3 + 0x268) = t0;
@@ -3137,7 +3137,7 @@ s32 BrazierSymbol_StartRising(u8* arg0, const f32* pos, s32 kind, f32 a, f32 b) 
 }
 
 // 0x8008D194
-s32 fn_8008D194(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
+s32 BrazierSymbol_StartOrbiting(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
     ScopedLock lock;
 
     if (arg1 == NULL) {
@@ -3156,7 +3156,7 @@ s32 fn_8008D194(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
 
 // 0x8008D234
 // Stores the two floats (f1 at +0x290, f2 at +0x298) and returns 1.
-extern "C" s32 fn_8008D234(u8* a3, f32 f1, f32 f2) {
+extern "C" s32 BrazierSymbol_SetOrbit(u8* a3, f32 f1, f32 f2) {
     *(f32*)(a3 + 0x298) = f2;
     *(f32*)(a3 + 0x290) = f1;
     return 1;
@@ -3185,7 +3185,7 @@ extern "C" void fn_8008D25C(u8* a3, u8* a4) {
 }
 
 // 0x8008D278
-extern "C" void fn_8008D278(u8* a3, u8* a4) {
+extern "C" void BrazierSymbol_SetFlickTarget(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x2C4) = *(f32*)(a4 + 0x0);
     *(f32*)(a3 + 0x2C8) = *(f32*)(a4 + 0x4);
     *(f32*)(a3 + 0x2CC) = *(f32*)(a4 + 0x8);
@@ -4786,7 +4786,7 @@ void fn_80098644(void) {
 // 0x8009875C
 // Computes the four floats of the target vector from the dispatch table and writes the offset result
 // (vector difference) into the sub-object at +0x5C..+0x68.
-void fn_8009875C(u8* arg0, u8* arg1) {
+void ReactorLeak_SetRingLightColor(u8* arg0, u8* arg1) {
     u8* t = fn_801DA788((*(GetPtrFn*)(*(u8**)arg0 + 0xC))(arg0), 0);
     u8* obj = *(u8**)(t + 0x10);
     u8* d = *(u8**)(obj + 0x70);
@@ -5018,7 +5018,7 @@ s32 GrowJuiceProjectile_PassedFarBoundary(void* a0) {
 
 // 0x800ABD80
 // Walks +0x8C -> (type 1) -> chain of sub-objects; returns the final object if its +0xC is 0.
-u8* fn_800ABD80(u8* arg0) {
+u8* GrowJuiceProjectile_GetCollisionSphere(u8* arg0) {
     u8* temp = *(u8**)(arg0 + 0x8C);
     if (temp == NULL) {
         return NULL;
@@ -5452,7 +5452,7 @@ void GrowJuiceLauncher_FireSeed(void* a0_) {
 // Stores the target at +0x274, transforms the local origin through the matrix of the object's
 // model (vtable +0x10 lookup) into a +/- position pair, raycasts from the target; on a hit (1) clears
 // bit 0 of the scene flags and returns 1, else 0.
-s32 fn_800AD130(u8* obj, u8* target) {
+s32 GrowJuiceLauncher_AttachToHeart(u8* obj, u8* target) {
     f32 in[3];
     f32 vec[6];
     *(u8**)(obj + 0x274) = target;
@@ -5498,7 +5498,7 @@ void GrowJuiceLauncher_Trigger(u8* arg0, u8* arg1) {
 }
 
 // 0x800AD340
-// Same sphere test as GrowJuiceSeed_TestRoundHit; on a hit (t <= 1) releases the object at +0x274 via fn_800B179C
+// Same sphere test as GrowJuiceSeed_TestRoundHit; on a hit (t <= 1) releases the object at +0x274 via GrowJuiceHeart_AddRoundHit
 // and returns the hit hash 0xDC2ED9B5, else -1.
 s32 GrowJuiceLauncher_TestRoundHit(u8* arg0, u8* arg1) {
     f32 t = 0.0f;
@@ -5506,7 +5506,7 @@ s32 GrowJuiceLauncher_TestRoundHit(u8* arg0, u8* arg1) {
     s32 hit = 0;
     if (SphereRayTime(arg1, tgt, &t) != 0 && t <= 1.0f) hit = 1;
     if (hit != 0) {
-        fn_800B179C(*(u8**)(arg0 + 0x274));
+        GrowJuiceHeart_AddRoundHit(*(u8**)(arg0 + 0x274));
         return (s32)0xDC2ED9B5u;
     }
     return -1;
@@ -5763,7 +5763,7 @@ void GrowJuiceTentacle_SetStageTimeoutImpl(u8* arg0, u32 arg1) {
 }
 
 // 0x800AE3A8
-extern "C" void fn_800AE3A8(f32 f1) {
+extern "C" void GrowJuiceTentacle_DecayBerserkValue(f32 f1) {
     gTentacleBerserkValue = gTentacleBerserkValue - f1;
 }
 
@@ -5961,7 +5961,7 @@ s32 GrowJuiceTentacle_TestRoundHit(u8* arg0, u8* sphere) {
 }
 
 // 0x800AEF38
-extern "C" s32 fn_800AEF38(u8* a3) {
+extern "C" s32 GrowJuiceTentacle_ClearVisibleComponents(u8* a3) {
     *(u32*)(a3 + 0xB4) = 0;
     return 1;
 }
@@ -5983,7 +5983,7 @@ s32 GrowJuiceTentacle_AddVisibleComponent(u8* arg0, s32 arg1, s32 arg2, s32 arg3
 
 // 0x800AEF98
 // Same as GrowJuiceTentacle_AddVisibleComponent but the middle value is always 0 and the last one is arg2.
-s32 fn_800AEF98(u8* arg0, s32 arg1, s32 arg2) {
+s32 GrowJuiceTentacle_AddVisibleEndComponent(u8* arg0, s32 arg1, s32 arg2) {
     s32 idx = *(s32*)(arg0 + 0xB4);
 
     if (idx >= 0xF) return 0;
@@ -6307,7 +6307,7 @@ s32 GrowJuiceWeapon_AddRound(u8* src, u8* dst) {
 
 // 0x800AFB64
 // Releases the pointer at +0x28C (GrowJuice_SendEventOnce on it and on this with hash 0x2AB014A3), copies it to +0x290, clears +0x28C.
-void fn_800AFB64(u8* arg0) {
+void GrowJuiceWeapon_FireChamberedRound(u8* arg0) {
     u8* temp = *(u8**)(arg0 + 0x28C);
     if (temp != NULL) {
         GrowJuice_SendEventOnce(temp, 0x2AB014A3u);
@@ -6358,7 +6358,7 @@ void GrowJuiceWeapon_AimAt(u8* arg0, u8* arg1) {
 }
 
 // 0x800B0104
-extern "C" u32 fn_800B0104(u8* a3) {
+extern "C" u32 GrowJuiceWeapon_HasChamberedRound(u8* a3) {
     return *(u32*)(a3 + 0x28C) != 0;
 }
 
@@ -6720,7 +6720,7 @@ s32 GrowJuiceWeaponBase_CountRounds(u8* p) {
 }
 
 // 0x800B1464
-extern "C" u32 fn_800B1464(u8* a3) {
+extern "C" u32 GrowJuiceWeaponBase_IsReloading(u8* a3) {
     // True when the word at +0x298 is 1.
     return *(s32*)(a3 + 0x298) == 1;
 }
@@ -6798,7 +6798,7 @@ void GrowJuiceHeart_AddTentacleHit(u8* arg0) {
 
 // 0x800B179C
 // Same as GrowJuiceHeart_AddTentacleHit with table lbl_80346BD0 and event hash 0xC8F251D4.
-void fn_800B179C(u8* arg0) {
+void GrowJuiceHeart_AddRoundHit(u8* arg0) {
     s32 idx = Experiment_GetGrade(arg0);
     f32 t = *(f32*)(arg0 + 0x268) + lbl_80346BD0[idx] / 100.0f;
     *(f32*)(arg0 + 0x268) = t;
@@ -9842,18 +9842,18 @@ static const char* TextOther(void) {
 }
 
 // 0x8008CAFC
-extern "C" void fn_8008CAFC(u8* a3, s32 a4) {
+extern "C" void BrazierBowl_OnSymbolsScored(u8* a3, s32 a4) {
     *(u32*)(a3 + 612) = a4;
     EventSend(gEventMgr, a3, (void*)0, 0xE3AB4F6A, 0, 0, 1, 0);
 }
 
 // 0x800AFBCC
-extern "C" s32 fn_800AFBCC(void) {
+extern "C" s32 GrowJuiceWeapon_PlayEmptySound(void) {
     return PlaySound(0x4486FB2F, 0, 0, 0, 0, 1);
 }
 
 // 0x800B154C
-extern "C" void fn_800B154C(u8* a3, s32 a4) {
+extern "C" void GrowJuiceHeart_Init(u8* a3, s32 a4) {
     f32 v = lbl_805FE0B4;
     *(s32*)(a3 + 0x264) = a4;
     *(f32*)(a3 + 0x268) = v;

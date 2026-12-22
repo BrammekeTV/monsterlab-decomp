@@ -34,7 +34,7 @@ extern "C" void fn_800DE534(u8* a3, s32 a4) {
 }
 
 // 0x800C72B4
-extern "C" void fn_800C72B4(u8* a3, s32 a4) {
+extern "C" void Stitching_Item_AssignTile(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x8) = a4;
     *(s32*)(a3 + 0x10) = 2;
 }
@@ -49,7 +49,7 @@ extern "C" s32 fn_800DE55C(u8* a3) {
 }
 
 // 0x800B66E0
-extern "C" u32 fn_800B66E0(s32 a3, s32 a4, s32 a5) {
+extern "C" u32 ArmWrestleArm_SetLightSlot(s32 a3, s32 a4, s32 a5) {
     u8* entry = (u8*)(uintptr_t)(u32)a3 + ((u32)a5 << 2);
     *(s32*)(entry + 0x2DC) = a4;
     return (u32)entry;

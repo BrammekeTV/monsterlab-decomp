@@ -28,7 +28,7 @@ void  GrowJuiceSeed_Init(u8* a, u8* b);                                // 0x800A
 
 void  GrowJuiceLauncher_Init(u8* obj, u32 h0, u32 h1, u32 h2, s32 idx);    // 0x800ACDE0
 
-s32   fn_800AD130(u8* a, u8* b);                                // 0x800AD130
+s32   GrowJuiceLauncher_AttachToHeart(u8* a, u8* b);                                // 0x800AD130
 
 void  GrowJuiceTentacle_Init(u8* a, u8* b);                                // 0x800AD9C4
 
@@ -40,7 +40,7 @@ void  GrowJuiceWeaponBase_Place(u8* obj, f32* pos);                           //
 
 s32   GrowJuiceWeaponBase_AddRound(u8* p, u8* value);                            // 0x800B0CB4
 
-void  fn_800B154C(u8* p, u8* value);                            // 0x800B154C
+void  GrowJuiceHeart_Init(u8* p, u8* value);                            // 0x800B154C
 
 void  fn_800B1F80(u8* p, u8* value);                            // 0x800B1F80
 }
@@ -172,7 +172,7 @@ void GrowJuice_ShowModeWidget(u8* arg0, u32 arg1);                      // 0x800
 
 void GrowJuice_RotateAim(u8* self, f32 dt, f32 v);                 // 0x800AA2D0
 
-u8* fn_800ABD80(u8* arg0);                                 // 0x800ABD80
+u8* GrowJuiceProjectile_GetCollisionSphere(u8* arg0);                                 // 0x800ABD80
 
 s32 GrowJuiceWeapon_CountFlyingRounds(u8* p);                                    // 0x800B0530
 
@@ -192,7 +192,7 @@ extern f32 lbl_805FDF58;       // 0x805FDF58
 
 void  GrowJuice_PickFreeSpawnEntry(u8* p);                                      // 0x800AA7A8
 
-void  fn_800AE3A8(f32 dt);                                     // 0x800AE3A8
+void  GrowJuiceTentacle_DecayBerserkValue(f32 dt);                                     // 0x800AE3A8
 
 void  GrowJuiceWeapon_AimAt(u8* arg0, u8* arg1);                         // 0x800AFF8C
 
@@ -220,17 +220,17 @@ u8*   Experiment_ApplyLevelCamera(void);                                        
 
 void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58
 
-void  fn_800AA68C(u8* out, u8* cam, u8* entry);                    // 0x800AA68C
+void  GrowJuice_GetAimPoint(u8* out, u8* cam, u8* entry);                    // 0x800AA68C
 
-void  fn_800AFB64(u8* p);                                          // 0x800AFB64
+void  GrowJuiceWeapon_FireChamberedRound(u8* p);                                          // 0x800AFB64
 
-s32   fn_800AFBCC(void);                                           // 0x800AFBCC (plays a sound, ignores args)
+s32   GrowJuiceWeapon_PlayEmptySound(void);                                           // 0x800AFBCC (plays a sound, ignores args)
 
-u32   fn_800B0104(u8* p);                                          // 0x800B0104
+u32   GrowJuiceWeapon_HasChamberedRound(u8* p);                                          // 0x800B0104
 
 void  GrowJuiceWeaponBase_StartReload(u8* p);                                          // 0x800B0CFC
 
-u32   fn_800B1464(u8* p);                                          // 0x800B1464
+u32   GrowJuiceWeaponBase_IsReloading(u8* p);                                          // 0x800B1464
 
 BOOL  PadButtonPressedEdge(s32 button);                                     // 0x80147554
 
@@ -258,7 +258,7 @@ s32  GrowJuiceTentacle_TestRoundHit(u8* a, u8* sphere);            // 0x800AEEA8
 
 s32  fn_800B2054(u8* p, u8* a);            // 0x800B2054
 
-s32  fn_800B1A20(u8* p, u8* sphere);            // 0x800B1A20
+s32  GrowJuiceHeart_TestRoundHit(u8* p, u8* sphere);            // 0x800B1A20
 
 s32  GrowJuiceLauncher_TestRoundHit(u8* p, u8* a);            // 0x800AD340
 
@@ -661,10 +661,10 @@ void GrowJuice_SetupZone(u8* p) {
         recOff += 0x40;
         ptrOff += 4;
     }
-    fn_800B154C(*(u8**)(p + 0x94), *(u8**)(p + 0x90));
+    GrowJuiceHeart_Init(*(u8**)(p + 0x94), *(u8**)(p + 0x90));
     fn_800B1F80(*(u8**)(p + 0x90), *(u8**)(p + 0x94));
     for (s32 k = 0; k < 6; k++) {
-        fn_800AD130(*(u8**)(p + 0x98 + k * 4), *(u8**)(p + 0x94));
+        GrowJuiceLauncher_AttachToHeart(*(u8**)(p + 0x98 + k * 4), *(u8**)(p + 0x94));
     }
     for (s32 k = 0; k < 5; k++) {
         GrowJuiceWeaponBase_AddRound(*(u8**)(p + 0xB4), *(u8**)(p + 0xB8 + k * 4));
@@ -881,7 +881,7 @@ void GrowJuice_UpdateGame(u8* arg0, f32 dt) {
     if (count > 0 && GrowJuiceWeapon_GetFlyingRounds(*(u8**)(arg0 + 0xB0), list, 5) != 0) {
         for (s32 i = 0; i < count; i++) {
             u8* item = (u8*)list[i];
-            u8* obj = fn_800ABD80(item);
+            u8* obj = GrowJuiceProjectile_GetCollisionSphere(item);
             u8* src = *(u8**)(item + 0x4);
             *(f32*)(obj + 0x14) = *(f32*)(src + 0x0);
             *(f32*)(obj + 0x18) = *(f32*)(src + 0x4);
@@ -1073,14 +1073,14 @@ void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
         *(f32*)(t + 0x88) = lbl_805FDF1C;
         *(f32*)(t + 0x8C) = lbl_805FDF1C;
         s32 pad = *(s32*)(gScriptCtx + 0x38);
-        if (fn_800B0104(*(u8**)(arg0 + 0xB0)) != 0) {
+        if (GrowJuiceWeapon_HasChamberedRound(*(u8**)(arg0 + 0xB0)) != 0) {
             f32 go = lbl_805FDF18;
-            if (fn_800B1464(*(u8**)(arg0 + 0xB4)) == 0) {
+            if (GrowJuiceWeaponBase_IsReloading(*(u8**)(arg0 + 0xB4)) == 0) {
                 if (PadButtonPressedEdge(pad * 16 + 0x1039) != 0 || PadButtonPressedEdge(pad * 16 + 0x108A) != 0) go = lbl_805FDF1C;
             }
-            if (go > lbl_805FDF18) fn_800AFB64(*(u8**)(arg0 + 0xB0));
+            if (go > lbl_805FDF18) GrowJuiceWeapon_FireChamberedRound(*(u8**)(arg0 + 0xB0));
         } else if (PadButtonPressedEdge(pad * 16 + 0x1039) != 0 || PadButtonPressedEdge(pad * 16 + 0x108A) != 0) {
-            fn_800AFBCC();   // the passed weapon pointer is ignored by the callee
+            GrowJuiceWeapon_PlayEmptySound();   // the passed weapon pointer is ignored by the callee
         }
         pad = *(s32*)(gScriptCtx + 0x38);
         f32 go = lbl_805FDF18;
@@ -1112,7 +1112,7 @@ void GrowJuice_UpdateObjects(u8* arg0, f32 dt) {
     for (s32 i = 0; i < 0xA; i++) {
         fn_801B7020(*(u8**)(arg0 + 0xB8 + i * 4));
     }
-    fn_800AE3A8(dt);
+    GrowJuiceTentacle_DecayBerserkValue(dt);
 
     f32 t = *(f32*)(arg0 + 0x154) - dt;
     *(f32*)(arg0 + 0x154) = t;
@@ -1197,7 +1197,7 @@ u32 GrowJuice_TestRoundHit(u8* arg0, u8* arg1) {
     if (ret != -1) {
         return (u32)ret;
     }
-    ret = fn_800B1A20(*(u8**)(arg0 + 0x94), arg1);
+    ret = GrowJuiceHeart_TestRoundHit(*(u8**)(arg0 + 0x94), arg1);
     if (ret != -1) {
         return (u32)ret;
     }
@@ -1574,7 +1574,7 @@ void GrowJuiceWeapon_UpdateRounds(u8* arg0, f32 dt) {
             pt[0] = *(f32*)(entry + 0x5C);
             pt[1] = *(f32*)(entry + 0x60);
             pt[2] = *(f32*)(entry + 0x64);
-            fn_800AA68C((u8*)out, cam, entry);
+            GrowJuice_GetAimPoint((u8*)out, cam, entry);
             GrowJuiceProjectile_Launch(*(u8**)(arg0 + 0x294), (u8*)pt, (u8*)out);
             *(void**)(arg0 + 0x294) = NULL;
         }
@@ -2451,7 +2451,7 @@ extern u8 lbl_80383A88[];
 extern "C" {
 // 0x800AA68C
 // Writes a 3-float output vector: either the interpolated point from fn_801C3624 or a stored default.
-void fn_800AA68C(u8* arg0, u8* arg1, u8* arg2) {
+void GrowJuice_GetAimPoint(u8* arg0, u8* arg1, u8* arg2) {
     u8 blk[0x40];  // stack frame at sp+0x18: name pointer, count, floats, scratch at +0x3C
     f32 sp8;
     f32 spC;
@@ -2463,7 +2463,7 @@ void fn_800AA68C(u8* arg0, u8* arg1, u8* arg2) {
     *(f32*)(arg0 + 0x0) = lbl_805FDF18;
     *(void**)(blk + 0x0) = lbl_80383A88;
     *(s32*)(blk + 0x4) = 0;
-    *(f32*)(blk + 0x3C) = *(f32*)(fn_800ABD80(*(u8**)(arg1 + 0xB8)) + 0x3C);
+    *(f32*)(blk + 0x3C) = *(f32*)(GrowJuiceProjectile_GetCollisionSphere(*(u8**)(arg1 + 0xB8)) + 0x3C);
     *(f32*)(blk + 0x14) = *(f32*)(arg1 + 0x6C4);
     *(f32*)(blk + 0x18) = *(f32*)(arg1 + 0x6C8);
     *(f32*)(blk + 0x1C) = *(f32*)(arg1 + 0x6CC);
@@ -2491,7 +2491,7 @@ void fn_800AA68C(u8* arg0, u8* arg1, u8* arg2) {
 // 0x800B1A20
 // Adds the table value for the current ray result (lbl_80346BD0 / lbl_805FE0B8) to the float at
 // +0x268, clamps it to [lbl_805FE0B0, lbl_805FE0BC], then runs the two follow-up calls.
-s32 fn_800B1A20(u8* arg0, u8* sphere) {
+s32 GrowJuiceHeart_TestRoundHit(u8* arg0, u8* sphere) {
     u8* t;
     f32 v;
 

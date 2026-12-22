@@ -4649,7 +4649,7 @@ static s32 LinkPair(u8* out, u8* a, u8* b, u8* def, u32 i, s32 offA, s32 offB) {
     return 1;
 }
 
-// Ring-buffer slot check used by fn_800C7C98: is `idx` inside the occupied span [S+8, S+0xC]
+// Ring-buffer slot check used by Stitching_Objects_FindNearestTile: is `idx` inside the occupied span [S+8, S+0xC]
 // (wrapping at the capacity S+0x10)?
 static BOOL RingIndexValid(u8* s, s32 idx) {
     s32 cap = *(s32*)(s + 0x10);

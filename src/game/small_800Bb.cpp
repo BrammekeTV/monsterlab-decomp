@@ -64,7 +64,7 @@ void ArmWrestle_UpdateHints(u8* p, f32 delta) {
 // 0x800B665C
 // Sets the current value at +0x2B8 to v, shifting the old one into +0x2BC. When v differs from the
 // previous value at +0x2BC, sends event 0x6A07F7F3 to the event manager.
-void fn_800B665C(u8* p, s32 v) {
+void ArmWrestleArm_SetAlignedLightKind(u8* p, s32 v) {
     if (*(s32*)(p + 0x2bc) != v) {
         EventSend(gEventMgr, p, (void*)0, 0x6A07F7F3u, 0, 0, 1, 0);
     }
@@ -235,7 +235,7 @@ void ArmWrestleLightBase_ReleaseLights(u8* p) {
 // 0x800B991C
 // Stores flag at +0x2A8. Sets the fourth float (+0x44) of the sub-block at +0x90 to lbl_805FE20C when flag is
 // non-zero, else lbl_805FE208.
-void fn_800B991C(u8* p, u8 flag) {
+void ArmWrestleLightBase_SetEnabled(u8* p, u8 flag) {
     *(u8*)(p + 0x2a8) = flag;
     u8* sub = *(u8**)(p + 0x90);
     *(f32*)(sub + 0x44) = (flag != 0) ? lbl_805FE20C : lbl_805FE208;

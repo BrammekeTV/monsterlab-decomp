@@ -85,7 +85,7 @@ s32    fn_801AD47C(u8* a, u8* b, u8* c, u8* out, s32 flag, f32 margin);     // 0
 
 s32    BoxBoxPenetration(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin);   // 0x801AD6AC
 
-s32    fn_801ADB44(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32 farg1);   // 0x801ADB44
+s32    SphereSphere_GetContact(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32 farg1);   // 0x801ADB44
 
 s32    fn_801AE544(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1);     // 0x801AE544
 
@@ -93,7 +93,7 @@ s32    SegmentVsAabb(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin);
 
 s32    SegmentVsObb(u8* a, u8* b, u8* c, u8* h, u8* m, u8* out, f32 margin); // 0x801AEE84
 
-s32    fn_801AF770(u8* c, u8* a, u8* b, u8* out, f32 r0, f32 r1); // 0x801AF770 (r7 is overwritten inside)
+s32    SweepSphereVsSphere(u8* c, u8* a, u8* b, u8* out, f32 r0, f32 r1); // 0x801AF770 (r7 is overwritten inside)
 
 void Quat_GetMatrixAxis(f32* out, u8* quat);
 
@@ -252,7 +252,7 @@ s32 CollisionPrimitive_Sphere_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s3
         return BoxBoxPenetration(arg2 + 0x14, (u8*)&sp20, arg2 + 0x3C, arg0 + 0x14, var_r30, arg4, *(f32*)(arg0 + 0x3C));
     case 0:
         a = (arg6 != 0) ? arg3 : arg1;
-        return fn_801ADB44(arg2 + 0x14, arg0 + 0x14, a, arg4, arg5, *(f32*)(arg2 + 0x3C), *(f32*)(arg0 + 0x3C));
+        return SphereSphere_GetContact(arg2 + 0x14, arg0 + 0x14, a, arg4, arg5, *(f32*)(arg2 + 0x3C), *(f32*)(arg0 + 0x3C));
     case 5:
         fn_80052638();
         fn_80052638();
@@ -381,9 +381,9 @@ s32 CollisionPrimitive_Sphere_CollideSwept(u8* a, u8* alt, u8* b, u8* out, s32 f
             Vec3Assign(&cA14, (Vec3*)(a + 0x14));
             Vec3Assign(&cA20, (Vec3*)(a + 0x20));
             Vec3Assign(&cB14, (Vec3*)(b + 0x14));
-            return fn_801AF770((u8*)&cB14, (u8*)&cA20, (u8*)&cA14, out, *(f32*)(b + 0x3C), *(f32*)(a + 0x3C));
+            return SweepSphereVsSphere((u8*)&cB14, (u8*)&cA20, (u8*)&cA14, out, *(f32*)(b + 0x3C), *(f32*)(a + 0x3C));
         }
-        return fn_801ADB44(b + 0x14, a + 0x14, (e != 0) ? out : alt, flag, d, *(f32*)(b + 0x3C), *(f32*)(a + 0x3C));
+        return SphereSphere_GetContact(b + 0x14, a + 0x14, (e != 0) ? out : alt, flag, d, *(f32*)(b + 0x3C), *(f32*)(a + 0x3C));
     }
     case 3:
         return fn_801AE544(a + 0x14, b + 0x14, b + 0x40, *(f32*)(a + 0x3C), *(f32*)(b + 0x3C));
@@ -1415,7 +1415,7 @@ void* fn_801DA798(void* p);                                         // 0x801DA79
 
 u8*  fn_801ACF80(u8* obj, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);                                          // 0x801ACF80 (vtable thunk, slot 0x10; returns a pointer)
 
-void fn_801ACF90(u8* arg0, u8* arg1);                               // 0x801ACF90
+void Mtx_ScaleDiagonal(u8* arg0, u8* arg1);                               // 0x801ACF90
 
 extern f32 lbl_805FFC78;   // 0x805FFC78 (float constant)
 
@@ -1763,7 +1763,7 @@ void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0,
                 fn_800526D0(m180);
                 Mtx43SetIdentity(mF0);
                 Mtx34Copy(m180, mF0);
-                fn_801ACF90(m180, *(u8**)(arg0 + 0x10) + 8);
+                Mtx_ScaleDiagonal(m180, *(u8**)(arg0 + 0x10) + 8);
                 QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m1B0);
                 fn_800554DC(mC0, m180, m1B0);
                 Mtx34Copy(arg2, mC0);
@@ -1784,7 +1784,7 @@ void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0,
         fn_800526D0(m120);
         Mtx43SetIdentity(m60);
         Mtx34Copy(m120, m60);
-        fn_801ACF90(m120, *(u8**)(arg0 + 0x10) + 8);
+        Mtx_ScaleDiagonal(m120, *(u8**)(arg0 + 0x10) + 8);
         QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m150);
         fn_800554DC(m30, m120, m150);
         Mtx34Copy(arg2, m30);
@@ -2453,7 +2453,7 @@ u8* fn_801ACF80(u8* obj, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7)
 
 // 0x801ACF90
 // Component-wise scale of the three floats at +0x0, +0x10, +0x20 by arg1[0], arg1[1], arg1[2].
-void fn_801ACF90(u8* arg0, u8* arg1) {
+void Mtx_ScaleDiagonal(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) * *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x10) = *(f32*)(arg0 + 0x10) * *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x20) * *(f32*)(arg1 + 0x8);
@@ -2532,7 +2532,7 @@ s32 fn_801AD47C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, f32 farg0) {
 // from b and out+0xC the unit direction; with an axis arg4 the direction is the component of
 // a->b perpendicular to it and the point is placed from b along that direction.
 // (sqrt is frsqrte + two Newton steps in the original; sqrtf matches to float precision.)
-s32 fn_801ADB44(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32 farg1) {
+s32 SphereSphere_GetContact(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32 farg1) {
     f32 R = farg0 + farg1;
     f32 d[3];
     f32 n[3];
@@ -2666,7 +2666,7 @@ s32 fn_801AE544(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
 // Sweeps a sphere (radius farg0 + farg1) from arg1 toward arg2 against arg0; on a hit writes the
 // contact point (arg3+0), the unit normal (arg3+0xC) and the fraction (arg3+0x18). Returns 0 when
 // both candidate fractions lie outside [0,1].
-s32 fn_801AF770(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1) {
+s32 SweepSphereVsSphere(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1) {
     f32 dist[2];    // sp10
     s32 count;      // sp8
     f32 pos[6];     // sp58 (two candidate contact points)

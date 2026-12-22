@@ -16,7 +16,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);           // 0x802
 s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 void  AttachedEffects_Start(u8* p, u32 a, u32 b);                                 // 0x801EC8C4
 s32   GrowJuice_SweepSphereVsGroups(u8* p, u8* a, f32* out);                                 // 0x800B20A4
-void  fn_800B179C(s32 a);                                               // 0x800B179C
+void  GrowJuiceHeart_AddRoundHit(s32 a);                                               // 0x800B179C
 void  ArmWrestle_Shutdown(u8* p);                                               // 0x800B3180
 void  ArmWrestle_Init(u8* p);                                               // 0x800B2740
 }
@@ -149,10 +149,10 @@ u8* Entity_GrowJuiceHeartVine_Delete(u8* p, s32 del) {
 }
 
 // 0x800B2054
-// Returns the hash 0xDC2ED9B5 when GrowJuice_SweepSphereVsGroups succeeds (after releasing +0x264 via fn_800B179C), else -1.
+// Returns the hash 0xDC2ED9B5 when GrowJuice_SweepSphereVsGroups succeeds (after releasing +0x264 via GrowJuiceHeart_AddRoundHit), else -1.
 s32 fn_800B2054(u8* p, u8* a) {
     if (GrowJuice_SweepSphereVsGroups(p, a, NULL) != 0) {
-        fn_800B179C(*(s32*)(p + 0x264));
+        GrowJuiceHeart_AddRoundHit(*(s32*)(p + 0x264));
         return (s32)0xDC2ED9B5u;
     }
     return -1;
@@ -220,7 +220,7 @@ s32 ArmWrestleArm_IsGauge1Full(u8* p) {
 
 // 0x800B7428
 // Stores value at +0x2F8, +0x2FC or +0x300 for index 0, 1 or 2. Other indices do nothing.
-void fn_800B7428(u8* p, s32 idx, s32 value) {
+void ArmWrestleArm_SetLightIndex(u8* p, s32 idx, s32 value) {
     if (idx == 0) {
         *(s32*)(p + 0x2f8) = value;
     } else if (idx == 1) {
