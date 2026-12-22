@@ -35,9 +35,9 @@ extern "C" s32 LevelVars_GetBit(u8*, u32);
 
 extern "C" u8* fn_801DFF3C(u8*, u32, s32);
 
-extern "C" s32 fn_801DFF54(u8*, u32);
+extern "C" s32 LevelVars_GetInt(u8*, u32);
 
-extern "C" f32 fn_801DFF9C(u8*, u32);
+extern "C" f32 LevelVars_GetFloat(u8*, u32);
 
 extern "C" void LevelVars_AddToFloat(u8*, u32, f32);
 
@@ -70,7 +70,7 @@ void FSM_SetInt(ScriptCtx* a3, u32 a4, s32 a5) {  // lint:ok callers ignore the 
 // 0x80106EA4
 s32 FSM_GetInt(ScriptCtx* a3, u32 a4) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF54(t != 0 ? t : gDefaultFsmTable, (s32)a4);
+    return LevelVars_GetInt(t != 0 ? t : gDefaultFsmTable, (s32)a4);
 }
 
 extern "C" {
@@ -86,7 +86,7 @@ void FSM_SetFloat(ScriptCtx* a0, u32 a1, f32 a2) {
 // 0x80106EEC
 f32 FSM_GetFloat(ScriptCtx* a3, u32 a4) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF9C(t != 0 ? t : gDefaultFsmTable, a4);
+    return LevelVars_GetFloat(t != 0 ? t : gDefaultFsmTable, a4);
 }
 
 extern "C" {

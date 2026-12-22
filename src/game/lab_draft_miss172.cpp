@@ -46,7 +46,7 @@ void Entity_CompositeCharacter_Construct(u8* p, s32 type, u8* rec, s32 reset);  
 u8* Entity_CompositeCharacterPart_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x8004E684
 u8* ExperimentMachine_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x80052530
 void fn_8005263C(f32* q);                                             // 0x8005263C
-u8* View_800526D4(u8* a3);                                              // 0x800526D4
+u8* Mtx43_GetTranslation(u8* a3);                                              // 0x800526D4
 u8* fn_800526DC(u8* a3);                                             // 0x800526DC
 void QuatSetIdentity(u8* a3);                                              // 0x80053208
 u32 fn_800533A4(u8* a3);                                              // 0x800533A4
@@ -104,7 +104,7 @@ s32 BrainChunk_CollideWithChunk(u8* obj, s32 arg);                              
 void BrainTargetGetMouthPos(f32* out, u8* ctx);                                  // 0x80084D3C
 void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x801088C0
 u8* SharedTexture_FindOrRegister(char* name, s32 flags);                               // 0x801094F4
-void fn_80142ED0(u8* base, s32 size);                                 // 0x80142ED0
+void FlushDataCache(u8* base, s32 size);                                 // 0x80142ED0
 void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
 void Rend_NextDisplayList(void);                                               // 0x8014DE68
 void Rend_80154398(void);                                               // 0x80154398
@@ -134,7 +134,7 @@ extern u8 gTexAddressTable[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
 extern u32 gTexFormatTable[];                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48
-extern u8 lbl_80400FF0[];                    // 0x80400FF0
+extern u8 gRendMatrices[];                    // 0x80400FF0
 extern "C" u8 sRendDLs[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
 extern u8 gParticleEffectMgr[];                    // 0x8047C760
 extern u8 gNetPlayerData[];                    // 0x80556E80
@@ -318,7 +318,7 @@ void IngredientsBook_BuildIconTextures(u8* arg0) {
 }
 // Display list i of the ring (0x94 bytes each) and its submission record (0x14 bytes each).
 static RendDL* DlAt(s32 i) { return (RendDL*)(sRendDLs + i * 0x94); }
-static RendDLRecord* DlRecAt(s32 i) { return (RendDLRecord*)(lbl_80400FF0 + 0xAEC + i * 0x14); }
+static RendDLRecord* DlRecAt(s32 i) { return (RendDLRecord*)(gRendMatrices + 0xAEC + i * 0x14); }
 
 
 // Bits per pixel of a GX texture format (0 for formats without a plain size).

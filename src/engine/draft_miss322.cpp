@@ -48,19 +48,19 @@ void  fn_8016F6F0(u8* out, u8* v);                                // 0x8016F6F0 
 void   fn_8016F718(u8* out, u8* v);                                // 0x8016F718 (dot product with itself)
 void  ParticleEmitter_EmitRibbonSegment(u8* a, u8* p0, u8* p1, u8* color, f32 t);       // 0x801C4F30
 void  ParticleEffectMgr_DetachItem(u8* mgr, u8* obj);                              // 0x801C85E0
-void  fn_801C908C(u8* track, u8* dst, f32 t);                     // 0x801C908C
-void  fn_801C9148(u8* track, u8* dst, f32 t);                     // 0x801C9148
+void  ParticleCurve_GetSecondRate4(u8* track, u8* dst, f32 t);                     // 0x801C908C
+void  ParticleCurve_GetSecondRate(u8* track, u8* dst, f32 t);                     // 0x801C9148
 void  Particle_Step(u8* obj, f32 dt);                               // 0x801C9C0C
 s32   fn_801CBCF8(u8* p, s32 bit);                                // 0x801CBCF8
 u8*   fn_801CBD28(u8* e);                                         // 0x801CBD28 (leaf: e + 0x10)
 s32   fn_801CBD38(u8* proto);                                     // 0x801CBD38 (leaf: word at +0x1D4)
-u8*   fn_801CC8A4(u8* e);                                         // 0x801CC8A4 (leaf: node list of an emitter)
-u8*   fn_801CC8AC(u8* list);                                      // 0x801CC8AC (leaf: first node, or NULL)
-s32   fn_801CC8C8(u8* node, s32 bit);                             // 0x801CC8C8 (node flag bit test, flags at +0x98)
+u8*   ParticleEmitter_GetParticleList(u8* e);                                         // 0x801CC8A4 (leaf: node list of an emitter)
+u8*   ParticleList_GetFirst(u8* list);                                      // 0x801CC8AC (leaf: first node, or NULL)
+s32   GetNodeFlagBit(u8* node, s32 bit);                             // 0x801CC8C8 (node flag bit test, flags at +0x98)
 u8*   fn_801CC8E0(u8* node);                                      // 0x801CC8E0 (identity: node position)
 u8*   fn_801CC8E4(u8* node);                                      // 0x801CC8E4 (leaf: node + 0x10, color)
 u8*   fn_801CC8EC(u8* node);                                      // 0x801CC8EC (leaf: node + 0x20, size)
-s32   fn_801CC8F4(u8* obj, s32 bit);                              // 0x801CC8F4 (flag bit test, flags at +0x1A8)
+s32   GetObjFlagBit(u8* obj, s32 bit);                              // 0x801CC8F4 (flag bit test, flags at +0x1A8)
 u8*   fn_801CC90C(u8* list, u8* node);                            // 0x801CC90C (leaf: next node, or NULL)
 void  EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                           // 0x801D0B48 (kill particle)
 void  fn_801CE2BC(u8* a, f32 v);                                  // 0x801CE2BC
@@ -135,12 +135,12 @@ extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio state block)
 extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
 extern u8   gSoundTable[];         // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 extern f32  gMasterVolume;           // 0x805F98C4
-extern f32  lbl_805F98C8;           // 0x805F98C8
+extern f32  gSfxVolumeScale;           // 0x805F98C8
 extern f32  lbl_805F98D0;           // 0x805F98D0
 extern f32  lbl_805F98D4;           // 0x805F98D4
 extern f32  lbl_805F98D8;           // 0x805F98D8
 extern f32  lbl_805F98DC;           // 0x805F98DC
-extern s32  lbl_805FB6B8;           // 0x805FB6B8
+extern s32  gInvalidEntityHandle;           // 0x805FB6B8
 extern s32  lbl_805FBA8C;           // 0x805FBA8C
 extern void* lbl_805FBA90;          // 0x805FBA90
 extern void* lbl_805FBA94;          // 0x805FBA94 (id from gSirLoader)
@@ -255,7 +255,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
             gAudioBusy = savedBusy;
             return -1;
         }
-        scale = lbl_805F98C8;
+        scale = gSfxVolumeScale;
     } else if (kind >= 8) {
         gAudioBusy = savedBusy;
         return -1;
@@ -278,7 +278,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
             *(s32*)(slot + 0xC) = 0;
             *(s32*)(slot + 0x10) = 0;
             *(s32*)(slot + 0x14) = -1;
-            *(s32*)(slot + 0x44) = lbl_805FB6B8;
+            *(s32*)(slot + 0x44) = gInvalidEntityHandle;
             *(s32*)(slot + 0x4C) = 0;
             *(s32*)(slot + 0x50) = 0;
             *(s32*)(slot + 0x30) = 0;
@@ -314,7 +314,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     } else {
         *(s32*)(slot + 0x10) = mode;
         if (mode == 3) {
-            sp8 = lbl_805FB6B8;
+            sp8 = gInvalidEntityHandle;
             EntityHandle_Pack((u8*)&sp8, *(u8**)(desc + 0x8));
             *(s32*)(slot + 0x44) = sp8;
             *(s32*)(slot + 0x48) = fn_801B62C8(*(u8**)(desc + 0x8));
@@ -447,21 +447,21 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
     if (fn_801CE2CC(*(u8**)(obj + 0x5C)) > 0.0f && fn_801CE2C4(obj) < 0.0f) {
         fn_801CE2D4(obj, 1);
     }
-    if (fn_801CE2FC(obj) != 0 && fn_801CC8AC(fn_801CC8A4(obj)) == NULL) {
+    if (fn_801CE2FC(obj) != 0 && ParticleList_GetFirst(ParticleEmitter_GetParticleList(obj)) == NULL) {
         ParticleEffectMgr_DetachItem(mgr, obj);
         return;
     }
     fn_801CE308(obj, fn_801CE310(obj) - dt);
-    if (fn_801CE2FC(obj) == 0 && (fn_801CBCF8(obj, 0) != 0 || fn_801CC8F4(*(u8**)(obj + 0x5C), 7) != 0)) {
+    if (fn_801CE2FC(obj) == 0 && (fn_801CBCF8(obj, 0) != 0 || GetObjFlagBit(*(u8**)(obj + 0x5C), 7) != 0)) {
         Particle_Step(obj, dt);
     }
     ScalarSet(&dtScalar, dt);
-    node = fn_801CC8AC(fn_801CC8A4(obj));
+    node = ParticleList_GetFirst(ParticleEmitter_GetParticleList(obj));
     while (node != NULL) {
         // Drop particles whose life ran out (only when the emitter has a life limit).
         if (ParticleDef_GetLifetime(fn_80067844(obj)) > 0.0f) {
             while (node != NULL && Particle_GetLifetime(node) < 0.0f) {
-                u8* next = fn_801CC90C(fn_801CC8A4(obj), node);
+                u8* next = fn_801CC90C(ParticleEmitter_GetParticleList(obj), node);
                 EffectOwner_ReleaseList(obj, node, mgr);
                 node = next;
             }
@@ -470,7 +470,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
 
         // Particle attached to child objects: move their color slot to the particle position.
         if (fn_801CE328(node) != NULL) {
-            if (fn_801CC8F4(*(u8**)(obj + 0x5C), 0) != 0) {
+            if (GetObjFlagBit(*(u8**)(obj + 0x5C), 0) != 0) {
                 f32 sp240[4];
                 u8* p = fn_801CC8E0(node);
                 Vec4Sum((u8*)sp240, fn_801CBD28(obj), p);
@@ -486,7 +486,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
             f32 sp298[4];
             fn_801467D4();
             fn_801467D4();
-            if (fn_801CC8F4(*(u8**)(obj + 0x5C), 0) != 0) {
+            if (GetObjFlagBit(*(u8**)(obj + 0x5C), 0) != 0) {
                 f32 sp230[4], sp220[4], sp210[4];
                 u8* p = fn_801CC8E0(node);
                 Vec4Sum((u8*)sp230, fn_801CBD28(obj), p);
@@ -507,37 +507,37 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
 
         // Keyframe tweening: when the particle's life crosses the next key time of the color (bit 0),
         // size (bit 1) and spin (bit 2) tracks, step the track forward.
-        if (fn_801CC8C8(node, 0) == 0) {
+        if (GetNodeFlagBit(node, 0) == 0) {
             f32 t = (1.0f - fn_801CE398(ParticleDef_GetColorCurve(*(u8**)(obj + 0x5C)))) * Particle_GetLifeLeft(node);
             if (Particle_GetLifetime(node) < t) {
                 fn_801CE3B0(node, 0);
                 f32 life = Particle_GetLifeLeft(node);
                 u8* dst = Particle_GetColor(node);
-                fn_801C908C(ParticleDef_GetColorCurve(*(u8**)(obj + 0x5C)), dst, life);
+                ParticleCurve_GetSecondRate4(ParticleDef_GetColorCurve(*(u8**)(obj + 0x5C)), dst, life);
                 Vec4MulComponents(Particle_GetColor(node), *(u8**)(obj + 0x70) + 4);
             }
         }
-        if (fn_801CC8C8(node, 1) == 0) {
+        if (GetNodeFlagBit(node, 1) == 0) {
             f32 t = (1.0f - fn_801CE398(ParticleDef_GetSizeCurve(*(u8**)(obj + 0x5C)))) * Particle_GetLifeLeft(node);
             if (Particle_GetLifetime(node) < t) {
                 f32 sp6C, sp50;
                 fn_801CE3B0(node, 1);
                 f32 life = Particle_GetLifeLeft(node);
                 u8* dst = Particle_GetSize(node);
-                fn_801C908C(ParticleDef_GetSizeCurve(*(u8**)(obj + 0x5C)), dst, life);
+                ParticleCurve_GetSecondRate4(ParticleDef_GetSizeCurve(*(u8**)(obj + 0x5C)), dst, life);
                 fn_8016F6F0((u8*)&sp6C, Particle_GetSize(node));
                 ScalarSet(&sp50, Emitter_GetScale(obj));
                 Vec3ScaleBy((Vec3*)Particle_GetSize(node), &sp50);
                 fn_8016EB60(Particle_GetSize(node), (u8*)&sp6C);
             }
         }
-        if (fn_801CC8C8(node, 2) == 0) {
+        if (GetNodeFlagBit(node, 2) == 0) {
             f32 t = (1.0f - fn_801CE478(fn_801CE480(*(u8**)(obj + 0x5C)))) * Particle_GetLifeLeft(node);
             if (Particle_GetLifetime(node) < t) {
                 f32 sp68;
                 fn_801CE3B0(node, 2);
                 f32 life = Particle_GetLifeLeft(node);
-                fn_801C9148(fn_801CE480(*(u8**)(obj + 0x5C)), (u8*)&sp68, life);
+                ParticleCurve_GetSecondRate(fn_801CE480(*(u8**)(obj + 0x5C)), (u8*)&sp68, life);
                 fn_801CE488(node, (u8*)&sp68);
             }
         }
@@ -591,7 +591,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
                 ScalarNegate((u8*)&sp34, (u8*)&sp64);
                 ScalarCopy((u8*)&sp64, (u8*)&sp34);
             }
-            if (fn_801CC8F4(fn_80067844(obj), 0) != 0) {
+            if (GetObjFlagBit(fn_80067844(obj), 0) != 0) {
                 Vec3 sp1A4;
                 fn_80082F20((u8*)&sp1A4, fn_801CC8E0(node));
                 Vec3Copy(&sp28C, &sp1A4);
@@ -603,7 +603,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
                 fn_80082F20((u8*)&sp198, (u8*)sp188);
                 Vec3Copy(&sp28C, &sp198);
             }
-            if (fn_801CC8F4(*(u8**)(obj + 0x5C), 3) != 0) {
+            if (GetObjFlagBit(*(u8**)(obj + 0x5C), 3) != 0) {
                 Vec3 sp170, sp17C;
                 fn_80082F20((u8*)&sp170, obj + 0x30);
                 Vec3Cross(&sp17C, &sp170, &sp28C);
@@ -670,7 +670,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
             Vec3 sp250;
             f32 sp54, sp14;
             fn_80052638();
-            if (fn_801CC8F4(*(u8**)(obj + 0x5C), 0) != 0) {
+            if (GetObjFlagBit(*(u8**)(obj + 0x5C), 0) != 0) {
                 Vec3 sp9C;
                 fn_80082F20((u8*)&sp9C, node);
                 Vec3Copy(&sp250, &sp9C);
@@ -685,7 +685,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
             ScalarMax(&sp14, &zero74, &sp54);
             ScalarCopy((u8*)&zero74, (u8*)&sp14);
         }
-        node = fn_801CC90C(fn_801CC8A4(obj), node);
+        node = fn_801CC90C(ParticleEmitter_GetParticleList(obj), node);
         *(s32*)(mgr + 0x8) = *(s32*)(mgr + 0x8) + 1;
     }
     {

@@ -411,7 +411,7 @@ Every machine in the file has its own definition, but the format allows sharing 
 |---|---|---|
 | machine | 0x70 | definition, `s32` current / previous / pending state (-1), owner, six words (event arguments, flags at `+0x28`), ten floats (timer at `+0x4C`), value table at `+0x54` |
 | value table | 4 + 4n | `u32 count, u32 value[count]`: what an action word of type 3 is looked up in (`HudEvalTrigger`) |
-| definition | 0x80 | states and count, node pointers and count (`+0x10`, `+0x1C`), shared events and count (`+0x20`, `+0x2C`), key (`+0x30`, what `fn_8001B044` searches the HUD for), the start node at `+0x34` with its transition at `+0x40`, a byte at `+0x44` |
+| definition | 0x80 | states and count, node pointers and count (`+0x10`, `+0x1C`), shared events and count (`+0x20`, `+0x2C`), key (`+0x30`, what `Hud_FindConversation` searches the HUD for), the start node at `+0x34` with its transition at `+0x40`, a byte at `+0x44` |
 | state | 0x30 | vtable slot, key, type (1), three action words (enter, update, exit), `f32` time-out, flags, events and count |
 | event | 0xC | `u32 id, u32 condition, transition*`; a definition's shared event is `u32 id, transition*, u32 condition` |
 | node | 0x30 | vtable slot, key, type, then by type (below) |
@@ -455,8 +455,8 @@ Only fields with a reader in the code are converted.
 | font object, kind 1 (0x128 bytes, right behind the font) | vtable slot, kind, font data pointer (`+0x08`), page texture pointers from `+0x24`, page count at `+0x124` | - |
 | font data (the four blobs the kind 1 objects name: `0x26740`, `0x38220`, `0x390E0`, `0x626C0`) | the halfword fields `UIFont_ByteSwap` swaps: glyph and kerning counts (`+0x08`, `+0x0A`), 64 hash buckets (`+0x0C`), the glyph records (0x10 bytes, count + 1) and the kerning records (6 bytes, count + 1) behind the page pointers; the page pointers at `+0x8C` (byte `+0x03` of them, texture records of slot `0xD94` + 4) | the bytes (`+0x00`-`+0x07`, glyph bytes `+0x08`-`+0x0F`) |
 | font object, kind 0 (0xC bytes; none in the file) | vtable slot, kind, pointer at `+0x08` | - |
-| `0xDB4` (`gFontList`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `FontList_SetCurrent`) and the font object they name | `+0x00` (1) |
-| `0xDB8` (`lbl_805FB658`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`UIRenderModule_DrawString`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
+| `0xDB4` (`gFontList`, 0xC bytes) | two font object pointers (`UIFont_Create`, `FontList_SetCurrent`) and the font object they name | `+0x00` (1) |
+| `0xDB8` (`gUiRenderModule`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`UIRenderModule_DrawString`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
 | `0xDBC` (`gUIPadState`, 0x20 bytes) | five words from `+0x04` (button state, `UIInput_Pressed`), two floats (`UIInput_Update`) | `+0x00` (1) |
 
 `ScreenSetsInit` (0x8018C8F4) stores the vtable for the kind word in each font object the root
@@ -494,8 +494,8 @@ Second kind, 70 entries of 0x80 bytes (`trail_plant`, ...; code around `0x801C2C
 | `0x00` | name hash | `EffectTable_SpawnByHash` |
 | `0x04` | colour word | `EffectBeam_Init`; `EffectTable_Spawn` replaces it with a random colour when the flag `lbl_805FB6F8` is set |
 | `0x08` | name, text | - |
-| `0x28`, `0x2C`, `0x4C`, `0x54` | words (`0x4C` picks the pool an instance comes from) | `EffectTable_Spawn`, `fn_801C5444`, `TrailEffect_Draw` |
-| `0x30`-`0x48`, `0x50`, `0x58`-`0x60` | floats | `fn_801C5444`, `TrailEffect_Draw`, `fn_801C4B90`, `EffectTable_Spawn` |
+| `0x28`, `0x2C`, `0x4C`, `0x54` | words (`0x4C` picks the pool an instance comes from) | `EffectTable_Spawn`, `TrailEffectUpdate`, `TrailEffect_Draw` |
+| `0x30`-`0x48`, `0x50`, `0x58`-`0x60` | floats | `TrailEffectUpdate`, `TrailEffect_Draw`, `fn_801C4B90`, `EffectTable_Spawn` |
 | `0x6C` | manager, stored at level load | `GameSession_Start` |
 | `0x70` | texture | `EffectBeam_Draw`, `TrailEffect_Draw` |
 | `0x74` | draw mode | `EffectBeam_Draw` -> `fn_801CA7B0` |
@@ -577,7 +577,7 @@ private copy of the header.
 
 `empty_level.sir` (the first level loaded), `village_level.sir` and the five others have three sections:
 a header block (type -1, 0x47800 bytes) and one image per zone (type = zone number; these files
-carry zones 0 and 1). `fn_801294CC` reads the header block into the world state (`*gWorldState`),
+carry zones 0 and 1). `WorldLoadLevelFiles` reads the header block into the world state (`*gWorldState`),
 runs `World_LayoutZoneTables` on it, reads zone 0 to `gZoneBase[0]`, and then `WorldUnloadLevel` starts the level:
 `HudReload`, `Zone_TeardownObjects` over the zone's entities, and so on. Code: `LevelHeaderConvert`,
 `LevelZoneConvert`; reference: `python tools/sir_decoder.py <file> --level`.
@@ -591,14 +591,14 @@ which gives the address. Pointers in it go into the block itself or into the zon
 | Offset | Field | Reader |
 |---|---|---|
 | `0x004` | last zone index | `WorldUnloadLevel` |
-| `0x008`-`0x014` | current zone slots (set at run time) | `fn_801294CC` |
+| `0x008`-`0x014` | current zone slots (set at run time) | `WorldLoadLevelFiles` |
 | `0x02C`/`0x030`, `0x038`/`0x03C` | two object lists and their counts | `WorldUnloadLevel` |
-| `0x07C`-`0x090` | `{count, entries, flag}` twice, copied to the manager `lbl_8047C730` (0x1F4-byte entries) | `fn_8012FFA4` |
+| `0x07C`-`0x090` | `{count, entries, flag}` twice, copied to the manager `gParticleLibrary` (0x1F4-byte entries) | `fn_8012FFA4` |
 | `0x1A4`, `0x1B0`, `0x1BC`, `0x1C8`, `0x1D4` | five tables `{pointer, capacity, used}`: the zone slots, three tables of one pointer per zone, one of 12-byte entries | `World_LayoutZoneTables` |
 | `0x1E0`-`0x1F0` | words and a byte | `GameSessionUpdate`, `PlayFootStepEffect`, `fn_800D7FF0`, `WorldPostUpdate` |
 | `0x1F4` | the level's HUD, in zone 0 | `HudReload`, `fn_800D8100` |
 | `0x1F8` | three light records of 0x82C bytes (`0x1A7C` of them in use): six colour floats, two angles at `+0x18`, up to 512 definition ids from `+0x24`, their count at `+0x824`, flags at `+0x828` | `EntityUpdate`, `Battle_DebugTweakCamera`, `Prop_ApplyHighlight` |
-| `0x1A80` | the level's picture settings (0xA0 bytes): two flag bytes, then 39 floats at `0x1A84`: brightness, contrast, gamma and the colour rows the colour tables are built from | `fn_8012A79C` copies them to `lbl_8040D500`, `ColorRampFade_BuildTables` builds the tables; `SetOptionsBrightness` |
+| `0x1A80` | the level's picture settings (0xA0 bytes): two flag bytes, then 39 floats at `0x1A84`: brightness, contrast, gamma and the colour rows the colour tables are built from | `fn_8012A79C` copies them to `gLightFogSettings`, `ColorRampFade_BuildTables` builds the tables; `SetOptionsBrightness` |
 | `0x21E0` | 493 zone slots | below |
 
 A zone slot is `0x148 + 0x54 * n` bytes (`gZoneResourceSize`; 0x19C in the shipped files). The
@@ -777,9 +777,9 @@ A prop definition's `+0x48` points at its animation table (`Prop_SetState`). The
 
 | Object | Fields | Reader |
 |---|---|---|
-| table | `+0x04` pointer to the entry counts (one `u16` per group; there is one group), `+0x0C` the entries | `fn_801AC184` |
+| table | `+0x04` pointer to the entry counts (one `u16` per group; there is one group), `+0x0C` the entries | `AnimDefFindByHandle` |
 | | `+0x10` two lists of clips, `+0x18` the two `u16` keys that pick a list, `+0x1C` clips per list | `AnimSet_GetSubAnim` |
-| entry (0x44 bytes) | `+0x00` playback speed, `+0x0C` flags, `+0x10` its events and `+0x14` how many, `+0x1C`, `+0x20` blend floats, `+0x2C` handle, `+0x34` its table, `+0x38` the clip's index (all 32-bit words; `+0x00..+0x30` and `+0x3C..+0x40` are converted) | `fn_801AC184`, `AnimSet_GetSubAnim`, `AnimSet_BindSubAnim` |
+| entry (0x44 bytes) | `+0x00` playback speed, `+0x0C` flags, `+0x10` its events and `+0x14` how many, `+0x1C`, `+0x20` blend floats, `+0x2C` handle, `+0x34` its table, `+0x38` the clip's index (all 32-bit words; `+0x00..+0x30` and `+0x3C..+0x40` are converted) | `AnimDefFindByHandle`, `AnimSet_GetSubAnim`, `AnimSet_BindSubAnim` |
 | event (0x1C bytes) | `+0x00` kind (`0xA83AFCFD`: run an action), `+0x04` a condition (action word, `0x0003FFFF` = none), `+0x08`, `+0x0C` the time window in seconds, `+0x18` the action word. While the animation plays, the entity's update runs the action of every event whose window holds the current time: an attack's camera move (`PlayCameraAnimation`), particle effects and sounds in the part files, and other animations' timed actions. Unconverted, no event ever fired | `AnimSet_FindActiveRecordByHash`, `AnimSet_FindNextRecordByHash`, `AnimRecord_IsInFrameWindow` |
 | entity record | `+0x32` (`u16`): the key handed to `AnimSet_GetSubAnim` | `Prop_SetState` |
 
@@ -794,7 +794,7 @@ Every entity has an animation object at `+0xA0` (`Entity_Teardown` frees it; a p
 |---|---|---|
 | animation object | `+0x00` its skeleton; three 0x24-byte slots from `+0x00`, each with a skeleton at `+0x08` and a block at `+0x1C` | `AnimActor_PlayClip`, `AnimActor_Destroy` |
 | | `+0x74`, `+0x78`, `+0x7C` three players; `+0x80`, `+0x84` indices; `+0x88`..`+0xB0` times and speeds; `+0xA0`, `+0xA4` bone indices; `+0xC0`..`+0xE8` floats and a word at `+0xD8`; `+0xEC` a word, `+0xF0` flags | `AnimActor_PlayClip`, `AnimActor_Update`, `AnimActor_AlignPhase` |
-| skeleton | `+0x04` bones (0x30 bytes each, twelve floats), `+0x08` their count, `+0x0C` one 8-byte entry per bone whose second word steers the walk, `+0x14` its player, `+0x18` a block, `+0x1C` the root matrix | `Skeleton_BuildBoneMatrices`, `fn_8017493C` |
+| skeleton | `+0x04` bones (0x30 bytes each, twelve floats), `+0x08` their count, `+0x0C` one 8-byte entry per bone whose second word steers the walk, `+0x14` its player, `+0x18` a block, `+0x1C` the root matrix | `Skeleton_BuildBoneMatrices`, `SgAnimPlayer_Destroy` |
 | player | as the material players, plus `+0x0C` how many channels it has room for | `AnimPlayerBind` (draft_miss163.cpp), `AnimPose_Copy` |
 | clip (the track of a mode 0 player) | `+0x10` users, `+0x18` channels, `+0x20` length, `+0x24` offset of the channel table, `+0x2C` offset of six floats (scale and offset of the positions) | `AnimPlayerBind`, `AnimTrack_ResolveKeyPointers`, `AnimTrack_Sample` |
 | key (16 bytes) | eight 16-bit numbers: position x y z, time, rotation x y z w; a run ends with a key at time 0xFFFF | `AnimTrack_SeekKeys`, `AnimTrack_Sample` |
@@ -940,17 +940,17 @@ converted:
 | Object | Fields | Reader |
 |---|---|---|
 | screen set | `+0x04` its zone | `ScreenSet_Update` |
-| | `+0x08` capacity and `+0x0C` count of the draw list, `+0x10` its entries (the game writes them) | `fn_80199CE8`, `ScreenSet_Draw`, `UIElement_CollectSelf` |
-| | `+0x20` table of animations, `+0x28` table of screens, `+0x34` and `+0x3C` two more tables | `fn_80198F1C`, `UIScreen_FixupAllNodes`, `fn_80198F74`, `fn_80198FCC` |
+| | `+0x08` capacity and `+0x0C` count of the draw list, `+0x10` its entries (the game writes them) | `UIScreen_AddDeferredRender`, `ScreenSet_Draw`, `UIElement_CollectSelf` |
+| | `+0x20` table of animations, `+0x28` table of screens, `+0x34` and `+0x3C` two more tables | `UIAnim_FindByName`, `UIScreen_FixupAllNodes`, `UIScreenSet_FindTextureList`, `UIScreenSet_FindSoundList` |
 | table | `+0x00` root of a binary tree, `+0x04` / `+0x08` the nodes with the lowest and the highest key | `UIHashTree_ForEach`, `UIHashTree_FindNode` |
-| tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `UIHashTree_ForEach` (the walk), `UIHashTree_FindNode` (search by key), `fn_8018E8D8` |
+| tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `UIHashTree_ForEach` (the walk), `UIHashTree_FindNode` (search by key), `UIHashTree_Find` |
 | screen (the widget of a node) | `+0x13C` how many widgets it names, `+0x140` pointers to them | `UIWidgetFindChild` |
 | | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `UIScreen_UpdateGrid`, `UIScreenSet_PushScreen`, `UIScreen_StopLoopingSfx` |
 | every widget | `+0x00` type (hash of its name) | `fn_80199534`, `UIScreenSet_CloseAllWidgets` |
-| | `+0x04`, `+0x08`, `+0x0C` its actions, animations and sounds by event | `fn_8019BD18` |
+| | `+0x04`, `+0x08`, `+0x0C` its actions, animations and sounds by event | `UIElement_PlayUIAnimByHash` |
 | | `+0x10` animation player | `UIElement_Update` |
 | | `+0x14` 16 floats: the start values of `+0x68`..`+0xA4`; `+0x54` start flags | `UIElement_RestoreDefaults` |
-| | `+0x58` a word handed to `fn_8019645C` before the widget draws; `+0x5C` draw order | `UIElement_ApplyBlendMode`, `UIElement_CompareDepth` |
+| | `+0x58` a word handed to `UIRenderModule_SetBlendMode` before the widget draws; `+0x5C` draw order | `UIElement_ApplyBlendMode`, `UIElement_CompareDepth` |
 | | `+0x60` kind, `+0x64` flags | `UIScreen_FixupNode`, `UIElement_Update` |
 | | `+0x68` position, `+0x74` scale, `+0x80` colour (4), `+0x90` rotation, `+0x9C` pivot | `UIElement_UpdateTransform`, `UIImage_Update` |
 | | `+0xA8`, `+0xB0` action words | `UIElement_PushActionCallback`, `UIElement_Update` |
@@ -962,16 +962,16 @@ converted:
 | model (kind 2, sub-kind 2; vtable `lbl_80382F1C`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `UIModel_Update`, `UIModel_Draw` |
 | | `+0x148` width and height | `UIImage_GetWidth`, `UIImage_GetScaledWidth` |
 | | `+0x180` texture coordinates of the four corners | `UIImage_SetVertexColours` |
-| animation (value of a node of the table at `+0x20`) | `+0x04` five tracks (position, scale, colour, rotation, pivot), `+0x18` its events, `+0x1C` flags, `+0x20` length, `+0x24` start position, `+0x28` speed, `+0x2C` a word | `fn_801ABAF4`, `UIAnimPlayer_CopyFrom`, `UIAnimPlayer_BindTracks` |
-| track | `+0x04` a list of keys, `+0x08`..`+0x14` the cursor | `fn_801AA79C` |
+| animation (value of a node of the table at `+0x20`) | `+0x04` five tracks (position, scale, colour, rotation, pivot), `+0x18` its events, `+0x1C` flags, `+0x20` length, `+0x24` start position, `+0x28` speed, `+0x2C` a word | `UIAnimPlayer_Alloc`, `UIAnimPlayer_CopyFrom`, `UIAnimPlayer_BindTracks` |
+| track | `+0x04` a list of keys, `+0x08`..`+0x14` the cursor | `UIAnimTrack_CopyFrom` |
 | events | `+0x04` a list of entries, `+0x08`..`+0x10` three words | `fn_801AAEE4` |
-| key (0x30 bytes, in place in its list) | `+0x00` time, `+0x10` four floats, `+0x20` the curve to the next key | `UIAnimKey_GetTime`, `UIAnimTrack_GetValue`, `fn_801AA218` |
+| key (0x30 bytes, in place in its list) | `+0x00` time, `+0x10` four floats, `+0x20` the curve to the next key | `UIAnimKey_GetTime`, `UIAnimTrack_GetValue`, `UIKeyFrame_Interpolate` |
 | entry (0x30 bytes) | `+0x00` time, `+0x24` kind, `+0x10` an action word (kind 1), an event (2) or a sound (3, a pointer) | `fn_801AAF14`, `fn_801AA784` |
-| text (kind 1) | `+0x13C` string table, `+0x140` markers of the text, `+0x144` the current one, `+0x14C` a time | `UIText_Update`, `fn_8019EB94`, `UIText_ParseColourTags` |
+| text (kind 1) | `+0x13C` string table, `+0x140` markers of the text, `+0x144` the current one, `+0x14C` a time | `UIText_Update`, `UIText_SubstituteText`, `UIText_ParseColourTags` |
 | | `+0x150` length, `+0x154`..`+0x164` five words, `+0x168` capacity, `+0x16C` text id | `UISetText`, `UIText_Draw`, `UIText_WordWrap`, `UIText_Update` |
-| | `+0x170` the text, `+0x174` the string it was set from, `+0x178` a word per character | `UISetText`, `fn_8019EB94`, `UIText_BuildCharColours` |
+| | `+0x170` the text, `+0x174` the string it was set from, `+0x178` a word per character | `UISetText`, `UIText_SubstituteText`, `UIText_BuildCharColours` |
 | | `+0x1B0`, `+0x1B4`, `+0x1D4` floats; `+0x1E0` a second buffer, `+0x1E4`..`+0x1EC` three words | `UIText_HitTest`, `UIText_Draw` |
-| event node | `+0x00` next, `+0x04` event, `+0x08` action word, animation hash or sound hash | `fn_8019BD18` |
+| event node | `+0x00` next, `+0x04` event, `+0x08` action word, animation hash or sound hash | `UIElement_PlayUIAnimByHash` |
 | activation grid | `+0x00` flags, `+0x04` a list of columns (each a list of pointers to widgets), `+0x0C`..`+0x18` current and previous cell | `UIActivationGrid_Update`, `UIActivationGrid_Select` |
 | child widget, and the widgets it names | `+0x60` kind (0-6); kinds 2 and 3: sub-kind at `+0x13C`; kind 3: a list at `+0x15C`; kind 4: a widget at `+0x1B4` and a list of widgets at `+0x1BC`; kind 5: a widget at `+0x190`; kind 6: its children | `UIScreen_FixupNode` installs the vtable for the kind at `+0x138` |
 | list | `+0x00` count, `+0x04` capacity, `+0x08` element size, `+0x10` the elements (pointers in the widget lists) | `fn_8019555C`, `StridedArray_GetAt` |
@@ -998,13 +998,13 @@ address the game reads the image to.
 ### Textures of `shared_texture.sir`
 
 `shared_texture.sir` has 607 sections, one texture each; the section type is the hash of the
-texture's name. A section is a stream: `fn_8016B5E0` compares its first two words with the tags
+texture's name. A section is a stream: `CheckWiiFileVersion` compares its first two words with the tags
 "SG21" and "WI00", `ChunkReader_ReadTexture` skips two more words and hands the rest to `TextureRecord_ReadFromStream`, which
 reads one texture record:
 
 | Where | Field | Reader |
 |---|---|---|
-| `+0x00`, `+0x04` | the tags, compared as words | `fn_8016B5E0` |
+| `+0x00`, `+0x04` | the tags, compared as words | `CheckWiiFileVersion` |
 | `+0x10` | size of the record | `TextureRecord_ReadFromStream` |
 | `+0x14` | name, then four bytes: GX format, two more, a flag | `TextureRecord_ReadFromStream` |
 | next multiple of four, as the code rounds it | `u16` width, `u16` height | `TextureRecord_ReadFromStream` |
@@ -1082,7 +1082,7 @@ Read when the first map level (`village_level.sir`) starts:
 | the rest of an entity | beyond the fields above: the action words without a reader, the name at `+0x108`, data of types other than 6 | the per-type update and script functions |
 | three of a zone record's four lists | `+0x04`, `+0x1C`, `+0x28` | none found yet |
 | render objects | pool items of fix-up 655 | `RenderObject_TeardownByType` |
-| animation tables of props | definition `+0x48`, in zone 0 | `fn_801AC184`, when a prop whose definition has the byte `+0x1C` set changes state |
+| animation tables of props | definition `+0x48`, in zone 0 | `AnimDefFindByHandle`, when a prop whose definition has the byte `+0x1C` set changes state |
 | type 1 materials, and the skinned pass of a batch (`+0x1C`, `+0x28`) | zone images | `fn_8017ACCC`..`fn_80182A14` (type 1 draws through `fn_8017B9BC`, a record of more than 0xD20 bytes), `Sg_SkinVertices` |
 | value tables of the HUD's machines | another zone's image | `HudEvalTrigger`, as soon as a state runs an action |
 | zone action tables and their records | slot `+0xD4` | `TriggerDoAction`; `ActionRecordPlan` applies |

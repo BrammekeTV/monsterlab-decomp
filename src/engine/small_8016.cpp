@@ -31,7 +31,7 @@ static u8* BigFind(u8* p, s32 h) {
 }
 
 extern "C" {
-u8*  fn_8015ECA0(u8* a3);                                           // 0x8015ECA0
+u8*  LightFog_GetCurrentParams(u8* a3);                                           // 0x8015ECA0
 void fn_8016B7AC(void);                                             // 0x8016B7AC
 void fn_80174A1C(void);                                             // 0x80174A1C
 void fn_801731C0(void);                                             // 0x801731C0
@@ -41,11 +41,11 @@ void fn_801704E8(void);                                             // 0x801704E
 void TextureCache_Create(void);                                             // 0x8016A14C
 void fn_801762E8(void);                                             // 0x801762E8
 void fn_801736E4(void);                                             // 0x801736E4
-void fn_80183F20(void);                                             // 0x80183F20
-void fn_8016DFF0(void);                                             // 0x8016DFF0
+void SgDrawQueue_Reset(void);                                             // 0x80183F20
+void SgInitDefaultLight(void);                                             // 0x8016DFF0
 }
 
-extern u8  lbl_8040D500[];          // 0x8040D500 (record passed to fn_8015ECA0)
+extern u8  gLightFogSettings[];          // 0x8040D500 (record passed to LightFog_GetCurrentParams)
 extern u8  gSgDefaultMemCallbacks[];          // 0x80376BE8 (default SG memory callback table)
 extern u8  lbl_805FF4C8[];          // 0x805FF4C8 (float threshold)
 extern f32 lbl_805FF288;            // 0x805FF288 (float constant, pool default)
@@ -212,12 +212,12 @@ void FrameFx_Wobble_Init(u8* mgr, u8* dst, u8* src, u8* link) {
 
 // 0x80166468
 // Adds the record's +0x10 times +0x0 into the float at +0x8 of the global block returned by
-// fn_8015ECA0, but only when +0x10 is above the threshold. The first argument is unused (r3 is overwritten).
+// LightFog_GetCurrentParams, but only when +0x10 is above the threshold. The first argument is unused (r3 is overwritten).
 void fn_80166468(void* unused, u8* p) {
     (void)unused;
     f32 threshold = *(f32*)lbl_805FF4C8;
     if (*(f32*)(p + 0x10) > threshold) {
-        u8* g = fn_8015ECA0(lbl_8040D500);
+        u8* g = LightFog_GetCurrentParams(gLightFogSettings);
         *(f32*)(g + 0x8) = *(f32*)(g + 0x8) + *(f32*)(p + 0x10) * *(f32*)(p + 0x0);
     }
 }
@@ -295,8 +295,8 @@ void SgInit(EngineMemCallbacks* mem) {
     TextureCache_Create();
     fn_801762E8();
     fn_801736E4();
-    fn_80183F20();
-    fn_8016DFF0();
+    SgDrawQueue_Reset();
+    SgInitDefaultLight();
 }
 
 }

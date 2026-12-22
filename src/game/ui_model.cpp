@@ -30,7 +30,7 @@ u8*   UIRenderModule_TopMatrix(u8* obj);                              // 0x80196
 
 u8*   UIRenderModule_TopColor(u8* p);                              // 0x80196C9C (current tint record)
 
-extern void* lbl_805FB658;  // 0x805FB658 (global render object)
+extern void* gUiRenderModule;  // 0x805FB658 (global render object)
 }
 
 extern "C" {
@@ -91,7 +91,7 @@ extern "C" {
 s32 UIModel_Update(u8* obj, f32 dt) {
     typedef void (*Fn)(u8*, s32);
     UIElement_Update(obj, dt);
-    u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
+    u8* tint = UIRenderModule_TopColor((u8*)gUiRenderModule);
     if (tint != NULL) {
         *(f32*)(obj + 0x178) = *(f32*)(obj + 0x80) * *(f32*)(tint + 0x0);
         *(f32*)(obj + 0x17c) = *(f32*)(obj + 0x84) * *(f32*)(tint + 0x4);
@@ -118,7 +118,7 @@ s32 UIModel_Update(u8* obj, f32 dt) {
             *(f32*)(rec + 0x48) = c3;
         }
     }
-    u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
+    u8* a = UIRenderModule_TopMatrix((u8*)gUiRenderModule);
     f32 m[12];
     if (a != NULL) {
         f32 A0 = *(f32*)(a + 0x0),  A1 = *(f32*)(a + 0x4),  A2 = *(f32*)(a + 0x8),  A3 = *(f32*)(a + 0xc);

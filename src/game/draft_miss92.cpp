@@ -6,13 +6,13 @@
 #include "engine/rend.h"
 
 extern "C" {
-void   fn_80142ED0(u8* base, s32 size);          // 0x80142ED0 (DCFlushRange)
+void   FlushDataCache(u8* base, s32 size);          // 0x80142ED0 (DCFlushRange)
 
-void   fn_801697E0(u8* a, u8* b);                // 0x801697E0
-void   fn_801698C0(u8* a, u8* b);                // 0x801698C0
-void   fn_8016A2B8(u8* p);                       // 0x8016A2B8
+void   SgOwner_ReleaseMaterial(u8* a, u8* b);                // 0x801697E0
+void   SgOwner_ReleaseGeometry(u8* a, u8* b);                // 0x801698C0
+void   SgAnimData_Destroy(u8* p);                       // 0x8016A2B8
 
-s32    fn_80174C2C(u8* p);                       // 0x80174C2C
+s32    SgMaterial_Release(u8* p);                       // 0x80174C2C
 void   SgMem_Free4(void* p);                     // 0x80184268
 void   fn_80185C94(void* p);                     // 0x80185C94
 void   TextureRelease(void* tex);                // 0x80184028
@@ -50,7 +50,7 @@ void DisplayList_End(void) {
     RendDLEnd(&sRendDLs[gViewportIndex]);
     s32 unflushed = 0x24000 - gFrameBudget;
     if (unflushed != 0) {
-        fn_80142ED0(RendDLGetBase(&sRendDLs[gViewportIndex]) + gFrameBudget, unflushed);
+        FlushDataCache(RendDLGetBase(&sRendDLs[gViewportIndex]) + gFrameBudget, unflushed);
     }
     if (sRendDeferSubmit != 0) {
         sRendDeferCount = sRendDeferCount + 1;
@@ -138,13 +138,13 @@ void DisplayList_DrainDeferred(void) {
 
 // 0x801732B0
 // Destroys the object: detaches from its parent (+0xC), releases the per-slot resources
-// (+0x64/+0x68/+0x74 pairs, +0x70 entries via fn_80174C2C), drops the +0x14 reference and
+// (+0x64/+0x68/+0x74 pairs, +0x70 entries via SgMaterial_Release), drops the +0x14 reference and
 // frees the object through the heap.
-void fn_801732B0(u8* arg0) {
+void SgGeometry_Destroy(u8* arg0) {
     u8* p = *(u8**)(arg0 + 0xC);
     u8* parent = p != NULL ? p - 0x28 : NULL;
     if (parent != NULL) {
-        fn_801698C0(parent, arg0);
+        SgOwner_ReleaseGeometry(parent, arg0);
     }
     if (*(u8**)(arg0 + 0x14) == NULL) {
         u8* q = arg0;
@@ -161,7 +161,7 @@ void fn_801732B0(u8* arg0) {
     }
     u8* q = arg0;
     for (s32 i = 0; i < *(s32*)(arg0 + 0x6C); i++) {
-        fn_80174C2C(*(u8**)(q + 0x70));
+        SgMaterial_Release(*(u8**)(q + 0x70));
         *(void**)(q + 0x70) = NULL;
         (*(HeapFreeFn*)(gSgMem + 4))(*(void**)(q + 0x74), gSgMem);
         *(void**)(q + 0x74) = NULL;
@@ -171,7 +171,7 @@ void fn_801732B0(u8* arg0) {
     if (ref != NULL) {
         s32 cnt = *(s32*)(ref + 0x10) - 1;
         *(s32*)(ref + 0x10) = cnt;
-        if (cnt <= 0 && cnt == 0) fn_801732B0(ref);
+        if (cnt <= 0 && cnt == 0) SgGeometry_Destroy(ref);
     }
     *(s32*)(arg0 + 0x64) = 0;
     *(s32*)(arg0 + 0x68) = 0;
@@ -184,7 +184,7 @@ void fn_801732B0(u8* arg0) {
 // Drops one reference; at zero tears the object down (textures, buffers, sub-objects, the
 // type dispatch entry's release hook) and frees it. Returns 0 while references remain, 1 once
 // the count reached zero or below.
-s32 fn_80174C2C(u8* arg0) {
+s32 SgMaterial_Release(u8* arg0) {
     s32 refs = *(s32*)(arg0 + 0x4) - 1;
     *(s32*)(arg0 + 0x4) = refs;
     if (refs > 0) {
@@ -194,7 +194,7 @@ s32 fn_80174C2C(u8* arg0) {
         u8* link = *(u8**)(arg0 + 0x18);
         u8* owner = link != NULL ? link - 0x10 : NULL;
         if (owner != NULL) {
-            fn_801697E0(owner, arg0);
+            SgOwner_ReleaseMaterial(owner, arg0);
         }
         u8* slot = arg0;
         for (s32 i = 0; i < 8; i++) {
@@ -216,7 +216,7 @@ s32 fn_80174C2C(u8* arg0) {
                 if (res != NULL) {
                     s32 cnt = *(s32*)(res + 0x10) - 1;
                     *(s32*)(res + 0x10) = cnt;
-                    if (cnt <= 0 && cnt == 0) fn_8016A2B8(res);
+                    if (cnt <= 0 && cnt == 0) SgAnimData_Destroy(res);
                     *(void**)(sub + 0x14) = NULL;
                 }
                 *(s32*)(sub + 0x0) = 0;
@@ -231,7 +231,7 @@ s32 fn_80174C2C(u8* arg0) {
             if (res != NULL) {
                 s32 cnt = *(s32*)(res + 0x10) - 1;
                 *(s32*)(res + 0x10) = cnt;
-                if (cnt <= 0 && cnt == 0) fn_8016A2B8(res);
+                if (cnt <= 0 && cnt == 0) SgAnimData_Destroy(res);
                 *(void**)(sub + 0x14) = NULL;
             }
             *(s32*)(sub + 0x0) = 0;

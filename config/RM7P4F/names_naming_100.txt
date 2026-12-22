@@ -1,0 +1,182 @@
+# naming_100: names from reading the code/asm (old new  # evidence)
+NetErrorManagerReset Net_Init  # creates the WiiDriver network object (lbl_805FB964) and clears all packet and session state; was named NetErrorManagerReset after the lock name it sets up
+Movie_Shutdown Net_Shutdown  # stops and deletes the WiiDriver network object and clears the session flags; was Movie_Shutdown, but no movie code is involved
+NetworkDriver_Shutdown NetworkDriver_Delete  # deleting destructor of the empty NetworkDriver base class (frees when asked); was NetworkDriver_Shutdown
+fn_801F33C8 Net_Update  # per-frame call of the network object's update slot, with the pending shutdowns and the expiry of found games
+Movie_PumpPackets Net_PumpPackets  # takes the next free 0x400-byte block of the send ring as current packet when the link is up; was Movie_PumpPackets
+fn_801F38E8 Net_SetShutdownPending  # flag that makes Net_Update shut down once the driver thread has stopped
+fn_801F38F0 Net_IsShutdownPending  # reads that flag
+Session_801F3BB8 Net_SubmitCurrentPacket  # under the packet lock closes the current packet, or drops it when the link is down
+Movie_FlushPackets Net_FlushPackets  # sends the queued packets through the network object's send slot; was Movie_FlushPackets
+Movie_ReadPackets Net_ReadPackets  # fills the receive ring from the network object's receive slot; was Movie_ReadPackets
+Session_801F487C Net_DispatchPackets  # walks the receive ring and handles every event in each packet
+Session_801F4E8C Net_HandleEvent  # handles one received event: size statistics, stream start/append/finish, else the game's script handler
+Session_801F525C Net_HasCurrentPacket  # current packet pointer is set
+fn_801F5270 Net_SetScriptIndices  # stores the eight script indices that Network_RegisterScriptNames looks up
+Movie_SetCurrentTarget Net_SetCurrentTarget  # setter of gNetCurrentTarget; was Movie_SetCurrentTarget
+Session_801F5484 Net_FinishOutgoingStream  # posts the stream-complete event 0x6D and frees the outgoing buffer
+fn_801F5540 Net_ResetSession  # clears packet rings, streams and counters when the connections close
+MoviePacketBuf_First NetPacketBuf_First  # first event of a 0x400-byte network packet; was MoviePacketBuf_First
+MoviePacketBuf_Next NetPacketBuf_Next  # next event of a network packet; was MoviePacketBuf_Next
+MoviePacketBuf_Reset NetPacketBuf_Reset  # was MoviePacketBuf_Reset
+fn_801F5B44 NetPacketBuf_HasRoom  # used bytes plus the size of the event type fit in 0x400
+MoviePacketBuf_BytesFree NetPacketBuf_BytesFree  # was MoviePacketBuf_BytesFree
+MoviePacketBuf_TakeRest NetPacketBuf_TakeRest  # was MoviePacketBuf_TakeRest
+MoviePacketBuf_Append NetPacketBuf_Append  # was MoviePacketBuf_Append
+gMoviePacketRing gNetReceiveRing  # ring filled by Net_ReadPackets and emptied by Net_DispatchPackets; was gMoviePacketRing
+gMovieLock gNetPacketLock  # lock around the packet rings; was gMovieLock
+gMovieCurrentTarget gNetCurrentTarget  # compared with 2 and 3 by the packet functions; was gMovieCurrentTarget
+lbl_805FB964 gNetDriver  # the object WiiDriver_Construct returns in Net_Init
+lbl_805FB970 gNetActive  # 1 after Net_Init, 0 after Net_Shutdown
+lbl_805FB974 gNetEnabled  # set by InitNetwork, tested together with gNetActive
+lbl_805FB95C gNetCurrentPacket  # packet that EventPost appends to
+lbl_805FB994 gNetThrottled  # set when the send ring runs full; EventPost and Net_PumpPackets test it
+lbl_805FB9A8 gNetShutdownRequested  # set by a fatal error; Net_Update then shuts down
+lbl_805FB9EC gNetShutdownPending  # shutdown waits for the driver thread
+lbl_804DD180 gNetFoundGames  # six 0xA0-byte records of found games; JoinGame takes its entry from here
+lbl_804FB5C4 gNetIncomingStream  # buffer that Net_HandleEvent fills with stream events 0x70 and 0x6F
+lbl_804FB5A8 gNetOutgoingStream  # buffer that Net_SubmitCurrentPacket sends from and Net_FinishOutgoingStream closes
+lbl_804DD140 gEventQueueCodes  # sorted codes of the event queue (count gEventQueueCount)
+lbl_805FBB64 gWiiDriverThreadStarting  # 1 from WiiDriver_StartThread until the thread's initialisation is done
+lbl_805FBB68 gWiiDriverThreadRunning  # set for as long as WiiDriver_ThreadMain runs
+lbl_805FBB6C gWiiDriverThreadKeepRunning  # the thread loops while this is set
+lbl_805FBB54 gWiiDriverHasError  # set by WiiDriver_PollError, returned by WiiDriver_GetErrorState
+lbl_80556A98 gWiiDriverHeapLock  # mutex around the four WiiDriverHeap functions
+fn_8010A49C BattleRecord_CheckCrc  # checks size by message kind 0x32..0x35 and the CRC of a received battle record
+lbl_805FB23C gMultiplayerLevel  # returned by GetMultiplayerLevel; the server picks it with rand and sends it in event 0x3D
+lbl_805FB3CC gMatchupRemoteCharacter  # character that shows the opponent's monster
+lbl_803F20C4 gMatchupRemoteMonster  # monster record built from the opponent's preset
+lbl_805FB3DC gMatchupRemotePartsReceived  # set by Matchup_SetRemotePartsReceived
+lbl_805FB424 gMatchupCleanupTimer  # countdown set by Matchup_StartCleanupTimer
+lbl_805FB378 gMatchupRequestPending  # set by SendMatchupRequest, cleared on the answer or cleanup
+lbl_805FB408 gMPNameLength  # number of letters typed in the multiplayer name screen
+lbl_805FBBD0 gDebugRecordAllocHook  # called by DebugRecord_Alloc
+lbl_805FBBD4 gDebugRecordFinishHook  # called by DebugRecord_Finish
+lbl_805FBBD8 gNetBattleIsGuest  # flag of NetBattle_SetIsGuest
+lbl_805FAF78 gOperatingTable  # object made by InitializeOperatingTable and cleared by DeInitializeOperatingTable
+lbl_805FAFB8 gSkullPuzzle  # set by SkullPuzzle_Init, cleared by SkullPuzzle_Delete
+lbl_805FAFB0 gDiggingChallenge  # set by DiggingChallenge_Init, cleared by its delete
+lbl_805FAFD8 gFieldRepair  # set by FieldRepair_Init, cleared by its delete
+lbl_805FAFE8 gGemMining  # set by GemMining_Init
+lbl_805FAFE0 gCatchMinigame  # set by CatchMinigame_Init, cleared by its delete
+lbl_80357748 gFieldRepairHealthPoints  # values of FieldRepairGetHealthPoints and FieldRepairSetHealthPoints
+lbl_805FAFA0 gChallengeMusicHash  # set by every minigame's init and passed to app_PlayMusic
+lbl_80355940 gChallengeChatterVoices  # voice handles started by the Challenge_PlayChatter functions
+lbl_805FB010 gCombatContext  # set by CombatContext_Construct, cleared by CombatContext_Delete
+Session_8003E354 CombatContext_Destroy  # calls the deleting destructor of gCombatContext and clears it
+Session_8003E39C CombatContext_Get  # returns gCombatContext
+lbl_805FB028 gNextCombatType  # set by SetNextCombatType, copied into the battle at its start
+lbl_805FB030 gIsBossFight  # returned by Battle_IsBossFight
+lbl_805FB05C gBattleTotalCombatTime  # printed as "Total combat time"
+lbl_805FB060 gBattleTotalAnimationTime  # printed as "Total animation time"
+lbl_805FB064 gBattleLastCombatTime  # printed as "Last combat time"
+lbl_805FB034 gCombatPartZonesRequested  # next free index in gCombatPartZoneLoaded, raised per requested part
+lbl_805FB038 gCombatPartZonesExpected  # number of part zones the battle waits for (10, less for missing limbs)
+lbl_805FB0B0 gBattleHudSideHasTurn  # per side flag of BattleHudSetTurn
+lbl_805FB0E1 gNisFsmActive  # 1 in StartNISFSM, 0 in StopNISFSM
+lbl_805FB1A1 gSpecialCameraSlerping  # special_camera_done_slerping returns whether it is 0
+lbl_805FB658 gUiRenderModule  # argument of every UIRenderModule call, set in UiInit
+lbl_805FB628 gScreenTextX  # x of the next ScreenText_Printf
+lbl_805FB62C gScreenTextY  # y of the next ScreenText_Printf
+lbl_805FB630 gScreenTextColor  # colour of the next ScreenText_Printf (-1 = white)
+lbl_80412BC0 gScreenTextAtlas  # atlas that ScreenText_Printf queues into and ScreenText_DrawAtlas draws
+lbl_80412B80 gScreenTextImage  # 4-bit font image of the screen text
+lbl_805FB700 gSubtitleText  # text block loaded by Subtitles_Load
+lbl_80400FF0 gRendMatrices  # current model, view and projection matrix block of the renderer
+lbl_80401030 gRendProjection  # six projection values as GX takes them, set by the two projection setters
+lbl_805F9220 gRendProjectionNear  # near plane given to the projection setters
+lbl_805F9224 gRendProjectionFar  # far plane given to the projection setters
+lbl_805FB518 gRendFrameCount  # frame counter; its low bit picks the frame buffer
+lbl_805FB51C gRendFrameOpen  # 1 between RendBeginFrame and the end of the frame
+lbl_805FB50E gAlphaTestRef  # reference value of Rend_SetAlphaTest, low byte of BP register 0xF3
+lbl_805F9211 gAlphaTestFunc  # compare function of Rend_SetAlphaTest, bits 16-18 of BP register 0xF3
+lbl_8040AE48 gRendVideoMode  # active render mode, filled by VideoInit
+lbl_805FB728 gVertexBatchStart  # set by VertexBatchBegin
+lbl_805FB72C gVertexBatchCursor  # write position of the vertex batch
+Session_801CAD70 VertexBatchReset  # clears start and cursor
+Rend_80142ED4 Rend_GetScratchBuffer  # static buffer used when the wanted size fits in it
+Rend_80142EE0 Rend_GetScratchBufferSize  # 0x4000, the size of that buffer
+fn_80151244 Rend_WaitIdle  # RendQueue_WaitIdle
+fn_8015DE74 VideoGX_GetFrameBufferSize  # returns width, height and 16 bits through its pointers
+fn_80156CDC ScreenGrid_GetBuffers  # returns the vertex and colour buffers of grid n, filling them when asked
+View_800526D4 Mtx43_GetTranslation  # address of the translation row (+0x24) of a 4x3 matrix
+lbl_8040D500 gLightFogSettings  # record of LightFogSettings_Init, with the current parameters at +0xA0
+fn_801601DC LightFogSettings_Init  # LightFogParams_Init, then copies the defaults to the current parameters at +0xA0
+fn_8015ECA0 LightFog_GetCurrentParams  # the parameters at +0xA0
+lbl_80412B20 gSgDrawQueue  # argument of the SgDrawQueue functions and of the light and draw array pools
+fn_80183F20 SgDrawQueue_Reset  # clears the counters of the queue
+fn_80183FCC SgDrawQueue_AllocItem  # next 0x24-byte item, also recorded in the list of its type
+fn_80142EEC SgDrawQueue_MemAlloc  # allocator used by SgDrawQueue_Init
+fn_80142EF0 SgDrawQueue_MemFree  # free used by SgDrawQueue_Free
+fn_80185A64 Sg_DrawWorldList  # builds the draw arrays, picks lights, queues every item and flushes the queue
+fn_801DB0A0 RenderObjectWorld_Draw  # sets fog and lights when asked, then Sg_DrawWorldList
+fn_801DAFEC RenderObjectWorld_SubmitLight  # takes a light from the pool and sets its position, direction and colour for this frame
+Session_80169AA8 SgOwner_ReleaseUnreferenced  # releases every resource whose only reference is the owner's list
+fn_801697E0 SgOwner_ReleaseMaterial  # takes a material off the owner's list (+0x10) and drops its reference
+fn_80174C2C SgMaterial_Release  # drops a reference; at zero releases the eight texture slots and frees the material
+fn_80169854 SgOwner_ReleaseAnimData  # takes animation data off the owner's list (+0x1C, "tracks, keys") and drops its reference
+fn_8016A2B8 SgAnimData_Destroy  # detaches from the owner and frees
+fn_801698C0 SgOwner_ReleaseGeometry  # takes geometry off the owner's list (+0x28) and drops its reference
+fn_801732B0 SgGeometry_Destroy  # detaches from the owner, releases buffers and materials and frees
+fn_8017493C SgAnimPlayer_Destroy  # releases the bound animation data and frees the player
+fn_80187D18 UIAtlasPool_Free  # frees the two blocks made by UIAtlasPool_Init
+fn_80187D50 UIAtlasPool_Recycle  # puts the blocks of every used entry back on the free list
+fn_80188E14 ScreenText_Shutdown  # frees the screen text atlas and its images
+lbl_805FB8D8 gTaskTable  # table of 0x80-byte tasks indexed by the low byte of a task id
+fn_801E74AC TaskTable_Init  # clears the task table and makes it the current one
+fn_801E7574 TaskTable_Shutdown  # the same at session shutdown
+fn_801EAAEC WaypointPathTask_Init  # sets up the task of FollowWaypointPath from four waypoints
+fn_801EAE20 WaypointPathTask_SetSpeed  # body of SetWaypointPathSpeed: recomputes the rates of both tasks
+lbl_805FB6B8 gInvalidEntityHandle  # value stored in a handle that points to nothing; NodeRef_GetHandle returns it for a non-id
+lbl_805FB22C gTextureLoadSlot  # index into gTextureSlots of the texture being loaded
+lbl_805FB324 gZoneLightCount  # number of lights appended by ZoneLightAppend
+lbl_805FB330 gCollectedTriangleCount  # number of triangles added by CollectedTriangles_Add
+lbl_805FB2D0 gSaveTmpData  # save file kept by SaveManager_LoadDataToTmp
+lbl_803C2A00 gGameSession  # object of the GameSession functions
+lbl_805FB6A0 gMotionRecognizers  # list of MotionRecognizers_Init
+lbl_805F97F0 gGameTimeScale  # factor of Game_SetTimeScale
+ParticleEffectMgr_Init ParticleLibrary_Init  # clears the particle definition library and prepares each definition; corrects ParticleEffectMgr_Init, the argument is the library and not the manager
+lbl_8047C730 gParticleLibrary  # definition library (0x1F4-byte entries) of ParticleLibrary_Init
+lbl_80478570 gParticleCamera  # camera axes and position cached for drawing particles
+fn_801C9000 ParticleCurve_GetFirstRate4  # change per second of a colour or size curve before its middle point
+fn_801C908C ParticleCurve_GetSecondRate4  # the same after the middle point
+fn_801C911C ParticleCurve_GetFirstRate  # scalar version of ParticleCurve_GetFirstRate4
+fn_801C9148 ParticleCurve_GetSecondRate  # scalar version of ParticleCurve_GetSecondRate4
+Session_801CC928 ParticleEmitter_DrawQuads  # writes one camera-facing quad per visible particle and draws the batch
+GetObj_60_801CC8A4 ParticleEmitter_GetParticleList  # list pointer at +0x60
+Session_801CC8AC ParticleList_GetFirst  # first particle of the list or null
+Session_801CB96C NodeList_GetFirst  # first entry of a node pool list or null
+Session_801CBCDC NodeList_GetNext  # entry after the given one or null
+fn_801CEC30 Vec4ScaleBy  # multiplies four floats by *s
+fn_801E27D0 LineStrips_Reset  # releases every strip and makes a new empty list
+lbl_805FB8A8 gLineStrips  # list of LineStrips_Draw and LineStrips_Reset
+fn_801FBE38 TextureCopyJob_Start  # stores the job's texture, slice count and callbacks and starts it
+lbl_805FBA38 gTextureCopyJobActive  # set by TextureCopyJob_Start, cleared after the last slice
+lbl_805FBA3C gTextureCopyJobTexture  # destination of the job
+lbl_805FBA50 gTextureCopyJobSliceCount  # number of slices
+lbl_805FBA54 gTextureCopyJobSlice  # slice done next
+fn_8018D648 ScreenSets_CloseSet  # closes every widget of set n and clears its slot
+fn_801AA79C UIAnimTrack_CopyFrom  # copies a track's key data; used by UIAnimPlayer_CopyFrom
+fn_801AA85C UIAnimTrack_Bind  # binds a track to the element field it drives; used by UIAnimPlayer_BindTracks
+fn_80054A74 Hud_HasCurrentConversation  # conversation slot at +0x42C is set
+Minigame_8001B044 Hud_FindConversation  # conversation entry with the given hash
+Level_801DFF54 LevelVars_GetInt  # twin of LevelVars_GetBit; used by GetInt and Level_GetInt
+Level_801DFF9C LevelVars_GetFloat  # used by GetFloat and Level_GetFloat
+fn_801FFF1C AudioSfx_GetVolumeScale  # returns the scale set by Audio_SetVoiceVolumeScale
+fn_8020B154 Audio_GetSfxVolume  # body of GetGlobalSfxVolume
+lbl_805F98C8 gSfxVolumeScale  # set by Audio_SetVoiceVolumeScale, multiplied into every voice volume
+lbl_805FBA9C gSoundMode  # result of SCGetSoundMode; 2 is surround
+lbl_805FBAF8 gMusicDuckActive  # set by Audio_UpdateMusicDuck while the music is lowered
+lbl_805F9970 gMusicFadeDuration  # length of the fade started by MusicPlay
+lbl_805F9974 gMusicFadeTimeLeft  # counts down in AudioUpdate; -1 = no fade
+lbl_805F997C gMusicFadeStartLevel  # music level at the start of the fade
+lbl_8051E680 gWpadSpeakerStates  # one 0x28-byte record per remote speaker
+lbl_803E6B28 gIngredientPickFirst  # first material picked for an experiment (kind, index)
+lbl_803E6B34 gIngredientPickSecond  # second material picked for an experiment (kind, index)
+fn_801785A8 PassParams_InitDefaults  # unit floats, four texture stages and blend defaults of a 0x13C-byte pass record
+fn_80178FC0 PassParams_SetProperty  # sets one value by id 0x3A4..0x48C
+fn_801799BC PassParams_GetProperty  # reads the value of the same ids
+fn_801787E0 PassParams_Read  # reads the record from a stream
+fn_8017A0F4 PassParams_Write  # writes the same layout
+fn_8017A56C PassParams_CreateDefaults  # makes the four default records in gDefaultPassParams
+lbl_80412B00 gDefaultPassParams  # those four records

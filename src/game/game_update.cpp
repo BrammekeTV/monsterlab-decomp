@@ -19,7 +19,7 @@ void  fn_8010A374(void);
 void  EngineRequestSuspend(int on);                     // 0x801D1830
 s32   LoadingScreenTick(int, f32);                       // 0x8000E254
 void  fn_80121254(void*);
-s32   fn_801F525C(void); void Movie_PumpPackets(void); void fn_801F3BB8(void); void Movie_FlushPackets(void);
+s32   Net_HasCurrentPacket(void); void Net_PumpPackets(void); void Net_SubmitCurrentPacket(void); void Net_FlushPackets(void);
 void  fn_8020A680(void); void fn_8020A69C(int); void MusicUpdate(void); void fn_8020AF2C(void);
 s32 AcquireZoneSlot(u8* world);                            // 0x80131A20 ("lock_available_zone_slot waiting...")
 s32   ReleaseZoneSlot(u8* world, s32 slot);                           // 0x80131C28
@@ -84,9 +84,9 @@ static void UpdateMode1(ModeState* st) {
         break;
     case 5:
         ClearScreen();
-        if (!fn_801F525C()) Movie_PumpPackets();
-        fn_801F3BB8();
-        Movie_FlushPackets();
+        if (!Net_HasCurrentPacket()) Net_PumpPackets();
+        Net_SubmitCurrentPacket();
+        Net_FlushPackets();
         break;
     case 7:
         ClearScreen();

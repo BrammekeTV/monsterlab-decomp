@@ -2441,7 +2441,7 @@ s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                      
 
 s32  GrowJuice_FindHitPoint(u8* p, u8* q, f32* out);  // 0x800AAAF8
 
-s32  fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  // 0x801C3624
+s32  ClosestPointOnSegment(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  // 0x801C3624
 
 void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);     // 0x801ACCA0
 
@@ -2450,7 +2450,7 @@ extern u8 lbl_80383A88[];
 
 extern "C" {
 // 0x800AA68C
-// Writes a 3-float output vector: either the interpolated point from fn_801C3624 or a stored default.
+// Writes a 3-float output vector: either the interpolated point from ClosestPointOnSegment or a stored default.
 void GrowJuice_GetAimPoint(u8* arg0, u8* arg1, u8* arg2) {
     u8 blk[0x40];  // stack frame at sp+0x18: name pointer, count, floats, scratch at +0x3C
     f32 sp8;
@@ -2476,7 +2476,7 @@ void GrowJuice_GetAimPoint(u8* arg0, u8* arg1, u8* arg2) {
         spC = lbl_805FDF18;
         sp10 = lbl_805FDF18;
         sp14 = lbl_805FDF18;
-        fn_801C3624(arg0, arg1 + 0x6B8, arg1 + 0x6C4, &sp8, (u8*)&spC);
+        ClosestPointOnSegment(arg0, arg1 + 0x6B8, arg1 + 0x6C4, &sp8, (u8*)&spC);
         *(f32*)(arg0 + 0x0) = spC;
         *(f32*)(arg0 + 0x4) = sp10;
         *(f32*)(arg0 + 0x8) = sp14;

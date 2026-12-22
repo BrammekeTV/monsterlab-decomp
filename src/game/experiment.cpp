@@ -274,7 +274,7 @@ void  GameLog(int level, int category, const char* fmt, ...);           // 0x800
 
 u8*   Entity_GetName(u8* a3);                                              // 0x801B6E74
 
-s32 fn_8007919C(void);
+s32 RegisterWeldingScriptFuncs(void);
 
 s32 RobotEvolutionExperiment_RegisterScripts(void);
 }
@@ -584,7 +584,7 @@ void TreeNodeFreeSubtree(u8* self, u8* node) {
 
 // 0x8006FBB8
 s32 RegisterExperimentScriptFuncs(void) {
-    fn_8007919C();
+    RegisterWeldingScriptFuncs();
     return RobotEvolutionExperiment_RegisterScripts();
 }
 }
@@ -918,12 +918,12 @@ void PushExperimentUI(void) {
 }
 
 // 0x80074CA0
-s32 GetExperimentDifficulty(void) {  // lint:ok ExperimentMgr_GetDifficulty is fn_80070448 in the asm
+s32 GetExperimentDifficulty(void) {  // lint:ok ExperimentMgr_GetDifficulty is ExperimentMgr_GetDifficulty in the asm
     return ExperimentMgr_GetDifficulty();
 }
 
 // 0x80074CA4
-void SetNextExperimentDifficulty(s32 a3) {  // lint:ok ExperimentMgr_SetNextDifficulty is fn_80070450 in the asm
+void SetNextExperimentDifficulty(s32 a3) {  // lint:ok ExperimentMgr_SetNextDifficulty is ExperimentMgr_SetNextDifficulty in the asm
     ExperimentMgr_SetNextDifficulty(a3);
 }
 
@@ -996,13 +996,13 @@ void ModifyScore(u32 a0, f32 a1) {
 
 // Minigame objects.
 // 0x80075F8C
-void TokenUpdate(ScriptCtx* a3) {  // lint:ok the callee is fn_80076BA4 in the asm
+void TokenUpdate(ScriptCtx* a3) {  // lint:ok the callee is Token_UpdateMove in the asm
     u8* t = *(u8**)((u8*)a3 + 0x10);
     Token_UpdateMove(t, *(f32*)(t + 0x24));
 }
 
 // 0x80075F98
-void RegisterMidiLoop(u32 a3, u32 a4) {  // lint:ok the callee is fn_8007739C in the asm
+void RegisterMidiLoop(u32 a3, u32 a4) {  // lint:ok the callee is SpiritDrumsMidi_RegisterLoop in the asm
     SpiritDrumsMidi_RegisterLoop(*(u8**)(gDanceObject + 0x6CC), (s32)a3, (s32)a4);
 }
 
@@ -1412,7 +1412,7 @@ void Experiment_UpdateMeterBars(u8* arg0) {
 
 // 0x8007919C
 // Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
-s32 fn_8007919C(void) {
+s32 RegisterWeldingScriptFuncs(void) {
     RegisterScriptFunc("WeldingGunOffUpdate", 0x4e, (void*)WeldingGunOffUpdate);
     RegisterScriptFunc("WeldingGunOnUpdate", 0x4e, (void*)WeldingGunOnUpdate);
     RegisterScriptFunc("WeldingOverPlate", 0x1d, (void*)WeldingOverPlate);

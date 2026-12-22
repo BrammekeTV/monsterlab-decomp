@@ -39,7 +39,7 @@ void Image_Unlock(u8* p, u32 flush);                                    // 0x801
 extern "C" {
 s32   VideoIsPal50(RendVideo* video);                                 // 0x8015DE24
 
-void  fn_80142ED0(u8* base, s32 size);                                // 0x80142ED0
+void  FlushDataCache(u8* base, s32 size);                                // 0x80142ED0
 
 void  Palette_Convert(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x80149E98
 
@@ -95,7 +95,7 @@ extern u8      gGXShadowMask;        // 0x805FB50D
 
 extern s32     gGXShadowWord;        // 0x805FB514 (GX shadow word)
 
-extern u8  lbl_80400FF0[];          // 0x80400FF0 (GX state block)
+extern u8  gRendMatrices[];          // 0x80400FF0 (GX state block)
 
 extern f32 gCurrentModelScale;            // 0x805FB510
 
@@ -143,7 +143,7 @@ void GXSetViewport(f32 left, f32 top, f32 w, f32 h, f32 nearZ, f32 farZ);   // 0
 
 void GXSetScissor(s32 x, s32 y, s32 w, s32 h);                             // 0x8024E4B8
 
-extern u8   lbl_8040AE48[];         // 0x8040AE48 (display copy settings)
+extern u8   gRendVideoMode[];         // 0x8040AE48 (display copy settings)
 
 extern s32  lbl_805FB500;           // 0x805FB500
 
@@ -155,9 +155,9 @@ extern u8   gCopyVerticalFilter[];         // 0x805F9254 (copy vertical filter)
 
 void  Image_ComputeSize(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);   // 0x8014ACCC
 
-s32   fn_80142EE0(void);                 // 0x80142EE0: size of the renderer's scratch buffer
+s32   Rend_GetScratchBufferSize(void);                 // 0x80142EE0: size of the renderer's scratch buffer
 
-void* fn_80142ED4(void);                 // 0x80142ED4: the renderer's scratch buffer
+void* Rend_GetScratchBuffer(void);                 // 0x80142ED4: the renderer's scratch buffer
 }
 
 typedef f32 Scalar;
@@ -185,7 +185,7 @@ s32  fn_80058BE8(const f32* a, const f32* b);                   // 0x80058BE8 (a
 
 void fn_80052638(void);                                      // 0x80052638 (empty leaf)
 
-u8*  fn_800526D4(u8* mtx);                                      // 0x800526D4 (matrix translation)
+u8*  Mtx43_GetTranslation(u8* mtx);                                      // 0x800526D4 (matrix translation)
 
 void Vec3NormalizeInto(Vec3* out, const Vec3* v);                     // 0x8005C158
 
@@ -275,11 +275,11 @@ void BumpPool_Construct(u8* p);
 
 void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the gBumpPoolBlock pool
 
-extern u8    lbl_805F9211;                                       // 0x805F9211 (GX value byte)
+extern u8    gAlphaTestFunc;                                       // 0x805F9211 (GX value byte)
 
 extern u8    gGXCopyFilter;                                       // 0x805F9212 (copy filter value)
 
-extern u8    lbl_805FB50E;                                       // 0x805FB50E (GX shadow byte)
+extern u8    gAlphaTestRef;                                       // 0x805FB50E (GX shadow byte)
 
 extern u32  sRendFrameTag;
 
@@ -335,9 +335,9 @@ extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
 
 extern u8   lbl_805F9230;           // 0x805F9230 (fog type: 0 = linear)
 
-extern f32  lbl_805F9220;           // 0x805F9220 (fog near)
+extern f32  gRendProjectionNear;           // 0x805F9220 (fog near)
 
-extern f32  lbl_805F9224;           // 0x805F9224 (fog far)
+extern f32  gRendProjectionFar;           // 0x805F9224 (fog far)
 
 extern f32  gFogRangeStart;           // 0x805F9228 (fog range start)
 
@@ -692,7 +692,7 @@ void GX_SetShadowFlag4(void) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000U;
     GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805FB50E | 0xF3380000U | ((u32)lbl_805F9211 << 16);
+    GXWGFifo._u32 = (u32)gAlphaTestRef | 0xF3380000U | ((u32)gAlphaTestFunc << 16);
 }
 
 // 0x80149594
@@ -760,8 +760,8 @@ void GX_ResendVertexDesc(void) {
 // 0x8014970C
 // Stores the two GX values; when flag bit 4 is set, also writes the BP command pair.
 void Rend_SetAlphaTest(s32 arg0, s32 arg1) {
-    lbl_805F9211 = (u8)arg0;
-    lbl_805FB50E = (u8)arg1;
+    gAlphaTestFunc = (u8)arg0;
+    gAlphaTestRef = (u8)arg1;
     if (gGXShadowFlags & 4) {
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)(u8)arg1 | 0xF3380000U | ((u32)(u8)arg0 << 16);
@@ -945,7 +945,7 @@ void DisplayList_EnsureRoom(void) {
             RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
             s32 rem = 0x24000 - sRendDLFlushedEnd;
             if (rem != 0) {
-                fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
+                FlushDataCache(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
             }
             if (sRendDeferSubmit != 0) {
                 sRendDeferCount = sRendDeferCount + 1;
@@ -1095,16 +1095,16 @@ void GX_SendFogRange(void) {
         f32 a;       // f3
         f32 b;       // f4
         f32 c;       // f30
-        if (lbl_805F9220 == lbl_805F9224 || gFogRangeStart == gFogRangeEnd) {
+        if (gRendProjectionNear == gRendProjectionFar || gFogRangeStart == gFogRangeEnd) {
             a = 0.0f;
             b = 0.5f;
             c = 0.0f;
         } else {
-            f32 d0 = lbl_805F9224 - lbl_805F9220;
+            f32 d0 = gRendProjectionFar - gRendProjectionNear;
             f32 d1 = gFogRangeEnd - gFogRangeStart;
-            b = lbl_805F9224 / d0;
+            b = gRendProjectionFar / d0;
             c = gFogRangeStart / d1;
-            a = (lbl_805F9224 * lbl_805F9220) / (d0 * d1);
+            a = (gRendProjectionFar * gRendProjectionNear) / (d0 * d1);
         }
         s32 e = 1;
         while (b > 1.0f) {
@@ -1125,13 +1125,13 @@ void GX_SendFogRange(void) {
     }
     f32 p;
     f32 q;
-    if (lbl_805F9220 == lbl_805F9224 || gFogRangeStart == gFogRangeEnd) {
+    if (gRendProjectionNear == gRendProjectionFar || gFogRangeStart == gFogRangeEnd) {
         p = 0.0f;
         q = 0.0f;
     } else {
         f32 d = gFogRangeEnd - gFogRangeStart;
-        p = (lbl_805F9224 - lbl_805F9220) / d;
-        q = (gFogRangeStart - lbl_805F9220) / d;
+        p = (gRendProjectionFar - gRendProjectionNear) / d;
+        q = (gFogRangeStart - gRendProjectionNear) / d;
     }
     GxBpWrite(0xEE000000 | (FloatBits(p) >> 12));
     GxBpWrite(0xEF000000);
@@ -1165,10 +1165,10 @@ void RendSetFog(const f32* v, f32 a, f32 b) {
 // view x model into +0x88 (the view matrix is at +0xE8), then loads the result as GX position
 // matrix 0 (transposed into +0x10 and sent through the pipe).
 void Rend_SetModelMatrix(u8* m) {
-    const f32* view = (const f32*)(lbl_80400FF0 + 0xE8);
-    f32* model = (f32*)(lbl_80400FF0 + 0x58);
-    f32* comb = (f32*)(lbl_80400FF0 + 0x88);
-    f32* gx = (f32*)(lbl_80400FF0 + 0x10);
+    const f32* view = (const f32*)(gRendMatrices + 0xE8);
+    f32* model = (f32*)(gRendMatrices + 0x58);
+    f32* comb = (f32*)(gRendMatrices + 0x88);
+    f32* gx = (f32*)(gRendMatrices + 0x10);
 
     f32 in[12];
     for (s32 i = 0; i < 12; i++) {
@@ -1206,17 +1206,17 @@ void Rend_SetModelMatrix(u8* m) {
 }
 
 // 0x80155D70
-// Loads the identity matrix into the GX state block lbl_80400FF0 (once; gCurrentModelScale = 1.0
+// Loads the identity matrix into the GX state block gRendMatrices (once; gCurrentModelScale = 1.0
 // marks it done): resets the 3x4 matrix at +0x58 and snapshots +0xE8 into +0x88. Makes sure the
 // current display list has room (ends and submits it, starts the next one) and writes the
 // transposed matrix as a GX matrix load (cmd 0x10, reg 0x0B, 12 floats).
 void Rend_LoadIdentityMatrix(void) {
     if (gCurrentModelScale == 1.0f) return;
-    f32* m58 = (f32*)(lbl_80400FF0 + 0x58);
-    f32* m88 = (f32*)(lbl_80400FF0 + 0x88);
-    f32* mE8 = (f32*)(lbl_80400FF0 + 0xE8);
-    u8* dls = lbl_80400FF0 + 0x118;
-    u8* recs = lbl_80400FF0 + 0xAEC;
+    f32* m58 = (f32*)(gRendMatrices + 0x58);
+    f32* m88 = (f32*)(gRendMatrices + 0x88);
+    f32* mE8 = (f32*)(gRendMatrices + 0xE8);
+    u8* dls = gRendMatrices + 0x118;
+    u8* recs = gRendMatrices + 0xAEC;
     gCurrentModelScale = 1.0f;
     m58[0] = 1.0f;
     m58[1] = 0.0f;
@@ -1236,7 +1236,7 @@ void Rend_LoadIdentityMatrix(void) {
             RendDLEnd((RendDL*)(dls + sRendCurDL * 0x94));
             s32 rem = 0x24000 - sRendDLFlushedEnd;
             if (rem != 0) {
-                fn_80142ED0(RendDLGetBase((RendDL*)(dls + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
+                FlushDataCache(RendDLGetBase((RendDL*)(dls + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
             }
             if (sRendDeferSubmit != 0) {
                 sRendDeferCount = sRendDeferCount + 1;
@@ -1281,7 +1281,7 @@ void Rend_LoadIdentityMatrix(void) {
         }
         DisplayList_BytesWritten(dls + sRendCurDL * 0x94);
     }
-    f32* out = (f32*)(lbl_80400FF0 + 0x10);
+    f32* out = (f32*)(gRendMatrices + 0x10);
     out[0] = m88[0];
     out[1] = m88[3];
     out[2] = m88[6];
@@ -1305,10 +1305,10 @@ void Rend_LoadIdentityMatrix(void) {
 // the current view matrix into the position matrix and loads that into GX.
 void Rend_SetUniformScale(f32 scale) {
     if (gCurrentModelScale == scale) return;
-    f32* model = (f32*)(lbl_80400FF0 + 0x58);
-    f32* comb = (f32*)(lbl_80400FF0 + 0x88);
-    f32* gx = (f32*)(lbl_80400FF0 + 0x10);
-    const f32* in = (const f32*)(lbl_80400FF0 + 0xE8);
+    f32* model = (f32*)(gRendMatrices + 0x58);
+    f32* comb = (f32*)(gRendMatrices + 0x88);
+    f32* gx = (f32*)(gRendMatrices + 0x10);
+    const f32* in = (const f32*)(gRendMatrices + 0xE8);
 
     gCurrentModelScale = scale;
     model[0] = scale;
@@ -1463,7 +1463,7 @@ void Image_TilesToRows(u8* tex, s32 skip) {
     u8 bpp = tex[0xA];
     if (bpp == 0x20) {
         s32 n = stride * 4;
-        u8* buf = (n > fn_80142EE0()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)fn_80142ED4();
+        u8* buf = (n > Rend_GetScratchBufferSize()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)Rend_GetScratchBuffer();
         s32 bands = outH >> 2;
         s32 tiles = stride >> 4;
         while (bands-- > 0) {
@@ -1481,10 +1481,10 @@ void Image_TilesToRows(u8* tex, s32 skip) {
             memcpy(data, buf, (u32)n);
             data += n;
         }
-        if (n > fn_80142EE0()) gRendMem->freeAny(buf);
+        if (n > Rend_GetScratchBufferSize()) gRendMem->freeAny(buf);
     } else if (bpp == 0x10 || bpp == 8) {
         s32 n = stride * 4;
-        u8* buf = (n > fn_80142EE0()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)fn_80142ED4();
+        u8* buf = (n > Rend_GetScratchBufferSize()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)Rend_GetScratchBuffer();
         s32 bands = outH >> 2;
         s32 tiles = stride >> 3;
         while (bands-- > 0) {
@@ -1500,10 +1500,10 @@ void Image_TilesToRows(u8* tex, s32 skip) {
             memcpy(data, buf, (u32)n);
             data += n;
         }
-        if (n > fn_80142EE0()) gRendMem->freeAny(buf);
+        if (n > Rend_GetScratchBufferSize()) gRendMem->freeAny(buf);
     } else if (bpp == 4) {
         s32 n = stride * 8;
-        u8* buf = (n > fn_80142EE0()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)fn_80142ED4();
+        u8* buf = (n > Rend_GetScratchBufferSize()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)Rend_GetScratchBuffer();
         s32 bands = outH >> 3;
         s32 tiles = stride >> 2;
         while (bands-- > 0) {
@@ -1517,7 +1517,7 @@ void Image_TilesToRows(u8* tex, s32 skip) {
             memcpy(data, buf, (u32)n);
             data += n;
         }
-        if (n > fn_80142EE0()) gRendMem->freeAny(buf);
+        if (n > Rend_GetScratchBufferSize()) gRendMem->freeAny(buf);
     }
 }
 
@@ -1533,12 +1533,12 @@ void Rend_ResetFrameState(s32 clear) {
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     f32 zero = 0.0f;
-    GXSetViewport(zero, zero, (f32)U16(lbl_8040AE48, 4), (f32)U16(lbl_8040AE48, 6), zero, 1.0f);
-    GXSetScissor(0, 0, U16(lbl_8040AE48, 4), U16(lbl_8040AE48, 6));
+    GXSetViewport(zero, zero, (f32)U16(gRendVideoMode, 4), (f32)U16(gRendVideoMode, 6), zero, 1.0f);
+    GXSetScissor(0, 0, U16(gRendVideoMode, 4), U16(gRendVideoMode, 6));
     u16 yScale = (u16)GXSetDispCopyYScale(1.0f);
-    GXSetDispCopySrc(0, 0, U16(lbl_8040AE48, 4), U16(lbl_8040AE48, 6));
-    GXSetDispCopyDst(U16(lbl_8040AE48, 4), yScale);
-    GXSetCopyFilter(lbl_8040AE48[0x19], lbl_8040AE48 + 0x1A, 0, gCopyVerticalFilter);
+    GXSetDispCopySrc(0, 0, U16(gRendVideoMode, 4), U16(gRendVideoMode, 6));
+    GXSetDispCopyDst(U16(gRendVideoMode, 4), yScale);
+    GXSetCopyFilter(gRendVideoMode[0x19], gRendVideoMode + 0x1A, 0, gCopyVerticalFilter);
     fn_8024BFB8(0);
     s32 a;
     switch (lbl_805FB500) {
@@ -1666,7 +1666,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     Vec3 pos;
     fn_80052638();
     fn_80052638();
-    Vec3Assign(&pos, (const Vec3*)fn_800526D4(view));
+    Vec3Assign(&pos, (const Vec3*)Mtx43_GetTranslation(view));
 
     // Camera inside the sphere: |pos - centre|^2 <= r^2.
     Vec3 centre, off;
@@ -2075,7 +2075,7 @@ extern u8*        gSgMem;      // 0x805FB608 (heap object: slot +0 = alloc, slot
 extern u8         gPassStateRecords[];    // 0x80412B10 (4 record pointers)
 
 extern "C" {
-extern u8        lbl_80412BC0[];     // 0x80412BC0 (static table)
+extern u8        gScreenTextAtlas[];     // 0x80412BC0 (static table)
 
 extern u8*       gVideoModeRecords[];     // 0x805FB620 (per-mode record pointers, index 0..1)
 
@@ -2354,7 +2354,7 @@ void PassStateRecords_Create(void) {
 
 // 0x80188C2C
 // Selects the active video mode record: mode 0 is chosen by a height check (>= 0x2D0), modes 2 and 3 always pick record 1.
-// On change it refreshes the static table at lbl_80412BC0 and the three derived globals from the record.
+// On change it refreshes the static table at gScreenTextAtlas and the three derived globals from the record.
 void VideoMode_Select(void) {
     s32 sel = *(s32*)gVideoModeSelect;
     s32 want = 0;
@@ -2368,12 +2368,12 @@ void VideoMode_Select(void) {
     if (gVideoModeIndex != want) {
         gVideoModeIndex = want;
         u8* rec = gVideoModeRecords[want];
-        if (*(u8**)(lbl_80412BC0 + 0x10) != rec) {
-            *(u8**)(lbl_80412BC0 + 0x10) = rec;
-            *(s16*)(lbl_80412BC0 + 0x16) = -1;
-            *(s16*)(lbl_80412BC0 + 0x14) = -1;
-            *(s16*)(lbl_80412BC0 + 0x1A) = 0;
-            *(s16*)(lbl_80412BC0 + 0x18) = 0;
+        if (*(u8**)(gScreenTextAtlas + 0x10) != rec) {
+            *(u8**)(gScreenTextAtlas + 0x10) = rec;
+            *(s16*)(gScreenTextAtlas + 0x16) = -1;
+            *(s16*)(gScreenTextAtlas + 0x14) = -1;
+            *(s16*)(gScreenTextAtlas + 0x1A) = 0;
+            *(s16*)(gScreenTextAtlas + 0x18) = 0;
         }
         s32 isFirst = ((want - 2) == 0) ? 1 : 0;
         lbl_805FB63C = (s32)(*(s8*)(rec + 0x2)) - (isFirst + 1);
@@ -2506,7 +2506,7 @@ void Rend_NextDisplayList(void) {
     RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     s32 unflushed = 0x24000 - gFrameBudget;
     if (unflushed != 0) {
-        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
+        FlushDataCache(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
     }
     if (sRendDeferSubmit != 0) {
         sRendDeferCount += 1;
@@ -2576,9 +2576,9 @@ extern u8   gShadowDepthTest;           // 0x805F9231
 
 extern u8   gShadowDepthWrite;           // 0x805F9232
 
-extern s32  lbl_805FB518;           // 0x805FB518 (frame counter)
+extern s32  gRendFrameCount;           // 0x805FB518 (frame counter)
 
-extern "C" s32  lbl_805FB51C;           // 0x805FB51C
+extern "C" s32  gRendFrameOpen;           // 0x805FB51C
 }
 
 extern "C++" void  RendQueue_PushType1(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7);   // 0x8015E654
@@ -2679,7 +2679,7 @@ static void RendCycleDL(void) {
     RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
     s32 left = 0x24000 - sRendDLFlushedEnd;
     if (left != 0) {
-        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, left);
+        FlushDataCache(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, left);
     }
     if (sRendDeferSubmit != 0) {
         sRendDeferCount += 1;
@@ -2760,7 +2760,7 @@ void RendSetDefaultState(void) {
 // End of frame: emits the PE finish/token BP writes, flushes the last display list, then starts
 // a fresh display list that holds the XFB copy for this frame buffer and hands both off.
 void RendEndFrame(void) {
-    s32 parity = lbl_805FB518 & 1;
+    s32 parity = gRendFrameCount & 1;
     if (gShadowDepthTest == 0) {
         gShadowDepthTest = 1;
         BPWrite(0xFE000011u);
@@ -2820,18 +2820,18 @@ void RendEndFrame(void) {
     BPWrite(0x52004003u);
     RendCycleDL();
     RendQueue_PushType2(NULL, parity, 0, 0, 0);  // asm value arg is stale r7
-    RendQueue_PushType3(NULL, lbl_805FB518, 0, 0, 0);  // asm value arg is stale r7
-    lbl_805FB51C = 0;
-    lbl_805FB518 += 1;
+    RendQueue_PushType3(NULL, gRendFrameCount, 0, 0, 0);  // asm value arg is stale r7
+    gRendFrameOpen = 0;
+    gRendFrameCount += 1;
 }
 
 // 0x8015D5A4
 // Presents the next frame: runs the queued render command, waits for the GPU to go idle and
 // flips the frame buffer.
 void VideoGX_PresentFrame(void) {
-    void* fb = gFrameBuffers[lbl_805FB518 & 1];
-    RendQueue_PushType3(gRendThreadState, lbl_805FB518, 0, 0, 0);  // r5 = &gFrameBuffers (unused); r6/r7 stale
-    lbl_805FB518 += 1;
+    void* fb = gFrameBuffers[gRendFrameCount & 1];
+    RendQueue_PushType3(gRendThreadState, gRendFrameCount, 0, 0, 0);  // r5 = &gFrameBuffers (unused); r6/r7 stale
+    gRendFrameCount += 1;
     GXSetZMode(1, 3, 1);
     GXSetColorUpdate(1);
     GXCopyDisp(fb, 1);
@@ -2881,7 +2881,7 @@ extern u8   lbl_8040ADD0[];         // 0x8040ADD0
 
 void     PassStateRecords_Create(void);                                                            // 0x80182A1C
 
-void     fn_8017A56C(void);                                                            // 0x8017A56C
+void     PassParams_CreateDefaults(void);                                                            // 0x8017A56C
 }
 
 static inline s32 ClampS(s32 v, s32 lo, s32 hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -2919,7 +2919,7 @@ static s32 TexFmtBits(u32 fmt) {
 }
 
 // 0x80142EE0
-extern "C" s32 fn_80142EE0(void) {
+extern "C" s32 Rend_GetScratchBufferSize(void) {
     return 0x4000;
 }
 
@@ -3213,7 +3213,7 @@ void Image_AllocData(u8* p, s32 a) {
 // Runs the two teardown helpers for the 0x8018xxxx subsystem.
 void fn_801762E8(void) {
     PassStateRecords_Create();
-    fn_8017A56C();
+    PassParams_CreateDefaults();
 }
 
 // 0x80177940
@@ -3435,7 +3435,7 @@ extern "C" {
 // Display list i of the ring (0x94 bytes each) and its submission record (0x14 bytes each).
 static RendDL* DlAt(s32 i) { return (RendDL*)(lbl_80401108 + i * 0x94); }
 
-static RendDLRecord* DlRecAt(s32 i) { return (RendDLRecord*)(lbl_80400FF0 + 0xAEC + i * 0x14); }
+static RendDLRecord* DlRecAt(s32 i) { return (RendDLRecord*)(gRendMatrices + 0xAEC + i * 0x14); }
 }
 
 extern "C" {
@@ -3449,7 +3449,7 @@ void Rend_ReserveDLBytes(s32 arg0) {
         RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
         s32 rem = 0x24000 - sRendDLFlushedEnd;
         if (rem != 0) {
-            fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
+            FlushDataCache(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
         }
         if (sRendDeferSubmit != 0) {
             sRendDeferCount = sRendDeferCount + 1;
@@ -3514,11 +3514,11 @@ void Rend_ReserveDLBytes(s32 arg0) {
 // when it does not), uploads the transposed +0x88 matrix as an XF matrix and re-identities +0xB8.
 void fn_80154974(void) {
     static const s32 kTranspose[12] = { 0, 3, 6, 9, 1, 4, 7, 10, 2, 5, 8, 11 };
-    f32* m58 = (f32*)(lbl_80400FF0 + 0x58);
-    f32* m88 = (f32*)(lbl_80400FF0 + 0x88);
-    f32* mE8 = (f32*)(lbl_80400FF0 + 0xE8);
-    f32* m10 = (f32*)(lbl_80400FF0 + 0x10);
-    f32* mB8 = (f32*)(lbl_80400FF0 + 0xB8);
+    f32* m58 = (f32*)(gRendMatrices + 0x58);
+    f32* m88 = (f32*)(gRendMatrices + 0x88);
+    f32* mE8 = (f32*)(gRendMatrices + 0xE8);
+    f32* m10 = (f32*)(gRendMatrices + 0x10);
+    f32* mB8 = (f32*)(gRendMatrices + 0xB8);
     for (s32 i = 0; i < 12; i++) mE8[i] = (i % 4 == 0) ? 1.0f : 0.0f;  // 3x4 identity
     for (s32 i = 0; i < 12; i++) m88[i] = m58[i];
     if (DisplayList_BytesWritten(DlAt(sRendCurDL)) + 0x10FC > sRendDLFlushedEnd) {
@@ -3526,7 +3526,7 @@ void fn_80154974(void) {
             RendDLEnd(DlAt(sRendCurDL));
             s32 rest = 0x24000 - sRendDLFlushedEnd;
             if (rest != 0) {
-                fn_80142ED0(RendDLGetBase(DlAt(sRendCurDL)) + sRendDLFlushedEnd, rest);
+                FlushDataCache(RendDLGetBase(DlAt(sRendCurDL)) + sRendDLFlushedEnd, rest);
             }
             if (sRendDeferSubmit != 0) {
                 sRendDeferCount += 1;
@@ -3592,7 +3592,7 @@ extern "C" s32 Viewport_GetWidth(void) { return gViewportWidth; }
 extern "C" s32 Viewport_GetHeight(void) { return gViewportHeight; }
 
 // 0x8015D2E0
-extern "C" s32 fn_8015D2E0(void) { return OSSignalSemaphore(&gVideoDrawDone); }
+extern "C" s32 Thunk_OSSignalSemaphore(void) { return OSSignalSemaphore(&gVideoDrawDone); }
 
 // 0x80173284
 extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2Allocator, a3); }

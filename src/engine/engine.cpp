@@ -13,10 +13,10 @@ extern "C" {
 void* SysAllocMEM2Block(u32 size);          // 0x801FAEB0
 void  SysFreeMEM2Block(void* ptr);           // 0x801FAEC0
 s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);   // 0x801EF8DC
-void  fn_80146A74(void);  void PadInit(void);  void fn_80148308(void);  void fn_80146A78(void);
+void  Thunk_DVDInit(void);  void PadInit(void);  void fn_80148308(void);  void fn_80146A78(void);
 void  CameraInit(void* camera);              // 0x801D8B50
 void  fn_801B402C(void*); void Audio_Teardown(void*);
-void  Rend_SubmitDLAndWaitIdle(void);  void fn_80151244(void);
+void  Rend_SubmitDLAndWaitIdle(void);  void Rend_WaitIdle(void);
 void  RendClear(int flags, int a, int b, f32 depth);   // 0x801534F0
 void  RendInit(EngineMemCallbacks* mem);     // 0x8014E664
 void  RendSetFlagA(int on);                  // 0x8015124C
@@ -61,7 +61,7 @@ static EngineMemCallbacks  sSgMemCallbacks;      ORIG(0x8047C600)
 static EngineMemCallbacks  sRendMemCallbacks;    ORIG(0x8047C614)
 extern u8                  gCamera[];            ORIG(0x8047C640)
 extern u8                  gWorldState[];        ORIG(0x803E6D00) // byte at 0xF5: split-update mode
-extern u8                  lbl_8040D500[];
+extern u8                  gLightFogSettings[];
 extern u8                  gParticleEffectMgr[], gEffectEntryList[], gEffectTable[];
 extern u8                  lbl_80401108[];
 s32                        gRendInitialized = 1; ORIG(0x805F9610)
@@ -80,7 +80,7 @@ extern u8                  gInputLock[], lbl_8047C7F0[];
 extern "C" { extern s32                        sPendingWorldReset; }
 s32                        sPendingWorldReset;   ORIG(0x805FB790)
 static GameSettings*       sGameSettings;        ORIG(0x805FB794)
-extern "C" s32                 lbl_805FB51C;        ORIG(0x805FB51C)
+extern "C" s32                 gRendFrameOpen;        ORIG(0x805FB51C)
 extern "C" s32                 sRendRecording;       ORIG(0x805FB4C0)
 extern "C" s32                 sRendCurDL;       ORIG(0x805FB4BC)
 extern "C" s32                 sRendDLFlushedEnd;         ORIG(0x805FB4C8)
@@ -120,7 +120,7 @@ void MemInit(void) {
 // 0x801D5638
 void CoreInit(void* ctx) {
     (void)ctx;
-    fn_80146A74();
+    Thunk_DVDInit();
     PadInit();
     CameraInit(gCamera);
     fn_801B402C(gInputLock);
@@ -208,7 +208,7 @@ extern "C" void EngineInit(void) {
 
     gMainView = ViewCreate();
     CameraSetFov(gCamera, 0.9272953f);   // atan(4/3): 53.13 degrees
-    lbl_8040D500[0] = 1;                  // via an inlined identity getter (0x8015EC9C)
+    gLightFogSettings[0] = 1;                  // via an inlined identity getter (0x8015EC9C)
     SetRenderEnabled(TRUE);
     RendBeginFrame();
     Audio_ResetState();
@@ -239,7 +239,7 @@ static void EngineApplySuspend(void) {
 
     if (sEngineSuspendRequest == 1) {
         Rend_SubmitDLAndWaitIdle();
-        fn_80151244();
+        Rend_WaitIdle();
         RendBeginFrame();
     } else {
         for (int i = 0; i < 4; i++) {
@@ -280,7 +280,7 @@ static void EngineRunFrameCallback(void) {
 
 // 0x801D1838
 extern "C" void EngineFrame(void) {
-    if (!lbl_805FB51C) TextureCopyJob_Step();
+    if (!gRendFrameOpen) TextureCopyJob_Step();
     EngineApplySuspend();
 
     if (!EngineIsSuspended()) {

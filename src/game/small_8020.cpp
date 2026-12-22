@@ -24,18 +24,18 @@ void WiiDriver_OnPacketReceived(u32 unusedR3, const void* src);                 
 void  fn_802063E4(...);                                         // 0x802063E4
 
 extern s32 lbl_8051E5F0[];          // 0x8051E5F0 (s32 table)
-extern u8  lbl_8051E680[];          // 0x8051E680 (0x28-byte records)
+extern u8  gWpadSpeakerStates[];          // 0x8051E680 (0x28-byte records)
 extern s32 lbl_805FBAC8;            // 0x805FBAC8
 extern void* lbl_805FBACC;          // 0x805FBACC
 extern s32 lbl_805FBAD0;            // 0x805FBAD0
 extern f32 lbl_80600354;            // 0x80600354
-extern s32 lbl_805FB6B8;            // 0x805FB6B8
+extern s32 gInvalidEntityHandle;            // 0x805FB6B8
 extern s32 lbl_806003F8;            // 0x806003F8
 extern s32 lbl_806003FC;            // 0x806003FC
 extern void* lbl_805FBB20;          // 0x805FBB20
 extern u8  gSaveErrorMessages[];          // 0x80386C10
 extern u8  gSaveBuffer[];          // 0x80527140 (save buffer, 0x8C bytes)
-extern u8  lbl_80556A98[];          // 0x80556A98 (lock)
+extern u8  gWiiDriverHeapLock[];          // 0x80556A98 (lock)
 extern u8  lbl_80556AE0[];          // 0x80556AE0
 extern const char lbl_80387380[];   // 0x80387380 (debug message)
 extern s32 lbl_805FB374;            // 0x805FB374
@@ -57,7 +57,7 @@ void fn_802014D4(u8* p, s32 idx) {
 // flag == -1: nothing. Otherwise: register this function as a pending callback in state 5.
 void fn_80202FA4(s32 idx, s32 flag) {
     if (flag == 0) {
-        u8* rec = lbl_8051E680 + idx * 0x28;
+        u8* rec = gWpadSpeakerStates + idx * 0x28;
         if (*(s32*)(rec + 0x24) == 5) *(s32*)(rec + 0x24) = 0;
         return;
     }
@@ -76,7 +76,7 @@ void fn_802041B0(u8* p) {
     *(s32*)(p + 0xc)  = 0;
     *(s32*)(p + 0x10) = 0;
     *(s32*)(p + 0x14) = -1;
-    *(s32*)(p + 0x44) = lbl_805FB6B8;
+    *(s32*)(p + 0x44) = gInvalidEntityHandle;
     *(s32*)(p + 0x4c) = 0;
     *(s32*)(p + 0x50) = 0;
     *(s32*)(p + 0x30) = 0;
@@ -164,13 +164,13 @@ s32 SaveClose(s32 handle) {
 }
 
 // 0x802077B8
-// If value != 0, passes it to Heap_Free on the lbl_80556AE0 object, under the lock on lbl_80556A98.
+// If value != 0, passes it to Heap_Free on the lbl_80556AE0 object, under the lock on gWiiDriverHeapLock.
 void WiiDriverHeap_Free(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
-        OSLockMutex(lbl_80556A98);
+        OSLockMutex(gWiiDriverHeapLock);
         Heap_Free(lbl_80556AE0, value);
-        OSUnlockMutex(lbl_80556A98);
+        OSUnlockMutex(gWiiDriverHeapLock);
     }
 }
 
@@ -179,9 +179,9 @@ void WiiDriverHeap_Free(void* unused, s32 value) {
 // Returns the call's result.
 void* WiiDriverHeap_AllocAligned(void* unused, s32 value) {
     (void)unused;
-    OSLockMutex(lbl_80556A98);
+    OSLockMutex(gWiiDriverHeapLock);
     void* r = Heap_AllocAligned(lbl_80556AE0, 0x20, value);
-    OSUnlockMutex(lbl_80556A98);
+    OSUnlockMutex(gWiiDriverHeapLock);
     if (r == NULL) OSReport(lbl_80387380);
     return r;
 }
@@ -191,9 +191,9 @@ void* WiiDriverHeap_AllocAligned(void* unused, s32 value) {
 void WiiDriverHeap_FreeAligned(void* unused, s32 value) {
     (void)unused;
     if (value != 0) {
-        OSLockMutex(lbl_80556A98);
+        OSLockMutex(gWiiDriverHeapLock);
         Heap_Free(lbl_80556AE0, value);
-        OSUnlockMutex(lbl_80556A98);
+        OSUnlockMutex(gWiiDriverHeapLock);
     }
 }
 

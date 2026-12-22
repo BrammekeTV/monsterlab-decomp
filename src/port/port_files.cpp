@@ -78,7 +78,7 @@ static void Unconverted(const char* name, const SirCatalogEntry* e, const char* 
 struct PortScriptFunc { u32 type; void* fn; u32 hash; };
 extern "C" { extern PortScriptFunc gScriptFuncs[]; u32 StringHash(const char* s); }
 
-// Where the game loads a level's sections to: the header block to the world block (fn_801294CC:
+// Where the game loads a level's sections to: the header block to the world block (WorldLoadLevelFiles:
 // SirLoad(..., *world, size, -1)), zone N to gZoneBase[N]. A section is not always read there
 // directly: the level the front end loads is read whole to a buffer first, and each section is
 // copied from there by a thread when the game asks for it (SirLoader_PumpRead mode 1, fn_801E6F78). Its

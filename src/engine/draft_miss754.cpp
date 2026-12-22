@@ -3,8 +3,8 @@
 #include "revolution.h"
 
 extern "C" {
-void fn_801785A8(void* p);               // 0x801785A8
-void fn_801787E0(u8* p, u8** stream);        // 0x801787E0
+void PassParams_InitDefaults(void* p);               // 0x801785A8
+void PassParams_Read(u8* p, u8** stream);        // 0x801787E0
 }
 
 extern u8* gSgMem;                 // 0x805FB608 (heap object: slot +0 = alloc, called as (..., heap))
@@ -38,18 +38,18 @@ u8* fn_80178778(u8* arg0) {
     u8* link = (arg0 != NULL) ? arg0 + 0x80 : NULL;
     u8* rec = (*(u8* (**)(u32, u32, u32, u8*, u32, u8*))gSgMem)(0x13C, 0x10, 0x12, link, 0, gSgMem);
     *(u8**)(rec + 0x50) = arg0;
-    fn_801785A8(rec);
+    PassParams_InitDefaults(rec);
     return rec;
 }
 
 // 0x80178C44
-// Same as fn_80178778, then applies arg1 through fn_801787E0.
+// Same as fn_80178778, then applies arg1 through PassParams_Read.
 u8* fn_80178C44(u8* arg0, u8** arg1) {
     u8* link = (arg0 != NULL) ? arg0 + 0x80 : NULL;
     u8* rec = (*(u8* (**)(u32, u32, u32, u8*, u32, u8*))gSgMem)(0x13C, 0x10, 0x12, link, 0, gSgMem);
     *(u8**)(rec + 0x50) = arg0;
-    fn_801785A8(rec);
-    fn_801787E0(rec, arg1);
+    PassParams_InitDefaults(rec);
+    PassParams_Read(rec, arg1);
     return rec;
 }
 

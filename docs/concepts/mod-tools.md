@@ -182,7 +182,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   over the plates (`Welding_SetupCamera`). **Reset view** goes back there. Items without a matrix (most of a level) stand at the origin in their mesh's
   scale (+0x54). A pointer pair inside a display list or a mesh is not a scene item, whatever it points at.
   **Levels as in the game**: a level zone's scene objects (type 2) are converted with the zone, and the view draws them
-  through the game's own level path (`View_PushCamera` camera, `SgLights_Accumulate`, `fn_80185A64`: culling, light
+  through the game's own level path (`View_PushCamera` camera, `SgLights_Accumulate`, `Sg_DrawWorldList`: culling, light
   selection, draw queue), so items get their placement, mesh scale, billboards and lights as in play. Zones with
   animations, or `PORT_MODTOOL_OWNDRAW=1`, keep the tool's own pass loop. "Level picture" (on by default) uses the
   level's picture settings (header section +0x1A80) and settles the exposure as `ColorRampFade_Update` does, from the

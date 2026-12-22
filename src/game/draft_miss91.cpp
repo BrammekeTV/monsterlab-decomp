@@ -16,15 +16,15 @@ void     UIOverlay_EndPass(void);                                               
 void     UIOverlay_BeginGX(void);                                                            // 0x80189410
 
 extern u8        lbl_80377938[];     // 0x80377938 (static debug buffer block)
-extern u8        lbl_80412B80[];     // 0x80412B80 (static record)
+extern u8        gScreenTextImage[];     // 0x80412B80 (static record)
 
 extern const char lbl_803812E0[];    // 0x803812E0 (debug name string)
 extern const char lbl_803812EC[];    // 0x803812EC (debug name string)
 
 extern u8*       gVideoModeRecords[];     // 0x805FB620 (per-mode record pointers, index 0..1)
-extern s32       lbl_805FB628;       // 0x805FB628
-extern s32       lbl_805FB62C;       // 0x805FB62C
-extern s32       lbl_805FB630;       // 0x805FB630
+extern s32       gScreenTextX;       // 0x805FB628
+extern s32       gScreenTextY;       // 0x805FB62C
+extern s32       gScreenTextColor;       // 0x805FB630
 extern s32       gVideoModeIndex;       // 0x805FB634 (current mode index)
 extern u8        gVideoModeSelect[];     // 0x805FB638 (video mode selector, read as s32)
 
@@ -85,19 +85,19 @@ void UIAtlas_DrawAll(void* arg0, void* arg1, void* arg2) {
 }
 
 // 0x80188D24
-// Initialises the two static debug records at lbl_80412B80 and lbl_80377938, clears the mode globals and refreshes the mode.
+// Initialises the two static debug records at gScreenTextImage and lbl_80377938, clears the mode globals and refreshes the mode.
 void VideoMode_Init(void) {
     gVideoModeRecords[0] = lbl_80377938 + 0x2040;
-    Image_Init4bppSwapped(lbl_80412B80, lbl_80377938 + 0x40, lbl_80377938, 0x80, 0x80, lbl_803812E0);
-    *(u8**)(gVideoModeRecords[0] + 0x8C) = lbl_80412B80;
+    Image_Init4bppSwapped(gScreenTextImage, lbl_80377938 + 0x40, lbl_80377938, 0x80, 0x80, lbl_803812E0);
+    *(u8**)(gVideoModeRecords[0] + 0x8C) = gScreenTextImage;
     gVideoModeRecords[1] = lbl_80377938 + 0x7B98;
-    Image_Init4bppSwapped(lbl_80412B80 + 0x20, lbl_80377938 + 0x3B98, lbl_80377938 + 0x3B58, 0x100, 0x80, lbl_803812EC);
-    *(u8**)(gVideoModeRecords[1] + 0x8C) = lbl_80412B80 + 0x20;
-    UIAtlasPool_Init(lbl_80412B80 + 0x40, 2, 0x2000);
-    UI_ComputeViewport(lbl_80412B80 + 0x60);
-    lbl_805FB628 = 0;
-    lbl_805FB62C = 0;
-    lbl_805FB630 = -1;
+    Image_Init4bppSwapped(gScreenTextImage + 0x20, lbl_80377938 + 0x3B98, lbl_80377938 + 0x3B58, 0x100, 0x80, lbl_803812EC);
+    *(u8**)(gVideoModeRecords[1] + 0x8C) = gScreenTextImage + 0x20;
+    UIAtlasPool_Init(gScreenTextImage + 0x40, 2, 0x2000);
+    UI_ComputeViewport(gScreenTextImage + 0x60);
+    gScreenTextX = 0;
+    gScreenTextY = 0;
+    gScreenTextColor = -1;
     gVideoModeIndex = -1;
     *(s32*)gVideoModeSelect = 0;
     VideoMode_Select();

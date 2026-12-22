@@ -114,13 +114,13 @@ s32 Music_StartByName(const char* name, s32 flag);                              
 
 extern u8 gMusicNameBuffer[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
 
-extern f32 lbl_805F9970;                 // 0x805F9970
+extern f32 gMusicFadeDuration;                 // 0x805F9970
 
-extern f32 lbl_805F9974;                 // 0x805F9974
+extern f32 gMusicFadeTimeLeft;                 // 0x805F9974
 
 extern f32 gMusicLevelClamped;                 // 0x805F9978
 
-extern f32 lbl_805F997C;                 // 0x805F997C
+extern f32 gMusicFadeStartLevel;                 // 0x805F997C
 
 extern f32 lbl_806004F0;                 // 0x806004F0 (zero constant used by MusicPlay)
 
@@ -180,7 +180,7 @@ void SoundVoice_SetVolume(u8* audio, s32 id, f32 v);                      // 0x8
 
 extern "C" f32 Audio_GetMasterVolume(void);  // 0x801FFC48
 
-extern "C" f32 fn_801FFF1C(void);  // 0x801FFF1C
+extern "C" f32 AudioSfx_GetVolumeScale(void);  // 0x801FFF1C
 
 extern "C" {
 static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
@@ -537,16 +537,16 @@ void AudioSetListenerUp(s32 id, const Vec3* v) {
 s32 MusicPlay(const char* name, u8 loop, f32 volume) {
     if (name == NULL) return 0;
     if (gMusicLoaded == 0) return Music_StartByName(name, loop);   // r4 is passed on as it came: the stereo flag
-    if (lbl_805F9974 >= lbl_806004F0) {
+    if (gMusicFadeTimeLeft >= lbl_806004F0) {
         strncpy(((char*)gMusicNameBuffer), name, 0x7F);
         ((char*)gMusicNameBuffer)[0x7F] = 0;
     } else {
         if (volume <= lbl_806004F0) return 0;
-        lbl_805F9970 = volume;
-        lbl_805F9974 = volume;
+        gMusicFadeDuration = volume;
+        gMusicFadeTimeLeft = volume;
         strncpy(((char*)gMusicNameBuffer), name, 0x7F);
         ((char*)gMusicNameBuffer)[0x7F] = 0;
-        lbl_805F997C = gMusicLevelClamped;
+        gMusicFadeStartLevel = gMusicLevelClamped;
     }
     return 1;
 }
@@ -602,8 +602,8 @@ void SoundSetVolume(s32 id, f32 v) {
 }
 
 // 0x8020B154
-extern "C" f32 fn_8020B154(void) {
-    return fn_801FFF1C();
+extern "C" f32 Audio_GetSfxVolume(void) {
+    return AudioSfx_GetVolumeScale();
 }
 
 extern "C" {
@@ -720,7 +720,7 @@ s32 SoundVoiceRecord_Compare(u8* pa, u8* pb) {
 extern "C" void Audio_StopUnprotectedSlots(u8*);
 extern "C" void fn_801FFC50(u8*, s32);
 extern "C" void fn_802014D4(u8*, s32);
-extern "C" void fn_801FCFB4(u8*);
+extern "C" void AudioSystemInit(u8*);
 extern u8 lbl_805FBBA0[];
 
 // 0x8020A680
@@ -732,17 +732,17 @@ extern "C" void fn_8020B068(s32 a3) { fn_801FFC50(gAudio, a3); }
 // 0x8020B1D4
 extern "C" void fn_8020B1D4(s32 a3, s32 a4) { fn_802014D4(gAudio, a4); }
 
-// Stores its argument in the cell lbl_805FBBA0 and then runs fn_801FCFB4 on the audio object.
+// Stores its argument in the cell lbl_805FBBA0 and then runs AudioSystemInit on the audio object.
 // 0x80208CF0
 extern "C" void fn_80208CF0(s32 a3) {
     *(s32*)lbl_805FBBA0 = a3;
-    fn_801FCFB4(gAudio);
+    AudioSystemInit(gAudio);
 }
 
-extern "C" void fn_802005EC(u8*, u32, s32);
+extern "C" void PlaySoundByHash(u8*, u32, s32);
 
 // 0x8020B1C8
-extern "C" void AudioPlaySoundByHash(s32 a3, s32 a4, s32 a5) { fn_802005EC(gAudio, a4, a5); }
+extern "C" void AudioPlaySoundByHash(s32 a3, s32 a4, s32 a5) { PlaySoundByHash(gAudio, a4, a5); }
 
 #include "game/node_ref.h"
 #include <stdlib.h>
@@ -758,7 +758,7 @@ void  fn_8025F284(void* data, u8* ctx);                         // 0x8025F284
 
 void  fn_8025E7F8(void* data, u8* ctx);                         // 0x8025E7F8
 
-extern u8   lbl_805FBA9C;       // 0x805FBA9C (platform/mode, 2 = alternate)
+extern u8   gSoundMode;       // 0x805FBA9C (platform/mode, 2 = alternate)
 
 void   FileStream_Close(u8* file);
 
@@ -871,7 +871,7 @@ u8*    TimeStamp_SetNow(void* p);                                   // 0x8014250
 
 f32    TimerReset(u8* timer);                                  // 0x80142744
 
-void   fn_80142ED0(u8* base, s32 size);                        // 0x80142ED0
+void   FlushDataCache(u8* base, s32 size);                        // 0x80142ED0
 
 s32    FileStream_Seek(u8* p, s32 a, s32 b);                       // 0x8014698C
 
@@ -915,7 +915,7 @@ s32    WPADControlSpeaker(s32 chan, s32 a, void* cb);
 
 f64    fn_8033F20C(f64 x, f64 y);                              // 0x8033F20C (pow)
 
-extern s32  lbl_805FB6B8;           // 0x805FB6B8
+extern s32  gInvalidEntityHandle;           // 0x805FB6B8
 
 extern s32  sDiscRetraceFlag;           // 0x805FBA88
 
@@ -953,7 +953,7 @@ extern u8   gListenerPosValid[];          // 0x805FBBB4 (listener-position valid
 
 extern u8  gTextureSlots[];
 
-extern s32 lbl_805FB22C;
+extern s32 gTextureLoadSlot;
 
 extern s32 gNextTextureSlot;
 
@@ -1004,13 +1004,13 @@ extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by Audio_Reset
 
 extern f32 lbl_805F98D0;            // 0x805F98D0 (last clamped level, see Audio_SetVoiceLevelClamped)
 
-extern u8  lbl_805FBA38[];          // 0x805FBA38
+extern u8  gTextureCopyJobActive[];          // 0x805FBA38
 
-extern u8  lbl_805FBA3C[];          // 0x805FBA3C
+extern u8  gTextureCopyJobTexture[];          // 0x805FBA3C
 
-extern u8  lbl_805FBA50[];          // 0x805FBA50
+extern u8  gTextureCopyJobSliceCount[];          // 0x805FBA50
 
-extern u8  lbl_805FBA54[];          // 0x805FBA54
+extern u8  gTextureCopyJobSlice[];          // 0x805FBA54
 
 extern s32 lbl_805FBA58;            // 0x805FBA58
 
@@ -1028,7 +1028,7 @@ extern u8  lbl_805FBAB8;            // 0x805FBAB8 (flag byte cleared by Audio_Te
 
 extern u8  gAudioAlarm[];          // 0x8051E600 (object passed to fn_80234418)
 
-extern u8  lbl_8051E680[];          // 0x8051E680 (0x28-byte records)
+extern u8  gWpadSpeakerStates[];          // 0x8051E680 (0x28-byte records)
 
 extern "C" {
 // Callee prototypes (C linkage, matching their definitions elsewhere).
@@ -1052,9 +1052,9 @@ extern u8 gMoviePlayer[];           // 0x805FB7E8
 
 extern f32 lbl_805FBAEC;            // 0x805FBAEC
 
-extern s32 lbl_805FBAF8;            // 0x805FBAF8
+extern s32 gMusicDuckActive;            // 0x805FBAF8
 
-extern f32 lbl_805F98C8;               // float scale constant
+extern f32 gSfxVolumeScale;               // float scale constant
 
 extern f32 lbl_80600370;               // 32768.0 style scale constant
 
@@ -1106,7 +1106,7 @@ static void SoundSlotFree(u8* p, u8* voices) {
     *(s32*)(p + 0xC) = 0;
     *(s32*)(p + 0x10) = 0;
     *(s32*)(p + 0x14) = -1;
-    *(s32*)(p + 0x44) = lbl_805FB6B8;
+    *(s32*)(p + 0x44) = gInvalidEntityHandle;
     *(s32*)(p + 0x4C) = 0;
     *(s32*)(p + 0x50) = 0;
     *(s32*)(p + 0x30) = 0;
@@ -1122,7 +1122,7 @@ static void ResetIdTable(s32 arg5) {
     s32 i = 0;
 
     gNextTextureSlot = 1;
-    lbl_805FB22C = 1;
+    gTextureLoadSlot = 1;
     gTextureSlotsInUse = 0;
     lbl_805FB228 = 0;
     do {
@@ -1164,7 +1164,7 @@ static void ReleaseVoice(u8* v, s32 saved) {
     *(s32*)(v + 0xC) = 0;
     *(s32*)(v + 0x10) = 0;
     *(s32*)(v + 0x14) = -1;
-    *(s32*)(v + 0x44) = lbl_805FB6B8;
+    *(s32*)(v + 0x44) = gInvalidEntityHandle;
     *(s32*)(v + 0x4C) = 0;
     *(s32*)(v + 0x50) = 0;
     *(s32*)(v + 0x30) = 0;
@@ -1242,10 +1242,10 @@ void VoiceIdTable_Shutdown(s32 arg5) {
 // Resets the audio state flags and counters to their idle values.
 void Audio_ResetState(void) {
     *(u8*)lbl_805F98B0 = 1;
-    *(u8*)lbl_805FBA38 = 0;
-    *(s32*)lbl_805FBA3C = 0;
-    *(s32*)lbl_805FBA50 = 0;
-    *(s32*)lbl_805FBA54 = 0;
+    *(u8*)gTextureCopyJobActive = 0;
+    *(s32*)gTextureCopyJobTexture = 0;
+    *(s32*)gTextureCopyJobSliceCount = 0;
+    *(s32*)gTextureCopyJobSlice = 0;
     lbl_805FBA58 = 0;
     lbl_805FBA5C = 0;
     lbl_805FBA60 = 0;
@@ -1256,7 +1256,7 @@ void Audio_ResetState(void) {
 // 0x801FCD9C
 // Aux bus callback of the delay effect (AX passes the three bus buffers and the effect record).
 void AudioFx_DelayAuxCallback(void* data, u8* ctx) {
-    if (lbl_805FBA9C == 2) {
+    if (gSoundMode == 2) {
         fn_8025E014(data, ctx);
         return;
     }
@@ -1266,7 +1266,7 @@ void AudioFx_DelayAuxCallback(void* data, u8* ctx) {
 // 0x801FCDCC
 // Aux bus callback of the chorus effect.
 void AudioFx_ChorusAuxCallback(void* data, u8* ctx) {
-    if (lbl_805FBA9C == 2) {
+    if (gSoundMode == 2) {
         fn_8025F284(data, ctx);
         return;
     }
@@ -1276,7 +1276,7 @@ void AudioFx_ChorusAuxCallback(void* data, u8* ctx) {
 // 0x801FD1F0
 // Tears down the audio resources, if the object at arg0 is flagged as active.
 // The original also has a branch that would call WPADControlSpeaker with a 5 stored into
-// lbl_8051E680+0x24, but it tests the constant 0 and is never taken, so it is omitted.
+// gWpadSpeakerStates+0x24, but it tests the constant 0 and is never taken, so it is omitted.
 void Audio_Teardown(void* arg0) {
     u8* self = (u8*)arg0;
     s32 prev;
@@ -1291,7 +1291,7 @@ void Audio_Teardown(void* arg0) {
         fn_80234418(gAudioAlarm);
         lbl_805FBAB8 = 0;
     }
-    *(s32*)(lbl_8051E680 + 0x24) = 0;
+    *(s32*)(gWpadSpeakerStates + 0x24) = 0;
     AXARTQuit();
     MIXQuit();
     AXQuit();
@@ -1546,7 +1546,7 @@ void Audio_FreeSlotByHandle(u8* self, s32 handle) {
             *(s32*)(ent + 0xc) = 0;
             *(s32*)(ent + 0x10) = 0;
             *(s32*)(ent + 0x14) = -1;
-            *(s32*)(ent + 0x44) = lbl_805FB6B8;
+            *(s32*)(ent + 0x44) = gInvalidEntityHandle;
             *(s32*)(ent + 0x4c) = 0;
             *(s32*)(ent + 0x50) = 0;
             *(s32*)(ent + 0x30) = 0;
@@ -1646,7 +1646,7 @@ void Audio_SetVoiceVolumeScale(f32 v) {
     }
     s32 saved = gAudioBusy;
     gAudioBusy = 1;
-    lbl_805F98C8 = f;
+    gSfxVolumeScale = f;
     u8* p = gVoiceSlots + 0x228;
     for (s32 i = 0; i < 0x2f; i++) {
         ScaleVoiceVolume(*(u8**)(p + 0xc), f);
@@ -1658,7 +1658,7 @@ void Audio_SetVoiceVolumeScale(f32 v) {
 
 // 0x801FFDB0
 // Sets the master volume fraction (clamped to 0..1): forwards it to fn_802044B8 and, when
-// lbl_805FBAF8 is clear, to Audio_SetVoiceVolumeScale and every sound voice of type 6/7 (scales its +0x28 from
+// gMusicDuckActive is clear, to Audio_SetVoiceVolumeScale and every sound voice of type 6/7 (scales its +0x28 from
 // its +0x24); otherwise just remembers it in lbl_805FBAEC.
 void Audio_SetMasterVolumeFraction(u8* audio, f32 vol) {
     (void)audio;  // unused by the asm (callers pass the audio manager)
@@ -1670,7 +1670,7 @@ void Audio_SetMasterVolumeFraction(u8* audio, f32 vol) {
         }
     }
     fn_802044B8(gMoviePlayer, v);
-    if (lbl_805FBAF8 != 0) {
+    if (gMusicDuckActive != 0) {
         lbl_805FBAEC = v;
         return;
     }
@@ -1756,7 +1756,7 @@ void SoundVoice_SetVolume(u8* audio, s32 arg1, f32 farg0) {
         if (var_r3 != NULL && *(u8**)(var_r3 + 0xC) != NULL && *(s32*)(*(u8**)(var_r3 + 0xC)) == arg1) {
             u8* rec = *(u8**)(var_r3 + 0xC);
             *(s32*)(rec + 0x24) = (s32)(lbl_80600370 * clamped);
-            *(s32*)(rec + 0x28) = (s32)((f32)*(s32*)(rec + 0x24) * lbl_805F98C8);
+            *(s32*)(rec + 0x28) = (s32)((f32)*(s32*)(rec + 0x24) * gSfxVolumeScale);
             break;
         }
         var_r3 += 0x114;
@@ -1798,7 +1798,7 @@ void SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d) {
 // enables (a != 0, with callback fn_801FCDB4) or clears the effect.
 void Audio_SetReverbPreset(void* p, s32 a, s32 idx) {
     u8* r;
-    u8 mode = lbl_805FBA9C;
+    u8 mode = gSoundMode;
     u8* base = lbl_804FDAA0 + 0x20000;
     if (mode == 2) r = (idx == 0) ? base + 0x210 : base + 0x4A0;
     else           r = (idx == 0) ? base + 0x728 : base + 0x968;
@@ -2573,7 +2573,7 @@ void Audio_FrameCallback(void) {
     MIXUpdateSettings();
     OSRestoreInterrupts(irq);
     sDiscRetraceFlag = 1;
-    fn_80142ED0((u8*)&sDiscRetraceFlag, 4);
+    FlushDataCache((u8*)&sDiscRetraceFlag, 4);
 }
 
 // 0x80202B8C
@@ -2686,7 +2686,7 @@ void MusicStream_StartVoices(u8* arg0, u8* arg1) {
 
 // 0x80203E8C
 // Fills the default parameter blocks of two effect objects (at +0x206D0.. and +0x20910..) and
-// initialises them through two different init paths depending on lbl_805FBA9C == 2.
+// initialises them through two different init paths depending on gSoundMode == 2.
 void Audio_InitEffectDefaults(void) {
     u8* base = lbl_804FDAA0 + 0x20000;
     u8* a = base + 0x6D0;
@@ -2756,7 +2756,7 @@ void Audio_InitEffectDefaults(void) {
     *(s32*)(d + 0x13C) = 0;
     *(f32*)(d + 0x140) = 1.0f;
     *(f32*)(d + 0x144) = 0.0f;
-    if (lbl_805FBA9C == 2) {
+    if (gSoundMode == 2) {
         fn_8025DC3C(base + 0x1B0);
         fn_8025EE54(base + 0x388);
         fn_8025C36C(base + 0x210);
@@ -2805,7 +2805,7 @@ s32 SoundVoice_Alloc(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
     *(s32*)rec = (s32)(intptr_t)arg0;  // lint:ok  (32-bit slot in the original layout)
     *(s32*)(rec + 0x1C) = arg3;
     if (arg1 != 0) {
-        s32 sp8 = lbl_805FB6B8;
+        s32 sp8 = gInvalidEntityHandle;
         EntityHandle_Pack((u8*)&sp8, (u8*)(intptr_t)arg1);
         *(s32*)(rec + 0x4) = sp8;
         *(s32*)(rec + 0x24) = 2;
@@ -2833,7 +2833,7 @@ void SoundVoiceHandle_Release(s32 handle) {
             *(s32*)(rec + 0x14) = -1;
         }
         *(s32*)(rec + 0x0) = 0;
-        *(s32*)(rec + 0x4) = lbl_805FB6B8;
+        *(s32*)(rec + 0x4) = gInvalidEntityHandle;
         *(f32*)(rec + 0x8) = 0.0f;
         *(f32*)(rec + 0xC) = 0.0f;
         *(f32*)(rec + 0x10) = 0.0f;
@@ -2864,7 +2864,7 @@ void SoundVoice_ReleaseSound(u8* arg0) {
                     *(s32*)(rec + 0x14) = -1;
                 }
                 *(void**)(gSoundVoiceRecords + off) = NULL;
-                *(s32*)(rec + 0x4) = lbl_805FB6B8;
+                *(s32*)(rec + 0x4) = gInvalidEntityHandle;
                 *(f32*)(rec + 0x8) = 0.0f;               // lbl_806004F0
                 *(f32*)(rec + 0xC) = 0.0f;
                 *(f32*)(rec + 0x10) = 0.0f;
@@ -2888,16 +2888,16 @@ void SoundVoice_ReleaseSound(u8* arg0) {
 // rebuilds the 256-entry identity table, then calls the mixer reset.
 void Audio_ResetVoiceRecords(void) {
     f32 v = 0.0f;
-    if (lbl_805F9970 >= 0.0f) {
-        f32 x = lbl_805F997C;
+    if (gMusicFadeDuration >= 0.0f) {
+        f32 x = gMusicFadeStartLevel;
         if (!(x < 0.0f)) {
             v = 1.0f;
             if (!(x > 1.0f)) v = x;
         }
         gMusicLevelClamped = v;
         Audio_SetMasterVolumeClamped(gAudio, v);
-        lbl_805F9974 = -1.0f;
-        lbl_805F9970 = -1.0f;
+        gMusicFadeTimeLeft = -1.0f;
+        gMusicFadeDuration = -1.0f;
     }
     AudioStreams_Shutdown(gAudio);
     u8* rec2 = gSoundVoiceRecords;
@@ -2910,7 +2910,7 @@ void Audio_ResetVoiceRecords(void) {
             *(s32*)(rec + 0x14) = -1;
         }
         *(s32*)(rec + 0x0) = 0;
-        *(s32*)(rec + 0x4) = lbl_805FB6B8;
+        *(s32*)(rec + 0x4) = gInvalidEntityHandle;
         *(f32*)(rec + 0x8) = 0.0f;
         *(f32*)(rec + 0xC) = 0.0f;
         *(f32*)(rec + 0x10) = 0.0f;
@@ -2921,7 +2921,7 @@ void Audio_ResetVoiceRecords(void) {
         *(s32*)(rec + 0x1C) = -1;
         if (rec2 != NULL) {
             *(s32*)(rec2 + 0x0) = 0;
-            *(s32*)(rec2 + 0x4) = lbl_805FB6B8;
+            *(s32*)(rec2 + 0x4) = gInvalidEntityHandle;
             *(f32*)(rec2 + 0x8) = 0.0f;
             *(f32*)(rec2 + 0xC) = 0.0f;
             *(f32*)(rec2 + 0x10) = 0.0f;
@@ -2942,8 +2942,8 @@ void Audio_ResetVoiceRecords(void) {
 // `name_L` / `name_R`. If a track is already playing it is only queued (name copied to
 // gMusicNameBuffer, fade state reset). Returns 1 on success or when queued, 0 on failure.
 s32 Music_StartByName(const char* name, s32 flag) {
-    if (lbl_805F9970 >= 0.0f) {
-        f32 v = lbl_805F997C;
+    if (gMusicFadeDuration >= 0.0f) {
+        f32 v = gMusicFadeStartLevel;
         f32 c = 0.0f;
         if (v >= 0.0f) {
             c = 1.0f;
@@ -2951,8 +2951,8 @@ s32 Music_StartByName(const char* name, s32 flag) {
         }
         gMusicLevelClamped = c;
         Audio_SetMasterVolumeClamped(gAudio, c);
-        lbl_805F9974 = -1.0f;
-        lbl_805F9970 = -1.0f;
+        gMusicFadeTimeLeft = -1.0f;
+        gMusicFadeDuration = -1.0f;
     }
     AudioStreams_Shutdown(gAudio);
     gMusicLoaded = 0;
@@ -2960,15 +2960,15 @@ s32 Music_StartByName(const char* name, s32 flag) {
     if (name == NULL || *(s32*)fn_80208CE8() == 0) return 0;
     if (gMusicLoaded != 0) {
         // (The original also has a recursive call here for gMusicLoaded == 0; it is unreachable.)
-        if (lbl_805F9974 >= 0.0f) {
+        if (gMusicFadeTimeLeft >= 0.0f) {
             strncpy(((char*)gMusicNameBuffer), name, 0x7f);
             ((char*)gMusicNameBuffer)[0x7f] = 0;
         } else {
-            lbl_805F9970 = 1.0f;
-            lbl_805F9974 = 1.0f;
+            gMusicFadeDuration = 1.0f;
+            gMusicFadeTimeLeft = 1.0f;
             strncpy(((char*)gMusicNameBuffer), name, 0x7f);
             ((char*)gMusicNameBuffer)[0x7f] = 0;
-            lbl_805F997C = gMusicLevelClamped;
+            gMusicFadeStartLevel = gMusicLevelClamped;
         }
         return 1;
     }
@@ -2982,8 +2982,8 @@ s32 Music_StartByName(const char* name, s32 flag) {
             GameLog(1, 2, lbl_803875D0 + 0x20, name);
             UIEvent_SendToAllScreens(kMusicLoadedEvent);
             gMusicLoaded = 1;
-            lbl_805F9970 = -1.0f;
-            lbl_805F9974 = -1.0f;
+            gMusicFadeDuration = -1.0f;
+            gMusicFadeTimeLeft = -1.0f;
             return 1;
         }
         GameLog(4, 2, lbl_803875D0 + 0x38, name);
@@ -3006,8 +3006,8 @@ s32 Music_StartByName(const char* name, s32 flag) {
         Music_StartDspVoice(gAudio, 1, 0x7f);
         UIEvent_SendToAllScreens(kMusicLoadedEvent);
         gMusicLoaded = 1;
-        lbl_805F9970 = -1.0f;
-        lbl_805F9974 = -1.0f;
+        gMusicFadeDuration = -1.0f;
+        gMusicFadeTimeLeft = -1.0f;
         return 1;
     }
     GameLog(4, 2, lbl_803875D0 + 0x38, buf);
@@ -3030,7 +3030,7 @@ extern "C" void Audio_SetSfxSuspended(u8* a3, s32 a4) {
 
 extern "C" {
 // 0x801FFC04
-// Clamps v to [0, 1]; if the lbl_805FBAF8 flag is set stores it in lbl_805FBAF0, otherwise
+// Clamps v to [0, 1]; if the gMusicDuckActive flag is set stores it in lbl_805FBAF0, otherwise
 // passes it on to Audio_SetMasterVolume.
 void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
     (void)audio;   // r3 is not used by the original
@@ -3038,7 +3038,7 @@ void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
     if (v < 0.0f) c = 0.0f;
     else if (v <= 1.0f) c = v;
     else c = 1.0f;
-    if (lbl_805FBAF8 != 0) {
+    if (gMusicDuckActive != 0) {
         lbl_805FBAF0 = c;
         return;
     }
@@ -3120,7 +3120,7 @@ extern "C" {
 // 0x801FCDB4
 // Tail call into the platform-specific variant (mode 2 = alternate).
 void fn_801FCDB4(void* a, u8* b) {
-    if (lbl_805FBA9C == 2) {
+    if (gSoundMode == 2) {
         fn_8025C650(a, b);
     } else {
         fn_8025B780(a, b);
@@ -3247,8 +3247,8 @@ extern "C" void fn_801FD8EC(u8* a3) {
 }
 
 // 0x801FFF1C
-extern "C" f32 fn_801FFF1C(void) {
-    return lbl_805F98C8;
+extern "C" f32 AudioSfx_GetVolumeScale(void) {
+    return gSfxVolumeScale;
 }
 
 extern "C" {
@@ -3256,7 +3256,7 @@ extern "C" {
 // per-group helper (Audio_SetReverbPreset / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
 // first (starting index 0 with Audio_SetReverbPreset when it was set). Unknown hashes leave group 0 and do nothing.
 // 0x802005EC
-void fn_802005EC(u8* p, u32 hash, s32 idx) {
+void PlaySoundByHash(u8* p, u32 hash, s32 idx) {
     static const struct {
         u32 hash;
         s32 sub;
@@ -3297,12 +3297,12 @@ void fn_802005EC(u8* p, u32 hash, s32 idx) {
 }
 
 // 0x80200F34
-// Sets the 3D audio/camera parameters of record slot idx (record picked by lbl_805FBA9C == 2 and
+// Sets the 3D audio/camera parameters of record slot idx (record picked by gSoundMode == 2 and
 // idx) for preset a (1..5; others leave the values alone), then applies them through the
 // platform setup call (a != 0 with the callback, a == 0 with none). p is unused.
 void fn_80200F34(void* p, s32 a, s32 idx) {
     u8* r;
-    u32 mode = lbl_805FBA9C;
+    u32 mode = gSoundMode;
     u8* base = lbl_804FDAA0 + 0x20000;
     if (mode == 2) {
         r = (idx == 0) ? base + 0x1b0 : base + 0x440;
@@ -3346,7 +3346,7 @@ void fn_80200F34(void* p, s32 a, s32 idx) {
 // six floats; preset 0 and anything above 9 leave the record alone. p is unused.
 void fn_80201190(void* p, s32 a, s32 idx) {
     u8* r;
-    u32 mode = lbl_805FBA9C;
+    u32 mode = gSoundMode;
     u8* base = lbl_804FDAA0 + 0x20000;
     if (mode == 2) {
         r = (idx == 0) ? base + 0x388 : base + 0x618;
@@ -3462,7 +3462,7 @@ extern "C" {
 // Audio channel callback: result 0 = finished (restore voice count), otherwise re-arm self.
 void fn_80202E24(s32 chan, s32 result) {
     if (result == 0) {
-        u8* rec = lbl_8051E680 + chan * 0x28;
+        u8* rec = gWpadSpeakerStates + chan * 0x28;
         s32 saved;
         if (*(s32*)(rec + 0x24) == 2) {
             *(s32*)(rec + 0x24) = 3;
@@ -3487,7 +3487,7 @@ void fn_80202E24(s32 chan, s32 result) {
 // next step via WPADControlSpeaker; any other result except -1 queues a deferred retry (lbl_805FBAC8..D0).
 void Audio_WpadSpeakerResultCallback(s32 chan, s32 result) {
     if (result == 0) {
-        u8* rec = lbl_8051E680 + chan * 0x28;
+        u8* rec = gWpadSpeakerStates + chan * 0x28;
         if (*(s32*)(rec + 0x24) == 1) {
             *(u8*)rec = 1;
             *(s32*)(rec + 0x24) = 2;
@@ -3510,7 +3510,7 @@ void Audio_WpadConnectCallback(s32 chan, s32 status) {
     OSReport("ConnectCallback(%d) : %s\n", chan, what);
     if (status >= 0 && lbl_805FBA34 == 0) {
         WPADSetDataFormat(chan, 0);
-        u8* rec = lbl_8051E680 + chan * 0x28;
+        u8* rec = gWpadSpeakerStates + chan * 0x28;
         *(s32*)(rec + 0x24) = 0;
         *(s32*)(rec + 0x24) = 1;
         WPADControlSpeaker(chan, 1, (void*)Audio_WpadSpeakerResultCallback);
@@ -3613,11 +3613,11 @@ void fn_80203DE8(u8* arg0, u8* arg1) {
 }
 
 // 0x8020AF2C
-// Stops the music: when the fade timer (lbl_805F9970) is non-negative, applies the clamped target
+// Stops the music: when the fade timer (gMusicFadeDuration) is non-negative, applies the clamped target
 // level (0..1) immediately and cancels the fade; then stops the audio manager's music.
 void StopMusic(void) {
-    if (lbl_805F9970 >= 0.0f) {
-        f32 v = lbl_805F997C;
+    if (gMusicFadeDuration >= 0.0f) {
+        f32 v = gMusicFadeStartLevel;
         f32 c = 0.0f;
         if (v >= 0.0f) {
             c = 1.0f;
@@ -3625,8 +3625,8 @@ void StopMusic(void) {
         }
         gMusicLevelClamped = c;
         Audio_SetMasterVolumeClamped(gAudio, c);
-        lbl_805F9974 = -1.0f;
-        lbl_805F9970 = -1.0f;
+        gMusicFadeTimeLeft = -1.0f;
+        gMusicFadeDuration = -1.0f;
     }
     AudioStreams_Shutdown(gAudio);
     gMusicLoaded = 0;
@@ -3691,7 +3691,7 @@ extern "C" {
 // Audio bring-up on the audio object: once only (flag at +0x2AC), allocates the sound heap
 // and scratch buffer, resets the audio state block, initializes AI/AX, picks the output mode
 // from SCGetSoundMode, installs callbacks, starts the periodic alarm and clears the object fields.
-void fn_801FCFB4(u8* audio) {
+void AudioSystemInit(u8* audio) {
     s32 saved = gAudioBusy;
     gAudioBusy = 1;
     if (*(u8*)(audio + 0x2AC) != 0) {
@@ -3715,8 +3715,8 @@ void fn_801FCFB4(u8* audio) {
     AXInit();
     MIXInit();
     AXARTInit();
-    lbl_805FBA9C = SCGetSoundMode();
-    switch (lbl_805FBA9C) {
+    gSoundMode = SCGetSoundMode();
+    switch (gSoundMode) {
     case 0:
         AXSetMode(0);
         MIXSetSoundMode(0);
@@ -3734,8 +3734,8 @@ void fn_801FCFB4(u8* audio) {
     Audio_InitEffectDefaults();
     u8 started = lbl_805FBAB8;
     gUnpausedLoopVoices = 0;
-    lbl_8051E680[0] = 0;
-    *(s32*)(lbl_8051E680 + 0x24) = 0;
+    gWpadSpeakerStates[0] = 0;
+    *(s32*)(gWpadSpeakerStates + 0x24) = 0;
     gUnpausedLoopVoicesSaved = 0;
     lbl_805FBAC4 = 0;
     if (started == 0) {
@@ -3820,9 +3820,9 @@ void Audio_PollPadConnection(void) {
     s32 err = 0;
     s32 r = WPADProbe(0, NULL);
     if (r == 0) {
-        if (*(s32*)(lbl_8051E680 + 0x24) == 6) {
-            *(s32*)(lbl_8051E680 + 0x24) = 0;
-            *(s32*)(lbl_8051E680 + 0x24) = 1;
+        if (*(s32*)(gWpadSpeakerStates + 0x24) == 6) {
+            *(s32*)(gWpadSpeakerStates + 0x24) = 0;
+            *(s32*)(gWpadSpeakerStates + 0x24) = 1;
             WPADControlSpeaker(0, 1, (void*)Audio_WpadSpeakerResultCallback);
         }
     } else if (r != -1) {
@@ -3941,18 +3941,18 @@ void Audio_AlarmCallback(void) {
     }
     if (AXRmtGetSamples(0, lbl_8051E630, 0x28) == 0x28) {
         did = 1;
-        if (*(u8*)lbl_8051E680 != 0) {
+        if (*(u8*)gWpadSpeakerStates != 0) {
             u8 sp8[0x14];
             s32 level = OSDisableInterrupts();
             if (WPADCanSendStreamData(0) != 0) {
-                s32 st = *(s32*)(lbl_8051E680 + 0x24);
+                s32 st = *(s32*)(gWpadSpeakerStates + 0x24);
                 if (st == 3 || st == 4) {
                     s32 flag = 1;
                     if (st == 3) {
-                        *(s32*)(lbl_8051E680 + 0x24) = 4;
+                        *(s32*)(gWpadSpeakerStates + 0x24) = 4;
                         flag = 0;
                     }
-                    WENCGetEncodeData(lbl_8051E680 + 1, flag, lbl_8051E630, 0x28, sp8);
+                    WENCGetEncodeData(gWpadSpeakerStates + 1, flag, lbl_8051E630, 0x28, sp8);
                     WPADSendStreamData(0, sp8, 0x14);
                 }
             }
@@ -3964,7 +3964,7 @@ void Audio_AlarmCallback(void) {
 
 // Pauses the audio manager and does the per-frame audio housekeeping: bumps its pause
 // counter, drops the looping voice count (and remembers it when it was zero), clamps
-// the lbl_8051E680 record to 6 and releases the pending object.
+// the gWpadSpeakerStates record to 6 and releases the pending object.
 // 0x802030A8
 void Audio_PauseForHomeMenu(void) {
     s32 saved;
@@ -3980,8 +3980,8 @@ void Audio_PauseForHomeMenu(void) {
         }
         gAudioBusy = saved;
     }
-    if (*(s32*)(lbl_8051E680 + 0x24) > 0) {
-        *(s32*)(lbl_8051E680 + 0x24) = 6;
+    if (*(s32*)(gWpadSpeakerStates + 0x24) > 0) {
+        *(s32*)(gWpadSpeakerStates + 0x24) = 6;
     }
     if (lbl_805FBAB8 != 0) {
         fn_80234418(gAudioAlarm);
@@ -4436,7 +4436,7 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
         if (gCameraAngleOverride != 90.0f) {
             angle = gCameraAngleOverride;
         } else {
-            switch (lbl_805FBA9C) {
+            switch (gSoundMode) {
             case 1:
                 angle = 45.0f;
                 break;
@@ -4458,7 +4458,7 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
             break;
         case 5:
         case 7:
-            if (lbl_805FBA9C == 0) {
+            if (gSoundMode == 0) {
                 SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 10000.0f, 0.0f);
             } else {
                 SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 1.0f, 0.0f);
@@ -4528,7 +4528,7 @@ void StopAllSFX(void) {
             *(s32*)(rec + 0x14) = -1;
         }
         *(s32*)(rec + 0x0) = 0;
-        *(s32*)(rec + 0x4) = lbl_805FB6B8;
+        *(s32*)(rec + 0x4) = gInvalidEntityHandle;
         *(f32*)(rec + 0x8) = zero;
         *(f32*)(rec + 0xC) = zero;
         *(f32*)(rec + 0x10) = zero;

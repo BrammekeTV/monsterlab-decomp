@@ -17,7 +17,7 @@ extern u8 gEffectEntryList[];
 
 extern s32 gScriptResultRegister;
 
-extern void* lbl_805FB010;
+extern void* gCombatContext;
 extern void* lbl_805FB6D0;
 
 }
@@ -94,12 +94,12 @@ void Hud_PopConversation(u8* arg0) {
 }
 
 // 0x8003E354
-void fn_8003E354(void) {
-    void* obj = lbl_805FB010;
+void CombatContext_Destroy(void) {
+    void* obj = gCombatContext;
 
     if (obj != NULL) {
         ((void (*)(void*, s32))(*(void**)(*(u8**)obj + 0x8)))(obj, 1);
-        lbl_805FB010 = NULL;
+        gCombatContext = NULL;
     }
 }
 

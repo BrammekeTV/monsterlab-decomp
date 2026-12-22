@@ -29,7 +29,7 @@ BOOL   PadButtonPressedEdge(s32 button);
 void   Rend_ApplyPendingRenderMode(void);
 void   Rend_SubmitCurrentDL(void);
 void   Rend_SubmitDLAndWaitIdle(void);
-void   fn_80151244(void);
+void   Rend_WaitIdle(void);
 
 void   fn_8015D578(void);
 void   VideoGX_PresentFrame(void);
@@ -73,8 +73,8 @@ extern s32  gScreenHeight;          // 0x805F938C
 extern s32  gScreenWidth;           // 0x805F9388
 
 extern u8   gDiscAttentionCallback[];         // 0x805FB470 (function-pointer slot, called with 0)
-extern "C" s32  lbl_805FB51C;           // 0x805FB51C
-extern s32  lbl_805FB630;           // 0x805FB630
+extern "C" s32  gRendFrameOpen;           // 0x805FB51C
+extern s32  gScreenTextColor;           // 0x805FB630
 
 extern u8*  gCurrentBinkHandle;           // 0x805FBB18 (current Bink handle)
 
@@ -100,7 +100,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
     fn_80188ED4(2);
     ScreenText_DrawAtlas(NULL);
     s32 subtitles = 0;
-    lbl_805FB630 = 0xFF64FFFF;
+    gScreenTextColor = 0xFF64FFFF;
     if (subtitleName != NULL) {
         strcpy(subPath, subtitleName);
         strcat(subPath, ".txt");
@@ -126,8 +126,8 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
         if (gCurrentBinkHandle == NULL) retry = 1;
         if (gCurrentBinkHandle != NULL) {
             BinkSetVolume(gCurrentBinkHandle, 0, (s32)(32768.0f * *(f32*)player));
-            s32 hadVideo = (lbl_805FB51C != 0);
-            if (lbl_805FB51C != 0) {
+            s32 hadVideo = (gRendFrameOpen != 0);
+            if (gRendFrameOpen != 0) {
                 RendClear(5, 0, 0, 1.0f);
                 Rend_ApplyPendingRenderMode();
                 HomeButtonIcon_UpdateFade();
@@ -242,7 +242,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     }
                     Rend_SubmitCurrentDL();
                     Rend_SubmitDLAndWaitIdle();
-                    fn_80151244();
+                    Rend_WaitIdle();
                 }
                 RendBeginFrame();
                 if (aborted == 0) SetRenderEnabled(1);

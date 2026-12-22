@@ -32,7 +32,7 @@ extern s32 lbl_80347620[];
 
 extern s32 lbl_805FAF9C;
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
 extern u8* gSaveSystem;
 
@@ -469,7 +469,7 @@ u8* ScrubChallenge_Construct(u8* p) {
     *(f32*)(p + 0xA6C) = 0.0f;
     *(f32*)(p + 0xA70) = 0.0f;
     *(f32*)(p + 0xA74) = 0.0f;
-    lbl_805FAFA0 = 0x6E59E316;
+    gChallengeMusicHash = 0x6E59E316;
     PtrListAddUnique(MotionRecognizers_GetList(), p + 0x90);
     fn_80075264(p, 0x3DA);
     *(s32*)(p + 8) = 0x101C;

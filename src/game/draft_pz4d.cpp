@@ -46,9 +46,9 @@ extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
 extern s32 lbl_805F9688;            // 0x805F9688
 extern f32 gMasterVolume;            // 0x805F98C4 (master volume)
 
-extern void* lbl_805FB964;          // 0x805FB964 (movie player)
-extern s32 lbl_805FB970;            // 0x805FB970
-extern s32 lbl_805FB974;            // 0x805FB974
+extern void* gNetDriver;          // 0x805FB964 (network driver)
+extern s32 gNetActive;            // 0x805FB970
+extern s32 gNetEnabled;            // 0x805FB974
 
 extern s32 gAudioBusy;            // 0x805FBAE0 (audio busy flag)
 extern s32 gDspDataAligned[2];         // 0x805FBB80
@@ -58,8 +58,8 @@ typedef void (*VoidSelfFn)(void*, s32);
 
 // Movie player "ready" test: both movie flags set, a player exists and its virtual slot 0x34 says yes.
 static BOOL MoviePlayerReady() {
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL) {
-        return (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0;
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
+        return (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0;
     }
     return 0;
 }

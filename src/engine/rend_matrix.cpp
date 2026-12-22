@@ -14,7 +14,7 @@ void fn_80154398(void);                 // 0x80154398
 //   +0x88  view x model (column order)
 //   +0xB8  normalised transpose of the view matrix's 3x3, no translation
 //   +0xE8  the view matrix
-extern u8 lbl_80400FF0[];               // 0x80400FF0
+extern u8 gRendMatrices[];               // 0x80400FF0
 }
 
 // The original refines frsqrte twice; the result is 1 / sqrt to float precision.
@@ -33,11 +33,11 @@ static inline void Normalise3(f32* out, f32 x, f32 y, f32 z) {
 // 0x80154E54
 extern "C" void fn_80154E54(u8* viewMtx) {
     const f32* a = (const f32*)viewMtx;
-    f32* gx = (f32*)(lbl_80400FF0 + 0x10);
-    const f32* model = (const f32*)(lbl_80400FF0 + 0x58);
-    f32* comb = (f32*)(lbl_80400FF0 + 0x88);
-    f32* nrm = (f32*)(lbl_80400FF0 + 0xB8);
-    f32* view = (f32*)(lbl_80400FF0 + 0xE8);
+    f32* gx = (f32*)(gRendMatrices + 0x10);
+    const f32* model = (const f32*)(gRendMatrices + 0x58);
+    f32* comb = (f32*)(gRendMatrices + 0x88);
+    f32* nrm = (f32*)(gRendMatrices + 0xB8);
+    f32* view = (f32*)(gRendMatrices + 0xE8);
 
     f32 in[12];
     for (s32 i = 0; i < 12; i++) {

@@ -32,8 +32,8 @@ void   GameSession_DrawWorld(void);                               // world draw
 void   MovieHandOff_Update(void* s);                            // movie hand-off state
 void   ControllerPrompt_PollConnection(void* s, f32 dt);                    // session input / HUD update
 void   GameSettings_Apply(void* p);
-void   CombatContext_Construct(void);  void* fn_8003E39C(void);
-void   Battle_SetupStoredFighters(void* p);  void fn_8003E354(void);
+void   CombatContext_Construct(void);  void* CombatContext_Get(void);
+void   Battle_SetupStoredFighters(void* p);  void CombatContext_Destroy(void);
 void   Conversation_ClearState(void);
 void   Experiment_Setup(void);  void CurrentExperiment_Release(void);
 void   fn_8010A3B0(void);  void fn_8010A3B4(void);  BOOL fn_8010A3B8(void);
@@ -58,8 +58,8 @@ void   Fader_Update(f32 dt);
 void   Camera_SetAspect(f32 a, f32 b);
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void   TaskList_Release(void* p);
-BOOL   NetDriver_IsServerOrOffline(void);  BOOL fn_801F525C(void);
-void   Movie_PumpPackets(void);  void fn_801F3BB8(void);  void Movie_FlushPackets(void);  void fn_801F487C(void);
+BOOL   NetDriver_IsServerOrOffline(void);  BOOL Net_HasCurrentPacket(void);
+void   Net_PumpPackets(void);  void Net_SubmitCurrentPacket(void);  void Net_FlushPackets(void);  void Net_DispatchPackets(void);
 s32 HomeButtonIcon_Show(f32 x, f32 y);
 void   AudioSetPaused(void* audio, int paused);          // 0x801FF708
 void   SaveAddPlayTime(void* save, s64 seconds);         // 0x80225674
@@ -94,11 +94,11 @@ extern "C" u8     gInputLock[], gEffectEntryList[], sSirHeader[], gFrameFx[], sG
 extern u8     gCamera[];      // camera
 extern u8 lbl_805F81B0;
 extern u8 lbl_805FB308;
-extern u8 lbl_805FB1A1;
+extern u8 gSpecialCameraSlerping;
 extern u8     gGXShadowFlags, lbl_805F9210, gGXCopyFilter;
 extern s32    lbl_805FB1D4, lbl_805FB778, lbl_805F81A0;
-extern s32    lbl_805FB970, lbl_805FB974;
-extern void*  lbl_805FB964;        // movie player
+extern s32    gNetActive, gNetEnabled;
+extern void*  gNetDriver;        // network driver
 extern f32    gScreenWidthScale, lbl_806002D8;
 
 static u8 sLoadingScreenUp;        ORIG(0x805FAE60)
@@ -173,8 +173,8 @@ static inline BOOL IntroCharacterPresent(void) {
 // A queued movie is waiting and the player is ready to show it.
 static inline BOOL MovieReady(GameSession* s) {
     if (s->movieHead < 0 || s->movieTail < 0) return FALSE;
-    if (!(lbl_805FB970 && lbl_805FB974 && lbl_805FB964)) return FALSE;
-    if (!((VFnB)VT(lbl_805FB964, 0x34))(lbl_805FB964)) return FALSE;
+    if (!(gNetActive && gNetEnabled && gNetDriver)) return FALSE;
+    if (!((VFnB)VT(gNetDriver, 0x34))(gNetDriver)) return FALSE;
     return NetDriver_IsServerOrOffline();
 }
 
@@ -243,7 +243,7 @@ static void Session_SetupLevelCamera(GameSession* s) {
             }
             CamLookAt(s, a->pos, b->pos);
             CamCallI(s->camera, 0x50, 0);
-            lbl_805FB1A1 = 0;
+            gSpecialCameraSlerping = 0;
             ((VFnF)VT(s->camTarget, 0x30))(s->camTarget, 0.0f);
             return;
         }
@@ -253,7 +253,7 @@ static void Session_SetupLevelCamera(GameSession* s) {
 
 // 0x80008544
 void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
-    if (!fn_801F525C()) Movie_PumpPackets();
+    if (!Net_HasCurrentPacket()) Net_PumpPackets();
 
     s32 entryState = s->state;
     switch (entryState) {
@@ -327,7 +327,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             gGXShadowFlags &= ~0x08;
             SetCopyFilter(0);
             CombatContext_Construct();
-            if (fn_8003E39C()) Battle_SetupStoredFighters(fn_8003E39C());
+            if (CombatContext_Get()) Battle_SetupStoredFighters(CombatContext_Get());
             break;
         case 1:
             *(s32*)(gGame + 0xFE0) = 0;
@@ -411,7 +411,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         s->level = s->nextLevel;
         s->nextLevel = 0;
         s->state = 1;
-        if (fn_8003E39C()) fn_8003E354();
+        if (CombatContext_Get()) CombatContext_Destroy();
         ExplorationMarkers_Reset();
         break;
 
@@ -427,7 +427,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
     }
 
     View_PushCamera(gMainView);
-    fn_801F487C();
+    Net_DispatchPackets();
     CameraStack_Pop(gMainView);
 
     if (lbl_805FB1D4 > 0) {
@@ -455,8 +455,8 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         fn_800098F4(s, a, dt);
         CameraStack_Pop(gMainView);
     }
-    fn_801F3BB8();
-    Movie_FlushPackets();
+    Net_SubmitCurrentPacket();
+    Net_FlushPackets();
 
     void* cam = s->camera;
     if (cam != NULL) {

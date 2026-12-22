@@ -84,7 +84,7 @@ s32 fn_8018CA04(u8* arg0, f32* arg1) {
 // 0x8018E208
 // Allocates a 0x14-byte node, stores arg1 and arg2 in it and links it into the list at arg0.
 // Returns -2 for a NULL list, -3 when the allocation fails, otherwise the link result.
-s32 fn_8018E208(u8* arg0, u32 arg1, u8* arg2) {
+s32 UIHashTree_Load(u8* arg0, u32 arg1, u8* arg2) {
     u8* node;
 
     if (arg0 == NULL) {

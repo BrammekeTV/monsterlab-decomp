@@ -130,7 +130,7 @@ void   operator_delete(void* p);
 void PathCamera_Advance(u8* p, f32 delta);                                                        // 0x800D9044
 }
 
-extern u8 lbl_8040D500[];         // record used by the transform helpers
+extern u8 gLightFogSettings[];         // record used by the transform helpers
 
 extern "C++" void* gEventMgr;           // 0x805FB6C8
 
@@ -1338,51 +1338,51 @@ extern "C" f32 WeldingGun_GetHeat(u8* a3) {
 
 extern "C" {
 // 0x8007C140
-// Fills the shared parameter table lbl_8040D500 (three 4-float rows at +0x60/+0x70/+0x80 and
+// Fills the shared parameter table gLightFogSettings (three 4-float rows at +0x60/+0x70/+0x80 and
 // two scalars) with preset A.
 void WeldLightingSetWeldPreset(u8*) {
     u8* t;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347450[0];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347450[1];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x68) = lbl_80347450[2];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x6C) = 1.0f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x70) = lbl_80347468[0];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x74) = lbl_80347468[1];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x78) = lbl_80347468[2];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x7C) = 1.0f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x80) = lbl_8034745C[0];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x84) = lbl_8034745C[1];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x88) = lbl_8034745C[2];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x8C) = 1.0f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x24) = 2.4f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x1C) = 0.5f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347450[0];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347450[1];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x68) = lbl_80347450[2];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x6C) = 1.0f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x70) = lbl_80347468[0];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x74) = lbl_80347468[1];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x78) = lbl_80347468[2];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x7C) = 1.0f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x80) = lbl_8034745C[0];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x84) = lbl_8034745C[1];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x88) = lbl_8034745C[2];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x8C) = 1.0f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x24) = 2.4f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x1C) = 0.5f;
 }
 
 // 0x8007C278
 // Same as WeldLightingSetWeldPreset with preset B.
 void WeldLightingSetBrokenGunPreset(u8*) {
     u8* t;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347474[0];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347474[1];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x68) = lbl_80347474[2];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x6C) = 1.0f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x70) = lbl_8034748C[0];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x74) = lbl_8034748C[1];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x78) = lbl_8034748C[2];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x7C) = 1.0f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x80) = lbl_80347480[0];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x84) = lbl_80347480[1];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x88) = lbl_80347480[2];
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x8C) = 1.0f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x24) = 1.4f;
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f); *(f32*)(t + 0x1C) = 0.9f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x60) = lbl_80347474[0];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x64) = lbl_80347474[1];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x68) = lbl_80347474[2];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x6C) = 1.0f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x70) = lbl_8034748C[0];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x74) = lbl_8034748C[1];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x78) = lbl_8034748C[2];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x7C) = 1.0f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x80) = lbl_80347480[0];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x84) = lbl_80347480[1];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x88) = lbl_80347480[2];
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x8C) = 1.0f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x24) = 1.4f;
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f); *(f32*)(t + 0x1C) = 0.9f;
 }
 
 // fn_8015EC9C is a bare blr (returns its first argument, the record table), so the record
 // is taken directly. The float arguments of the original are never read.
 // 0x8007C3B0
 void WeldLightingStop(u8* arg0) {
-    u8* rec = lbl_8040D500;
+    u8* rec = gLightFogSettings;
     *(f32*)(rec + 0x60) = *(f32*)(arg0 + 0x358);
     *(f32*)(rec + 0x64) = *(f32*)(arg0 + 0x35C);
     *(f32*)(rec + 0x68) = *(f32*)(arg0 + 0x360);
@@ -1694,12 +1694,12 @@ extern "C" f32 Welding_GetQuality(void);
 extern "C" u32 WeldingGun_ShookThisFrame(u8*);
 
 // 0x80077CC0
-s32 WeldingShakeThisFrame(ScriptCtx* a3) {  // lint:ok the callee is fn_8007C124 in the asm
+s32 WeldingShakeThisFrame(ScriptCtx* a3) {  // lint:ok the callee is WeldingGun_ShookThisFrame in the asm
     return WeldingGun_ShookThisFrame(*(u8**)((u8*)a3 + 0x10));
 }
 
 // 0x80077CD8
-f32 WeldingQualityLevel(void) {  // lint:ok Welding_GetQuality is fn_80079190 in the asm
+f32 WeldingQualityLevel(void) {  // lint:ok Welding_GetQuality is Welding_GetQuality in the asm
     return Welding_GetQuality();
 }
 
@@ -1716,7 +1716,7 @@ u32 WeldingPS2WeldButtonReleased(void) { return 0; }
 
 extern "C" {
 // 0x8007AFC4
-// Constructor: base ctor, vtable, then caches 14 float parameters from the lbl_8040D500
+// Constructor: base ctor, vtable, then caches 14 float parameters from the gLightFogSettings
 // table (the lookups are stubs that return the table itself).
 void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     Entity_Prop_Construct(arg0, arg1, arg2, arg3);
@@ -1725,24 +1725,24 @@ void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     *(s32*)(arg0 + 0x29C) = 0;
     *(f32*)(arg0 + 0x298) = 0.0f;
     SpikeRecognizer_Construct(arg0 + 0x2A0, *(s32*)(gScriptCtx + 0x38));
-    u8* t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    u8* t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x358) = *(f32*)(t + 0x60);
     *(f32*)(arg0 + 0x35C) = *(f32*)(t + 0x64);
     *(f32*)(arg0 + 0x360) = *(f32*)(t + 0x68);
     *(f32*)(arg0 + 0x364) = *(f32*)(t + 0x6C);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x368) = *(f32*)(t + 0x70);
     *(f32*)(arg0 + 0x36C) = *(f32*)(t + 0x74);
     *(f32*)(arg0 + 0x370) = *(f32*)(t + 0x78);
     *(f32*)(arg0 + 0x374) = *(f32*)(t + 0x7C);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x378) = *(f32*)(t + 0x80);
     *(f32*)(arg0 + 0x37C) = *(f32*)(t + 0x84);
     *(f32*)(arg0 + 0x380) = *(f32*)(t + 0x88);
     *(f32*)(arg0 + 0x384) = *(f32*)(t + 0x8C);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x388) = *(f32*)(t + 0x24);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    t = fn_8015EC9C(gLightFogSettings, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x38C) = *(f32*)(t + 0x1C);
     return arg0;
 }

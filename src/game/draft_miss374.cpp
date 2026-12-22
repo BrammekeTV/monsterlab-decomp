@@ -19,7 +19,7 @@ void fn_80156F40(s32 i);                                        // 0x80156F40
 void fn_80156F58(s32 i);                                        // 0x80156F58
 void ColorGrade_Apply(u8* a, u8* b);                                 // 0x80166FC4
 void FilmGrain_Draw(u8* a, u8* b);                                 // 0x801649B4
-void fn_80163C60(u8* a, u8* b);                                 // 0x80163C60
+void FilmDustEffect(u8* a, u8* b);                                 // 0x80163C60
 void fn_80165EF0(u8* a, u8* b);                                 // 0x80165EF0
 u8*  Rend_BuildScreenGrid(s32 a);                                        // 0x80156AC0
 void Rend_ApplyPendingMode(void);                                         // 0x80150014
@@ -30,7 +30,7 @@ void ShadowDepthTest_Disable(void);                                         // 0
 void Rend_NextDisplayList(void);                                         // 0x8014DE68
 s32  DisplayList_BytesWritten(void* p);                                      // 0x8015BA30
 
-extern u8  lbl_8040D500[];   // 0x8040D500
+extern u8  gLightFogSettings[];   // 0x8040D500
 extern u8  gFrameFx[];   // 0x8040E5F0
 extern u8  gGXCopyFilter;     // 0x805F9212 (copy filter value)
 extern s32 sRendCurDL;     // 0x805FB4BC (current display list)
@@ -66,7 +66,7 @@ void fn_801620BC(u8* mgr) {
     *(s32*)(mgr + 0x3604) = 0;
     *(s32*)(mgr + 0x360C) = 0;
     *(s32*)(mgr + 0x3610) = 0;
-    fn_8015ECA8(lbl_8040D500);
+    fn_8015ECA8(gLightFogSettings);
 
     u8* rec = mgr;
     for (s32 i = 0; i < 0x40; i++, rec += 0xD8) {
@@ -89,7 +89,7 @@ void fn_801620BC(u8* mgr) {
             fn_80156F58(i);
         }
     }
-    ColorRampFade_BuildTables(lbl_8040D500);
+    ColorRampFade_BuildTables(gLightFogSettings);
 
     rec = mgr;
     for (s32 i = 0; i < 0x40; i++, rec += 0xD8) {
@@ -231,7 +231,7 @@ void fn_801620BC(u8* mgr) {
         if (state != 0 && state != 4) {
             switch (*(s32*)(rec + 0xC4)) {
             case 0x10: FilmGrain_Draw(gFrameFx, rec); break;
-            case 0x11: fn_80163C60(gFrameFx, rec); break;
+            case 0x11: FilmDustEffect(gFrameFx, rec); break;
             case 0x12: fn_80165EF0(gFrameFx, rec); break;
             default: break;
             }

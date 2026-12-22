@@ -59,7 +59,7 @@ extern "C++" s32 gScreenHeight;     // 0x805F938C
 
 extern u8 gInputLock[];           // 0x8047C7D8
 
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+extern void* gUiRenderModule;          // 0x805FB658 (global render object)
 
 extern void* gUIPadState;          // 0x805FB670
 
@@ -147,9 +147,9 @@ s32 UIEngine_Update(u8* sets, f32 dt) {
             if (*(u8*)(sets + 0x80) != 0) {
                 u8* c = *(u8**)(sets + 0x7C);
                 f32 r = (*(VFnFRet*)(*(u8**)(c + 0x138) + 0x18))(c, t);
-                UIRenderModule_PushMatrix(lbl_805FB658, *(u8**)(sets + 0x7C) + 0xF0, r);
+                UIRenderModule_PushMatrix(gUiRenderModule, *(u8**)(sets + 0x7C) + 0xF0, r);
                 UIWidgetWalkTree(*(void**)(sets + 0x7C), (void*)fn_8018CA04, &t);
-                UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+                UIRenderModule_PopMatrix((u8*)gUiRenderModule);
             }
         }
     }
@@ -205,9 +205,9 @@ void UIEngine_SetCursorPos(u8* arg0, f32 x, f32 y, f32 z) {
     t = vfn(obj, 0x30, y, y, z);
     obj = *(u8**)(arg0 + 0x7C);
     if (*(s32*)(obj + 0x60) == 0) {
-        UIRenderModule_PushMatrix(lbl_805FB658, obj + 0xF0, t);
+        UIRenderModule_PushMatrix(gUiRenderModule, obj + 0xF0, t);
         UIWidgetWalkTree(*(void**)(arg0 + 0x7C), (void*)UIElement_UpdateTransformCallback, NULL);
-        UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+        UIRenderModule_PopMatrix((u8*)gUiRenderModule);
     }
     UIElement_UpdateTransform(*(void**)(arg0 + 0x7C));
 }

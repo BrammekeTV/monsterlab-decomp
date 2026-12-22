@@ -4,7 +4,7 @@
 
 extern "C" {
 
-void fn_80156CDC(s32 idx, s32 flag, void* c, u32** out);        // 0x80156CDC
+void ScreenGrid_GetBuffers(s32 idx, s32 flag, void* c, u32** out);        // 0x80156CDC
 void fn_80156F3C(s32 idx);                                      // 0x80156F3C (empty)
 
 }
@@ -26,7 +26,7 @@ void fn_80163514(u8* arg0, u8* arg1) {
         s32 off;
         static const s32 kOffs[16] = {0x00, 0x04, 0x0C, 0x10, 0x18, 0x1C, 0x24, 0x28,
                                       0x30, 0x34, 0x3C, 0x40, 0x48, 0x4C, 0x54, 0x58};
-        fn_80156CDC(idx, *(s32*)(slot + 0x3608) == 0, &fl, &colors);
+        ScreenGrid_GetBuffers(idx, *(s32*)(slot + 0x3608) == 0, &fl, &colors);
         for (i = 0; i < 0x48; i++) {
             for (j = 0; j < 8; j++) {
                 colors[i * 8 + j] = color;

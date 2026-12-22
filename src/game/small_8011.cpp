@@ -28,8 +28,8 @@ extern f32 lbl_805FECD0;            // 0x805FECD0 (float constant)
 extern u8  lbl_805FB260[];          // 0x805FB260 (byte flag)
 extern u8  lbl_8036D028[];          // 0x8036D028 (vtable)
 extern u8  lbl_8036D118[];          // 0x8036D118 (vtable)
-extern u8  lbl_803E6B28[];          // 0x803E6B28 (list entry record)
-extern u8  lbl_803E6B34[];          // 0x803E6B34 (list entry record)
+extern u8  gIngredientPickFirst[];          // 0x803E6B28 (list entry record)
+extern u8  gIngredientPickSecond[];          // 0x803E6B34 (list entry record)
 extern void* gLab;                  // 0x805FBBC8
 }
 
@@ -203,18 +203,18 @@ u8* IngredientSelection_Delete(u8* p, s32 del) {
 }
 
 // 0x80119810
-// Stores the entry's id at +8 into the first list record (lbl_803E6B28), notifies the lab
+// Stores the entry's id at +8 into the first list record (gIngredientPickFirst), notifies the lab
 // object when it exists, then runs fn_8011A04C.
 void IngredientSelection_SetKeyIngredient(u8* s) {
-    *(s32*)(lbl_803E6B28 + 0x4) = *(s32*)(s + 0x8);
+    *(s32*)(gIngredientPickFirst + 0x4) = *(s32*)(s + 0x8);
     if (gLab) LabSetExperimentId((u8*)gLab, *(s32*)(s + 0x8));
     fn_8011A04C();
 }
 
 // 0x80119858
-// Same as IngredientSelection_SetKeyIngredient, but for the second list record (lbl_803E6B34) and fn_802186D0.
+// Same as IngredientSelection_SetKeyIngredient, but for the second list record (gIngredientPickSecond) and fn_802186D0.
 void IngredientSelection_SetSecondaryIngredient(u8* s) {
-    *(s32*)(lbl_803E6B34 + 0x4) = *(s32*)(s + 0x8);
+    *(s32*)(gIngredientPickSecond + 0x4) = *(s32*)(s + 0x8);
     if (gLab) fn_802186D0((u8*)gLab, *(s32*)(s + 0x8));
     fn_8011A04C();
 }
@@ -222,8 +222,8 @@ void IngredientSelection_SetSecondaryIngredient(u8* s) {
 // 0x80119B00
 // Returns 1 when both list records hold a valid entry (id at +4 is not -1), else 0.
 BOOL IngredientSelection_IsValid(void) {
-    if (*(s32*)(lbl_803E6B28 + 0x4) == -1) return 0;
-    if (*(s32*)(lbl_803E6B34 + 0x4) == -1) return 0;
+    if (*(s32*)(gIngredientPickFirst + 0x4) == -1) return 0;
+    if (*(s32*)(gIngredientPickSecond + 0x4) == -1) return 0;
     return 1;
 }
 

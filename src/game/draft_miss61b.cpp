@@ -5,7 +5,7 @@
 
 extern "C++" u8 lbl_805FB210;                   // flag byte
 
-extern "C++" void* gTextureCache;                // handle passed to fn_80169AA8 / TextureDescribe
+extern "C++" void* gTextureCache;                // handle passed to SgOwner_ReleaseUnreferenced / TextureDescribe
 extern "C++" u8 gParticleEffectMgr[];
 extern "C++" u8 gEffectEntryList[];
 extern "C++" u8 gEffectTable[];
@@ -19,10 +19,10 @@ void fn_801F5528(void);
 
 void ParticleEffectMgr_DetachAll(u8* p);
 void Audio_ResetVoiceRecords(void);
-void fn_801C3924(void* a0);
+void DrainNodeLists(void* a0);
 void fn_801BDA0C(void* a0);
 void fn_801D8D7C(void);
-void fn_80169AA8(void* a0);
+void SgOwner_ReleaseUnreferenced(void* a0);
 void TextureDescribe(void* a0, s32 a1);
 void World_Teardown(void* world);
 
@@ -38,11 +38,11 @@ void fn_80129438(u8* p) {
     if (p[5] != 0) {
         ParticleEffectMgr_DetachAll(gParticleEffectMgr);
         Audio_ResetVoiceRecords();
-        fn_801C3924(gEffectTable);
+        DrainNodeLists(gEffectTable);
         fn_801BDA0C(gEffectEntryList);
     }
     fn_801D8D7C();
-    fn_80169AA8(gTextureCache);
+    SgOwner_ReleaseUnreferenced(gTextureCache);
     TextureDescribe(gTextureCache, 1);
     p[4] = 0;
     p[5] = 0;

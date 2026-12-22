@@ -26,9 +26,9 @@ extern u8 gWorldState[];             // 0x803E6D00
 
 extern u8 lbl_80357C60[];
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
-extern u8* lbl_805FAFE8;
+extern u8* gGemMining;
 
 extern f32  lbl_805FCD88;       // 0x805FCD88 (float constant)
 
@@ -271,8 +271,8 @@ u8* GemMining_Init(u8* p) {
     *(s32*)(p + 0xDC) = 0;
     *(s32*)(p + 0xE0) = 0;
     *(s32*)(p + 0xE4) = 0;
-    lbl_805FAFE8 = p;
-    lbl_805FAFA0 = 0x6D0FCFD5;
+    gGemMining = p;
+    gChallengeMusicHash = 0x6D0FCFD5;
     *(s32*)(p + 0x98) = 0x1B;
     *(s32*)(p + 0x9C) = 0x28;
     *(s32*)(p + 0xA0) = 1;
@@ -1070,7 +1070,7 @@ extern "C" {
 // by progress over +0x9C) into the object at +0xAC, pushes its position (+0xB4..+0xBC) there,
 // calls its show slot, bumps the event counter and plays the chime.
 void GemMiningAddProgress(s32 arg0) {
-    u8* g = *(u8**)((u8*)&lbl_805FAFE8);
+    u8* g = *(u8**)((u8*)&gGemMining);
     *(s32*)(g + 0xD0) += arg0;
     f32 b0 = *(f32*)(g + 0xB0);
     f32 frac = (b0 * (f32)*(s32*)(g + 0xD0)) / (f32)*(s32*)(g + 0x9C);

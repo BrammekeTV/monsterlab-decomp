@@ -48,7 +48,7 @@ u32   RandomU32(void);
 
 void  TaskList_UnlinkEntry(u8* list, u8* entry);                        // 0x801E93EC
 
-extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool)
+extern u8* gTaskTable;            // 0x805FB8D8 (effect pool)
 
 typedef s32 (*ZonePoolCb)(u8* self, void* arg, f32 dt);
 }
@@ -134,7 +134,7 @@ extern f32 lbl_80600028;        // 0x80600028
 
 u8* GetGlobalSettings(void);
 
-s32 fn_801C0830(u8* zone, u8* box, u8* pos);
+s32 PointInBox(u8* zone, u8* box, u8* pos);
 
 void RayQueryInit(u8* q);  // 0x801B11DC
 
@@ -160,7 +160,7 @@ const char* FormatHashString(u32 hash);                                // 0x801E
 
 extern "C++" void HudReload(u8* obj);                              // 0x80006B60
 
-extern "C++" u8  lbl_8047C730[];                                  // 0x8047C730 (combat results state)
+extern "C++" u8  gParticleLibrary[];                                  // 0x8047C730 (combat results state)
 
 void* MemAllocDefault(u32 size);                            // 0x801D4650
 
@@ -198,7 +198,7 @@ void  ZoneSlot_Step(u8* world, s32 slot);                                    // 
 
 u8*   fn_80138864(u8* p, s32 idx);                                         // 0x80138864
 
-f32   fn_801C065C(const void* a, const void* b, const void* c);           // 0x801C065C
+f32   BoxSignedDistance(const void* a, const void* b, const void* c);           // 0x801C065C
 
 s32   Zone_IndexFromId(s32 zone);                                               // 0x801D3A60
 
@@ -310,7 +310,7 @@ extern u8   gZoneLightTable[];        // 0x803E9FC8 (light table: array pointers
 
 extern f32  lbl_805FB320;          // 0x805FB320
 
-extern u32  lbl_805FB324;          // 0x805FB324
+extern u32  gZoneLightCount;          // 0x805FB324
 
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
@@ -336,7 +336,7 @@ void  Hud_PopConversation(u8* hud);                             // 0x8001B164
 
 void  Hud_PushConversation(void* hud);                           // 0x8001B128
 
-u8*   fn_8001B044(u8* hud, u32 key);                    // 0x8001B044
+u8*   Hud_FindConversation(u8* hud, u32 key);                    // 0x8001B044
 
 void ConversationUpdate(f32 dt);                              // 0x80051940
 
@@ -487,7 +487,7 @@ static inline void MarkTeleported(u8* player) {
 
 // Resolves a pool handle (low byte = slot, high byte = generation) to its entry, or NULL.
 static u8* ZonePoolEntry(u16 h) {
-    u8* pool = lbl_805FB8D8;
+    u8* pool = gTaskTable;
     u32 idx = h & 0xFF;
     if (idx < 0xFF && (h & 0xFF00) != 0) return pool + (idx << 7);
     return NULL;
@@ -769,7 +769,7 @@ static s32 SettingsSlotSum(void) {
 // high byte = generation (0 = invalid). Returns the 0x80-byte entry or NULL.
 static inline u8* SlotFromHandle(u16 h) {
     u32 idx = h & 0xFF;
-    if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return lbl_805FB8D8 + (idx << 7);
+    if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) return gTaskTable + (idx << 7);
     return NULL;
 }
 
@@ -1552,7 +1552,7 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
         HudUpdateScreens(screens, dt);
         if (*(s32*)(world + 0x34) != 0) {
             u8* h = *(u8**)(world + 0x44);
-            u8* cur = fn_8001B044(h, *(u32*)(world + 0x30));
+            u8* cur = Hud_FindConversation(h, *(u32*)(world + 0x30));
             if (**(u8***)(h + 0x24) == cur) {
                 HudSendEvent(*(void**)(h + 0x434), *(s32*)(world + 0x34), 0, 0);
                 *(s32*)(world + 0x34) = 0;
@@ -2251,7 +2251,7 @@ s32 Zones_SendEventFiltered(u8* arg0, u32 ev, s32 a, s32 b, s32 arg4, s32 arg5) 
 
 // 0x8012EE30
 // Finds the zone slot (type 6 entries of the world slot table, 0x30 bytes each) whose zone
-// record contains the point pos (fn_801C0830 box test at record+0xC). Returns that slot's zone id
+// record contains the point pos (PointInBox box test at record+0xC). Returns that slot's zone id
 // (+8 of the slot) or -1.
 s32 World_FindZoneSlotAtPoint(u8* world, f32* pos) {
     s32 i = 0;
@@ -2264,7 +2264,7 @@ s32 World_FindZoneSlotAtPoint(u8* world, f32* pos) {
         if (*(s32*)(slot + 4) == 6) {
             s32 z = *(s32*)(slot + 8);
             u8* rec = ZoneRecord213(z);
-            if (rec != NULL && fn_801C0830(rec, rec + 0xC, (u8*)pos) != 0) break;
+            if (rec != NULL && PointInBox(rec, rec + 0xC, (u8*)pos) != 0) break;
         }
         i++;
     }
@@ -2609,25 +2609,25 @@ void fn_8012FF5C(u8* self, void* obj) {
 
 // 0x8012FFA4
 // Reloads the HUD and the world, then copies the combat-results setup fields out of the world state
-// into lbl_8047C730 and points each result entry (0x1F4 bytes) back at it.
+// into gParticleLibrary and points each result entry (0x1F4 bytes) back at it.
 void fn_8012FFA4(void) {
     u8* ws = *(u8**)gWorldState;
     HudReload(ws + 0x1E0);
     fn_800D8100(gGame + 0xD5F0);
     ws = *(u8**)gWorldState;
-    *(s32*)(lbl_8047C730 + 0x10) = *(s32*)(ws + 0x80);
-    *(s32*)(lbl_8047C730 + 0xC) = *(s32*)(ws + 0x7C);
-    *(u8*)(lbl_8047C730 + 0x14) = *(u8*)(ws + 0x84);
+    *(s32*)(gParticleLibrary + 0x10) = *(s32*)(ws + 0x80);
+    *(s32*)(gParticleLibrary + 0xC) = *(s32*)(ws + 0x7C);
+    *(u8*)(gParticleLibrary + 0x14) = *(u8*)(ws + 0x84);
     u8* entries = *(u8**)(ws + 0x8C);
-    *(u8**)(lbl_8047C730 + 0x4) = entries;
-    *(s32*)(lbl_8047C730 + 0x0) = *(s32*)(ws + 0x88);
-    *(u8*)(lbl_8047C730 + 0x8) = *(u8*)(ws + 0x90);
+    *(u8**)(gParticleLibrary + 0x4) = entries;
+    *(s32*)(gParticleLibrary + 0x0) = *(s32*)(ws + 0x88);
+    *(u8*)(gParticleLibrary + 0x8) = *(u8*)(ws + 0x90);
     if (*(s32*)(ws + 0x80) != 0 && entries != NULL) {
         s32 i = 0;
         s32 off = 0;
-        while (i < *(s32*)(lbl_8047C730 + 0x0)) {
-            u8* e = *(u8**)(lbl_8047C730 + 0x4) + off;
-            if (e != NULL) *(u8**)(e + 0x1DC) = lbl_8047C730;
+        while (i < *(s32*)(gParticleLibrary + 0x0)) {
+            u8* e = *(u8**)(gParticleLibrary + 0x4) + off;
+            if (e != NULL) *(u8**)(e + 0x1DC) = gParticleLibrary;
             i++;
             off += 0x1F4;
         }
@@ -2794,7 +2794,7 @@ void WorldComputeZoneDistances(u8* world, u8* ent, s32 mode) {
     zone = *(u16*)(*(u8**)(ent + 0x4) + 0x30);
     {
         u8* zr = ZoneRecord(world, zone);
-        d = fn_801C065C(zr, zr + 0xC, *(u8**)(ent + 0x4));
+        d = BoxSignedDistance(zr, zr + 0xC, *(u8**)(ent + 0x4));
     }
     *ZoneDistSlot(world, zone, mode) = d;
     for (k = 0; k < *(s32*)(GetGlobalSettings() + 0x34); k++) {
@@ -2805,10 +2805,10 @@ void WorldComputeZoneDistances(u8* world, u8* ent, s32 mode) {
                 Vec3 lo;
                 Vec3 hi;
                 BoundsOfFourPoints(nb + 0x8, &hi, &lo);
-                d = fn_801C065C(&hi, &lo, *(u8**)(ent + 0x4));
+                d = BoxSignedDistance(&hi, &lo, *(u8**)(ent + 0x4));
             } else {
                 u8* zr = ZoneRecord(world, n);
-                d = fn_801C065C(zr, zr + 0xC, *(u8**)(ent + 0x4));
+                d = BoxSignedDistance(zr, zr + 0xC, *(u8**)(ent + 0x4));
             }
             *ZoneDistSlot(world, n, mode) = d;
         }
@@ -2816,7 +2816,7 @@ void WorldComputeZoneDistances(u8* world, u8* ent, s32 mode) {
     for (i = 1; i <= *(s32*)(*(u8**)world + 0x4); i++) {
         if (*ZoneDistSlot(world, i, mode) == 1e8f) {
             u8* zr = ZoneRecord(world, i);
-            d = fn_801C065C(zr, zr + 0xC, *(u8**)(ent + 0x4));
+            d = BoxSignedDistance(zr, zr + 0xC, *(u8**)(ent + 0x4));
             *ZoneDistSlot(world, i, mode) = d;
         }
     }
@@ -3031,7 +3031,7 @@ s32 WorldGetEntityZone(void* world, void* entity) {
         } else {
             zone = NULL;
         }
-        if (zone != NULL && fn_801C0830(zone, zone + 0xC, *(u8**)(ent + 4)) != 0) {
+        if (zone != NULL && PointInBox(zone, zone + 0xC, *(u8**)(ent + 4)) != 0) {
             result = *(s32*)(zone + 0x18);
         }
     }
@@ -3047,7 +3047,7 @@ s32 WorldGetEntityZone(void* world, void* entity) {
         while (i <= *(s32*)(*(u8**)gWorldState + 4)) {
             u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + i * gZoneResourceSize;
             s32 more = 1;
-            if (fn_801C0830(zone, zone + 0xC, *(u8**)(ent + 4)) != 0) {
+            if (PointInBox(zone, zone + 0xC, *(u8**)(ent + 4)) != 0) {
                 u8* pos = *(u8**)(ent + 4);
                 f32 dx = *(f32*)(pos + 0) - *(f32*)(zone + 0);
                 f32 dy = *(f32*)(pos + 4) - *(f32*)(zone + 4);
@@ -3088,7 +3088,7 @@ extern "C" void fn_80132BC4(u8* a3) {
 extern "C" {
 // 0x80133A84
 // Appends one light record for the zone object to the gZoneLightTable tables at index
-// lbl_805FB324 (colours, directions, weights from the object) and computes a blend weight from
+// gZoneLightCount (colours, directions, weights from the object) and computes a blend weight from
 // the distance to the player: 0 beyond 1.05 * the object's own extent, cosine falloff inside.
 // The weight is stored and added to the running total lbl_805FB320. Returns 1.
 s32 ZoneLightAppend(u8* o, s32 arg1) {
@@ -3100,28 +3100,28 @@ s32 ZoneLightAppend(u8* o, s32 arg1) {
         f32 radius = 0.0f;
         if (!(len2 <= 0.0f)) radius = sqrtf(len2);   // original: frsqrte with two Newton steps
         u8* t;
-        t = *(u8**)(gZoneLightTable + 0xC) + lbl_805FB324 * 0x10;
+        t = *(u8**)(gZoneLightTable + 0xC) + gZoneLightCount * 0x10;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x54);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x58);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x5C);
         *(f32*)(t + 0xC) = *(f32*)(o + 0x60);
-        t = *(u8**)(gZoneLightTable + 0x3C) + lbl_805FB324 * 0x10;
+        t = *(u8**)(gZoneLightTable + 0x3C) + gZoneLightCount * 0x10;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x64);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x68);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x6C);
         *(f32*)(t + 0xC) = *(f32*)(o + 0x70);
-        t = *(u8**)(gZoneLightTable + 0x54) + lbl_805FB324 * 0xC;
+        t = *(u8**)(gZoneLightTable + 0x54) + gZoneLightCount * 0xC;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x74);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x78);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x7C);
-        t = *(u8**)(gZoneLightTable + 0x24) + lbl_805FB324 * 0x10;
+        t = *(u8**)(gZoneLightTable + 0x24) + gZoneLightCount * 0x10;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x30);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x34);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x38);
         *(f32*)(t + 0xC) = *(f32*)(o + 0x3C);
-        ((f32*)*(u8**)(gZoneLightTable + 0x6C))[lbl_805FB324] = *(f32*)(o + 0x40);
-        ((f32*)*(u8**)(gZoneLightTable + 0x84))[lbl_805FB324] = *(f32*)(o + 0x44);
-        ((f32*)*(u8**)(gZoneLightTable + 0x9C))[lbl_805FB324] = *(f32*)(o + 0x48);
+        ((f32*)*(u8**)(gZoneLightTable + 0x6C))[gZoneLightCount] = *(f32*)(o + 0x40);
+        ((f32*)*(u8**)(gZoneLightTable + 0x84))[gZoneLightCount] = *(f32*)(o + 0x44);
+        ((f32*)*(u8**)(gZoneLightTable + 0x9C))[gZoneLightCount] = *(f32*)(o + 0x48);
         u8* pl = *(u8**)(*(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0) + 0x4);
         f32 dx = *(f32*)(o + 0x0) - *(f32*)(pl + 0x0);
         f32 dy = *(f32*)(o + 0x4) - *(f32*)(pl + 0x4);
@@ -3131,14 +3131,14 @@ s32 ZoneLightAppend(u8* o, s32 arg1) {
         if (!(d2 <= 0.0f)) dist = sqrtf(d2);   // original: frsqrte with two Newton steps
         f32 lim = 1.05f * radius;
         if (dist > lim) {
-            ((f32*)*(u8**)(gZoneLightTable + 0xB4))[lbl_805FB324] = 0.0f;
+            ((f32*)*(u8**)(gZoneLightTable + 0xB4))[gZoneLightCount] = 0.0f;
         } else {
             f32 t2 = 0.5f * (1.0f + cosf(1.5707964f * (2.0f * (dist / lim))));
-            ((f32*)*(u8**)(gZoneLightTable + 0xB4))[lbl_805FB324] = 0.0f * (1.0f - t2) + 1.0f * t2;
+            ((f32*)*(u8**)(gZoneLightTable + 0xB4))[gZoneLightCount] = 0.0f * (1.0f - t2) + 1.0f * t2;
         }
-        u32 k = lbl_805FB324;
+        u32 k = gZoneLightCount;
         f32 sum = lbl_805FB320 + ((f32*)*(u8**)(gZoneLightTable + 0xB4))[k];
-        lbl_805FB324 = k + 1;
+        gZoneLightCount = k + 1;
         lbl_805FB320 = sum;
     }
     return 1;
@@ -3248,7 +3248,7 @@ void fn_801DFF74(u8* arg0, u32 arg1, f32 farg0) {
 
 // 0x801DFF9C
 // Returns float slot n (< 0x20) of the array at +4, else 0.
-f32 fn_801DFF9C(u8* p, u32 n) {
+f32 LevelVars_GetFloat(u8* p, u32 n) {
     if (n < 0x20u) {
         return *(f32*)(p + n * 4 + 4);
     }
@@ -3549,7 +3549,7 @@ void WaypointFollowTask_Init(u8* arg0) {
 // Builds an effect record: chains four 4-byte color keys through WaypointRef_GetRecord / ZoneRefList_PickNext
 // (each key's successor comes from the table record of the previous), then fills the scalar
 // fields. Script function id `id` is kept only when its type is 0x66, else the default id.
-void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2,
+void WaypointPathTask_Init(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2,
                  s32 s8, s32 sC, u8* s10, s32 s14, s32 id, s32 s1C) {
     *(s32*)(e + 0x38) = 0;
     Key4 prev = { 0, 0, 0xFFFF };
@@ -3640,15 +3640,15 @@ s32 WaypointFollowTask_Callback(u8* arg0, u8* arg1, f32 t) {
 // Effect pool update: runs InterpVec3Task_ComputeRate on the entry of id (+0x24); the entry of id2 (+0x34) gets
 // +0x40 = 1 / max(1/x, eps) where x is the first float of the first entry (0 when ~0). Stores dt at
 // +0x14 and sets bit 2 of +0x38.
-void fn_801EAE20(u8* p, f32 dt) {
+void WaypointPathTask_SetSpeed(u8* p, f32 dt) {
     u16 id = *(u16*)(p + 0x24);
-    u8* pool = lbl_805FB8D8;
+    u8* pool = gTaskTable;
     u16 idTmp = id;
     u8* e1 = Task_IsValidId(pool, &idTmp) ? pool + ((id & 0xFF) << 7) : NULL;
     if (e1 != NULL) {
         InterpVec3Task_ComputeRate(e1, dt);
         u16 id2 = *(u16*)(p + 0x34);
-        pool = lbl_805FB8D8;
+        pool = gTaskTable;
         u16 id2Tmp = id2;
         u8* e2 = Task_IsValidId(pool, &id2Tmp) ? pool + ((id2 & 0xFF) << 7) : NULL;
         if (e2 != NULL) {
@@ -4012,7 +4012,7 @@ extern "C" u8* fn_801DFF3C(u8* a3, u32 a4, s32 a5) {
 }
 
 // 0x801DFF54
-extern "C" s32 fn_801DFF54(u8* a3, u32 a4) {
+extern "C" s32 LevelVars_GetInt(u8* a3, u32 a4) {
     if (a4 >= 0x20) return 0;
     return *(s32*)(a3 + a4 * 4 + 4);
 }
@@ -4474,7 +4474,7 @@ extern "C" s32 LevelVars_GetBit(u8*, u32);
 
 extern "C" void fn_801DFF74(u8*, u32, f32);
 
-extern "C" f32 fn_801DFF9C(u8*, u32);
+extern "C" f32 LevelVars_GetFloat(u8*, u32);
 
 extern "C" void LevelVars_AddToInt(u8*, s32, s32);
 
@@ -5019,7 +5019,7 @@ void Level_SetFloat(u32 a3, f32 f1) {
 
 // 0x80106CDC
 f32 Level_GetFloat(u32 a3) {
-    return fn_801DFF9C(gGame + 0x6C8, a3);
+    return LevelVars_GetFloat(gGame + 0x6C8, a3);
 }
 
 // 0x80106CF0
@@ -5960,7 +5960,7 @@ s32 Zone_HasRecord(u8* arg0, u8* arg1) {
 
 extern "C" u8* fn_801DFF3C(u8*, u32, s32);
 
-extern "C" s32 fn_801DFF54(u8*, u32);
+extern "C" s32 LevelVars_GetInt(u8*, u32);
 
 // 0x80106C9C
 void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_801DFF3C
@@ -5969,7 +5969,7 @@ void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_
 
 // 0x80106CB4
 s32 Level_GetInt(u32 a3) {
-    return fn_801DFF54(gGame + 0x6C8, (s32)a3);
+    return LevelVars_GetInt(gGame + 0x6C8, (s32)a3);
 }
 
 extern "C" {
@@ -6013,7 +6013,7 @@ extern f32 lbl_805FF5C0;    // 0x805FF5C0 (0.0)
 
 extern f32 lbl_805FF5C4;    // 0x805FF5C4 (1.0)
 
-void      fn_801EAE20(u8* p, f32 v);
+void      WaypointPathTask_SetSpeed(u8* p, f32 v);
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
 
@@ -6040,7 +6040,7 @@ extern f32 lbl_805FEBD4;  // 0x805FEBD4 (float constant)
 extern u8 lbl_803E9FB8[];  // 0x803E9FB8 (vec3 global)
 }
 
-extern u8 lbl_805FB1A1;                // 0x805FB1A1
+extern u8 gSpecialCameraSlerping;                // 0x805FB1A1
 
 extern u8* gEventTargetList;               // 0x805FB2E8 (marker state record)
 
@@ -6125,7 +6125,7 @@ extern "C" {
 static u8* WaypointTableEntry(u8* node) {
     u16 id = *(u16*)(node + 0x7C);
     u16 key = id;
-    u8* table = lbl_805FB8D8;
+    u8* table = gTaskTable;
     if (!Task_IsValidId(table, &key)) {
         return NULL;
     }
@@ -6302,7 +6302,7 @@ void ExplorationMarkers_Rebuild(void) {
         (*(void (**)(void*, void*))(*(u8**)cam + 0x1C))(cam, loc + 0x8);
         u8* o2 = *(u8**)(gScriptCtx + 0x8);
         (*(void (**)(void*, f32))(*(u8**)o2 + 0x98))(o2, 0.0f);
-        lbl_805FB1A1 = 0;
+        gSpecialCameraSlerping = 0;
         o2 = *(u8**)(gScriptCtx + 0x8);
         (*(void (**)(void*, f32))(*(u8**)o2 + 0x30))(o2, 0.0f);
     }
@@ -6637,7 +6637,7 @@ void SetWaypointPathSpeed(void* a0, f32 a1) {
     node = (u8*)TaskList_FindByKey(entry, 0x9028DA4Eu, 0x78);
     if (node != NULL) {
         u8* entry2 = WaypointTableEntry(node);
-        fn_801EAE20(entry2, a1);
+        WaypointPathTask_SetSpeed(entry2, a1);
     }
 }
 
@@ -6650,7 +6650,7 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     u8* follow = (u8*)TaskList_FindByKey(obj + 0xFC, kHashFollowWaypointPath, 0x70);
     if (follow == NULL) return;
     u16 id = *(u16*)(follow + 0x7C);
-    u8* tbl = lbl_805FB8D8;
+    u8* tbl = gTaskTable;
     u16 idCopy = id;
     u8* slot;
     if (Task_IsValidId(tbl, &idCopy) != 0) {
@@ -6710,7 +6710,7 @@ void ResumeFollowingWaypointPath(void* a0) {
     rec = (u8*)TaskList_FindByKey((u8*)a0 + 0xFC, 0x80B4120Fu, 0x70);
     if (rec == NULL) return;
     id = *(u16*)(rec + 0x7C);
-    base = lbl_805FB8D8;
+    base = gTaskTable;
     key = id;
     if (Task_IsValidId(base, &key) != 0) {
         node = base + (((u32)id << 7) & 0x7F80);
@@ -7138,10 +7138,10 @@ void fn_8012CD90(u8* arg0) {
 }
 
 // 0x801787E0
-// Reads a record back from the stream cursor *arg1 (the layout fn_8017A0F4 writes): the state
+// Reads a record back from the stream cursor *arg1 (the layout PassParams_Write writes): the state
 // word, three 3-float groups (the last two get an implicit w = 1.0f), eight 0x18-byte sub-records
 // and the trailing parameter block.
-void fn_801787E0(u8* arg0, u8** arg1) {
+void PassParams_Read(u8* arg0, u8** arg1) {
     *(u32*)(arg0 + 0x54) = GetU32(arg1);
     *(f32*)(arg0 + 0x00) = GetF32(arg1);
     *(f32*)(arg0 + 0x04) = GetF32(arg1);
@@ -7193,8 +7193,8 @@ void fn_801787E0(u8* arg0, u8** arg1) {
 
 // 0x8017A0F4
 // Writes the record to the stream cursor *arg1 through the stream writer slots: the layout
-// fn_801787E0 reads back (state word, floats, eight 0x18-byte sub-records, parameter block).
-void fn_8017A0F4(u8* arg0, u8** arg1) {
+// PassParams_Read reads back (state word, floats, eight 0x18-byte sub-records, parameter block).
+void PassParams_Write(u8* arg0, u8** arg1) {
     WR_U32(arg1, *(u32*)(arg0 + 0x54));
     WR_F32(arg1, *(f32*)(arg0 + 0x00));
     WR_F32(arg1, *(f32*)(arg0 + 0x04));

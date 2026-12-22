@@ -6,9 +6,9 @@
 #include "types.h"
 #include "engine/math.h"
 
-extern f32 lbl_805FB05C;
-extern f32 lbl_805FB060;
-extern f32 lbl_805FB064;
+extern f32 gBattleTotalCombatTime;
+extern f32 gBattleTotalAnimationTime;
+extern f32 gBattleLastCombatTime;
 extern f32 lbl_805FD118;
 extern f32 lbl_805FE348;
 extern f32 lbl_805FE34C;
@@ -58,11 +58,11 @@ extern "C" void RayQuerySetDir(u8* q, const Vec3* d) {
 // 0x8004183C
 // Moves three float globals: 805FB064 = 805FB05C, then 805FB060 and 805FB05C = 805FD118.
 extern "C" void BattleTimer_Reset(void) {
-    f32 t0 = lbl_805FB05C;
+    f32 t0 = gBattleTotalCombatTime;
     f32 t1 = lbl_805FD118;
-    lbl_805FB064 = t0;
-    lbl_805FB060 = t1;
-    lbl_805FB05C = t1;
+    gBattleLastCombatTime = t0;
+    gBattleTotalAnimationTime = t1;
+    gBattleTotalCombatTime = t1;
 }
 
 // 0x800651E4

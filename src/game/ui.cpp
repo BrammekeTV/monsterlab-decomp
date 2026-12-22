@@ -242,7 +242,7 @@ void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 extern "C++" void* gEventMgr;
 }
 
-extern void* lbl_805FB658;        // 0x805FB658 (game_ui.cpp), global render object
+extern void* gUiRenderModule;        // 0x805FB658 (game_ui.cpp), global render object
 
 extern "C" {
 s32    UIRenderModule_BeginFrame(void* gx);                         // 0x8019600C
@@ -1191,8 +1191,8 @@ s32 ScreenSetsDraw(void* sets, s32 pass) {
     u8* s = (u8*)sets;
     if (gScreenSets == NULL) return -1;
     if (*(s32*)(s + 0x84) == 0) return -1;
-    UIRenderModule_BeginFrame(lbl_805FB658);
-    UIRenderModule_EndFrame(lbl_805FB658);
+    UIRenderModule_BeginFrame(gUiRenderModule);
+    UIRenderModule_EndFrame(gUiRenderModule);
     ScreenSet_Draw(*(u8**)(s + 0x84), pass);
     if (pass == 2) {
         u8* obj = *(u8**)(s + 0x7C);
@@ -2109,7 +2109,7 @@ void fn_801BB530(u8* arg0, u8* arg1) {
 // cursor to -1 and to (first byte of arg1 - 1) and restarts from the first step (1);
 // otherwise restarts with 0. The callee fn_801BB478 does the actual work.
 // 0x801BB57C
-void fn_801BB57C(u8* arg0, u8* arg1) {
+void QueuePopNext(u8* arg0, u8* arg1) {
     u8* sub = *(u8**)arg0;
 
     if (*(u8*)(sub + 0x44) == 0) {
@@ -2544,7 +2544,7 @@ void* NodeList_AllocFromFreeList(void* node) {
 
 // Unlinks a node (arg1 - 8) from the list in arg0 and re-links it at the tail.
 // 0x801EBDF0
-void fn_801EBDF0(u8* arg0, u8* arg1) {
+void ListMoveNodeToTail(u8* arg0, u8* arg1) {
     u8* node = arg1 - 8;
     u8* prev = *(u8**)(node + 0);
     u8* next;
@@ -2611,9 +2611,9 @@ extern s32        gGXShadowWord;      // 0x805FB514 (GX shadow word)
 
 extern u8         gGXShadowFlags;      // 0x805FB50C (GX shadow flags byte)
 
-extern u8         lbl_805FB50E;      // 0x805FB50E (GX shadow byte)
+extern u8         gAlphaTestRef;      // 0x805FB50E (GX shadow byte)
 
-extern u8         lbl_805F9211;      // 0x805F9211 (GX value byte)
+extern u8         gAlphaTestFunc;      // 0x805F9211 (GX value byte)
 
 extern u8         gGXCopyFilter;      // 0x805F9212 (GX filter value)
 
@@ -2636,11 +2636,11 @@ void ScreenText_Printf(const char* fmt, ...);                          // 0x8018
 
 extern u8  gScreenSize[];      // 0x80412BE0 (screen size: s32 w, s32 h)
 
-extern s32 lbl_805FB628;        // 0x805FB628
+extern s32 gScreenTextX;        // 0x805FB628
 
-extern s32 lbl_805FB62C;        // 0x805FB62C
+extern s32 gScreenTextY;        // 0x805FB62C
 
-extern s32 lbl_805FB630;        // 0x805FB630
+extern s32 gScreenTextColor;        // 0x805FB630
 
 void Rend_DrawIndexedQuads(s32 quads, void* verts);                          // 0x80151E38
 
@@ -2717,13 +2717,13 @@ void   ScreenCapture_SetupGX(void);                        // 0x801588D8
 
 void   Rend_SetupFullscreenLayer(void);                        // 0x80159258
 
-u8*    fn_8015ECA0(u8* a3);                      // 0x8015ECA0
+u8*    LightFog_GetCurrentParams(u8* a3);                      // 0x8015ECA0
 
 extern u8   gDownsampleTargets[];              // 0x8040AD70 (blur/downsample target records)
 
 extern u8   lbl_8040ADD0[];              // 0x8040ADD0
 
-extern u8   lbl_8040D500[];              // 0x8040D500 (record passed to fn_8015ECA0)
+extern u8   gLightFogSettings[];              // 0x8040D500 (record passed to LightFog_GetCurrentParams)
 
 void  fn_8015DE58(void* video, f32* a, f32* b, f32* c, f32* d);                       // 0x8015DE58
 }
@@ -2952,9 +2952,9 @@ void ScreenText_DrawEntry(u8* p) {
         x -= (f32)w;
         break;
     }
-    lbl_805FB628 = (s32)x;
-    lbl_805FB62C = (s32)y;
-    lbl_805FB630 = *(s32*)(p + 0x14);
+    gScreenTextX = (s32)x;
+    gScreenTextY = (s32)y;
+    gScreenTextColor = *(s32*)(p + 0x14);
     ScreenText_Printf("%s", *(const char**)(p + 0x0));
 }
 }
@@ -3028,7 +3028,7 @@ void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx,
 void ScreenCapture_BuildDownsampleChain(void) {
     Rend_SetupFullscreenLayer();
     Palette_ConvertTables();
-    if (*fn_8015ECA0(lbl_8040D500) != 0) {
+    if (*LightFog_GetCurrentParams(gLightFogSettings) != 0) {
         s32 w = VideoGetWidth(&gVideo);
         s32 h = VideoGetHeight(&gVideo);
         GXWGFifo._u8 = 0x61;
@@ -3407,7 +3407,7 @@ void UIOverlay_BeginGX(void) {
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = val | 0x43000000u;
         GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16);
+        GXWGFifo._u32 = (u32)gAlphaTestRef | 0xF3380000u | ((u32)gAlphaTestFunc << 16);
     }
     gGXShadowFlags |= 8;
     GXWGFifo._u8 = 0x61;
@@ -3646,7 +3646,7 @@ void ScreenspacePositionDetector_Update(u8* arg0) {
 }
 }
 
-extern u8  lbl_80412BC0[];   // 0x80412BC0 (static table)
+extern u8  gScreenTextAtlas[];   // 0x80412BC0 (static table)
 
 extern "C" {
 void Font_QueueTextQuads(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
@@ -3662,7 +3662,7 @@ void ScreenText_Printf(const char* fmt, ...) {
     va_start(va, fmt);
     s32 n = vsprintf(buf, fmt, va);
     va_end(va);
-    Font_QueueTextQuads(lbl_80412BC0, buf, n, lbl_805FB628, lbl_805FB62C, lbl_805FB630);
+    Font_QueueTextQuads(gScreenTextAtlas, buf, n, gScreenTextX, gScreenTextY, gScreenTextColor);
 }
 }
 
@@ -3825,7 +3825,7 @@ extern u8 lbl_8040AC50[];               // 0x8040AC50
 
 extern u8 lbl_8040ACB0[];               // 0x8040ACB0
 
-extern s32 lbl_805FB518;                // 0x805FB518
+extern s32 gRendFrameCount;                // 0x805FB518
 
 extern f32 lbl_805FF1BC;                // 0x805FF1BC
 
@@ -3849,15 +3849,15 @@ void Rend_SetModelMatrix(u8* m);                                 // 0x80155724
 
 void UIText_DecodeByteString(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
 
-u16  fn_801BA6E4(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
+u16  FontGlyphIndex(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
 
 s32  fn_801BA9BC(void);                                  // 0x801BA9BC (stub, returns 0; the original is called with a char)
 
-u8*  fn_801BB2F8(s32 size);                              // 0x801BB2F8 (temp vertex buffer)
+u8*  TempBufferReserve(s32 size);                              // 0x801BB2F8 (temp vertex buffer)
 
 void fn_801BB338(u8* v, u32 color);                      // 0x801BB338
 
-void fn_801BB374(s32 size);                              // 0x801BB374 (commit the temp buffer)
+void TempBufferCommit(s32 size);                              // 0x801BB374 (commit the temp buffer)
 
 u8*  Camera_GetViewMatrix(void);                                  // 0x801D5850
 
@@ -3995,7 +3995,7 @@ void ScreenCapture_SetupGX(void) {
     GxBp_SetIndTexCoordScale(0, 0, 0, 0, 0, 0);
     GxBp_SetIndTexOrder(0, 0, 0, 0, 0, 0, 0, 0, 0);
     ScreenCapture_BuildVertexGrid(gScreenGridPositions, gScreenGridColors, &buf, (u8**)(&bufSize), lbl_805FF1BC, lbl_805FF1BC);
-    s32 flip = lbl_805FB518 & 1;
+    s32 flip = gRendFrameCount & 1;
     ScreenCapture_LoadImageSampler(lbl_8040AC50, 0, 0);
     GxBp_SetTexCoordSize(lbl_8040AC50, 0);
     u8* alt = lbl_8040ACB0 + flip * 0x60;
@@ -4147,7 +4147,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         if (maxX > x) minX = x;
 
         f32 vScale = *(f32*)(font + 0x10) / *(f32*)(font + 0x14);
-        u8* quads = fn_801BB2F8((s32)(((last - first) + 1) * 4 * 0x18));
+        u8* quads = TempBufferReserve((s32)(((last - first) + 1) * 4 * 0x18));
         u8* out = quads;
         u16* p = text + idx;
         s32 verts = 0;
@@ -4170,7 +4170,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
                 p++;
                 str++;
             } else {
-                u16 glyph = fn_801BA6E4(font, ch);
+                u16 glyph = FontGlyphIndex(font, ch);
                 u32 off = (u32)glyph * 0xC;
                 u8* tbl = *(u8**)(font + 0xC);
                 f32 adv = (*(f32*)(font + 0x18) * *(f32*)(tbl + off + 8)) / *(f32*)(font + 0x10);
@@ -4206,7 +4206,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
 
         s32 nQuads = verts >> 2;
         if (nQuads > 0) {
-            fn_801BB374(verts * 0x18);
+            TempBufferCommit(verts * 0x18);
             fn_800446BC(gCamera, *(s32*)(font + 0x4));
             if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
             Rend_DrawIndexedQuads(nQuads, quads);
@@ -4234,7 +4234,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
 
     f32 scaledH = *(f32*)(font + 0x10) * scale;
     f32 vScale = *(f32*)(font + 0x10) / *(f32*)(font + 0x14);
-    u8* quads = fn_801BB2F8((s32)(((last - first) + 1) * 4 * 0x18));
+    u8* quads = TempBufferReserve((s32)(((last - first) + 1) * 4 * 0x18));
     u8* out = quads;
     s32 verts = 0;
 
@@ -4251,7 +4251,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
             idx++;
             y -= h;
         } else {
-            u16 glyph = fn_801BA6E4(font, ch);
+            u16 glyph = FontGlyphIndex(font, ch);
             u32 off = (u32)glyph * 0xC;
             u8* tbl = *(u8**)(font + 0xC);
             f32 adv = scale * (*(f32*)(font + 0x18) * *(f32*)(tbl + off + 8));
@@ -4275,7 +4275,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
 
     s32 nQuads = verts >> 2;
     if (nQuads > 0) {
-        fn_801BB374(verts * 0x18);
+        TempBufferCommit(verts * 0x18);
         fn_800446BC(gCamera, *(s32*)(font + 0x4));
         if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
         Rend_DrawIndexedQuads(nQuads, quads);
@@ -4492,7 +4492,7 @@ void GxBp_SetTevAlphaEnv(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9,
 
 // 0x8018D648
 // Release the pointer at slot arg1 (4-byte stride from +0x88 of arg0) through UIScreenSet_CloseAllWidgets, then clear it.
-void fn_8018D648(u8* arg0, s32 arg1) {
+void ScreenSets_CloseSet(u8* arg0, s32 arg1) {
     u8* slot = arg0 + arg1 * 4;
     if (*(void**)(slot + 0x88) != NULL) {
         UIScreenSet_CloseAllWidgets(*(u8**)(slot + 0x88));
@@ -4544,9 +4544,9 @@ void fn_801B3940(void* menu) {
     }
 
     f32 y = (f32)(lbl_805FB644 * 4);
-    lbl_805FB630 = 0xFFBFBFBF;
-    lbl_805FB62C = (s32)y;
-    lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
+    gScreenTextColor = 0xFFBFBFBF;
+    gScreenTextY = (s32)y;
+    gScreenTextX = (s32)(f32)(lbl_805FB640 * 8);
     ScreenText_Printf("%s", (const char*)obj);
     y = y + (f32)lbl_805FB644;
 
@@ -4566,15 +4566,15 @@ void fn_801B3940(void* menu) {
         s32 colour = lbl_805F954C;
         if (last == *(u8**)(obj + 0x64)) {
             colour = -1;
-            lbl_805FB630 = -1;
-            lbl_805FB62C = (s32)y;
+            gScreenTextColor = -1;
+            gScreenTextY = (s32)y;
             f32 h = (f32)lbl_805FB640;
-            lbl_805FB628 = (s32)((f32)(lbl_805FB640 * 8) - 2.5f * h);
+            gScreenTextX = (s32)((f32)(lbl_805FB640 * 8) - 2.5f * h);
             ScreenText_Printf("%s", ">>");
         }
-        lbl_805FB630 = colour;
-        lbl_805FB62C = (s32)y;
-        lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
+        gScreenTextColor = colour;
+        gScreenTextY = (s32)y;
+        gScreenTextX = (s32)(f32)(lbl_805FB640 * 8);
         ScreenText_Printf("%s", (const char*)(last + 0x60));
         shown++;
         u8* pb = *(u8**)(last - 8);
@@ -4585,14 +4585,14 @@ void fn_801B3940(void* menu) {
 
 // Glyph index of a character: table at font+8, indexed by the 16-bit char code times 2.
 // 0x801BA6E4
-u16 fn_801BA6E4(u8* font, u16 ch) {
+u16 FontGlyphIndex(u8* font, u16 ch) {
     u8* table = *(u8**)(font + 0x8);
     return *(u16*)(table + (((u32)ch << 1) & 0x1FFFE));
 }
 
 // Reserves a 32-byte aligned block of the temp buffer (growing it if needed) and returns it.
 // 0x801BB2F8
-u8* fn_801BB2F8(s32 size) {
+u8* TempBufferReserve(s32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < n) {
         Rend_ReserveDLBytes(n);
@@ -4600,9 +4600,9 @@ u8* fn_801BB2F8(s32 size) {
     return sRendDLCursor + sRendDLCapacity;
 }
 
-// Commits a block reserved with fn_801BB2F8: it is taken off the free area.
+// Commits a block reserved with TempBufferReserve: it is taken off the free area.
 // 0x801BB374
-void fn_801BB374(s32 size) {
+void TempBufferCommit(s32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
     if (sRendDLBytesLeft < n) {
         Rend_ReserveDLBytes(n);

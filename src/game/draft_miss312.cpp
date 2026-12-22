@@ -23,18 +23,18 @@ void* NodePoolHolder_Init(void* obj);                                 // 0x801BA
 
 void  fn_801BC870(void);                                      // 0x801BC870
 void  fn_801BD97C(u8* p);                                     // 0x801BD97C
-void  fn_801C383C(u8* p);                                     // 0x801C383C
-void  ParticleEffectMgr_Init(u8* p);                                     // 0x801C767C
+void  ResetListBuffers(u8* p);                                     // 0x801C383C
+void  ParticleLibrary_Init(u8* p);                                     // 0x801C767C
 void  ParticleEffectMgr_CreatePools(u8* p, void* a, u32 aSize, void* b, u32 bSize, void* c, u32 cSize);  // 0x801C76FC
 
-void  fn_801E27D0(u8* p);                                     // 0x801E27D0
-void  fn_801E74AC(u8* pool);                                  // 0x801E74AC
+void  LineStrips_Reset(u8* p);                                     // 0x801E27D0
+void  TaskTable_Init(u8* pool);                                  // 0x801E74AC
 
 void  fn_801EB6E0(void);                                      // 0x801EB6E0
 void  fn_801EB908(u8* p, u8* src);                            // 0x801EB908
 void  NodePool_ForEachFree(u8* a, void* fn, u8* entry);                // 0x801EBC74
 
-extern u8   lbl_803C2A00[];         // 0x803C2A00
+extern u8   gGameSession[];         // 0x803C2A00
 
 extern u8   gScriptCtx[];         // 0x803C4298 (+4 and +8: objects with vtables)
 extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
@@ -42,15 +42,15 @@ extern u8   gEffectEntryList[];         // 0x8047C790
 extern u8   gEffectTable[];         // 0x8047C7AC
 
 extern "C" s32  gCurrentMemPool;           // 0x805F95F8
-extern u8   lbl_805FB8A8[];         // 0x805FB8A8
+extern u8   gLineStrips[];         // 0x805FB8A8
 extern void* lbl_805FB6D0;          // 0x805FB6D0
-extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (effect pool)
+extern u8*  gTaskTable;           // 0x805FB8D8 (effect pool)
 extern f32  lbl_805FC630;           // 0x805FC630 (0.0f)
 extern f32  lbl_805FC634;           // 0x805FC634 (-1.0f)
 extern f32  lbl_805FC638;           // 0x805FC638 (0.1f)
 }
 
-extern "C++" u8 lbl_8047C730[];     // 0x8047C730 (combat results state)
+extern "C++" u8 gParticleLibrary[];     // 0x8047C730 (combat results state)
 
 extern "C" {
 
@@ -60,7 +60,7 @@ extern "C" {
 // owners and drains the event queue. Returns 0 if already started, else 1.
 s32 GameSession_Start(void* p) {
     u8* a = (u8*)p;
-    u8* g = lbl_803C2A00;
+    u8* g = gGameSession;
     s32 flags = *(s32*)(a + 0x3C);
     if (flags & 1) return 0;
     *(s32*)(a + 0x3C) = flags & ~0x182;
@@ -99,10 +99,10 @@ s32 GameSession_Start(void* p) {
     LoadingScreenTick(0, lbl_805FC638);
     fn_80122220();
     LoadingScreenTick(0, lbl_805FC638);
-    fn_801E27D0(lbl_805FB8A8);
+    LineStrips_Reset(gLineStrips);
     LoadingScreenTick(0, lbl_805FC638);
     LoadingScreenTick(0, lbl_805FC634);
-    ParticleEffectMgr_Init(lbl_8047C730);
+    ParticleLibrary_Init(gParticleLibrary);
     LoadingScreenTick(0, lbl_805FC638);
 
     *(void**)(a + 0xC)  = MemAllocDefault(0x158000);
@@ -111,10 +111,10 @@ s32 GameSession_Start(void* p) {
     LoadingScreenTick(0, lbl_805FC638);
     ParticleEffectMgr_CreatePools(gParticleEffectMgr, *(void**)(a + 0xC), 0x158000, *(void**)(a + 0x10), 0x20000,
                 *(void**)(a + 0x14), 0x6800);
-    *(u8**)(gParticleEffectMgr + 0x1C) = lbl_8047C730;
+    *(u8**)(gParticleEffectMgr + 0x1C) = gParticleLibrary;
     LoadingScreenTick(0, lbl_805FC638);
     fn_801BD97C(gEffectEntryList);
-    fn_801C383C(gEffectTable);
+    ResetListBuffers(gEffectTable);
     LoadingScreenTick(0, lbl_805FC638);
 
     u8* src = g + 0x20;
@@ -139,8 +139,8 @@ s32 GameSession_Start(void* p) {
         if (*(u8**)(e + 0x68) != NULL) fn_801EB908(*(u8**)(e + 0x68), *(u8**)(*(u8**)(e + 0x64) + 0x4));
     }
     // 0x1F4-byte result entries point back at the results state
-    for (s32 i = 0; i < *(s32*)lbl_8047C730; i++) {
-        *(u8**)(*(u8**)(lbl_8047C730 + 0x4) + i * 0x1F4 + 0x1DC) = lbl_8047C730;
+    for (s32 i = 0; i < *(s32*)gParticleLibrary; i++) {
+        *(u8**)(*(u8**)(gParticleLibrary + 0x4) + i * 0x1F4 + 0x1DC) = gParticleLibrary;
     }
     LoadingScreenTick(0, lbl_805FC638);
     LoadingScreenTick(0, lbl_805FC638);
@@ -168,8 +168,8 @@ s32 GameSession_Start(void* p) {
     LoadingScreenTick(0, lbl_805FC638);
 
     gCurrentMemPool = -1;
-    lbl_805FB8D8 = (u8*)MemAllocDefault(0x8384);
-    fn_801E74AC(lbl_805FB8D8);
+    gTaskTable = (u8*)MemAllocDefault(0x8384);
+    TaskTable_Init(gTaskTable);
     RumbleInit();
     MotionRecognizers_Init();
     GameDbRestorePointer();

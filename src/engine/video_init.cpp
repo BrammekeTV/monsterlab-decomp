@@ -102,7 +102,7 @@ void GXPokeZMode(s32 enable, s32 func, s32 update);   // 0x8024B4F0: GXPokeZMode
 void GXSetGPMetric(s32 perf0, s32 perf1); // 0x8024E60C: GXSetGPMetric
 void fn_8024EE38(void);                 // 0x8024EE38: GXClearGPMetric
 void Rend_ResetFrameState(s32 clear);            // 0x8015BBC0: resets GX state for a frame, clears the frame buffers
-s32  fn_8015D2E0(void);                 // 0x8015D2E0: draw-done callback, signals gVideoDrawDone
+s32  Thunk_OSSignalSemaphore(void);                 // 0x8015D2E0: draw-done callback, signals gVideoDrawDone
 }
 void Rend_DispatchDrawSync(u32 arg);              // 0x8015D23C: draw-sync callback, dispatches the token
 
@@ -110,7 +110,7 @@ void Rend_DispatchDrawSync(u32 arg);              // 0x8015D23C: draw-sync callb
 extern "C" {
 extern OSSemaphore  gVideoDrawDone;     // 0x8040AE30
 extern OSSemaphore  gVideoGXLock;       // 0x8040AE3C
-extern u8           lbl_8040AE48[];     // 0x8040AE48: the active render mode (VideoRenderMode)
+extern u8           gRendVideoMode[];     // 0x8040AE48: the active render mode (VideoRenderMode)
 extern GXFifoObj*   gVideoMainFifo;     // 0x805FB530
 extern void*        gGXFifoMemory;       // 0x805FB534: memory of the main GX FIFO (64 KB)
 extern void*        gFrameBuffers[];     // 0x805FB538: the two external frame buffers
@@ -137,7 +137,7 @@ extern u8 gRenderModeEurgb60Progressive[];               // 0x80398458: EURGB60 
 // 0x8015BF40
 extern "C" void VideoInit(RendVideo* video) {
     (void)video;
-    VideoRenderMode* mode = (VideoRenderMode*)lbl_8040AE48;
+    VideoRenderMode* mode = (VideoRenderMode*)gRendVideoMode;
 
     VIInit();
     OSInitSemaphore(&gVideoDrawDone, 0);
@@ -200,7 +200,7 @@ extern "C" void VideoInit(RendVideo* video) {
     gVideoMainFifo = GXInit(gGXFifoMemory, VIDEO_FIFO_SIZE);
     Rend_ResetFrameState(1);
     fn_8024B358();
-    fn_8024B5D4((void*)fn_8015D2E0);
+    fn_8024B5D4((void*)Thunk_OSSignalSemaphore);
     fn_8024B50C((void*)Rend_DispatchDrawSync);
 }
 
@@ -219,7 +219,7 @@ extern "C" void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 key, void (*h
 // GX initialisation, with the game's TV mode): one texture coordinate, one replace stage, no
 // lights, no fog, opaque blending, depth test on.
 extern "C" void Rend_ResetGXDefaults(void) {
-    VideoRenderMode* mode = (VideoRenderMode*)lbl_8040AE48;
+    VideoRenderMode* mode = (VideoRenderMode*)gRendVideoMode;
     const u8 clearColor[4] = {0x40, 0x40, 0x40, 0xFF};    // 0x805FF200
     const u8 white[4] = {0xFF, 0xFF, 0xFF, 0xFF};         // 0x805FF204
     u8 color[4];

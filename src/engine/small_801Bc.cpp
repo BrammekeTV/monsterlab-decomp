@@ -10,7 +10,7 @@ extern "C" {
 extern "C" {
 void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                  // 0x801B737C
 void  AttachLink_UpdateChild(void* p);                                           // 0x801B75AC
-void  fn_801B7B60(void* anim, s32 mode, f32 rate);                    // 0x801B7B60
+void  BounceOverlayAlphaTask_Init(void* anim, s32 mode, f32 rate);                    // 0x801B7B60
 u8* FadeToOverlayAlphaTask_InitRecord(u8* arg0, u32 a3, f32 a1, f32 a2);                // 0x801B7D5C
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);    // 0x801E8D74
 s32   fn_801DC9B0(void* p);                                           // 0x801DC9B0
@@ -54,7 +54,7 @@ void StartBouncingOverlayAlpha(void* a0, f32 a1) {
     f32 rate = lbl_805FFB2C / duration;
     u8 tween[8];
     u8 anim[0x8C];   // the task: its init fills 0x80 bytes (0x10 here overran the stack on the PC)
-    fn_801B7B60(anim, 1, rate);
+    BounceOverlayAlphaTask_Init(anim, 1, rate);
     TaskList_AddTail(tween, (u8*)a0 + 0xfc, a0, anim);
 }
 

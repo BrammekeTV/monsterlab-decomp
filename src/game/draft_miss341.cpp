@@ -16,7 +16,7 @@ f32 sinf(f32 x);
 extern f32 lbl_805FE380;
 
 extern void* gSplashScreenSlots[];
-extern void* lbl_805FAFE0;
+extern void* gCatchMinigame;
 
 }
 
@@ -30,21 +30,21 @@ s32 fn_80007C20(u8* arg0) {
 
 // 0x8002FD5C
 void ChangeVacuumAnim(void) {
-    u8* obj = (u8*)lbl_805FAFE0;
+    u8* obj = (u8*)gCatchMinigame;
     s32 state = *(s32*)(obj + 0x2A4);
 
     if (state == 1) {
         void* tex = (void*)UITextureList_GetTexture(0xEC1A6D6EU, *(s32*)(obj + 0x2A8));
-        u8* o = (u8*)lbl_805FAFE0;
+        u8* o = (u8*)gCatchMinigame;
         UIImage_SetTexture(*(void**)(*(u8**)(o + 0x27C)), tex);
     } else if (state == 0 || state == 2) {
         void* tex = (void*)UITextureList_GetTexture(0x7AD719E2U, *(s32*)(obj + 0x2A8));
-        u8* o = (u8*)lbl_805FAFE0;
+        u8* o = (u8*)gCatchMinigame;
         UIImage_SetTexture(*(void**)(*(u8**)(o + 0x27C)), tex);
     }
 
     // Advance the frame index and wrap it with the same bit sequence as the original.
-    u8* o = (u8*)lbl_805FAFE0;
+    u8* o = (u8*)gCatchMinigame;
     *(s32*)(o + 0x2A8) = *(s32*)(o + 0x2A8) + 1;
     u32 t = (u32)*(s32*)(o + 0x2A8);
     u32 sg = t >> 31;

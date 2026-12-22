@@ -14,8 +14,8 @@ extern u8 lbl_805FB290;                   // 0x805FB290 (byte flag)
 extern u8 lbl_805FB291;                   // 0x805FB291 (byte flag)
 extern s32 gIngredientSelection;                   // 0x805F8F20 (pointer to the selected entry)
 extern u8* gSaveSystem;                   // 0x805FBBE0 (save block pointer)
-extern u8  lbl_803E6B28[];                   // 0x803E6B28 (list entry record: +0 kind, +4 index)
-extern u8  lbl_803E6B34[];                   // 0x803E6B34 (list entry record: +0 kind, +4 index)
+extern u8  gIngredientPickFirst[];                   // 0x803E6B28 (list entry record: +0 kind, +4 index)
+extern u8  gIngredientPickSecond[];                   // 0x803E6B34 (list entry record: +0 kind, +4 index)
 extern const char gEmptyString[];            // 0x805F8200 (empty string, fallback text)
 struct StringTable;
 extern "C++" StringTable* gStringTable;                   // 0x805FB910
@@ -162,10 +162,10 @@ const char* IngredientsBook_GetTypeName(u8* p) {
 // 1), sets the two flag bytes, refreshes the list and tells the lab about the new selection.
 void IngredientSelection_Start(u8* p) {
     *(void**)((u8*)&gIngredientSelection) = p;
-    *(s32*)(lbl_803E6B28 + 0x4) = -1;
-    *(s32*)(lbl_803E6B28 + 0x0) = 0;
-    *(s32*)(lbl_803E6B34 + 0x4) = -1;
-    *(s32*)(lbl_803E6B34 + 0x0) = 1;
+    *(s32*)(gIngredientPickFirst + 0x4) = -1;
+    *(s32*)(gIngredientPickFirst + 0x0) = 0;
+    *(s32*)(gIngredientPickSecond + 0x4) = -1;
+    *(s32*)(gIngredientPickSecond + 0x0) = 1;
     *(u8*)((u8*)&lbl_805FB290) = 1;
     *(u8*)((u8*)&lbl_805FB291) = 0;
     fn_8011A04C();
@@ -176,8 +176,8 @@ void IngredientSelection_Start(u8* p) {
 // Clears the selected-entry pointer and both list indices, then notifies the lab (-1 index).
 void IngredientSelection_Cancel(void) {
     *(void**)((u8*)&gIngredientSelection) = (void*)(intptr_t)-1;
-    *(s32*)(lbl_803E6B28 + 0x4) = -1;
-    *(s32*)(lbl_803E6B34 + 0x4) = -1;
+    *(s32*)(gIngredientPickFirst + 0x4) = -1;
+    *(s32*)(gIngredientPickSecond + 0x4) = -1;
     LabSetExperimentId((u8*)gLab, -1);
     fn_802186D0((u8*)gLab, -1);
 }
@@ -185,8 +185,8 @@ void IngredientSelection_Cancel(void) {
 // 0x80119BFC
 // Takes one of each list record's material from the save block inventory (gSaveSystem + 0xA30).
 void IngredientSelection_Confirm(void) {
-    LabTakeMaterial(*(u8**)((u8*)&gSaveSystem) + 0xa30, *(s32*)(lbl_803E6B28 + 0x4), *(s32*)(lbl_803E6B28 + 0x0), 1);
-    LabTakeMaterial(*(u8**)((u8*)&gSaveSystem) + 0xa30, *(s32*)(lbl_803E6B34 + 0x4), *(s32*)(lbl_803E6B34 + 0x0), 1);
+    LabTakeMaterial(*(u8**)((u8*)&gSaveSystem) + 0xa30, *(s32*)(gIngredientPickFirst + 0x4), *(s32*)(gIngredientPickFirst + 0x0), 1);
+    LabTakeMaterial(*(u8**)((u8*)&gSaveSystem) + 0xa30, *(s32*)(gIngredientPickSecond + 0x4), *(s32*)(gIngredientPickSecond + 0x0), 1);
 }
 
 // 0x8011A524

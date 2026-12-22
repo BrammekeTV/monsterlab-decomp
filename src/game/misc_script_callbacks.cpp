@@ -16,8 +16,8 @@ void Prop_RemoveAttachedProjectile(u8* p);         // 0x8006B974  remove the pro
 void Entity_StopLoopingSound(u8* p);         // 0x801B69F8  stop an entity's looping sound effect (draft_miss10.cpp)
 void WiiSelector_SetPaused(s32 v);         // 0x8012660C  pause the Wii selector (draft_miss61b.cpp)
 void WiiSelector_SetActive(s32 v);         // 0x80126684  activate the Wii selector (draft_miss61b.cpp)
-void fn_80022D34(void);          // 0x80022D34  create the challenge cursor (small_8002.cpp)
-void fn_80022D88(void);          // 0x80022D88  delete the challenge cursor (small_8002.cpp)
+void ShowChallengeCursor(void);          // 0x80022D34  create the challenge cursor (small_8002.cpp)
+void HideChallengeCursor(void);          // 0x80022D88  delete the challenge cursor (small_8002.cpp)
 s32  ChallengeRollMonsterVoice(void);          // 0x80021DD0  the monster has a voice (small_8002b.cpp)
 s32  ChallengeRollTimePressure(void);          // 0x80021E30  the timer is a time-pressure timer (draft_8002d.cpp)
 }
@@ -57,12 +57,12 @@ void SetWiiSelectorActive(u32 a3) {
 
 // 0x800EFE2C
 void SetChallengeCursor(void) {
-    fn_80022D34();
+    ShowChallengeCursor();
 }
 
 // 0x800EFE30
 void DeleteChallengeCursor(void) {
-    fn_80022D88();
+    HideChallengeCursor();
 }
 
 // 0x800EFE4C

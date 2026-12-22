@@ -47,10 +47,10 @@ extern "C" { extern s32  sRendKeptDLCount; }
 s32  sRendKeptDLCount;      ORIG(0x805FB4E8)
 extern "C" { extern s32  sRendDLBalance; }
 s32  sRendDLBalance;        ORIG(0x805FB4EC)
-extern "C" { extern s32  lbl_805FB518; }
-s32  lbl_805FB518;           ORIG(0x805FB518)
-extern "C" { extern s32  lbl_805FB51C; }
-s32  lbl_805FB51C;           ORIG(0x805FB51C)
+extern "C" { extern s32  gRendFrameCount; }
+s32  gRendFrameCount;           ORIG(0x805FB518)
+extern "C" { extern s32  gRendFrameOpen; }
+s32  gRendFrameOpen;           ORIG(0x805FB51C)
 
 // 0x80148530
 
@@ -133,8 +133,8 @@ extern "C" void RendInit(EngineMemCallbacks* mem) {
     VideoInit(&gVideo);
     RendThreadInit(&gVideo, 16);
     RendDLPoolInit();
-    lbl_805FB518 = 0;
-    lbl_805FB51C = 0;
+    gRendFrameCount = 0;
+    gRendFrameOpen = 0;
 
     // First display list: reset GX to known defaults and clear the 8 post-transform
     // texture matrices to identity.

@@ -238,7 +238,7 @@ void fn_8001AFCC(u8* obj) {
 
 // 0x8001B044
 // Finds the entry whose key (target's word at +0x30) matches key. Returns the entry pointer, or 0.
-u8* fn_8001B044(u8* obj, u32 key) {
+u8* Hud_FindConversation(u8* obj, u32 key) {
     u32 count = *(u32*)(obj + 0x428);
     for (u32 i = 0; i < count; ++i) {
         u8* entry = *(u8**)(obj + 0x28 + i * 4);
@@ -252,7 +252,7 @@ u8* fn_8001B044(u8* obj, u32 key) {
 // Shows the conversation with the given key: finds its entry, sets the 0x200 flag on the HUD root and remembers the entry at +0x42C.
 void HudShowConversation(void* hud, s32 conversation) {
     u8* h = (u8*)hud;
-    u8* entry = fn_8001B044(h, (u32)conversation);
+    u8* entry = Hud_FindConversation(h, (u32)conversation);
     if (!entry) return;
     u8* root = *(u8**)(*(u8**)(h + 0x24));
     *(u32*)(root + 0x28) |= 0x200;

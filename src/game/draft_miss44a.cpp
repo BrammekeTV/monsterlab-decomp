@@ -19,7 +19,7 @@ void*       ScreenSetsFind(void* sets, s32 zone);                 // 0x8018D1EC
 void*       ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void*       UIWidgetFindChild(void* widget, u32 hash);            // 0x80199AEC
 ScriptValue fn_801A1208(u8* el);                                  // 0x801A1208
-void        fn_801FBE38(ScriptValue a0, s32 n, void* a, void* b, s32 c, void* d); // 0x801FBE38 (r3: what fn_801A1208 returned)
+void        TextureCopyJob_Start(ScriptValue a0, s32 n, void* a, void* b, s32 c, void* d); // 0x801FBE38 (r3: what fn_801A1208 returned)
 s32         fn_80042B0C(void);                                    // 0x80042B0C
 void        VictoryShot_FlashAndRestoreUI(void);                                    // 0x80042B30
 s32         fn_80042BE8(void);                                    // 0x80042BE8
@@ -41,7 +41,7 @@ extern u8   lbl_805FB068;    // 0x805FB068
 extern u8   lbl_805FB069;    // 0x805FB069
 extern u8   lbl_805FB06A;    // 0x805FB06A
 
-extern s32  lbl_805FB6B8;    // 0x805FB6B8
+extern s32  gInvalidEntityHandle;    // 0x805FB6B8
 extern u8* gLabBooksSections;  // 0x805FB248 (lab books section table pointer)
 
 extern u8   gFrameFx[];  // 0x8040E5F0 (NIS effect manager)
@@ -62,7 +62,7 @@ void SetupVictoryScreenShot(s32 a0) {
         void* child = UIWidgetFindChild(widget, 0x1B49766Fu);
         if (child == NULL) continue;
         if (fn_801A1208((u8*)child) == 0) return;
-        fn_801FBE38(fn_801A1208((u8*)child), 0x14, (void*)fn_80042B0C, (void*)VictoryShot_FlashAndRestoreUI, 0, (void*)fn_80042BE8);
+        TextureCopyJob_Start(fn_801A1208((u8*)child), 0x14, (void*)fn_80042B0C, (void*)VictoryShot_FlashAndRestoreUI, 0, (void*)fn_80042BE8);
         GameFlowSignal(0xDED2B2, 0, 0);
         lbl_805FB068 = 1;
         lbl_805FB06A = 0;

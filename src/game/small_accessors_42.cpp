@@ -10,7 +10,7 @@ extern u8* lbl_805FB8CC;
 extern s32 lbl_805FB8D0;
 
 extern u8 gVideo[];
-extern "C" s32 lbl_805FB518;
+extern "C" s32 gRendFrameCount;
 
 // 0x80162D20
 extern "C" u8* fn_80162D20(void) { return gFrameFx + 0xD8; }
@@ -32,4 +32,4 @@ extern "C" u8* fn_801E6570(s32 a3, s32 a4, s32 a5) {
 }
 
 // 0x80150DD4
-extern "C" void* fn_80150DD4(void) { return VideoGetFrameBuffer(gVideo, (lbl_805FB518 & 1) == 0); }
+extern "C" void* fn_80150DD4(void) { return VideoGetFrameBuffer(gVideo, (gRendFrameCount & 1) == 0); }

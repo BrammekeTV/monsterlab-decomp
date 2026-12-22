@@ -34,7 +34,7 @@ extern u8  gListenerPos[];           // 0x8055C978 (Vec3 listener positions, 12 
 extern u8  gListenerPosValid[];           // 0x805FBBB4 (listener-position valid flag per id)
 extern u8  gMusicPaused;             // 0x805FBBB0 (music paused flag)
 extern u8  gMusicLoaded;             // 0x805FBBB3 (music enabled flag)
-extern s32 lbl_805FB6B8;             // 0x805FB6B8
+extern s32 gInvalidEntityHandle;             // 0x805FB6B8
 extern f32 gMusicLevelClamped;             // 0x805F9978 (last clamped level)
 extern f32 lbl_806004F0;             // 0x806004F0 (lower bound for the clamped levels)
 extern f32 lbl_806004F4;             // 0x806004F4 (upper bound for the clamped levels)
@@ -73,7 +73,7 @@ void SoundVoiceHandle_SetCallback(s32 id, u8* cb) {
 void fn_8020A958(u8* p) {
     f32 dflt = lbl_806004F0;
     *(s32*)(p + 0x00) = 0;
-    *(s32*)(p + 0x04) = lbl_805FB6B8;
+    *(s32*)(p + 0x04) = gInvalidEntityHandle;
     *(f32*)(p + 0x08) = dflt;
     *(f32*)(p + 0x0C) = dflt;
     *(f32*)(p + 0x10) = dflt;

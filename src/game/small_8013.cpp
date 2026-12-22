@@ -20,7 +20,7 @@ void  __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b,
 void  fn_801399E8(void);                                         // 0x801399E8
 void  FriendList_Scroll(s32 step);                                     // 0x8013ADD8 (friends list scroll step)
 s32   UIScreen_RemoveFocusEntry(void* sets, void* widget);                     // 0x8018CF1C
-void  fn_8018D648(void* sets, s32 idx);                          // 0x8018D648
+void  ScreenSets_CloseSet(void* sets, s32 idx);                          // 0x8018D648
 s32   DWC_GetFriendNum(u8* p, s32 n);                                 // 0x802E64A0
 void  book_Init(u8* p);                                        // 0x80116CA8
 u8*   fn_80116D00(u8* p, s32 del);                               // 0x80116D00
@@ -33,7 +33,7 @@ extern u8    gNetLock[];        // 0x80556AC8 (lock object)
 extern u8    gNetPlayerData[];        // 0x80556E80 (player data block)
 extern s32   gConnectionNesting;          // 0x805FBB48 (connection nesting counter)
 extern u8* gSaveSystem;        // 0x805FBBE0 (save block pointer)
-extern void* lbl_805FB964;          // 0x805FB964 (object with flag at +0xB1)
+extern void* gNetDriver;          // 0x805FB964 (object with flag at +0xB1)
 extern s32   gFriendListScrollActive;          // 0x805FB350 (scroll active)
 extern s32   gFriendListScrollDir;          // 0x805FB354 (scroll direction)
 extern f32   gFriendListScrollTimer;          // 0x805FB358 (scroll repeat timer)
@@ -43,7 +43,7 @@ extern s32   gConnectionState;          // 0x805FB368 (connection state, cleared
 extern s32   lbl_805FB36C;          // 0x805FB36C
 extern s32   lbl_805FB370;          // 0x805FB370
 extern s32   lbl_805FB374;          // 0x805FB374
-extern s32   lbl_805FB378;          // 0x805FB378
+extern s32   gMatchupRequestPending;          // 0x805FB378
 extern s32   lbl_805FB37C;          // 0x805FB37C
 extern s32   lbl_805FB384;          // 0x805FB384
 extern u32   gFriendDisplayOrder[];        // 0x803F0E30 (slot table)
@@ -72,7 +72,7 @@ extern "C" void fn_80132BD8(u8* p) {
         }
     }
     for (s32 i = 0; i < 3; i++) {
-        fn_8018D648(gScreenSets, i);
+        ScreenSets_CloseSet(gScreenSets, i);
     }
 }
 
@@ -125,11 +125,11 @@ void CollectedTriangles_StaticInit(void) {
 
 // 0x8013A03C
 // Under the lock at gNetLock: sends a flow signal, and sets the flag at +0xB1 of the
-// object at lbl_805FB964 to 1 when that flag is non-zero.
+// object at gNetDriver to 1 when that flag is non-zero.
 void fn_8013A03C(void) {
     OSLockMutex(gNetLock);
     GameFlowSignal((s32)0xE2C48A06, 0, 0);
-    u8* obj = (*(u8**)&lbl_805FB964);
+    u8* obj = (*(u8**)&gNetDriver);
     if (obj != 0 && obj[0xB1] != 0) {
         obj[0xB1] = 1;
     }
@@ -162,7 +162,7 @@ void ServerConnect(void) {
     lbl_805FB36C = 0;
     lbl_805FB370 = 0;
     lbl_805FB374 = 0;
-    lbl_805FB378 = 0;
+    gMatchupRequestPending = 0;
     lbl_805FB37C = 0;
     lbl_805FB384 = 0;
     NetDriver_SetConnected(0);

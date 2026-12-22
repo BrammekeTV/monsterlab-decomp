@@ -35,7 +35,7 @@ extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80358218[];
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
 extern u32 gCursorElementHash;
 }
@@ -322,7 +322,7 @@ u8* TomatoSlap_Construct(u8* p) {
     *(f32*)(p + 0x9BC) = 0.0f;
     *(f32*)(p + 0x9C0) = 0.0f;
     *(f32*)(p + 0x9C4) = 0.0f;
-    lbl_805FAFA0 = 0x68BAEC35;
+    gChallengeMusicHash = 0x68BAEC35;
     (*(s32*)&gCursorElementHash) = 0x2E7C2F6E;
     PtrListAddUnique(MotionRecognizers_GetList(), p + 0x868);
     *(s32*)(p + 0x47C) = 1;
@@ -1217,7 +1217,7 @@ void TomatoSlap_UpdateHighlights(u8* arg0) {
 }
 
 // 0x8003C7E8
-extern "C" void TomatoSlap_PlayChatter3(u8* a3) {  // lint:ok Challenge_PlayChatter3 is fn_80023044 in the asm
+extern "C" void TomatoSlap_PlayChatter3(u8* a3) {  // lint:ok Challenge_PlayChatter3 is Challenge_PlayChatter3 in the asm
     *(s32*)(a3 + 0x98C) = 0;
     Challenge_PlayChatter3();
 }

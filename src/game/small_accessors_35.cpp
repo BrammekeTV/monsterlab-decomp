@@ -9,14 +9,14 @@ extern s32 gFrameBufferHeight;
 extern u8  gScriptSigs[];
 
 extern u8  lbl_805F98B0;
-extern u8  lbl_805FBA38;
-extern u8* lbl_805FBA3C;
+extern u8  gTextureCopyJobActive;
+extern u8* gTextureCopyJobTexture;
 extern u8  lbl_805FBA40[];
 extern u8  lbl_805FBA44[];
 extern u8  lbl_805FBA48[];
 extern u8  lbl_805FBA4C[];
-extern s32 lbl_805FBA50;
-extern s32 lbl_805FBA54;
+extern s32 gTextureCopyJobSliceCount;
+extern s32 gTextureCopyJobSlice;
 
 // 1 when the argument is in 0x2B..0x5B.
 // 0x80106988
@@ -27,7 +27,7 @@ extern "C" u32 fn_80106988(u32 a3) {
 }
 
 // 0x8015DE74
-extern "C" s32 fn_8015DE74(s32 a3, u8* a4, u8* a5, u8* a6) {
+extern "C" s32 VideoGX_GetFrameBufferSize(s32 a3, u8* a4, u8* a5, u8* a6) {
     *(s32*)a5 = gFrameBufferWidth;
     *(s32*)a6 = gFrameBufferHeight;
     *(s32*)a4 = 16;
@@ -49,14 +49,14 @@ extern "C" s32 fn_801E23D8(u32 a3) {
 }
 
 // 0x801FBE38
-extern "C" void fn_801FBE38(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
-    *(s32*)&lbl_805FBA3C = a3;
+extern "C" void TextureCopyJob_Start(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
+    *(s32*)&gTextureCopyJobTexture = a3;
     *(s32*)lbl_805FBA40 = a5;
     *(s32*)lbl_805FBA44 = a6;
     *(s32*)lbl_805FBA48 = a7;
     *(s32*)lbl_805FBA4C = a8;
-    lbl_805FBA38 = 1;
+    gTextureCopyJobActive = 1;
     lbl_805F98B0 = 0;
-    lbl_805FBA50 = a4;
-    lbl_805FBA54 = 0;
+    gTextureCopyJobSliceCount = a4;
+    gTextureCopyJobSlice = 0;
 }

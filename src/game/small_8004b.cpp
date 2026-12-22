@@ -24,7 +24,7 @@ void  LimbLink_BaseDelete(u8* p, s32 del);                              // 0x802
 void  ChoiceInit(u8* c);                                        // 0x8020F36C
 void* ChoiceDestroy(void* c, s32 del);                          // 0x8020F394
 void  DebugMenu_FormatLabel(u8* p, const char* text);                     // 0x801B4308
-u8*   MotionRecognizers_GetList(void);                                        // 0x801B3308: returns the global list at lbl_805FB6A0
+u8*   MotionRecognizers_GetList(void);                                        // 0x801B3308: returns the global list at gMotionRecognizers
 u8*   MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F858C
 void  fn_8000B8D4(u8* p, s32 a2);                               // 0x8000B8D4
 void  fn_8000B8FC(u8* p, s32 a2);                               // 0x8000B8FC
@@ -60,7 +60,7 @@ s32   lbl_803C5268[13]; ORIG(0x803C5268)     // part-slot entries (10 used), res
 s32   lbl_805FB090;     ORIG(0x805FB090)     // call counter for CombatHudState_AddRef
 void* lbl_805FB094;     ORIG(0x805FB094)     // cached pointer for CombatHudState_AddRef
 u8    lbl_805FB098;     ORIG(0x805FB098) // set once the part selection is locked
-u8    lbl_8047C730[0x30]; ORIG(0x8047C730)  // combat results state; +0x20 is set by CombatResultsPauseGame
+u8    gParticleLibrary[0x30]; ORIG(0x8047C730)  // combat results state; +0x20 is set by CombatResultsPauseGame
 
 extern "C" {
 
@@ -150,7 +150,7 @@ void CombatOMatic_ForcedChargeText(u8* p) {
 }
 
 // 0x800442CC
-// Deleting destructor: sets the vtable, removes this+0x48 from the global list at lbl_805FB6A0,
+// Deleting destructor: sets the vtable, removes this+0x48 from the global list at gMotionRecognizers,
 // destroys the member at +0x48, runs the base destructor, frees if del > 0.
 u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
     if (p != NULL) {
@@ -235,17 +235,17 @@ void fn_80049494(void) {
 }
 
 // 0x800494D4
-// Combat results start: sets lbl_8047C730+0x20, then calls fn_8000B8D4 and fn_8000B8FC with 1.
+// Combat results start: sets gParticleLibrary+0x20, then calls fn_8000B8D4 and fn_8000B8FC with 1.
 void CombatResultsPauseGame(void) {
-    lbl_8047C730[0x20] = 1;
+    gParticleLibrary[0x20] = 1;
     fn_8000B8D4(gScriptCtx, 1);
     fn_8000B8FC(gScriptCtx, 1);
 }
 
 // 0x80049524
-// Combat results end: clears lbl_8047C730+0x20, then calls fn_8000B8D4 and fn_8000B8FC with 0.
+// Combat results end: clears gParticleLibrary+0x20, then calls fn_8000B8D4 and fn_8000B8FC with 0.
 void CombatResultsResumeGame(void) {
-    lbl_8047C730[0x20] = 0;
+    gParticleLibrary[0x20] = 0;
     fn_8000B8D4(gScriptCtx, 0);
     fn_8000B8FC(gScriptCtx, 0);
 }

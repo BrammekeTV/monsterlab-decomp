@@ -37,12 +37,12 @@ void* UIReapFont_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x80196FB0
-extern "C" void* UIReapFont_DrawString(u8* a3, u8* a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {  // lint:ok FontDrawString is fn_801BA930 in the asm
+extern "C" void* UIReapFont_DrawString(u8* a3, u8* a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {  // lint:ok FontDrawString is FontDrawString in the asm
     return FontDrawString(*(u8**)(a3 + 8), a4, a6, a7, a8, a9);
 }
 
 // 0x801970A4
-extern "C" void UIReapFont_Release(u8* a3) { TextureSlot_Release(*(void**)(a3 + 8)); }  // lint:ok TextureSlot_Release is fn_801BA68C in the asm
+extern "C" void UIReapFont_Release(u8* a3) { TextureSlot_Release(*(void**)(a3 + 8)); }  // lint:ok TextureSlot_Release is TextureSlot_Release in the asm
 
 // 0x801970AC
 // True when the block at +0x8 of a3 has both of its counts at +0x4 and +0x8 set.

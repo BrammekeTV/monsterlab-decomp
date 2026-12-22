@@ -16,7 +16,7 @@ void* ScreenSetsCurrent(void* sets);                           // 0x8018D1E4
 void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
 void UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
 
-extern u8* lbl_805FAFE8;                 // 0x805FAFE8 (monster record pointer)
+extern u8* gGemMining;                 // 0x805FAFE8 (monster record pointer)
 extern u8 sMatchupConnecting;                  // 0x805FB3B2
 
 extern f32 sMatchupConnectTime;                 // 0x805FB3D8
@@ -41,9 +41,9 @@ void MatchupShowStatus(u32 arg0) {
 }
 
 // 0x800320F8
-// Returns 1 when the value (field 0xD0 / field 0x9C of the record at lbl_805FAFE8) halved is non-zero.
+// Returns 1 when the value (field 0xD0 / field 0x9C of the record at gGemMining) halved is non-zero.
 s32 MonsterFeelSuccess(void) {
-    u8* m = lbl_805FAFE8;
+    u8* m = gGemMining;
     s32 q = *(s32*)(m + 0xD0) / *(s32*)(m + 0x9C);
     s32 h = q / 2;
     return h != 0;

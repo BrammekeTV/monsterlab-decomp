@@ -36,7 +36,7 @@ u8*     StridedArray_GetAt(u8* list, s32 index);                     // 0x801955
 
 s32    fn_8019555C(u8* list);                                // 0x8019555C (leaf)
 
-s32    fn_80195564(u8* list, void* item);                     // 0x80195564 (list append)
+s32    Thunk_UIList_Realloc(u8* list, void* item);                     // 0x80195564 (list append)
 
 void   UIList_RemoveAt(u8* list, s32 index);                     // 0x80195570 (list remove)
 
@@ -70,7 +70,7 @@ extern const char lbl_8038321C[];   // 0x8038321C (string)
 
 extern const char lbl_80383248[];   // 0x80383248 (string)
 
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+extern void* gUiRenderModule;          // 0x805FB658 (global render object)
 
 extern f32 lbl_805FF9EC;            // 0x805FF9EC (0.999999f)
 }
@@ -421,7 +421,7 @@ s32 UISlider_Update(u8* arg0, f32 farg0) {
         mask |= 0x20;
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
     }
-    UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
+    UIRenderModule_PushMatrix(gUiRenderModule, arg0 + 0xF0, farg0);
     u8* list = *(u8**)(arg0 + 0x15C);
     s32 count = fn_8019555C(list);
     for (s32 i = 0; i < count; i++) {
@@ -438,7 +438,7 @@ s32 UISlider_Update(u8* arg0, f32 farg0) {
             (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x38);
         }
     }
-    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+    UIRenderModule_PopMatrix((u8*)gUiRenderModule);
     return 0;
 }
 
@@ -566,7 +566,7 @@ s32 UISlider_CreateGraphic(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
         UIDebugLog(lbl_803831F0, arg1);
         return -1;
     }
-    fn_80195564(*(u8**)(arg0 + 0x15C), &sp8);
+    Thunk_UIList_Realloc(*(u8**)(arg0 + 0x15C), &sp8);
     UISlider_LayoutGraphics(arg0);
     (*(VFnI*)(*(u8**)(sp8 + 0x138) + 0x2C))(sp8, 0x28);
     return 0;

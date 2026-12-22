@@ -5,7 +5,7 @@
 #include <string.h>
 
 extern "C" {
-s32  fn_801C34CC(u8* centre, u8* a, u8* b, f32* t, u8* closest);              // 0x801C34CC
+s32  ProjectPointOnLine(u8* centre, u8* a, u8* b, f32* t, u8* closest);              // 0x801C34CC
 f32  CollisionShapes_SweepSegment(f32* a, f32* b, u8* shapes);                                 // 0x800DB490
 void ApproachPointScaled(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
 u32  PadGetButtons(s32 chan);                                                 // 0x801B9B40
@@ -29,7 +29,7 @@ typedef BOOL (*ObjBoolFn)(u8* obj);
 extern "C" f32 GameCamera_SegmentHitObject(f32* a, f32* b, u8* e) {
     f32 t;
     f32 closest[3];
-    if (fn_801C34CC(e + 0x18, (u8*)a, (u8*)b, &t, (u8*)closest) < 0) {
+    if (ProjectPointOnLine(e + 0x18, (u8*)a, (u8*)b, &t, (u8*)closest) < 0) {
         return 1e20f;
     }
     if (t <= 0.0f) {

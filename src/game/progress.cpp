@@ -1,6 +1,6 @@
 // Player progress in the save: achievements, experience and rank, and the notification queue
 // the HUD pops messages from.
-// Original: fn_8022954C / fn_80229554 (auto_03_80221E1C_text.s area)
+// Original: SaveGetFieldRepairRecord / SaveSetFieldRepairRecord (auto_03_80221E1C_text.s area)
 #include <stdarg.h>
 #include "game/fp_convert.h"
 #include <stdio.h>

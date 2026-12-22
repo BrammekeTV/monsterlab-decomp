@@ -11,7 +11,7 @@ extern f32 lbl_805FFC80;  // 0x805FFC80 (float constant, zero)
 // Distance from point arg2 to the box centred at arg0 with half extents arg1:
 // negative (largest axis penetration) when inside, else the distance to the box.
 // 0x801C065C
-f32 fn_801C065C(u8* arg0, u8* arg1, u8* arg2) {
+f32 BoxSignedDistance(u8* arg0, u8* arg1, u8* arg2) {
     f32 dx = *(f32*)(arg2 + 0x0) - *(f32*)(arg0 + 0x0);
     f32 dy = *(f32*)(arg2 + 0x4) - *(f32*)(arg0 + 0x4);
     f32 dz = *(f32*)(arg2 + 0x8) - *(f32*)(arg0 + 0x8);
@@ -40,7 +40,7 @@ f32 fn_801C065C(u8* arg0, u8* arg1, u8* arg2) {
 
 // Returns 1 if point arg2 lies inside the box at arg0 with half extents arg1.
 // 0x801C0830
-s32 fn_801C0830(u8* arg0, u8* arg1, u8* arg2) {
+s32 PointInBox(u8* arg0, u8* arg1, u8* arg2) {
     f32 ax = fabsf(*(f32*)(arg2 + 0x0) - *(f32*)(arg0 + 0x0));
     f32 ay = fabsf(*(f32*)(arg2 + 0x4) - *(f32*)(arg0 + 0x4));
     f32 az = fabsf(*(f32*)(arg2 + 0x8) - *(f32*)(arg0 + 0x8));
@@ -51,7 +51,7 @@ s32 fn_801C0830(u8* arg0, u8* arg1, u8* arg2) {
 
 // Returns 1 if point arg0 is within radius farg0 of the segment arg1 -> arg1+arg2.
 // 0x801C2B40
-s32 fn_801C2B40(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+s32 PointNearSegment(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     f32 dx = *(f32*)(arg0 + 0x0) - *(f32*)(arg1 + 0x0);
     f32 dy = *(f32*)(arg0 + 0x4) - *(f32*)(arg1 + 0x4);
     f32 dz = *(f32*)(arg0 + 0x8) - *(f32*)(arg1 + 0x8);

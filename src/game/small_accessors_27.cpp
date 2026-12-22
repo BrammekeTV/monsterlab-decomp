@@ -11,7 +11,7 @@ f32 fn_8007CFD8(u8* p);   // 0x8007CFD8
 
 }
 
-extern f32 lbl_805F97F0;
+extern f32 gGameTimeScale;
 
 extern f32 lbl_805FC8BC;
 
@@ -118,7 +118,7 @@ extern "C" f32 fn_800E4BF4(void) {
 
 // 0x801F0658
 extern "C" void Game_SetTimeScale(f32 f1) {
-    lbl_805F97F0 = fabsf(f1);
+    gGameTimeScale = fabsf(f1);
 }
 
 // 0x80079FCC

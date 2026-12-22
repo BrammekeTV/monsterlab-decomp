@@ -48,14 +48,14 @@ extern u8 gInputLock[];           // 0x8047C7D8
 extern u8 gCamera[];           // 0x8047C640
 extern "C" u8 sSirHeader[];           // 0x803C2A20
 
-extern u8 lbl_805FB8A8[];           // 0x805FB8A8
+extern u8 gLineStrips[];           // 0x805FB8A8
 
 extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
 
 extern u8 lbl_805FB130;            // 0x805FB130
-extern void* lbl_805FB964;          // 0x805FB964 (movie player)
-extern s32 lbl_805FB970;            // 0x805FB970
-extern s32 lbl_805FB974;            // 0x805FB974
+extern void* gNetDriver;          // 0x805FB964 (network driver)
+extern s32 gNetActive;            // 0x805FB970
+extern s32 gNetEnabled;            // 0x805FB974
 extern s32 lbl_805FB9D0;            // 0x805FB9D0
 extern u32 lbl_805FAE68;            // 0x805FAE68
 extern f32 lbl_805FAE64;            // 0x805FAE64
@@ -135,12 +135,12 @@ void VictoryShot_HideUI(void) {
     for (s32 i = count; i < 0x96; i++) gVictoryShotHiddenUI[i] = NULL;
 }
 
-// True when the movie player exists, is active (lbl_805FB970 and lbl_805FB974) and its virtual
+// True when the network driver exists, is active (gNetActive and gNetEnabled) and its virtual
 // slot 0x34 reports ready.
 static BOOL MoviePlayerReady(void) {
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL) {
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
         typedef BOOL (*Fn)(void*);
-        return (*(Fn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0;
+        return (*(Fn*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0;
     }
     return FALSE;
 }
@@ -197,7 +197,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
             }
         }
     }
-    fn_801E28DC(lbl_805FB8A8, dt);
+    fn_801E28DC(gLineStrips, dt);
 }
 
 // 0x80013340

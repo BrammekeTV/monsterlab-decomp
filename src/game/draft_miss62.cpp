@@ -12,7 +12,7 @@ extern u8 lbl_805FB2C0;                // 0x805FB2C0
 extern "C" u8* gMainView;               // 0x805FB75C (camera)
 extern u8 gScriptCtx[];              // 0x803C4298 (+4: camera object with vtable, +8: object with vtable)
 extern u8 gInputLock[];              // 0x8047C7D8
-extern u8 lbl_805FB1A1;                // 0x805FB1A1
+extern u8 gSpecialCameraSlerping;                // 0x805FB1A1
 extern u8* gEventTargetList;               // 0x805FB2E8 (marker state record)
 extern "C++" void* gEventMgr;          // 0x805FB6C8
 
@@ -171,7 +171,7 @@ void ExplorationMarkers_Update(f32 dt) {
     if (WorldGetPhase(gGame + 0xD5F0) == 1 && *(s32*)(gScriptCtx + 0x18) == 5 &&
         ScriptCtx_IsPauseRequested(gScriptCtx) == 0 && *(s32*)(gEventTargetList + 0x14C) == 0 &&
         *(s32*)(gEventTargetList + 0x148) != 0 && Conversation_IsActiveOrPending() == 0 &&
-        gInputLock[0] == 0 && lbl_805FB1A1 == 0) {
+        gInputLock[0] == 0 && gSpecialCameraSlerping == 0) {
         u8* scr = *(u8**)((u8*)gScreenSets + 0x7C);
         if (scr != NULL) {
             u8* a = fn_8019BF64(scr, 0x0517EA02u);

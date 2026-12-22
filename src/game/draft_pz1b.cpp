@@ -24,7 +24,7 @@ extern "C" {
 // Loads a .texture.wii file named after name (opened through FileBuffer_Load), then polls the
 // texture loader until it reports done (state 3, returns the texture via ChunkReader_ReadTexture) or
 // fails (returns NULL). fallbackName is passed to the loader as the texture name.
-u8* fn_801D8D80(char* name, char* fallbackName) {
+u8* BuildWiiTextureFileName(char* name, char* fallbackName) {
     char path[0x400];
     u8 handle[0x10];
     u8 state[0x10];

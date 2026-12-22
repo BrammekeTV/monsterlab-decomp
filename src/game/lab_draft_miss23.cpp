@@ -41,7 +41,7 @@ void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags); 
 
 extern u8  gSirLoader[];                  // 0x8048A8F0
 extern u8  gScriptCtx[];             // 0x803C4298
-extern u8  lbl_8040D500[];             // 0x8040D500
+extern u8  gLightFogSettings[];             // 0x8040D500
 extern u8  gAsyncFileQueue[];             // 0x8048A8B4
 extern u8  gWorldState[];              // 0x803E6D00
 extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by Experiment_GetGrade result)
@@ -50,9 +50,9 @@ extern u32 lbl_80346CA0[];             // 0x80346CA0
 extern s32 lbl_805FAE8C;               // 0x805FAE8C
 extern s32 gConnectionFlags;               // 0x805FB418 (connection state flags)
 extern s32 gPendingResponseId;               // 0x805FB438 (pending response id)
-extern void* lbl_805FB964;             // 0x805FB964 (object with a virtual ready check at vtable +0x34)
-extern s32 lbl_805FB970;               // 0x805FB970
-extern s32 lbl_805FB974;               // 0x805FB974
+extern void* gNetDriver;             // 0x805FB964 (object with a virtual ready check at vtable +0x34)
+extern s32 gNetActive;               // 0x805FB970
+extern s32 gNetEnabled;               // 0x805FB974
 extern s32 lbl_805FB978;               // 0x805FB978
 extern u8* gSaveSystem;               // 0x805FBBE0 (options record)
 }
@@ -163,8 +163,8 @@ s32 GrowJuiceTentacle_ShouldReactToPlayer(void* a0) {
 
 // True when the session is ready: movie player flags set and its virtual ready check (+0x34) passes.
 static inline bool MoviePlayerReady() {
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+        (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0)
         return true;
     return false;
 }

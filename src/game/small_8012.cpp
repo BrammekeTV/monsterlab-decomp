@@ -33,7 +33,7 @@ void    GameLogDebug(const char* fmt, ...);                                     
 void    SaveSetPlayerName(u8* save, u8* name);                       // 0x8022E3D8
 void    BumpPool_Shutdown(void* p);                                    // 0x801EFA18
 s32     DisciplineIndexFromHash(s32 hash);                                   // 0x8020E4E8
-u32     fn_80122E88(u32 button);                                 // 0x80122E88
+u32     ButtonToMask(u32 button);                                 // 0x80122E88
 u32     InputButtonMask(void* obj, u32 flags);                       // 0x801B94F8
 u32     fn_801B9B6C(s32 chan);                                   // 0x801B9B6C
 u32     PadGetHeld(s32 chan);                                    // 0x801B9B98
@@ -209,11 +209,11 @@ void NunchukGetStick(void* nunchuk, Vec3* out, f32* deadzone) {
 }
 
 // 0x80122F30
-// True when button a0 is held. Uses fn_80122E88 when fn_800E6228 is set, otherwise InputButtonMask.
+// True when button a0 is held. Uses ButtonToMask when fn_800E6228 is set, otherwise InputButtonMask.
 u32 IsButtonDown(u32 a0) {
     u32 mask;
     if (fn_800E6228() != 0) {
-        mask = fn_80122E88(a0);
+        mask = ButtonToMask(a0);
     } else {
         mask = InputButtonMask(0, a0);
     }
@@ -226,7 +226,7 @@ u32 IsButtonDown(u32 a0) {
 u32 WasButtonReleased(u32 a0) {
     u32 mask;
     if (fn_800E6228() != 0) {
-        mask = fn_80122E88(a0);
+        mask = ButtonToMask(a0);
     } else {
         mask = InputButtonMask(0, a0);
     }

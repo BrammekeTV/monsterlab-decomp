@@ -72,7 +72,7 @@ extern const u32  gBattleHudElementHashes[];        // 0x805F8630 (HUD element h
 extern "C" u8   sCombatHudActionReady[];              // 0x805FB09C (per action: ready flag, sActionReady in combat_hud.cpp)
 extern u8   lbl_805FB0A8[];              // 0x805FB0A8
 extern u8   lbl_805FB0A9[];              // 0x805FB0A9
-extern s32  lbl_805FB0B0[];              // 0x805FB0B0
+extern s32  gBattleHudSideHasTurn[];              // 0x805FB0B0
 extern u8 gSelectionHudVisible;              // 0x805FB0BE
 
 extern void* gVoiceSfxHandle;               // 0x805FBBAC (sound context)
@@ -114,16 +114,16 @@ void ShowSelectionHUD(void) {
     u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
     if (cur != NULL && *(u32*)cur == HUD_COMBAT) {
         void* el = ScreenSetFindElement(cur, gBattleHudElementHashes[0]);
-        if (el != NULL && lbl_805FB0B0[0] != 1) {
-            lbl_805FB0B0[0] = 1;
+        if (el != NULL && gBattleHudSideHasTurn[0] != 1) {
+            gBattleHudSideHasTurn[0] = 1;
             UIPlayAnim(el, gBattleHudAnimHashes[1]);
         }
     }
     cur = (u8*)ScreenSetsCurrent(gScreenSets);
     if (cur != NULL && *(u32*)cur == HUD_COMBAT) {
         void* el = ScreenSetFindElement(cur, gBattleHudElementHashes[1]);
-        if (el != NULL && lbl_805FB0B0[1] != 1) {
-            lbl_805FB0B0[1] = 1;
+        if (el != NULL && gBattleHudSideHasTurn[1] != 1) {
+            gBattleHudSideHasTurn[1] = 1;
             UIPlayAnim(el, gBattleHudAnimHashes[3]);
         }
     }

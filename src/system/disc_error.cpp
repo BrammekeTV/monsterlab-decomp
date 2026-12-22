@@ -22,7 +22,7 @@ void  SleepMicroseconds(int unused, u32 us);            // 0x80142818
 f32   TimerGetSeconds(void* timer);                     // 0x80142538
 f32 TimerReset(u8* timer);                          // 0x80142680
 s32   GetRegion(void);                                // 0x8001425C: 0 = NA, 1 = EU
-BOOL  StatusFlags_Test(s32);  void fn_801F38E8(s32); void fn_8013BD7C(void); void StatusFlags_Set(s32);
+BOOL  StatusFlags_Test(s32);  void Net_SetShutdownPending(s32); void fn_8013BD7C(void); void StatusFlags_Set(s32);
 void  ShowSystemMessage(const char* msg, BOOL (*poll)(void));   // 0x801EE588
 s32   GameHasSysEvent(void);                            // 0x8000CF8C
 s32   GameGetSysEvent(void);                            // 0x8000CFA0
@@ -43,7 +43,7 @@ extern const char        sEmptyString[];               ORIG(0x805F81F8)
 
 extern u8   gAudio[];                ORIG(0x8047C7F0)  // +0x2AC: audio running
 extern s32  gTextLanguage;           // 0x805F81B4
-extern s32  lbl_805FB970, lbl_805FBB64;
+extern s32  gNetActive, gWiiDriverThreadStarting;
 struct StringTable;
 extern StringTable* gStringTable;           // 0x805FB910
 extern const char gEmptyString[];
@@ -134,8 +134,8 @@ static void DiscErrorHandler(void) {
         }
     }
 
-    if (lbl_805FB970 != 0 && !StatusFlags_Test(2)) {
-        if (lbl_805FBB64 != 0) fn_801F38E8(1);
+    if (gNetActive != 0 && !StatusFlags_Test(2)) {
+        if (gWiiDriverThreadStarting != 0) Net_SetShutdownPending(1);
         else                   fn_8013BD7C();
         StatusFlags_Set(0x110);
     }

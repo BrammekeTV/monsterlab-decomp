@@ -57,7 +57,7 @@ extern u8 lbl_80382EA0[];           // 0x80382EA0 (vtable)
 
 extern s32 lbl_805F9450;            // 0x805F9450
 
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+extern void* gUiRenderModule;          // 0x805FB658 (global render object)
 
 void UISlideshow_ClearPaused(u8* el);  // 0x801A23E4
 
@@ -262,8 +262,8 @@ s32 UISlideshow_Update(u8* arg0, f32 farg0) {
         flags |= 0x20;
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
     }
-    UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
-    UIRenderModule_PushColor((u8*)lbl_805FB658, (const f32*)(arg0 + 0x80));
+    UIRenderModule_PushMatrix(gUiRenderModule, arg0 + 0xF0, farg0);
+    UIRenderModule_PushColor((u8*)gUiRenderModule, (const f32*)(arg0 + 0x80));
     for (s32 i = 0; i < 2; i++) {
         u8* ch;
         if (flags != 0) {
@@ -276,8 +276,8 @@ s32 UISlideshow_Update(u8* arg0, f32 farg0) {
             (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x38);
         }
     }
-    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
-    UIRenderModule_PopColor((u8*)lbl_805FB658);
+    UIRenderModule_PopMatrix((u8*)gUiRenderModule);
+    UIRenderModule_PopColor((u8*)gUiRenderModule);
     return 0;
 }
 

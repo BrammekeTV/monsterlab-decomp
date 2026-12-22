@@ -54,7 +54,7 @@ s32    fn_801A72EC(u8* grid);                                                // 
 
 extern const char lbl_80383448[];   // 0x80383448 (debug message block)
 
-extern void* lbl_805FB658;          // 0x805FB658 (global render object)
+extern void* gUiRenderModule;          // 0x805FB658 (global render object)
 }
 
 typedef void (*VFnInt)(u8* self, s32 arg);
@@ -639,7 +639,7 @@ s32 UIGrid_Update(u8* arg0, f32 dt) {
     UIElement_Update(arg0, dt);
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         // Local matrix (+0xF0, 12 floats) composed with the render object's top matrix into +0x1C0.
-        u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
+        u8* a = UIRenderModule_TopMatrix((u8*)gUiRenderModule);
         if (a != NULL) {
             f32 a0 = *(f32*)(a + 0x0), a1 = *(f32*)(a + 0x4), a2 = *(f32*)(a + 0x8), a3 = *(f32*)(a + 0xC);
             f32 a4 = *(f32*)(a + 0x10), a5 = *(f32*)(a + 0x14), a6 = *(f32*)(a + 0x18), a7 = *(f32*)(a + 0x1C);
@@ -679,7 +679,7 @@ s32 UIGrid_Update(u8* arg0, f32 dt) {
         (*(VFnInt*)(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x20);
         UIGrid_UpdateHighlight(arg0);
     }
-    UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, 0.0f);   // the original passes a leftover f1 (unused by the callee)
+    UIRenderModule_PushMatrix(gUiRenderModule, arg0 + 0xF0, 0.0f);   // the original passes a leftover f1 (unused by the callee)
 
     // Fade timer: runs while >= 0 (-1 = idle), cosine ease from 1 to 0.
     f32 timer = *(f32*)(arg0 + 0x174);
@@ -712,7 +712,7 @@ s32 UIGrid_Update(u8* arg0, f32 dt) {
         u8* s = *(u8**)(arg0 + 0x1B4);
         if (s != NULL) (*(VFnF32*)(*(u8**)(s + 0x138) + 0x18))(s, dt);
     }
-    UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+    UIRenderModule_PopMatrix((u8*)gUiRenderModule);
     return 0;
 }
 
@@ -1808,16 +1808,16 @@ s32 UIGridItem_Update(u8* arg0, f32 farg0, f32 farg1) {
         t = ((SlotF32S32)SlotAt(arg0, 0x30))(arg0, 0x20);
     }
     if (mask != 0) {
-        UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, t);
-        UIRenderModule_PushColor((u8*)lbl_805FB658, (const f32*)(arg0 + 0x80));
+        UIRenderModule_PushMatrix(gUiRenderModule, arg0 + 0xF0, t);
+        UIRenderModule_PushColor((u8*)gUiRenderModule, (const f32*)(arg0 + 0x80));
         c = *(u8**)(arg0 + 0x120);
         while (c != NULL) {
             ((SlotVoidS32)SlotAt(c, 0x2C))(c, mask);
             ((SlotVoidF32)SlotAt(c, 0x18))(c, farg0);
             c = *(u8**)(c + 0x124);
         }
-        UIRenderModule_PopColor((u8*)lbl_805FB658);
-        UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+        UIRenderModule_PopColor((u8*)gUiRenderModule);
+        UIRenderModule_PopMatrix((u8*)gUiRenderModule);
     }
     return 0;
 }
@@ -2097,7 +2097,7 @@ s32 UIGridHighlight_Update(u8* arg0, f32 farg0) {
     }
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         if (*(u8**)(arg0 + 0x190) != NULL) {
-            UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
+            UIRenderModule_PushMatrix(gUiRenderModule, arg0 + 0xF0, farg0);
             f32 px = *(f32*)(arg0 + 0x15C);
             f32 py = *(f32*)(arg0 + 0x160);
             f32 pz = *(f32*)(arg0 + 0x164);
@@ -2109,7 +2109,7 @@ s32 UIGridHighlight_Update(u8* arg0, f32 farg0) {
             (*(VFnI*)(*(u8**)(c2 + 0x138) + 0x2C))(c2, 8);
             u8* c3 = *(u8**)(arg0 + 0x190);
             (*(VFnF*)(*(u8**)(c3 + 0x138) + 0x18))(c3, farg0);
-            UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+            UIRenderModule_PopMatrix((u8*)gUiRenderModule);
         }
         (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
     }

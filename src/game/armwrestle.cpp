@@ -157,7 +157,7 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
 
 void  ArmWrestleHand_Init(u8* e, u32 a, u32 b);                             // 0x800B7B08
 
-void  fn_800B7F8C(u8* e, u32 a, u32 b, u32 c);                    // 0x800B7F8C
+void  Wrestling_PlayArmExtension(u8* e, u32 a, u32 b, u32 c);                    // 0x800B7F8C
 
 s32   ArmWrestleMechArm_AttachHand(u8* a, u8* b);                                  // 0x800B8624
 
@@ -561,7 +561,7 @@ void ArmWrestle_SetupRig(u8* a) {
             *(u32*)(obj + 0x15C) |= 0x400000;
             *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
             *(u32*)(obj + 0xF4) = 0x016A38A5;
-            fn_800B7F8C(obj, kHashConnecter, 0xC0D24151u, 0xE6A2C82Au);
+            Wrestling_PlayArmExtension(obj, kHashConnecter, 0xC0D24151u, 0xE6A2C82Au);
             arm += 4;
             nArm++;
             break;

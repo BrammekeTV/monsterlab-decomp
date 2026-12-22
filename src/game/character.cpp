@@ -88,7 +88,7 @@ void fn_8005263C(f32* q);                                             // 0x80052
 
 void fn_800526D0(u8* out);                                            // 0x800526D0 (matrix identity)
 
-u8*  fn_800526D4(u8* mtx);                                            // 0x800526D4 (matrix translation)
+u8*  Mtx43_GetTranslation(u8* mtx);                                            // 0x800526D4 (matrix translation)
 
 f32  fn_800549F4(u8* obj);                                            // 0x800549F4
 
@@ -136,7 +136,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                               // 0x801B7198
 
-extern s32 lbl_805FB6B8;             // 0x805FB6B8
+extern s32 gInvalidEntityHandle;             // 0x805FB6B8
 
 extern f32 lbl_805FD300;            // 0x805FD300 (0.0)
 
@@ -328,7 +328,7 @@ u32   fn_80054A30(u8* c);                                             // 0x80054
 
 u32   fn_80054A68(u8* c);                                             // 0x80054A68
 
-u32   fn_80054A74(u8* c);                                             // 0x80054A74
+u32   Hud_HasCurrentConversation(u8* c);                                             // 0x80054A74
 
 u32    fn_80054A88(u8* c);                                             // 0x80054A88
 
@@ -491,7 +491,7 @@ u32   NodeRef_GetKind(u8* a3);                                              // 0
 
 s32   World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
 
-s32   fn_801C2B40(u8* a, u8* b, f32* c, f32 radius);                    // 0x801C2B40
+s32   PointNearSegment(u8* a, u8* b, f32* c, f32 radius);                    // 0x801C2B40
 
 s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
@@ -573,7 +573,7 @@ typedef u8* (*GetRecFn)(u8* self);
 
 extern void* gCurrentCamera;
 
-extern u8 lbl_80412B20[];
+extern u8 gSgDrawQueue[];
 
 extern "C" {
 void RendClear(int flags, int a, int b, f32 depth);
@@ -825,7 +825,7 @@ static void ReleaseGround(u8* a) {
         if ((*(u32*)(plat + 0x74) >> 27) & 0xF) TriggerDoAction(plat + 0x74, a, plat);
     }
     *(u8**)(a + 0x7B4) = NULL;
-    *(s32*)(a + 0x7B0) = lbl_805FB6B8;
+    *(s32*)(a + 0x7B0) = gInvalidEntityHandle;
     *(f32*)(a + 0x7B8) = 0.0f;
     *(f32*)(a + 0x7BC) = 0.0f;
     *(f32*)(a + 0x7C0) = 0.0f;
@@ -1000,7 +1000,7 @@ void Entity_CompositeCharacter_DrawToTarget(u8* arg0) {
     f32 vecB[3] = {lbl_805FD240, lbl_805FD240, lbl_805FD248};
 
     RendClear(4, 0, 0, lbl_805FD244);
-    SgDrawQueue_Init(lbl_80412B20);
+    SgDrawQueue_Init(gSgDrawQueue);
     for (s32 k = 4; k >= 0; k--) {
         u8* r28 = *(u8**)(arg0 + 4 * k + 0xC50);
         if (r28 == NULL) continue;
@@ -1029,8 +1029,8 @@ void Entity_CompositeCharacter_DrawToTarget(u8* arg0) {
         rec = (*(GetRecFn*)(*(u8**)r28 + 0xC))(r28);
         *(s32*)(rec + 8) &= ~2;
     }
-    SgDrawQueue_Flush(lbl_80412B20);
-    SgDrawQueue_Free(lbl_80412B20);
+    SgDrawQueue_Flush(gSgDrawQueue);
+    SgDrawQueue_Free(gSgDrawQueue);
 }
 
 // 0x8004BE38
@@ -1975,7 +1975,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
         }
     }
 
-    if (fn_80054A74(c + 0x170) != 0) {
+    if (Hud_HasCurrentConversation(c + 0x170) != 0) {
         Hud_PushConversation(c + 0x170);
     } else if (fn_80054A88(c + 0x170) != 0) {
         Hud_PopConversation(c + 0x170);
@@ -2018,9 +2018,9 @@ void CharacterBase_Update(u8* c, f32 dt) {
             u8* fx = *(u8**)(c + 0x81C + i * 4);
             if (fx != NULL) {
                 Entity_GetBoneMatrix(c, mtx, *(s32*)(def + i * 0x14 + 0xC8));
-                Vec3Copy(&p0, (Vec3*)fn_800526D4(mtx));
+                Vec3Copy(&p0, (Vec3*)Mtx43_GetTranslation(mtx));
                 Entity_GetBoneMatrix(c, mtx, *(s32*)(def + i * 0x14 + 0xD0));
-                Vec3Copy(&p1, (Vec3*)fn_800526D4(mtx));
+                Vec3Copy(&p1, (Vec3*)Mtx43_GetTranslation(mtx));
                 fn_80054AB4(fx, (f32*)&p0, (f32*)&p1, 0, 0);
             }
         }
@@ -2856,7 +2856,7 @@ void Vec3CrossNormalized(Vec3* out, const Vec3* a, const Vec3* b) {
 void CharacterSetGround(u8* ch, u8* ground, u8* obj) {
     s32 prevHandle = *(s32*)(ch + 0x7B0);
     u8* prev = (u8*)EntityHandle_Resolve(&prevHandle, 0);
-    s32 handle = lbl_805FB6B8;
+    s32 handle = gInvalidEntityHandle;
     EntityHandle_Pack((u8*)(&handle), (u8*)ground);
     *(s32*)(ch + 0x7B0) = handle;
     *(u8**)(ch + 0x7B4) = obj;
@@ -2900,7 +2900,7 @@ void CharacterLeaveGround(u8* arg0) {
         if ((*(u32*)(g + 0x74) >> 27) & 0xF) TriggerDoAction(g + 0x74, arg0, g);
     }
     *(s32*)(arg0 + 0x7B4) = 0;
-    *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
+    *(s32*)(arg0 + 0x7B0) = gInvalidEntityHandle;
     *(f32*)(arg0 + 0x7B8) = 0.0f;
     *(f32*)(arg0 + 0x7BC) = 0.0f;
     *(f32*)(arg0 + 0x7C0) = 0.0f;
@@ -2937,7 +2937,7 @@ u8* CharacterGetGround(u8* arg0) {
         }
     }
     *(s32*)(arg0 + 0x7B4) = 0;
-    *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
+    *(s32*)(arg0 + 0x7B0) = gInvalidEntityHandle;
     *(f32*)(arg0 + 0x7B8) = 0.0f;
     *(f32*)(arg0 + 0x7BC) = 0.0f;
     *(f32*)(arg0 + 0x7C0) = 0.0f;
@@ -3069,7 +3069,7 @@ void CharacterBase_PhysicsStep(u8* arg0) {
     f32 dy = *(f32*)(arg0 + 0x848) * drag;
     f32 dz = *(f32*)(arg0 + 0x84C) * drag;
     *(s32*)(arg0 + 0x7B4) = 0;
-    *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
+    *(s32*)(arg0 + 0x7B0) = gInvalidEntityHandle;
     *(f32*)(arg0 + 0x7B8) = 0.0f;
     *(f32*)(arg0 + 0x7BC) = 0.0f;
     *(f32*)(arg0 + 0x7C0) = 0.0f;
@@ -3354,7 +3354,7 @@ void CharacterResetGroundState(u8* ch, s32 mode, s32 force) {
         f32 one = lbl_805FD304;
         *(s32*)(ch + 0x7B4) = 0;
         u8* info = *(u8**)(ch + 0x4);
-        *(s32*)(ch + 0x7B0) = lbl_805FB6B8;
+        *(s32*)(ch + 0x7B0) = gInvalidEntityHandle;
         *(f32*)(ch + 0x7B8) = zero;
         *(f32*)(ch + 0x7BC) = zero;
         *(f32*)(ch + 0x7C0) = zero;
@@ -5126,7 +5126,7 @@ s32 AiCharacterRequestRangedAttack(u8* p) {
         u8* e = *(u8**)(gGame + 0x140 + i * 4);
         if (!(*(u32*)(*(u8**)(e + 4) + 0x1c) & 0x20)) continue;
         if (e == *(u8**)(p + 0xa14) || e == p) continue;
-        if (fn_801C2B40(e + 0x18, p + 0x18, d, *(f32*)(e + 0x14)) != 0) return 0;
+        if (PointNearSegment(e + 0x18, p + 0x18, d, *(f32*)(e + 0x14)) != 0) return 0;
     }
     return 1;
 }
@@ -5206,7 +5206,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     SkeletonGetBoneMtx(skel, idx, mRest);
     u8* bone = SkeletonGetBone(skel, idx);
     fn_800554DC(mBone, bone, (u8*)fn_801DA798(*(void**)(arg0 + 0x90)));
-    u8* bpos = fn_800526D4(mBone);
+    u8* bpos = Mtx43_GetTranslation(mBone);
     Vec3 dir;
     Vec3 tmp;
     Vec3 a;
@@ -5248,7 +5248,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
         QuatCopy((u8*)q3, (u8*)q4);
     }
     QuatToMtx34(q3, mWorld);
-    Mtx34SetTranslation(mWorld, (const Vec3*)fn_800526D4(mBone));
+    Mtx34SetTranslation(mWorld, (const Vec3*)Mtx43_GetTranslation(mBone));
     Mtx34Invert(mInv1, mRest);
     fn_800554DC(mTmp1, mInv1, bone);
     fn_800554DC(mTmp2, mTmp1, (u8*)fn_801DA798(*(void**)(arg0 + 0x90)));
@@ -5263,7 +5263,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     fn_80145F9C(q5, gAiIdentityQuat, q6, step);
     QuatCopy((u8*)gAiIdentityQuat, (u8*)q5);
     Vec3 npos;
-    Vec3Assign(&npos, (const Vec3*)fn_800526D4(mNew));
+    Vec3Assign(&npos, (const Vec3*)Mtx43_GetTranslation(mNew));
     f32 len2b = QuatLengthSq((u8*)gAiIdentityQuat);
     if (fn_80058C00(len2b) != 0) {
         QuatSetIdentity((u8*)q4);
@@ -5400,7 +5400,7 @@ s32   LimbPlayNamedAnim(void* slot, const char* name, s32 loop);        // 0x800
 extern "C" void CharacterBase_Activate(u8*, s32);                // 0x800535F8
 
 // 0x8004C710
-extern "C" void fn_8004C710(u8* a3, s32 a4, s32 a5) { FighterDeleteSlotLink(*(u8**)(a3 + 0xC4C), a4, a5); }  // lint:ok FighterDeleteSlotLink is fn_8020E668 in the asm
+extern "C" void fn_8004C710(u8* a3, s32 a4, s32 a5) { FighterDeleteSlotLink(*(u8**)(a3 + 0xC4C), a4, a5); }  // lint:ok FighterDeleteSlotLink is FighterDeleteSlotLink in the asm
 
 extern "C" {
 // 0x8004D3F8
@@ -5458,7 +5458,7 @@ void CharacterAttachSpawnedLimbs(u8* arg0) {
 }
 
 // 0x8005DB64
-extern "C" void Entity_Enemy_Activate(u8* a3, s32 a4) { CharacterBase_Activate(a3, a4); }  // lint:ok CharacterBase_Activate is fn_800535F8 in the asm
+extern "C" void Entity_Enemy_Activate(u8* a3, s32 a4) { CharacterBase_Activate(a3, a4); }  // lint:ok CharacterBase_Activate is CharacterBase_Activate in the asm
 
 extern u8 lbl_803839F0[];
 
@@ -5591,7 +5591,7 @@ extern "C" s32 fn_8004CB10(u8* a3) {
 }
 
 // 0x8004CB18
-extern "C" void fn_8004CB18(u8* a3, f32 f1) { CharacterBase_Update(a3, f1); }  // lint:ok CharacterBase_Update is fn_80053C2C in the asm
+extern "C" void fn_8004CB18(u8* a3, f32 f1) { CharacterBase_Update(a3, f1); }  // lint:ok CharacterBase_Update is CharacterBase_Update in the asm
 
 // 0x8005C64C
 void SetMinimumKnockbackVel(u32 a3, f32 f1) { *(f32*)(a3 + 0x62C) = f1; }
@@ -5669,7 +5669,7 @@ u32    fn_8021D310(u8* p);                                        // 0x8021D310
 
 u32    fn_8021D318(u8* p);                                        // 0x8021D318
 
-extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
+extern s32 gCombatPartZonesExpected;                // 0x805FB038 (number of combat part zones)
 
 void EulerToQuat(Quat* out, const Vec3* euler);                                             // 0x80145B00
 
@@ -5793,10 +5793,10 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b) {
                 *(s32*)(chr + 0xC6C + k * 4) = (s32)(intptr_t)LimbSpawnForPart(p, k, def, resolve, b);
             } else {
                 *(s32*)(chr + 0xC6C + k * 4) = 0;
-                lbl_805FB038 -= 1;
+                gCombatPartZonesExpected -= 1;
             }
         } else {
-            lbl_805FB038 -= 1;
+            gCombatPartZonesExpected -= 1;
         }
     }
     PartInstance* extra = *(PartInstance**)(chr + 0x8AC);
@@ -5900,7 +5900,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
     *(f32*)(p + 0x768) = zero;
     *(f32*)(p + 0x76C) = zero;
     *(u32*)(p + 0x838) &= 0x30000;
-    *(s32*)(p + 0x7B0) = lbl_805FB6B8;
+    *(s32*)(p + 0x7B0) = gInvalidEntityHandle;
     *(s32*)(p + 0x7B4) = 0;
     *(f32*)(p + 0x7B8) = zero;
     *(f32*)(p + 0x7BC) = zero;
@@ -6524,7 +6524,7 @@ void CharacterUpdateTargetRange(u8* p) {
 #include "system/sys.h"
 
 extern "C" {
-void fn_8017493C(void* p);
+void SgAnimPlayer_Destroy(void* p);
 
 void* EventPost(s32 id, void* sender);
 
@@ -6613,7 +6613,7 @@ extern "C" void fn_8001AFB4(u8* a3, s32 a4) {
 }
 
 // 0x8004B56C
-extern "C" void fn_8004B56C(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // lint:ok AiCharacter_Update is fn_8005DC04 in the asm
+extern "C" void fn_8004B56C(u8* a3, f32 f1) { AiCharacter_Update(a3, f1); }  // lint:ok AiCharacter_Update is AiCharacter_Update in the asm
 
 // 0x8004B570
 extern "C" void fn_8004B570(void) {}
@@ -6653,7 +6653,7 @@ void fn_8004B5CC(void) {
 }
 
 // 0x8004B5EC
-extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is fn_8004CAB4 in the asm
+extern "C" void fn_8004B5EC(u8* a3, s32 a4, u8* a5) { CharacterSetLimbPart(a3 - 0xC48, a4, a5); }  // lint:ok CharacterSetLimbPart is CharacterSetLimbPart in the asm
 
 // 0x8004B5F4
 extern "C" s32 fn_8004B5F4(u8* a3) {
@@ -6680,7 +6680,7 @@ void fn_8004E56C(void) {
 }
 
 // 0x8004E58C
-extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
+extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is Character_Delete in the asm
 
 // 0x800549F4
 extern "C" f32 fn_800549F4(u8* a3) {
@@ -6698,7 +6698,7 @@ extern "C" u32 fn_80054A68(u8* a3) {
 }
 
 // 0x80054A74
-extern "C" u32 fn_80054A74(u8* a3) {
+extern "C" u32 Hud_HasCurrentConversation(u8* a3) {
     return *(u32*)(a3 + 0x42C) != 0;
 }
 
@@ -6957,7 +6957,7 @@ void UpperBodyAnims_ClearAll(u8* arg0, u8* arg1) {
     while (n < 3 && ((u32)*(s32*)slot + 0x10000u) != 0xFFFFu) {
         u8* payload = *(u8**)(slot + 0x4);
         if (payload != NULL) {
-            fn_8017493C(payload);
+            SgAnimPlayer_Destroy(payload);
         }
         *(void**)(slot + 0x4) = NULL;
         *(s32*)(slot + 0x0) = -1;
@@ -6981,7 +6981,7 @@ void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
     if (slot != NULL) {
         u8* sub = *(u8**)(slot + 0x4);
         if (sub != NULL) {
-            fn_8017493C(sub);
+            SgAnimPlayer_Destroy(sub);
         }
         *(void**)(slot + 0x4) = NULL;
         *(s32*)(slot + 0x0) = -1;
@@ -7037,7 +7037,7 @@ s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
         u8* e = AnimActor_FindSlotByKey(b, (u32)a);  // r4 is still this function's own a
         if (e != NULL) {
             void* payload = *(void**)(e + 4);
-            if (payload != NULL) fn_8017493C(payload);
+            if (payload != NULL) SgAnimPlayer_Destroy(payload);
             *(void**)(e + 4) = NULL;
             *(s32*)(e + 0) = -1;
             UpperBodyAnims_ClearSlot(e);

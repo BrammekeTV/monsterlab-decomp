@@ -5,7 +5,7 @@
 extern "C" {
 
 void    ParticleEmitter_SpawnParticles(u8* node, u8* owner, f32 dt);               // 0x801C9260
-s32 fn_801EE394(u8* arg0, const char* name);                                  // 0x801EE394 (return type unknown)
+s32 LoadFileIntoBuffer(u8* arg0, const char* name);                                  // 0x801EE394 (return type unknown)
 void    BufferFree(void* p);                                    // 0x801D4980
 
 }
@@ -31,10 +31,10 @@ void fn_801C9B60(u8* arg0, f32 farg0) {
 }
 
 // 0x801EE46C
-// Resets the cursor state: calls fn_801EE394 and, if it returned 0, clears +0x4 and +0x8;
+// Resets the cursor state: calls LoadFileIntoBuffer and, if it returned 0, clears +0x4 and +0x8;
 // always clears +0x0 and +0xC. Returns the call's result.
 s32 FileBuffer_Load(u8* arg0, const char* name) {
-    s32 r = fn_801EE394(arg0, name);
+    s32 r = LoadFileIntoBuffer(arg0, name);
     if (r == 0) {
         *(s32*)(arg0 + 0x4) = 0;
         *(s32*)(arg0 + 0x8) = 0;

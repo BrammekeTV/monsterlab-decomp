@@ -2188,12 +2188,12 @@ u8* BrazierWand_Construct(u8* arg0, s32 a, void* params, s32 b) {
 }
 
 // 0x8008C8EC
-void BrazierWandFlickSymbols(void* a3) {  // lint:ok BrazierWand_FlickSymbols is fn_8008C204 in the asm
+void BrazierWandFlickSymbols(void* a3) {  // lint:ok BrazierWand_FlickSymbols is BrazierWand_FlickSymbols in the asm
     BrazierWand_FlickSymbols((u8*)a3);
 }
 
 // 0x8008C8F0
-void BrazierWandUpdateMoving(void* a3) {  // lint:ok the callee is fn_8008BA80 in the asm
+void BrazierWandUpdateMoving(void* a3) {  // lint:ok the callee is BrazierWand_UpdateOrientation in the asm
     BrazierWand_UpdateOrientation((u8*)a3, *(f32*)(gWorldState + 0xC));
 }
 
@@ -2203,12 +2203,12 @@ void BrazierWandSetIdle(void* a3) { *(s32*)((u8*)a3 + 0x264) = 0; }
 
 // Brazier symbols.
 // 0x8008E880
-void BrazierSymbolUpdateRising(void* a3) {  // lint:ok the callee is fn_8008D7C8 in the asm
+void BrazierSymbolUpdateRising(void* a3) {  // lint:ok the callee is BrazierSymbol_UpdateRising in the asm
     BrazierSymbol_UpdateRising((u8*)a3, *(f32*)(gWorldState + 0xC));
 }
 
 // 0x8008E890
-void BrazierSymbolUpdateOrbiting(void* a3) {  // lint:ok the callee is fn_8008DF44 in the asm
+void BrazierSymbolUpdateOrbiting(void* a3) {  // lint:ok the callee is BrazierSymbol_UpdateOrbiting in the asm
     BrazierSymbol_UpdateOrbiting((u8*)a3, *(f32*)(gWorldState + 0xC));
 }
 
@@ -2223,7 +2223,7 @@ s32 BrazierSymbolAddSymbolToWand(void* a3) {
 }
 
 // 0x8008EC20
-void BrazierSymbolUpdateMovingBack(void* a3) {  // lint:ok the callee is fn_8008E340 in the asm
+void BrazierSymbolUpdateMovingBack(void* a3) {  // lint:ok the callee is BrazierSymbol_UpdateMovingBack in the asm
     BrazierSymbol_UpdateMovingBack((u8*)a3, *(f32*)(gWorldState + 0xC));
 }
 

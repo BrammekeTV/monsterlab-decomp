@@ -1265,7 +1265,7 @@ void ScalarSqrt(f32* arg0, f32* arg1) {
 extern "C" {
 void fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 
-extern u8 lbl_805FB1A1;         // 0x805FB1A1
+extern u8 gSpecialCameraSlerping;         // 0x805FB1A1
 }
 
 extern "C" {
@@ -1308,6 +1308,6 @@ void fn_800DD3D4(u8* arg0, u8* arg1, u8* arg2) {
     vz[1] = 0.0f;
     vz[2] = 1.0f;
     fn_801458B0((f32*)(arg0 + 0x1A0), (f32*)(arg0 + 0x194), vz);
-    lbl_805FB1A1 = 1;
+    gSpecialCameraSlerping = 1;
 }
 }

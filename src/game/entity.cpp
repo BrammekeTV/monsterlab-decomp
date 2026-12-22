@@ -138,7 +138,7 @@ extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 extern u8* gNearestOverlapObject;     // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
 
-extern s32 lbl_805FB6B8;     // 0x805FB6B8
+extern s32 gInvalidEntityHandle;     // 0x805FB6B8
 
 extern "C++" void fn_801B503C(u8* p);  // 0x801B503C (C++ linkage, defined in small_801Bb.cpp)
 
@@ -271,7 +271,7 @@ void   WaypointParamsInit(void* params, int a);                     // 0x801ED31
 
 void   fn_8012CDF8(u8* p);                                          // 0x8012CDF8
 
-void   fn_801BB57C(u8* a, u8* b);                                   // 0x801BB57C
+void   QueuePopNext(u8* a, u8* b);                                   // 0x801BB57C
 
 void   ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
 
@@ -569,7 +569,7 @@ void Entity_Character_UpdateGroundContact(u8* arg0) {
             }
             obj = NULL;
             *(s32*)(arg0 + 0x7B4) = 0;
-            *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
+            *(s32*)(arg0 + 0x7B0) = gInvalidEntityHandle;
             *(f32*)(arg0 + 0x7B8) = 0.0f;
             *(f32*)(arg0 + 0x7BC) = 0.0f;
             *(f32*)(arg0 + 0x7C0) = 0.0f;
@@ -1221,7 +1221,7 @@ s32 Entity_Reset(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
     fn_8012CDF8(arg0);
     parentSlot = *(u8***)(arg0 + 0xA4);
     if (parentSlot != NULL && *parentSlot != NULL) {
-        fn_801BB57C(*parentSlot, *(u8**)(arg0 + 0x4) + 0x37);
+        QueuePopNext(*parentSlot, *(u8**)(arg0 + 0x4) + 0x37);
     }
     node = *(u8**)(arg0 + 0x4);
     if (*(u8*)(node + 0x3A) != 0xFF) {
@@ -1269,7 +1269,7 @@ void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, u8* arg4, f32 far
     *(s32*)(ev + 0x10) = arg2;
     *(f32*)(ev + 0x1C) = *(f32*)(*(u8**)(arg0 + 0x4) + 0x24);
     if (arg1 != NULL && fn_801F38F8(arg1) != 0) {
-        tmp = lbl_805FB6B8;
+        tmp = gInvalidEntityHandle;
         EntityHandle_Pack((u8*)(&tmp), arg1);
         *(s32*)(ev + 0x20) = tmp;
         *(s32*)(ev + 0x24) = -1;
@@ -1551,7 +1551,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                     // 0x801458B0
 
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);       // 0x80146180
 
-s32   fn_801C0830(u8* zone, u8* box, u8* pos);                    // 0x801C0830
+s32   PointInBox(u8* zone, u8* box, u8* pos);                    // 0x801C0830
 
 BOOL  NetDriver_IsServerOrOffline(void);                                          // 0x801F5220
 }
@@ -1686,7 +1686,7 @@ BOOL EntityRefreshLinks(void* entity) {
             u8* slot = *(u8**)(gWorldState + 0xB0) + i * 0x30;
             if (*(s32*)(slot + 4) != 6) continue;
             u8* zp = ZoneLookup(*(u8**)gWorldState, *(s32*)(slot + 8));
-            if (zp != NULL && fn_801C0830(zp, zp + 0xC, e + 0xC8) != 0) break;
+            if (zp != NULL && PointInBox(zp, zp + 0xC, e + 0xC8) != 0) break;
         }
         if (i == -1) return 0;
     }
@@ -1873,7 +1873,7 @@ void* TaskList_FindByKey(void* p, u32 hash, s32 size);                   // 0x80
 
 void  WaypointFollowTask_Init(u8* anim);                                      // 0x801EAA5C
 
-void  fn_801EAAEC(u8* anim, u8* rec, u8* obj, u8* col, s32 a5, s32 a6, s32 a7, s32 a8,
+void  WaypointPathTask_Init(u8* anim, u8* rec, u8* obj, u8* col, s32 a5, s32 a6, s32 a7, s32 a8,
                   f32 f1, f32 f2, s32 s0, s32 s1, u8* s2, s32 s3, s32 s4, s32 s5);   // 0x801EAAEC
 
 void  fn_801ED554(u8* out, u8* color);                            // 0x801ED554
@@ -1885,7 +1885,7 @@ extern u8   gHashCompoundTaskCached;                  // 0x805FB1B8 (CompoundTas
 
 extern u8   gDefaultNodeRef[];                // 0x805FB710 (color)
 
-extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
+extern u8*  gTaskTable;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 
 extern u32  gHashCompoundTask;                  // 0x806010F0 (hash of "CompoundTask")
 
@@ -1964,7 +1964,7 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
     u8 handleBuf[4];
     TaskList_AddTail(handleBuf, obj + 0xFC, obj, tmpl);
     u16 handle = *(u16*)handleBuf;
-    u8* table = lbl_805FB8D8;
+    u8* table = gTaskTable;
     u16 handleCopy = handle;
     u8* rec = Task_IsValidId(table, &handleCopy) ? table + ((u32)(handle & 0xFF) << 7) : NULL;
     if (rec == NULL) return;
@@ -1990,7 +1990,7 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
     head[1] = tint[1];
     *(u16*)(head + 2) = *(u16*)(tint + 2);
 
-    fn_801EAAEC(anim, rec, obj, head, 1, r0, -1, 2, a2, 0.0f,
+    WaypointPathTask_Init(anim, rec, obj, head, 1, r0, -1, 2, a2, 0.0f,
                 r1, -1, tail, 1, r2, *(s32*)(lbl_80413400 + 0xC));
     *(u32*)(anim + 0x64) = 0x9028DA4Eu;
     u8 handleBuf2[4];
@@ -2045,7 +2045,7 @@ void StopLoopingSoundGroupFX(void* a3) {
 extern "C" {
 // 0x801E763C
 // Resets a pool-handle list header: first/last handles (+0/+2) = 0xFFFF (none), count (+4), flags (+6)
-// and +8 = 0; returns the list. The original also inlined walks over the effect pool (lbl_805FB8D8) that
+// and +8 = 0; returns the list. The original also inlined walks over the effect pool (gTaskTable) that
 // start from the just-cleared 0xFFFF handle (always invalid) and only read memory, so they have no effect
 // and are omitted.
 u8* HandleList_Reset(u8* arg0) {
@@ -2060,7 +2060,7 @@ u8* HandleList_Reset(u8* arg0) {
 }
 
 // 0x801EE078
-// Applies the mode nibble of the byte at arg0: modes 6 and 7 reload the word from lbl_805FB6B8
+// Applies the mode nibble of the byte at arg0: modes 6 and 7 reload the word from gInvalidEntityHandle
 // through EntityHandle_Pack (child = arg1 for mode 6, arg2 for mode 7) and mark bit 0x80 of the byte.
 void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
     s32 mode;
@@ -2070,11 +2070,11 @@ void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
     // The reference word is read and written as a whole so the code does not depend on byte order.
     mode = (s32)NodeRefKind(NodeRefWord(arg0));
     if (mode == 6) {
-        tmp = lbl_805FB6B8;
+        tmp = gInvalidEntityHandle;
         EntityHandle_Pack((u8*)(&tmp), (u8*)arg1);
         *(s32*)arg0 = tmp;
     } else if (mode == 7) {
-        tmp = lbl_805FB6B8;
+        tmp = gInvalidEntityHandle;
         EntityHandle_Pack((u8*)(&tmp), (u8*)arg2);
         *(s32*)arg0 = tmp;
     } else {

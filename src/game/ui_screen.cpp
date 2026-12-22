@@ -84,7 +84,7 @@ extern "C++" const char lbl_80381994[];
 
 extern "C++" const char lbl_8038195C[];
 
-extern void* lbl_805FB658;          // 0x805FB658 (UI root object)
+extern void* gUiRenderModule;          // 0x805FB658 (UI root object)
 
 extern "C" {
 s32   UIRenderModule_ResetMatrixStack(u8* p);                                              // 0x80196668
@@ -379,7 +379,7 @@ s32 UIScreen_Update(u8* arg0, f32 farg0) {
     f32 spC;
 
     sp8 = farg0;
-    UIRenderModule_ResetMatrixStack((u8*)lbl_805FB658);
+    UIRenderModule_ResetMatrixStack((u8*)gUiRenderModule);
     if ((*(u32*)(arg0 + 0x64) & 1) != 0) {
         if (*(u8*)((u8*)gScreenSets + 0x94) == 0 ||
             arg0 == (u8*)(uintptr_t)fn_80198E20((u8*)ScreenSetsCurrent(gScreenSets)) ||
@@ -593,4 +593,4 @@ extern "C" s32 UIScreen_Draw(void) {
 extern "C" s32  UIScreen_FixupNode(s32, u8*);                    // 0x8019914C
 
 // 0x80199534
-extern "C" s32 fn_80199534(u8* a3) { return UIScreen_FixupNode(*(s32*)a3, a3); }  // lint:ok UIScreen_FixupNode is fn_8019914C in the asm
+extern "C" s32 fn_80199534(u8* a3) { return UIScreen_FixupNode(*(s32*)a3, a3); }  // lint:ok UIScreen_FixupNode is UIScreen_FixupNode in the asm

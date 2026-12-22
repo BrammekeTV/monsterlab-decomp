@@ -7,10 +7,10 @@ void  Rend_SetModelMatrix(u8* m);                          // 0x80155724
 void Rend_SetUniformScale(f32 scale);                           // 0x801561C0
 u8* SgModel_RebuildBoneMatrices(u8* obj, f32* scale);                     // 0x801704F8
 void  Sg_DrawListPass(u8* res, s32 type, s32 flag, u8* p);  // 0x80173438
-void* fn_80183FCC(u8* p, s32 idx);                 // 0x80183FCC
-extern u8 lbl_80400FF0[];                          // 0x80400FF0 (renderer matrix block)
+void* SgDrawQueue_AllocItem(u8* p, s32 idx);                 // 0x80183FCC
+extern u8 gRendMatrices[];                          // 0x80400FF0 (renderer matrix block)
 extern u8 gSgDrawStats[];                          // 0x804129E8 (counters)
-extern u8 lbl_80412B20[];                          // 0x80412B20 (record pool, float range at +0x54/+0x58)
+extern u8 gSgDrawQueue[];                          // 0x80412B20 (record pool, float range at +0x54/+0x58)
 extern void* gCurrentCamera;                         // 0x805FB5F8 (current camera)
 }
 
@@ -61,9 +61,9 @@ static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
         f32 sp8 = scale;
         var_r31 = SgModel_RebuildBoneMatrices(arg0, &sp8);
         Rend_SetModelMatrix(*(u8**)(arg0 + 0x4));
-        *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(arg0 + 0x24);
-        *(f32*)(lbl_80400FF0 + 0x4) = *(f32*)(arg0 + 0x28);
-        *(f32*)(lbl_80400FF0 + 0x8) = *(f32*)(arg0 + 0x2C);
+        *(f32*)(gRendMatrices + 0x0) = *(f32*)(arg0 + 0x24);
+        *(f32*)(gRendMatrices + 0x4) = *(f32*)(arg0 + 0x28);
+        *(f32*)(gRendMatrices + 0x8) = *(f32*)(arg0 + 0x2C);
     } else {
         u8* src = *(u8**)(arg0 + 0x4);
         var_r31 = NULL;
@@ -82,9 +82,9 @@ static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
             sp[10] = *(f32*)(src + 0x28);
             sp[11] = *(f32*)(src + 0x2C);
             Rend_SetModelMatrix((u8*)sp);
-            *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(arg0 + 0x24);
-            *(f32*)(lbl_80400FF0 + 0x4) = *(f32*)(arg0 + 0x28);
-            *(f32*)(lbl_80400FF0 + 0x8) = *(f32*)(arg0 + 0x2C);
+            *(f32*)(gRendMatrices + 0x0) = *(f32*)(arg0 + 0x24);
+            *(f32*)(gRendMatrices + 0x4) = *(f32*)(arg0 + 0x28);
+            *(f32*)(gRendMatrices + 0x8) = *(f32*)(arg0 + 0x2C);
         } else {
             Rend_SetUniformScale(scale);  // f1 still holds arg1+0x54 here (no call in between)
         }
@@ -145,15 +145,15 @@ static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
         u8* r24 = *(u8**)(ent + 0x74);
         s32 type = *(u8*)(r23 + 0xD);
         if (notUnit || (*(s32*)(r24 + 0xC) & 1)) type = 3;
-        u8* rec = (u8*)fn_80183FCC(lbl_80412B20, type);
+        u8* rec = (u8*)SgDrawQueue_AllocItem(gSgDrawQueue, type);
         if (rec != NULL) FillRecord(rec, farg0, r23, r24, arg0, var_r30, (s32)(intptr_t)var_r31, var_f14, arg1, arg2);  // lint:ok pointer stored as a word
     }
     if (var_r30 == NULL) {
         u8* r23 = *(u8**)(*(u8**)(arg0 + 0x10) + 0x64);
         if (r23 != NULL) {
             f32 d = farg0 - *(f32*)(arg0 + 0x20);
-            if (d >= *(f32*)(lbl_80412B20 + 0x54) && d <= *(f32*)(lbl_80412B20 + 0x58)) {
-                u8* rec = (u8*)fn_80183FCC(lbl_80412B20, 0);
+            if (d >= *(f32*)(gSgDrawQueue + 0x54) && d <= *(f32*)(gSgDrawQueue + 0x58)) {
+                u8* rec = (u8*)SgDrawQueue_AllocItem(gSgDrawQueue, 0);
                 if (rec != NULL) FillRecord(rec, farg0, NULL, r23, arg0, NULL, 0, var_f14, 0, 0);
             }
         }

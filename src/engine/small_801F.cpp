@@ -22,15 +22,15 @@ void*   EntityHandle_Resolve(void* words, s32 count);                        // 
 
 extern const char gStrNetErrorManager[];   // 0x80385FD8 (string)
 extern u8  lbl_804DD168[];          // 0x804DD168 (bss object, 0x18 bytes)
-extern u8  lbl_804DD140[];          // 0x804DD140
-extern u8  lbl_804FB5A8[];          // 0x804FB5A8
+extern u8  gEventQueueCodes[];          // 0x804DD140
+extern u8  gNetOutgoingStream[];          // 0x804FB5A8
 extern u8  gWorldState[];           // 0x803E6D00
-extern void* lbl_805FB964;          // 0x805FB964 movie player
+extern void* gNetDriver;          // 0x805FB964 network driver
 extern s32 gEventQueueCount;            // 0x805FB950
 extern s32 lbl_805FB954;            // 0x805FB954
 extern s32 lbl_805FB958;            // 0x805FB958
 extern u32 lbl_805FB9F0;            // 0x805FB9F0
-extern s32 lbl_805FB970;            // 0x805FB970 (movie player active flag)
+extern s32 gNetActive;            // 0x805FB970 (network driver active flag)
 extern s32 lbl_805FB97C;            // 0x805FB97C
 extern f32 lbl_805F9820;            // 0x805F9820 (countdown float)
 extern f32 lbl_806000C0;            // 0x806000C0 (float constant)
@@ -48,7 +48,7 @@ void EventQueue_Init(void) {
 
 // 0x801F3388
 // Deleting destructor with an empty base: frees the object if del > 0.
-u8* NetworkDriver_Shutdown(u8* p, s32 del) {
+u8* NetworkDriver_Delete(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }
@@ -56,15 +56,15 @@ u8* NetworkDriver_Shutdown(u8* p, s32 del) {
 // 0x801F51DC
 // Network driver: vtable slot 0x20 (become server) when flag is set, slot 0x28 (become client) otherwise. Does nothing when networking is off.
 void NetDriver_SetServerMode(s32 flag) {
-    if (lbl_805FB970 == 0) return;
-    if (flag != 0) ((VFn)VT(lbl_805FB964, 0x20))(lbl_805FB964);
-    else           ((VFn)VT(lbl_805FB964, 0x28))(lbl_805FB964);
+    if (gNetActive == 0) return;
+    if (flag != 0) ((VFn)VT(gNetDriver, 0x20))(gNetDriver);
+    else           ((VFn)VT(gNetDriver, 0x28))(gNetDriver);
 }
 
 // 0x801F5734
 // Forwards arg to network driver vtable slot 0x30 (set connected); clears lbl_805FB97C when arg is null.
 void NetDriver_SetConnected(void* arg) {
-    if (lbl_805FB964 != 0) ((VFnP)VT(lbl_805FB964, 0x30))(lbl_805FB964, arg);
+    if (gNetDriver != 0) ((VFnP)VT(gNetDriver, 0x30))(gNetDriver, arg);
     if (arg == 0) lbl_805FB97C = 0;
 }
 
@@ -86,7 +86,7 @@ u8* fn_801F59B0(u8* p, s32 del) {
 
 // 0x801F5B44
 // Computes a 0/1 flag from EventPacket_SizeForType(x) plus the word at +0x10 (sign bit of a bit-trick difference).
-s32 fn_801F5B44(u8* p, s32 x) {
+s32 NetPacketBuf_HasRoom(u8* p, s32 x) {
     u32 a = (u32)EventPacket_SizeForType(x) + (u32)*(s32*)(p + 0x10);
     u32 t = (0x400u - a) >> 1;
     return (s32)(((0x400u | ~a) - t) >> 31);
@@ -239,11 +239,11 @@ extern u8  lbl_80386390[];                              // 0x80386390 (vtable)
 extern u8  lbl_803863D8[];                              // 0x803863D8 (vtable)
 extern u8  lbl_80386478[];                              // 0x80386478 (vtable)
 extern u8  lbl_80386490[];                              // 0x80386490 (vtable)
-extern u8  gMovieLock[];                              // 0x804FB5E0 (object passed to fn_801F5E4C / fn_801F5E48)
+extern u8  gNetPacketLock[];                              // 0x804FB5E0 (object passed to fn_801F5E4C / fn_801F5E48)
 extern const char lbl_805F9714[];                       // 0x805F9714 (scan format for fn_8033861C)
 extern u32 gWorldLockFlag;                                // 0x805FB9A4 (lock flag, see world_update.cpp)
 extern s32 gLockDepth;                                // 0x805FB9D8
-extern void* gMovieCurrentTarget;                              // 0x805FB968 (current target pointer)
+extern void* gNetCurrentTarget;                              // 0x805FB968 (current target pointer)
 extern f32 lbl_80600080;                                // 0x80600080 (default float)
 extern f32 lbl_80600220;                                // 0x80600220
 extern f32 lbl_80600224;                                // 0x80600224
@@ -303,19 +303,19 @@ void ScopedLockDtor(ScopedLock* l, s32 flags) {
 }
 
 // 0x801F5414
-// While the movie player flag lbl_805FB970 is set, records p as the current target and runs the
-// gMovieLock setup calls when no slot is set (gLockDepth is re-read after the first call).
-void Movie_SetCurrentTarget(u8* p) {
-    if (lbl_805FB970 == 0) return;
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 6);
-    gMovieCurrentTarget = p;
-    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 6);
+// While the network driver flag gNetActive is set, records p as the current target and runs the
+// gNetPacketLock setup calls when no slot is set (gLockDepth is re-read after the first call).
+void Net_SetCurrentTarget(u8* p) {
+    if (gNetActive == 0) return;
+    if (gLockDepth == 0) fn_801F5E4C(gNetPacketLock, 6);
+    gNetCurrentTarget = p;
+    if (gLockDepth == 0) fn_801F5E48(gNetPacketLock, 6);
 }
 
 // 0x801F5A14
 // Returns the end of the entry at q (q + EventPacket_GetSize(q)) when it is a valid entry, else 0.
 // An id of 0x6F ends the list; an entry whose end lies at or past p + the limit at +0x10 is rejected.
-u8* MoviePacketBuf_Next(u8* p, u8* q) {
+u8* NetPacketBuf_Next(u8* p, u8* q) {
     if (q == 0) return 0;
     s32 size = EventPacket_GetSize(q);
     u32 w = *(u32*)q;
@@ -329,7 +329,7 @@ u8* MoviePacketBuf_Next(u8* p, u8* q) {
 // Marks the event queue for processing when it has entries and its saved head differs from the
 // current head word.
 void EventQueue_MarkPending(void) {
-    if (gEventQueueCount != 0 && lbl_805FB9F0 != *(u32*)lbl_804DD140) {
+    if (gEventQueueCount != 0 && lbl_805FB9F0 != *(u32*)gEventQueueCodes) {
         lbl_805FB954 = 1;
     }
 }
@@ -357,17 +357,17 @@ void fn_801F4DFC(u8* entry) {
 // 0x801F5484
 // Posts the pending stream-complete event, then releases its buffered payload. Returns false
 // only when an active request could not be posted.
-s32 fn_801F5484(void) {
+s32 Net_FinishOutgoingStream(void) {
     s32 result = 1;
-    if (*(s32*)(lbl_804FB5A8 + 0x00) != 0 && *(s32*)(lbl_804FB5A8 + 0x04) != 0) {
+    if (*(s32*)(gNetOutgoingStream + 0x00) != 0 && *(s32*)(gNetOutgoingStream + 0x04) != 0) {
         u8* event = (u8*)EventPost(0x6D, NULL);
         if (event != NULL) {
             *(s32*)(event + 0x04) = 1;
-            u8* buffer = *(u8**)(lbl_804FB5A8 + 0x0C);
+            u8* buffer = *(u8**)(gNetOutgoingStream + 0x0C);
             BufferFree(*(void**)(buffer + 0x08));
             BufferFree(buffer);
-            *(void**)(lbl_804FB5A8 + 0x0C) = NULL;
-            *(s32*)(lbl_804FB5A8 + 0x00) = 0;
+            *(void**)(gNetOutgoingStream + 0x0C) = NULL;
+            *(s32*)(gNetOutgoingStream + 0x00) = 0;
         } else {
             result = 0;
         }
@@ -399,13 +399,13 @@ s32 fn_801F5A90(u8* p) {
 
 // 0x801F5B94
 // Returns the unused portion of the 0x400-byte command buffer.
-u32 MoviePacketBuf_BytesFree(u8* p) {
+u32 NetPacketBuf_BytesFree(u8* p) {
     return 0x400 - *(u32*)(p + 0x10);
 }
 
 // 0x801F5BA0
 // Reserves the remaining command-buffer space and returns its first byte.
-u8* MoviePacketBuf_TakeRest(u8* p) {
+u8* NetPacketBuf_TakeRest(u8* p) {
     u32 used = *(u32*)(p + 0x10);
     *(u32*)(p + 0x10) = 0x400;
     return p + used;
@@ -413,7 +413,7 @@ u8* MoviePacketBuf_TakeRest(u8* p) {
 
 // 0x801F5BB8
 // Appends an encoded command when the resolved command size fits in the 0x400-byte buffer.
-u8* MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d) {
+u8* NetPacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d) {
     u32 size = (u32)EventPacket_SizeForType(id);
     u32 used = *(u32*)(p + 0x10);
     if (used + size > 0x400) return NULL;

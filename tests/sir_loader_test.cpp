@@ -542,7 +542,7 @@ static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* lis
 }
 
 // Effect definitions and object pools, read at the offsets the effect code (GameSession_Start,
-// Trail_Draw, Trail_Update, EffectTable_Spawn, fn_801C5444, ...) and the pool code (NodePool_AllocItem,
+// Trail_Draw, Trail_Update, EffectTable_Spawn, TrailEffectUpdate, ...) and the pool code (NodePool_AllocItem,
 // NodePool_FreeItem, NodePool_Grow) use.
 static void DumpEffects(const GlobalBinaryFile* f) {
     u32 n = *(const u32*)(f->hdr + 0x82C);
@@ -875,7 +875,7 @@ struct ZoneDump {
         }
         Skeleton(*(const u8**)a);
     }
-    // A prop definition's animation table, as Prop_SetState uses it (fn_801AC184, AnimSet_GetSubAnim).
+    // A prop definition's animation table, as Prop_SetState uses it (AnimDefFindByHandle, AnimSet_GetSubAnim).
     std::vector<const u8*> animSets;
     void AnimSet(const u8* s) {
         if (!InAny(s, 0x20) || std::find(animSets.begin(), animSets.end(), s) != animSets.end()) return;
@@ -1811,7 +1811,7 @@ static int DumpTextures(const char* path) {
         u8* d = file + sec.offset;
         SirError e = TextureStreamConvert(d, sec.size);
         if (e != SIR_OK) { fprintf(stderr, "%s section %d: %s\n", path, i, SirErrorText(e)); return 1; }
-        // Read the way fn_8016B5E0, ChunkReader_ReadTexture and TextureRecord_ReadFromStream do.
+        // Read the way CheckWiiFileVersion, ChunkReader_ReadTexture and TextureRecord_ReadFromStream do.
         const char* name = (const char*)(d + TEXTURE_STREAM_RECORD + 4);
         const u8* p = (const u8*)name + strlen(name) + 1;
         const u8* q = d + (((u32)(p - d) + 7) & ~3u);
@@ -2755,7 +2755,7 @@ static void LevelSelfTest(void) {
         CHECK(*(const f32*)(pic + 0x148) == 640.0f && *(const f32*)(pic + 0x14C) == 480.0f && pic[0x150] == 0x3F && pic[0x153] == 0x00);
         CHECK(*(const f32*)(pic + 0x180) == 0.0f && *(const f32*)(pic + 0x188) == 1.0f && *(const f32*)(pic + 0x19C) == 1.0f);
         // The part every widget has: UIElement_RestoreDefaults copies the start values, UIElement_UpdateTransform reads scale and
-        // parent, fn_8019BD18 walks the event lists; +0xAC has no reader and stays as it is.
+        // parent, UIElement_PlayUIAnimByHash walks the event lists; +0xAC has no reader and stays as it is.
         CHECK(*(const u32*)(sh + WIDGET) == 0x11223344 && *(const f32*)(sh + WIDGET + 0x148) > 0.0166f && *(const f32*)(sh + WIDGET + 0x148) < 0.0168f);
         CHECK(*(const f32*)(child + 0x20) == 640.0f && *(const f32*)(child + 0x74) == 640.0f && *(const u32*)(child + 0x54) == 0x20003);
         CHECK(*(const u32*)(child + 0x64) == 0x2002B && *(const u32*)(child + 0xA8) == 0x3FFFF && child[0xAC] == 0x00 && child[0xAF] == 0xFF);
@@ -2763,8 +2763,8 @@ static void LevelSelfTest(void) {
         // The set (ScreenSet_Update, ScreenSet_Draw) and the screen (UIWidgetFindChild, UIScreen_StopLoopingSfx).
         CHECK(*(const s32*)(sh + SET + 4) == 480 && *(const s32*)(sh + SET + 8) == 0x38 && *(const u8**)(sh + SET + 0x10) == sh + DRAW);
         CHECK(*(const s32*)(sh + WIDGET + 0x13C) == 1 && **(const u8***)(sh + WIDGET + 0x140) == sh + CHILD && *(const s32*)(sh + WIDGET + 0x14C) == -1);
-        // The animation, as fn_80198F1C finds it and UIAnimPlayer_CopyFrom / fn_801AA79C / fn_801AAEE4 copy it;
-        // keys as UIAnimKey_GetTime / UIAnimTrack_GetValue / fn_801AA218 read them, the entry as AnimEntryFire does.
+        // The animation, as UIAnim_FindByName finds it and UIAnimPlayer_CopyFrom / UIAnimTrack_CopyFrom / fn_801AAEE4 copy it;
+        // keys as UIAnimKey_GetTime / UIAnimTrack_GetValue / UIKeyFrame_Interpolate read them, the entry as AnimEntryFire does.
         const u8* anim = *(const u8**)(*(const u8**)*(const u8**)(sh + SET + 0x20) + 4);
         CHECK(anim == sh + ANIM && *(const u8**)(anim + 4) == NULL && *(const u8**)(anim + 0xC) == sh + TRACK && *(const u8**)(anim + 0x18) == sh + EVENTS);
         CHECK(*(const u32*)(anim + 0x1C) == 1 && *(const f32*)(anim + 0x20) == 1.0f && *(const f32*)(anim + 0x28) == 0.5f && *(const u32*)(anim + 0x2C) == 0x5E6664D7);

@@ -17,9 +17,9 @@ void fn_801068A8(void);                                          // 0x801068A8
 void fn_801E0318(s32 a3);                                        // 0x801E0318
 void fn_801E0320(s32 a3);                                        // 0x801E0320
 void fn_801E0328(s32 a3);                                        // 0x801E0328
-void fn_80106884(void);                                          // 0x80106884: the game's signatures
+void Thunk_RegisterGameScriptSigs(void);                                          // 0x80106884: the game's signatures
 u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag);                                          // 0x8010F7F8 (only its address is used here)
-BOOL fn_8010CD18(s32 a3, s32 a4, u8* a5, u8* a6);                // 0x8010CD18
+BOOL Thunk_ScriptDispatch(s32 a3, s32 a4, u8* a5, u8* a6);                // 0x8010CD18
 void fn_8010F784(s32 a3);                                        // 0x8010F784
 
 // Conversation script functions (addresses only).
@@ -48,7 +48,7 @@ void RegisterCharacterStateCallbacks(void);
 
 // 0x800505F0
 // Registers the conversation script functions. The second argument is the signature id.
-extern "C" void fn_800505F0(void) {
+extern "C" void RegisterConversationScriptFuncs(void) {
     const char* names = lbl_803592F8;
     RegisterScriptFunc(names + 0x00, 0x65, (void*)&SetNameID);
     RegisterScriptFunc(names + 0x0C, 0x65, (void*)&SetNpcLineID);
@@ -68,7 +68,7 @@ extern "C" void fn_800505F0(void) {
 extern "C" void fn_800E75B0(void) {
     RegisterGameScriptFuncs();
     RegisterCIWaypointPathScripts();
-    fn_800505F0();
+    RegisterConversationScriptFuncs();
 }
 
 // 0x801DC59C
@@ -103,9 +103,9 @@ extern "C" void ScriptFuncTable_Clear(void) {
 extern "C" void fn_8010F794(void) {
     fn_801068A8();
     fn_801E0318((s32)(uintptr_t)&Script_DispatchChecked);   // lint:ok
-    fn_801E0320((s32)(uintptr_t)&fn_8010CD18);   // lint:ok
+    fn_801E0320((s32)(uintptr_t)&Thunk_ScriptDispatch);   // lint:ok
     fn_801E0328((s32)(uintptr_t)&fn_8010F784);   // lint:ok
-    ScriptSigsInit(&fn_80106884);
+    ScriptSigsInit(&Thunk_RegisterGameScriptSigs);
     ScriptFuncTable_Clear();
     RegisterHooks();
     fn_800E75B0();

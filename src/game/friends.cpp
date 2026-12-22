@@ -101,7 +101,7 @@ extern s32  gFriendListScrollOffset;           // 0x805FB360 (list scroll offset
 
 extern s32  lbl_805FB364;           // 0x805FB364
 
-extern s32  lbl_805FB378;           // 0x805FB378
+extern s32  gMatchupRequestPending;           // 0x805FB378
 
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
@@ -325,7 +325,7 @@ void FriendListInit(void) {
     if (AlertGetLastError() != 0xF5F0817Au) {
         lbl_805FAE8C = 0;
         lbl_805FB364 = 1;
-        lbl_805FB378 = 0;
+        gMatchupRequestPending = 0;
         gFriendListIndex = 0;
         gFriendListScrollOffset = 0;
         gFriendListScrollActive = 0;

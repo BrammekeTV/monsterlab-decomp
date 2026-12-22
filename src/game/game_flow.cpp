@@ -75,7 +75,7 @@ static u32   sMusicHash;                     ORIG(0x805FAED8)
 static u8    sMusicLoop;                     ORIG(0x805FAEDC)
 static char  sMusicName[0x80];               ORIG(0x803C4918)
 extern u8    gGame[];                        // 0x803B53A0
-extern u8    lbl_805FB0E1;
+extern u8    gNisFsmActive;
 extern u8    gWorldState[];                  // 0x803E6D00
 extern "C++" s32   gZoneResourceSize;              // 0x805FB94C
 
@@ -404,7 +404,7 @@ void AudioUpdateListener(void) {
     u8* world = gGame + 0xD5F0;
     PlayerObj* player = *(PlayerObj**)(gGame + 0xD614);
     if (world != NULL && player != NULL && player->xform != NULL &&
-        WorldGetPhase(world) == 2 && !lbl_805FB0E1) {
+        WorldGetPhase(world) == 2 && !gNisFsmActive) {
         Transform* xf = player->xform;
         pos = xf->pos;
         QuatGetAxisXY(&xf->rot, &fwd);

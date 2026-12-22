@@ -5,13 +5,13 @@ extern "C++" u8* gSgMem;      // 0x805FB608: object; slot +4 is a function point
 
 extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC: voice SFX handle
 
-extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
+extern "C++" u8* gFieldRepair;      // 0x805FAFD8: global digging/dirt-pile object pointer
 
 extern "C" {
 
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 
-void   fn_80169854(void* a, void* b); // 0x80169854
+void   SgOwner_ReleaseAnimData(void* a, void* b); // 0x80169854
 
 void*  MemAllocCounted(s32 n);           // 0x801D40E0
 u8*    AudioListeners_Reset(u8* v);         // 0x80209814
@@ -21,18 +21,18 @@ s32    SoundVoice_IsActive(s32 id);          // 0x8020A9A8
 extern "C" {
 
 // 0x8016A2B8
-void fn_8016A2B8(u8* p) {
+void SgAnimData_Destroy(u8* p) {
     u8* c = *(u8**)(p + 0xC);
     u8* t = (c != NULL) ? c - 0x1C : NULL;
     if (t != NULL) {
-        fn_80169854(t, p);
+        SgOwner_ReleaseAnimData(t, p);
     }
     *(void**)p = NULL;
     (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x8017493C
-void fn_8017493C(u8* p) {
+void SgAnimPlayer_Destroy(u8* p) {
     u8* a = *(u8**)(p + 0x18);
     if (a != NULL) {
         (*(void (**)(void*, void*))(gSgMem + 0x4))(a, gSgMem);
@@ -48,7 +48,7 @@ void fn_8017493C(u8* p) {
         s32 n = *(s32*)(sub + 0x10) - 1;
         *(s32*)(sub + 0x10) = n;
         if (n == 0) {
-            fn_8016A2B8(sub);
+            SgAnimData_Destroy(sub);
         }
         *(void**)(r30 + 0x14) = NULL;
     }
@@ -62,7 +62,7 @@ void fn_8017493C(u8* p) {
 
 // 0x8002DD14
 void PlayHealthRecoverySound(void) {
-    if (lbl_805FAFD8 == NULL) {
+    if (gFieldRepair == NULL) {
         return;
     }
     if (gVoiceSfxHandle == NULL) {
@@ -72,7 +72,7 @@ void PlayHealthRecoverySound(void) {
         }
         gVoiceSfxHandle = v;
     }
-    if (SoundVoice_IsActive(*(s32*)(lbl_805FAFD8 + 0x94)) != 0) {
+    if (SoundVoice_IsActive(*(s32*)(gFieldRepair + 0x94)) != 0) {
         return;
     }
     if (gVoiceSfxHandle == NULL) {
@@ -83,7 +83,7 @@ void PlayHealthRecoverySound(void) {
         gVoiceSfxHandle = v;
     }
     s32 handle = PlaySound(0xC374641Eu, 0, 0, 0, 0, 0);
-    *(s32*)(lbl_805FAFD8 + 0x94) = handle;
+    *(s32*)(gFieldRepair + 0x94) = handle;
 }
 
 }  // extern "C"

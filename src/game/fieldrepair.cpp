@@ -36,11 +36,11 @@ extern f32 lbl_80347528[];           // float tables
 
 extern f32 lbl_80347538[];
 
-extern u8 lbl_80357748[];
+extern u8 gFieldRepairHealthPoints[];
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
-extern u8* lbl_805FAFD8;
+extern u8* gFieldRepair;
 
 void  operator_delete(void* p);                                 // 0x801D426C
 
@@ -279,12 +279,12 @@ u8* FieldRepair_Init(u8* p) {
     SpikeRecognizer_Construct(p + 0x31C, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x3D4) = 0;
     *(f32*)(p + 0x3D0) = 1.0f;
-    lbl_805FAFD8 = p;
+    gFieldRepair = p;
     u8* found = NULL;
     *(s32*)(p + 0x94) = -1;
     *(s32*)(p + 0x98) = -1;
     *(s32*)(p + 0x90) = 0;
-    lbl_805FAFA0 = 0x49D29DC3;
+    gChallengeMusicHash = 0x49D29DC3;
     *(f32*)(p + 0xBC) = 15.0f;
     *(f32*)(p + 0xB8) = 3.0f;
     *(f32*)(p + 0xC0) = 1.5f;
@@ -320,24 +320,24 @@ u8* FieldRepair_Init(u8* p) {
     *(s32*)(p + 0xC) = 0x3E0;
     *(u32*)(p + 0x30) = 0x2EDE86EEu;
     *(u32*)(p + 0x34) = 0xB7D7D754u;
-    ((f32*)lbl_80357748)[0] = 0.1f;
-    ((f32*)lbl_80357748)[1] = 0.5f;
-    ((f32*)lbl_80357748)[2] = 0.3f;
-    ((f32*)lbl_80357748)[3] = 1.0f;
-    ((f32*)lbl_80357748)[4] = 0.9f;
+    ((f32*)gFieldRepairHealthPoints)[0] = 0.1f;
+    ((f32*)gFieldRepairHealthPoints)[1] = 0.5f;
+    ((f32*)gFieldRepairHealthPoints)[2] = 0.3f;
+    ((f32*)gFieldRepairHealthPoints)[3] = 1.0f;
+    ((f32*)gFieldRepairHealthPoints)[4] = 0.9f;
     return p;
 }
 
 // 0x8002CB58
 // Deleting destructor: stores lbl_80357880 at +0x4, tears down the sub-objects at +0x21C and +0x31C,
-// clears +0x9C and lbl_805FAFD8, runs Challenge_Delete on the object, frees if del > 0. Returns p.
+// clears +0x9C and gFieldRepair, runs Challenge_Delete on the object, frees if del > 0. Returns p.
 u8* FieldRepair_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(u8**)(p + 0x4) = lbl_80357880;
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x21C);
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x31C);
         *(s32*)(p + 0x9C) = 0;
-        lbl_805FAFD8 = NULL;
+        gFieldRepair = NULL;
         SpikeRecognizer_Delete(p + 0x31C, -1);
         CyclicRotationRecognizer_Delete(p + 0x21C, -1);
         Challenge_Delete(p, 0);
@@ -444,13 +444,13 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
         u8* el = *(u8**)(s2 + 0x114);
         (*(VFnInt*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
     }
-    ((f32*)lbl_80357748)[idx] = *(f32*)(arg0 + *(s32*)(arg0 + 0xA8) * 0x28 + 0x108);
+    ((f32*)gFieldRepairHealthPoints)[idx] = *(f32*)(arg0 + *(s32*)(arg0 + 0xA8) * 0x28 + 0x108);
     FieldRepair_UpdateIndicators(arg0, dt);
     f32 timer = *(f32*)(arg0 + 0xEC) - dt;
     *(f32*)(arg0 + 0xEC) = timer;
     if (!(timer > lbl_805FCBB0)) *(f32*)(arg0 + 0xEC) = lbl_805FCBE4;
     (*(VFnSelf*)(*(u8**)(arg0 + 4) + 0x6C))(arg0);
-    if ((f32)fabs(*(f32*)(lbl_805FAFD8 + 0xAC)) > lbl_805FCBB0) {
+    if ((f32)fabs(*(f32*)(gFieldRepair + 0xAC)) > lbl_805FCBB0) {
         EnsureVoiceSfxHandle();
         if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) == 0) {
             EnsureVoiceSfxHandle();
@@ -466,12 +466,12 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
 // 0x8002D508
 void FieldRepairSetHealthPoints(s32 arg0, f32 farg0, u32 arg1) {
     lbl_805F83E0[arg0] = (u8)arg1;
-    ((f32*)lbl_80357748)[arg0] = farg0;
+    ((f32*)gFieldRepairHealthPoints)[arg0] = farg0;
 }
 
 // 0x8002D524
 f32 FieldRepairGetHealthPoints(s32 arg0) {
-    return ((f32*)lbl_80357748)[arg0];
+    return ((f32*)gFieldRepairHealthPoints)[arg0];
 }
 
 // 0x8002D6E4
@@ -556,7 +556,7 @@ void FieldRepair_SpinWheel(u8* arg0, f32 dt) {
 // 0x8002DA94
 // Per-frame update of the 3 front and 5 back indicator objects; fades the timer f1 by farg0.
 void FieldRepair_UpdateIndicators(u8* arg0, f32 farg0) {
-    f32 v = *(f32*)(lbl_805FAFD8 + 0xAC);
+    f32 v = *(f32*)(gFieldRepair + 0xAC);
     if ((v < 0.0f ? -v : v) > lbl_805FCBB0) {
         for (s32 i = 0; i < 3; i++) {
             u8* obj = *(u8**)(arg0 + 0x1C0 + i * 4);
@@ -667,28 +667,28 @@ void FieldRepair_Start(u8* obj) {
 
     e6 = (u8*)ScreenSetFindElement(set, 0xF92AEDD9u);
     e5 = (u8*)ScreenSetFindElement(set, 0xF190AAEFu);
-    FieldRepairSlot_Start(obj + 0xF8, lbl_805F83E0[0], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x0));
+    FieldRepairSlot_Start(obj + 0xF8, lbl_805F83E0[0], e5, (s32)(intptr_t)e6, *(f32*)(gFieldRepairHealthPoints + 0x0));
 
     e6 = (u8*)ScreenSetFindElement(set, 0x24106BEEu);
     e5 = (u8*)ScreenSetFindElement(set, 0xD56BDF97u);
-    FieldRepairSlot_Start(obj + 0x198, lbl_805F83E0[4], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x10));
+    FieldRepairSlot_Start(obj + 0x198, lbl_805F83E0[4], e5, (s32)(intptr_t)e6, *(f32*)(gFieldRepairHealthPoints + 0x10));
 
     e6 = (u8*)ScreenSetFindElement(set, 0xCF9F95F2u);
     e5 = (u8*)ScreenSetFindElement(set, 0x5B354D6Cu);
-    FieldRepairSlot_Start(obj + 0x148, lbl_805F83E0[2], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x8));
+    FieldRepairSlot_Start(obj + 0x148, lbl_805F83E0[2], e5, (s32)(intptr_t)e6, *(f32*)(gFieldRepairHealthPoints + 0x8));
 
     e6 = (u8*)ScreenSetFindElement(set, 0xCA398B22u);
     e5 = (u8*)ScreenSetFindElement(set, 0x6BD28D6Cu);
-    FieldRepairSlot_Start(obj + 0x170, lbl_805F83E0[3], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0xC));
+    FieldRepairSlot_Start(obj + 0x170, lbl_805F83E0[3], e5, (s32)(intptr_t)e6, *(f32*)(gFieldRepairHealthPoints + 0xC));
 
     e6 = (u8*)ScreenSetFindElement(set, 0xD9C5BBCCu);
     e5 = (u8*)ScreenSetFindElement(set, 0xAB7B1FF9u);
-    FieldRepairSlot_Start(obj + 0x120, lbl_805F83E0[1], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x4));
+    FieldRepairSlot_Start(obj + 0x120, lbl_805F83E0[1], e5, (s32)(intptr_t)e6, *(f32*)(gFieldRepairHealthPoints + 0x4));
 
     *(void**)(obj + 0xF4) = ScreenSetFindElement(set, 0xA33E6DBFu);
 
     for (i = 0; i < 5; i++) {
-        SysSprintf(buf, (const char*)(lbl_80357748 + 0x14), i);
+        SysSprintf(buf, (const char*)(gFieldRepairHealthPoints + 0x14), i);
         el = (u8*)ScreenSetFindElement(set, StringHash(buf));
         *(void**)(obj + 0x1CC + i * 4) = el;
         *(f32*)(obj + 0x1E0 + i * 12) = *(f32*)(el + 0x68);
@@ -698,7 +698,7 @@ void FieldRepair_Start(u8* obj) {
     }
 
     for (i = 0; i < 3; i++) {
-        SysSprintf(buf, (const char*)(lbl_80357748 + 0x38), i);
+        SysSprintf(buf, (const char*)(gFieldRepairHealthPoints + 0x38), i);
         el = (u8*)ScreenSetFindElement(set, StringHash(buf));
         *(void**)(obj + 0x1C0 + i * 4) = el;
     }

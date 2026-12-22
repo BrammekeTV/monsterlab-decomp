@@ -51,7 +51,7 @@ extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80358050[];
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
 extern u8* lbl_805FB008;
 
@@ -191,7 +191,7 @@ u8* ChestSmash_Construct(u8* p) {
         (*(void (**)(void*, s32))(*(u8**)(o + 4) + 8))(o, 1);
     }
     lbl_805FB008 = p;
-    lbl_805FAFA0 = 0xDA5AD4E1;
+    gChallengeMusicHash = 0xDA5AD4E1;
     // The asm normalises the constant vector (0,-1,0); the result is the unit vector itself.
     f32 dir[3] = {0.0f, -1.0f, 0.0f};
     PtrListAddUnique(MotionRecognizers_GetList(), p + 0xA4);

@@ -49,9 +49,9 @@ void OSLockMutex(u8* p);
 
 void OSUnlockMutex(u8* p);
 
-s32 fn_801F525C(void);
+s32 Net_HasCurrentPacket(void);
 
-void Movie_PumpPackets(void);
+void Net_PumpPackets(void);
 
 s32 NetMatchTimer_IsRunning(void);
 
@@ -71,7 +71,7 @@ extern u32 gAlertPlayerWord;
 
 extern s32 gFriendListSortMode;
 
-extern s32 lbl_805FB378;
+extern s32 gMatchupRequestPending;
 
 extern s32 lbl_805FB97C;
 
@@ -85,11 +85,11 @@ extern const char gStrClient[];   // "Client"
 
 extern const char gStrServer[];   // "Server"
 
-extern void* lbl_805FB964;
+extern void* gNetDriver;
 
-extern s32 lbl_805FB970;
+extern s32 gNetActive;
 
-extern s32 lbl_805FB974;
+extern s32 gNetEnabled;
 }
 
 typedef s32 (*MovieFn0)(void*);
@@ -310,7 +310,7 @@ extern u8 gConnectionLock[];                // 0x80556AB0
 
 extern s32 gConnectionNesting;                 // 0x805FBB48
 
-extern s32 lbl_805FBB6C;                 // 0x805FBB6C
+extern s32 gWiiDriverThreadKeepRunning;                 // 0x805FBB6C
 
 void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (callback)
 
@@ -326,7 +326,7 @@ extern s32 lbl_805FB380;                // 0x805FB380
 
 extern s32 lbl_805FB384;                // 0x805FB384
 
-extern s32 lbl_805FBB64;                // 0x805FBB64
+extern s32 gWiiDriverThreadStarting;                // 0x805FBB64
 
 void   fn_802E65C0(u8* rec);
 
@@ -342,7 +342,7 @@ s32 ZoneSlot_Release(u8* world, s32 slot);                        // 0x80138380
 
 extern u8  gCollectedTriangles[];   // 0x803EA0D0 (array of 0x48-byte collision shapes)
 
-extern s32 lbl_805FB330;     // 0x805FB330 (number of recorded shapes)
+extern s32 gCollectedTriangleCount;     // 0x805FB330 (number of recorded shapes)
 
 extern f32 lbl_805FEF68;     // 0x805FEF68 (1.0f)
 
@@ -382,7 +382,7 @@ void*  LimbCreateSlot(u8* id, u8* part);
 
 s32    UIEntity_SwapEntity(void* obj, void* data);
 
-s32    fn_801F38F0(void);                                           // 0x801F38F0
+s32    Net_IsShutdownPending(void);                                           // 0x801F38F0
 
 s32    NetMatchTimer_Tick(f32 dt);
 
@@ -390,25 +390,25 @@ void   Opponent_InitPartSlots(u8* dst, u8* src);
 
 extern u8   gCombatPartZoneLoaded[];
 
-extern u8   lbl_803F20C4[];
+extern u8   gMatchupRemoteMonster[];
 
 extern u8   gMatchupMonsterPreset[];
 
-extern s32  lbl_805FB034;
+extern s32  gCombatPartZonesRequested;
 
-extern s32  lbl_805FB038;
+extern s32  gCombatPartZonesExpected;
 
 extern u8   sMatchupRemoteReady;
 
 extern u8*  sMatchupRemotePreview;
 
-extern u8*  lbl_805FB3CC;
+extern u8*  gMatchupRemoteCharacter;
 
 extern void* lbl_805FB3D0;
 
 extern s32  lbl_805FB3D4;
 
-extern u8   lbl_805FB3DC;
+extern u8   gMatchupRemotePartsReceived;
 
 extern u8   lbl_805FB3DD;
 
@@ -549,8 +549,8 @@ static f32 WrapEuler(f32 v) {
 
 // True when the movie/session object exists, is active and reports vtable slot 0x34 as set.
 static BOOL SessionObjectReady(void) {
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL) {
-        if ((*(MovieFn0*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) return TRUE;
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL) {
+        if ((*(MovieFn0*)(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0) return TRUE;
     }
     return FALSE;
 }
@@ -572,8 +572,8 @@ static inline BOOL MatchupCancelPressed(void) {
 
 // True when the session is ready: movie player flags set and its virtual ready check (+0x34) passes.
 static inline bool MoviePlayerReady() {
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
+    if (gNetActive != 0 && gNetEnabled != 0 && gNetDriver != NULL &&
+        (*(s32 (**)(void*))(*(u8**)gNetDriver + 0x34))(gNetDriver) != 0)
         return true;
     return false;
 }
@@ -729,7 +729,7 @@ s32 ReleaseZoneSlot(u8* world, s32 slot) {
 // Records a collision shape (4 corner points, a flag word from the owner, and a mask test) in the
 // global 0x48-byte shape array. Returns 0 if the array (0x180 entries) is full, else 1.
 s32 CollectedTriangles_Add(u8* arg0, u8* arg1) {
-    s32 count = lbl_805FB330;
+    s32 count = gCollectedTriangleCount;
     if (count > 0x17F) {
         return 0;
     }
@@ -739,7 +739,7 @@ s32 CollectedTriangles_Add(u8* arg0, u8* arg1) {
         *(s32*)(*(u8**)(*(u8**)(a + 0x4C) + 0x1C) + 0xC) > 0) {
         u32 flags = **(u32**)(arg0 + 0x14);
         *(u32*)(arg1 + 0x48) = flags;
-        entry = gCollectedTriangles + lbl_805FB330 * 0x48;
+        entry = gCollectedTriangles + gCollectedTriangleCount * 0x48;
         *(u32*)(entry + 0x44) = flags;
     } else {
         entry = gCollectedTriangles + count * 0x48;
@@ -756,7 +756,7 @@ s32 CollectedTriangles_Add(u8* arg0, u8* arg1) {
     u8* p = *(u8**)(arg0 + 0x18);
     entry = gCollectedTriangles + count * 0x48;
     f32 one = lbl_805FEF68;
-    s32 idx = lbl_805FB330;
+    s32 idx = gCollectedTriangleCount;
     *(f32*)(entry + 0x24) = *(f32*)(p + 0x0);
     *(f32*)(entry + 0x28) = *(f32*)(p + 0x4);
     *(f32*)(entry + 0x2C) = *(f32*)(p + 0x8);
@@ -777,7 +777,7 @@ s32 CollectedTriangles_Add(u8* arg0, u8* arg1) {
     *(f32*)(e2 + 0x0) = *(f32*)(p + 0x0);
     *(f32*)(e2 + 0x4) = *(f32*)(p + 0x4);
     *(f32*)(e2 + 0x8) = *(f32*)(p + 0x8);
-    lbl_805FB330 = idx + 1;
+    gCollectedTriangleCount = idx + 1;
     *(f32*)(arg1 + 0x18) = one;
     return 1;
 }
@@ -812,13 +812,13 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 2:
         gFriendSlotFlags[slot] = 8;
         SysSprintf(text, gStrPlaying);
-        if (SessionObjectReady() && gAlertPlayerWord != 0x40 && lbl_805FB378 != 0) {
+        if (SessionObjectReady() && gAlertPlayerWord != 0x40 && gMatchupRequestPending != 0) {
             BOOL inCall = SessionObjectReady() && lbl_805FB97C != 0;
             if (inCall) {
                 SetResponse(0x099E8EEDu);
                 HideAlertBox();
             }
-            if (fn_801F525C() == 0) Movie_PumpPackets();
+            if (Net_HasCurrentPacket() == 0) Net_PumpPackets();
             u8* ev = (u8*)EventPost(0x36, NULL);
             if (ev != NULL) {
                 u64 own = DWC_CreateFriendKey(gNetPlayerData);
@@ -833,7 +833,7 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 4:
         SysSprintf(text, (const char*)(lbl_80375C48 + 0x0));
         gFriendSlotFlags[slot] = 4;
-        if (!SessionObjectReady() && lbl_805FB378 == 0 && NetMatchTimer_IsRunning() == 0) {
+        if (!SessionObjectReady() && gMatchupRequestPending == 0 && NetMatchTimer_IsRunning() == 0) {
             MatchupStartArg arg;
             arg.state = 0;
             arg.code = 0;
@@ -879,8 +879,8 @@ void NetPlayerRecord_Clear(s32 arg0) {
     *(s32*)(rec + 0x35C) = 0;
     *(s32*)(rec + 0x358) = 0;
     fn_802E65C0(gNetPlayerData + arg0 * 0xC + 0x40);
-    if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
-        *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
+    if (gNetDriver != NULL && *(u8*)((u8*)gNetDriver + 0xB1) != 0) {
+        *(u8*)((u8*)gNetDriver + 0xB1) = 1;
     }
     FriendListSort((BOOL)gFriendListSortMode);
     OSUnlockMutex(gNetLock);
@@ -895,7 +895,7 @@ void LoginPoller(void) {
     if (lbl_805FB380 != 0) {
         NetError_PollAndAlert();
         ready = 1;
-    } else if (lbl_805FB384 != 0 || lbl_805FBB64 == 0) {
+    } else if (lbl_805FB384 != 0 || gWiiDriverThreadStarting == 0) {
         ready = 1;
     }
     if (ready == 0 || lbl_805FB37C != 0) return;
@@ -929,10 +929,10 @@ void MultiplayerCleanup(void) {
     DebugRecord_SetAllocHook(NULL);
     fn_80220A1C(0);
     MatchupCleanup();
-    if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB0) == 0) {
+    if (gNetDriver != NULL && *(u8*)((u8*)gNetDriver + 0xB0) == 0) {
         DWC_ClearError();
     }
-    lbl_805FBB6C = 0;
+    gWiiDriverThreadKeepRunning = 0;
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting -= 1;
     OSUnlockMutex(gNetLock);
@@ -964,35 +964,35 @@ extern "C" {
 void CreaturePreview_Leave(void) {
     if (lbl_805FB3DD != 0 && Creatures_GetCreatureLoaded() != 0) {
         s32* flags = (s32*)gCombatPartZoneLoaded;
-        s32 n = lbl_805FB034;
+        s32 n = gCombatPartZonesRequested;
         if (n > 0) {
             for (s32 i = 0; i < n; i++) {
                 if (flags[i] == 0) return;
             }
         }
         for (s32 i = 0; i < 5; i++) {
-            CharacterResolveLimbHandle(lbl_805FB3CC, i);
-            u8* part = *(u8**)(lbl_805FB3CC + 0xC6C + i * 4);
+            CharacterResolveLimbHandle(gMatchupRemoteCharacter, i);
+            u8* part = *(u8**)(gMatchupRemoteCharacter + 0xC6C + i * 4);
             if (part != NULL) {
-                void* p2 = LimbCreateSlot((u8*)part, (u8*)(*(void**)(lbl_803F20C4 + 4 + i * 4)));
+                void* p2 = LimbCreateSlot((u8*)part, (u8*)(*(void**)(gMatchupRemoteMonster + 4 + i * 4)));
                 if (p2 != NULL) {
-                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
-                    CharacterSetLimb(lbl_805FB3CC, i, (u8*)p2);
-                    u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
+                    CharacterSetLimb(gMatchupRemoteCharacter, i, NULL);
+                    CharacterSetLimb(gMatchupRemoteCharacter, i, (u8*)p2);
+                    u8* obj = *(u8**)(gMatchupRemoteCharacter + 0xC50 + i * 4);
                     if (obj != NULL) {
                         Entity_CompositeCharacterPart_SetActive(obj, 0, 0);
-                        u8* obj2 = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
+                        u8* obj2 = *(u8**)(gMatchupRemoteCharacter + 0xC50 + i * 4);
                         *(u32*)(obj2 + 0x15C) |= 0x400000;
                     }
                 }
-                *(void**)(lbl_805FB3CC + 0xC6C + i * 4) = NULL;
+                *(void**)(gMatchupRemoteCharacter + 0xC6C + i * 4) = NULL;
             }
         }
-        for (s32 i = 0; i < lbl_805FB034; i++) flags[i] = 0;
-        lbl_805FB034 = 0;
-        lbl_805FB038 = 0;
+        for (s32 i = 0; i < gCombatPartZonesRequested; i++) flags[i] = 0;
+        gCombatPartZonesRequested = 0;
+        gCombatPartZonesExpected = 0;
         if (sMatchupRemotePreview != NULL) {
-            UIEntity_SwapEntity(sMatchupRemotePreview, lbl_805FB3CC);
+            UIEntity_SwapEntity(sMatchupRemotePreview, gMatchupRemoteCharacter);
             (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x2C))(sMatchupRemotePreview, 0x18);
             sMatchupRemoteDelay = 5;
         }
@@ -1009,7 +1009,7 @@ void CreaturePreview_Leave(void) {
 // Enters the creature preview: disables the four hit-test groups, finds the preview element and
 // character, clears old parts, and loads the preview creature setup.
 void CreaturePreview_Enter(void) {
-    if (lbl_805FB3DC == 1 && lbl_805FB3DD == 0) {
+    if (gMatchupRemotePartsReceived == 1 && lbl_805FB3DD == 0) {
         UIGroup_DisableHitTest(0x4DD41D3Du);
         UIGroup_DisableHitTest(0x4D2C3770u);
         UIGroup_DisableHitTest(0x7CC42DEDu);
@@ -1022,22 +1022,22 @@ void CreaturePreview_Enter(void) {
                 UIEntity_SwapEntity(sMatchupRemotePreview, NULL);
                 (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x30))(sMatchupRemotePreview, 0x1A);
             }
-            if (lbl_805FB3CC != NULL) {
+            if (gMatchupRemoteCharacter != NULL) {
                 for (s32 i = 0; i < 5; i++) {
-                    u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
-                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
+                    u8* obj = *(u8**)(gMatchupRemoteCharacter + 0xC50 + i * 4);
+                    CharacterSetLimb(gMatchupRemoteCharacter, i, NULL);
                     LimbRelease(obj);
                 }
             }
-            lbl_805FB3CC = (u8*)CharacterFind(0x3E5D2A8E);
-            if (lbl_805FB3CC != NULL) {
-                Opponent_InitPartSlots(lbl_803F20C4, gMatchupMonsterPreset);
-                *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
-                CharacterSetMonster(lbl_805FB3CC, lbl_803F20C4);
-                lbl_805FB3D0 = CharacterBuildFighter(lbl_805FB3CC, 1, 1);
+            gMatchupRemoteCharacter = (u8*)CharacterFind(0x3E5D2A8E);
+            if (gMatchupRemoteCharacter != NULL) {
+                Opponent_InitPartSlots(gMatchupRemoteMonster, gMatchupMonsterPreset);
+                *(s32*)(gMatchupRemoteMonster + 0x44) = 0x39;
+                CharacterSetMonster(gMatchupRemoteCharacter, gMatchupRemoteMonster);
+                lbl_805FB3D0 = CharacterBuildFighter(gMatchupRemoteCharacter, 1, 1);
             }
         }
-        lbl_805FB3DC = 0;
+        gMatchupRemotePartsReceived = 0;
         lbl_805FB3EC = 0;
         lbl_805FB3DD = 1;
     }
@@ -1450,9 +1450,9 @@ extern "C" {
 void OptionsScreen_Update(void) {
     if (lbl_805FB42C == 0) return;
 
-    if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
+    if (gNetDriver != NULL && *(u8*)((u8*)gNetDriver + 0xB1) != 0) {
         SaveManager_SaveOptions();
-        *(u8*)((u8*)lbl_805FB964 + 0xB1) = 0;
+        *(u8*)((u8*)gNetDriver + 0xB1) = 0;
     }
     void* set = *(void**)((u8*)gScreenSets + 0x88);
     if (set != NULL && *(u32*)set == kHashMultiplayerScreen) {
@@ -1580,14 +1580,14 @@ extern "C" {
 // Online-session poll: ticks the connection through the object's virtual status call (vtable
 // +0x58) and, on an error state, shows the alert box that matches the error code.
 void NetError_PollAndAlert(void) {
-    if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
+    if (gNetDriver != NULL && fn_80142358() != 0 && Net_IsShutdownPending() == 0) {
         if (StatusFlags_Test(2) != 0) return;
         if (NetMatchTimer_Tick(gFrameTime) == 0) {
             NetMatchTimer_Stop();
             MatchupCleanup();
         }
         typedef u8 (*StatusFn)(void* self, s32* mode, s32* code);
-        lbl_805FB444 = (*(StatusFn*)(*(u8**)lbl_805FB964 + 0x58))(lbl_805FB964, &lbl_805FB440, &lbl_805FB448);
+        lbl_805FB444 = (*(StatusFn*)(*(u8**)gNetDriver + 0x58))(gNetDriver, &lbl_805FB440, &lbl_805FB448);
         if (lbl_805FB444 != 0 && lbl_805FB440 < 7 && lbl_805FB440 >= 3) {
             MultiplayerCleanup();
         }
@@ -2369,7 +2369,7 @@ s32    fn_8033ADCC(s32* out);                                       // 0x8033ADC
 
 extern u8   lbl_803F1068[];
 
-extern s32  lbl_805FB23C;
+extern s32  gMultiplayerLevel;
 }
 
 extern s32 lbl_805FB420;
@@ -2395,7 +2395,7 @@ extern "C" {
 void NetSession_Start(s32 arg0, s32 arg1) {
     OSLockMutex(gNetLock);
     s32 off = 0;
-    lbl_805FB23C = 0;
+    gMultiplayerLevel = 0;
     if (arg0 == 0 && arg1 == 0) {
         s32 i = 0;
         while (i < DWC_GetNumConnectionHost()) {
@@ -2417,11 +2417,11 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         if (start) {
             NetDriver_SetServerMode(1);
             srand((u32)fn_8033ADCC(NULL));
-            if (fn_801F525C() == 0) Movie_PumpPackets();
+            if (Net_HasCurrentPacket() == 0) Net_PumpPackets();
             u8* ev = (u8*)EventPost(0x3D, NULL);
             if (ev != NULL) {
-                lbl_805FB23C = rand() % 6;
-                *(s32*)(ev + 0x4) = lbl_805FB23C;
+                gMultiplayerLevel = rand() % 6;
+                *(s32*)(ev + 0x4) = gMultiplayerLevel;
             }
             NetBattle_SetIsGuest(0);
         } else {
@@ -2446,7 +2446,7 @@ void SendMatchupRequest(void) {
     res = fn_802E9AB0(&gAlertPlayer, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
     if (res != 0) {
         slot = gNetPlayerData + (gAlertPlayer << 5);
-        lbl_805FB378 = 1;
+        gMatchupRequestPending = 1;
         args[1] = *(s32*)(slot + 0x354);
         (*(s32*)&gAlertPlayerWord) = (s32)gAlertPlayer;
         args[0] = *(s32*)(slot + 0x350);
@@ -2459,7 +2459,7 @@ void SendMatchupRequest(void) {
 
 // 0x8013BE74
 BOOL GetMultiplayerLevel(void) {
-    return lbl_805FB23C;
+    return gMultiplayerLevel;
 }
 
 // 0x8013E2D4
@@ -2545,8 +2545,8 @@ BOOL GotResponse(void) {
 
 // 0x8014205C
 BOOL IsNetThreadRunning(void) {
-    if ((*(u8**)&lbl_805FB964) == 0) return 1;
-    return *(u8*)((*(u8**)&lbl_805FB964) + 0xB0) == 0;
+    if ((*(u8**)&gNetDriver) == 0) return 1;
+    return *(u8*)((*(u8**)&gNetDriver) + 0xB0) == 0;
 }
 
 // 0x80142490
@@ -2709,7 +2709,7 @@ void   DWC_SetBuddyFriendCallback(void* cb, s32 a);
 
 void   MotionRecognizers_Update(void);                               // 0x801B327C
 
-extern void* lbl_805FB6A0;
+extern void* gMotionRecognizers;
 
 u32    PadGetHeld(s32 chan);                                          // 0x801B9B98
 
@@ -2753,7 +2753,7 @@ s32    PadChannelState_Get(s32 chan);                                      // 0x
 extern u32  gPadWords[];         // 0x80413410 (3 x 4 pad words: held, pressed, released)
 }
 
-extern s32 lbl_805FB9EC;
+extern s32 gNetShutdownPending;
 
 extern u8 lbl_805FBBD9[];
 
@@ -2765,7 +2765,7 @@ extern "C" void UIGroup_DisableHitTest(u32);
 
 extern "C" void UIGroup_EnableHitTest(u32);
 
-extern "C" void Movie_Shutdown(void);
+extern "C" void Net_Shutdown(void);
 
 extern u8 gFlag805FB948;
 
@@ -2827,7 +2827,7 @@ extern "C" void fn_8004947C(void) { ScriptCtx_RequestPause(gScriptCtx, 16, 0x20C
 // 0x8010A374
 extern "C" void fn_8010A374(void) {
     gFlag805FB948 = 0;
-    Movie_Shutdown();
+    Net_Shutdown();
 }
 
 extern "C" {
@@ -2961,8 +2961,8 @@ void fn_8013A6F4(s32 arg0, s32 arg1) {
     OSLockMutex(gNetLock);
     if (arg0 == 0) {
         DWC_SetBuddyFriendCallback((void*)fn_8013A03C, 0);
-        if (arg1 != 0 && lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
-            *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
+        if (arg1 != 0 && gNetDriver != NULL && *(u8*)((u8*)gNetDriver + 0xB1) != 0) {
+            *(u8*)((u8*)gNetDriver + 0xB1) = 1;
         }
     }
     OSUnlockMutex(gNetLock);
@@ -2982,7 +2982,7 @@ BOOL fn_80142358(void) {
         if (wa != NULL) a = ScreenSet_HasScreen(set, wa);
         if (wb != NULL) b = TRUE;
     }
-    if (lbl_805FB038 <= 0 && !a && b && !fn_8013E464()) result = TRUE;
+    if (gCombatPartZonesExpected <= 0 && !a && b && !fn_8013E464()) result = TRUE;
     return result;
 }
 }
@@ -3102,10 +3102,10 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2) {
 // 0x801B31F0
 void MotionRecognizers_Shutdown(void) {
     FrameCallbacks_Remove((u8*)MotionRecognizers_Update);
-    u8* list = (u8*)lbl_805FB6A0;
+    u8* list = (u8*)gMotionRecognizers;
     if (list != NULL) {
         FreeSlotList(list);
-        lbl_805FB6A0 = NULL;
+        gMotionRecognizers = NULL;
     }
 }
 
@@ -3164,7 +3164,7 @@ void InputBlockUpdate(u8* p, f32 dt) {
 }
 
 // 0x801B94F8
-// Input-bit mask for button id (0..22): ids 1..16 give the same mask as fn_80122E88; ids 17..22
+// Input-bit mask for button id (0..22): ids 1..16 give the same mask as ButtonToMask; ids 17..22
 // pick a record index (0, 8, 4, 0xC, 0x14, 0x10 for ids 17..22; word at obj + idx * 12 + 0x1C) whose
 // value is OR-ed in. Other ids give 0.
 u32 InputButtonMask(void* obj, u32 flags) {
@@ -3347,8 +3347,8 @@ void PlayTimeStopwatch_Latch(void) {
 }
 
 // 0x801F38F0
-extern "C" s32 fn_801F38F0(void) {
-    return lbl_805FB9EC;
+extern "C" s32 Net_IsShutdownPending(void) {
+    return gNetShutdownPending;
 }
 
 // The next two pick one of two constants for the same cell.
@@ -3391,7 +3391,7 @@ void    MotionRecognizer_UpdateTree(s32 word, f32 t);                           
 extern "C" {
 // 0x801B313C
 void MotionRecognizers_Init(void) {
-    u8* list = (u8*)lbl_805FB6A0;
+    u8* list = (u8*)gMotionRecognizers;
     if (list != NULL) {
         FreeSlotList(list);
     }
@@ -3400,14 +3400,14 @@ void MotionRecognizers_Init(void) {
         *(s32*)(list + 0x0) = 0;
         *(void**)(list + 0x4) = MemAllocSmall(0x80);
     }
-    lbl_805FB6A0 = list;
+    gMotionRecognizers = list;
     FrameCallbacks_Add((u8*)MotionRecognizers_Update);
 }
 
 // 0x801B327C
-// Sends the world frame delta (gWorldState +0xC) to each entry of the global list at lbl_805FB6A0.
+// Sends the world frame delta (gWorldState +0xC) to each entry of the global list at gMotionRecognizers.
 void MotionRecognizers_Update(void) {
-    u8* list = (u8*)lbl_805FB6A0;
+    u8* list = (u8*)gMotionRecognizers;
     if (list == NULL) return;
     f32 t = *(f32*)(gWorldState + 0xC);
     s32 i = 0;
@@ -3421,6 +3421,6 @@ void MotionRecognizers_Update(void) {
 
 // 0x801B3308
 u8* MotionRecognizers_GetList(void) {
-    return (u8*)lbl_805FB6A0;
+    return (u8*)gMotionRecognizers;
 }
 }

@@ -826,7 +826,7 @@ static SirError PtrArrayPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 static const SirField kUiRootFields[] = {
     { 0x10, SIR_U32, 1 },     // code: UIImage_LoadAsset and UIModel_LoadAsset read a pointer here; the file has the fill word
     { 0x14, SIR_PTR, UI_ROOT_FONTS },   // code: ScreenSetsInit, ScreenSets_GetFont (font n is root[0x14 + (n - 1) * 4])
-    { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, fn_801A31BC and UIParticleEffect_Unproject read (+0x20..+0x68)
+    { 0x20, SIR_F32, 19 },    // code: fn_8018CE64 writes, UIEntity_UpdateBones and UIParticleEffect_Unproject read (+0x20..+0x68)
     { 0x6C, SIR_U32, 5 },     // code: UIText_Update (+0x6C), ScreenSet_Update (+0x70, +0x74), ScreenSetsActivate (+0x78, +0x7C)
     // 0x80: u8 (ScreenSetsActivate, UIEngine_Update)
     { 0x84, SIR_U32, 4 },     // code: ScreenSetsCurrent (+0x84), UIScreen_RemoveFocusEntry (+0x84..+0x90), UiInit clears them
@@ -841,9 +841,9 @@ static const SirField kUiFontFields[] = {
 
 // Font object (what +0xCC points at; also the object of slot 0xDB4). The kind word picks the
 // class: ScreenSetsInit stores the vtable for it at +0x00, so the address the file has there is
-// not used. Kind 1 (UIRfFont_Init, 0x128 bytes): font data at +0x08 (UIRfFont_Measure, fn_80197EC4),
+// not used. Kind 1 (UIRfFont_Init, 0x128 bytes): font data at +0x08 (UIRfFont_Measure, UIFont_Load),
 // page textures from +0x24 and their number at +0x124 (UIRfFont_Delete, UIRfFont_LoadAlbum). Kind 0
-// (fn_80196E98, 0xC bytes): a pointer at +0x08.
+// (UIReapFont_Create, 0xC bytes): a pointer at +0x08.
 static const SirField kUiFontObjFields[] = {
     { 0x00, SIR_U32, 2 },     // build-time vtable address; code: kind
     { 0x08, SIR_PTR, 1 },
@@ -852,13 +852,13 @@ static const SirField kUiFontObjPages[] = {
     { 0x124, SIR_U32, 1 },
 };
 
-// Object of slot 0xDB4 (gFontList): fn_80196D0C falls back to the font object at +0x04,
+// Object of slot 0xDB4 (gFontList): UIFont_Create falls back to the font object at +0x04,
 // FontList_SetCurrent copies +0x04 to +0x08 or stores another font object there.
 static const SirField kUiFontListFields[] = {
     { 0x04, SIR_PTR, 2 },
 };
 
-// Object of slot 0xDB8 (lbl_805FB658). +0x00 (1) and the texture pointer at +0x0C have no reader.
+// Object of slot 0xDB8 (gUiRenderModule). +0x00 (1) and the texture pointer at +0x0C have no reader.
 static const SirField kUiDrawFields[] = {
     { 0x04, SIR_U32, 1 },     // code: UiInit stores gCamera here at boot (the file has a build-time address)
     { 0x08, SIR_PTR, 1 },     // code: UIRenderModule_DrawString
@@ -1015,11 +1015,11 @@ static const SirField kFsmDefFields[] = {
     { 0x1C, SIR_U32, 1 },     // code: s32 node count
     { 0x20, SIR_PTR, 1 },     // code: shared events (0xC bytes each)
     { 0x2C, SIR_U32, 1 },     // code: s32 shared event count
-    { 0x30, SIR_U32, 1 },     // code: key (fn_8001B044)
+    { 0x30, SIR_U32, 1 },     // code: key (Hud_FindConversation)
     { 0x34, SIR_U32, 3 },     // the start node, a node of type 2: build-time vtable address (FSM_Fixup stores the
                               // real one), key, type (HudFollowTransition reads the type of a transition's target)
     { 0x40, SIR_PTR, 1 },     // code: its transition (fn_801BC790)
-    // 0x44: u8 (fn_801BB530, fn_801BB57C)
+    // 0x44: u8 (fn_801BB530, QueuePopNext)
 };
 
 // State (0x30 bytes). +0x24 and +0x28 have no reader.
@@ -1082,7 +1082,7 @@ static const SirField kHudFields[] = {
     { 0x00, SIR_U32, 1 },     // code: s32 depth of the stack below (Hud_PushConversation; HudInit clears it)
     { 0x04, SIR_PTR, 8 },     // code: stack of state machines (Hud_PushConversation)
     { 0x24, SIR_U32, 1 },     // code: HudInit stores the address of the screen-list slot (the file has a build-time address)
-    { 0x28, SIR_PTR, HUD_MACHINES },   // code: HudReset, fn_8001B044
+    { 0x28, SIR_PTR, HUD_MACHINES },   // code: HudReset, Hud_FindConversation
     { 0x428, SIR_U32, 1 },    // code: machine count
     { 0x42C, SIR_PTR, 1 },    // code: HudShowConversation
     // 0x430: u8 (UiUpdate)
@@ -1528,12 +1528,12 @@ static const SirField kFxBoltFields[] = {
 // Entry of the second table (0x80 bytes; "trail_plant", ...). +0x64 and +0x68 have no reader.
 static const SirField kFxTrailFields[] = {
     { 0x00, SIR_U32, 2 },     // code: name hash (EffectTable_SpawnByHash); colour word (EffectBeam_Init reads, EffectTable_Spawn writes)
-    { 0x28, SIR_U32, 2 },     // code: EffectTable_Spawn (+0x28), fn_801C5444 (+0x2C)
-    { 0x30, SIR_F32, 7 },     // code: fn_801C5444 (+0x30, +0x34, +0x40..+0x48), TrailEffect_Draw (+0x38), EffectTable_Spawn (+0x3C..+0x48)
-    { 0x4C, SIR_U32, 1 },     // code: EffectTable_Spawn, fn_801C3924 (which pool an instance comes from)
-    { 0x50, SIR_F32, 1 },     // code: fn_801C4B90, fn_801C5444
-    { 0x54, SIR_U32, 1 },     // code: TrailEffect_Draw, fn_801C5444
-    { 0x58, SIR_F32, 3 },     // code: TrailEffect_Draw (+0x58, +0x60), fn_801C5444 (+0x5C)
+    { 0x28, SIR_U32, 2 },     // code: EffectTable_Spawn (+0x28), TrailEffectUpdate (+0x2C)
+    { 0x30, SIR_F32, 7 },     // code: TrailEffectUpdate (+0x30, +0x34, +0x40..+0x48), TrailEffect_Draw (+0x38), EffectTable_Spawn (+0x3C..+0x48)
+    { 0x4C, SIR_U32, 1 },     // code: EffectTable_Spawn, DrainNodeLists (which pool an instance comes from)
+    { 0x50, SIR_F32, 1 },     // code: fn_801C4B90, TrailEffectUpdate
+    { 0x54, SIR_U32, 1 },     // code: TrailEffect_Draw, TrailEffectUpdate
+    { 0x58, SIR_F32, 3 },     // code: TrailEffect_Draw (+0x58, +0x60), TrailEffectUpdate (+0x5C)
     { 0x6C, SIR_U32, 1 },     // code: GameSession_Start stores the manager here (the file has a build-time address)
     { 0x70, SIR_PTR, 1 },     // code: texture (EffectBeam_Draw, TrailEffect_Draw)
     { 0x74, SIR_U32, 1 },     // code: draw mode (EffectBeam_Draw -> fn_801CA7B0)
@@ -1688,7 +1688,7 @@ static const SirField kEntityFields[] = {
 };
 // What a type 9 entity (trigger_timed_script, Entity_Trigger_Script_Construct) has on top of kEntityFields: the action words at +0x50 / +0x54 (the
 // thunder script of the castle is the first) and the time-outs
-// SetTimeoutFromProperty (fn_8006E9D8) reads, base values +0x15C / +0x160 and the spread +0x170 / +0x174 (+0x158 is
+// SetTimeoutFromProperty (SetTimeoutFromPropertyImpl) reads, base values +0x15C / +0x160 and the spread +0x170 / +0x174 (+0x158 is
 // converted with every entity).
 static const SirField kTimedFields[] = {
     { 0x050, SIR_U32, 2 },    // code: the activate / deactivate action words (CallActivateHandler, CallDeactivateHandler)
@@ -1729,17 +1729,17 @@ static const SirField kPropDefFields[] = {
     { 0x0C, SIR_U32, 4 },     // code: flags, animation id, two words copied to the prop's +0xF0 / +0xF4 (Prop_SetState)
     { 0x24, SIR_F32, 1 },     // code: Prop_Reset copies it to the entity's +0x158 and the record's +0x24
     { 0x2C, SIR_U32, 1 },     // code: Prop_TakeDamage
-    { 0x48, SIR_PTR, 1 },     // code: animation table (Prop_SetState -> fn_801AC184; the table is not converted)
+    { 0x48, SIR_PTR, 1 },     // code: animation table (Prop_SetState -> AnimDefFindByHandle; the table is not converted)
     { 0x68, SIR_U32, 3 },     // code: action words (Prop_TakeDamage)
     { 0x78, SIR_U32, 4 },     // code: action words (Prop_Despawn, Prop_Collide, Entity_Prop_Activate)
     { 0x98, SIR_U32, 1 },     // code: action word (Prop_Reset)
     { 0xBC, SIR_U32, 1 },     // code: flags, copied to the entity's +0x15C (Prop_Reset)
 };
 // A prop definition's animation table (+0x48), as Prop_SetState uses it:
-//   table:  +0x04 how many entries, one u16 per group (fn_801AC184; there is one group: Engine_BootSetup
+//   table:  +0x04 how many entries, one u16 per group (AnimDefFindByHandle; there is one group: Engine_BootSetup
 //           sets the count gAnimSetTable points at to 1), +0x0C the entries, +0x10 two lists of
 //           clips, picked by the two u16 keys at +0x18, +0x1C how many clips a list has (AnimSet_GetSubAnim)
-//   entry:  0x44 bytes: +0x10 its events and +0x14 how many, +0x2C handle (fn_801AC184), +0x34 its
+//   entry:  0x44 bytes: +0x10 its events and +0x14 how many, +0x2C handle (AnimDefFindByHandle), +0x34 its
 //           table and +0x38 the clip's index in the lists (AnimSet_GetSubAnim)
 //   event:  0x1C bytes: +0x00 kind (0xA83AFCFD: an action), +0x04 a condition (action word, 0x0003FFFF
 //           = none), +0x08 / +0x0C the time window in seconds, +0x18 the action word to run. The
@@ -2070,7 +2070,7 @@ static SirError MeshDrawPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
     return SIR_OK;
 }
 
-// Effect library: header +0x7C records, array at +0x80 (fn_8012FFA4 hands it to the manager lbl_8047C730; SpawnEffectAt
+// Effect library: header +0x7C records, array at +0x80 (fn_8012FFA4 hands it to the manager gParticleLibrary; SpawnEffectAt
 // binary-searches it by the key when the sorted flag at +0x84 is set). A record (0xEC bytes): +0x00 the effect's name hash,
 // +0x04 the number of emitters (up to 8), from +0x0C the emitters (0x1C bytes: a pointer to the emitter descriptor, six floats).
 // A descriptor (0x1F4 bytes, found by the stride between them) is all words: hashes and floats, no pointers.
@@ -2447,7 +2447,7 @@ static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
 //           a word at +0xD8, +0xEC a word, +0xF0 flags. The byte at +0x8C needs no conversion.
 //   skeleton: +0x04 its bones (0x30 bytes each, twelve floats), +0x08 their count, +0x0C one 8-byte
 //           entry per bone whose second word says how the walk goes on (Skeleton_BuildBoneMatrices), +0x14 its
-//           player, +0x18 a block that is freed with it (fn_8017493C), +0x1C the matrix the walk
+//           player, +0x18 a block that is freed with it (SgAnimPlayer_Destroy), +0x1C the matrix the walk
 //           starts from (Skeleton_BuildBoneMatrices). A scene item's +0xB0 is such a skeleton (RenderObjectModel_Teardown).
 //           +0x00 a pointer to one 0x30-byte matrix (twelve floats) per bone: a[i] of SgModel_RebuildBoneMatrices,
 //           which multiplies it with b[i] from the bones at +0x04 (the same block as +0x18 in the
@@ -2587,11 +2587,11 @@ static const SirField kUiTreeNodeFields[] = {
 // the words at +0xAC and +0xB4 (UIElement_InitBase sets them like the action words), +0x12C, +0x134.
 static const SirField kUiWidgetFields[] = {
     { 0x000, SIR_U32, 1 },    // code: type, the hash of its name (fn_80199534, UIScreenSet_CloseAllWidgets)
-    { 0x004, SIR_PTR, 3 },    // code: its actions, animations and sounds by event (fn_8019BD18)
+    { 0x004, SIR_PTR, 3 },    // code: its actions, animations and sounds by event (UIElement_PlayUIAnimByHash)
     { 0x010, SIR_PTR, 1 },    // code: animation player (UIElement_Update)
     { 0x014, SIR_F32, 16 },   // code: start values of +0x68..+0xA4 (UIElement_RestoreDefaults)
     { 0x054, SIR_U32, 1 },    // code: start flags (UIElement_RestoreDefaults)
-    { 0x058, SIR_U32, 1 },    // code: handed to fn_8019645C before the widget draws (UIElement_ApplyBlendMode)
+    { 0x058, SIR_U32, 1 },    // code: handed to UIRenderModule_SetBlendMode before the widget draws (UIElement_ApplyBlendMode)
     { 0x05C, SIR_F32, 1 },    // code: draw order (UIElement_CompareDepth)
     { 0x060, SIR_U32, 2 },    // code: kind (UIScreen_FixupNode), flags (UIElement_Update)
     { 0x068, SIR_F32, 16 },   // code: position, scale (UIElement_UpdateTransform), colour (UIImage_Update), rotation, pivot (UIElement_UpdateTransform)
@@ -2603,7 +2603,7 @@ static const SirField kUiWidgetFields[] = {
     { 0x130, SIR_PTR, 1 },    // code: a widget drawn before this one (ScreenSet_Draw)
 };
 // A node of the three event lists: next, event, and an action word, animation hash or sound hash
-// (fn_8019BD18).
+// (UIElement_PlayUIAnimByHash).
 static const SirField kUiEventFields[] = {
     { 0x00, SIR_PTR, 1 }, { 0x04, SIR_U32, 2 },
 };
@@ -2616,18 +2616,18 @@ static const SirField kUiGridFields[] = {
 };
 #define UI_GRID_USED 0x1C
 // The screen set itself. Its four lookup tables are trees like the one of the screens
-// (fn_8018E8D8); what the nodes of the other three point at is not typed yet. +0x40..+0x60 is the
+// (UIHashTree_Find); what the nodes of the other three point at is not typed yet. +0x40..+0x60 is the
 // stack of screens, which the game fills.
 static const SirField kUiSetFields[] = {
     { 0x00, SIR_U32, 1 },     // code: the set's name hash (ShowSelectionHUD and SetPartSelected compare it with "UI_MSA_Combat_HUD",
                               //       GameSessionUpdate with "UI_MSA_Loading")
     { 0x04, SIR_U32, 1 },     // code: the set's zone (ScreenSet_Update)
-    { 0x08, SIR_U32, 2 },     // code: draw list: capacity and count (fn_80199CE8, ScreenSet_Draw),
+    { 0x08, SIR_U32, 2 },     // code: draw list: capacity and count (UIScreen_AddDeferredRender, ScreenSet_Draw),
     { 0x10, SIR_PTR, 1 },     //       and its entries, which the game writes (UIElement_CollectSelf)
-    { 0x20, SIR_PTR, 1 },     // code: table of animations (fn_80198F1C)
+    { 0x20, SIR_PTR, 1 },     // code: table of animations (UIAnim_FindByName)
     { 0x28, SIR_PTR, 1 },     // code: table of screens (UIScreen_FixupAllNodes, ScreenSetFindWidget)
-    { 0x34, SIR_PTR, 1 },     // code: a table (fn_80198F74)
-    { 0x3C, SIR_PTR, 1 },     // code: a table (fn_80198FCC)
+    { 0x34, SIR_PTR, 1 },     // code: a table (UIScreenSet_FindTextureList)
+    { 0x3C, SIR_PTR, 1 },     // code: a table (UIScreenSet_FindSoundList)
 };
 #define UI_SET_USED 0x40
 // What a screen (the widget of a node of the set's screen table) has from +0x13C on: how many
@@ -2652,11 +2652,11 @@ static const SirField kUiGraphicFields[] = {
 #define UI_GRAPHIC_AT   0x140
 #define UI_GRAPHIC_SIZE 0x60
 // What a text (kind 1, vtable lbl_80382DA4) has from +0x13C on, offsets from +0x13C:
-//   +0x13C string table (UIText_Update), +0x140 markers of the text (fn_8019EB94), +0x144 the
+//   +0x13C string table (UIText_Update), +0x140 markers of the text (UIText_SubstituteText), +0x144 the
 //   current one (UIText_ParseColourTags); +0x148 a byte; +0x14C a time (UIText_ParseColourTags);
-//   +0x150 length (fn_8019EB94), +0x154 / +0x158 (UIText_Draw), +0x15C / +0x160 (UIText_WordWrap),
+//   +0x150 length (UIText_SubstituteText), +0x154 / +0x158 (UIText_Draw), +0x15C / +0x160 (UIText_WordWrap),
 //   +0x164, +0x168 capacity (UISetText), +0x16C text id (UIText_Update);
-//   +0x170 the text, +0x174 the string it was set from (UISetText, fn_8019EB94), +0x178 a word
+//   +0x170 the text, +0x174 the string it was set from (UISetText, UIText_SubstituteText), +0x178 a word
 //   per character (UIText_BuildCharColours; all bits set in the file, so the words themselves are left);
 //   +0x1B0, +0x1B4, +0x1D4 floats (UIText_HitTest); +0x1E0 a second buffer (UIText_Draw),
 //   +0x1E4, +0x1E8, +0x1EC words (UIText_Draw, UISetText). +0x1F0 is a byte.
@@ -2775,7 +2775,7 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
 
 // A slideshow (kind 2, sub-kind 4; vtable lbl_80382EA0, its name "UISlideshow"): +0x140 a holder
 // {+0x00 a hash, +0x04 a list of texture pointers} (UISlideshow_NextImage hands the element at the index
-// +0x148 to UISetTexture of the widget at +0x164, fn_8019AC00 reads the list), +0x148 / +0x14C /
+// +0x148 to UISetTexture of the widget at +0x164, UITextureList_GetTextureByIndex reads the list), +0x148 / +0x14C /
 // +0x150 indices and a flag, +0x154..+0x160 floats (UISlideshow_Update, UISlideshow_NextImage; +0x15C and +0x160
 // are written first), and the two picture widgets at +0x164 and +0x168 (UISlideshow_CollectChildren).
 static SirError UiSlideshowPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 o) {
@@ -2881,15 +2881,15 @@ static SirError UiWidgetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
     return SIR_OK;
 }
 
-// An animation (the value of a node of the set's table at +0x20). fn_801ABAF4 makes a player from
+// An animation (the value of a node of the set's table at +0x20). UIAnimPlayer_Alloc makes a player from
 // it and UIAnimPlayer_CopyFrom copies it there:
 //   animation: +0x04 five tracks (position, scale, colour, rotation, pivot: UIAnimPlayer_BindTracks), +0x18 its
 //              events, +0x1C flags, +0x20 length, +0x24 start position, +0x28 speed, +0x2C a word
-//   track:     +0x04 a list of keys, +0x08..+0x14 the cursor, copied as words (fn_801AA79C)
+//   track:     +0x04 a list of keys, +0x08..+0x14 the cursor, copied as words (UIAnimTrack_CopyFrom)
 //   events:    +0x04 a list of entries, +0x08..+0x10 copied as words (fn_801AAEE4)
 //   list:      as kUiListFields, with 0x30-byte elements in place (StridedArray_GetAt)
 //   key:       +0x00 time (UIAnimKey_GetTime), +0x10 four floats (UIAnimTrack_GetValue), +0x20 the curve to the
-//              next key (fn_801AA218)
+//              next key (UIKeyFrame_Interpolate)
 //   entry:     +0x00 time, +0x24 kind, +0x10 an action word (kind 1), an event (2) or a sound (3),
 //              which is handed on as a pointer (AnimEntryFire in draft_pz5d.cpp, fn_801AA784)
 static const SirField kUiAnimFields[] = {
@@ -3247,7 +3247,7 @@ extern "C" SirError GlobalBinaryConvert(SirReloc* r, u8* hdr, u8* image, u32 ima
 // ------------------------------------------------------------------------------------ level files
 //
 // A level file (`empty_level.sir`, `village_level.sir`, ...) has a header block (section type -1,
-// 0x47800 bytes) and one image per zone (section type = zone number). fn_801294CC reads the header
+// 0x47800 bytes) and one image per zone (section type = zone number). WorldLoadLevelFiles reads the header
 // block into the world state (`*gWorldState`), runs World_LayoutZoneTables on it, then reads zone 0 to
 // gZoneBase[0]. The header block is the world state itself: a few top-level fields and, from
 // +0x21E0, one slot per zone. Only fields with a reader in the decompiled code are converted;
@@ -3256,7 +3256,7 @@ extern "C" SirError GlobalBinaryConvert(SirReloc* r, u8* hdr, u8* image, u32 ima
 // Top of the world state.
 static const SirField kLevelHeaderFields[] = {
     { 0x004, SIR_U32, 1 },    // code: s32 last zone index (WorldUnloadLevel loops i <= it)
-    { 0x008, SIR_PTR, 4 },    // code: current zone slots, set by fn_801294CC (+0x08, +0x0C; +0x10, +0x14 by index)
+    { 0x008, SIR_PTR, 4 },    // code: current zone slots, set by WorldLoadLevelFiles (+0x08, +0x0C; +0x10, +0x14 by index)
     { 0x024, SIR_U32, 1 },    // code: how many locators (WorldFindLocator),
     { 0x028, SIR_PTR, 1 },    //       and the locators: 0x20-byte entries in a zone
     { 0x02C, SIR_PTR, 1 },    // code: object list (WorldUnloadLevel registers it with the object database)
@@ -3266,7 +3266,7 @@ static const SirField kLevelHeaderFields[] = {
     { 0x044, SIR_PTR, 1 },    // code: the part list (PartResource_Acquire, fn_8003DA7C, LimbRelease): pointers to 0x10-byte entries,
     { 0x048, SIR_U32, 1 },    //       and how many (PartListPlan)
     { 0x074, SIR_PTR, 2 },    // code: the objects projectiles are spawned from (SpawnCoffinProjectile +0x74, FireRocketAtEntity +0x78)
-    { 0x07C, SIR_U32, 1 },    // code: fn_8012FFA4 copies +0x7C..+0x90 to the manager lbl_8047C730: count,
+    { 0x07C, SIR_U32, 1 },    // code: fn_8012FFA4 copies +0x7C..+0x90 to the manager gParticleLibrary: count,
     { 0x080, SIR_PTR, 1 },    //       entries, (u8 flag at +0x84),
     { 0x088, SIR_U32, 1 },    //       count,
     { 0x08C, SIR_PTR, 1 },    //       0x1F4-byte entries (u8 flag at +0x90)
@@ -3290,7 +3290,7 @@ static const SirField kLevelHeaderFields[] = {
     { 0x1250, SIR_F32, 8 }, { 0x1270, SIR_U32, 515 },
     { 0x1A7C, SIR_U32, 1 },   // code: EntityUpdate, Battle_DebugTweakCamera
     // 0x1A80: the level's picture settings, 0xA0 bytes: two flag bytes, then 39 floats
-    { 0x1A84, SIR_F32, 39 },  // code: fn_8012A79C copies them all to lbl_8040D500 (ColorRampFade_BuildTables builds the
+    { 0x1A84, SIR_F32, 39 },  // code: fn_8012A79C copies them all to gLightFogSettings (ColorRampFade_BuildTables builds the
                               //       colour tables from them); the first two also SetOptionsBrightness
 };
 
@@ -3722,7 +3722,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
         if (!LevelSpan(Be32(image + off + i * 4), 0x0C, imageSize, &o) || PlanHas(plan, o + 8, REGION_U32_ARRAY)) continue;
         if (!PlanAdd(plan, o + 8, 4, REGION_U32_ARRAY)) return SIR_ERR_LEVEL;
         // +0x04 is the class hash (0xCC05AC21 "CIAnimatedProp" on the animated camera prop): StopUsingAnimatedCamera
-        // (fn_800F6774) looks for it, and without it never hands the camera back after the village fly-over.
+        // (StopUsingAnimatedCamera) looks for it, and without it never hands the camera back after the village fly-over.
         if (!PlanAdd(plan, o + 4, 4, REGION_U32_ARRAY)) return SIR_ERR_LEVEL;
         // What every type starts with (CameraMode_Update, SphereGraph_TestSegments): +0x0C how many boundary nodes, +0x10
         // the nodes (0x14 bytes: a word, a position, a float), +0x14 how many segments, +0x18 the
@@ -4076,7 +4076,7 @@ extern "C" SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u
     for (u32 i = 0; i < itemCount && e == SIR_OK; i++) e = SceneItemDrawPlan(&plan, image, imageSize, items[i]);
     for (u32 i = 0; i < meshCount && e == SIR_OK; i++) e = MeshDrawPlan(&plan, image, imageSize, meshes[i]);
     for (u32 i = 0; i < clipCount && e == SIR_OK; i++) e = AnimClipPlan(&plan, image, imageSize, clips[i]);   // for the tool's pose picker
-    // The zone's scene objects (Wii addresses): a level's item list with its lights, drawn the game's way (fn_80185A64).
+    // The zone's scene objects (Wii addresses): a level's item list with its lights, drawn the game's way (Sg_DrawWorldList).
     for (u32 i = 0; i < sceneObjectCount && e == SIR_OK; i++) e = SceneObjectPlan(&plan, image, imageSize, sceneObjects[i]);
     if (e == SIR_OK && !PlanFinish(&plan)) e = SIR_ERR_OVERLAP;
     if (e == SIR_OK) {
@@ -4114,7 +4114,7 @@ extern "C" SirError SirEffectLibraryConvert(SirReloc* r, u8* image, u32 imageSiz
 // --------------------------------------------------------------------------- texture stream
 
 // Offset of the width (the height follows) of the texture record at TEXTURE_STREAM_RECORD, or 0
-// when the stream is not what fn_8016B5E0 and TextureRecord_ReadFromStream expect.
+// when the stream is not what CheckWiiFileVersion and TextureRecord_ReadFromStream expect.
 static u32 TextureStreamDims(const u8* data, u32 size) {
     if (data == NULL || size < TEXTURE_STREAM_RECORD + 8 || memcmp(data, "SG21WI00", 8) != 0) return 0;
     u32 recSize = Be32(data + TEXTURE_STREAM_RECORD);

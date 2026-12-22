@@ -69,7 +69,7 @@ extern "C++" void* gScreenSets;
 
 extern u8 gWorldState[];                // first word is a pointer to the world block
 
-extern u8   lbl_80355940[];             // 0x80355940 (4 ints, reset to -1)
+extern u8   gChallengeChatterVoices[];             // 0x80355940 (4 ints, reset to -1)
 
 extern u8   lbl_80355970[];             // 0x80355970
 
@@ -97,7 +97,7 @@ extern u8   lbl_805FAF9B;               // 0x805FAF9B
 
 extern s32  lbl_805FAF9C;               // 0x805FAF9C
 
-extern s32  lbl_805FAFA0;               // 0x805FAFA0
+extern s32  gChallengeMusicHash;               // 0x805FAFA0
 
 extern u32 gCursorElementHash;               // 0x805FAFA4
 
@@ -350,7 +350,7 @@ extern f32 lbl_805FC5E8[];
 
 extern f32 lbl_805FC5F0[];
 
-extern void* lbl_805FAFE0;
+extern void* gCatchMinigame;
 
 void ScreenSetsFlush(void* sets);
 
@@ -415,7 +415,7 @@ s32      Instructions_CanExit(u8* p);                                           
 void     Instructions_MarkExited(u8* p);                                             // 0x800752F4
 }
 
-extern void* lbl_805FAFB8;          // 0x805FAFB8 (puzzle object: +0xB8/+0xB9 mirror flags, +0xB4 cursor)
+extern void* gSkullPuzzle;          // 0x805FAFB8 (puzzle object: +0xB8/+0xB9 mirror flags, +0xB4 cursor)
 
 extern s32   lbl_805FAFBC;          // 0x805FAFBC
 
@@ -513,11 +513,11 @@ void fn_800223D8(void);
 
 void SoundVoiceHandle_Release(s32 handle);
 
-s32 fn_80024BDC(void);
+s32 RegisterDiggingScriptFuncs(void);
 
 s32 RegisterBugCatchingScriptFuncs(void);
 
-s32 fn_8002D400(void);
+s32 RegisterMachineScriptFuncs(void);
 
 s32 RegisterCatchMinigameScriptFuncs(void);
 
@@ -697,7 +697,7 @@ extern "C" void Challenge_ClearResult(void);
 extern "C" void CatchObject_PlayAnim(u8*, f32);
 
 extern "C" {
-s32 fn_80025CE0(void);  // 0x80025CE0
+s32 RegisterPuzzleScriptFuncs(void);  // 0x80025CE0
 
 u8* CatchMinigame_Init(u8* p);  // 0x8002DE9C
 
@@ -798,7 +798,7 @@ static BOOL ChatterReady(void) {
     if (obj != NULL && *(s32*)obj != 0) obj = NULL;
     if (obj == NULL || !(*(f32*)(obj + 0x6C) >= 2.0f)) return 0;   // lbl_805FC908
     for (s32 i = 0; i < 4; i++) {
-        if (SoundVoice_IsActive(*(s32*)(lbl_80355940 + i * 4)) != 0) return 0;
+        if (SoundVoice_IsActive(*(s32*)(gChallengeChatterVoices + i * 4)) != 0) return 0;
     }
     return 1;
 }
@@ -1110,7 +1110,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     lbl_805FAF99 = 0;
     lbl_805FAF9A = 0;
     lbl_805FAF9C = a2;
-    lbl_805FAFA0 = 0;
+    gChallengeMusicHash = 0;
     (*(s32*)&gCursorElementHash) = 0;
     // asm passes the leftover r3 (address of lbl_80355970) as the id; not representable on x64
     u8* prop = World_FindObjectKind15(0);
@@ -1119,10 +1119,10 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     }
     *(s32*)(p + 0x8C) = *(s32*)(gParticleEffectMgr + 0x24);
     *(s32*)(p + 0x88) = fn_801C79A4(gParticleEffectMgr);
-    *(s32*)(lbl_80355940 + 0x0) = -1;
-    *(s32*)(lbl_80355940 + 0x4) = -1;
-    *(s32*)(lbl_80355940 + 0x8) = -1;
-    *(s32*)(lbl_80355940 + 0xC) = -1;
+    *(s32*)(gChallengeChatterVoices + 0x0) = -1;
+    *(s32*)(gChallengeChatterVoices + 0x4) = -1;
+    *(s32*)(gChallengeChatterVoices + 0x8) = -1;
+    *(s32*)(gChallengeChatterVoices + 0xC) = -1;
     return p;
 }
 
@@ -1157,12 +1157,12 @@ extern "C" u8* fn_80021750(void) {
 extern "C" {
 // 0x80021770
 s32 RegisterChallengeScriptFuncs(void) {
-    fn_80024BDC();
-    fn_80025CE0();
+    RegisterDiggingScriptFuncs();
+    RegisterPuzzleScriptFuncs();
     RegisterBugCatchingScriptFuncs();
     RegisterGemMiningScriptFuncs();
     ChestSmash_RegisterScriptFuncs();
-    fn_8002D400();
+    RegisterMachineScriptFuncs();
     return RegisterCatchMinigameScriptFuncs();
 }
 }
@@ -1476,7 +1476,7 @@ void Challenge_PlayChatter0(void) {
     if (ChatterReady()) {
         u32 r = RandomU32();
         if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x0) = PlaySound(kHashChatterA, 0, 0, 0, 0, 0);
+            *(s32*)(gChallengeChatterVoices + 0x0) = PlaySound(kHashChatterA, 0, 0, 0, 0, 0);
         }
     }
 }
@@ -1487,14 +1487,14 @@ void Challenge_PlayChatter1(void) {
     if (ChatterReady()) {
         u32 r = RandomU32();
         if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x4) = PlaySound(kHashChatterB, 0, 0, 0, 0, 0);
+            *(s32*)(gChallengeChatterVoices + 0x4) = PlaySound(kHashChatterB, 0, 0, 0, 0, 0);
         }
     }
 }
 
 // 0x80023044
 // Occasional ambient sound for the experiment object: when it is active (gCurrentExperiment with tag 0)
-// and its value at +0x6C is at least 2.0 and none of the four handles at lbl_80355940 is
+// and its value at +0x6C is at least 2.0 and none of the four handles at gChallengeChatterVoices is
 // still playing, there is a 67 percent chance to start a sound into handle slot 3.
 void Challenge_PlayChatter3(void) {
     u8* obj = gCurrentExperiment;
@@ -1506,7 +1506,7 @@ void Challenge_PlayChatter3(void) {
     } else {
         idle = 1;
         for (s32 k = 0; k < 4; k++) {
-            if (SoundVoice_IsActive(*(s32*)(lbl_80355940 + k * 4)) != 0) {
+            if (SoundVoice_IsActive(*(s32*)(gChallengeChatterVoices + k * 4)) != 0) {
                 idle = 0;
                 break;
             }
@@ -1515,7 +1515,7 @@ void Challenge_PlayChatter3(void) {
     if (idle) {
         u32 r = RandomU32();
         if ((f32)(s32)(r % 100 + 1) < 67.0f) {
-            *(s32*)(lbl_80355940 + 0xC) = PlaySound(0xFF3FB78Eu, 0, 0, 0, 0, 0);
+            *(s32*)(gChallengeChatterVoices + 0xC) = PlaySound(0xFF3FB78Eu, 0, 0, 0, 0, 0);
         }
     }
 }
@@ -1533,7 +1533,7 @@ void Challenge_PlayChatter2(void) {
     } else {
         ready = TRUE;
         for (s32 i = 0; i < 4; i++) {
-            if (SoundVoice_IsActive(*(s32*)(lbl_80355940 + i * 4)) != 0) {
+            if (SoundVoice_IsActive(*(s32*)(gChallengeChatterVoices + i * 4)) != 0) {
                 ready = FALSE;
                 break;
             }
@@ -1542,7 +1542,7 @@ void Challenge_PlayChatter2(void) {
     if (ready) {
         u32 r = RandomU32();
         if ((f32)(s32)(r % 100 + 1) < 67.0f) {   // lbl_805FC918
-            *(s32*)(lbl_80355940 + 0x8) = PlaySound(kHashChatterC, 0, 0, 0, 0, 0);
+            *(s32*)(gChallengeChatterVoices + 0x8) = PlaySound(kHashChatterC, 0, 0, 0, 0, 0);
         }
     }
 }
@@ -1633,7 +1633,7 @@ u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         *(void**)(arg0 + 0x4) = lbl_80357408;
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xCC);
-        lbl_805FAFB8 = 0;
+        gSkullPuzzle = 0;
         for (s32 i = 0; i < 0xF; i++) {
             u8* tex = *(u8**)(arg0 + 0x1F4 + i * 4);
             if (tex != 0) {
@@ -1653,7 +1653,7 @@ u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x80025CE0
-s32 fn_80025CE0(void) {
+s32 RegisterPuzzleScriptFuncs(void) {
     RegisterScriptFunc((const char*)(lbl_80355D58 + 0x1588), 0x1D, (void*)PuzzleTimeout);
     RegisterScriptFunc((const char*)(lbl_80355D58 + 0x1598), 0x1D, (void*)PuzzleSelectPiece);
     RegisterScriptFunc((const char*)(lbl_80355D58 + 0x15AC), 0x4E, (void*)PuzzleRepositionCursor);
@@ -1665,13 +1665,13 @@ s32 fn_80025CE0(void) {
 
 // 0x80025D98
 s32 PuzzleTimeout(void) {
-    return *(f32*)((u8*)lbl_805FAFB8 + 0x6C) < lbl_805FC990;
+    return *(f32*)((u8*)gSkullPuzzle + 0x6C) < lbl_805FC990;
 }
 
 // 0x80025DB4
 // Picks the unplaced piece whose slot is near the cursor; returns whether a piece is held.
 s32 PuzzleSelectPiece(void) {
-    u8* g = (u8*)lbl_805FAFB8;
+    u8* g = (u8*)gSkullPuzzle;
     f32 hw = 0.5f * (f32)gScreenWidth;
     f32 hh = 0.5f * (f32)gScreenHeight;
     f32 kx = *(f32*)(g + 0x17c) * *(f32*)(g + 0x15c);
@@ -1679,20 +1679,20 @@ s32 PuzzleSelectPiece(void) {
     f32 cx = hw + hw * kx;
     f32 cy = hh + hh * ky;
     for (s32 i = 0; i < 8; i++) {
-        u8* piece = *(u8**)((u8*)lbl_805FAFB8 + 0xb0) + i * 0x48;
+        u8* piece = *(u8**)((u8*)gSkullPuzzle + 0xb0) + i * 0x48;
         f32 dx = -10.0f + (*(f32*)(piece + 0x1c) - cx);
         f32 dy = -10.0f + (*(f32*)(piece + 0x20) - cy);
         if (2500.0f >= dx * dx + dy * dy) {
             if (PuzzlePieceAligned(piece) == 0) {
-                u8* p = (u8*)lbl_805FAFB8;
+                u8* p = (u8*)gSkullPuzzle;
                 *(s32*)(p + 0x98) = i;
-                p = (u8*)lbl_805FAFB8;
+                p = (u8*)gSkullPuzzle;
                 *(f32*)(p + 0x9c) = 0.0f;
                 *(f32*)(p + 0xa0) = 0.0f;
                 *(f32*)(p + 0xa4) = 0.0f;
-                p = (u8*)lbl_805FAFB8;
+                p = (u8*)gSkullPuzzle;
                 *(f32*)(p + 0xa8) = *(f32*)(p + 0x168) - *(f32*)(*(u8**)(*(u8**)(p + 0xb0) + i * 0x48) + 0x98);
-                p = (u8*)lbl_805FAFB8;
+                p = (u8*)gSkullPuzzle;
                 u8* sel = *(u8**)(p + 0xb0) + *(s32*)(p + 0x98) * 0x48;
                 f32 f2 = *(f32*)(sel + 0x10);
                 f32 f1 = *(f32*)(sel + 0x14);
@@ -1704,7 +1704,7 @@ s32 PuzzleSelectPiece(void) {
             }
         }
     }
-    return *(s32*)((u8*)lbl_805FAFB8 + 0x98) >= 0;
+    return *(s32*)((u8*)gSkullPuzzle + 0x98) >= 0;
 }
 
 // 0x800267FC
@@ -1792,7 +1792,7 @@ void SkullPuzzle_Setup(u8* p) {
             UISetTexture(*(u8**)(p + 0xc4), (s32)tex);
         }
     }
-    if (*(u8*)((u8*)lbl_805FAFB8 + 0xb8)) {
+    if (*(u8*)((u8*)gSkullPuzzle + 0xb8)) {
         u8* el = *(u8**)(p + 0xc0);
         *(f32*)(el + 0x74) = -1.0f * *(f32*)(el + 0x74);
         (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
@@ -1800,7 +1800,7 @@ void SkullPuzzle_Setup(u8* p) {
         *(f32*)(el + 0x74) = -1.0f * *(f32*)(el + 0x74);
         (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
     }
-    if (*(u8*)((u8*)lbl_805FAFB8 + 0xb9)) {
+    if (*(u8*)((u8*)gSkullPuzzle + 0xb9)) {
         u8* el = *(u8**)(p + 0xc0);
         *(f32*)(el + 0x78) = -1.0f * *(f32*)(el + 0x78);
         (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 0x18);
@@ -1854,7 +1854,7 @@ void SkullPuzzle_Setup(u8* p) {
         *(f32*)(ent + 0x4) = *(f32*)(el + 0x68);
         *(f32*)(ent + 0x8) = *(f32*)(el + 0x6c);
         *(f32*)(ent + 0xc) = *(f32*)(el + 0x70);
-        if (*(u8*)((u8*)lbl_805FAFB8 + 0xb8)) {
+        if (*(u8*)((u8*)gSkullPuzzle + 0xb8)) {
             el = *(u8**)(*(u8**)(p + 0xb0) + off);
             *(f32*)(el + 0x74) = -1.0f * *(f32*)(el + 0x74);
             // mirror the stored x position about the picture element's x
@@ -1863,7 +1863,7 @@ void SkullPuzzle_Setup(u8* p) {
             f32 dx = *(f32*)(pic + 0x68) - *(f32*)(ent + 0x4);
             *(f32*)(ent + 0x4) = *(f32*)(pic + 0x68) + dx;
         }
-        if (*(u8*)((u8*)lbl_805FAFB8 + 0xb9)) {
+        if (*(u8*)((u8*)gSkullPuzzle + 0xb9)) {
             el = *(u8**)(*(u8**)(p + 0xb0) + off);
             *(f32*)(el + 0x78) = -1.0f * *(f32*)(el + 0x78);
             u8* pic = *(u8**)(p + 0xc0);
@@ -1878,23 +1878,23 @@ void SkullPuzzle_Setup(u8* p) {
     lbl_805FAFBC = 0;
     u32 fingerHash = StringHash("finger1");
     f32* oldPos = NULL;
-    if (*(u8**)((u8*)lbl_805FAFB8 + 0xb4)) {
-        u8* f = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
+    if (*(u8**)((u8*)gSkullPuzzle + 0xb4)) {
+        u8* f = *(u8**)((u8*)gSkullPuzzle + 0xb4);
         (*(UIVFn*)(*(u8**)(f + 0x138) + 0x30))(f, 2);
-        oldPos = (f32*)(*(u8**)((u8*)lbl_805FAFB8 + 0xb4) + 0x68);
+        oldPos = (f32*)(*(u8**)((u8*)gSkullPuzzle + 0xb4) + 0x68);
     }
     (*(s32*)&gCursorElementHash) = (s32)fingerHash;
-    *(void**)((u8*)lbl_805FAFB8 + 0xb4) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), fingerHash);
+    *(void**)((u8*)gSkullPuzzle + 0xb4) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), fingerHash);
     if (oldPos) {
         f32 x = oldPos[0], y = oldPos[1], z = oldPos[2];
-        u8* f = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
+        u8* f = *(u8**)((u8*)gSkullPuzzle + 0xb4);
         *(f32*)(f + 0x68) = x;
         *(f32*)(f + 0x6c) = y;
         *(f32*)(f + 0x70) = z;
     }
-    *(f32*)(*(u8**)((u8*)lbl_805FAFB8 + 0xb4) + 0x70) = lbl_805FC99C;
+    *(f32*)(*(u8**)((u8*)gSkullPuzzle + 0xb4) + 0x70) = lbl_805FC99C;
     {
-        u8* f = *(u8**)((u8*)lbl_805FAFB8 + 0xb4);
+        u8* f = *(u8**)((u8*)gSkullPuzzle + 0xb4);
         (*(UIVFn*)(*(u8**)(f + 0x138) + 0x2c))(f, 0x18);
     }
 
@@ -1914,7 +1914,7 @@ void SkullPuzzle_Setup(u8* p) {
             u8* el = *(u8**)(slotp + 0x1d8);
             if (el && (*(u32*)(el + 0x64) & 1)) {
                 (*(UIVFn*)(*(u8**)(el + 0x138) + 0x2c))(el, 2);
-                MirrorScale(el, *(u8*)((u8*)lbl_805FAFB8 + 0xb8) != 0, *(u8*)((u8*)lbl_805FAFB8 + 0xb9) != 0);
+                MirrorScale(el, *(u8*)((u8*)gSkullPuzzle + 0xb8) != 0, *(u8*)((u8*)gSkullPuzzle + 0xb9) != 0);
             }
         }
     }
@@ -2135,12 +2135,12 @@ u8* CatchMinigame_Init(u8* p) {
     *(u8*)(p + 0xF7C) = 0;
     *(s32*)(p + 0xF80) = 0;
     *(s32*)(p + 0xF84) = 0;
-    if (lbl_805FAFE0 != NULL) {
-        void* o = lbl_805FAFE0;
+    if (gCatchMinigame != NULL) {
+        void* o = gCatchMinigame;
         (*(void (**)(void*, s32))(*(u8**)((u8*)o + 4) + 8))(o, 1);
     }
-    lbl_805FAFE0 = p;
-    lbl_805FAFA0 = 0x48012811;
+    gCatchMinigame = p;
+    gChallengeMusicHash = 0x48012811;
     PtrListAddUnique(MotionRecognizers_GetList(), p + 0x100);
     *(s32*)(p + 0x254) = 1;
     *(f32*)(p + 0x270) = 1.0f;
@@ -2186,7 +2186,7 @@ u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
         if (h > 0) {
             SoundVoiceHandle_Release(h);
         }
-        lbl_805FAFE0 = NULL;
+        gCatchMinigame = NULL;
         __destroy_arr(arg0 + 0xBEC, (void (*)(void*, s32))CatchObject5_Delete, 0x3C, 0xA);
         __destroy_arr(arg0 + 0x9BC, (void (*)(void*, s32))CatchObject2_Delete, 0x38, 0xA);
         __destroy_arr(arg0 + 0x78C, (void (*)(void*, s32))CatchObject3_Delete, 0x38, 0xA);
@@ -4533,8 +4533,8 @@ extern "C" void ChallengeLoadUI(void) { UIEngine_LoadUIScreenSet(2, lbl_805FAF9C
 
 // 0x80022D1C
 extern "C" void ChallengePlayMusic(void) {
-    if (lbl_805FAFA0 == 0) return;
-    app_PlayMusic(lbl_805FAFA0, lbl_805FC8F4);
+    if (gChallengeMusicHash == 0) return;
+    app_PlayMusic(gChallengeMusicHash, lbl_805FC8F4);
 }
 
 // 0x8002FCB4
@@ -4550,7 +4550,7 @@ extern "C" void CatchObject_PlayAnim(u8* a3, f32 f1) {
 }
 
 // 0x80030B48
-extern "C" void CatchObject5_PlayAnim(u8* a3, f32 f1) {  // lint:ok CatchObject_PlayAnim is fn_80030554 in the asm
+extern "C" void CatchObject5_PlayAnim(u8* a3, f32 f1) {  // lint:ok CatchObject_PlayAnim is CatchObject_PlayAnim in the asm
     f32 v = *(f32*)(a3 + 0x34);
     *(s32*)(a3 + 0x24) = 0;
     *(f32*)(*(u8**)(a3 + 4) + 0x70) = v;
@@ -5342,12 +5342,12 @@ u8* SkullPuzzle_Init(u8* p) {
     *(s32*)(p + 0xC4) = 0;
     *(s32*)(p + 0xC8) = 0;
     ScreenspacePositionDetector_Construct(p + 0xCC, *(s32*)(gScriptCtx + 0x38));
-    if (lbl_805FAFB8 != NULL) {
-        void* o = lbl_805FAFB8;
+    if (gSkullPuzzle != NULL) {
+        void* o = gSkullPuzzle;
         (*(void (**)(void*, s32))(*(u8**)((u8*)o + 4) + 8))(o, 1);
     }
-    lbl_805FAFB8 = p;
-    lbl_805FAFA0 = 0x7B794FF5;
+    gSkullPuzzle = p;
+    gChallengeMusicHash = 0x7B794FF5;
     FindZoneObj((u8**)(p + 0x94), 0x5B78F414u);  // "ancient_puzzleA"
     *(void**)(p + 0xB0) = fn_8032F028(MemAllocSmall(0x250), (void*)fn_800259D8, NULL, 0x48, 8);
     memset(p + 0x18C, 0, 0x50);
@@ -5365,21 +5365,21 @@ u8* SkullPuzzle_Init(u8* p) {
 void PuzzleSetCursor(s32 unused, u32 hash) {
     // The first argument is overwritten before it is read in the original, so it is unused.
     u8* saved = NULL;
-    u8* cur = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
+    u8* cur = *(u8**)((u8*)gSkullPuzzle + 0xB4);
     if (cur != NULL) {
         (*(void (**)(void*, s32))(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
-        saved = *(u8**)((u8*)lbl_805FAFB8 + 0xB4) + 0x68;
+        saved = *(u8**)((u8*)gSkullPuzzle + 0xB4) + 0x68;
     }
     gCursorElementHash = hash;
     void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
-    *(void**)((u8*)lbl_805FAFB8 + 0xB4) = el;
+    *(void**)((u8*)gSkullPuzzle + 0xB4) = el;
     if (saved != NULL) {
-        u8* dst = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
+        u8* dst = *(u8**)((u8*)gSkullPuzzle + 0xB4);
         *(f32*)(dst + 0x68) = *(f32*)(saved + 0x0);
         *(f32*)(dst + 0x6C) = *(f32*)(saved + 0x4);
         *(f32*)(dst + 0x70) = *(f32*)(saved + 0x8);
     }
-    u8* nw = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
+    u8* nw = *(u8**)((u8*)gSkullPuzzle + 0xB4);
     *(f32*)(nw + 0x70) = lbl_805FC99C;
     (*(void (**)(void*, s32))(*(u8**)(nw + 0x138) + 0x2C))(nw, 0x18);
 }
@@ -5769,7 +5769,7 @@ void BrainChunk_CopyTossFrom(u8* arg0, u8* arg1) {
 }
 
 // 0x80083444
-void BrainChunkUpdateThrow(u32 a3) {  // lint:ok the callee is fn_80082474 in the asm
+void BrainChunkUpdateThrow(u32 a3) {  // lint:ok the callee is BrainChunk_UpdateFlight in the asm
     BrainChunk_UpdateFlight((u8*)(uintptr_t)a3, 0, *(f32*)(gWorldState + 0xC));
 }
 
@@ -5942,7 +5942,7 @@ extern u8 lbl_80357950[];
 extern "C" {
 // 0x80026658
 void ShowCompletePuzzle(void) {
-    u8* obj = (u8*)lbl_805FAFB8;
+    u8* obj = (u8*)gSkullPuzzle;
     u8* arr;
     u8* elem;
     s32 i;
@@ -5952,7 +5952,7 @@ void ShowCompletePuzzle(void) {
     *(f32*)(*(u8**)(obj + 0xC8) + 0x70) = lbl_805FC9C0;
     off = 0;
     for (i = 0; i < 8; i++) {
-        arr = *(u8**)((u8*)lbl_805FAFB8 + 0xB0);
+        arr = *(u8**)((u8*)gSkullPuzzle + 0xB0);
         elem = *(u8**)(arr + off);
         UIElement_SetVisibleFlag(*(u32*)elem, 0);
         off += 0x48;
@@ -6053,7 +6053,7 @@ void  FieldRepairParticleOff(void);
 void  PlayHealthRecoverySound(void);
 }
 
-extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
+extern "C++" u8* gFieldRepair;      // 0x805FAFD8: global digging/dirt-pile object pointer
 
 extern void* gBugCatching;        // 0x805FAFC0 (bug-catching object)
 
@@ -6061,7 +6061,7 @@ extern "C" void Challenge_PlayChatter0(void);                    // 0x80022E10
 
 extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
 
-extern u8* lbl_805FAFB0;
+extern u8* gDiggingChallenge;
 
 extern "C" {
 s32 CheckBugSound(void);  // 0x800291C8
@@ -6084,19 +6084,19 @@ s32 StoppedSpinning(void);  // 0x8002DDC0
 // The next two start a chatter line when a count of the challenge object is even and above 1.
 // 0x800258C0
 extern "C" void GraveDigging_PlayChatter0(void) {
-    s32 n = *(s32*)(lbl_805FAFB0 + 0xC4);
+    s32 n = *(s32*)(gDiggingChallenge + 0xC4);
     if (n % 2 != 0) return;
     if (n <= 1) return;
     Challenge_PlayChatter0();
-}  // lint:ok Challenge_PlayChatter0 is fn_80022E10 in the asm
+}  // lint:ok Challenge_PlayChatter0 is Challenge_PlayChatter0 in the asm
 
 // 0x800258EC
 extern "C" void GraveDigging_PlayChatter1(void) {
-    s32 n = *(s32*)(lbl_805FAFB0 + 0xAF0);
+    s32 n = *(s32*)(gDiggingChallenge + 0xAF0);
     if (n % 2 != 0) return;
     if (n <= 1) return;
     Challenge_PlayChatter1();
-}  // lint:ok Challenge_PlayChatter1 is fn_80022F28 in the asm
+}  // lint:ok Challenge_PlayChatter1 is Challenge_PlayChatter1 in the asm
 
 extern "C" {
 // 0x80025918
@@ -6205,7 +6205,7 @@ s32 CheckBugSound(void) {
 
 // 0x8002D400
 // Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
-s32 fn_8002D400(void) {
+s32 RegisterMachineScriptFuncs(void) {
     RegisterScriptFunc("MachineIsOn", 0x1d, (void*)MachineIsOn);
     RegisterScriptFunc("IsFull", 0x1d, (void*)IsFull);
     RegisterScriptFunc("IsNewlyFull", 0x1d, (void*)IsNewlyFull);
@@ -6221,7 +6221,7 @@ s32 fn_8002D400(void) {
 
 // 0x8002D54C
 s32 IsFull(void) {
-    u8* g = lbl_805FAFD8;
+    u8* g = gFieldRepair;
     if (g == NULL) {
         return 0;
     }
@@ -6231,7 +6231,7 @@ s32 IsFull(void) {
 
 // 0x8002D588
 s32 IsNewlyFull(void) {
-    u8* g = lbl_805FAFD8;
+    u8* g = gFieldRepair;
     if (g == NULL) {
         return 0;
     }
@@ -6239,7 +6239,7 @@ s32 IsNewlyFull(void) {
     if (!(*(f32*)(e + 0x108) >= lbl_805FCBC0)) {
         return 0;
     }
-    g = lbl_805FAFD8;
+    g = gFieldRepair;
     e = g + *(s32*)(g + 0xA8) * 0x28;
     if (*(u8*)(e + 0x110) != 0) {
         return 0;
@@ -6250,7 +6250,7 @@ s32 IsNewlyFull(void) {
 
 // 0x8002D610
 s32 IsSpinning(void) {
-    u8* g = lbl_805FAFD8;
+    u8* g = gFieldRepair;
     if (g == NULL) {
         return 0;
     }
@@ -6263,7 +6263,7 @@ s32 IsSpinning(void) {
 
 // 0x8002D644
 s32 NeedWheelSound(void) {
-    u8* g = lbl_805FAFD8;
+    u8* g = gFieldRepair;
     if (g == NULL) {
         return 0;
     }
@@ -6286,7 +6286,7 @@ extern "C" void HighlightSelected(void) {}
 extern "C" {
 // 0x8002DDC0
 s32 StoppedSpinning(void) {
-    u8* obj = lbl_805FAFD8;
+    u8* obj = gFieldRepair;
     f32 v;
 
     if (obj == NULL) {

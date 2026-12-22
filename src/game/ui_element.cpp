@@ -111,7 +111,7 @@ typedef s32 (*ObjCmdFn)(void*, s32);
 
 struct Mtx34 { f32 m[12]; };
 
-extern void* lbl_805FB658;               // 0x805FB658 (global render object)
+extern void* gUiRenderModule;               // 0x805FB658 (global render object)
 
 extern f32 lbl_805FF940;                 // 0x805FF940 (float constant)
 
@@ -932,7 +932,7 @@ s32 UIElement_Update(u8* arg0, f32 farg0) {
 
 // 0x8019B7D8
 s32 UIElement_ApplyBlendMode(u8* arg0) {
-    UIRenderModule_SetBlendMode((u8*)lbl_805FB658, *(s32*)(arg0 + 0x58));
+    UIRenderModule_SetBlendMode((u8*)gUiRenderModule, *(s32*)(arg0 + 0x58));
     return 0;
 }
 

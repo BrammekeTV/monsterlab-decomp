@@ -6,7 +6,7 @@ schemas: "the fields the code reads". A widget class nobody wrote a schema for k
 and nothing fails: the particle effect widgets (kind 2, sub-kind 3) kept their effect hash at +0x140 that way,
 SpawnEffectAt found no effect with the swapped hash, and none of the 143 effects of the menus was ever shown.
 
-For every widget class (the vtable fn_8019914C installs for a kind / sub-kind) this lists the fields behind
+For every widget class (the vtable UIScreen_FixupNode installs for a kind / sub-kind) this lists the fields behind
 the common part (+0x13C and up) that
   - a method of the class, or a function it hands its object to (two levels), reads as a word, half or float, and
   - hold data in the widgets of that class in the real shared_ui.sir (a field that is zero in every widget
@@ -26,7 +26,7 @@ import sir_decoder as S      # noqa: E402
 
 OK = os.path.join(ROOT, 'tools', 'ui_fields_check_ok.txt')
 BASE = 0x13C
-# (kind, sub-kind) -> vtable, as fn_8019914C installs them (kinds 2 and 3 have the sub-kind at +0x13C).
+# (kind, sub-kind) -> vtable, as UIScreen_FixupNode installs them (kinds 2 and 3 have the sub-kind at +0x13C).
 CLASSES = {
     (0, -1): 'lbl_80382C78', (1, -1): 'lbl_80382DA4',
     (2, 0): 'lbl_80382E2C', (2, 1): 'lbl_803830B4', (2, 2): 'lbl_80382F1C', (2, 3): 'gUIParticleEffectVtable', (2, 4): 'lbl_80382EA0',

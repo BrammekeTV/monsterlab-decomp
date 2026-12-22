@@ -229,9 +229,9 @@ extern s32  gCombatPartZoneLoaded[];      // 0x803C4E28 (combat part zone-loaded
 
 extern u8*  gTroublescopeState;        // 0x805FAF80 (Troublescope state)
 
-extern s32  lbl_805FB034;        // 0x805FB034 (number of combat part zones)
+extern s32  gCombatPartZonesRequested;        // 0x805FB034 (number of combat part zones)
 
-extern s32  lbl_805FB038;        // 0x805FB038
+extern s32  gCombatPartZonesExpected;        // 0x805FB038
 
 extern const f32 lbl_80346020[]; // 0x80346020 (Vec3 offset)
 }
@@ -278,9 +278,9 @@ extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80355C80[];            // vtables
 
-extern s32 lbl_805FAFA0;
+extern s32 gChallengeMusicHash;
 
-extern u8* lbl_805FAFB0;
+extern u8* gDiggingChallenge;
 }
 
 typedef u8*  (*VGetPtrFn)(void* obj);                 // vtable +0x10
@@ -950,9 +950,9 @@ extern const char   gStrSharedTexture[];           // 0x8036C8DC (name for the "
 
 extern u8           gTextureSlots[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 
-extern u8           lbl_803E6B28[];
+extern u8           gIngredientPickFirst[];
 
-extern u8           lbl_803E6B34[];
+extern u8           gIngredientPickSecond[];
 
 extern const char   gSirNameFormat[];           // ".sir" file name format
 
@@ -962,7 +962,7 @@ extern u8*          gTextureLoadBuffer;             // texture load buffer
 
 extern u8           lbl_805FB228;
 
-extern s32          lbl_805FB22C;
+extern s32          gTextureLoadSlot;
 
 extern s32          gTextureSlotsInUse;
 
@@ -1123,7 +1123,7 @@ extern const char lbl_80355A40[];   // format "digging_treasure_unveiled_FX_%d"
 
 extern const char lbl_80355A60[];   // hash key string
 
-s32 fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);
+s32 ClosestPointOnSegment(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);
 }
 
 extern s32 lbl_80346CE0[];
@@ -1765,9 +1765,9 @@ static void ResetIdRecord(u8* rec) {
 
 // Moves the current id-record index forward, wrapping 0x7D0 back to 1.
 static void AdvanceIdRecord(void) {
-    u32 next = (u32)lbl_805FB22C + 1;
-    lbl_805FB22C = (s32)next;
-    if (next >= 0x7D0u) lbl_805FB22C = 1;
+    u32 next = (u32)gTextureLoadSlot + 1;
+    gTextureLoadSlot = (s32)next;
+    if (next >= 0x7D0u) gTextureLoadSlot = 1;
 }
 
 // Reinterprets a 32-bit return value as a float (the dispatch call hands back raw bits).
@@ -1983,7 +1983,7 @@ void Troublescope_Update(void) {
     if (*(s32*)(gTroublescopeState + 0x1C) == 0 && *(s32*)(gTroublescopeState + 0x20) == 0) {
         s32 ready = 1;
         s32 i;
-        for (i = 0; i < lbl_805FB034; i++) {
+        for (i = 0; i < gCombatPartZonesRequested; i++) {
             if (gCombatPartZoneLoaded[i] == 0) ready = 0;
         }
         if (ready) {
@@ -2010,7 +2010,7 @@ void Troublescope_Update(void) {
             if (*(u8**)(gTroublescopeState + 4) != NULL) {
                 CharacterSetMonster(*(u8**)(gTroublescopeState + 0xC), *(u8**)(gTroublescopeState + 4));
                 CharacterBuildFighter(*(u8**)(gTroublescopeState + 0xC), 1, 0);
-                lbl_805FB038 = 5;
+                gCombatPartZonesExpected = 5;
             }
             u8* obj = *(u8**)(gTroublescopeState + 8);
             if (obj != NULL) {
@@ -2025,7 +2025,7 @@ void Troublescope_Update(void) {
     if (picker != NULL && EntityHandle_Resolve(picker + 0x140, 0) != NULL) {
         s32 i;
         WorldPreUpdate(gWorldState);
-        for (i = 0; i < lbl_805FB034; i++) {
+        for (i = 0; i < gCombatPartZonesRequested; i++) {
             if (gCombatPartZoneLoaded[i] == 0) return;
         }
         for (i = 0; i < 5; i++) {
@@ -2047,8 +2047,8 @@ void Troublescope_Update(void) {
                 *(void**)(*(u8**)(gTroublescopeState + 0xC) + off + 0xC6C) = NULL;
             }
         }
-        for (i = 0; i < lbl_805FB034; i++) gCombatPartZoneLoaded[i] = 0;
-        lbl_805FB034 = 0;
+        for (i = 0; i < gCombatPartZonesRequested; i++) gCombatPartZoneLoaded[i] = 0;
+        gCombatPartZonesRequested = 0;
         if (*(s32*)(gTroublescopeState + 0x10) == *(s32*)(gTroublescopeState + 0x14)) *(s32*)(gTroublescopeState + 0x1C) = 1;
     }
     u8* obj = *(u8**)(gTroublescopeState + 8);
@@ -2106,8 +2106,8 @@ void fn_8001F6A4(u8* arg0) {
     gCombatPartZoneLoaded[2] = 0;
     gCombatPartZoneLoaded[3] = 0;
     gCombatPartZoneLoaded[4] = 0;
-    lbl_805FB038 = 5;
-    lbl_805FB034 = 0;
+    gCombatPartZonesExpected = 5;
+    gCombatPartZonesRequested = 0;
     if (*(void**)(arg0 + 0xC) == NULL) {
         temp = (u8*)CharacterFind((s32)0x4CF9FE5B);
         *(u8**)(arg0 + 0xC) = temp;
@@ -2115,7 +2115,7 @@ void fn_8001F6A4(u8* arg0) {
             if (*(u8**)(arg0 + 0x4) != NULL) {
                 CharacterSetMonster(temp, *(u8**)(arg0 + 0x4));
                 CharacterBuildFighter(*(void**)(arg0 + 0xC), 1, 0);
-                lbl_805FB038 = 5;
+                gCombatPartZonesExpected = 5;
             }
             sub = *(u8**)(arg0 + 0x8);
             if (sub != NULL) {
@@ -2303,8 +2303,8 @@ u8* DiggingChallenge_Init(u8* p) {
     *(s32*)(p + 0xAFC) = 0;
     *(u8*)(p + 0xB10) = 0;
     *(u8*)(p + 0xB11) = 0;
-    (*(void**)&lbl_805FAFB0) = p;
-    lbl_805FAFA0 = 0x6DBCBC22;
+    (*(void**)&gDiggingChallenge) = p;
+    gChallengeMusicHash = 0x6DBCBC22;
     *(void**)(p + 0xADC) = fn_8032F028(MemAllocSmall(4 * 0xC + 0x10), (void*)Vec2Array_Init, (void*)Vec2Array_Delete, 0xC, 4);
     *(s32*)(p + 0xE8) = 4;
     *(s32*)(p + 0xF8) = 0x17 / 4 + 1;
@@ -2322,17 +2322,17 @@ u8* DiggingChallenge_Init(u8* p) {
     fn_801F8FA0(p + 0x598, 1e-7f);
     fn_801F8F34(p + 0x598, 0.000001f);
     PtrListAddUnique(MotionRecognizers_GetList(), p + 0x598);
-    u8* g = (u8*)(*(void**)&lbl_805FAFB0);
+    u8* g = (u8*)(*(void**)&gDiggingChallenge);
     *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
     *(s32*)(g + 0xF0) = (*(s32*)(g + 0xEC) * *(s32*)(g + 0xE8)) / 2;
-    g = (u8*)(*(void**)&lbl_805FAFB0);
+    g = (u8*)(*(void**)&gDiggingChallenge);
     *(u8*)(g + 0xBC) = 0;
     *(u8*)(g + 0xBD) = 1;
     s32 r = rand();
     *(s32*)(g + 0xF4) = *(s32*)(g + 0xF0) - r % 8;
     *(s32*)(g + 0xC0) = 6;
-    *(u8*)((u8*)(*(void**)&lbl_805FAFB0) + 0xBC) = 0;
-    g = (u8*)(*(void**)&lbl_805FAFB0);
+    *(u8*)((u8*)(*(void**)&gDiggingChallenge) + 0xBC) = 0;
+    g = (u8*)(*(void**)&gDiggingChallenge);
     *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
     if (*(s32*)(g + 0xF4) == *(s32*)(g + 0xEC)) {
         *(s32*)(g + 0xEC) += 1;
@@ -2358,7 +2358,7 @@ u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xA1C);
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x114);
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x598);
-        (*(void**)&lbl_805FAFB0) = NULL;
+        (*(void**)&gDiggingChallenge) = NULL;
         *(s32*)(arg0 + 0x90) = 0;
         *(s32*)(arg0 + 0x94) = 0;
         *(s32*)(arg0 + 0x98) = 0;
@@ -2762,7 +2762,7 @@ extern "C" void fn_80024BD8(void) {
 extern "C" {
 // 0x80024BDC
 // Registers the script callbacks of this minigame (type 0x1D = query, 0x4E = action).
-s32 fn_80024BDC(void) {
+s32 RegisterDiggingScriptFuncs(void) {
     RegisterScriptFunc("DiggingRockAbsent", 0x1d, (void*)DiggingRockAbsent);
     RegisterScriptFunc("DiggingRockPresent", 0x1d, (void*)DiggingRockPresent);
     RegisterScriptFunc("DiggingRockIntact", 0x1d, (void*)DiggingRockIntact);
@@ -2840,7 +2840,7 @@ void DiggingPlayDirtFling(u8* arg0) {
 void DiggingPlayDirtFallingAnim(void) {
     f32 sp48[4];   // {x, y, 0, 1}: DiggingSpawnDirtParticles reads four floats (lbl_805FC93C = 1.0f is the fourth)
     f32 sp38[3];
-    u8* g = (u8*)(*(void**)&lbl_805FAFB0);
+    u8* g = (u8*)(*(void**)&gDiggingChallenge);
     f32 a = *(f32*)(g + 0xaac);
     f32 b = *(f32*)(g + 0xab0);
     f32 hw = 0.5f * (f32)gScreenWidth;
@@ -6111,7 +6111,7 @@ s32 GrowJuiceTentacle_NearestPartId(u8* arg0, u8* arg1, u8* arg2) {
 
         f32 buf[4] = {init, a1[0] + a2[0], a1[1] + a2[1], a1[2] + a2[2]};
         f32 out[3] = {init, init, init};
-        fn_801C3624(v + 0x14, arg1, (u8*)&buf[1], &buf[0], (u8*)out);
+        ClosestPointOnSegment(v + 0x14, arg1, (u8*)&buf[1], &buf[0], (u8*)out);
 
         f32 dx = out[0] - *(f32*)(v + 0x14);
         f32 dy = out[1] - *(f32*)(v + 0x18);
@@ -7045,7 +7045,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
     u8* rec = NULL;
     if (gTextureSlotsInUse != 0) {
         for (;;) {
-            rec = gTextureSlots + ((u32)lbl_805FB22C << 6);
+            rec = gTextureSlots + ((u32)gTextureLoadSlot << 6);
             BOOL idle = FALSE;
             if (*(s32*)(rec + 0x38) == 0) {
                 if (*(void**)rec == IdPoolNext(gSirLoader)) idle = TRUE;
@@ -7058,33 +7058,33 @@ s32 TextureLoadQueue_Poll(void* slot) {
             if (tex != NULL) {
                 *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
                 *(u8**)slot = tex;
-                ResetIdRecord(gTextureSlots + ((u32)lbl_805FB22C << 6));
+                ResetIdRecord(gTextureSlots + ((u32)gTextureLoadSlot << 6));
                 AdvanceIdRecord();
                 lbl_805FB228 = 0;
                 gTextureSlotsInUse = gTextureSlotsInUse - 1;
                 return 1;
             }
             u8* buf = gTextureLoadBuffer;
-            s32 mode = *(s32*)(gTextureSlots + ((u32)lbl_805FB22C << 6) + 0x38);
+            s32 mode = *(s32*)(gTextureSlots + ((u32)gTextureLoadSlot << 6) + 0x38);
             char path[0x40];
             SysSprintf(path, gSirNameFormat, gStrSharedTexture);
             void* handle = SirLoad(gSirLoader, path, buf, 0xC0000, mode);
             lbl_805FB228 = 1;
-            *(void**)(gTextureSlots + ((u32)lbl_805FB22C << 6)) = handle;
+            *(void**)(gTextureSlots + ((u32)gTextureLoadSlot << 6)) = handle;
         }
     }
     uintptr_t id = (uintptr_t)*(void**)slot;
     if (id > 0x7D0) return 1;
-    if ((u32)lbl_805FB22C != (u32)id) return 0;
-    u32 key = *(u32*)(gTextureSlots + ((u32)lbl_805FB22C << 6));
+    if ((u32)gTextureLoadSlot != (u32)id) return 0;
+    u32 key = *(u32*)(gTextureSlots + ((u32)gTextureLoadSlot << 6));
     if (SirLoader_IsRequestDone(gSirLoader, &key) == 0) return 0;
     u8 obj[12];
-    u8* r = gTextureSlots + ((u32)lbl_805FB22C << 6);
+    u8* r = gTextureSlots + ((u32)gTextureLoadSlot << 6);
     CheckWiiFileVersion(obj, gTextureLoadBuffer, *(s32*)(r + 4));
     u8* tex = ChunkReader_ReadTexture(obj, 0, (const char*)(r + 8));
     *(u8**)slot = tex;
     if (tex != NULL) TextureOwner_ReleaseSlot(gTextureCache, tex);
-    ResetIdRecord(gTextureSlots + ((u32)lbl_805FB22C << 6));
+    ResetIdRecord(gTextureSlots + ((u32)gTextureLoadSlot << 6));
     AdvanceIdRecord();
     lbl_805FB228 = 0;
     gTextureSlotsInUse = gTextureSlotsInUse - 1;
@@ -7491,7 +7491,7 @@ extern "C" {
 void CreaturesBook_UpdateMonsterImage(u8* self) {
     if (*(s32*)(self + 0x38) == 0 && *(s32*)(self + 0x3C) == 0) {
         s32 ok = 1;
-        for (s32 i = 0; i < lbl_805FB034; i++) {
+        for (s32 i = 0; i < gCombatPartZonesRequested; i++) {
             if (gCombatPartZoneLoaded[i] == 0) ok = 0;
         }
         if (ok != 0) {
@@ -7518,14 +7518,14 @@ void CreaturesBook_UpdateMonsterImage(u8* self) {
             if (mon != NULL) {
                 CharacterSetMonster(*(u8**)(self + 0x28), mon);
                 CharacterBuildFighter(*(u8**)(self + 0x28), 1, 0);
-                lbl_805FB038 = 5;
+                gCombatPartZonesExpected = 5;
             }
             *(s32*)(self + 0x30) = *(s32*)(self + 0x2C);
         }
     }
     if (*(u8**)(self + 0x24) == NULL) return;
     WorldPreUpdate(gWorldState);
-    for (s32 i = 0; i < lbl_805FB034; i++) {
+    for (s32 i = 0; i < gCombatPartZonesRequested; i++) {
         if (gCombatPartZoneLoaded[i] == 0) return;
     }
     for (s32 i = 0; i < 5; i++) {
@@ -7565,11 +7565,11 @@ void CreaturesBook_UpdateMonsterImage(u8* self) {
             (*(VCall213*)(*(u8**)(ui + 0x138) + 0x2C))(ui, 2);
         }
     }
-    for (s32 i = 0; i < lbl_805FB034; i++) gCombatPartZoneLoaded[i] = 0;
-    lbl_805FB034 = 0;
+    for (s32 i = 0; i < gCombatPartZonesRequested; i++) gCombatPartZoneLoaded[i] = 0;
+    gCombatPartZonesRequested = 0;
     if (*(s32*)(self + 0x2C) == *(s32*)(self + 0x30)) {
         *(s32*)(self + 0x38) = 1;
-        lbl_805FB038 = 0;
+        gCombatPartZonesExpected = 0;
     }
 }
 
@@ -7586,8 +7586,8 @@ void CreaturesBook_InitEntityData(u8* self) {
     gCombatPartZoneLoaded[2] = 0;
     gCombatPartZoneLoaded[3] = 0;
     gCombatPartZoneLoaded[4] = 0;
-    lbl_805FB038 = 5;
-    lbl_805FB034 = 0;
+    gCombatPartZonesExpected = 5;
+    gCombatPartZonesRequested = 0;
     if (*(void**)(self + 0x28) == NULL) {
         void* chr = CharacterFind((s32)0xA9638202);
         *(void**)(self + 0x28) = chr;
@@ -7596,7 +7596,7 @@ void CreaturesBook_InitEntityData(u8* self) {
             if (monster != NULL) {
                 CharacterSetMonster((u8*)chr, monster);
                 CharacterBuildFighter(*(void**)(self + 0x28), 1, 0);
-                lbl_805FB038 = 5;
+                gCombatPartZonesExpected = 5;
             }
             u8* el = *(u8**)(self + 0x24);
             if (el != NULL) {
@@ -8152,26 +8152,26 @@ void fn_801196D4(void) {
 // 0x801198A0
 // Part `part` at tier `tier` was acquired: finds the first save slot (0x69 of 0xC bytes at
 // gSaveSystem+0xBE8) of kind 0 whose index equals the part row's key (+0x10 of the 0x24-byte
-// row at data+0x6C18), marks it in lbl_803E6B28 (+4) when its flag byte is set and notifies the
+// row at data+0x6C18), marks it in gIngredientPickFirst (+4) when its flag byte is set and notifies the
 // lab. If that part tier is then owned, finds the matching row (same tier byte, +0xC, +8 vs the
 // part's +8/+0x14) among the first 0x3C rows at data+0x5328 and does the same for the kind-1
-// slot with that row index in lbl_803E6B34. Finally calls fn_8011A04C.
+// slot with that row index in gIngredientPickSecond. Finally calls fn_8011A04C.
 void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
     u8* row = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
     s32 key = *(s32*)(row + 0x10);
     s32 i = 0;
-    while (i < 0x69 && *(s32*)(lbl_803E6B28 + 4) == -1) {
+    while (i < 0x69 && *(s32*)(gIngredientPickFirst + 4) == -1) {
         u8* slot = gSaveSystem + i * 0xC;
         if (*(s32*)(slot + 0xBEC) == key && *(s32*)(slot + 0xBE8) == 0) {
             if (*(u8*)(slot + 0xBF0) != 0) {
-                *(s32*)(lbl_803E6B28 + 4) = i;
+                *(s32*)(gIngredientPickFirst + 4) = i;
                 if ((u8*)gLab != NULL) LabSetExperimentId((u8*)gLab, i);
             }
             i = 0x69;
         }
         i++;
     }
-    if (*(s32*)(lbl_803E6B28 + 4) != -1 && SavePartTierOwned(gSaveSystem, (u32)part, (u8)tier) != 0) {
+    if (*(s32*)(gIngredientPickFirst + 4) != -1 && SavePartTierOwned(gSaveSystem, (u32)part, (u8)tier) != 0) {
         s32 found = 0x3C;
         for (s32 j = 0; j < 0x3C; j++) {
             u8* r = *(u8**)(gGameDb->data + 0x5328) + j * 0x18;
@@ -8182,11 +8182,11 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
             }
         }
         i = 0;
-        while (i < 0x69 && *(s32*)(lbl_803E6B34 + 4) == -1) {
+        while (i < 0x69 && *(s32*)(gIngredientPickSecond + 4) == -1) {
             u8* slot = gSaveSystem + i * 0xC;
             if (*(s32*)(slot + 0xBEC) == found && *(s32*)(slot + 0xBE8) == 1) {
                 if (*(u8*)(slot + 0xBF0) != 0) {
-                    *(s32*)(lbl_803E6B34 + 4) = found;
+                    *(s32*)(gIngredientPickSecond + 4) = found;
                     if ((u8*)gLab != NULL) fn_802186D0((u8*)gLab, found);
                 }
                 i = 0x69;
@@ -9267,7 +9267,7 @@ u32 LabBooks_SetRecipePopup(u8* p, s32 a4) {
 }
 
 // 0x80120978
-void LabBooks_SetSliderTopAndBottom(u8* p, u32 a4, u32 a5) { SliderReadTopAndBottom(p + 0x10000 - 0x59A8, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+void LabBooks_SetSliderTopAndBottom(u8* p, u32 a4, u32 a5) { SliderReadTopAndBottom(p + 0x10000 - 0x59A8, a4, a5); }  // lint:ok SliderReadTopAndBottom is SliderReadTopAndBottom in the asm
 
 // 0x80120984
 u32 LabBooks_SetSliderImage(u8* p, s32 a4) {
@@ -9989,20 +9989,20 @@ extern "C" void ReactorLeak_SetLeakEffect(u8* a3, s32 a4) {
 }
 
 // 0x801195F0
-extern "C" void IngredientsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x14AC, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+extern "C" void IngredientsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x14AC, a4, a5); }  // lint:ok SliderReadTopAndBottom is SliderReadTopAndBottom in the asm
 
 // 0x80119AE0
 extern "C" void IngredientSelection_ClearPicks(void) {
-    *(s32*)(lbl_803E6B28 + 4) = -1;
-    *(s32*)(lbl_803E6B34 + 4) = -1;
+    *(s32*)(gIngredientPickFirst + 4) = -1;
+    *(s32*)(gIngredientPickSecond + 4) = -1;
     fn_8011A04C();
 }
 
 // 0x8011BA6C
-extern "C" void PartsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x2CB4, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+extern "C" void PartsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x2CB4, a4, a5); }  // lint:ok SliderReadTopAndBottom is SliderReadTopAndBottom in the asm
 
 // 0x8011E9A8
-extern "C" void StatisticsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x24, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+extern "C" void StatisticsBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x24, a4, a5); }  // lint:ok SliderReadTopAndBottom is SliderReadTopAndBottom in the asm
 
 // 0x80218AF4
 extern "C" void LabOnPartReward(u8* a3, s32 a4) { *(s32*)(a3 + 0x3C) = a4; }
@@ -10078,7 +10078,7 @@ extern u8 gCamera[];
 
 extern void* gCurrentCamera;
 
-extern u8 lbl_805FB1A1;
+extern u8 gSpecialCameraSlerping;
 
 static const u32 kHashMechanist213 = 0xA2C2A850u;  // "mechanist"
 
@@ -10241,17 +10241,17 @@ void* Lab_GetHudConfig(void) {
 }
 
 // 0x801124D0
-void IngredientSelectionSetErrorTransition(void) {  // lint:ok the callee is fn_8011A01C in the asm
+void IngredientSelectionSetErrorTransition(void) {  // lint:ok the callee is IngredientSelection_SetErrorTransition in the asm
     IngredientSelection_SetErrorTransition();
 }
 
 // 0x801124D4
-void IngredientSelectionClearErrorTransition(void) {  // lint:ok the callee is fn_8011A028 in the asm
+void IngredientSelectionClearErrorTransition(void) {  // lint:ok the callee is IngredientSelection_ClearErrorTransition in the asm
     IngredientSelection_ClearErrorTransition();
 }
 
 // 0x801124E0
-s32 IngredientSelectionIsErrorTransition(void) {  // lint:ok the callee is fn_8011A034 in the asm
+s32 IngredientSelectionIsErrorTransition(void) {  // lint:ok the callee is IngredientSelection_IsErrorTransition in the asm
     return IngredientSelection_IsErrorTransition();
 }
 
@@ -10354,7 +10354,7 @@ void Lab_RefreshMenu(u8* unused) {
 // to the screen and picks the one nearest the screen centre; sends "deselect" / "select" events
 // when the picked index (+0x104, 0x40 = none) changes. Button 1 confirms the current pick.
 void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
-    if (*(u8*)(self + 0x10C) != 0 && lbl_805FB1A1 == 0) {
+    if (*(u8*)(self + 0x10C) != 0 && gSpecialCameraSlerping == 0) {
         *(u8*)(self + 0x10C) = 0;
         u8* a = (u8*)World_FindEntityType16();
         if (a != NULL) {
@@ -10551,17 +10551,17 @@ void DiggingSetDustCloud(void) {
     u32 h = StringHash(lbl_80355A60);
     void* sets = ScreenSetsCurrent(gScreenSets);
     u8* e = (u8*)ScreenSetFindElement(sets, h);
-    u8* g = lbl_805FAFB0;
+    u8* g = gDiggingChallenge;
     u8* src = *(u8**)(g + 0x90);
     *(f32*)(e + 0x68) = *(f32*)(src + 0x68);
     *(f32*)(e + 0x6C) = *(f32*)(src + 0x6C);
-    *(f32*)(e + 0x80) = *(f32*)(lbl_805FAFB0 + 0xC8);
-    *(f32*)(e + 0x84) = *(f32*)(lbl_805FAFB0 + 0xCC);
-    *(f32*)(e + 0x88) = *(f32*)(lbl_805FAFB0 + 0xD0);
-    *(f32*)(e + 0x8C) = *(f32*)(lbl_805FAFB0 + 0xD4);
-    *(f32*)(e + 0x74) = *(f32*)(lbl_805FAFB0 + 0xD8);
-    *(f32*)(e + 0x78) = *(f32*)(lbl_805FAFB0 + 0xDC);
-    *(f32*)(e + 0x7C) = *(f32*)(lbl_805FAFB0 + 0xE0);
+    *(f32*)(e + 0x80) = *(f32*)(gDiggingChallenge + 0xC8);
+    *(f32*)(e + 0x84) = *(f32*)(gDiggingChallenge + 0xCC);
+    *(f32*)(e + 0x88) = *(f32*)(gDiggingChallenge + 0xD0);
+    *(f32*)(e + 0x8C) = *(f32*)(gDiggingChallenge + 0xD4);
+    *(f32*)(e + 0x74) = *(f32*)(gDiggingChallenge + 0xD8);
+    *(f32*)(e + 0x78) = *(f32*)(gDiggingChallenge + 0xDC);
+    *(f32*)(e + 0x7C) = *(f32*)(gDiggingChallenge + 0xE0);
 }
 }
 
@@ -10873,10 +10873,10 @@ f32 SegmentSegmentDistSq(u8* arg0, f32* arg1, u8* arg2, u8* arg3, f32* arg4, f32
     return fabsf(f);
 }
 
-// Closest point on the segment arg1 -> arg2 to arg0: projection as in fn_801C34CC, then clamped
+// Closest point on the segment arg1 -> arg2 to arg0: projection as in ProjectPointOnLine, then clamped
 // to the end points by t. Returns -1 if arg3 is null or the segment is degenerate.
 // 0x801C3624
-s32 fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
+s32 ClosestPointOnSegment(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
     s32 r = -1;
     if (arg3) {
         f32 abx = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
@@ -10919,7 +10919,7 @@ extern "C" {
 // Projects point arg0 onto the infinite line arg1 -> arg2. Writes t to *arg3 (if non-null) and the
 // closest point to arg4; returns -1 if the line is degenerate, else 0.
 // 0x801C34CC
-s32 fn_801C34CC(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
+s32 ProjectPointOnLine(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4) {
     f32 abx = *(f32*)(arg2 + 0x0) - *(f32*)(arg1 + 0x0);
     f32 aby = *(f32*)(arg2 + 0x4) - *(f32*)(arg1 + 0x4);
     f32 abz = *(f32*)(arg2 + 0x8) - *(f32*)(arg1 + 0x8);

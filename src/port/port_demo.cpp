@@ -22,7 +22,7 @@ void Rend_SubmitDLAndWaitIdle(void);                 // 0x80151014
 void fn_800446BC(u8* arg0, u8* arg1);   // 0x800446BC: binds a texture (texture map 0) and its GX state
 void Rend_DrawVertexArray(s32 prim, s32 count, u8* verts);   // 0x80151644: draws from an array of {u, v, colour, x, y, z}
 void* MemAllocDefault(u32 size);        // 0x801D4650
-extern "C" s32 lbl_805FB51C;                // 0x805FB51C: a frame is open
+extern "C" s32 gRendFrameOpen;                // 0x805FB51C: a frame is open
 }
 
 void PortDemoMain(void) {
@@ -39,7 +39,7 @@ void PortDemoMain(void) {
 
     for (int frame = 0; frame < 4; frame++) {
         Rend_ResetTexBindCache();
-        if (lbl_805FB51C == 0) RendBeginFrame();
+        if (gRendFrameOpen == 0) RendBeginFrame();
         // DrawFullscreenTexture sets the 2D state and projection (x, y from -1 to 1, view z from
         // 0 to 1). Its own quad is at z = -1, outside that range, and the call it once made to
         // bind its argument (fn_80154290) is an empty function in this build: it draws nothing

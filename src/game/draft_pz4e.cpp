@@ -9,7 +9,7 @@ extern "C" {
 
 void  SleepMicroseconds(int unused, u32 us);                                      // 0x80142818
 u32   StringHash(const char* s);
-void  fn_80142ED0(u8* base, s32 size);                                            // 0x80142ED0
+void  FlushDataCache(u8* base, s32 size);                                            // 0x80142ED0
 
 s32 PlayEffectTask_Update(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
 void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
@@ -40,9 +40,9 @@ extern u8   gSoundTable[];            // 0x80524E28 (sound table entries, 0x58 e
 
 extern f32  lbl_805F98D4;              // 0x805F98D4
 extern u8   gHashCompoundTaskCached;              // 0x805FB1B8 (CompoundTask hash cached)
-extern s32  lbl_805FB6B8;              // 0x805FB6B8
+extern s32  gInvalidEntityHandle;              // 0x805FB6B8
 extern u8   gMoviePlayer[];            // 0x805FB7E8
-extern u8*  lbl_805FB8D8;              // 0x805FB8D8 (effect pool: 0x80-byte entries)
+extern u8*  gTaskTable;              // 0x805FB8D8 (effect pool: 0x80-byte entries)
 
 extern s32  sDiscRetraceFlag;              // 0x805FBA88
 extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
@@ -50,7 +50,7 @@ extern s32  gSoundSlotSerial;              // 0x805FBAE4
 extern f32  lbl_805FBAEC;              // 0x805FBAEC
 extern f32  lbl_805FBAF0;              // 0x805FBAF0
 extern f32  lbl_805FBAF4;              // 0x805FBAF4
-extern s32  lbl_805FBAF8;              // 0x805FBAF8
+extern s32  gMusicDuckActive;              // 0x805FBAF8
 extern u32  gHashCompoundTask;              // 0x806010F0 (hash of "CompoundTask")
 
 // Spawns the "CompoundTask" effect on obj: builds a position task (obj+4 position -> from, or the
@@ -126,7 +126,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     TaskList_AddTail(res, obj + 0xFC, obj, T1);
     u16 handle = *(u16*)res;
     u16 hv = handle;
-    u8* pool = lbl_805FB8D8;
+    u8* pool = gTaskTable;
     u8* slot;
     if (Task_IsValidId(pool, &hv)) {
         slot = pool + ((u32)(handle & 0xFF) << 7);
@@ -140,7 +140,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     *(u32*)(T2 + 0x64) = 0x79E5C42Fu;
     TaskList_AddTail(res, slot, obj, T2);
 
-    *(s32*)buf = lbl_805FB6B8;
+    *(s32*)buf = gInvalidEntityHandle;
     u16 colHalf = *(u16*)(col + 2);
     u8 col1 = col[1];
     u8 col0 = col[0];
@@ -212,7 +212,7 @@ static void ApplyVoiceScale(f32 f) {
 
 // Audio fade/shutdown step: releases every active entry of the sound table, clears the audio
 // counters at +0x2B0/+0x2B4, then flushes sDiscRetraceFlag and waits (1 ms sleeps) until it becomes
-// nonzero. If a volume change was pending (lbl_805FBAF8) the three volumes (lbl_805FBAEC,
+// nonzero. If a volume change was pending (gMusicDuckActive) the three volumes (lbl_805FBAEC,
 // lbl_805FBAF0, lbl_805FBAF4) are clamped to [0, 1] and applied. Finally clears gSoundSlotSerial.
 // The original returns the leftover r3 (the argument); the value is unused.
 // 0x802000F0
@@ -230,28 +230,28 @@ void Audio_ReleaseAllSounds(u8* audio) {
     *(s32*)(audio + 0x2B0) = 0;
     *(s32*)(audio + 0x2B4) = 0;
     sDiscRetraceFlag = 0;
-    fn_80142ED0((u8*)&sDiscRetraceFlag, 4);
+    FlushDataCache((u8*)&sDiscRetraceFlag, 4);
     while (sDiscRetraceFlag == 0) {
         SleepMicroseconds(0, 1000);
     }
-    if (lbl_805FBAF8 != 0) {
-        lbl_805FBAF8 = 0;
+    if (gMusicDuckActive != 0) {
+        gMusicDuckActive = 0;
         f32 v = Clamp01(lbl_805FBAEC);
         fn_802044B8(gMoviePlayer, v);
-        if (lbl_805FBAF8 != 0) {
+        if (gMusicDuckActive != 0) {
             lbl_805FBAEC = v;
         } else {
             Audio_SetVoiceVolumeScale(v);
             ApplyVoiceScale(Clamp01(v));
         }
         f32 v1 = Clamp01(lbl_805FBAF0);
-        if (lbl_805FBAF8 != 0) {
+        if (gMusicDuckActive != 0) {
             lbl_805FBAF0 = v1;
         } else {
             Audio_SetMasterVolume(v1);
         }
         f32 v2 = Clamp01(lbl_805FBAF4);
-        if (lbl_805FBAF8 != 0) {
+        if (gMusicDuckActive != 0) {
             lbl_805FBAF4 = v2;
         } else {
             ApplyVoiceScale(Clamp01(v2));

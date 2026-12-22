@@ -42,14 +42,14 @@ extern s32 lbl_803582E0[];
 extern u8 gScriptCtx[];
 extern s32 gCombatPartZoneLoaded[];
 
-extern u8* lbl_805FB010;
+extern u8* gCombatContext;
 extern u8* gBattleScene;
 extern u8* gStoredFighterA;
 extern u8* gStoredFighterB;
 extern u8 lbl_805FB024;
 extern u8 lbl_805FB025;
-extern u8 lbl_805FB030;
-extern s32 lbl_805FB038;
+extern u8 gIsBossFight;
+extern s32 gCombatPartZonesExpected;
 
 extern f32 lbl_803475E0[];
 
@@ -75,7 +75,7 @@ void fn_8003CF7C(f32 dt) {
     if (lbl_805FB025 == 0) {
         return;
     }
-    for (s32 i = 0; i < lbl_805FB038; i++) {
+    for (s32 i = 0; i < gCombatPartZonesExpected; i++) {
         if (gCombatPartZoneLoaded[i] == 0) {
             return;
         }
@@ -167,7 +167,7 @@ void fn_8003CF7C(f32 dt) {
         *(f32*)(t + 0x14) = quat[2];
         *(f32*)(t + 0x18) = quat[3];
         ObjTransformDirty(cam);
-        if (((u8*)&lbl_805FB030)[0] != 0) {
+        if (((u8*)&gIsBossFight)[0] != 0) {
             for (s32 i = 0; i < 6; i++) {
                 if (gScriptCtx[0x1C] == lbl_803582E0[i]) {
                     f32 k = lbl_803475E0[i];
@@ -189,8 +189,8 @@ void fn_8003CF7C(f32 dt) {
             }
         }
     }
-    if (lbl_805FB010 != NULL) {
-        (*(VFnF*)(*(u8**)lbl_805FB010 + 0xC))(lbl_805FB010, dt);
+    if (gCombatContext != NULL) {
+        (*(VFnF*)(*(u8**)gCombatContext + 0xC))(gCombatContext, dt);
     }
 }
 

@@ -24,7 +24,7 @@ extern s32  lbl_805FB0A4;           // 0x805FB0A4
 extern u8   lbl_805FB0A8[];         // 0x805FB0A8
 extern u8   lbl_805FB0A9[];         // 0x805FB0A9
 extern u8   lbl_805FB0AA[];         // 0x805FB0AA
-extern s32  lbl_805FB0B0[];         // 0x805FB0B0
+extern s32  gBattleHudSideHasTurn[];         // 0x805FB0B0
 extern s32  lbl_805FB0B8;           // 0x805FB0B8
 extern u8   sCombatHudDefectShown;           // 0x805FB0BC
 extern u8   sCombatHudEnhancementShown;           // 0x805FB0BD
@@ -89,9 +89,9 @@ void* CombatHudState_Init(void* arg) {
     lbl_805FB0C0 = 0;
     sCombatHudActionReady[0] = 1;
     sCombatHudActionReady[1] = 1;
-    lbl_805FB0B0[0] = 1;
+    gBattleHudSideHasTurn[0] = 1;
     for (s32 i = 0; i < 10; i++) *(s32*)(b + 0xa0 + i * 4) = -1;
-    lbl_805FB0B0[1] = 1;
+    gBattleHudSideHasTurn[1] = 1;
     *(s32*)(b + 0xc8) = 0;
     *(s32*)(b + 0xcc) = 0;
     *(s32*)(b + 0xd0) = 0;

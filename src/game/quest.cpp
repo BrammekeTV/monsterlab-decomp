@@ -295,7 +295,7 @@ void BadgesBook_StepType(u8* self, s32 delta) {
 }
 
 // 0x8011D028
-extern "C" void BadgesBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x1318, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+extern "C" void BadgesBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x1318, a4, a5); }  // lint:ok SliderReadTopAndBottom is SliderReadTopAndBottom in the asm
 
 extern "C" {
 // 0x8011EA20

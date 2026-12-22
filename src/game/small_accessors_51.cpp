@@ -19,7 +19,7 @@ extern "C" void Audio_SetSfxSuspended(u8*, s32);
 
 extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
-extern u8* lbl_805FAF78;
+extern u8* gOperatingTable;
 
 extern u8 gVideo[];
 extern u8 gAudio[];
@@ -30,9 +30,9 @@ extern u8 lbl_805FBBB1;
 extern u8 gSfxMuted;
 
 // 0x8001E3A4
-void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_8004D3F8 in the asm
-    if (lbl_805FAF78 == 0) return;
-    u8* t = *(u8**)lbl_805FAF78;
+void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is CharacterPlayLimbAnim in the asm
+    if (gOperatingTable == 0) return;
+    u8* t = *(u8**)gOperatingTable;
     if (t == 0) return;
     CharacterPlayLimbAnim(t, (const char*)((char*)gStrHanging), 0, 1);
 }

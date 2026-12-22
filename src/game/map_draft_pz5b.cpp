@@ -34,13 +34,13 @@ extern u8     gScriptFuncs[];           // 0x80484230 (0xC-byte entries: type, f
 extern u8     lbl_80382E2C[];           // 0x80382E2C (vtable)
 extern const char gStrUIImageCpp[];       // 0x80382E20 ("UIImage.cpp")
 extern u8     gTextTagTable[];           // 0x80385F58 (text tag table, 0x10-byte entries)
-extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
+extern u8     gWpadSpeakerStates[];           // 0x8051E680 (0x28-byte pad records)
 extern u8     gInterpQuatScriptIds[];           // 0x804DD0D4 (interpolate script ids)
 extern u8     lbl_805F9438;             // 0x805F9438 (alloc tag)
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
 extern s32    gTextTagCount;             // 0x805F9738 (text tag table count)
 extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
-extern void*  lbl_805FB658;             // 0x805FB658 (global render object)
+extern void*  gUiRenderModule;             // 0x805FB658 (global render object)
 extern s32    lbl_805FB8E4;             // 0x805FB8E4
 extern s32    lbl_805FBAC8;             // 0x805FBAC8
 extern void*  lbl_805FBACC;             // 0x805FBACC

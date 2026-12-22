@@ -11,15 +11,15 @@ extern "C" {
 }
 
 extern "C" {
-s32  fn_801C08CC(u8* a, u8* b, u8* c, u8* d);                                             // 0x801C08CC
+s32  BoxesOverlap(u8* a, u8* b, u8* c, u8* d);                                             // 0x801C08CC
 
-s32  fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1);                // 0x801C098C
+s32  OrientedBoxesOverlap(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1);                // 0x801C098C
 
 s32  OBBoxOverlapsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, u8* f);                               // 0x801C10B4
 
 s32  RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);                // 0x801C19F4
 
-s32  fn_801C1E04(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);                // 0x801C1E04
+s32  RayBoxIntersect(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);                // 0x801C1E04
 
 s32  SegmentVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist);         // 0x801C217C
 
@@ -27,7 +27,7 @@ s32  RayVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist);
 
 s32  RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);                // 0x801C2C60
 
-s32  fn_801C3074(u8* a, u8* b, u8* c, f32 r);                                             // 0x801C3074
+s32  PointNearRay(u8* a, u8* b, u8* c, f32 r);                                             // 0x801C3074
 
 s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);                // 0x801C3170
 
@@ -542,13 +542,13 @@ void CollisionPrimitive_AABBox_UpdateTransform(u8* arg0, s32 arg1) {
 // 0x801AFC98
 // Collision test of shape A (arg0) against shape C (arg2), dispatched on the type at C+0xC:
 // 0 = box vs box (axis of least overlap, written as a contact to out1 or out2), 4/5/6/7 = other
-// primitives through fn_801C08CC/19F4/1E04/098C. Returns nonzero on contact. arg5 (r8) is not used.
+// primitives through BoxesOverlap/19F4/1E04/098C. Returns nonzero on contact. arg5 (r8) is not used.
 s32 CollisionPrimitive_AABBox_Collide(u8* arg0, f32* arg1, u8* arg2, f32* arg3, s32 arg4, s32 arg5, s32 arg6) {
     switch (*(s32*)(arg2 + 0xC)) {
     case 4:
-        return fn_801C08CC(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x14, arg2 + 0x3C) != 0;
+        return BoxesOverlap(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x14, arg2 + 0x3C) != 0;
     case 7:
-        return fn_801C098C(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x14, arg0 + 0x3C,
+        return OrientedBoxesOverlap(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x14, arg0 + 0x3C,
                            arg3 + 0x3, arg1 + 0x3);
     case 0: {
         f32 dx = *(f32*)(arg2 + 0x14) - *(f32*)(arg0 + 0x14);
@@ -629,7 +629,7 @@ s32 CollisionPrimitive_AABBox_Collide(u8* arg0, f32* arg1, u8* arg2, f32* arg3, 
         s32 n;
         f32 pos[6];  // up to two hits
         f32 dist[2];
-        if (fn_801C1E04(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
+        if (RayBoxIntersect(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
             if (n > 0) {
                 arg3[0] = pos[0];
                 arg3[1] = pos[1];
@@ -652,9 +652,9 @@ s32 CollisionPrimitive_AABBox_Overlaps(u8* arg0, u8* arg1) {
     f32 sp8[3];
     switch (*(s32*)(arg1 + 0xC)) {
     case 4:
-        return fn_801C08CC(arg0 + 0x14, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x3C) != 0;
+        return BoxesOverlap(arg0 + 0x14, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x3C) != 0;
     case 7:
-        return fn_801C098C(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x14, arg0 + 0x3C, sp14, sp8);
+        return OrientedBoxesOverlap(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x14, arg0 + 0x3C, sp14, sp8);
     case 0:
         return (*(ShapeFn*)(*(u8**)arg1 + 0x1C))(arg1, arg0);
     default:
@@ -786,7 +786,7 @@ s32 CollisionPrimitive_OBBox_Collide(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s
         return 1;
     }
     case 4:
-        return fn_801C098C(a + 0x14, a + 0x6C, a + 0x3C, c + 0x14, c + 0x3C, (f32*)((u8*)o1 + 0xC), (f32*)((u8*)o2 + 0xC));
+        return OrientedBoxesOverlap(a + 0x14, a + 0x6C, a + 0x3C, c + 0x14, c + 0x3C, (f32*)((u8*)o1 + 0xC), (f32*)((u8*)o2 + 0xC));
     case 5: {
         s32 n;
         f32 pos[6];  // up to two hits
@@ -833,7 +833,7 @@ s32 CollisionPrimitive_OBBox_Overlaps(u8* arg0, u8* arg1) {
     case 0:
         return (*(ShapeFn*)(*(u8**)arg1 + 0x1C))(arg1, arg0);
     case 4:
-        return fn_801C098C(arg0 + 0x14, arg0 + 0x6C, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x3C, sp14, sp8);
+        return OrientedBoxesOverlap(arg0 + 0x14, arg0 + 0x6C, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x3C, sp14, sp8);
     case 7:
         return OBBoxOverlapsOBBox(arg0 + 0x14, arg0 + 0x6C, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C);
     default:
@@ -927,7 +927,7 @@ s32 CollisionPrimitive_Ray_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 a
     s32 sp8;
     switch (*(s32*)(arg2 + 0xC)) {
     case 4:
-        if (fn_801C1E04(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28) != 0) {
+        if (RayBoxIntersect(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28) != 0) {
             if (arg6 != 0) {
                 if (sp10 > 0) StoreHit(arg3, sp60, sp28[0]);
             } else if (sp10 > 0) {
@@ -972,11 +972,11 @@ s32 CollisionPrimitive_Ray_Overlaps(u8* arg0, u8* arg1) {
     s32 sp8;
     switch (*(s32*)(arg1 + 0xC)) {
     case 4:
-        return fn_801C1E04(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp38, sp18);
+        return RayBoxIntersect(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp38, sp18);
     case 7:
         return RayVsOBBox(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp8, sp20, sp10);
     case 0:
-        return fn_801C3074(arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, *(f32*)(arg1 + 0x3C));
+        return PointNearRay(arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, *(f32*)(arg1 + 0x3C));
     default:
         return 0;
     }
@@ -984,7 +984,7 @@ s32 CollisionPrimitive_Ray_Overlaps(u8* arg0, u8* arg1) {
 }
 
 extern "C" {
-s32  fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);  // 0x801C1960
+s32  RaySlabClip(f32* tmin, f32* tmax, f32 dir, f32 dist);  // 0x801C1960
 }
 
 extern "C++" {
@@ -1201,14 +1201,14 @@ s32 SegmentVsOBBox(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, s32* arg5, 
     s32 ok0 = 0, ok1 = 0, ok2 = 0, ok3 = 0, ok4 = 0;
     s32 hit;
 
-    if (fn_801C1960(&tmin, &tmax, q0, -p0 - *(f32*)(arg1 + 0x0)) != 0 &&
-        fn_801C1960(&tmin, &tmax, -q0, p0 - *(f32*)(arg1 + 0x0)) != 0) {
+    if (RaySlabClip(&tmin, &tmax, q0, -p0 - *(f32*)(arg1 + 0x0)) != 0 &&
+        RaySlabClip(&tmin, &tmax, -q0, p0 - *(f32*)(arg1 + 0x0)) != 0) {
         ok0 = 1;
     }
-    if (ok0 != 0 && fn_801C1960(&tmin, &tmax, q1, -p1 - *(f32*)(arg1 + 0x4)) != 0) ok1 = 1;
-    if (ok1 != 0 && fn_801C1960(&tmin, &tmax, -q1, p1 - *(f32*)(arg1 + 0x4)) != 0) ok2 = 1;
-    if (ok2 != 0 && fn_801C1960(&tmin, &tmax, q2, -p2 - *(f32*)(arg1 + 0x8)) != 0) ok3 = 1;
-    if (ok3 != 0 && fn_801C1960(&tmin, &tmax, -q2, p2 - *(f32*)(arg1 + 0x8)) != 0) ok4 = 1;
+    if (ok0 != 0 && RaySlabClip(&tmin, &tmax, q1, -p1 - *(f32*)(arg1 + 0x4)) != 0) ok1 = 1;
+    if (ok1 != 0 && RaySlabClip(&tmin, &tmax, -q1, p1 - *(f32*)(arg1 + 0x4)) != 0) ok2 = 1;
+    if (ok2 != 0 && RaySlabClip(&tmin, &tmax, q2, -p2 - *(f32*)(arg1 + 0x8)) != 0) ok3 = 1;
+    if (ok3 != 0 && RaySlabClip(&tmin, &tmax, -q2, p2 - *(f32*)(arg1 + 0x8)) != 0) ok4 = 1;
 
     hit = 0;
     if (ok4 != 0 && (tmin != lbl_805FFC70 || tmax != lbl_805FFC74)) hit = 1;
@@ -1393,7 +1393,7 @@ void Vec3Rotate(Vec3* out, const f32 m[9], const Vec3* v);          // 0x8005844
 
 void fn_800526D0(u8* out);                                          // 0x800526D0 (matrix identity)
 
-u8*  fn_800526D4(u8* mtx);                                          // 0x800526D4 (matrix translation)
+u8*  Mtx43_GetTranslation(u8* mtx);                                          // 0x800526D4 (matrix translation)
 
 void Mtx34Copy(u8* dst, const u8* src);                           // 0x8005535C
 
@@ -1777,7 +1777,7 @@ void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0,
         if (skin != NULL) {
             Mtx34Copy(arg2, (const u8*)fn_801DA798(skin));
             Vec3Rotate(&v14, (const f32*)arg2, (const Vec3*)arg1);
-            Vec3AddTo((Vec3*)fn_800526D4(arg2), &v14);
+            Vec3AddTo((Vec3*)Mtx43_GetTranslation(arg2), &v14);
             return;
         }
         fn_800526D0(m150);
@@ -1788,9 +1788,9 @@ void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0,
         QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m150);
         fn_800554DC(m30, m120, m150);
         Mtx34Copy(arg2, m30);
-        Vec3Copy((Vec3*)fn_800526D4(arg2), *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
+        Vec3Copy((Vec3*)Mtx43_GetTranslation(arg2), *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
         Vec3Rotate(&v8, (const f32*)arg2, (const Vec3*)arg1);
-        Vec3AddTo((Vec3*)fn_800526D4(arg2), &v8);
+        Vec3AddTo((Vec3*)Mtx43_GetTranslation(arg2), &v8);
     }
 }
 
@@ -2135,7 +2135,7 @@ s32 OBBoxOverlapsOBBox(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg
 }
 
 // 0x801C19F4
-// Clips the ray c + d*t against the box centred at a with half extents b (via fn_801C1960 per axis
+// Clips the ray c + d*t against the box centred at a with half extents b (via RaySlabClip per axis
 // slab). Writes the number of hits (0..2) to *n, the hit points to pos (3 floats each) and their
 // ray parameters to dist.
 s32 RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist) {
@@ -2146,12 +2146,12 @@ s32 RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist) {
     f32 tmin = lbl_805FFC70;
     f32 tmax = lbl_805FFC74;
     s32 ok = 0;
-    if (fn_801C1960(&tmin, &tmax, dx, -vx - *(f32*)(b + 0x0)) != 0 &&
-        fn_801C1960(&tmin, &tmax, -dx, vx - *(f32*)(b + 0x0)) != 0 &&
-        fn_801C1960(&tmin, &tmax, dy, -vy - *(f32*)(b + 0x4)) != 0 &&
-        fn_801C1960(&tmin, &tmax, -dy, vy - *(f32*)(b + 0x4)) != 0 &&
-        fn_801C1960(&tmin, &tmax, dz, -vz - *(f32*)(b + 0x8)) != 0 &&
-        fn_801C1960(&tmin, &tmax, -dz, vz - *(f32*)(b + 0x8)) != 0) {
+    if (RaySlabClip(&tmin, &tmax, dx, -vx - *(f32*)(b + 0x0)) != 0 &&
+        RaySlabClip(&tmin, &tmax, -dx, vx - *(f32*)(b + 0x0)) != 0 &&
+        RaySlabClip(&tmin, &tmax, dy, -vy - *(f32*)(b + 0x4)) != 0 &&
+        RaySlabClip(&tmin, &tmax, -dy, vy - *(f32*)(b + 0x4)) != 0 &&
+        RaySlabClip(&tmin, &tmax, dz, -vz - *(f32*)(b + 0x8)) != 0 &&
+        RaySlabClip(&tmin, &tmax, -dz, vz - *(f32*)(b + 0x8)) != 0) {
         ok = 1;
     }
     s32 hit = ok && (tmin != lbl_805FFC70 || tmax != lbl_805FFC74);
@@ -2210,12 +2210,12 @@ s32 RayVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist) {
     f32 tmin = lbl_805FFC7C;
     f32 tmax = lbl_805FFC78;
     s32 ok = 0;
-    if (fn_801C1960(&tmin, &tmax, ldx, -lmx - *(f32*)(b + 0x0)) != 0 &&
-        fn_801C1960(&tmin, &tmax, -ldx, lmx - *(f32*)(b + 0x0)) != 0 &&
-        fn_801C1960(&tmin, &tmax, ldy, -lmy - *(f32*)(b + 0x4)) != 0 &&
-        fn_801C1960(&tmin, &tmax, -ldy, lmy - *(f32*)(b + 0x4)) != 0 &&
-        fn_801C1960(&tmin, &tmax, ldz, -lmz - *(f32*)(b + 0x8)) != 0 &&
-        fn_801C1960(&tmin, &tmax, -ldz, lmz - *(f32*)(b + 0x8)) != 0) {
+    if (RaySlabClip(&tmin, &tmax, ldx, -lmx - *(f32*)(b + 0x0)) != 0 &&
+        RaySlabClip(&tmin, &tmax, -ldx, lmx - *(f32*)(b + 0x0)) != 0 &&
+        RaySlabClip(&tmin, &tmax, ldy, -lmy - *(f32*)(b + 0x4)) != 0 &&
+        RaySlabClip(&tmin, &tmax, -ldy, lmy - *(f32*)(b + 0x4)) != 0 &&
+        RaySlabClip(&tmin, &tmax, ldz, -lmz - *(f32*)(b + 0x8)) != 0 &&
+        RaySlabClip(&tmin, &tmax, -ldz, lmz - *(f32*)(b + 0x8)) != 0) {
         ok = 1;
     }
     s32 hit = ok && (tmin != lbl_805FFC7C || tmax != lbl_805FFC78);
@@ -2727,7 +2727,7 @@ s32 SweepSphereVsSphere(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 f
 
 // Returns 1 if two boxes (centres arg0/arg2, half extents arg1/arg3) overlap.
 // 0x801C08CC
-s32 fn_801C08CC(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
+s32 BoxesOverlap(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     f32 ax = fabsf(*(f32*)(arg0 + 0x0) - *(f32*)(arg2 + 0x0));
     f32 ay = fabsf(*(f32*)(arg0 + 0x4) - *(f32*)(arg2 + 0x4));
     f32 az = fabsf(*(f32*)(arg0 + 0x8) - *(f32*)(arg2 + 0x8));
@@ -2744,7 +2744,7 @@ s32 fn_801C08CC(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
 // Returns 1 when they overlap; arg6 receives the normalised centre delta and arg5 its negation
 // (both optional).
 // 0x801C098C
-s32 fn_801C098C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, f32* arg5, f32* arg6) {
+s32 OrientedBoxesOverlap(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, f32* arg5, f32* arg6) {
     f32 dx = *(f32*)(arg3 + 0x0) - *(f32*)(arg0 + 0x0);
     f32 dy = *(f32*)(arg3 + 0x4) - *(f32*)(arg0 + 0x4);
     f32 dz = *(f32*)(arg3 + 0x8) - *(f32*)(arg0 + 0x8);
@@ -2807,7 +2807,7 @@ s32 fn_801C098C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, f32* arg5, f32
 // Slab clip helper: narrows the [*arg0, *arg1] parameter range by the constraint
 // farg0 * t >= farg1; returns 0 if the range becomes empty.
 // 0x801C1960
-s32 fn_801C1960(f32* arg0, f32* arg1, f32 farg0, f32 farg1) {
+s32 RaySlabClip(f32* arg0, f32* arg1, f32 farg0, f32 farg1) {
     if (farg0 > lbl_805FFC70) {
         if (farg1 > farg0 * *arg1) return 0;
         if (farg1 > farg0 * *arg0) *arg0 = farg1 / farg0;
@@ -2822,11 +2822,11 @@ s32 fn_801C1960(f32* arg0, f32* arg1, f32 farg0, f32 farg1) {
 }
 
 // Ray vs axis-aligned box: box centre a with half extents e, ray origin b, direction c. Clips the
-// parameter range [0, FLT_MAX] with the six slabs (fn_801C1960). *n = 2 (entry and exit, entry
+// parameter range [0, FLT_MAX] with the six slabs (RaySlabClip). *n = 2 (entry and exit, entry
 // > 0), 1 (origin inside: only the exit) or 0; dist[] gets the parameters and pos[] the points.
 // Returns 1 on a hit.
 // 0x801C1E04
-s32 fn_801C1E04(u8* a, u8* e, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
+s32 RayBoxIntersect(u8* a, u8* e, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
     f32 tmin = 0.0f;
     f32 tmax = 3.4028235e38f;
     f32 dx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
@@ -2836,12 +2836,12 @@ s32 fn_801C1E04(u8* a, u8* e, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
     f32 cy = *(f32*)(c + 0x4);
     f32 cz = *(f32*)(c + 0x8);
     s32 ok = 0;
-    if (fn_801C1960(&tmin, &tmax, cx, -dx - *(f32*)(e + 0x0)) &&
-        fn_801C1960(&tmin, &tmax, -cx, dx - *(f32*)(e + 0x0)) &&
-        fn_801C1960(&tmin, &tmax, cy, -dy - *(f32*)(e + 0x4)) &&
-        fn_801C1960(&tmin, &tmax, -cy, dy - *(f32*)(e + 0x4)) &&
-        fn_801C1960(&tmin, &tmax, cz, -dz - *(f32*)(e + 0x8)) &&
-        fn_801C1960(&tmin, &tmax, -cz, dz - *(f32*)(e + 0x8))) {
+    if (RaySlabClip(&tmin, &tmax, cx, -dx - *(f32*)(e + 0x0)) &&
+        RaySlabClip(&tmin, &tmax, -cx, dx - *(f32*)(e + 0x0)) &&
+        RaySlabClip(&tmin, &tmax, cy, -dy - *(f32*)(e + 0x4)) &&
+        RaySlabClip(&tmin, &tmax, -cy, dy - *(f32*)(e + 0x4)) &&
+        RaySlabClip(&tmin, &tmax, cz, -dz - *(f32*)(e + 0x8)) &&
+        RaySlabClip(&tmin, &tmax, -cz, dz - *(f32*)(e + 0x8))) {
         ok = 1;
     }
     s32 hit = 0;
@@ -2872,9 +2872,9 @@ s32 fn_801C1E04(u8* a, u8* e, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
     return hit;
 }
 
-// Like fn_801C2B40 but for a ray (no end clamp): 1 if point arg0 is within farg0 of arg1 + t*arg2, t >= 0.
+// Like PointNearSegment but for a ray (no end clamp): 1 if point arg0 is within farg0 of arg1 + t*arg2, t >= 0.
 // 0x801C3074
-s32 fn_801C3074(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+s32 PointNearRay(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     f32 dx = *(f32*)(arg0 + 0x0) - *(f32*)(arg1 + 0x0);
     f32 dy = *(f32*)(arg0 + 0x4) - *(f32*)(arg1 + 0x4);
     f32 dz = *(f32*)(arg0 + 0x8) - *(f32*)(arg1 + 0x8);

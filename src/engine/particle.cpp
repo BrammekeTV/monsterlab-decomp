@@ -97,9 +97,9 @@ u8* EffectTable_SpawnByHash(u8* table, s32 key);                              //
 
 void  EffectTrail_Restart(u8* obj);                                         // 0x801C42A8
 
-void  fn_801C9000(u8* a, u8* b, f32 t);                             // 0x801C9000
+void  ParticleCurve_GetFirstRate4(u8* a, u8* b, f32 t);                             // 0x801C9000
 
-void   fn_801C911C(u8* a, u8* b, f32 t);                             // 0x801C911C
+void   ParticleCurve_GetFirstRate(u8* a, u8* b, f32 t);                             // 0x801C911C
 
 void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);          // 0x801C9DF0
 
@@ -113,9 +113,9 @@ u8*   fn_801CC8E4(u8* node);                                        // 0x801CC8E
 
 u8*   fn_801CC8EC(u8* node);                                        // 0x801CC8EC
 
-s32   fn_801CC8F4(u8* obj, s32 bit);                                // 0x801CC8F4
+s32   GetObjFlagBit(u8* obj, s32 bit);                                // 0x801CC8F4
 
-void  fn_801CEC30(u8* v, u8* s);                                    // 0x801CEC30 (vec4 *= *s)
+void  Vec4ScaleBy(u8* v, u8* s);                                    // 0x801CEC30 (vec4 *= *s)
 
 void  Vec4MulComponents(u8* a, u8* b);                                    // 0x801CE3D0
 
@@ -141,7 +141,7 @@ void  Vec4RandomRange(u8* v, f32 lo, f32 hi);                           // 0x801
 
 f32   Vec4GetX(u8* a);                                           // 0x801D0338
 
-u32   fn_801D0340(f32 v);                                           // 0x801D0340 (f32 -> u32 bits)
+u32   F32ToBits(f32 v);                                           // 0x801D0340 (f32 -> u32 bits)
 
 f32   fn_801D0354(u32 bits);                                        // 0x801D0354 (u32 bits -> f32)
 
@@ -233,8 +233,8 @@ extern "C" s32 ParticleDef_GetLinkedEffect(u8* a3);  // 0x801D0998
 // Float whose bits are rebuilt as ((b << 24) & 0x80000000) | b, as the original does inline when
 // copying a component of a randomised vector (b = the float's bit pattern).
 static f32 RebuildBits(f32 x) {
-    u32 a = fn_801D0340(x);
-    u32 b = fn_801D0340(x);
+    u32 a = F32ToBits(x);
+    u32 b = F32ToBits(x);
     return fn_801D0354(((a << 24) & 0x80000000u) | b);
 }
 
@@ -413,7 +413,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         f30 = RandomFloatRange(-ParticleDef_GetSpeedVariance(proto), f30);
         ScalarSet(&sp70, *(f32*)ParticleDef_GetSpeeds(proto) + f30);
         ScalarCopy((u8*)&sp90, (u8*)&sp70);
-        if (fn_801CC8F4(proto, 0) != 0) {
+        if (GetObjFlagBit(proto, 0) != 0) {
             Particle_SetPosition(p, fn_801D007C(*(u8**)(em + 0x5C)));
             if (Vec4IsNearZero(fn_801D010C(*(u8**)(em + 0x5C))) == 0) {
                 Vec4Sub((u8*)sp240, (u8*)basePos, fn_801CBD28(em));
@@ -431,7 +431,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         ScalarSet(&sp6C, 0.001f);
         if (fn_80058BE8(&sp88, &sp6C) != 0) {
             ScalarDiv((u8*)&sp68, (u8*)&sp90, (u8*)&sp88);
-            fn_801CEC30(Particle_GetVelocity(p), (u8*)&sp68);
+            Vec4ScaleBy(Particle_GetVelocity(p), (u8*)&sp68);
         } else {
             Vec3SetUnitZ((Vec3*)sp200);
             Vec4FromVec3ZeroW((u8*)sp210, (u8*)sp200);
@@ -445,7 +445,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         f30 = RandomFloatRange(-ParticleDef_GetSpeedVariance(proto), f30);
         ScalarSet(&sp64, *(f32*)ParticleDef_GetSpeeds(proto) + f30);
         ScalarCopy((u8*)&sp90, (u8*)&sp64);
-        if (fn_801CC8F4(proto, 0) != 0) {
+        if (GetObjFlagBit(proto, 0) != 0) {
             Particle_SetPosition(p, fn_801D007C(*(u8**)(em + 0x5C)));
             if (Vec4IsNearZero(fn_801D010C(*(u8**)(em + 0x5C))) == 0) {
                 Vec4Sub((u8*)sp1F0, (u8*)basePos, fn_801CBD28(em));
@@ -458,7 +458,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         ScalarCopy((u8*)&sp8C, (u8*)&sp60);
         Particle_SetVelocity(p, fn_801D0224(em));
         ScalarDiv((u8*)&sp5C, (u8*)&sp90, (u8*)&sp8C);
-        fn_801CEC30(Particle_GetVelocity(p), (u8*)&sp5C);
+        Vec4ScaleBy(Particle_GetVelocity(p), (u8*)&sp5C);
         f32 lo = ((f32*)ParticleDef_GetSpeeds(proto))[1];
         f32 hi = ((f32*)ParticleDef_GetSpeeds(proto))[2];
         f32 range = (hi - lo) * 1.5707964f;
@@ -526,7 +526,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             Particle_SetPosition(p, (u8*)sp330);
             break;
         }
-        if (fn_801CC8F4(proto, 9) != 0) {
+        if (GetObjFlagBit(proto, 9) != 0) {
             if (fn_801D04C0(fn_801D0504(proto)) == 0) {
                 fn_8005263C(sp2E0);
                 Vec3SetUnitZ((Vec3*)sp198);
@@ -572,7 +572,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             fn_80082F20((u8*)sp118, (u8*)sp2C0);
             Vec3Length(&sp3C, (Vec3*)sp118);
             ScalarDiv((u8*)&sp40, (u8*)&sp90, (u8*)&sp3C);
-            fn_801CEC30((u8*)sp2C0, (u8*)&sp40);
+            Vec4ScaleBy((u8*)sp2C0, (u8*)&sp40);
         }
         if (((f32*)ParticleDef_GetSpeeds(proto))[2] != 0.0f) {
             f32 f30 = ParticleDef_GetSpeedVariance(proto);
@@ -591,7 +591,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         ScalarSet(&sp2C, Emitter_GetScale(em));
         Vec3ScaleBy((Vec3*)fn_801CC8E0(p), &sp2C);
         fn_8016EB60(fn_801CC8E0(p), (u8*)&sp7C);
-        if (fn_801CC8F4(proto, 0) == 0) {
+        if (GetObjFlagBit(proto, 0) == 0) {
             Vec4AddTo(fn_801CC8E0(p), (u8*)basePos);
         }
         break;
@@ -610,7 +610,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         fn_8015EC78(Particle_GetSpin(p), (u8*)sp310);
         Vec4SetOnes((u8*)spE8);
         fn_8015EC78(Particle_GetRotation(p), (u8*)spE8);
-        if (fn_801CC8F4(proto, 10) != 0) {
+        if (GetObjFlagBit(proto, 10) != 0) {
             fn_800526D0((u8*)sp370);
             Basis_FromDirection(em, (f32*)fn_801D0224(em), sp370, 0.0f);
             fn_80052638();
@@ -619,7 +619,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             Vec4SetY(Particle_GetRotation(p), 1.5707964f * Vec3GetY((Vec3*)sp2A0));
             Vec4SetZ(Particle_GetRotation(p), 1.5707964f * Vec3GetZ((Vec3*)sp2A0));
         }
-        if (fn_801CC8F4(proto, 3) != 0) {
+        if (GetObjFlagBit(proto, 3) != 0) {
             fn_801467D4();
             Vec4RandomRange((u8*)sp290, 0.0f, 6.2831855f);
             if (fn_80058C00(Vec4GetX(defB)) != 0) {
@@ -639,7 +639,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
                 fn_8016EB60((u8*)sp290, (u8*)&sp1C);
             }
             Vec4AddTo(Particle_GetRotation(p), (u8*)sp290);
-        } else if (fn_801CC8F4(proto, 4) != 0) {
+        } else if (GetObjFlagBit(proto, 4) != 0) {
             fn_800526D0((u8*)sp340);
             Basis_FromDirection(em, (f32*)Particle_GetVelocity(p), sp340, 0.0f);
             fn_80052638();
@@ -678,13 +678,13 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
 
     f31 = Particle_GetLifeLeft(p);
     u8* t = Particle_GetColor(p);
-    fn_801C9000(ParticleDef_GetColorCurve(proto), t, f31);
+    ParticleCurve_GetFirstRate4(ParticleDef_GetColorCurve(proto), t, f31);
     f31 = Particle_GetLifeLeft(p);
     t = Particle_GetSize(p);
-    fn_801C9000(ParticleDef_GetSizeCurve(proto), t, f31);
+    ParticleCurve_GetFirstRate4(ParticleDef_GetSizeCurve(proto), t, f31);
     f31 = Particle_GetLifeLeft(p);
     t = fn_801CE49C(p);
-    fn_801C911C(fn_801CE480(proto), t, f31);
+    ParticleCurve_GetFirstRate(fn_801CE480(proto), t, f31);
 
     Vec4MulComponents(Particle_GetColor(p), *(u8**)(em + 0x70) + 4);
     fn_8016F6F0((u8*)&sp78, Particle_GetVelocity(p));
@@ -705,7 +705,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
 
     // Linked effect.
     if (ParticleDef_GetLinkedEffect(proto) != 0) {
-        if (fn_801CC8F4(proto, 0) != 0) {
+        if (GetObjFlagBit(proto, 0) != 0) {
             u8* pos = fn_801CC8E0(p);
             Vec4Sum((u8*)sp98, fn_801CBD28(em), pos);
             if (SpawnEffectAt(fxMgr, (u32)ParticleDef_GetLinkedEffect(proto), sp98, (u8**)(p + 0x90)) == 0) {
@@ -962,7 +962,7 @@ void Emitter_RotateByEuler(f32* arg0, u8* arg1, f32* arg2) {
 // 0x801C9000
 // Builds a normalized direction from two points (arg0 = bounds, farg0 = scale): arg1 receives
 // the difference vector, then the same vector divided by farg0 * arg0[0].
-void fn_801C9000(u8* arg0, u8* arg1, f32 farg0) {
+void ParticleCurve_GetFirstRate4(u8* arg0, u8* arg1, f32 farg0) {
     f32 d0 = *(f32*)(arg0 + 0x20) - *(f32*)(arg0 + 0x10);
     f32 d1 = *(f32*)(arg0 + 0x24) - *(f32*)(arg0 + 0x14);
     f32 d2 = *(f32*)(arg0 + 0x28) - *(f32*)(arg0 + 0x18);
@@ -981,7 +981,7 @@ void fn_801C9000(u8* arg0, u8* arg1, f32 farg0) {
 }
 
 // 0x801C908C
-void fn_801C908C(u8* arg0, u8* arg1, f32 farg0) {
+void ParticleCurve_GetSecondRate4(u8* arg0, u8* arg1, f32 farg0) {
     *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0x30) - *(f32*)(arg0 + 0x20);
     *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x34) - *(f32*)(arg0 + 0x24);
     *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x38) - *(f32*)(arg0 + 0x28);
@@ -995,7 +995,7 @@ void fn_801C908C(u8* arg0, u8* arg1, f32 farg0) {
 }
 
 // 0x801C911C
-extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
+extern "C" void ParticleCurve_GetFirstRate(u8* a3, u8* out, f32 f1) {
     f32 span = *(f32*)(a3 + 0x8) - *(f32*)(a3 + 0x4);
     *(f32*)out = span;
     f32 scale = f1 * *(f32*)a3;
@@ -1003,7 +1003,7 @@ extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
 }
 
 // 0x801C9148
-extern "C" void fn_801C9148(u8* a3, u8* a4, f32 f1) {
+extern "C" void ParticleCurve_GetSecondRate(u8* a3, u8* a4, f32 f1) {
     f32 d = *(f32*)(a3 + 12) - *(f32*)(a3 + 8);
     *(f32*)a4 = d;
     f32 r = lbl_805FFD54 - *(f32*)a3;
@@ -1196,7 +1196,7 @@ void fn_801CE7FC(u8* p, f32 dt) {
 
 // 0x801CEC30
 // Scales the four floats of v by the float *s.
-void fn_801CEC30(u8* v, u8* s) {
+void Vec4ScaleBy(u8* v, u8* s) {
     f32 k = *(f32*)s;
 
     *(f32*)(v + 0x0) = *(f32*)(v + 0x0) * k;
