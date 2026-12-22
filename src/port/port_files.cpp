@@ -56,7 +56,7 @@ static bool HasSection(const SirCatalogFile* file, s32 type) {
 
 // A level file has a header block (the world state) and the images of zone 0 and zone 1: the
 // seven *_level.sir, the arenas, the castle rooms and the trouble scope map. (The castle rooms'
-// second files, *c.sir, are packed copies: their sections are reported as packed.)
+// second files, *c.sir, are packed copies: PreloadLevel reads those, see NotePackedRead.)
 static bool IsLevelFile(const SirCatalogFile* file) {
     return _stricmp(file->name, "global_binary.sir") != 0 && HasSection(file, -1) && HasSection(file, 0) && HasSection(file, 1);
 }
@@ -117,6 +117,14 @@ static void NotePackedRead(const char* name, const SirCatalogFile* file, const S
     PackedRead* p = &sPacked[sPackedNext++ & 7];
     p->dst = dst; p->file = file; p->e = e;
     snprintf(p->name, sizeof(p->name), "%s", name);
+    // castle_xc.sir is castle_x.sir packed: mods (levels/castle_x.sir.json, models, rooms) and the logs know
+    // the level by the plain file's name.
+    size_t n = strlen(p->name);
+    if (n > 5 && _stricmp(p->name + n - 5, "c.sir") == 0) {
+        char plain[sizeof(p->name)];
+        snprintf(plain, sizeof(plain), "%.*s.sir", (int)(n - 5), p->name);
+        if (FindFile(plain)) memcpy(p->name, plain, sizeof(plain));
+    }
 }
 void PortFileInflateDrop(void* strm) {
     for (u32 i = 0; i < 8; i++) if (sInflating[i].strm == strm) sInflating[i].strm = NULL;

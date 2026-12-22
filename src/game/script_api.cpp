@@ -15,6 +15,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include "port/port.h"
+#include "port/port_mods.h"
 #include "engine/engine.h"
 #include <stdlib.h>
 #include "system/sys.h"
@@ -5062,7 +5063,10 @@ void PreloadLevel(u32 a0) {
             hash = 0x1E0;
         }
         u8* name = (u8*)sirc;
-        s32 size = SirLoader_GetPackedFileSize(gSirLoader, name, (s32)hash);
+        // PC port: a mod that replaces the level's plain file wins over the disc's packed copy.
+        char plainPath[0x50], modFile[0x208];
+        snprintf(plainPath, sizeof(plainPath), "streams/%s", sir);
+        s32 size = PortModsFindFile(plainPath, modFile, sizeof(modFile), NULL) ? 0 : SirLoader_GetPackedFileSize(gSirLoader, name, (s32)hash);
         if (size == 0) {
             name = (u8*)sir;
             size = SirLoader_GetFileSize(gSirLoader, (const char*)name, hash);
