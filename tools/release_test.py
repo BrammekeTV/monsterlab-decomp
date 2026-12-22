@@ -57,8 +57,10 @@ def negative_check(work):
     open(os.path.join(bad, "catalog.s"), "wb").close()
     with open(os.path.join(bad, "streams_global_binary.sir"), "wb") as f:
         f.write(b"PNP0" + b"\0" * 60)
+    with open(os.path.join(bad, "renamed.mlm"), "wb") as f:   # only tools/mlm.py's own models may be .mlm
+        f.write(b"\0" * 64)
     found = package_release.check_tree(package_release.files_of(bad))
-    for needle in ("disc.iso", "game.msa", "catalog.s", "streams_global_binary.sir"):
+    for needle in ("disc.iso", "game.msa", "catalog.s", "streams_global_binary.sir", "renamed.mlm"):
         if not any(needle in p for p in found):
             fail(f"the package check did not flag {needle}: {found}")
     print(f"  negative check flags {len(found)} file(s) as expected")
@@ -85,7 +87,8 @@ def main():
         for need in (exe, tool, os.path.join(top, "README.md"), os.path.join(top, "VERSION.txt"),
                      os.path.join(top, "mods", "SampleMod", "mod.ini"),
                      os.path.join(top, "mods", "BlackHoleHead", "patches", "head.json"),
-                     os.path.join(top, "mods", "MidnightHall", "levels", "castle_atrium.sir.json"),
+                     os.path.join(top, "mods", "MidnightHall", "models", "castle_atrium", "moon_door.mlm"),
+                     os.path.join(top, "mods", "Minimap", "minimap.json"),
                      os.path.join(top, "mods", "MidnightHall", "rooms.json")):
             if not os.path.exists(need):
                 fail("missing in the package: " + os.path.relpath(need, work))
