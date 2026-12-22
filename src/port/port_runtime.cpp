@@ -326,6 +326,7 @@ extern u8 gTreeShakingVtable[];        // the DropCatch challenge's vtable (src/
 void PortInputDriverStick(f32 x, f32 y);
 void PortStitchDriver(s32 frame);   // port_stitch.cpp
 extern "C" { extern s32 gCombatPartZoneLoaded[]; extern s32 gCombatPartZonesExpected; extern s32 gCombatPartZonesRequested; }   // combat part zones: loaded flags, wanted, requested
+void PortBugMashDriver(s32 frame);  // port_bugmash.cpp
 extern "C" {
 s32  PathGetNodeId(u8* p);        // 0x800D56F8
 s32  PathGetNodeType(u8* p);      // 0x800D5944
@@ -489,9 +490,10 @@ static __declspec(noinline) void PortBattleDriver(void) {
     s32 phase = *(s32*)(b + 0xA18);
     static s32 lastPhase = -1;
     if (phase == 8 && lastPhase != 8) {
-        // The battle is over: it is won when the player's body still stands (the log line is a marker of the playthrough).
-        u8** body = *(u8**)(b + 0xA00) ? FighterStatsGetPart(*(u8**)(b + 0xA00) + 0x20, 4) : NULL;
-        fprintf(stderr, "[state] frame %d: battle result: %s%c", (int)sFrames, body != NULL && **(s32**)body > 0 ? "victory" : "defeat", 10);
+        // The battle is over: the game has put the winner at +0xA4C (BattleAwardWin, read by its IsCombatWon). The log line is
+        // a marker of the playthrough.
+        bool won = *(s32*)(b + 0xA4C) == *(s32*)(b + 0xA00);
+        fprintf(stderr, "[state] frame %d: battle result: %s%c", (int)sFrames, won ? "victory" : "defeat", 10);
     }
     lastPhase = phase;
     if (phase != 1) return;
@@ -505,9 +507,13 @@ static __declspec(noinline) void PortBattleDriver(void) {
     PortActionOption opts[12];
     s32 n = BattleListActions(f0 + 0x20, opts);
     s32 wantLimb = -1, wantKey = 0;
-    if (PortInputDriverPolicy(sFrames) == 2) {
+    s32 policy = PortInputDriverPolicy(sFrames);
+    if (policy >= 2) {
         // Policy 2: block an attack (with the sturdiest limb that has a block), attack when the enemy blocks nothing and
         // only recharges (arms first: 2 energy for 10), do not attack into a block (return damage), else recharge.
+        // Policy 3: the same, but with 4 energy or more it attacks instead of blocking (a monster with few limbs left).
+        // Policy 100 and up: policy 2 with some of its choices replaced, picked by the policy number and the round: for a close
+        // fight, tools/playthrough.py names a number that wins it (the same number always plays the same way).
         const u8* gdb2 = *(const u8**)((u8*)gGameDb + 0xC);
         s32 ekey = *(s32*)(f1 + 0x38);
         s32 ekind = *(const s32*)(*(const u8**)(gdb2 + 0x08) + *(const s32*)(*(const u8**)(gdb2 + 0x430) + ekey * 0x14 + 4) * 0x24 + 8);
@@ -521,7 +527,15 @@ static __declspec(noinline) void PortBattleDriver(void) {
         }
         bool attacked = ekind == 0 && elimb >= 0 && elimb <= 3;
         bool blocking = ekind == 1;
-        s32 want = attacked ? 1 : blocking ? 3 : 0;
+        s32 want = attacked && !(policy == 3 && en >= 4) ? 1 : blocking ? 3 : 0;
+        u32 mix = 0;
+        if (policy >= 100) {
+            mix = (u32)policy * 2654435761u ^ (u32)*(s32*)(b + 0xA10) * 2246822519u;
+            mix ^= mix >> 15; mix *= 3266489917u; mix ^= mix >> 13;
+            u32 roll = mix % 100;
+            if (roll >= 80) want = 3;
+            else if (roll >= 50 && !blocking) want = 0;
+        }
         for (s32 pass = 0; pass < 4 && wantLimb < 0; pass++) {
             s32 kind = pass == 0 ? want : pass == 1 ? (want == 1 ? 3 : 1) : pass == 2 ? 3 : 2;
             if (kind == 1 && !attacked) continue;
@@ -532,6 +546,7 @@ static __declspec(noinline) void PortBattleDriver(void) {
                 if (kind == 1 && en < 1) continue;
                 // block: the highest hit points; attack: the arms first
                 if (bestK < 0) bestK = k;
+                else if (policy >= 100 && kind != 1) { if ((mix >> (8 + k)) & 1) bestK = k; }
                 else if (kind == 1 ? hp[k] > hp[bestK] : ((lb[k] <= 1) && lb[bestK] > 1)) bestK = k;
             }
             if (bestK >= 0) { wantLimb = lb[bestK]; wantKey = opts[bestK].action; }
@@ -568,7 +583,14 @@ static __declspec(noinline) void PortBattleDriver(void) {
     *(u32*)(f0 + 0x20 + 0x18) = (u32)wantKey;
     *(s32*)(f0 + 0x20 + 0x20) = wantLimb;
     (*(u8**)(f0 + 0x20))[4] = 1;   // the player owner is done (BattleTickFighters waits for this)
-    if (getenv("PORT_BATTLE_LOG")) fprintf(stderr, "[driver] frame %d: enemy act %X limb %d, energy %d -> action %X with limb %d%c", (int)sFrames, *(u32*)(f1 + 0x20 + 0x18), elimb, en, wantKey, wantLimb, 10);
+    if (getenv("PORT_BATTLE_LOG")) {
+        s32 hp[2][5];
+        for (s32 s = 0; s < 2; s++)
+            for (s32 l = 0; l < 5; l++) { u8** pf = FighterStatsGetPart((s ? f1 : f0) + 0x20, l); hp[s][l] = pf ? **(s32**)pf : -1; }
+        fprintf(stderr, "[driver] frame %d: enemy act %X limb %d, energy %d -> action %X with limb %d; health %d %d %d %d %d against %d %d %d %d %d%c",
+                (int)sFrames, *(u32*)(f1 + 0x20 + 0x18), elimb, en, wantKey, wantLimb, hp[0][0], hp[0][1], hp[0][2], hp[0][3], hp[0][4],
+                hp[1][0], hp[1][1], hp[1][2], hp[1][3], hp[1][4], 10);
+    }
 }
 
 // The same driver in the Shrub Shakedown (the DropCatch challenge): it holds the Nunchuk stick towards the lowest item
@@ -620,6 +642,7 @@ static __declspec(noinline) void FrameWork(void) {
     PortBattleDriver();
     PortCatchDriver();
     PortStitchDriver(sFrames);
+    PortBugMashDriver(sFrames);
     // PORT_SAVE_AT=<frame>: saves the running game into its profile slot at that frame, as the game's own
     // save does (SaveManager_SaveData). A test aid: Join Now picks the slot but asks for no name, and the
     // first save of the story (after the scientist's name entry) comes after the village map the port
