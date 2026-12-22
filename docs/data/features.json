@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "18:14",
+   "text": "Levels come alive in the mod tool: characters, machines and doors play their idle animations, with the effects attached to them (#646). Naming batches 100 to 102 named 181 more functions and pieces of shared data; a group that was labelled as the movie player turned out to be the online network layer (#642)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "17:42",
    "text": "In the mod tool, levels now show their doors, characters and machines, and 27 levels that drew with stripes have their proper textures; the Weld-O-Tron room is no longer black (#643). The black hole head's beam and attack animation can now be edited there field by field (#641)."
   },
