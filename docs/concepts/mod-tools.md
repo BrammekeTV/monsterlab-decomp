@@ -184,8 +184,14 @@ else as `#index` / hex, the same spellings the patch format accepts.
   shadow flags cleared), without which type 0 materials (pipes, railings, the chandelier) drew unlit white. The camera
   gets its frustum (`fn_8016E304`), so the scene lists cull as in play. The shown zone's fog comes from its slot in the
   header block (+0x30 colour, +0x40 / +0x44 range, used when +0x18 is set; the game blends the slots around the player),
-  as `Fog_ApplyRecord` sets it, and the frame clears to it: the village's teal. Not yet: entities (doors, the safe),
-  the zone's placed effects (the sconces' flames and halos, candle glows: `WorldOnZoneLoaded`, the particle system),
+  as `Fog_ApplyRecord` sets it, and the frame clears to it: the village's teal. The zone's placed effects
+  (flames, halos, smoke, sparks, water rings) are the game's too: the slot's list (+0x80, count +0x9C) is read from
+  the file, zone 0, where the level's effect library (header +0x7C / +0x80), its textures and particle meshes lie, is
+  copied to 0x90540000 and the library converted (`SirEffectLibraryConvert`); `SpawnEffectAt` starts each effect as
+  `WorldOnZoneLoaded` does, `fn_801CE7FC` moves them on and `ParticleEffects_DrawSorted` draws them over the scene, in
+  its fog. They have run 5 seconds before the first picture. In a view that stands still they play on at about 30
+  pictures a second while the tool is the window in front; "Effects" turns them off (`PORT_MODTOOL_NOEFFECTS=1` for
+  comparisons). Not yet: entities (doors, the safe), effects that hang on entities, the zone's ropes,
   the animated texture matrices of materials (the flicker of the lightmaps, the pipes' scroll), zone 0's sky.
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 

@@ -4090,6 +4090,27 @@ extern "C" SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u
     return e;
 }
 
+// The mod tool's 3D view: a level's effect library (`count` records at `library`, a Wii address) with its emitters, their
+// textures and particle meshes, converted in the image it lies in (zone 0), as LevelZoneConvert converts it.
+extern "C" SirError SirEffectLibraryConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, u32 library, u32 count) {
+    ImagePlan plan = { NULL, 0, 0 };
+    LoaderWatch();
+    PlanIndexReset();
+    sImageBase = wiiBase;
+    sLevelZone = true;
+    SirError e = FxEffectLibraryPlan(&plan, image, imageSize, library, count);
+    if (e == SIR_OK && !PlanFinish(&plan)) e = SIR_ERR_OVERLAP;
+    if (e == SIR_OK) {
+        sConvertBase = wiiBase;
+        ImagePlanConvert(&plan, r, image, imageSize);
+        sConvertBase = 0;
+    }
+    PlanFree(&plan);
+    sImageBase = GLOBAL_BINARY_WII_BASE;
+    sLevelZone = false;
+    return e;
+}
+
 // --------------------------------------------------------------------------- texture stream
 
 // Offset of the width (the height follows) of the texture record at TEXTURE_STREAM_RECORD, or 0

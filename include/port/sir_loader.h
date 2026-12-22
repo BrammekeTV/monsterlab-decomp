@@ -549,6 +549,8 @@ SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, co
 SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, const u32* items, u32 itemCount,
                              const u32* meshes, u32 meshCount, const u32* clips = 0, u32 clipCount = 0,
                              const u32* sceneObjects = 0, u32 sceneObjectCount = 0);
+// And a level's effect library (header +0x80, `count` records of header +0x7C), in the image it lies in (zone 0).
+SirError SirEffectLibraryConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, u32 library, u32 count);
 
 // Test/tool helper: reads the file with stdio, allocates the two sections with malloc and
 // converts them. The game itself goes through SirLoad; see docs/loader.md for the hook.

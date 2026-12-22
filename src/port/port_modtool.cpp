@@ -747,24 +747,64 @@ const u8* LevelPicture(const Doc* d) {
     return d->raw.data() + s.offset + 0x1A80;
 }
 
-// The fog of a level's zone, as the game applies it (fn_80133E60, ZoneLightAppend, Fog_ApplyRecord): its slot in the header
-// block (LEVEL_HEADER_SLOTS, a slot every gZoneResourceSize bytes) holds the colour at +0x30 and the range at +0x40 / +0x44,
-// used when +0x18 is set. The game blends the slots of the zones around the player; the tool takes the shown zone's.
-bool LevelFog(const Doc* d, int zone, f32* fog) {
+// A zone's slot in a level's header block (LEVEL_HEADER_SLOTS, a slot every gZoneResourceSize bytes), as in the file.
+const u8* LevelSlot(const Doc* d, int zone) {
     SirSection s = {};
     if (zone < 0 || !SirContainerSection(d->raw.data(), (u32)d->raw.size(), 0, &s) || s.type != -1 || (u64)s.offset + s.size > d->raw.size())
-        return false;
+        return NULL;
     const u8* h = d->raw.data() + s.offset;
-    if (s.size < LEVEL_HEADER_SLOTS + 0x118) return false;
+    if (s.size < LEVEL_HEADER_SLOTS + 0x118) return NULL;
     const u32 first = Be32(h + LEVEL_HEADER_SLOTS + 0x114);   // World_LayoutZoneTables: each slot's first table at slot + 0x140
     u32 stride = 0;
     for (u32 k = LEVEL_SLOT_MIN_SIZE; k <= LEVEL_SLOT_MAX_SIZE && !stride; k += 4)
         if ((u64)LEVEL_HEADER_SLOTS + k + 0x118 <= s.size && Be32(h + LEVEL_HEADER_SLOTS + k + 0x114) == first + k) stride = k;
-    if (!stride || (u64)LEVEL_HEADER_SLOTS + (u64)(zone + 1) * stride > s.size) return false;
-    const u8* slot = h + LEVEL_HEADER_SLOTS + zone * stride;
-    if (!Be32(slot + 0x18)) return false;
+    if (!stride || (u64)LEVEL_HEADER_SLOTS + (u64)(zone + 1) * stride > s.size) return NULL;
+    return h + LEVEL_HEADER_SLOTS + zone * stride;
+}
+
+// The fog of a level's zone, as the game applies it (fn_80133E60, ZoneLightAppend, Fog_ApplyRecord): its slot holds the
+// colour at +0x30 and the range at +0x40 / +0x44, used when +0x18 is set. The game blends the slots of the zones around
+// the player; the tool takes the shown zone's.
+bool LevelFog(const Doc* d, int zone, f32* fog) {
+    const u8* slot = LevelSlot(d, zone);
+    if (!slot || !Be32(slot + 0x18)) return false;
     for (int k = 0; k < 6; k++) { u32 w = Be32(slot + 0x30 + k * 4); memcpy(&fog[k], &w, 4); }   // colour, start, end
     return fog[5] > fog[4] && fog[4] >= 0;
+}
+
+// The effects placed in a level's zone (WorldOnZoneLoaded): its slot's +0x80 leads to +0x9C pointers to records {the
+// effect's hash, position, direction, instance} in the zone's image; the effect library (header +0x7C count, +0x80
+// address, +0x84 sorted) lies in zone 0, which every level file loads at the same address.
+const u32 kZone0Base = 0x90540000u;
+bool LevelEffects(const Doc* d, int zone, const u8* zb, u32 zs, u32 base, MtEffects* fx) {
+    const u8* slot = LevelSlot(d, zone);
+    SirSection s = {};
+    if (!slot || !SirContainerSection(d->raw.data(), (u32)d->raw.size(), 0, &s)) return false;
+    const u8* h = d->raw.data() + s.offset;
+    fx->count = Be32(h + 0x7C);
+    fx->library = Be32(h + 0x80);
+    fx->sorted = h[0x84] != 0;
+    const u32 count = Be32(slot + 0x9C), list = Be32(slot + 0x80) - base;
+    if (!count || !fx->count || (list & 3) || count > zs / 4 || (u64)list + count * 4 > zs) return false;
+    for (s32 i = 1; i < SirContainerSectionCount(d->raw.data(), (u32)d->raw.size()); i++)
+        if (SirContainerSection(d->raw.data(), (u32)d->raw.size(), i, &s) && s.type == 0 && (u64)s.offset + s.size <= d->raw.size()) {
+            fx->zone0 = d->raw.data() + s.offset;
+            fx->zone0Size = s.size;
+            fx->zone0Base = kZone0Base;
+        }
+    if (!fx->zone0) return false;
+    for (u32 i = 0; i < count; i++) {
+        const u32 rec = Be32(zb + list + i * 4) - base;
+        if ((rec & 3) || (u64)rec + 0x20 > zs) continue;                // an empty entry, too
+        MtEffect e;
+        e.hash = Be32(zb + rec);
+        for (int k = 0; k < 3; k++) {
+            u32 w = Be32(zb + rec + 4 + k * 4); memcpy(&e.pos[k], &w, 4);
+            w = Be32(zb + rec + 0x10 + k * 4); memcpy(&e.dir[k], &w, 4);
+        }
+        fx->placed.push_back(e);
+    }
+    return !fx->placed.empty();
 }
 
 const u8* RoomLight(void) {
@@ -1423,7 +1463,7 @@ void DrawModel(Tool* t) {
     ImGui::EndChild();
     ImGui::SameLine();
     ImGui::BeginGroup();
-    bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game, room = t->cam.room, glow = t->cam.glow;
+    bool tex = t->cam.textured, wire = t->cam.wire, game = t->cam.game, room = t->cam.room, glow = t->cam.glow, effects = t->cam.effects;
     ImGui::Checkbox("As in game", &game);
     Tip("Drawn by the game's own code and renderer: materials, lighting, your graphics settings. Off: a flat debug view.");
     ImGui::SameLine();
@@ -1431,6 +1471,9 @@ void DrawModel(Tool* t) {
     if (game && level) {
         ImGui::Checkbox("Level picture", &room);
         Tip("The level's own picture settings over the view, as the game shows the level: its exposure and colour tables. Off: the models as drawn.");
+        ImGui::SameLine();
+        ImGui::Checkbox("Effects", &effects);
+        Tip("The level's flames, smoke and other placed effects, playing as in the game.");
         ImGui::SameLine();
     }
     if (game && aPart) {
@@ -1452,8 +1495,8 @@ void DrawModel(Tool* t) {
     bool reset = IconButton("reset", ICON_UNDO, "Reset view");
     Tip("Back to the first camera angle and pose.", "R");
     if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) && !ImGui::GetIO().WantTextInput && !ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R, false)) reset = true;
-    if (reset) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.anim = DefaultAnim(z); t->cam = c; }
-    t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow;
+    if (reset) { MtCamera c; c.textured = tex; c.wire = wire; c.game = game; c.room = room; c.glow = glow; c.effects = effects; c.anim = DefaultAnim(z); t->cam = c; }
+    t->cam.textured = tex; t->cam.wire = wire; t->cam.game = game; t->cam.room = room; t->cam.glow = glow; t->cam.effects = effects;
     ImGui::SameLine();
     ImGui::TextDisabled("  Drag to turn, wheel to zoom%s", game ? "" : "; drawn without the skeleton");
     if (game && !z.anims.empty()) PosePicker(t, z);
@@ -1469,6 +1512,8 @@ void DrawModel(Tool* t) {
         if (!aPart) vc.glow = false;                       // the room's glow is the Monster Constructor's
         f32 fog[6];
         MtGameViewSetFog(level && t->cam.room && LevelFog(d, d->secs[n.a].type, fog) ? fog : NULL);
+        MtEffects fx;
+        MtGameViewSetEffects(level && t->cam.effects && t->batch < 0 && LevelEffects(d, d->secs[n.a].type, zb, zs, z.base, &fx) ? &fx : NULL);
         pic = MtGameViewShow(t->view, t->dev, t->ctx, zb, zs, z, t->batch, w, h, vc, d->part ? t->openPath.c_str() : NULL,
                              !t->cam.room ? NULL : aPart ? RoomLight() : level ? LevelPicture(d) : NULL, uv, &why);
         if (pic) { uv0 = ImVec2(uv[0], uv[1]); uv1 = ImVec2(uv[2], uv[3]); }
