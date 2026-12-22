@@ -22,7 +22,7 @@ void* ObjAlloc(u32 size);                                        // 0x801D4414
 void  operator_delete(void* p);                                  // 0x801D426C
 u32   StringHash(const char* s);                                 // 0x801EB704
 
-extern u8  lbl_803839A8[];      // 0x803839A8 (vtable)
+extern u8  gCollisionPrimitiveRayVtable[];      // 0x803839A8 (vtable)
 extern u8  gEntityVtable[];      // 0x80383D68 (vtable)
 extern u8  lbl_80383B98[];      // 0x80383B98 (string table base)
 extern const char lbl_80383E20[]; // 0x80383E20 (string)
@@ -42,7 +42,7 @@ static u8* RumbleSlot(s32 chan) {
 // 0x801B11DC
 // Initializes a ray query: vtable, zeroed results, default hit state.
 extern "C" void RayQueryInit(u8* q) {
-    *(u8**)(q + 0x0) = lbl_803839A8;
+    *(u8**)(q + 0x0) = gCollisionPrimitiveRayVtable;
     *(s32*)(q + 0x4) = 0;
     *(s32*)(q + 0x8) = 0;
     *(s32*)(q + 0xc) = 6;

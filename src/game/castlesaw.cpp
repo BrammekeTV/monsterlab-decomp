@@ -147,7 +147,7 @@ u8*   PathTrackRing_Delete(u8* p, s32 del);                                // 0x
 
 void  SoundVoiceHandle_Release(s32 handle);                                    // 0x8020A398
 
-extern u8  lbl_8035CF88[];          // 0x8035CF88 (vtable)
+extern u8  gBuzzSawExperimentVtable[];          // 0x8035CF88 (vtable)
 
 extern u8* gCastleSaw;            // 0x805FB158
 }
@@ -365,7 +365,7 @@ extern "C" {
 u8* CastleSaw_Delete(u8* arg0, s32 arg1) {
     typedef void (*VFn)(u8*);
     if (arg0 != NULL) {
-        *(u8**)(arg0 + 0x4) = lbl_8035CF88;
+        *(u8**)(arg0 + 0x4) = gBuzzSawExperimentVtable;
         gCastleSaw = NULL;
         SoundVoiceHandle_Release(*(s32*)(arg0 + 0xcf8));
         SoundVoiceHandle_Release(*(s32*)(arg0 + 0xcfc));
@@ -2127,14 +2127,14 @@ typedef u8* (*PtrFn1)(u8*);
 
 void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 
-extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
+extern u8 gBuzzsawQuicksandVtable[];               // 0x8035D4C0 (vtable)
 
-extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
+extern u8 gBuzzsawObstacleVtable[];               // 0x8035D5C8 (vtable)
 
-extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
+extern u8 gBuzzsawItemVtable[];               // 0x8035D6D0 (vtable)
 }
 
-extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
+extern u8    gBuzzsawGateVtable[];        // 0x8035D3C0 (vtable)
 
 extern "C" {
 typedef u8* (*GetObjFn)(u8* self);
@@ -2200,14 +2200,14 @@ extern "C" void BuzzsawQuicksand_OnBladeContact(u8* a3) {
 
 extern "C" {
 // 0x800A5DD4
-// Constructor: base ctor, then twice (vtable lbl_8035D6D0, then lbl_8035D5C8): sets flags
+// Constructor: base ctor, then twice (vtable gBuzzsawItemVtable, then gBuzzsawObstacleVtable): sets flags
 // the 0x600000 flags set, clears bit 1 on the +0x8 flags of the vtable-slot-0xC object and the low two
 // bits of the +0x4 record flags.
 void* BuzzsawObstacle_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     typedef u8* (*VGet)(u8*);
     Entity_Prop_Construct(arg0, arg1, arg2, arg3);
     *(u8*)(arg0 + 0x264) = 0;
-    *(void**)arg0 = lbl_8035D6D0;
+    *(void**)arg0 = gBuzzsawItemVtable;
     *(u8*)(arg0 + 0x265) = 0;
     *(u32*)(arg0 + 0x15C) |= 0x600000;
     if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
@@ -2215,7 +2215,7 @@ void* BuzzsawObstacle_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
         *(u32*)(p + 0x8) &= ~2u;
     }
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
-    *(void**)arg0 = lbl_8035D5C8;
+    *(void**)arg0 = gBuzzsawObstacleVtable;
     *(u32*)(arg0 + 0x15C) |= 0x600000;
     if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
         u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
@@ -2245,12 +2245,12 @@ void BuzzsawObstacle_Activate(u8* arg0) {
 }
 
 // 0x800A6008
-// Same as BuzzsawObstacle_Construct with final vtable lbl_8035D4C0.
+// Same as BuzzsawObstacle_Construct with final vtable gBuzzsawQuicksandVtable.
 void* BuzzsawQuicksand_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     typedef u8* (*VGet)(u8*);
     Entity_Prop_Construct(arg0, arg1, arg2, arg3);
     *(u8*)(arg0 + 0x264) = 0;
-    *(void**)arg0 = lbl_8035D6D0;
+    *(void**)arg0 = gBuzzsawItemVtable;
     *(u8*)(arg0 + 0x265) = 0;
     *(u32*)(arg0 + 0x15C) |= 0x600000;
     if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
@@ -2258,7 +2258,7 @@ void* BuzzsawQuicksand_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
         *(u32*)(p + 0x8) &= ~2u;
     }
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
-    *(void**)arg0 = lbl_8035D4C0;
+    *(void**)arg0 = gBuzzsawQuicksandVtable;
     *(u32*)(arg0 + 0x15C) |= 0x600000;
     if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
         u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
@@ -2269,13 +2269,13 @@ void* BuzzsawQuicksand_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 }
 
 // 0x800A610C
-// Constructor: base ctor, then runs twice with two successive vtables (lbl_8035D6D0 then
-// lbl_8035D3C0): sets flags |= 0x600000 at +0x15C, hides the vtable-slot-0xC object and clears
+// Constructor: base ctor, then runs twice with two successive vtables (gBuzzsawItemVtable then
+// gBuzzsawGateVtable): sets flags |= 0x600000 at +0x15C, hides the vtable-slot-0xC object and clears
 // bit 1 (first pass also bit 0) of the flags at +0x20 of the object at +4.
 void* BuzzsawGate_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     Entity_Prop_Construct(arg0, arg1, arg2, arg3);
     *(u8*)(arg0 + 0x264) = 0;
-    *(void**)arg0 = lbl_8035D6D0;
+    *(void**)arg0 = gBuzzsawItemVtable;
     *(u8*)(arg0 + 0x265) = 0;
     *(u32*)(arg0 + 0x15C) |= 0x600000;
     if ((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
@@ -2283,7 +2283,7 @@ void* BuzzsawGate_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
         *(u32*)(v + 0x8) &= 0xFFFFFFFD;
     }
     *(u32*)(*(u8**)(arg0 + 4) + 0x20) &= ~3u;
-    *(void**)arg0 = lbl_8035D3C0;
+    *(void**)arg0 = gBuzzsawGateVtable;
     *(u32*)(arg0 + 0x15C) |= 0x600000;
     if ((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
         u8* v = (*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
@@ -2429,9 +2429,9 @@ void CastleSaw_RegisterPaths(u8* p);                                         // 
 
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 
-extern u8 lbl_8035D020[];    // 0x8035D020 (vtable)
+extern u8 gBuzzsawTrackVtable[];    // 0x8035D020 (vtable)
 
-extern u8 lbl_8035D080[];    // 0x8035D080 (vtable)
+extern u8 gBuzzsawTileSetPoolVtable[];    // 0x8035D080 (vtable)
 
 extern u8 lbl_803C6C08[];    // 0x803C6C08
 
@@ -2455,13 +2455,13 @@ u8* CastleSaw_Construct(u8* p) {
     f32 vec[3];
     ExperimentBase_Construct(p, 2);
     u8* sub = p + 0x8C;
-    *(void**)(p + 4) = lbl_8035CF88;
+    *(void**)(p + 4) = gBuzzSawExperimentVtable;
     PathTrackRing_Construct(sub);
-    *(void**)(sub + 0xD4) = lbl_8035D020;
+    *(void**)(sub + 0xD4) = gBuzzsawTrackVtable;
     *(s32*)(sub + 0xD0) = 1;
     u8* list = p + 0xC74;
     TrackPieceGroups_Construct(list);
-    *(void**)(list + 0xC) = lbl_8035D080;
+    *(void**)(list + 0xC) = gBuzzsawTileSetPoolVtable;
     *(s32*)(list + 0x10) = 0;
     *(s32*)(list + 0x14) = 0;
     *(u8**)(p + 0xC8C) = NULL;

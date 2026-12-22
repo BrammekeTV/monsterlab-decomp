@@ -34,7 +34,7 @@ s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);      
 typedef s32 (*ShapeFn)(u8*, u8*);
 }
 
-extern u8 lbl_80383B60[];
+extern u8 gCollisionPrimitiveVtable[];
 
 extern "C" {
 void operator_delete(void* p);
@@ -45,7 +45,7 @@ void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);  
 
 extern f32 lbl_805FFAC0;                         // 0x805FFAC0 (float constant, 1/3)
 
-extern u8 lbl_80383A88[];
+extern u8 gCollisionPrimitiveSphereVtable[];
 
 extern "C" s32 gCurrentMemPool;
 
@@ -141,7 +141,7 @@ void CollisionPrimitive_Init(u8* arg0, u8* arg1, s32 arg2) {
 // Deleting destructor: sets the vtable, frees the object when arg1 > 0, returns the object.
 void* CollisionPrimitive_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)arg0 = lbl_80383B60;
+        *(void**)arg0 = gCollisionPrimitiveVtable;
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -154,11 +154,11 @@ void* CollisionPrimitive_Delete(u8* arg0, s32 arg1) {
 // then sets the four float fields. The init takes (this, source, n): the callers load both for the init call
 // they make themselves right after, and the registers are still set when this function reaches its own call.
 void* CollisionPrimitive_Construct(u8* arg0, u8* src, s32 n) {
-    *(void**)arg0 = lbl_80383B60;
+    *(void**)arg0 = gCollisionPrimitiveVtable;
     if (gCurrentMemPool != -1) {
         (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);
     }
-    *(void**)arg0 = lbl_80383A88;
+    *(void**)arg0 = gCollisionPrimitiveSphereVtable;
     if (gCurrentMemPool != -1) {
         *(f32*)(arg0 + 0x20) = lbl_805FFAB8;
         *(f32*)(arg0 + 0x24) = lbl_805FFAB8;

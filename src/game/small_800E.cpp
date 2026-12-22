@@ -14,7 +14,7 @@ void  CameraInfluence_AveragePitch(u8* p, f32 a, f32 b);
 
 extern const char lbl_8035FFB0[];   // 0x8035FFB0 (script name string)
 extern const char lbl_8035FFD4[];   // 0x8035FFD4 (script name string)
-extern u8 lbl_80360010[];           // 0x80360010 (vtable)
+extern u8 gCIFixedTrackPlayerVtable[];           // 0x80360010 (vtable)
 extern u8 gScriptCtx[];           // 0x803C4298
 extern s32 lbl_805FB1B0;            // 0x805FB1B0
 extern s32 lbl_805FB1B4;            // 0x805FB1B4
@@ -99,7 +99,7 @@ void RegisterCIWaypointPathScripts(void) {
 u8* CIFixedTrackPlayer_Construct(u8* p, void* arg) {
     CIDynamic_Construct(p, arg);
     *(void**)(p + 0x8) = arg;
-    *(u8**)(p + 0x0)   = lbl_80360010;
+    *(u8**)(p + 0x0)   = gCIFixedTrackPlayerVtable;
     *(f32*)(p + 0x44)  = lbl_805FE978;
     return p;
 }

@@ -120,31 +120,31 @@ s32    fn_8019555C(u8* list);                                   // 0x8019555C (e
 
 void   UISlideshow_FixupVtables(u8* node);                                   // 0x801A1B2C
 
-extern u8   lbl_80382C78[];        // 0x80382C78
+extern u8   gUIElementGroupVtable[];        // 0x80382C78
 
-extern u8   lbl_80382DA4[];        // 0x80382DA4
+extern u8   gUITextVtable[];        // 0x80382DA4
 
-extern u8   lbl_80382E2C[];        // 0x80382E2C
+extern u8   gUIImageVtable[];        // 0x80382E2C
 
-extern u8   lbl_80382F1C[];        // 0x80382F1C
+extern u8   gUIModelVtable[];        // 0x80382F1C
 
-extern u8   lbl_803830B4[];        // 0x803830B4
+extern u8   gUIEntityVtable[];        // 0x803830B4
 
-extern u8   lbl_80383278[];        // 0x80383278
+extern u8   gUISliderPalleteMapTypeVtable[];        // 0x80383278
 
-extern u8   lbl_803832F4[];        // 0x803832F4
+extern u8   gUISliderIndicatorTypeVtable[];        // 0x803832F4
 
-extern u8   lbl_8038336C[];        // 0x8038336C
+extern u8   gUISliderScaledTypeVtable[];        // 0x8038336C
 
-extern u8   lbl_803833E0[];        // 0x803833E0
+extern u8   gUISliderVtable[];        // 0x803833E0
 
-extern u8   lbl_803835E8[];        // 0x803835E8
+extern u8   gUIGridVtable[];        // 0x803835E8
 
-extern u8   lbl_80383638[];        // 0x80383638
+extern u8   gUIGridHighlightVtable[];        // 0x80383638
 
 extern u8   gUIParticleEffectVtable[];        // 0x803836EC
 
-extern u8   lbl_80383790[];        // 0x80383790
+extern u8   gUIGridItemVtable[];        // 0x80383790
 
 s32 UIScreen_AddDeferredRender(u8* obj, u8* list);  // 0x80199CE8
 }
@@ -291,16 +291,16 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
     if (node == NULL) return -2;
     switch (*(u32*)(node + 0x60)) {
     case 0:
-        *(u8**)(node + 0x138) = lbl_80382C78;
+        *(u8**)(node + 0x138) = gUIElementGroupVtable;
         break;
     case 1:
-        *(u8**)(node + 0x138) = lbl_80382DA4;
+        *(u8**)(node + 0x138) = gUITextVtable;
         break;
     case 2:
         switch (*(s32*)(node + 0x13C)) {
-        case 0: *(u8**)(node + 0x138) = lbl_80382E2C; break;
-        case 1: *(u8**)(node + 0x138) = lbl_803830B4; break;
-        case 2: *(u8**)(node + 0x138) = lbl_80382F1C; break;
+        case 0: *(u8**)(node + 0x138) = gUIImageVtable; break;
+        case 1: *(u8**)(node + 0x138) = gUIEntityVtable; break;
+        case 2: *(u8**)(node + 0x138) = gUIModelVtable; break;
         case 3: *(u8**)(node + 0x138) = gUIParticleEffectVtable; break;
         case 4: UISlideshow_FixupVtables(node); break;
         default: UIDebugLog("UIScreenSet - Fixup unknown UIGraphic type ...\n"); break;
@@ -308,23 +308,23 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         break;
     case 3: {
         switch (*(s32*)(node + 0x13C)) {
-        case 0: *(u8**)(node + 0x138) = lbl_8038336C; break;
-        case 1: *(u8**)(node + 0x138) = lbl_803832F4; break;
-        case 2: *(u8**)(node + 0x138) = lbl_80383278; break;
+        case 0: *(u8**)(node + 0x138) = gUISliderScaledTypeVtable; break;
+        case 1: *(u8**)(node + 0x138) = gUISliderIndicatorTypeVtable; break;
+        case 2: *(u8**)(node + 0x138) = gUISliderPalleteMapTypeVtable; break;
         default:
             UILogDebugf("UIScreenSet - Fixup unknown UISlider type ...\n");
-            *(u8**)(node + 0x138) = lbl_803833E0;
+            *(u8**)(node + 0x138) = gUISliderVtable;
             break;
         }
         u8* list = *(u8**)(node + 0x15C);
         for (s32 i = 0; i < fn_8019555C(list); i++) {
             u8* child = *(u8**)StridedArray_GetAt(list, i);
-            if (child != NULL) *(u8**)(child + 0x138) = lbl_80382E2C;
+            if (child != NULL) *(u8**)(child + 0x138) = gUIImageVtable;
         }
         break;
     }
     case 4: {
-        *(u8**)(node + 0x138) = lbl_803835E8;
+        *(u8**)(node + 0x138) = gUIGridVtable;
         UIScreen_FixupNode(0, *(u8**)(node + 0x1B4));
         u8* list = *(u8**)(node + 0x1BC);
         for (s32 i = 0; i < fn_8019555C(list); i++) {
@@ -334,11 +334,11 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         break;
     }
     case 5:
-        *(u8**)(node + 0x138) = lbl_80383638;
+        *(u8**)(node + 0x138) = gUIGridHighlightVtable;
         UIScreen_FixupNode(0, *(u8**)(node + 0x190));
         break;
     case 6: {
-        *(u8**)(node + 0x138) = lbl_80383790;
+        *(u8**)(node + 0x138) = gUIGridItemVtable;
         for (u8* c = *(u8**)(node + 0x120); c != NULL; c = *(u8**)(c + 0x124)) UIScreen_FixupNode(0, c);
         break;
     }

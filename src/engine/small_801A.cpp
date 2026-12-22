@@ -24,8 +24,8 @@ extern "C++" void* gScreenSets;                       // 0x805FB654
 extern u8    gGXShadowFlags;                      // 0x805FB50C (GX shadow flags byte)
 extern u8    gGXCopyFilter;                      // 0x805F9212 (copy filter value)
 extern const char lbl_80383190[];               // 0x80383190 (string)
-extern u8    lbl_80382EA0[];                    // 0x80382EA0 (vtable)
-extern u8    lbl_80382E2C[];                    // 0x80382E2C (vtable)
+extern u8    gUISlideshowVtable[];                    // 0x80382EA0 (vtable)
+extern u8    gUIImageVtable[];                    // 0x80382E2C (vtable)
 
 extern "C" {
 
@@ -78,18 +78,18 @@ void* UIImage_Delete(void* obj, s32 del) {
 }
 
 // 0x801A1B2C
-// Sets the element's vtable to lbl_80382EA0, and the vtable of the children at +0x164 and +0x168
-// (when present) to lbl_80382E2C.
+// Sets the element's vtable to gUISlideshowVtable, and the vtable of the children at +0x164 and +0x168
+// (when present) to gUIImageVtable.
 void UISlideshow_FixupVtables(void* obj) {
     u8* o = (u8*)obj;
-    *(void**)(o + 0x138) = lbl_80382EA0;
+    *(void**)(o + 0x138) = gUISlideshowVtable;
     u8* c0 = *(u8**)(o + 0x164);
     if (c0 != NULL) {
-        *(void**)(c0 + 0x138) = lbl_80382E2C;
+        *(void**)(c0 + 0x138) = gUIImageVtable;
     }
     u8* c1 = *(u8**)(o + 0x168);
     if (c1 != NULL) {
-        *(void**)(c1 + 0x138) = lbl_80382E2C;
+        *(void**)(c1 + 0x138) = gUIImageVtable;
     }
 }
 

@@ -1,0 +1,1019 @@
+# naming_109: names from reading the code/asm (old new  # evidence)
+lbl_80355658 gCAbstractInputEventStageVtable  # virtual table; its type info (word 0) names the class `CAbstractInputEventStage`
+lbl_80355670 kTypeName_CAbstractInputEventStage  # the class name string "CAbstractInputEventStage"
+lbl_80355690 gCAbstractInputToggleVtable  # virtual table; its type info (word 0) names the class `CAbstractInputToggle`
+lbl_803556A8 kTypeName_CAbstractInputToggle  # the class name string "CAbstractInputToggle"
+lbl_803556C0 kTypeBases_CAbstractInputToggle  # base class list of `CAbstractInputToggle`: CAbstractInputEventStage
+lbl_803556D0 gCAbstractInputAnyButtonsJustPressedVtable  # virtual table; its type info (word 0) names the class `CAbstractInputAnyButtonsJustPressed`
+lbl_803556E8 kTypeName_CAbstractInputAnyButtonsJustPressed  # the class name string "CAbstractInputAnyButtonsJustPressed"
+lbl_8035570C kTypeBases_CAbstractInputAnyButtonsJustPressed  # base class list of `CAbstractInputAnyButtonsJustPressed`: CAbstractInputEventStage
+lbl_80355718 gCAbstractInputAnyButtonsReleasedVtable  # virtual table; its type info (word 0) names the class `CAbstractInputAnyButtonsReleased`
+lbl_80355730 kTypeName_CAbstractInputAnyButtonsReleased  # the class name string "CAbstractInputAnyButtonsReleased"
+lbl_80355754 kTypeBases_CAbstractInputAnyButtonsReleased  # base class list of `CAbstractInputAnyButtonsReleased`: CAbstractInputEventStage
+lbl_80355760 gCAbstractInputAnyButtonsHeldVtable  # virtual table; its type info (word 0) names the class `CAbstractInputAnyButtonsHeld`
+lbl_80355778 kTypeName_CAbstractInputAnyButtonsHeld  # the class name string "CAbstractInputAnyButtonsHeld"
+lbl_80355798 kTypeBases_CAbstractInputAnyButtonsHeld  # base class list of `CAbstractInputAnyButtonsHeld`: CAbstractInputEventStage
+lbl_803557A8 gCAbstractInputRotateCCWVtable  # virtual table; its type info (word 0) names the class `CAbstractInputRotateCCW`
+lbl_803557C0 kTypeName_CAbstractInputRotateCCW  # the class name string "CAbstractInputRotateCCW"
+lbl_803557D8 kTypeBases_CAbstractInputRotateCCW  # base class list of `CAbstractInputRotateCCW`: CAbstractInputEventStage
+lbl_803557E8 gCAbstractInputRotateCWVtable  # virtual table; its type info (word 0) names the class `CAbstractInputRotateCW`
+lbl_80355800 kTypeName_CAbstractInputRotateCW  # the class name string "CAbstractInputRotateCW"
+lbl_80355818 kTypeBases_CAbstractInputRotateCW  # base class list of `CAbstractInputRotateCW`: CAbstractInputEventStage
+lbl_80355828 gCAbstractInputTwoButtonToggleVtable  # virtual table; its type info (word 0) names the class `CAbstractInputTwoButtonToggle`
+lbl_80355840 kTypeName_CAbstractInputTwoButtonToggle  # the class name string "CAbstractInputTwoButtonToggle"
+lbl_80355860 kTypeBases_CAbstractInputTwoButtonToggle  # base class list of `CAbstractInputTwoButtonToggle`: CAbstractInputEventStage
+lbl_80355870 gCAbstractInputButtonHeldVtable  # virtual table; its type info (word 0) names the class `CAbstractInputButtonHeld`
+lbl_80355888 kTypeName_CAbstractInputButtonHeld  # the class name string "CAbstractInputButtonHeld"
+lbl_803558A4 kTypeBases_CAbstractInputButtonHeld  # base class list of `CAbstractInputButtonHeld`: CAbstractInputEventStage
+lbl_803558B0 gCAbstractInputButtonJustPressedVtable  # virtual table; its type info (word 0) names the class `CAbstractInputButtonJustPressed`
+lbl_803558C8 kTypeName_CAbstractInputButtonJustPressed  # the class name string "CAbstractInputButtonJustPressed"
+lbl_803558E8 kTypeBases_CAbstractInputButtonJustPressed  # base class list of `CAbstractInputButtonJustPressed`: CAbstractInputEventStage
+lbl_803558F8 gCAbstractInputButtonJustReleasedVtable  # virtual table; its type info (word 0) names the class `CAbstractInputButtonJustReleased`
+lbl_80355910 kTypeName_CAbstractInputButtonJustReleased  # the class name string "CAbstractInputButtonJustReleased"
+lbl_80355934 kTypeBases_CAbstractInputButtonJustReleased  # base class list of `CAbstractInputButtonJustReleased`: CAbstractInputEventStage
+lbl_80355970 gChallengeGameVtable  # virtual table; its type info (word 0) names the class `ChallengeGame`
+lbl_803559E0 kTypeName_ChallengeGame  # the class name string "ChallengeGame"
+lbl_803559F0 kTypeBases_ChallengeGame  # base class list of `ChallengeGame`: MiniGame
+lbl_803559FC kTypeName_MiniGame  # the class name string "MiniGame"
+lbl_80355C80 gGraveDiggingVtable  # virtual table; its type info (word 0) names the class `GraveDigging`
+lbl_80355CF0 kTypeName_GraveDigging  # the class name string "GraveDigging"
+lbl_80357408 gAncientPuzzleVtable  # virtual table; its type info (word 0) names the class `AncientPuzzle`
+lbl_80357478 kTypeName_AncientPuzzle  # the class name string "AncientPuzzle"
+lbl_80357528 gBugCachingChallengeBugCatchingVtable  # virtual table; its type info (word 0) names the class `BugCachingChallenge::BugCatching`
+lbl_80357598 kTypeName_BugCachingChallenge_BugCatching  # the class name string "BugCachingChallenge::BugCatching"
+lbl_8035763C gBugCachingChallengeBugVtable  # virtual table; its type info (word 0) names the class `BugCachingChallenge::Bug`
+lbl_80357660 kTypeName_BugCachingChallenge_Bug  # the class name string "BugCachingChallenge::Bug"
+lbl_80357680 gBugCachingChallengeFlyVtable  # virtual table; its type info (word 0) names the class `BugCachingChallenge::Fly`
+lbl_803576A4 kTypeName_BugCachingChallenge_Fly  # the class name string "BugCachingChallenge::Fly"
+lbl_803576C0 kTypeBases_BugCachingChallenge_Fly  # base class list of `BugCachingChallenge::Fly`: BugCachingChallenge::Bug
+lbl_803576D0 gBugCachingChallengeButterFlyVtable  # virtual table; its type info (word 0) names the class `BugCachingChallenge::ButterFly`
+lbl_803576F4 kTypeName_BugCachingChallenge_ButterFly  # the class name string "BugCachingChallenge::ButterFly"
+lbl_80357714 kTypeBases_BugCachingChallenge_ButterFly  # base class list of `BugCachingChallenge::ButterFly`: BugCachingChallenge::Bug
+lbl_80357880 gFieldRepairChallengeFieldRepairVtable  # virtual table; its type info (word 0) names the class `FieldRepairChallenge::FieldRepair`
+lbl_803578F0 kTypeName_FieldRepairChallenge_FieldRepair  # the class name string "FieldRepairChallenge::FieldRepair"
+lbl_803579D8 gSewerScooperVtable  # virtual table; its type info (word 0) names the class `SewerScooper`
+lbl_80357A48 kTypeName_SewerScooper  # the class name string "SewerScooper"
+lbl_80357A98 gSewerItemVtable  # virtual table; its type info (word 0) names the class `SewerItem`
+lbl_80357AB8 kTypeName_SewerItem  # the class name string "SewerItem"
+lbl_80357AC8 gSewerFishVtable  # virtual table; its type info (word 0) names the class `SewerFish`
+lbl_80357AE8 kTypeName_SewerFish  # the class name string "SewerFish"
+lbl_80357AF4 kTypeBases_SewerFish  # base class list of `SewerFish`: SewerItem
+lbl_80357B00 gSewerBubbleVtable  # virtual table; its type info (word 0) names the class `SewerBubble`
+lbl_80357B20 kTypeName_SewerBubble  # the class name string "SewerBubble"
+lbl_80357B2C kTypeBases_SewerBubble  # base class list of `SewerBubble`: SewerItem
+lbl_80357B38 gSewerRingVtable  # virtual table; its type info (word 0) names the class `SewerRing`
+lbl_80357B58 kTypeName_SewerRing  # the class name string "SewerRing"
+lbl_80357B64 kTypeBases_SewerRing  # base class list of `SewerRing`: SewerItem
+lbl_80357B70 gSewerMetalVtable  # virtual table; its type info (word 0) names the class `SewerMetal`
+lbl_80357B90 kTypeName_SewerMetal  # the class name string "SewerMetal"
+lbl_80357B9C kTypeBases_SewerMetal  # base class list of `SewerMetal`: SewerItem
+lbl_80357BA8 gSewerBottleVtable  # virtual table; its type info (word 0) names the class `SewerBottle`
+lbl_80357BC8 kTypeName_SewerBottle  # the class name string "SewerBottle"
+lbl_80357BD4 kTypeBases_SewerBottle  # base class list of `SewerBottle`: SewerItem
+lbl_80357C60 gMiningChallengeMiningVtable  # virtual table; its type info (word 0) names the class `MiningChallenge::Mining`
+lbl_80357CD0 kTypeName_MiningChallenge_Mining  # the class name string "MiningChallenge::Mining"
+lbl_80357E80 gTreeShakingVtable  # virtual table; its type info (word 0) names the class `TreeShaking`
+lbl_80357EF0 kTypeName_TreeShaking  # the class name string "TreeShaking"
+lbl_80357F58 gTracingChallengeVtable  # virtual table; its type info (word 0) names the class `TracingChallenge`
+lbl_80357FC8 kTypeName_TracingChallenge  # the class name string "TracingChallenge"
+lbl_80357FDC kTypeBases_TracingChallenge  # base class list of `TracingChallenge`: MiniGame, ChallengeGame
+lbl_80358050 gBoxBreakerVtable  # virtual table; its type info (word 0) names the class `BoxBreaker`
+lbl_803580C0 kTypeName_BoxBreaker  # the class name string "BoxBreaker"
+lbl_80358218 gAngryMobVtable  # virtual table; its type info (word 0) names the class `AngryMob`
+lbl_80358288 kTypeName_AngryMob  # the class name string "AngryMob"
+lbl_803584A0 gCombatContextVtable  # virtual table; its type info (word 0) names the class `CombatContext`
+lbl_803584B0 kTypeName_CombatContext  # the class name string "CombatContext"
+lbl_803584D4 gDebugMenuActionSelectionCallbackVtable  # virtual table; its type info (word 0) names the class `DebugMenuActionSelectionCallback`
+lbl_803584E8 kTypeName_DebugMenuActionSelectionCallback  # the class name string "DebugMenuActionSelectionCallback"
+lbl_8035850C kTypeBases_DebugMenuActionSelectionCallback  # base class list of `DebugMenuActionSelectionCallback`: XBaseActionSelectionCallback
+lbl_80358518 kTypeName_XBaseActionSelectionCallback  # the class name string "XBaseActionSelectionCallback"
+lbl_803585A0 gPlayerInputActionSelectionCallbackVtable  # virtual table; its type info (word 0) names the class `PlayerInputActionSelectionCallback`
+lbl_803585B4 kTypeName_PlayerInputActionSelectionCallback  # the class name string "PlayerInputActionSelectionCallback"
+lbl_803585D8 kTypeBases_PlayerInputActionSelectionCallback  # base class list of `PlayerInputActionSelectionCallback`: XBaseActionSelectionCallback
+lbl_803585E8 gNetworkInputActionSelectionCallbackVtable  # virtual table; its type info (word 0) names the class `NetworkInputActionSelectionCallback`
+lbl_803585FC kTypeName_NetworkInputActionSelectionCallback  # the class name string "NetworkInputActionSelectionCallback"
+lbl_80358620 kTypeBases_NetworkInputActionSelectionCallback  # base class list of `NetworkInputActionSelectionCallback`: XBaseActionSelectionCallback
+lbl_803586D8 gCombatOMaticDamageCallbackVtable  # virtual table; its type info (word 0) names the class `CombatOMaticDamageCallback`
+lbl_803586F0 kTypeName_CombatOMaticDamageCallback  # the class name string "CombatOMaticDamageCallback"
+lbl_8035870C kTypeBases_CombatOMaticDamageCallback  # base class list of `CombatOMaticDamageCallback`: XBaseCombatCallback
+lbl_80358718 kTypeName_XBaseCombatCallback  # the class name string "XBaseCombatCallback"
+lbl_80358784 gCombatOMaticBeginEndCallbackVtable  # virtual table; its type info (word 0) names the class `CombatOMaticBeginEndCallback`
+lbl_803587A0 kTypeName_CombatOMaticBeginEndCallback  # the class name string "CombatOMaticBeginEndCallback"
+lbl_803587C0 kTypeBases_CombatOMaticBeginEndCallback  # base class list of `CombatOMaticBeginEndCallback`: XBaseBeginAndEndCombatCallback
+lbl_803587CC kTypeName_XBaseBeginAndEndCombatCallback  # the class name string "XBaseBeginAndEndCombatCallback"
+lbl_80358920 gPlayerInputGestureCallbackVtable  # virtual table; its type info (word 0) names the class `PlayerInputGestureCallback`
+lbl_80358938 kTypeName_PlayerInputGestureCallback  # the class name string "PlayerInputGestureCallback"
+lbl_80358954 kTypeBases_PlayerInputGestureCallback  # base class list of `PlayerInputGestureCallback`: XBaseGestureCallback
+lbl_80358960 kTypeName_XBaseGestureCallback  # the class name string "XBaseGestureCallback"
+lbl_80358978 gNetworkGestureCallbackVtable  # virtual table; its type info (word 0) names the class `NetworkGestureCallback`
+lbl_80358990 kTypeName_NetworkGestureCallback  # the class name string "NetworkGestureCallback"
+lbl_803589A8 kTypeBases_NetworkGestureCallback  # base class list of `NetworkGestureCallback`: XBaseGestureCallback
+lbl_80358B78 gCharacterPartAttachmentVtable  # virtual table; its type info (word 0) names the class `CharacterPartAttachment`
+lbl_80358B88 kTypeName_CharacterPartAttachment  # the class name string "CharacterPartAttachment"
+lbl_80358BA0 kTypeBases_CharacterPartAttachment  # base class list of `CharacterPartAttachment`: XCharacterPartAttachment
+lbl_80358BAC kTypeName_XCharacterPartAttachment  # the class name string "XCharacterPartAttachment"
+lbl_80358BC8 gCompositeCharacterActionSelectionCBVtable  # virtual table; its type info (word 0) names the class `CompositeCharacterActionSelectionCB`
+lbl_80358BDC kTypeName_CompositeCharacterActionSelectionCB  # the class name string "CompositeCharacterActionSelectionCB"
+lbl_80358C00 kTypeBases_CompositeCharacterActionSelectionCB  # base class list of `CompositeCharacterActionSelectionCB`: XBaseActionSelectionCallback
+lbl_80358C28 gCompositeCharacterCombatCBVtable  # virtual table; its type info (word 0) names the class `CompositeCharacterCombatCB`
+lbl_80358C40 kTypeName_CompositeCharacterCombatCB  # the class name string "CompositeCharacterCombatCB"
+lbl_80358C5C kTypeBases_CompositeCharacterCombatCB  # base class list of `CompositeCharacterCombatCB`: XBaseCombatCallback
+lbl_80358D18 gBeginAndEndCombatRoundCallbackVtable  # virtual table; its type info (word 0) names the class `BeginAndEndCombatRoundCallback`
+lbl_80358D30 kTypeName_BeginAndEndCombatRoundCallback  # the class name string "BeginAndEndCombatRoundCallback"
+lbl_80358D50 kTypeBases_BeginAndEndCombatRoundCallback  # base class list of `BeginAndEndCombatRoundCallback`: XBaseBeginAndEndCombatRoundCallback
+lbl_80358D5C kTypeName_XBaseBeginAndEndCombatRoundCallback  # the class name string "XBaseBeginAndEndCombatRoundCallback"
+lbl_80358D80 gEntityCompositeCharacterEnemyVtable  # virtual table; its type info (word 0) names the class `Entity_CompositeCharacterEnemy`
+lbl_80358E7C kTypeName_Entity_CompositeCharacterEnemy  # the class name string "Entity_CompositeCharacterEnemy"
+lbl_80358E9C kTypeBases_Entity_CompositeCharacterEnemy  # base class list of `Entity_CompositeCharacterEnemy`: XIBaseEntity, Entity, Entity_Game, Entity_Dynamic, Entity_Character, Entity_Enemy, Entity_CompositeCharacter
+lbl_80358ED8 kTypeName_Entity_CompositeCharacter  # the class name string "Entity_CompositeCharacter"
+lbl_80358EF4 kTypeBases_Entity_CompositeCharacter  # base class list of `Entity_CompositeCharacter`: XIBaseEntity, Entity, Entity_Game, Entity_Dynamic, Entity_Character, Entity_Enemy
+lbl_80358F28 kTypeName_Entity_Enemy  # the class name string "Entity_Enemy"
+lbl_80358F38 kTypeBases_Entity_Enemy  # base class list of `Entity_Enemy`: Entity, Entity_Game, Entity_Dynamic, Entity_Character
+lbl_80358F5C kTypeName_Entity_Character  # the class name string "Entity_Character"
+lbl_80358F70 kTypeBases_Entity_Character  # base class list of `Entity_Character`: Entity, Entity_Game, Entity_Dynamic
+lbl_80358F8C kTypeName_Entity_Dynamic  # the class name string "Entity_Dynamic"
+lbl_80358F9C kTypeBases_Entity_Dynamic  # base class list of `Entity_Dynamic`: Entity, Entity_Game
+lbl_80358FB0 kTypeName_Entity_Game  # the class name string "Entity_Game"
+lbl_80358FBC kTypeBases_Entity_Game  # base class list of `Entity_Game`: Entity
+lbl_80358FC8 kTypeName_XIBaseEntity  # the class name string "XIBaseEntity"
+lbl_80359250 kTypeName_Entity_CompositeCharacterPart  # the class name string "Entity_CompositeCharacterPart"
+lbl_80359270 kTypeBases_Entity_CompositeCharacterPart  # base class list of `Entity_CompositeCharacterPart`: XIBasePart, Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035929C kTypeName_Entity_Prop  # the class name string "Entity_Prop"
+lbl_803592A8 kTypeBases_Entity_Prop  # base class list of `Entity_Prop`: Entity, Entity_Game, Entity_Static
+lbl_803592C4 kTypeName_Entity_Static  # the class name string "Entity_Static"
+lbl_803592D4 kTypeBases_Entity_Static  # base class list of `Entity_Static`: Entity, Entity_Game
+lbl_803592E8 kTypeName_XIBasePart  # the class name string "XIBasePart"
+lbl_803598A0 gEntityCharacterVtable  # virtual table; its type info (word 0) names the class `Entity_Character`
+lbl_80359A28 gEntityDynamicVtable  # virtual table; its type info (word 0) names the class `Entity_Dynamic`
+lbl_80359AE8 gEntityEnemyVtable  # virtual table; its type info (word 0) names the class `Entity_Enemy`
+lbl_80359BC8 gEntityGameVtable  # virtual table; its type info (word 0) names the class `Entity_Game`
+lbl_80359C94 gEntityLightVtable  # virtual table; its type info (word 0) names the class `Entity_Light`
+lbl_80359D50 kTypeName_Entity_Light  # the class name string "Entity_Light"
+lbl_80359D60 kTypeBases_Entity_Light  # base class list of `Entity_Light`: Entity, Entity_Game, Entity_Static
+lbl_80359ED8 gEntityProjectileVtable  # virtual table; its type info (word 0) names the class `Entity_Projectile`
+lbl_80359F94 kTypeName_Entity_Projectile  # the class name string "Entity_Projectile"
+lbl_8035A0B4 gEntityPropVtable  # virtual table; its type info (word 0) names the class `Entity_Prop`
+lbl_8035A170 gEntityHazardPropVtable  # virtual table; its type info (word 0) names the class `Entity_Hazard_Prop`
+lbl_8035A22C kTypeName_Entity_Hazard_Prop  # the class name string "Entity_Hazard_Prop"
+lbl_8035A240 kTypeBases_Entity_Hazard_Prop  # base class list of `Entity_Hazard_Prop`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035A268 gEntityChallengeProjectorVtable  # virtual table; its type info (word 0) names the class `Entity_Challenge_Projector`
+lbl_8035A324 kTypeName_Entity_Challenge_Projector  # the class name string "Entity_Challenge_Projector"
+lbl_8035A340 kTypeBases_Entity_Challenge_Projector  # base class list of `Entity_Challenge_Projector`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035A3C8 gEntitySensorVtable  # virtual table; its type info (word 0) names the class `Entity_Sensor`
+lbl_8035A488 kTypeName_Entity_Sensor  # the class name string "Entity_Sensor"
+lbl_8035A498 kTypeBases_Entity_Sensor  # base class list of `Entity_Sensor`: Entity, Entity_Game, Entity_Static
+lbl_8035A4C8 gEntityStaticVtable  # virtual table; its type info (word 0) names the class `Entity_Static`
+lbl_8035A588 gEntityTriggerScriptVtable  # virtual table; its type info (word 0) names the class `Entity_Trigger_Script`
+lbl_8035A648 kTypeName_Entity_Trigger_Script  # the class name string "Entity_Trigger_Script"
+lbl_8035A660 kTypeBases_Entity_Trigger_Script  # base class list of `Entity_Trigger_Script`: Entity, Entity_Game, Entity_Static, Entity_Sensor
+lbl_8035A760 gExperimentVtable  # virtual table; its type info (word 0) names the class `Experiment`
+lbl_8035A7D0 kTypeName_Experiment  # the class name string "Experiment"
+lbl_8035A7DC kTypeBases_Experiment  # base class list of `Experiment`: MiniGame
+lbl_8035A89C gMiniGameVtable  # virtual table; its type info (word 0) names the class `MiniGame`
+lbl_8035A950 gSpiritDrumExperimentVtable  # virtual table; its type info (word 0) names the class `SpiritDrumExperiment`
+lbl_8035A9C0 kTypeName_SpiritDrumExperiment  # the class name string "SpiritDrumExperiment"
+lbl_8035A9D8 kTypeBases_SpiritDrumExperiment  # base class list of `SpiritDrumExperiment`: MiniGame, Experiment
+lbl_8035A9F0 gEntitySpiritTokenVtable  # virtual table; its type info (word 0) names the class `Entity_SpiritToken`
+lbl_8035AAAC kTypeName_Entity_SpiritToken  # the class name string "Entity_SpiritToken"
+lbl_8035AAC0 kTypeBases_Entity_SpiritToken  # base class list of `Entity_SpiritToken`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035AD08 gWeldingExperimentVtable  # virtual table; its type info (word 0) names the class `WeldingExperiment`
+lbl_8035AD78 kTypeName_WeldingExperiment  # the class name string "WeldingExperiment"
+lbl_8035AD8C kTypeBases_WeldingExperiment  # base class list of `WeldingExperiment`: MiniGame, Experiment
+lbl_8035ADA0 gWeldingCameraVtable  # virtual table; its type info (word 0) names the class `WeldingCamera`
+lbl_8035AE4C kTypeName_WeldingCamera  # the class name string "WeldingCamera"
+lbl_8035AE94 kTypeName_PathCamera  # the class name string "PathCamera"
+lbl_8035AEA0 kTypeBases_PathCamera  # base class list of `PathCamera`: CameraController
+lbl_8035AEAC kTypeName_CameraController  # the class name string "CameraController"
+lbl_8035AED8 gEntityWeldingGunVtable  # virtual table; its type info (word 0) names the class `Entity_WeldingGun`
+lbl_8035AF94 kTypeName_Entity_WeldingGun  # the class name string "Entity_WeldingGun"
+lbl_8035AFA8 kTypeBases_Entity_WeldingGun  # base class list of `Entity_WeldingGun`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035AFD0 gBrainTossExperimentVtable  # virtual table; its type info (word 0) names the class `BrainTossExperiment`
+lbl_8035B040 kTypeName_BrainTossExperiment  # the class name string "BrainTossExperiment"
+lbl_8035B054 kTypeBases_BrainTossExperiment  # base class list of `BrainTossExperiment`: MiniGame, Experiment
+lbl_8035B068 gEntityBrainChunkVtable  # virtual table; its type info (word 0) names the class `Entity_BrainChunk`
+lbl_8035B124 kTypeName_Entity_BrainChunk  # the class name string "Entity_BrainChunk"
+lbl_8035B138 kTypeBases_Entity_BrainChunk  # base class list of `Entity_BrainChunk`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035B160 gEntityBrainTossTargetVtable  # virtual table; its type info (word 0) names the class `Entity_BrainTossTarget`
+lbl_8035B22C kTypeName_Entity_BrainTossTarget  # the class name string "Entity_BrainTossTarget"
+lbl_8035B244 kTypeBases_Entity_BrainTossTarget  # base class list of `Entity_BrainTossTarget`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035B268 gEntityBrainTossHeadVtable  # virtual table; its type info (word 0) names the class `Entity_BrainTossHead`
+lbl_8035B334 kTypeName_Entity_BrainTossHead  # the class name string "Entity_BrainTossHead"
+lbl_8035B34C kTypeBases_Entity_BrainTossHead  # base class list of `Entity_BrainTossHead`: Entity, Entity_Game, Entity_Static, Entity_Prop, Entity_BrainTossTarget
+lbl_8035B3A0 gEntityBrainTossPowerUpVtable  # virtual table; its type info (word 0) names the class `Entity_BrainTossPowerUp`
+lbl_8035B470 kTypeName_Entity_BrainTossPowerUp  # the class name string "Entity_BrainTossPowerUp"
+lbl_8035B488 kTypeBases_Entity_BrainTossPowerUp  # base class list of `Entity_BrainTossPowerUp`: Entity, Entity_Game, Entity_Static, Entity_Prop, Entity_BrainTossTarget
+lbl_8035B4B8 gBTPUSpreadShotVtable  # virtual table; its type info (word 0) names the class `BTPU_SpreadShot`
+lbl_8035B4C8 kTypeName_BTPU_SpreadShot  # the class name string "BTPU_SpreadShot"
+lbl_8035B4D8 kTypeBases_BTPU_SpreadShot  # base class list of `BTPU_SpreadShot`: BrainTossPowerUp
+lbl_8035B4E8 gBTPUHeatSeekerVtable  # virtual table; its type info (word 0) names the class `BTPU_HeatSeeker`
+lbl_8035B4F8 kTypeName_BTPU_HeatSeeker  # the class name string "BTPU_HeatSeeker"
+lbl_8035B508 kTypeBases_BTPU_HeatSeeker  # base class list of `BTPU_HeatSeeker`: BrainTossPowerUp
+lbl_8035B518 gBTPUFlickerVtable  # virtual table; its type info (word 0) names the class `BTPU_Flicker`
+lbl_8035B528 kTypeName_BTPU_Flicker  # the class name string "BTPU_Flicker"
+lbl_8035B538 kTypeBases_BTPU_Flicker  # base class list of `BTPU_Flicker`: BrainTossPowerUp
+lbl_8035B548 gBTPUFreezeVtable  # virtual table; its type info (word 0) names the class `BTPU_Freeze`
+lbl_8035B558 kTypeName_BTPU_Freeze  # the class name string "BTPU_Freeze"
+lbl_8035B564 kTypeBases_BTPU_Freeze  # base class list of `BTPU_Freeze`: BrainTossPowerUp
+lbl_8035B570 gBTPUAimSpeedVtable  # virtual table; its type info (word 0) names the class `BTPU_AimSpeed`
+lbl_8035B580 kTypeName_BTPU_AimSpeed  # the class name string "BTPU_AimSpeed"
+lbl_8035B590 kTypeBases_BTPU_AimSpeed  # base class list of `BTPU_AimSpeed`: BrainTossPowerUp
+lbl_8035B5A0 gBTPURangeLockVtable  # virtual table; its type info (word 0) names the class `BTPU_RangeLock`
+lbl_8035B5B0 kTypeName_BTPU_RangeLock  # the class name string "BTPU_RangeLock"
+lbl_8035B5C0 kTypeBases_BTPU_RangeLock  # base class list of `BTPU_RangeLock`: BrainTossPowerUp
+lbl_8035B5D0 gBTPUMultishotVtable  # virtual table; its type info (word 0) names the class `BTPU_Multishot`
+lbl_8035B5E0 kTypeName_BTPU_Multishot  # the class name string "BTPU_Multishot"
+lbl_8035B5F0 kTypeBases_BTPU_Multishot  # base class list of `BTPU_Multishot`: BrainTossPowerUp
+lbl_8035B600 gBTPUPointMultiplierVtable  # virtual table; its type info (word 0) names the class `BTPU_PointMultiplier`
+lbl_8035B610 kTypeName_BTPU_PointMultiplier  # the class name string "BTPU_PointMultiplier"
+lbl_8035B628 kTypeBases_BTPU_PointMultiplier  # base class list of `BTPU_PointMultiplier`: BrainTossPowerUp
+lbl_8035B638 gBTPUDropMeatVtable  # virtual table; its type info (word 0) names the class `BTPU_DropMeat`
+lbl_8035B648 kTypeName_BTPU_DropMeat  # the class name string "BTPU_DropMeat"
+lbl_8035B658 kTypeBases_BTPU_DropMeat  # base class list of `BTPU_DropMeat`: BrainTossPowerUp
+lbl_8035B668 gBTPURechargeVtable  # virtual table; its type info (word 0) names the class `BTPU_Recharge`
+lbl_8035B678 kTypeName_BTPU_Recharge  # the class name string "BTPU_Recharge"
+lbl_8035B688 kTypeBases_BTPU_Recharge  # base class list of `BTPU_Recharge`: BrainTossPowerUp
+lbl_8035B6A8 kTypeName_BrainTossPowerUp  # the class name string "BrainTossPowerUp"
+lbl_8035B6C0 gEntityBrainTossHandVtable  # virtual table; its type info (word 0) names the class `Entity_BrainTossHand`
+lbl_8035B77C kTypeName_Entity_BrainTossHand  # the class name string "Entity_BrainTossHand"
+lbl_8035B794 kTypeBases_Entity_BrainTossHand  # base class list of `Entity_BrainTossHand`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035B830 gBrazierExperimentVtable  # virtual table; its type info (word 0) names the class `BrazierExperiment`
+lbl_8035B8A0 kTypeName_BrazierExperiment  # the class name string "BrazierExperiment"
+lbl_8035B8F0 gEntityBrazierWandVtable  # virtual table; its type info (word 0) names the class `Entity_BrazierWand`
+lbl_8035B9AC kTypeName_Entity_BrazierWand  # the class name string "Entity_BrazierWand"
+lbl_8035B9C0 kTypeBases_Entity_BrazierWand  # base class list of `Entity_BrazierWand`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035B9E8 gEntityBrazierBowlVtable  # virtual table; its type info (word 0) names the class `Entity_BrazierBowl`
+lbl_8035BAA4 kTypeName_Entity_BrazierBowl  # the class name string "Entity_BrazierBowl"
+lbl_8035BAB8 kTypeBases_Entity_BrazierBowl  # base class list of `Entity_BrazierBowl`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035BAE0 gEntityBrazierSymbolVtable  # virtual table; its type info (word 0) names the class `Entity_BrazierSymbol`
+lbl_8035BB9C kTypeName_Entity_BrazierSymbol  # the class name string "Entity_BrazierSymbol"
+lbl_8035BBB4 kTypeBases_Entity_BrazierSymbol  # base class list of `Entity_BrazierSymbol`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035BC90 gRobotEvolutionExperimentVtable  # virtual table; its type info (word 0) names the class `RobotEvolutionExperiment`
+lbl_8035BD00 kTypeName_RobotEvolutionExperiment  # the class name string "RobotEvolutionExperiment"
+lbl_8035C208 gReactorLeakExperimentVtable  # virtual table; its type info (word 0) names the class `ReactorLeakExperiment`
+lbl_8035C278 kTypeName_ReactorLeakExperiment  # the class name string "ReactorLeakExperiment"
+lbl_8035C290 kTypeBases_ReactorLeakExperiment  # base class list of `ReactorLeakExperiment`: MiniGame, Experiment
+lbl_8035C2E8 gEntityReactorLeakBoltVtable  # virtual table; its type info (word 0) names the class `Entity_ReactorLeakBolt`
+lbl_8035C3A8 kTypeName_Entity_ReactorLeakBolt  # the class name string "Entity_ReactorLeakBolt"
+lbl_8035C3C0 kTypeBases_Entity_ReactorLeakBolt  # base class list of `Entity_ReactorLeakBolt`: Entity, Entity_Game, Entity_Static, Entity_Prop, Entity_ReactorLeakFastener
+lbl_8035C3F0 gEntityReactorLeakScrewVtable  # virtual table; its type info (word 0) names the class `Entity_ReactorLeakScrew`
+lbl_8035C4B0 kTypeName_Entity_ReactorLeakScrew  # the class name string "Entity_ReactorLeakScrew"
+lbl_8035C4C8 kTypeBases_Entity_ReactorLeakScrew  # base class list of `Entity_ReactorLeakScrew`: Entity, Entity_Game, Entity_Static, Entity_Prop, Entity_ReactorLeakFastener
+lbl_8035C4F4 kTypeName_Entity_ReactorLeakFastener  # the class name string "Entity_ReactorLeakFastener"
+lbl_8035C510 kTypeBases_Entity_ReactorLeakFastener  # base class list of `Entity_ReactorLeakFastener`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035C538 gEntityReactorLeakLightVtable  # virtual table; its type info (word 0) names the class `Entity_ReactorLeakLight`
+lbl_8035C5F8 kTypeName_Entity_ReactorLeakLight  # the class name string "Entity_ReactorLeakLight"
+lbl_8035C610 kTypeBases_Entity_ReactorLeakLight  # base class list of `Entity_ReactorLeakLight`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035C638 gEntityReactorLeakHammerVtable  # virtual table; its type info (word 0) names the class `Entity_ReactorLeakHammer`
+lbl_8035C700 kTypeName_Entity_ReactorLeakHammer  # the class name string "Entity_ReactorLeakHammer"
+lbl_8035C71C kTypeBases_Entity_ReactorLeakHammer  # base class list of `Entity_ReactorLeakHammer`: Entity, Entity_Game, Entity_Static, Entity_Prop, Entity_ReactorLeakManipulator
+lbl_8035C748 kTypeName_Entity_ReactorLeakManipulator  # the class name string "Entity_ReactorLeakManipulator"
+lbl_8035C768 kTypeBases_Entity_ReactorLeakManipulator  # base class list of `Entity_ReactorLeakManipulator`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035C790 gEntityReactorLeakHeartVtable  # virtual table; its type info (word 0) names the class `Entity_ReactorLeakHeart`
+lbl_8035C850 kTypeName_Entity_ReactorLeakHeart  # the class name string "Entity_ReactorLeakHeart"
+lbl_8035C868 kTypeBases_Entity_ReactorLeakHeart  # base class list of `Entity_ReactorLeakHeart`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035C890 gAstralExperimentVtable  # virtual table; its type info (word 0) names the class `AstralExperiment`
+lbl_8035C900 kTypeName_AstralExperiment  # the class name string "AstralExperiment"
+lbl_8035C914 kTypeBases_AstralExperiment  # base class list of `AstralExperiment`: MiniGame, Experiment
+lbl_8035C928 gEntityAstralTileVtable  # virtual table; its type info (word 0) names the class `Entity_AstralTile`
+lbl_8035CA04 kTypeName_Entity_AstralTile  # the class name string "Entity_AstralTile"
+lbl_8035CA18 kTypeBases_Entity_AstralTile  # base class list of `Entity_AstralTile`: Entity, Entity_Game, Entity_Static, Entity_Prop, ExWorldTile, ExWorldCurvedTile
+lbl_8035CA4C kTypeName_ExWorldCurvedTile  # the class name string "ExWorldCurvedTile"
+lbl_8035CA60 kTypeBases_ExWorldCurvedTile  # base class list of `ExWorldCurvedTile`: Entity, Entity_Game, Entity_Static, Entity_Prop, ExWorldTile
+lbl_8035CA8C kTypeName_ExWorldTile  # the class name string "ExWorldTile"
+lbl_8035CA98 kTypeBases_ExWorldTile  # base class list of `ExWorldTile`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035CAC0 gAstralTileSetPoolVtable  # virtual table; its type info (word 0) names the class `AstralTileSetPool`
+lbl_8035CAE4 kTypeName_AstralTileSetPool  # the class name string "AstralTileSetPool"
+lbl_8035CAF8 kTypeBases_AstralTileSetPool  # base class list of `AstralTileSetPool`: ExWorldTileSetPool
+lbl_8035CB04 kTypeName_ExWorldTileSetPool  # the class name string "ExWorldTileSetPool"
+lbl_8035CB18 gAstralTrackVtable  # virtual table; its type info (word 0) names the class `AstralTrack`
+lbl_8035CB54 kTypeName_AstralTrack  # the class name string "AstralTrack"
+lbl_8035CB60 kTypeBases_AstralTrack  # base class list of `AstralTrack`: ExWorldTrack, ExWorldCurvedTrack
+lbl_8035CB74 kTypeName_ExWorldCurvedTrack  # the class name string "ExWorldCurvedTrack"
+lbl_8035CB88 kTypeBases_ExWorldCurvedTrack  # base class list of `ExWorldCurvedTrack`: ExWorldTrack
+lbl_8035CB94 kTypeName_ExWorldTrack  # the class name string "ExWorldTrack"
+lbl_8035CBA8 gEntityAstralAvatarVtable  # virtual table; its type info (word 0) names the class `Entity_AstralAvatar`
+lbl_8035CC64 kTypeName_Entity_AstralAvatar  # the class name string "Entity_AstralAvatar"
+lbl_8035CC78 kTypeBases_Entity_AstralAvatar  # base class list of `Entity_AstralAvatar`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035CCA0 gEntityAstralPortalVtable  # virtual table; its type info (word 0) names the class `Entity_AstralPortal`
+lbl_8035CD6C kTypeName_Entity_AstralPortal  # the class name string "Entity_AstralPortal"
+lbl_8035CD80 kTypeBases_Entity_AstralPortal  # base class list of `Entity_AstralPortal`: Entity, Entity_Game, Entity_Static, Entity_Prop, ExWorldTrackItem
+lbl_8035CDAC kTypeName_ExWorldTrackItem  # the class name string "ExWorldTrackItem"
+lbl_8035CDC0 kTypeBases_ExWorldTrackItem  # base class list of `ExWorldTrackItem`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035CDE8 gEntityAstralPickUpVtable  # virtual table; its type info (word 0) names the class `Entity_AstralPickUp`
+lbl_8035CEB4 kTypeName_Entity_AstralPickUp  # the class name string "Entity_AstralPickUp"
+lbl_8035CEC8 kTypeBases_Entity_AstralPickUp  # base class list of `Entity_AstralPickUp`: Entity, Entity_Game, Entity_Static, Entity_Prop, ExWorldTrackItem
+lbl_8035CEF8 gCIAstralVtable  # virtual table; its type info (word 0) names the class `CIAstral`
+lbl_8035CF1C kTypeName_CIAstral  # the class name string "CIAstral"
+lbl_8035CF28 kTypeBases_CIAstral  # base class list of `CIAstral`: CameraInfluence, CIDynamic
+lbl_8035CF3C kTypeName_CIDynamic  # the class name string "CIDynamic"
+lbl_8035CF48 kTypeBases_CIDynamic  # base class list of `CIDynamic`: CameraInfluence
+lbl_8035CF58 kTypeName_CameraInfluence  # the class name string "CameraInfluence"
+lbl_8035CF88 gBuzzSawExperimentVtable  # virtual table; its type info (word 0) names the class `BuzzSawExperiment`
+lbl_8035CFF8 kTypeName_BuzzSawExperiment  # the class name string "BuzzSawExperiment"
+lbl_8035D00C kTypeBases_BuzzSawExperiment  # base class list of `BuzzSawExperiment`: MiniGame, Experiment
+lbl_8035D020 gBuzzsawTrackVtable  # virtual table; its type info (word 0) names the class `BuzzsawTrack`
+lbl_8035D05C kTypeName_BuzzsawTrack  # the class name string "BuzzsawTrack"
+lbl_8035D06C kTypeBases_BuzzsawTrack  # base class list of `BuzzsawTrack`: ExWorldTrack, ExWorldWireTrack
+lbl_8035D080 gBuzzsawTileSetPoolVtable  # virtual table; its type info (word 0) names the class `BuzzsawTileSetPool`
+lbl_8035D0A4 kTypeName_BuzzsawTileSetPool  # the class name string "BuzzsawTileSetPool"
+lbl_8035D0B8 kTypeBases_BuzzsawTileSetPool  # base class list of `BuzzsawTileSetPool`: ExWorldTileSetPool
+lbl_8035D0C4 kTypeName_ExWorldWireTrack  # the class name string "ExWorldWireTrack"
+lbl_8035D0D8 kTypeBases_ExWorldWireTrack  # base class list of `ExWorldWireTrack`: ExWorldTrack
+lbl_8035D120 gEntityBuzzsawTileVtable  # virtual table; its type info (word 0) names the class `Entity_BuzzsawTile`
+lbl_8035D1F4 kTypeName_Entity_BuzzsawTile  # the class name string "Entity_BuzzsawTile"
+lbl_8035D208 kTypeBases_Entity_BuzzsawTile  # base class list of `Entity_BuzzsawTile`: Entity, Entity_Game, Entity_Static, Entity_Prop, ExWorldTile, ExWorldWireTile
+lbl_8035D240 kTypeName_ExWorldWireTile  # the class name string "ExWorldWireTile"
+lbl_8035D250 kTypeBases_ExWorldWireTile  # base class list of `ExWorldWireTile`: Entity, Entity_Game, Entity_Static, Entity_Prop, ExWorldTile
+lbl_8035D280 gBuzzsawPathVtable  # virtual table; its type info (word 0) names the class `BuzzsawPath`
+lbl_8035D33C kTypeName_BuzzsawPath  # the class name string "BuzzsawPath"
+lbl_8035D348 kTypeBases_BuzzsawPath  # base class list of `BuzzsawPath`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035D3C0 gBuzzsawGateVtable  # virtual table; its type info (word 0) names the class `BuzzsawGate`
+lbl_8035D488 kTypeName_BuzzsawGate  # the class name string "BuzzsawGate"
+lbl_8035D494 kTypeBases_BuzzsawGate  # base class list of `BuzzsawGate`: Entity, Entity_Game, Entity_Static, Entity_Prop, BuzzsawItem
+lbl_8035D4C0 gBuzzsawQuicksandVtable  # virtual table; its type info (word 0) names the class `BuzzsawQuicksand`
+lbl_8035D588 kTypeName_BuzzsawQuicksand  # the class name string "BuzzsawQuicksand"
+lbl_8035D59C kTypeBases_BuzzsawQuicksand  # base class list of `BuzzsawQuicksand`: Entity, Entity_Game, Entity_Static, Entity_Prop, BuzzsawItem
+lbl_8035D5C8 gBuzzsawObstacleVtable  # virtual table; its type info (word 0) names the class `BuzzsawObstacle`
+lbl_8035D690 kTypeName_BuzzsawObstacle  # the class name string "BuzzsawObstacle"
+lbl_8035D6A0 kTypeBases_BuzzsawObstacle  # base class list of `BuzzsawObstacle`: Entity, Entity_Game, Entity_Static, Entity_Prop, BuzzsawItem
+lbl_8035D6D0 gBuzzsawItemVtable  # virtual table; its type info (word 0) names the class `BuzzsawItem`
+lbl_8035D798 kTypeName_BuzzsawItem  # the class name string "BuzzsawItem"
+lbl_8035D7A4 kTypeBases_BuzzsawItem  # base class list of `BuzzsawItem`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035D7C8 gEntityBuzzSawVtable  # virtual table; its type info (word 0) names the class `Entity_BuzzSaw`
+lbl_8035D884 kTypeName_Entity_BuzzSaw  # the class name string "Entity_BuzzSaw"
+lbl_8035D894 kTypeBases_Entity_BuzzSaw  # base class list of `Entity_BuzzSaw`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035D8B8 gGrowJuiceExperimentVtable  # virtual table; its type info (word 0) names the class `GrowJuiceExperiment`
+lbl_8035D928 kTypeName_GrowJuiceExperiment  # the class name string "GrowJuiceExperiment"
+lbl_8035D93C kTypeBases_GrowJuiceExperiment  # base class list of `GrowJuiceExperiment`: MiniGame, Experiment
+lbl_8035D950 gEntityGrowJuiceProjectileVtable  # virtual table; its type info (word 0) names the class `Entity_GrowJuiceProjectile`
+lbl_8035DA0C kTypeName_Entity_GrowJuiceProjectile  # the class name string "Entity_GrowJuiceProjectile"
+lbl_8035DA28 kTypeBases_Entity_GrowJuiceProjectile  # base class list of `Entity_GrowJuiceProjectile`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035DA50 gEntityGrowJuiceSeedVtable  # virtual table; its type info (word 0) names the class `Entity_GrowJuiceSeed`
+lbl_8035DB0C kTypeName_Entity_GrowJuiceSeed  # the class name string "Entity_GrowJuiceSeed"
+lbl_8035DB24 kTypeBases_Entity_GrowJuiceSeed  # base class list of `Entity_GrowJuiceSeed`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035DB48 gEntityGrowJuiceLauncherVtable  # virtual table; its type info (word 0) names the class `Entity_GrowJuiceLauncher`
+lbl_8035DC04 kTypeName_Entity_GrowJuiceLauncher  # the class name string "Entity_GrowJuiceLauncher"
+lbl_8035DC20 kTypeBases_Entity_GrowJuiceLauncher  # base class list of `Entity_GrowJuiceLauncher`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035DD04 kTypeName_Entity_GrowJuiceTentacle  # the class name string "Entity_GrowJuiceTentacle"
+lbl_8035DD20 kTypeBases_Entity_GrowJuiceTentacle  # base class list of `Entity_GrowJuiceTentacle`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035DD48 gEntityGrowJuiceWeaponVtable  # virtual table; its type info (word 0) names the class `Entity_GrowJuiceWeapon`
+lbl_8035DE04 kTypeName_Entity_GrowJuiceWeapon  # the class name string "Entity_GrowJuiceWeapon"
+lbl_8035DE1C kTypeBases_Entity_GrowJuiceWeapon  # base class list of `Entity_GrowJuiceWeapon`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035DE40 gEntityGrowJuiceWeaponBaseVtable  # virtual table; its type info (word 0) names the class `Entity_GrowJuiceWeaponBase`
+lbl_8035DEFC kTypeName_Entity_GrowJuiceWeaponBase  # the class name string "Entity_GrowJuiceWeaponBase"
+lbl_8035DF18 kTypeBases_Entity_GrowJuiceWeaponBase  # base class list of `Entity_GrowJuiceWeaponBase`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035DF40 gEntityGrowJuiceHeartVtable  # virtual table; its type info (word 0) names the class `Entity_GrowJuiceHeart`
+lbl_8035DFFC kTypeName_Entity_GrowJuiceHeart  # the class name string "Entity_GrowJuiceHeart"
+lbl_8035E014 kTypeBases_Entity_GrowJuiceHeart  # base class list of `Entity_GrowJuiceHeart`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035E038 gEntityGrowJuiceHeartVineVtable  # virtual table; its type info (word 0) names the class `Entity_GrowJuiceHeartVine`
+lbl_8035E0F4 kTypeName_Entity_GrowJuiceHeartVine  # the class name string "Entity_GrowJuiceHeartVine"
+lbl_8035E110 kTypeBases_Entity_GrowJuiceHeartVine  # base class list of `Entity_GrowJuiceHeartVine`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035E2B8 gArmWrestleExperimentVtable  # virtual table; its type info (word 0) names the class `ArmWrestleExperiment`
+lbl_8035E328 kTypeName_ArmWrestleExperiment  # the class name string "ArmWrestleExperiment"
+lbl_8035E378 gEntityArmWrestleArmVtable  # virtual table; its type info (word 0) names the class `Entity_ArmWrestleArm`
+lbl_8035E434 kTypeName_Entity_ArmWrestleArm  # the class name string "Entity_ArmWrestleArm"
+lbl_8035E44C kTypeBases_Entity_ArmWrestleArm  # base class list of `Entity_ArmWrestleArm`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035E470 gEntityArmWrestleBoltVtable  # virtual table; its type info (word 0) names the class `Entity_ArmWrestleBolt`
+lbl_8035E52C kTypeName_Entity_ArmWrestleBolt  # the class name string "Entity_ArmWrestleBolt"
+lbl_8035E544 kTypeBases_Entity_ArmWrestleBolt  # base class list of `Entity_ArmWrestleBolt`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035E568 gEntityArmWrestleHandVtable  # virtual table; its type info (word 0) names the class `Entity_ArmWrestleHand`
+lbl_8035E624 kTypeName_Entity_ArmWrestleHand  # the class name string "Entity_ArmWrestleHand"
+lbl_8035E63C kTypeBases_Entity_ArmWrestleHand  # base class list of `Entity_ArmWrestleHand`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035E678 gEntityArmWrestleMechArmVtable  # virtual table; its type info (word 0) names the class `Entity_ArmWrestleMechArm`
+lbl_8035E734 kTypeName_Entity_ArmWrestleMechArm  # the class name string "Entity_ArmWrestleMechArm"
+lbl_8035E750 kTypeBases_Entity_ArmWrestleMechArm  # base class list of `Entity_ArmWrestleMechArm`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035E778 gEntityArmWrestleLightVtable  # virtual table; its type info (word 0) names the class `Entity_ArmWrestleLight`
+lbl_8035E834 kTypeName_Entity_ArmWrestleLight  # the class name string "Entity_ArmWrestleLight"
+lbl_8035E84C kTypeBases_Entity_ArmWrestleLight  # base class list of `Entity_ArmWrestleLight`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035E870 gMysticBrewExperimentVtable  # virtual table; its type info (word 0) names the class `MysticBrewExperiment`
+lbl_8035E8E0 kTypeName_MysticBrewExperiment  # the class name string "MysticBrewExperiment"
+lbl_8035E8F8 kTypeBases_MysticBrewExperiment  # base class list of `MysticBrewExperiment`: MiniGame, Experiment
+lbl_8035E910 gEntityMysticBrewGhostVtable  # virtual table; its type info (word 0) names the class `Entity_MysticBrewGhost`
+lbl_8035E9CC kTypeName_Entity_MysticBrewGhost  # the class name string "Entity_MysticBrewGhost"
+lbl_8035E9E4 kTypeBases_Entity_MysticBrewGhost  # base class list of `Entity_MysticBrewGhost`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035EA08 gEntityMysticBrewPowerUpVtable  # virtual table; its type info (word 0) names the class `Entity_MysticBrewPowerUp`
+lbl_8035EAC4 kTypeName_Entity_MysticBrewPowerUp  # the class name string "Entity_MysticBrewPowerUp"
+lbl_8035EAE0 kTypeBases_Entity_MysticBrewPowerUp  # base class list of `Entity_MysticBrewPowerUp`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035EB08 gEntityMysticBrewProjectileVtable  # virtual table; its type info (word 0) names the class `Entity_MysticBrewProjectile`
+lbl_8035EBC4 kTypeName_Entity_MysticBrewProjectile  # the class name string "Entity_MysticBrewProjectile"
+lbl_8035EBE0 kTypeBases_Entity_MysticBrewProjectile  # base class list of `Entity_MysticBrewProjectile`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035EC08 gEntityMysticBrewVortexVtable  # virtual table; its type info (word 0) names the class `Entity_MysticBrewVortex`
+lbl_8035ECC8 kTypeName_Entity_MysticBrewVortex  # the class name string "Entity_MysticBrewVortex"
+lbl_8035ECE0 kTypeBases_Entity_MysticBrewVortex  # base class list of `Entity_MysticBrewVortex`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035ED08 gExWorldTileSetPoolVtable  # virtual table; its type info (word 0) names the class `ExWorldTileSetPool`
+lbl_8035ED2C gExWorldTileVtable  # virtual table; its type info (word 0) names the class `ExWorldTile`
+lbl_8035EE00 gExWorldTrackVtable  # virtual table; its type info (word 0) names the class `ExWorldTrack`
+lbl_8035EE40 gExWorldWireTileVtable  # virtual table; its type info (word 0) names the class `ExWorldWireTile`
+lbl_8035EF18 gExWorldWireTrackVtable  # virtual table; its type info (word 0) names the class `ExWorldWireTrack`
+lbl_8035EF58 gExWorldCurvedTileVtable  # virtual table; its type info (word 0) names the class `ExWorldCurvedTile`
+lbl_8035F038 gExWorldCurvedTrackVtable  # virtual table; its type info (word 0) names the class `ExWorldCurvedTrack`
+lbl_8035F078 gExWorldTrackItemVtable  # virtual table; its type info (word 0) names the class `ExWorldTrackItem`
+lbl_8035F148 gStitchingBugVtable  # virtual table; its type info (word 0) names the class `StitchingBug`
+lbl_8035F204 kTypeName_StitchingBug  # the class name string "StitchingBug"
+lbl_8035F214 kTypeBases_StitchingBug  # base class list of `StitchingBug`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035F258 gEntityStitchingTileVtable  # virtual table; its type info (word 0) names the class `Entity_StitchingTile`
+lbl_8035F32C kTypeName_Entity_StitchingTile  # the class name string "Entity_StitchingTile"
+lbl_8035F344 kTypeBases_Entity_StitchingTile  # base class list of `Entity_StitchingTile`: Entity, Entity_Game, Entity_Static, Entity_Prop, ExWorldTile, ExWorldWireTile
+lbl_8035F378 gStitchingStaplerVtable  # virtual table; its type info (word 0) names the class `StitchingStapler`
+lbl_8035F434 kTypeName_StitchingStapler  # the class name string "StitchingStapler"
+lbl_8035F448 kTypeBases_StitchingStapler  # base class list of `StitchingStapler`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035F46C gStaplerReticleVtable  # virtual table; its type info (word 0) names the class `StaplerReticle`
+lbl_8035F528 kTypeName_StaplerReticle  # the class name string "StaplerReticle"
+lbl_8035F538 kTypeBases_StaplerReticle  # base class list of `StaplerReticle`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035F55C gStapleVtable  # virtual table; its type info (word 0) names the class `Staple`
+lbl_8035F618 kTypeBases_Staple  # base class list of `Staple`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035F678 gStitchingBackgroundVtable  # virtual table; its type info (word 0) names the class `StitchingBackground`
+lbl_8035F734 kTypeName_StitchingBackground  # the class name string "StitchingBackground"
+lbl_8035F748 kTypeBases_StitchingBackground  # base class list of `StitchingBackground`: Entity, Entity_Game, Entity_Static, Entity_Prop
+lbl_8035F76C gStitchingTileSetPoolVtable  # virtual table; its type info (word 0) names the class `StitchingTileSetPool`
+lbl_8035F790 kTypeName_StitchingTileSetPool  # the class name string "StitchingTileSetPool"
+lbl_8035F7A8 kTypeBases_StitchingTileSetPool  # base class list of `StitchingTileSetPool`: ExWorldTileSetPool
+lbl_8035F828 kTypeName_StitchingExperiment  # the class name string "StitchingExperiment"
+lbl_8035F83C kTypeBases_StitchingExperiment  # base class list of `StitchingExperiment`: MiniGame, Experiment
+lbl_8035F850 gCIStitchingVtable  # virtual table; its type info (word 0) names the class `CIStitching`
+lbl_8035F874 kTypeName_CIStitching  # the class name string "CIStitching"
+lbl_8035F880 kTypeBases_CIStitching  # base class list of `CIStitching`: CameraInfluence, CIDynamic
+lbl_8035FB30 gEmptyExperimentVtable  # virtual table; its type info (word 0) names the class `EmptyExperiment`
+lbl_8035FBA0 kTypeName_EmptyExperiment  # the class name string "EmptyExperiment"
+lbl_8035FDC0 kTypeName_CameraControllerDSA  # the class name string "CameraControllerDSA"
+lbl_8035FDD4 kTypeBases_CameraControllerDSA  # base class list of `CameraControllerDSA`: CameraController
+lbl_8035FDF8 gCIDynamicVtable  # virtual table; its type info (word 0) names the class `CIDynamic`
+lbl_8035FE20 gCIFixedDJ1Vtable  # virtual table; its type info (word 0) names the class `CIFixed_DJ1`
+lbl_8035FE44 kTypeName_CIFixed_DJ1  # the class name string "CIFixed_DJ1"
+lbl_8035FE50 kTypeBases_CIFixed_DJ1  # base class list of `CIFixed_DJ1`: CameraInfluence
+lbl_8035FE60 gCIFixedEyeLookVtable  # virtual table; its type info (word 0) names the class `CIFixedEyeLook`
+lbl_8035FE84 kTypeName_CIFixedEyeLook  # the class name string "CIFixedEyeLook"
+lbl_8035FE94 kTypeBases_CIFixedEyeLook  # base class list of `CIFixedEyeLook`: CameraInfluence, CIDynamic
+lbl_8035FEA8 gCIFixedPlayerTrackingDJ1Vtable  # virtual table; its type info (word 0) names the class `CIFixedPlayerTracking_DJ1`
+lbl_8035FECC kTypeName_CIFixedPlayerTracking_DJ1  # the class name string "CIFixedPlayerTracking_DJ1"
+lbl_8035FEE8 kTypeBases_CIFixedPlayerTracking_DJ1  # base class list of `CIFixedPlayerTracking_DJ1`: CameraInfluence
+lbl_8035FEF8 gCIFreeVtable  # virtual table; its type info (word 0) names the class `CIFree`
+lbl_8035FF20 kTypeBases_CIFree  # base class list of `CIFree`: CameraInfluence
+lbl_8035FF30 gCIPlayerOffsetVtable  # virtual table; its type info (word 0) names the class `CIPlayerOffset`
+lbl_8035FF54 kTypeName_CIPlayerOffset  # the class name string "CIPlayerOffset"
+lbl_8035FF64 kTypeBases_CIPlayerOffset  # base class list of `CIPlayerOffset`: CameraInfluence, CIDynamic
+lbl_8035FF78 gCIRopeVtable  # virtual table; its type info (word 0) names the class `CIRope`
+lbl_8035FFA0 kTypeBases_CIRope  # base class list of `CIRope`: CameraInfluence
+lbl_80360010 gCIFixedTrackPlayerVtable  # virtual table; its type info (word 0) names the class `CIFixedTrackPlayer`
+lbl_80360034 kTypeName_CIFixedTrackPlayer  # the class name string "CIFixedTrackPlayer"
+lbl_80360048 kTypeBases_CIFixedTrackPlayer  # base class list of `CIFixedTrackPlayer`: CameraInfluence, CIDynamic
+lbl_80360060 gCIDirectionGuideVtable  # virtual table; its type info (word 0) names the class `CIDirectionGuide`
+lbl_80360084 kTypeName_CIDirectionGuide  # the class name string "CIDirectionGuide"
+lbl_80360098 kTypeBases_CIDirectionGuide  # base class list of `CIDirectionGuide`: CameraInfluence, CIDynamic
+lbl_803600B0 gCIDistVtable  # virtual table; its type info (word 0) names the class `CIDist`
+lbl_803600D4 kTypeBases_CIDist  # base class list of `CIDist`: CameraInfluence, CIDynamic
+lbl_803600E8 gCIPitchVtable  # virtual table; its type info (word 0) names the class `CIPitch`
+lbl_8036010C kTypeBases_CIPitch  # base class list of `CIPitch`: CameraInfluence, CIDynamic
+lbl_80360120 gCITrackTargetVtable  # virtual table; its type info (word 0) names the class `CITrackTarget`
+lbl_80360144 kTypeName_CITrackTarget  # the class name string "CITrackTarget"
+lbl_80360154 kTypeBases_CITrackTarget  # base class list of `CITrackTarget`: CameraInfluence, CIDynamic
+lbl_80360168 gCITrackTargetDanVtable  # virtual table; its type info (word 0) names the class `CITrackTargetDan`
+lbl_8036018C kTypeName_CITrackTargetDan  # the class name string "CITrackTargetDan"
+lbl_803601A0 kTypeBases_CITrackTargetDan  # base class list of `CITrackTargetDan`: CameraInfluence, CIDynamic
+lbl_803601B8 gCIAnimatedPropVtable  # virtual table; its type info (word 0) names the class `CIAnimatedProp`
+lbl_803601DC kTypeName_CIAnimatedProp  # the class name string "CIAnimatedProp"
+lbl_803601EC kTypeBases_CIAnimatedProp  # base class list of `CIAnimatedProp`: CameraInfluence, CIDynamic
+lbl_80360200 gCIPannerVtable  # virtual table; its type info (word 0) names the class `CIPanner`
+lbl_80360224 kTypeName_CIPanner  # the class name string "CIPanner"
+lbl_80360230 kTypeBases_CIPanner  # base class list of `CIPanner`: CameraInfluence, CIDynamic
+lbl_8036D028 gCreaturesVtable  # virtual table; its type info (word 0) names the class `Creatures`
+lbl_8036D044 kTypeName_Creatures  # the class name string "Creatures"
+lbl_8036D050 kTypeBases_Creatures  # base class list of `Creatures`: section
+lbl_8036D0C8 gIngredientsVtable  # virtual table; its type info (word 0) names the class `Ingredients`
+lbl_8036D0E4 kTypeName_Ingredients  # the class name string "Ingredients"
+lbl_8036D118 gIngredientSelectionVtable  # virtual table; its type info (word 0) names the class `IngredientSelection`
+lbl_8036D134 kTypeName_IngredientSelection  # the class name string "IngredientSelection"
+lbl_8036D148 kTypeBases_IngredientSelection  # base class list of `IngredientSelection`: section
+lbl_8036D158 gInventoryBookVtable  # virtual table; its type info (word 0) names the class `InventoryBook`
+lbl_8036D184 kTypeName_InventoryBook  # the class name string "InventoryBook"
+lbl_8036D194 kTypeBases_InventoryBook  # base class list of `InventoryBook`: book
+lbl_8036D1D8 kTypeBases_Parts  # base class list of `Parts`: section
+lbl_8036D24C kTypeBases_Badges  # base class list of `Badges`: section
+lbl_8036D258 gJournalVtable  # virtual table; its type info (word 0) names the class `Journal`
+lbl_8036D284 kTypeBases_Journal  # base class list of `Journal`: book
+lbl_8036D29C gStatisticsVtable  # virtual table; its type info (word 0) names the class `Statistics`
+lbl_8036D2B8 kTypeName_Statistics  # the class name string "Statistics"
+lbl_8036D2C4 kTypeBases_Statistics  # base class list of `Statistics`: section
+lbl_8036D314 gQuestLogVtable  # virtual table; its type info (word 0) names the class `QuestLog`
+lbl_8036D330 kTypeName_QuestLog  # the class name string "QuestLog"
+lbl_8036D33C kTypeBases_QuestLog  # base class list of `QuestLog`: section
+lbl_8036D364 kTypeBases_Recipes  # base class list of `Recipes`: section
+lbl_80375900 gLoadProgressProjectileVtable  # virtual table; its type info (word 0) names the class `LoadProgressProjectile`
+lbl_80375914 kTypeName_LoadProgressProjectile  # the class name string "LoadProgressProjectile"
+lbl_8037592C kTypeBases_LoadProgressProjectile  # base class list of `LoadProgressProjectile`: LoadProgressItem
+lbl_80375938 kTypeName_LoadProgressItem  # the class name string "LoadProgressItem"
+lbl_803821F0 kTypeName_UIReapFont  # the class name string "UIReapFont"
+lbl_803821FC kTypeBases_UIReapFont  # base class list of `UIReapFont`: UIFont
+lbl_803823A0 kTypeName_UIRfFont  # the class name string "UIRfFont"
+lbl_80382638 gUIGraphicVtable  # virtual table; its type info (word 0) names the class `UIGraphic`
+lbl_80382684 kTypeName_UIGraphic  # the class name string "UIGraphic"
+lbl_80382690 kTypeBases_UIGraphic  # base class list of `UIGraphic`: UIElement
+lbl_8038269C kTypeName_UIElement  # the class name string "UIElement"
+lbl_80382778 gUIScreenVtable  # virtual table; its type info (word 0) names the class `UIScreen`
+lbl_803827BC kTypeName_UIScreen  # the class name string "UIScreen"
+lbl_803827C8 kTypeBases_UIScreen  # base class list of `UIScreen`: UIElement
+lbl_80382C78 gUIElementGroupVtable  # virtual table; its type info (word 0) names the class `UIElementGroup`
+lbl_80382CBC kTypeName_UIElementGroup  # the class name string "UIElementGroup"
+lbl_80382CCC kTypeBases_UIElementGroup  # base class list of `UIElementGroup`: UIElement
+lbl_80382DA4 gUITextVtable  # virtual table; its type info (word 0) names the class `UIText`
+lbl_80382DE8 kTypeBases_UIText  # base class list of `UIText`: UIElement
+lbl_80382E2C gUIImageVtable  # virtual table; its type info (word 0) names the class `UIImage`
+lbl_80382E78 kTypeBases_UIImage  # base class list of `UIImage`: UIElement, UIGraphic
+lbl_80382EA0 gUISlideshowVtable  # virtual table; its type info (word 0) names the class `UISlideshow`
+lbl_80382EEC kTypeName_UISlideshow  # the class name string "UISlideshow"
+lbl_80382EF8 kTypeBases_UISlideshow  # base class list of `UISlideshow`: UIElement, UIGraphic
+lbl_80382F1C gUIModelVtable  # virtual table; its type info (word 0) names the class `UIModel`
+lbl_80382F68 kTypeBases_UIModel  # base class list of `UIModel`: UIElement, UIGraphic
+lbl_803830B4 gUIEntityVtable  # virtual table; its type info (word 0) names the class `UIEntity`
+lbl_80383100 kTypeName_UIEntity  # the class name string "UIEntity"
+lbl_80383278 gUISliderPalleteMapTypeVtable  # virtual table; its type info (word 0) names the class `UISlider_PalleteMapType`
+lbl_803832C8 kTypeName_UISlider_PalleteMapType  # the class name string "UISlider_PalleteMapType"
+lbl_803832E0 kTypeBases_UISlider_PalleteMapType  # base class list of `UISlider_PalleteMapType`: UIElement, UISlider
+lbl_803832F4 gUISliderIndicatorTypeVtable  # virtual table; its type info (word 0) names the class `UISlider_IndicatorType`
+lbl_80383340 kTypeName_UISlider_IndicatorType  # the class name string "UISlider_IndicatorType"
+lbl_80383358 kTypeBases_UISlider_IndicatorType  # base class list of `UISlider_IndicatorType`: UIElement, UISlider
+lbl_8038336C gUISliderScaledTypeVtable  # virtual table; its type info (word 0) names the class `UISlider_ScaledType`
+lbl_803833B8 kTypeName_UISlider_ScaledType  # the class name string "UISlider_ScaledType"
+lbl_803833CC kTypeBases_UISlider_ScaledType  # base class list of `UISlider_ScaledType`: UIElement, UISlider
+lbl_803833E0 gUISliderVtable  # virtual table; its type info (word 0) names the class `UISlider`
+lbl_8038342C kTypeName_UISlider  # the class name string "UISlider"
+lbl_80383438 kTypeBases_UISlider  # base class list of `UISlider`: UIElement
+lbl_803835E8 gUIGridVtable  # virtual table; its type info (word 0) names the class `UIGrid`
+lbl_8038362C kTypeBases_UIGrid  # base class list of `UIGrid`: UIElement
+lbl_80383638 gUIGridHighlightVtable  # virtual table; its type info (word 0) names the class `UIGridHighlight`
+lbl_80383680 kTypeName_UIGridHighlight  # the class name string "UIGridHighlight"
+lbl_80383738 kTypeName_UIParticleEffect  # the class name string "UIParticleEffect"
+lbl_8038374C kTypeBases_UIParticleEffect  # base class list of `UIParticleEffect`: UIElement, UIGraphic
+lbl_80383790 gUIGridItemVtable  # virtual table; its type info (word 0) names the class `UIGridItem`
+lbl_803837D8 kTypeName_UIGridItem  # the class name string "UIGridItem"
+lbl_803837E4 kTypeBases_UIGridItem  # base class list of `UIGridItem`: UIElement
+lbl_803839A8 gCollisionPrimitiveRayVtable  # virtual table; its type info (word 0) names the class `CollisionPrimitive_Ray`
+lbl_803839C8 kTypeName_CollisionPrimitive_Ray  # the class name string "CollisionPrimitive_Ray"
+lbl_803839E0 kTypeBases_CollisionPrimitive_Ray  # base class list of `CollisionPrimitive_Ray`: CollisionPrimitive
+lbl_803839F0 gCollisionPrimitiveLineSegVtable  # virtual table; its type info (word 0) names the class `CollisionPrimitive_LineSeg`
+lbl_80383A10 kTypeName_CollisionPrimitive_LineSeg  # the class name string "CollisionPrimitive_LineSeg"
+lbl_80383A2C kTypeBases_CollisionPrimitive_LineSeg  # base class list of `CollisionPrimitive_LineSeg`: CollisionPrimitive
+lbl_80383A38 gCollisionPrimitiveHemisphereVtable  # virtual table; its type info (word 0) names the class `CollisionPrimitive_Hemisphere`
+lbl_80383A58 kTypeName_CollisionPrimitive_Hemisphere  # the class name string "CollisionPrimitive_Hemisphere"
+lbl_80383A78 kTypeBases_CollisionPrimitive_Hemisphere  # base class list of `CollisionPrimitive_Hemisphere`: CollisionPrimitive
+lbl_80383A88 gCollisionPrimitiveSphereVtable  # virtual table; its type info (word 0) names the class `CollisionPrimitive_Sphere`
+lbl_80383AA8 kTypeName_CollisionPrimitive_Sphere  # the class name string "CollisionPrimitive_Sphere"
+lbl_80383AC4 kTypeBases_CollisionPrimitive_Sphere  # base class list of `CollisionPrimitive_Sphere`: CollisionPrimitive
+lbl_80383AD0 gCollisionPrimitiveOBBoxVtable  # virtual table; its type info (word 0) names the class `CollisionPrimitive_OBBox`
+lbl_80383AF0 kTypeName_CollisionPrimitive_OBBox  # the class name string "CollisionPrimitive_OBBox"
+lbl_80383B0C kTypeBases_CollisionPrimitive_OBBox  # base class list of `CollisionPrimitive_OBBox`: CollisionPrimitive
+lbl_80383B18 gCollisionPrimitiveAABBoxVtable  # virtual table; its type info (word 0) names the class `CollisionPrimitive_AABBox`
+lbl_80383B38 kTypeName_CollisionPrimitive_AABBox  # the class name string "CollisionPrimitive_AABBox"
+lbl_80383B54 kTypeBases_CollisionPrimitive_AABBox  # base class list of `CollisionPrimitive_AABBox`: CollisionPrimitive
+lbl_80383B60 gCollisionPrimitiveVtable  # virtual table; its type info (word 0) names the class `CollisionPrimitive`
+lbl_80383B80 kTypeName_CollisionPrimitive  # the class name string "CollisionPrimitive"
+lbl_80383BC8 kTypeName_ControllerRumbleWii  # the class name string "ControllerRumbleWii"
+lbl_80383C78 kTypeName_ControllerAction  # the class name string "ControllerAction"
+lbl_80383CA0 kTypeName_PositionDetector  # the class name string "PositionDetector"
+lbl_80383CB4 kTypeBases_PositionDetector  # base class list of `PositionDetector`: ControllerAction
+lbl_80383CC0 gMotionRecognizerVtable  # virtual table; its type info (word 0) names the class `MotionRecognizer`
+lbl_80383CD4 kTypeName_MotionRecognizer  # the class name string "MotionRecognizer"
+lbl_80383CE8 kTypeBases_MotionRecognizer  # base class list of `MotionRecognizer`: ControllerAction
+lbl_80383EE8 gFSMChoiceNodeVtable  # virtual table; its type info (word 0) names the class `FSMChoiceNode`
+lbl_80383F04 kTypeName_FSMChoiceNode  # the class name string "FSMChoiceNode"
+lbl_80383F14 kTypeBases_FSMChoiceNode  # base class list of `FSMChoiceNode`: FSMNode
+lbl_80383F20 gFSMActionNodeVtable  # virtual table; its type info (word 0) names the class `FSMActionNode`
+lbl_80383F3C kTypeName_FSMActionNode  # the class name string "FSMActionNode"
+lbl_80383F4C kTypeBases_FSMActionNode  # base class list of `FSMActionNode`: FSMNode
+lbl_80383F58 gFSMEmptyNodeVtable  # virtual table; its type info (word 0) names the class `FSMEmptyNode`
+lbl_80383F74 kTypeName_FSMEmptyNode  # the class name string "FSMEmptyNode"
+lbl_80383F84 kTypeBases_FSMEmptyNode  # base class list of `FSMEmptyNode`: FSMNode
+lbl_80383F90 gFSMStateVtable  # virtual table; its type info (word 0) names the class `FSMState`
+lbl_80383FAC kTypeName_FSMState  # the class name string "FSMState"
+lbl_80383FB8 kTypeBases_FSMState  # base class list of `FSMState`: FSMNode
+lbl_80383FC4 gFSMNodeVtable  # virtual table; its type info (word 0) names the class `FSMNode`
+lbl_80384448 kTypeName_RenderObject  # the class name string "RenderObject"
+lbl_80384470 gRenderObjectDebugVtable  # virtual table; its type info (word 0) names the class `RenderObjectDebug`
+lbl_80384488 kTypeName_RenderObjectDebug  # the class name string "RenderObjectDebug"
+lbl_8038449C kTypeBases_RenderObjectDebug  # base class list of `RenderObjectDebug`: RenderObject
+lbl_803844A8 gRenderObjectLightVtable  # virtual table; its type info (word 0) names the class `RenderObjectLight`
+lbl_803844C0 kTypeName_RenderObjectLight  # the class name string "RenderObjectLight"
+lbl_803844D4 kTypeBases_RenderObjectLight  # base class list of `RenderObjectLight`: RenderObject
+lbl_803844E0 gRenderObjectModelVtable  # virtual table; its type info (word 0) names the class `RenderObjectModel`
+lbl_803844F8 kTypeName_RenderObjectModel  # the class name string "RenderObjectModel"
+lbl_8038450C kTypeBases_RenderObjectModel  # base class list of `RenderObjectModel`: RenderObject
+lbl_80384518 gRenderObjectWorldVtable  # virtual table; its type info (word 0) names the class `RenderObjectWorld`
+lbl_80384530 kTypeName_RenderObjectWorld  # the class name string "RenderObjectWorld"
+lbl_80384544 kTypeBases_RenderObjectWorld  # base class list of `RenderObjectWorld`: RenderObject
+lbl_803860E8 gScreenspacePositionDetectorVtable  # virtual table; its type info (word 0) names the class `ScreenspacePositionDetector`
+lbl_803860F8 kTypeName_ScreenspacePositionDetector  # the class name string "ScreenspacePositionDetector"
+lbl_80386114 kTypeBases_ScreenspacePositionDetector  # base class list of `ScreenspacePositionDetector`: ControllerAction, PositionDetector
+lbl_80386128 gPlanarTiltDetectorVtable  # virtual table; its type info (word 0) names the class `PlanarTiltDetector`
+lbl_8038613C kTypeName_PlanarTiltDetector  # the class name string "PlanarTiltDetector"
+lbl_80386150 kTypeBases_PlanarTiltDetector  # base class list of `PlanarTiltDetector`: ControllerAction, PositionDetector, TiltDetector
+lbl_8038616C kTypeName_TiltDetector  # the class name string "TiltDetector"
+lbl_8038617C kTypeBases_TiltDetector  # base class list of `TiltDetector`: ControllerAction, PositionDetector
+lbl_80386190 gTiltDetectorVtable  # virtual table; its type info (word 0) names the class `TiltDetector`
+lbl_803861D8 gThrowRecognizerVtable  # virtual table; its type info (word 0) names the class `ThrowRecognizer`
+lbl_803861F0 kTypeName_ThrowRecognizer  # the class name string "ThrowRecognizer"
+lbl_80386200 kTypeBases_ThrowRecognizer  # base class list of `ThrowRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer
+lbl_8038621C kTypeName_AccelerometerMotionRecognizer  # the class name string "AccelerometerMotionRecognizer"
+lbl_80386288 gAxialDirectionSpikeRecognizerVtable  # virtual table; its type info (word 0) names the class `AxialDirectionSpikeRecognizer`
+lbl_8038629C kTypeName_AxialDirectionSpikeRecognizer  # the class name string "AxialDirectionSpikeRecognizer"
+lbl_803862BC kTypeBases_AxialDirectionSpikeRecognizer  # base class list of `AxialDirectionSpikeRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer, MultidirectionalSpikeRecognizer
+lbl_803862E0 kTypeName_MultidirectionalSpikeRecognizer  # the class name string "MultidirectionalSpikeRecognizer"
+lbl_80386300 kTypeBases_MultidirectionalSpikeRecognizer  # base class list of `MultidirectionalSpikeRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer
+lbl_80386320 gMultidirectionalSpikeRecognizerVtable  # virtual table; its type info (word 0) names the class `MultidirectionalSpikeRecognizer`
+lbl_80386338 gDirectionalSpikeRecognizerVtable  # virtual table; its type info (word 0) names the class `DirectionalSpikeRecognizer`
+lbl_8038634C kTypeName_DirectionalSpikeRecognizer  # the class name string "DirectionalSpikeRecognizer"
+lbl_80386368 kTypeBases_DirectionalSpikeRecognizer  # base class list of `DirectionalSpikeRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer, MultidirectionalSpikeRecognizer
+lbl_80386390 gSpikeRecognizerVtable  # virtual table; its type info (word 0) names the class `SpikeRecognizer`
+lbl_803863A8 kTypeName_SpikeRecognizer  # the class name string "SpikeRecognizer"
+lbl_803863B8 kTypeBases_SpikeRecognizer  # base class list of `SpikeRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer
+lbl_803863D8 gShakeRecognizerVtable  # virtual table; its type info (word 0) names the class `ShakeRecognizer`
+lbl_803863F0 kTypeName_ShakeRecognizer  # the class name string "ShakeRecognizer"
+lbl_80386400 kTypeBases_ShakeRecognizer  # base class list of `ShakeRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer, SpikeRecognizer
+lbl_80386428 gCyclicRotationRecognizerVtable  # virtual table; its type info (word 0) names the class `CyclicRotationRecognizer`
+lbl_8038643C kTypeName_CyclicRotationRecognizer  # the class name string "CyclicRotationRecognizer"
+lbl_80386458 kTypeBases_CyclicRotationRecognizer  # base class list of `CyclicRotationRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer
+lbl_80386478 gAccelerometerMotionRecognizerVtable  # virtual table; its type info (word 0) names the class `AccelerometerMotionRecognizer`
+lbl_80386490 gDirectionalMotionRecognizerVtable  # virtual table; its type info (word 0) names the class `DirectionalMotionRecognizer`
+lbl_803864A4 kTypeName_DirectionalMotionRecognizer  # the class name string "DirectionalMotionRecognizer"
+lbl_803864C0 kTypeBases_DirectionalMotionRecognizer  # base class list of `DirectionalMotionRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer
+lbl_803864E0 gDrumMotionRecognizerVtable  # virtual table; its type info (word 0) names the class `DrumMotionRecognizer`
+lbl_803864F4 kTypeName_DrumMotionRecognizer  # the class name string "DrumMotionRecognizer"
+lbl_8038650C kTypeBases_DrumMotionRecognizer  # base class list of `DrumMotionRecognizer`: ControllerAction, MotionRecognizer, AccelerometerMotionRecognizer
+gAudioManagerVtable gWiiDriverVtable  # virtual table; its type info (word 0) names the class `WiiDriver`
+lbl_80387558 kTypeName_WiiDriver  # the class name string "WiiDriver"
+lbl_803875C0 kTypeName_NetworkDriver  # the class name string "NetworkDriver"
+lbl_80387660 gXAIActionSelectionCallbackVtable  # virtual table; its type info (word 0) names the class `XAIActionSelectionCallback`
+lbl_80387674 kTypeName_XAIActionSelectionCallback  # the class name string "XAIActionSelectionCallback"
+lbl_80387690 kTypeBases_XAIActionSelectionCallback  # base class list of `XAIActionSelectionCallback`: XBaseActionSelectionCallback
+lbl_80388D88 gXCharacterPartAttachmentVtable  # virtual table; its type info (word 0) names the class `XCharacterPartAttachment`
+lbl_80388D98 gXIBaseEntityVtable  # virtual table; its type info (word 0) names the class `XIBaseEntity`
+lbl_80388DC0 gXNonInventoryMonsterVtable  # virtual table; its type info (word 0) names the class `XNonInventoryMonster`
+lbl_80388DDC kTypeName_XNonInventoryMonster  # the class name string "XNonInventoryMonster"
+lbl_80388DF4 kTypeBases_XNonInventoryMonster  # base class list of `XNonInventoryMonster`: XInventoryMonster
+lbl_80388E00 kTypeName_XInventoryMonster  # the class name string "XInventoryMonster"
+lbl_80388E18 gXBaseCombatCallbackVtable  # virtual table; its type info (word 0) names the class `XBaseCombatCallback`
+lbl_80388E30 gXBaseBeginAndEndCombatCallbackVtable  # virtual table; its type info (word 0) names the class `XBaseBeginAndEndCombatCallback`
+lbl_80388E50 gXBaseBeginAndEndCombatRoundCallbackVtable  # virtual table; its type info (word 0) names the class `XBaseBeginAndEndCombatRoundCallback`
+lbl_80388E80 gXBaseActionSelectionCallbackVtable  # virtual table; its type info (word 0) names the class `XBaseActionSelectionCallback`
+lbl_80388EB0 gXBaseGestureCallbackVtable  # virtual table; its type info (word 0) names the class `XBaseGestureCallback`
+lbl_80388EE8 gXPresetActionSelectionCallbackVtable  # virtual table; its type info (word 0) names the class `XPresetActionSelectionCallback`
+lbl_80388EFC kTypeName_XPresetActionSelectionCallback  # the class name string "XPresetActionSelectionCallback"
+lbl_80388F1C kTypeBases_XPresetActionSelectionCallback  # base class list of `XPresetActionSelectionCallback`: XBaseActionSelectionCallback
+lbl_80389160 gXMidiSongReaderVtable  # virtual table; its type info (word 0) names the class `XMidi::SongReader`
+lbl_80389170 kTypeName_XMidi_SongReader  # the class name string "XMidi::SongReader"
+lbl_80389198 gXSpiritDrumSongReaderVtable  # virtual table; its type info (word 0) names the class `XSpiritDrumSongReader`
+lbl_803891A8 kTypeName_XSpiritDrumSongReader  # the class name string "XSpiritDrumSongReader"
+lbl_803891C0 kTypeBases_XSpiritDrumSongReader  # base class list of `XSpiritDrumSongReader`: XMidi::SongReader
+lbl_803A8E48 kTypeName_homebutton_FrameController  # the class name string "homebutton::FrameController"
+lbl_803A8E68 kTypeInfo_homebutton_FrameController  # type info of `homebutton::FrameController`: {name, base list}
+lbl_803A8E70 gHomebuttonGroupAnmControllerVtable  # virtual table; its type info (word 0) names the class `homebutton::GroupAnmController`
+lbl_803A8E80 kTypeName_homebutton_GroupAnmController  # the class name string "homebutton::GroupAnmController"
+lbl_803A8EA0 kTypeBases_homebutton_GroupAnmController  # base class list of `homebutton::GroupAnmController`: homebutton::FrameController
+lbl_803A8EB0 kTypeInfo_homebutton_GroupAnmController  # type info of `homebutton::GroupAnmController`: {name, base list}
+lbl_803A8EB8 gHomebuttonGuiPaneComponentVtable  # virtual table; its type info (word 0) names the class `homebutton::gui::PaneComponent`
+lbl_803A8F20 kTypeName_homebutton_gui_PaneComponent  # the class name string "homebutton::gui::PaneComponent"
+lbl_803A8F40 kTypeBases_homebutton_gui_PaneComponent  # base class list of `homebutton::gui::PaneComponent`: homebutton::gui::Interface, homebutton::gui::Component
+lbl_803A8F58 kTypeInfo_homebutton_gui_PaneComponent  # type info of `homebutton::gui::PaneComponent`: {name, base list}
+lbl_803A8F60 gHomebuttonGuiPaneManagerVtable  # virtual table; its type info (word 0) names the class `homebutton::gui::PaneManager`
+lbl_803A8FB4 kTypeName_homebutton_gui_PaneManager  # the class name string "homebutton::gui::PaneManager"
+lbl_803A8FD4 kTypeBases_homebutton_gui_PaneManager  # base class list of `homebutton::gui::PaneManager`: homebutton::gui::Interface, homebutton::gui::Manager
+lbl_803A8FE8 kTypeInfo_homebutton_gui_PaneManager  # type info of `homebutton::gui::PaneManager`: {name, base list}
+lbl_803A8FF0 gHomebuttonGuiManagerVtable  # virtual table; its type info (word 0) names the class `homebutton::gui::Manager`
+lbl_803A902C kTypeName_homebutton_gui_Manager  # the class name string "homebutton::gui::Manager"
+lbl_803A9048 kTypeBases_homebutton_gui_Manager  # base class list of `homebutton::gui::Manager`: homebutton::gui::Interface
+lbl_803A9058 kTypeInfo_homebutton_gui_Manager  # type info of `homebutton::gui::Manager`: {name, base list}
+lbl_803A9060 gHomebuttonGuiComponentVtable  # virtual table; its type info (word 0) names the class `homebutton::gui::Component`
+lbl_803A90C0 kTypeName_homebutton_gui_Component  # the class name string "homebutton::gui::Component"
+lbl_803A90DC kTypeBases_homebutton_gui_Component  # base class list of `homebutton::gui::Component`: homebutton::gui::Interface
+lbl_803A90E8 kTypeInfo_homebutton_gui_Component  # type info of `homebutton::gui::Component`: {name, base list}
+lbl_803A90F0 kTypeName_homebutton_gui_Interface  # the class name string "homebutton::gui::Interface"
+lbl_803A9110 kTypeInfo_homebutton_gui_Interface  # type info of `homebutton::gui::Interface`: {name, base list}
+lbl_803AA1C8 gNw4hbmLytAnimTransformBasicVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::AnimTransformBasic`
+lbl_803AA1E8 kTypeName_nw4hbm_lyt_AnimTransformBasic  # the class name string "nw4hbm::lyt::AnimTransformBasic"
+lbl_803AA208 kTypeBases_nw4hbm_lyt_AnimTransformBasic  # base class list of `nw4hbm::lyt::AnimTransformBasic`: nw4hbm::lyt::AnimTransform
+lbl_803AA218 kTypeInfo_nw4hbm_lyt_AnimTransformBasic  # type info of `nw4hbm::lyt::AnimTransformBasic`: {name, base list}
+lbl_803AA220 kTypeName_nw4hbm_lyt_AnimTransform  # the class name string "nw4hbm::lyt::AnimTransform"
+lbl_803AA240 kTypeInfo_nw4hbm_lyt_AnimTransform  # type info of `nw4hbm::lyt::AnimTransform`: {name, base list}
+lbl_803AA250 gNw4hbmLytArcResourceAccessorVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::ArcResourceAccessor`
+lbl_803AA264 kTypeName_nw4hbm_lyt_ArcResourceAccessor  # the class name string "nw4hbm::lyt::ArcResourceAccessor"
+lbl_803AA288 kTypeBases_nw4hbm_lyt_ArcResourceAccessor  # base class list of `nw4hbm::lyt::ArcResourceAccessor`: nw4hbm::lyt::ResourceAccessor
+lbl_803AA298 kTypeInfo_nw4hbm_lyt_ArcResourceAccessor  # type info of `nw4hbm::lyt::ArcResourceAccessor`: {name, base list}
+lbl_803AA2A0 kTypeName_nw4hbm_lyt_ResourceAccessor  # the class name string "nw4hbm::lyt::ResourceAccessor"
+lbl_803AA2C0 kTypeInfo_nw4hbm_lyt_ResourceAccessor  # type info of `nw4hbm::lyt::ResourceAccessor`: {name, base list}
+lbl_803AA2C8 gNw4hbmLytBoundingVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::Bounding`
+lbl_803AA32C kTypeName_nw4hbm_lyt_Bounding  # the class name string "nw4hbm::lyt::Bounding"
+lbl_803AA344 kTypeBases_nw4hbm_lyt_Bounding  # base class list of `nw4hbm::lyt::Bounding`: nw4hbm::lyt::detail::PaneBase, nw4hbm::lyt::Pane
+lbl_803AA358 kTypeInfo_nw4hbm_lyt_Bounding  # type info of `nw4hbm::lyt::Bounding`: {name, base list}
+lbl_803AA360 kTypeName_nw4hbm_lyt_Pane  # the class name string "nw4hbm::lyt::Pane"
+lbl_803AA374 kTypeBases_nw4hbm_lyt_Pane  # base class list of `nw4hbm::lyt::Pane`: nw4hbm::lyt::detail::PaneBase
+lbl_803AA380 kTypeInfo_nw4hbm_lyt_Pane  # type info of `nw4hbm::lyt::Pane`: {name, base list}
+lbl_803AA388 kTypeName_nw4hbm_lyt_detail_PaneBase  # the class name string "nw4hbm::lyt::detail::PaneBase"
+lbl_803AA3A8 kTypeInfo_nw4hbm_lyt_detail_PaneBase  # type info of `nw4hbm::lyt::detail::PaneBase`: {name, base list}
+lbl_803AA408 gNw4hbmLytLayoutVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::Layout`
+lbl_803AA43C kTypeName_nw4hbm_lyt_Layout  # the class name string "nw4hbm::lyt::Layout"
+lbl_803AA450 kTypeInfo_nw4hbm_lyt_Layout  # type info of `nw4hbm::lyt::Layout`: {name, base list}
+lbl_803AA498 gNw4hbmLytMaterialVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::Material`
+lbl_803AA4C0 kTypeName_nw4hbm_lyt_Material  # the class name string "nw4hbm::lyt::Material"
+lbl_803AA4D8 kTypeInfo_nw4hbm_lyt_Material  # type info of `nw4hbm::lyt::Material`: {name, base list}
+lbl_803AA4E0 gNw4hbmLytPaneVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::Pane`
+lbl_803AA548 gNw4hbmLytPictureVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::Picture`
+lbl_803AA5B4 kTypeName_nw4hbm_lyt_Picture  # the class name string "nw4hbm::lyt::Picture"
+lbl_803AA5CC kTypeBases_nw4hbm_lyt_Picture  # base class list of `nw4hbm::lyt::Picture`: nw4hbm::lyt::detail::PaneBase, nw4hbm::lyt::Pane
+lbl_803AA5E0 kTypeInfo_nw4hbm_lyt_Picture  # type info of `nw4hbm::lyt::Picture`: {name, base list}
+lbl_803AA5E8 gNw4hbmLytResourceAccessorVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::ResourceAccessor`
+lbl_803AA604 gNw4hbmLytTextBoxVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::TextBox`
+lbl_803AA678 kTypeName_nw4hbm_lyt_TextBox  # the class name string "nw4hbm::lyt::TextBox"
+lbl_803AA690 kTypeBases_nw4hbm_lyt_TextBox  # base class list of `nw4hbm::lyt::TextBox`: nw4hbm::lyt::detail::PaneBase, nw4hbm::lyt::Pane
+lbl_803AA6A8 kTypeInfo_nw4hbm_lyt_TextBox  # type info of `nw4hbm::lyt::TextBox`: {name, base list}
+lbl_803AA6EC gNw4hbmLytWindowVtable  # virtual table; its type info (word 0) names the class `nw4hbm::lyt::Window`
+lbl_803AA768 kTypeName_nw4hbm_lyt_Window  # the class name string "nw4hbm::lyt::Window"
+lbl_803AA77C kTypeBases_nw4hbm_lyt_Window  # base class list of `nw4hbm::lyt::Window`: nw4hbm::lyt::detail::PaneBase, nw4hbm::lyt::Pane
+lbl_803AA790 kTypeInfo_nw4hbm_lyt_Window  # type info of `nw4hbm::lyt::Window`: {name, base list}
+lbl_803AB8E0 gNw4hbmUtResFontVtable  # virtual table; its type info (word 0) names the class `nw4hbm::ut::ResFont`
+lbl_803AB938 kTypeName_nw4hbm_ut_ResFont  # the class name string "nw4hbm::ut::ResFont"
+lbl_803AB94C kTypeBases_nw4hbm_ut_ResFont  # base class list of `nw4hbm::ut::ResFont`: nw4hbm::ut::Font, nw4hbm::ut::detail::ResFontBase
+lbl_803AB960 kTypeInfo_nw4hbm_ut_ResFont  # type info of `nw4hbm::ut::ResFont`: {name, base list}
+lbl_803AB968 kTypeName_nw4hbm_ut_detail_ResFontBase  # the class name string "nw4hbm::ut::detail::ResFontBase"
+lbl_803AB988 kTypeBases_nw4hbm_ut_detail_ResFontBase  # base class list of `nw4hbm::ut::detail::ResFontBase`: nw4hbm::ut::Font
+lbl_803AB998 kTypeInfo_nw4hbm_ut_detail_ResFontBase  # type info of `nw4hbm::ut::detail::ResFontBase`: {name, base list}
+lbl_803AB9A0 kTypeName_nw4hbm_ut_Font  # the class name string "nw4hbm::ut::Font"
+lbl_803AB9B8 kTypeInfo_nw4hbm_ut_Font  # type info of `nw4hbm::ut::Font`: {name, base list}
+lbl_803AB9D0 gNw4hbmUtDetailResFontBaseVtable  # virtual table; its type info (word 0) names the class `nw4hbm::ut::detail::ResFontBase`
+lbl_803ABA80 gNw4hbmUtTagProcessorBaseWcharTVtable  # virtual table; its type info (word 0) names the class `nw4hbm::ut::TagProcessorBase<wchar_t>`
+lbl_803ABA94 kTypeName_nw4hbm_ut_TagProcessorBase_wchar_t  # the class name string "nw4hbm::ut::TagProcessorBase<wchar_t>"
+lbl_803ABAC0 kTypeInfo_nw4hbm_ut_TagProcessorBase_wchar_t  # type info of `nw4hbm::ut::TagProcessorBase<wchar_t>`: {name, base list}
+lbl_803ABAC8 gNw4hbmUtTagProcessorBaseCharVtable  # virtual table; its type info (word 0) names the class `nw4hbm::ut::TagProcessorBase<char>`
+lbl_803ABADC kTypeName_nw4hbm_ut_TagProcessorBase_char  # the class name string "nw4hbm::ut::TagProcessorBase<char>"
+lbl_803ABB00 kTypeInfo_nw4hbm_ut_TagProcessorBase_char  # type info of `nw4hbm::ut::TagProcessorBase<char>`: {name, base list}
+lbl_805F8298 kTypeInfo_CAbstractInputEventStage  # type info of `CAbstractInputEventStage`: {name, base list}
+lbl_805F82A0 kTypeInfo_CAbstractInputToggle  # type info of `CAbstractInputToggle`: {name, base list}
+lbl_805F82A8 kTypeInfo_CAbstractInputAnyButtonsJustPressed  # type info of `CAbstractInputAnyButtonsJustPressed`: {name, base list}
+lbl_805F82B0 kTypeInfo_CAbstractInputAnyButtonsReleased  # type info of `CAbstractInputAnyButtonsReleased`: {name, base list}
+lbl_805F82B8 kTypeInfo_CAbstractInputAnyButtonsHeld  # type info of `CAbstractInputAnyButtonsHeld`: {name, base list}
+lbl_805F82C0 kTypeInfo_CAbstractInputRotateCCW  # type info of `CAbstractInputRotateCCW`: {name, base list}
+lbl_805F82C8 kTypeInfo_CAbstractInputRotateCW  # type info of `CAbstractInputRotateCW`: {name, base list}
+lbl_805F82D0 kTypeInfo_CAbstractInputTwoButtonToggle  # type info of `CAbstractInputTwoButtonToggle`: {name, base list}
+lbl_805F82D8 kTypeInfo_CAbstractInputButtonHeld  # type info of `CAbstractInputButtonHeld`: {name, base list}
+lbl_805F82E0 kTypeInfo_CAbstractInputButtonJustPressed  # type info of `CAbstractInputButtonJustPressed`: {name, base list}
+lbl_805F82E8 kTypeInfo_CAbstractInputButtonJustReleased  # type info of `CAbstractInputButtonJustReleased`: {name, base list}
+lbl_805F82F8 kTypeInfo_ChallengeGame  # type info of `ChallengeGame`: {name, base list}
+lbl_805F8300 kTypeInfo_MiniGame  # type info of `MiniGame`: {name, base list}
+lbl_805F8308 kTypeInfo_GraveDigging  # type info of `GraveDigging`: {name, base list}
+lbl_805F8378 kTypeInfo_AncientPuzzle  # type info of `AncientPuzzle`: {name, base list}
+lbl_805F83B0 kTypeInfo_BugCachingChallenge_BugCatching  # type info of `BugCachingChallenge::BugCatching`: {name, base list}
+lbl_805F83C0 kTypeInfo_BugCachingChallenge_Bug  # type info of `BugCachingChallenge::Bug`: {name, base list}
+lbl_805F83C8 kTypeInfo_BugCachingChallenge_Fly  # type info of `BugCachingChallenge::Fly`: {name, base list}
+lbl_805F83D0 kTypeInfo_BugCachingChallenge_ButterFly  # type info of `BugCachingChallenge::ButterFly`: {name, base list}
+lbl_805F83F0 kTypeInfo_FieldRepairChallenge_FieldRepair  # type info of `FieldRepairChallenge::FieldRepair`: {name, base list}
+lbl_805F8410 kTypeInfo_SewerScooper  # type info of `SewerScooper`: {name, base list}
+lbl_805F8418 kTypeInfo_SewerItem  # type info of `SewerItem`: {name, base list}
+lbl_805F8420 kTypeInfo_SewerFish  # type info of `SewerFish`: {name, base list}
+lbl_805F8428 kTypeInfo_SewerBubble  # type info of `SewerBubble`: {name, base list}
+lbl_805F8430 kTypeInfo_SewerRing  # type info of `SewerRing`: {name, base list}
+lbl_805F8438 kTypeInfo_SewerMetal  # type info of `SewerMetal`: {name, base list}
+lbl_805F8440 kTypeInfo_SewerBottle  # type info of `SewerBottle`: {name, base list}
+lbl_805F8468 kTypeInfo_MiningChallenge_Mining  # type info of `MiningChallenge::Mining`: {name, base list}
+lbl_805F8490 kTypeInfo_TreeShaking  # type info of `TreeShaking`: {name, base list}
+lbl_805F84A0 kTypeInfo_TracingChallenge  # type info of `TracingChallenge`: {name, base list}
+lbl_805F84A8 kTypeInfo_BoxBreaker  # type info of `BoxBreaker`: {name, base list}
+lbl_805F84D0 kTypeInfo_AngryMob  # type info of `AngryMob`: {name, base list}
+lbl_805F8508 kTypeInfo_CombatContext  # type info of `CombatContext`: {name, base list}
+lbl_805F8510 kTypeInfo_DebugMenuActionSelectionCallback  # type info of `DebugMenuActionSelectionCallback`: {name, base list}
+lbl_805F8518 kTypeInfo_XBaseActionSelectionCallback  # type info of `XBaseActionSelectionCallback`: {name, base list}
+lbl_805F8528 kTypeInfo_PlayerInputActionSelectionCallback  # type info of `PlayerInputActionSelectionCallback`: {name, base list}
+lbl_805F8530 kTypeInfo_NetworkInputActionSelectionCallback  # type info of `NetworkInputActionSelectionCallback`: {name, base list}
+lbl_805F8550 kTypeInfo_CombatOMaticDamageCallback  # type info of `CombatOMaticDamageCallback`: {name, base list}
+lbl_805F8558 kTypeInfo_XBaseCombatCallback  # type info of `XBaseCombatCallback`: {name, base list}
+lbl_805F8588 kTypeInfo_CombatOMaticBeginEndCallback  # type info of `CombatOMaticBeginEndCallback`: {name, base list}
+lbl_805F8590 kTypeInfo_XBaseBeginAndEndCombatCallback  # type info of `XBaseBeginAndEndCombatCallback`: {name, base list}
+lbl_805F85C8 kTypeInfo_PlayerInputGestureCallback  # type info of `PlayerInputGestureCallback`: {name, base list}
+lbl_805F85D0 kTypeInfo_XBaseGestureCallback  # type info of `XBaseGestureCallback`: {name, base list}
+lbl_805F85D8 kTypeInfo_NetworkGestureCallback  # type info of `NetworkGestureCallback`: {name, base list}
+lbl_805F8670 kTypeInfo_CharacterPartAttachment  # type info of `CharacterPartAttachment`: {name, base list}
+lbl_805F8678 kTypeInfo_XCharacterPartAttachment  # type info of `XCharacterPartAttachment`: {name, base list}
+lbl_805F8680 kTypeInfo_CompositeCharacterActionSelectionCB  # type info of `CompositeCharacterActionSelectionCB`: {name, base list}
+lbl_805F8690 kTypeInfo_CompositeCharacterCombatCB  # type info of `CompositeCharacterCombatCB`: {name, base list}
+lbl_805F86A0 kTypeInfo_BeginAndEndCombatRoundCallback  # type info of `BeginAndEndCombatRoundCallback`: {name, base list}
+lbl_805F86A8 kTypeInfo_XBaseBeginAndEndCombatRoundCallback  # type info of `XBaseBeginAndEndCombatRoundCallback`: {name, base list}
+lbl_805F86B0 kTypeInfo_Entity_CompositeCharacterEnemy  # type info of `Entity_CompositeCharacterEnemy`: {name, base list}
+lbl_805F86B8 kTypeInfo_Entity_CompositeCharacter  # type info of `Entity_CompositeCharacter`: {name, base list}
+lbl_805F86C0 kTypeInfo_Entity_Enemy  # type info of `Entity_Enemy`: {name, base list}
+lbl_805F86C8 kTypeInfo_Entity_Character  # type info of `Entity_Character`: {name, base list}
+lbl_805F86D0 kTypeInfo_Entity_Dynamic  # type info of `Entity_Dynamic`: {name, base list}
+lbl_805F86D8 kTypeInfo_Entity_Game  # type info of `Entity_Game`: {name, base list}
+lbl_805F86E0 kTypeInfo_XIBaseEntity  # type info of `XIBaseEntity`: {name, base list}
+lbl_805F86E8 kTypeName_Entity  # the class name string "Entity"
+lbl_805F86F0 kTypeInfo_Entity  # type info of `Entity`: {name, base list}
+lbl_805F8718 kTypeInfo_Entity_CompositeCharacterPart  # type info of `Entity_CompositeCharacterPart`: {name, base list}
+lbl_805F8720 kTypeInfo_Entity_Prop  # type info of `Entity_Prop`: {name, base list}
+lbl_805F8728 kTypeInfo_Entity_Static  # type info of `Entity_Static`: {name, base list}
+lbl_805F8730 kTypeInfo_XIBasePart  # type info of `XIBasePart`: {name, base list}
+lbl_805F8898 kTypeInfo_Entity_Light  # type info of `Entity_Light`: {name, base list}
+lbl_805F88A0 kTypeInfo_Entity_Projectile  # type info of `Entity_Projectile`: {name, base list}
+lbl_805F88A8 kTypeInfo_Entity_Hazard_Prop  # type info of `Entity_Hazard_Prop`: {name, base list}
+lbl_805F88B0 kTypeInfo_Entity_Challenge_Projector  # type info of `Entity_Challenge_Projector`: {name, base list}
+lbl_805F88B8 kTypeInfo_Entity_Sensor  # type info of `Entity_Sensor`: {name, base list}
+lbl_805F88C0 kTypeInfo_Entity_Trigger_Script  # type info of `Entity_Trigger_Script`: {name, base list}
+lbl_805F88D0 kTypeInfo_Experiment  # type info of `Experiment`: {name, base list}
+lbl_805F88E0 kTypeInfo_SpiritDrumExperiment  # type info of `SpiritDrumExperiment`: {name, base list}
+lbl_805F88E8 kTypeInfo_Entity_SpiritToken  # type info of `Entity_SpiritToken`: {name, base list}
+lbl_805F8938 kTypeInfo_WeldingExperiment  # type info of `WeldingExperiment`: {name, base list}
+lbl_805F8940 kTypeInfo_WeldingCamera  # type info of `WeldingCamera`: {name, base list}
+lbl_805F8948 kTypeInfo_PathCamera  # type info of `PathCamera`: {name, base list}
+lbl_805F8950 kTypeInfo_CameraController  # type info of `CameraController`: {name, base list}
+lbl_805F8960 kTypeInfo_Entity_WeldingGun  # type info of `Entity_WeldingGun`: {name, base list}
+lbl_805F8968 kTypeInfo_BrainTossExperiment  # type info of `BrainTossExperiment`: {name, base list}
+lbl_805F8970 kTypeInfo_Entity_BrainChunk  # type info of `Entity_BrainChunk`: {name, base list}
+lbl_805F8978 kTypeInfo_Entity_BrainTossTarget  # type info of `Entity_BrainTossTarget`: {name, base list}
+lbl_805F8980 kTypeInfo_Entity_BrainTossHead  # type info of `Entity_BrainTossHead`: {name, base list}
+lbl_805F8988 kTypeInfo_Entity_BrainTossPowerUp  # type info of `Entity_BrainTossPowerUp`: {name, base list}
+lbl_805F8990 kTypeInfo_BTPU_SpreadShot  # type info of `BTPU_SpreadShot`: {name, base list}
+lbl_805F8998 kTypeInfo_BTPU_HeatSeeker  # type info of `BTPU_HeatSeeker`: {name, base list}
+lbl_805F89A0 kTypeInfo_BTPU_Flicker  # type info of `BTPU_Flicker`: {name, base list}
+lbl_805F89A8 kTypeInfo_BTPU_Freeze  # type info of `BTPU_Freeze`: {name, base list}
+lbl_805F89B0 kTypeInfo_BTPU_AimSpeed  # type info of `BTPU_AimSpeed`: {name, base list}
+lbl_805F89B8 kTypeInfo_BTPU_RangeLock  # type info of `BTPU_RangeLock`: {name, base list}
+lbl_805F89C0 kTypeInfo_BTPU_Multishot  # type info of `BTPU_Multishot`: {name, base list}
+lbl_805F89C8 kTypeInfo_BTPU_PointMultiplier  # type info of `BTPU_PointMultiplier`: {name, base list}
+lbl_805F89D0 kTypeInfo_BTPU_DropMeat  # type info of `BTPU_DropMeat`: {name, base list}
+lbl_805F89D8 kTypeInfo_BTPU_Recharge  # type info of `BTPU_Recharge`: {name, base list}
+lbl_805F89E0 kTypeInfo_BrainTossPowerUp  # type info of `BrainTossPowerUp`: {name, base list}
+lbl_805F89E8 kTypeInfo_Entity_BrainTossHand  # type info of `Entity_BrainTossHand`: {name, base list}
+lbl_805F8A08 kTypeInfo_BrazierExperiment  # type info of `BrazierExperiment`: {name, base list}
+lbl_805F8A10 kTypeInfo_Entity_BrazierWand  # type info of `Entity_BrazierWand`: {name, base list}
+lbl_805F8A18 kTypeInfo_Entity_BrazierBowl  # type info of `Entity_BrazierBowl`: {name, base list}
+lbl_805F8A20 kTypeInfo_Entity_BrazierSymbol  # type info of `Entity_BrazierSymbol`: {name, base list}
+lbl_805F8A30 kTypeInfo_RobotEvolutionExperiment  # type info of `RobotEvolutionExperiment`: {name, base list}
+lbl_805F8A40 kTypeInfo_ReactorLeakExperiment  # type info of `ReactorLeakExperiment`: {name, base list}
+lbl_805F8A48 kTypeInfo_Entity_ReactorLeakBolt  # type info of `Entity_ReactorLeakBolt`: {name, base list}
+lbl_805F8A50 kTypeInfo_Entity_ReactorLeakScrew  # type info of `Entity_ReactorLeakScrew`: {name, base list}
+lbl_805F8A58 kTypeInfo_Entity_ReactorLeakFastener  # type info of `Entity_ReactorLeakFastener`: {name, base list}
+lbl_805F8A60 kTypeInfo_Entity_ReactorLeakLight  # type info of `Entity_ReactorLeakLight`: {name, base list}
+lbl_805F8A68 kTypeInfo_Entity_ReactorLeakHammer  # type info of `Entity_ReactorLeakHammer`: {name, base list}
+lbl_805F8A70 kTypeInfo_Entity_ReactorLeakManipulator  # type info of `Entity_ReactorLeakManipulator`: {name, base list}
+lbl_805F8A78 kTypeInfo_Entity_ReactorLeakHeart  # type info of `Entity_ReactorLeakHeart`: {name, base list}
+lbl_805F8A80 kTypeInfo_AstralExperiment  # type info of `AstralExperiment`: {name, base list}
+lbl_805F8A88 kTypeInfo_Entity_AstralTile  # type info of `Entity_AstralTile`: {name, base list}
+lbl_805F8A90 kTypeInfo_ExWorldCurvedTile  # type info of `ExWorldCurvedTile`: {name, base list}
+lbl_805F8A98 kTypeInfo_ExWorldTile  # type info of `ExWorldTile`: {name, base list}
+lbl_805F8AA0 kTypeInfo_AstralTileSetPool  # type info of `AstralTileSetPool`: {name, base list}
+lbl_805F8AA8 kTypeInfo_ExWorldTileSetPool  # type info of `ExWorldTileSetPool`: {name, base list}
+lbl_805F8AB0 kTypeInfo_AstralTrack  # type info of `AstralTrack`: {name, base list}
+lbl_805F8AB8 kTypeInfo_ExWorldCurvedTrack  # type info of `ExWorldCurvedTrack`: {name, base list}
+lbl_805F8AC0 kTypeInfo_ExWorldTrack  # type info of `ExWorldTrack`: {name, base list}
+lbl_805F8AC8 kTypeInfo_Entity_AstralAvatar  # type info of `Entity_AstralAvatar`: {name, base list}
+lbl_805F8AD0 kTypeInfo_Entity_AstralPortal  # type info of `Entity_AstralPortal`: {name, base list}
+lbl_805F8AD8 kTypeInfo_ExWorldTrackItem  # type info of `ExWorldTrackItem`: {name, base list}
+lbl_805F8AE0 kTypeInfo_Entity_AstralPickUp  # type info of `Entity_AstralPickUp`: {name, base list}
+lbl_805F8AE8 kTypeInfo_CIAstral  # type info of `CIAstral`: {name, base list}
+lbl_805F8AF0 kTypeInfo_CIDynamic  # type info of `CIDynamic`: {name, base list}
+lbl_805F8AF8 kTypeInfo_CameraInfluence  # type info of `CameraInfluence`: {name, base list}
+lbl_805F8B18 kTypeInfo_BuzzSawExperiment  # type info of `BuzzSawExperiment`: {name, base list}
+lbl_805F8B20 kTypeInfo_BuzzsawTrack  # type info of `BuzzsawTrack`: {name, base list}
+lbl_805F8B28 kTypeInfo_BuzzsawTileSetPool  # type info of `BuzzsawTileSetPool`: {name, base list}
+lbl_805F8B30 kTypeInfo_ExWorldWireTrack  # type info of `ExWorldWireTrack`: {name, base list}
+lbl_805F8B40 kTypeInfo_Entity_BuzzsawTile  # type info of `Entity_BuzzsawTile`: {name, base list}
+lbl_805F8B48 kTypeInfo_ExWorldWireTile  # type info of `ExWorldWireTile`: {name, base list}
+lbl_805F8B50 kTypeInfo_BuzzsawPath  # type info of `BuzzsawPath`: {name, base list}
+lbl_805F8B58 kTypeInfo_BuzzsawGate  # type info of `BuzzsawGate`: {name, base list}
+lbl_805F8B60 kTypeInfo_BuzzsawQuicksand  # type info of `BuzzsawQuicksand`: {name, base list}
+lbl_805F8B68 kTypeInfo_BuzzsawObstacle  # type info of `BuzzsawObstacle`: {name, base list}
+lbl_805F8B70 kTypeInfo_BuzzsawItem  # type info of `BuzzsawItem`: {name, base list}
+lbl_805F8B78 kTypeInfo_Entity_BuzzSaw  # type info of `Entity_BuzzSaw`: {name, base list}
+lbl_805F8B80 kTypeInfo_GrowJuiceExperiment  # type info of `GrowJuiceExperiment`: {name, base list}
+lbl_805F8B88 kTypeInfo_Entity_GrowJuiceProjectile  # type info of `Entity_GrowJuiceProjectile`: {name, base list}
+lbl_805F8B90 kTypeInfo_Entity_GrowJuiceSeed  # type info of `Entity_GrowJuiceSeed`: {name, base list}
+lbl_805F8B98 kTypeInfo_Entity_GrowJuiceLauncher  # type info of `Entity_GrowJuiceLauncher`: {name, base list}
+lbl_805F8BA0 kTypeInfo_Entity_GrowJuiceTentacle  # type info of `Entity_GrowJuiceTentacle`: {name, base list}
+lbl_805F8BA8 kTypeInfo_Entity_GrowJuiceWeapon  # type info of `Entity_GrowJuiceWeapon`: {name, base list}
+lbl_805F8BB0 kTypeInfo_Entity_GrowJuiceWeaponBase  # type info of `Entity_GrowJuiceWeaponBase`: {name, base list}
+lbl_805F8BC0 kTypeInfo_Entity_GrowJuiceHeart  # type info of `Entity_GrowJuiceHeart`: {name, base list}
+lbl_805F8BC8 kTypeInfo_Entity_GrowJuiceHeartVine  # type info of `Entity_GrowJuiceHeartVine`: {name, base list}
+lbl_805F8BE0 kTypeInfo_ArmWrestleExperiment  # type info of `ArmWrestleExperiment`: {name, base list}
+lbl_805F8BE8 kTypeInfo_Entity_ArmWrestleArm  # type info of `Entity_ArmWrestleArm`: {name, base list}
+lbl_805F8BF0 kTypeInfo_Entity_ArmWrestleBolt  # type info of `Entity_ArmWrestleBolt`: {name, base list}
+lbl_805F8BF8 kTypeInfo_Entity_ArmWrestleHand  # type info of `Entity_ArmWrestleHand`: {name, base list}
+lbl_805F8C00 kTypeInfo_Entity_ArmWrestleMechArm  # type info of `Entity_ArmWrestleMechArm`: {name, base list}
+lbl_805F8C08 kTypeInfo_Entity_ArmWrestleLight  # type info of `Entity_ArmWrestleLight`: {name, base list}
+lbl_805F8C10 kTypeInfo_MysticBrewExperiment  # type info of `MysticBrewExperiment`: {name, base list}
+lbl_805F8C18 kTypeInfo_Entity_MysticBrewGhost  # type info of `Entity_MysticBrewGhost`: {name, base list}
+lbl_805F8C20 kTypeInfo_Entity_MysticBrewPowerUp  # type info of `Entity_MysticBrewPowerUp`: {name, base list}
+lbl_805F8C28 kTypeInfo_Entity_MysticBrewProjectile  # type info of `Entity_MysticBrewProjectile`: {name, base list}
+lbl_805F8C30 kTypeInfo_Entity_MysticBrewVortex  # type info of `Entity_MysticBrewVortex`: {name, base list}
+lbl_805F8C40 kTypeInfo_StitchingBug  # type info of `StitchingBug`: {name, base list}
+lbl_805F8C48 kTypeInfo_Entity_StitchingTile  # type info of `Entity_StitchingTile`: {name, base list}
+lbl_805F8C50 kTypeInfo_StitchingStapler  # type info of `StitchingStapler`: {name, base list}
+lbl_805F8C58 kTypeInfo_StaplerReticle  # type info of `StaplerReticle`: {name, base list}
+lbl_805F8C60 kTypeName_Staple  # the class name string "Staple"
+lbl_805F8C68 kTypeInfo_Staple  # type info of `Staple`: {name, base list}
+lbl_805F8C90 kTypeInfo_StitchingBackground  # type info of `StitchingBackground`: {name, base list}
+lbl_805F8C98 kTypeInfo_StitchingTileSetPool  # type info of `StitchingTileSetPool`: {name, base list}
+lbl_805F8CA0 kTypeInfo_StitchingExperiment  # type info of `StitchingExperiment`: {name, base list}
+lbl_805F8CA8 kTypeInfo_CIStitching  # type info of `CIStitching`: {name, base list}
+lbl_805F8CE0 kTypeInfo_EmptyExperiment  # type info of `EmptyExperiment`: {name, base list}
+lbl_805F8CF0 kTypeInfo_CameraControllerDSA  # type info of `CameraControllerDSA`: {name, base list}
+lbl_805F8D00 kTypeInfo_CIFixed_DJ1  # type info of `CIFixed_DJ1`: {name, base list}
+lbl_805F8D08 kTypeInfo_CIFixedEyeLook  # type info of `CIFixedEyeLook`: {name, base list}
+lbl_805F8D10 kTypeInfo_CIFixedPlayerTracking_DJ1  # type info of `CIFixedPlayerTracking_DJ1`: {name, base list}
+lbl_805F8D18 kTypeName_CIFree  # the class name string "CIFree"
+lbl_805F8D20 kTypeInfo_CIFree  # type info of `CIFree`: {name, base list}
+lbl_805F8D28 kTypeInfo_CIPlayerOffset  # type info of `CIPlayerOffset`: {name, base list}
+lbl_805F8D30 kTypeName_CIRope  # the class name string "CIRope"
+lbl_805F8D38 kTypeInfo_CIRope  # type info of `CIRope`: {name, base list}
+lbl_805F8D40 kTypeInfo_CIFixedTrackPlayer  # type info of `CIFixedTrackPlayer`: {name, base list}
+lbl_805F8D48 kTypeInfo_CIDirectionGuide  # type info of `CIDirectionGuide`: {name, base list}
+lbl_805F8D50 kTypeName_CIDist  # the class name string "CIDist"
+lbl_805F8D58 kTypeInfo_CIDist  # type info of `CIDist`: {name, base list}
+lbl_805F8D60 kTypeName_CIPitch  # the class name string "CIPitch"
+lbl_805F8D68 kTypeInfo_CIPitch  # type info of `CIPitch`: {name, base list}
+lbl_805F8D70 kTypeInfo_CITrackTarget  # type info of `CITrackTarget`: {name, base list}
+lbl_805F8D78 kTypeInfo_CITrackTargetDan  # type info of `CITrackTargetDan`: {name, base list}
+lbl_805F8D80 kTypeInfo_CIAnimatedProp  # type info of `CIAnimatedProp`: {name, base list}
+lbl_805F8D88 kTypeInfo_CIPanner  # type info of `CIPanner`: {name, base list}
+lbl_805F8EE0 kTypeName_book  # the class name string "book"
+lbl_805F8EE8 kTypeInfo_book  # type info of `book`: {name, base list}
+lbl_805F8EF8 kTypeName_section  # the class name string "section"
+lbl_805F8F00 kTypeInfo_section  # type info of `section`: {name, base list}
+lbl_805F8F08 kTypeInfo_Creatures  # type info of `Creatures`: {name, base list}
+lbl_805F8F18 kTypeInfo_Ingredients  # type info of `Ingredients`: {name, base list}
+lbl_805F8F28 kTypeInfo_IngredientSelection  # type info of `IngredientSelection`: {name, base list}
+lbl_805F8F30 kTypeInfo_InventoryBook  # type info of `InventoryBook`: {name, base list}
+lbl_805F8F3C kTypeName_Parts  # the class name string "Parts"
+lbl_805F8F48 kTypeInfo_Parts  # type info of `Parts`: {name, base list}
+lbl_805F8F5C kTypeName_Badges  # the class name string "Badges"
+lbl_805F8F68 kTypeInfo_Badges  # type info of `Badges`: {name, base list}
+lbl_805F8F70 kTypeName_Journal  # the class name string "Journal"
+lbl_805F8F78 kTypeInfo_Journal  # type info of `Journal`: {name, base list}
+lbl_805F8F88 kTypeInfo_Statistics  # type info of `Statistics`: {name, base list}
+lbl_805F8FA0 kTypeInfo_QuestLog  # type info of `QuestLog`: {name, base list}
+lbl_805F8FA8 kTypeName_Recipes  # the class name string "Recipes"
+lbl_805F8FB0 kTypeInfo_Recipes  # type info of `Recipes`: {name, base list}
+lbl_805F8FB8 kTypeInfo_LoadProgressProjectile  # type info of `LoadProgressProjectile`: {name, base list}
+lbl_805F8FC0 kTypeInfo_LoadProgressItem  # type info of `LoadProgressItem`: {name, base list}
+lbl_805F935C kTypeName_UIFont  # the class name string "UIFont"
+lbl_805F9368 kTypeInfo_UIFont  # type info of `UIFont`: {name, base list}
+lbl_805F93B0 kTypeInfo_UIReapFont  # type info of `UIReapFont`: {name, base list}
+lbl_805F93D0 kTypeInfo_UIRfFont  # type info of `UIRfFont`: {name, base list}
+lbl_805F93D8 kTypeInfo_UIGraphic  # type info of `UIGraphic`: {name, base list}
+lbl_805F93E0 kTypeInfo_UIElement  # type info of `UIElement`: {name, base list}
+lbl_805F93E8 kTypeInfo_UIScreen  # type info of `UIScreen`: {name, base list}
+lbl_805F9400 kTypeInfo_UIElementGroup  # type info of `UIElementGroup`: {name, base list}
+lbl_805F9424 kTypeName_UIText  # the class name string "UIText"
+lbl_805F9430 kTypeInfo_UIText  # type info of `UIText`: {name, base list}
+lbl_805F9440 kTypeName_UIImage  # the class name string "UIImage"
+lbl_805F9448 kTypeInfo_UIImage  # type info of `UIImage`: {name, base list}
+lbl_805F9458 kTypeInfo_UISlideshow  # type info of `UISlideshow`: {name, base list}
+lbl_805F9468 kTypeName_UIModel  # the class name string "UIModel"
+lbl_805F9470 kTypeInfo_UIModel  # type info of `UIModel`: {name, base list}
+lbl_805F9480 kTypeInfo_UIEntity  # type info of `UIEntity`: {name, base list}
+lbl_805F9488 kTypeInfo_UISlider_PalleteMapType  # type info of `UISlider_PalleteMapType`: {name, base list}
+lbl_805F9490 kTypeInfo_UISlider_IndicatorType  # type info of `UISlider_IndicatorType`: {name, base list}
+lbl_805F9498 kTypeInfo_UISlider_ScaledType  # type info of `UISlider_ScaledType`: {name, base list}
+lbl_805F94A0 kTypeInfo_UISlider  # type info of `UISlider`: {name, base list}
+lbl_805F94B8 kTypeName_UIGrid  # the class name string "UIGrid"
+lbl_805F94C0 kTypeInfo_UIGrid  # type info of `UIGrid`: {name, base list}
+lbl_805F94C8 kTypeInfo_UIGridHighlight  # type info of `UIGridHighlight`: {name, base list}
+lbl_805F94D8 kTypeInfo_UIParticleEffect  # type info of `UIParticleEffect`: {name, base list}
+lbl_805F94E0 kTypeInfo_UIGridItem  # type info of `UIGridItem`: {name, base list}
+lbl_805F94E8 kTypeInfo_CollisionPrimitive_Ray  # type info of `CollisionPrimitive_Ray`: {name, base list}
+lbl_805F94F0 kTypeInfo_CollisionPrimitive_LineSeg  # type info of `CollisionPrimitive_LineSeg`: {name, base list}
+lbl_805F94F8 kTypeInfo_CollisionPrimitive_Hemisphere  # type info of `CollisionPrimitive_Hemisphere`: {name, base list}
+lbl_805F9500 kTypeInfo_CollisionPrimitive_Sphere  # type info of `CollisionPrimitive_Sphere`: {name, base list}
+lbl_805F9508 kTypeInfo_CollisionPrimitive_OBBox  # type info of `CollisionPrimitive_OBBox`: {name, base list}
+lbl_805F9510 kTypeInfo_CollisionPrimitive_AABBox  # type info of `CollisionPrimitive_AABBox`: {name, base list}
+lbl_805F9518 kTypeInfo_CollisionPrimitive  # type info of `CollisionPrimitive`: {name, base list}
+lbl_805F9520 kTypeInfo_ControllerRumbleWii  # type info of `ControllerRumbleWii`: {name, base list}
+lbl_805F9530 kTypeInfo_ControllerAction  # type info of `ControllerAction`: {name, base list}
+lbl_805F9538 kTypeInfo_PositionDetector  # type info of `PositionDetector`: {name, base list}
+lbl_805F9540 kTypeInfo_MotionRecognizer  # type info of `MotionRecognizer`: {name, base list}
+lbl_805F9568 kTypeInfo_FSMChoiceNode  # type info of `FSMChoiceNode`: {name, base list}
+lbl_805F9570 kTypeInfo_FSMActionNode  # type info of `FSMActionNode`: {name, base list}
+lbl_805F9578 kTypeInfo_FSMEmptyNode  # type info of `FSMEmptyNode`: {name, base list}
+lbl_805F9580 kTypeInfo_FSMState  # type info of `FSMState`: {name, base list}
+lbl_805F9588 kTypeName_FSMNode  # the class name string "FSMNode"
+lbl_805F9590 kTypeInfo_FSMNode  # type info of `FSMNode`: {name, base list}
+lbl_805F9620 kTypeInfo_RenderObject  # type info of `RenderObject`: {name, base list}
+lbl_805F9628 kTypeInfo_RenderObjectDebug  # type info of `RenderObjectDebug`: {name, base list}
+lbl_805F9630 kTypeInfo_RenderObjectLight  # type info of `RenderObjectLight`: {name, base list}
+lbl_805F9638 kTypeInfo_RenderObjectModel  # type info of `RenderObjectModel`: {name, base list}
+lbl_805F9640 kTypeInfo_RenderObjectWorld  # type info of `RenderObjectWorld`: {name, base list}
+lbl_805F9830 kTypeInfo_ScreenspacePositionDetector  # type info of `ScreenspacePositionDetector`: {name, base list}
+lbl_805F9838 kTypeInfo_PlanarTiltDetector  # type info of `PlanarTiltDetector`: {name, base list}
+lbl_805F9840 kTypeInfo_TiltDetector  # type info of `TiltDetector`: {name, base list}
+lbl_805F9848 kTypeInfo_ThrowRecognizer  # type info of `ThrowRecognizer`: {name, base list}
+lbl_805F9850 kTypeInfo_AccelerometerMotionRecognizer  # type info of `AccelerometerMotionRecognizer`: {name, base list}
+lbl_805F9858 kTypeInfo_AxialDirectionSpikeRecognizer  # type info of `AxialDirectionSpikeRecognizer`: {name, base list}
+lbl_805F9860 kTypeInfo_MultidirectionalSpikeRecognizer  # type info of `MultidirectionalSpikeRecognizer`: {name, base list}
+lbl_805F9868 kTypeInfo_DirectionalSpikeRecognizer  # type info of `DirectionalSpikeRecognizer`: {name, base list}
+lbl_805F9870 kTypeInfo_SpikeRecognizer  # type info of `SpikeRecognizer`: {name, base list}
+lbl_805F9878 kTypeInfo_ShakeRecognizer  # type info of `ShakeRecognizer`: {name, base list}
+lbl_805F9888 kTypeInfo_CyclicRotationRecognizer  # type info of `CyclicRotationRecognizer`: {name, base list}
+lbl_805F9890 kTypeInfo_DirectionalMotionRecognizer  # type info of `DirectionalMotionRecognizer`: {name, base list}
+lbl_805F9898 kTypeInfo_DrumMotionRecognizer  # type info of `DrumMotionRecognizer`: {name, base list}
+lbl_805F9958 kTypeInfo_WiiDriver  # type info of `WiiDriver`: {name, base list}
+lbl_805F9960 kTypeInfo_NetworkDriver  # type info of `NetworkDriver`: {name, base list}
+lbl_805F9990 kTypeInfo_XAIActionSelectionCallback  # type info of `XAIActionSelectionCallback`: {name, base list}
+lbl_805F9FF8 kTypeInfo_XNonInventoryMonster  # type info of `XNonInventoryMonster`: {name, base list}
+lbl_805FA000 kTypeInfo_XInventoryMonster  # type info of `XInventoryMonster`: {name, base list}
+lbl_805FA008 kTypeInfo_XPresetActionSelectionCallback  # type info of `XPresetActionSelectionCallback`: {name, base list}
+lbl_805FA0C8 kTypeInfo_XMidi_SongReader  # type info of `XMidi::SongReader`: {name, base list}
+lbl_805FA0E8 kTypeInfo_XSpiritDrumSongReader  # type info of `XSpiritDrumSongReader`: {name, base list}

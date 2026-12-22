@@ -15,7 +15,7 @@ void  PtrArray_Remove(u8* p, u8* key);
 
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);
 
-extern u8 lbl_8035A950[];
+extern u8 gSpiritDrumExperimentVtable[];
 
 extern u8 gDanceObject[];   // pointer slot
 
@@ -29,7 +29,7 @@ extern "C" {
 u8* SpiritDrums_Delete(u8* p, s32 del) {
     if (p != NULL) {
         s32 h = *(s32*)(p + 0x6CC);
-        *(u8**)(p + 0x4) = lbl_8035A950;
+        *(u8**)(p + 0x4) = gSpiritDrumExperimentVtable;
         if (h != 0) {
             SpiritDrumsMidi_Delete(h, 1);
         }

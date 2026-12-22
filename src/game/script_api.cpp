@@ -437,7 +437,7 @@ struct TargetListBuf {
 extern "C" {
 u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x800DEC78
 
-extern u8 lbl_80360200[];           // 0x80360200 (vtable)
+extern u8 gCIPannerVtable[];           // 0x80360200 (vtable)
 }
 
 extern void*       gVoiceSfxHandle;              // 0x805FBBAC (voice SFX handle)
@@ -1262,7 +1262,7 @@ extern "C" {
 void CIPanner_Construct(u8* p) {
     CameraMode_Construct(p, 0x10);
     *(f32*)(p + 0x68) = 0.0f;
-    *(void**)p = lbl_80360200;
+    *(void**)p = gCIPannerVtable;
     *(f32*)(p + 0x6C) = 0.0f;
     *(f32*)(p + 0x70) = 0.0f;
     *(f32*)(p + 0x74) = 0.0f;

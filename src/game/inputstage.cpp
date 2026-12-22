@@ -37,7 +37,7 @@ void* InputStageToggle_Init(void* a0);                            // 0x80021354
 
 extern f32 lbl_805FC8BC;
 
-extern u8 lbl_80355658[];
+extern u8 gCAbstractInputEventStageVtable[];
 
 // 0x800202EC
 extern "C" void InputStage_ClearOutput(u8* a3) {
@@ -47,7 +47,7 @@ extern "C" void InputStage_ClearOutput(u8* a3) {
 }
 
 // 0x800202FC
-extern "C" void InputStage_Init(u8* a3) { *(void**)(a3 + 0x4C) = lbl_80355658; }
+extern "C" void InputStage_Init(u8* a3) { *(void**)(a3 + 0x4C) = gCAbstractInputEventStageVtable; }
 
 // Value in [low +0x40, high +0x44] comes back unchanged, anything else (or NaN) gives the constant.
 // 0x8002030C

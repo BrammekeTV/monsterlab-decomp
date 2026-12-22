@@ -12,7 +12,7 @@ u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 
 void* memcpy(void* d, const void* s, unsigned long n);
 void  operator_delete(void* p);                                 // 0x801D426C
 
-extern u8  lbl_803584D4[];   // 0x803584D4 (vtable)
+extern u8  gDebugMenuActionSelectionCallbackVtable[];   // 0x803584D4 (vtable)
 extern u8  gParticleCamera[];   // 0x80478570
 
 extern f32 lbl_805FFD98;     // 0x805FFD98
@@ -55,7 +55,7 @@ void fn_801CD718(void) {
 // SelectionCallback_Delete, frees if del > 0.
 u8* DebugMenuSelection_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)arg0 = lbl_803584D4;
+        *(void**)arg0 = gDebugMenuActionSelectionCallbackVtable;
         DebugActionMenu_Delete(*(u8**)(arg0 + 0x4C), 1);
         SelectionCallback_Delete(arg0, 0);
         if (arg1 > 0) {

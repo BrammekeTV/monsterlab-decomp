@@ -114,13 +114,13 @@ extern u8   gWorldState[];         // 0x803E6D00 (first word: world block pointe
 
 extern u8   gGameCameraVtable[];        // 0x8035FD14
 
-extern u8   lbl_8035FF78[];        // 0x8035FF78
+extern u8   gCIRopeVtable[];        // 0x8035FF78
 
-extern u8   lbl_8035FEF8[];        // 0x8035FEF8
+extern u8   gCIFreeVtable[];        // 0x8035FEF8
 
-extern u8   lbl_8035FE20[];        // 0x8035FE20
+extern u8   gCIFixedDJ1Vtable[];        // 0x8035FE20
 
-extern u8   lbl_8035FEA8[];        // 0x8035FEA8
+extern u8   gCIFixedPlayerTrackingDJ1Vtable[];        // 0x8035FEA8
 
 void   operator_delete(void* p);                                      // 0x801D426C
 
@@ -166,7 +166,7 @@ extern u8  gSpecialCameraSlerping;       // 0x805FB1A1
 
 void   SphereGraph_Construct(u8* p);                                                // 0x800DE5B4
 
-extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
+extern u8 gCIDynamicVtable[];                    // 0x8035FDF8 (vtable)
 
 extern f32 lbl_805FE8B0;                     // 0x805FE8B0
 
@@ -289,15 +289,15 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
 // the value from Actor_GroundHeightBelow. Returns the object.
 u8* GameCamera_Construct(u8* p) {
     *(u8**)(p + 0x0)   = gGameCameraVtable;
-    *(u8**)(p + 0x68)  = lbl_8035FF78;
+    *(u8**)(p + 0x68)  = gCIRopeVtable;
     *(s32*)(p + 0x70)  = 6;
-    *(u8**)(p + 0x140) = lbl_8035FEF8;
+    *(u8**)(p + 0x140) = gCIFreeVtable;
     *(s32*)(p + 0x148) = 7;
-    *(u8**)(p + 0x17C) = lbl_8035FE20;
+    *(u8**)(p + 0x17C) = gCIFixedDJ1Vtable;
     *(s32*)(p + 0x184) = 0xC;
     *(f32*)(p + 0x1D8) = 0.0f;
     *(f32*)(p + 0x1DC) = 0.0f;
-    *(u8**)(p + 0x1E0) = lbl_8035FEA8;
+    *(u8**)(p + 0x1E0) = gCIFixedPlayerTrackingDJ1Vtable;
     *(s32*)(p + 0x1E8) = 0xB;
     *(s32*)(p + 0x8)   = 0;
     *(u8*)(p + 0x18)   = 0;
@@ -464,7 +464,7 @@ extern "C" {
 // Constructor: sets the vtable, initialises the subobject at +0xC, stores the owner at +8 and
 // zeroes three floats. Returns the object.
 u8* CameraMode_Construct(u8* arg0, s32 arg1) {
-    *(void**)arg0 = lbl_8035FDF8;
+    *(void**)arg0 = gCIDynamicVtable;
     SphereGraph_Construct(arg0 + 0xC);
     *(s32*)(arg0 + 0x8) = arg1;
     *(f32*)(arg0 + 0x50) = lbl_805FE8B0;
@@ -1290,7 +1290,7 @@ u8* CIFixedPlayerTracking_DJ1_Delete(u8* arg0, s32 arg1) {
 
 // 0x800DEC28
 void CIDynamic_Construct(u8* arg0, void* arg1) {
-    *(void**)(arg0 + 0x0) = (void*)lbl_8035FDF8;
+    *(void**)(arg0 + 0x0) = (void*)gCIDynamicVtable;
     SphereGraph_Construct(arg0 + 0xC);
     *(f32*)(arg0 + 0x50) = lbl_805FE7B0;
     *(f32*)(arg0 + 0x34) = lbl_805FE7B0;

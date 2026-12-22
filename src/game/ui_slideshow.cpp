@@ -51,9 +51,9 @@ u8*    UIGraphic_Create(s32 kind);                                   // 0x8019F9
 
 extern const char gStrUISlideshowCpp[];   // 0x80382E90 ("UISlideshow.cpp")
 
-extern u8 lbl_80382E2C[];           // 0x80382E2C (vtable)
+extern u8 gUIImageVtable[];           // 0x80382E2C (vtable)
 
-extern u8 lbl_80382EA0[];           // 0x80382EA0 (vtable)
+extern u8 gUISlideshowVtable[];           // 0x80382EA0 (vtable)
 
 extern s32 lbl_805F9450;            // 0x805F9450
 
@@ -146,14 +146,14 @@ void UISlideshow_SetUITextureList(u32 a0, u32 a1) {
 void* UISlideshow_Create(void) {
     u8* o = (u8*)UIEngineAlloc(0x16C, gStrUISlideshowCpp, &lbl_805F9450, 0x2F);
     if (o != NULL) {
-        *(void**)(o + 0x138) = lbl_80382EA0;
+        *(void**)(o + 0x138) = gUISlideshowVtable;
         u8* c = *(u8**)(o + 0x164);
         if (c != NULL) {
-            *(void**)(c + 0x138) = lbl_80382E2C;
+            *(void**)(c + 0x138) = gUIImageVtable;
         }
         c = *(u8**)(o + 0x168);
         if (c != NULL) {
-            *(void**)(c + 0x138) = lbl_80382E2C;
+            *(void**)(c + 0x138) = gUIImageVtable;
         }
     }
     UIElement_InitBase(o);

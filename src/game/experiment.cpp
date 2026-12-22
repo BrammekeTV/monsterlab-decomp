@@ -55,7 +55,7 @@ extern void* gVoiceSfxHandle;                                      // 0x805FBBAC
 
 extern const char gEmptyString[];                               // 0x805F8200 (empty string)
 
-extern "C++" u8 lbl_8035A760[];
+extern "C++" u8 gExperimentVtable[];
 
 extern u8 gCamera[];
 
@@ -99,7 +99,7 @@ extern "C" {
 // Base init for a world-object block: runs the base ctor, sets the type from arg1 and float defaults.
 u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
     Instructions_Construct(arg0, (void*)1);
-    *(void**)(arg0 + 0x4) = lbl_8035A760;
+    *(void**)(arg0 + 0x4) = gExperimentVtable;
     *(s32*)(arg0 + 0x68) = arg1;
     *(f32*)(arg0 + 0x6C) = lbl_805FD5D8;
     *(f32*)(arg0 + 0x70) = Camera_GetFov(gCamera);
@@ -113,7 +113,7 @@ u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
 // 0x8006FAF4
 void ExperimentBase_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035A760;
+        *(void**)(arg0 + 0x4) = gExperimentVtable;
         CameraSetFov(gCamera, *(f32*)(arg0 + 0x70));
         (*(s32*)&gTrackedActor) = 0;
         if (arg1 > 0) {

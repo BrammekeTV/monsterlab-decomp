@@ -109,7 +109,7 @@ typedef u8* (*VCallPtr)(u8*);
 
 extern u8 gScriptCtx[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
 
-extern u8 lbl_8035AD08[];          // vtable
+extern u8 gWeldingExperimentVtable[];          // vtable
 
 extern u8 gWeldingState[];          // pointer slot (welding state)
 
@@ -237,7 +237,7 @@ u8*   PathCamera_GetPosition(u8* a, u8* out);                                   
 
 f32   Camera_GetFov(u8* p);                                                                     // 0x801D8AD4
 
-extern u8  lbl_8035ADA0[];      // 0x8035ADA0 (vtable)
+extern u8  gWeldingCameraVtable[];      // 0x8035ADA0 (vtable)
 }
 
 typedef void (*VirtFloatFn)(u8*, f32);
@@ -438,7 +438,7 @@ extern "C" {
 u8* Welding_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         u8* h = *(u8**)(arg0 + 0x760);
-        *(void**)(arg0 + 0x4) = lbl_8035AD08;
+        *(void**)(arg0 + 0x4) = gWeldingExperimentVtable;
         if (h != NULL) {
             fn_8007CF54(h, 1);
             *(void**)(arg0 + 0x760) = NULL;
@@ -475,7 +475,7 @@ void Welding_SetupCamera(u8* arg0) {
     *(u8**)(arg0 + 0x758) = cam;
     if (cam != NULL) {
         PathCamera_Create(cam, (u8*)sp18, *(s32*)(arg0 + 0x8C) + 2);
-        *(u8**)(cam + 0x0) = lbl_8035ADA0;
+        *(u8**)(cam + 0x0) = gWeldingCameraVtable;
         *(f32*)(cam + 0x24) = 0.0f;
         *(f32*)(cam + 0x28) = 11.25f;
         *(f32*)(cam + 0x2C) = 0.0f;
@@ -1684,7 +1684,7 @@ void fn_8007A394(u8* a);                // 0x8007A394 (writes the fields at +0, 
 
 u8* SpikeRecognizer_Construct(u8* p, s32 a4);         // 0x801F9544
 
-extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
+extern u8 gEntityWeldingGunVtable[];               // 0x8035AED8 (vtable)
 
 f32 fn_8007CFAC(u8* p);   // 0x8007CFAC
 }
@@ -1720,7 +1720,7 @@ extern "C" {
 // table (the lookups are stubs that return the table itself).
 void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     Entity_Prop_Construct(arg0, arg1, arg2, arg3);
-    *(void**)arg0 = lbl_8035AED8;
+    *(void**)arg0 = gEntityWeldingGunVtable;
     fn_8007A394(arg0 + 0x264);
     *(s32*)(arg0 + 0x29C) = 0;
     *(f32*)(arg0 + 0x298) = 0.0f;

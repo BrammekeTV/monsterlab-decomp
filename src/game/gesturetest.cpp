@@ -48,7 +48,7 @@ void  GestureTest_SetOrthogonalDir(u8* p, f32* v);                              
 
 void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);                         // 0x801F916C
 
-extern u8  lbl_8035FB30[];          // 0x8035FB30 (vtable)
+extern u8  gEmptyExperimentVtable[];          // 0x8035FB30 (vtable)
 
 extern f32 lbl_805FE5B8;            // 0x805FE5B8 (0.0)
 
@@ -279,7 +279,7 @@ u8* GestureTest_Construct(u8* self) {
     ExperimentBase_Construct(self, 2);
 
     u8 b = *(u8*)(self + 0x8E);
-    *(u8**)(self + 0x4) = lbl_8035FB30;
+    *(u8**)(self + 0x4) = gEmptyExperimentVtable;
     *(u8*)(self + 0x8D) = b;
     *(u8*)(self + 0x8C) = b;
 
@@ -357,7 +357,7 @@ u8* GestureTest_Construct(u8* self) {
 // back to front, runs the base cleanup, frees if del > 0.
 u8* GestureTest_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(u8**)(arg0 + 0x4) = lbl_8035FB30;
+        *(u8**)(arg0 + 0x4) = gEmptyExperimentVtable;
         GestureTest_Unregister(arg0);
         ScreenspacePositionDetector_Delete(arg0 + 0x29C8, -1);
         PlanarTiltDetector_Delete(arg0 + 0x2908, -1);

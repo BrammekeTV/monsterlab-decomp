@@ -40,10 +40,10 @@ extern u8  sEngineCtx2[];          // 0x805FB770 (static object, sbss)
 extern u8  lbl_8047C5E8[];          // 0x8047C5E8 (__register_global_object handle)
 extern u8  lbl_8047C5F4[];          // 0x8047C5F4 (__register_global_object handle)
 extern u8  gRenderObjectVtable[];          // 0x80384430 (vtable, base class)
-extern u8  lbl_80384470[];          // 0x80384470 (vtable)
-extern u8  lbl_803844A8[];          // 0x803844A8 (vtable)
-extern u8  lbl_803844E0[];          // 0x803844E0 (vtable)
-extern u8  lbl_80384518[];          // 0x80384518 (vtable)
+extern u8  gRenderObjectDebugVtable[];          // 0x80384470 (vtable)
+extern u8  gRenderObjectLightVtable[];          // 0x803844A8 (vtable)
+extern u8  gRenderObjectModelVtable[];          // 0x803844E0 (vtable)
+extern u8  gRenderObjectWorldVtable[];          // 0x80384518 (vtable)
 extern u32 gCameraFrameCountHi;            // 0x805FB838 (64-bit frame counter, high word)
 extern u32 gCameraFrameCountLo;            // 0x805FB83C (64-bit frame counter, low word)
 extern u32 gEngineFrameCounter;            // 0x805FB854 (32-bit frame counter)
@@ -168,7 +168,7 @@ u8* RenderObject_Delete(u8* p, s32 del) {
 // 0x801D9508
 // Deleting destructor for the class with vtable 0x80384470 (derives from the base at 0x801D9038).
 u8* RenderObjectDebug_Delete(u8* p, s32 del) {
-    return DerivedDelete(p, del, lbl_80384470);
+    return DerivedDelete(p, del, gRenderObjectDebugVtable);
 }
 
 // 0x801D99BC
@@ -187,19 +187,19 @@ void RenderObjectLight_SetTransform(u8* p, f32* v, u8* a5, u8* a6) {
 // 0x801D9A60
 // Deleting destructor for the class with vtable 0x803844A8 (derives from the base at 0x801D9038).
 u8* RenderObjectLight_Delete(u8* p, s32 del) {
-    return DerivedDelete(p, del, lbl_803844A8);
+    return DerivedDelete(p, del, gRenderObjectLightVtable);
 }
 
 // 0x801DA20C
 // Deleting destructor for the class with vtable 0x803844E0 (derives from the base at 0x801D9038).
 u8* RenderObjectModel_Delete(u8* p, s32 del) {
-    return DerivedDelete(p, del, lbl_803844E0);
+    return DerivedDelete(p, del, gRenderObjectModelVtable);
 }
 
 // 0x801DA858
 // Deleting destructor for the class with vtable 0x80384518 (derives from the base at 0x801D9038).
 u8* RenderObjectWorld_Delete(u8* p, s32 del) {
-    return DerivedDelete(p, del, lbl_80384518);
+    return DerivedDelete(p, del, gRenderObjectWorldVtable);
 }
 
 // 0x801DA9C8

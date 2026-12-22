@@ -12,15 +12,15 @@ extern "C" {
 extern "C" {
 s32  FSMTransition_AllowsState(u8* a, s32 b);                                    // 0x801BC4C4
 
-extern u8    lbl_80383EE8[];                                       // 0x80383EE8
+extern u8    gFSMChoiceNodeVtable[];                                       // 0x80383EE8
 
-extern u8    lbl_80383F20[];                                       // 0x80383F20
+extern u8    gFSMActionNodeVtable[];                                       // 0x80383F20
 
-extern u8    lbl_80383F58[];                                       // 0x80383F58
+extern u8    gFSMEmptyNodeVtable[];                                       // 0x80383F58
 
-extern u8    lbl_80383F90[];                                       // 0x80383F90
+extern u8    gFSMStateVtable[];                                       // 0x80383F90
 
-extern u8    lbl_80383FC4[];                                       // 0x80383FC4
+extern u8    gFSMNodeVtable[];                                       // 0x80383FC4
 
 void    fn_801DFEA8(u8* p, s32 a, s32 b);                // 0x801DFEA8 (script FSM set bit)
 
@@ -109,7 +109,7 @@ extern "C" {
 // 0x801BC574
 // Points the object's target slot at the static block and runs the setup on it. Returns the object.
 void* FSM_Fixup(void* arg0) {
-    *(void**)((u8*)arg0 + 0x34) = lbl_80383F58;
+    *(void**)((u8*)arg0 + 0x34) = gFSMEmptyNodeVtable;
     FSM_FixupVtables(arg0);
     return arg0;
 }
@@ -120,13 +120,13 @@ void* FSM_Fixup(void* arg0) {
 // gets a static block chosen by its type (0..4).
 void FSM_FixupVtables(void* obj) {
     u8* o = (u8*)obj;
-    *(void**)(o + 0x34) = lbl_80383F58;
+    *(void**)(o + 0x34) = gFSMEmptyNodeVtable;
     u8* base = *(u8**)o;
     s32 count = *(s32*)(o + 0x4);
     for (s32 i = 0, off = 0; i < count; i++, off += 0x30) {
         u8* elt = base + off;
         if (elt != NULL) {
-            *(void**)elt = lbl_80383F90;
+            *(void**)elt = gFSMStateVtable;
         }
     }
     s32 count2 = *(s32*)(o + 0x1C);
@@ -135,19 +135,19 @@ void FSM_FixupVtables(void* obj) {
         s32 type = *(s32*)(node + 0x8);
         if (type == 0) {
             if (node != NULL) {
-                *(void**)node = lbl_80383FC4;
+                *(void**)node = gFSMNodeVtable;
             }
         } else if (type == 2) {
             if (node != NULL) {
-                *(void**)node = lbl_80383F58;
+                *(void**)node = gFSMEmptyNodeVtable;
             }
         } else if (type == 3) {
             if (node != NULL) {
-                *(void**)node = lbl_80383F20;
+                *(void**)node = gFSMActionNodeVtable;
             }
         } else if (type == 4) {
             if (node != NULL) {
-                *(void**)node = lbl_80383EE8;
+                *(void**)node = gFSMChoiceNodeVtable;
             }
         }
     }

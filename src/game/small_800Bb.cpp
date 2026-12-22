@@ -22,10 +22,10 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 }
 
 extern "C++" void* gEventMgr;             // 0x805FB6C8
-extern u8  lbl_8035DE40[];          // 0x8035DE40 (vtable)
-extern u8  lbl_8035E470[];          // 0x8035E470 (vtable)
-extern u8  lbl_8035E568[];          // 0x8035E568 (vtable)
-extern u8  lbl_8035E678[];          // 0x8035E678 (vtable)
+extern u8  gEntityGrowJuiceWeaponBaseVtable[];          // 0x8035DE40 (vtable)
+extern u8  gEntityArmWrestleBoltVtable[];          // 0x8035E470 (vtable)
+extern u8  gEntityArmWrestleHandVtable[];          // 0x8035E568 (vtable)
+extern u8  gEntityArmWrestleMechArmVtable[];          // 0x8035E678 (vtable)
 extern f32 lbl_805FE178;            // 0x805FE178 (float constant, zero/reset value)
 extern f32 lbl_805FE17C;            // 0x805FE17C (threshold)
 extern f32 lbl_805FE180;            // 0x805FE180 (idle timer threshold)
@@ -40,10 +40,10 @@ extern f32 lbl_80346078[];          // 0x80346078 (f32 table indexed by Experime
 extern "C" {
 
 // 0x800B0778
-// Deleting destructor: sets vtable lbl_8035DE40, runs GrowJuiceWeaponBase_Reset and base dtor GameEntity_Delete, frees if del > 0.
+// Deleting destructor: sets vtable gEntityGrowJuiceWeaponBaseVtable, runs GrowJuiceWeaponBase_Reset and base dtor GameEntity_Delete, frees if del > 0.
 u8* GrowJuiceWeaponBase_Delete(u8* p, s32 del) {
     if (p) {
-        *(u8**)(p + 0x0) = lbl_8035DE40;
+        *(u8**)(p + 0x0) = gEntityGrowJuiceWeaponBaseVtable;
         GrowJuiceWeaponBase_Reset(p);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -143,11 +143,11 @@ s32 ArmWrestleArmGetIdleAnimation(void* a0) {
 }
 
 // 0x800B7934
-// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035E470 and the float at +0x264 to lbl_805FE1B8. Returns obj.
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable gEntityArmWrestleBoltVtable and the float at +0x264 to lbl_805FE1B8. Returns obj.
 void* Entity_ArmWrestleBolt_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0)   = lbl_8035E470;
+    *(u8**)(p + 0x0)   = gEntityArmWrestleBoltVtable;
     *(f32*)(p + 0x264) = lbl_805FE1B8;
     return p;
 }
@@ -163,11 +163,11 @@ u8* Entity_ArmWrestleBolt_Delete(u8* p, s32 del) {
 }
 
 // 0x800B7A08
-// Constructor: base ctor Entity_Prop_Construct, then sets vtable lbl_8035E568 and clears four floats at +0x264, +0x274, +0x278, +0x27C to lbl_805FE1C0. Returns obj.
+// Constructor: base ctor Entity_Prop_Construct, then sets vtable gEntityArmWrestleHandVtable and clears four floats at +0x264, +0x274, +0x278, +0x27C to lbl_805FE1C0. Returns obj.
 void* ArmWrestleHand_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0)   = lbl_8035E568;
+    *(u8**)(p + 0x0)   = gEntityArmWrestleHandVtable;
     *(f32*)(p + 0x264) = lbl_805FE1C0;
     *(f32*)(p + 0x274) = lbl_805FE1C0;
     *(f32*)(p + 0x278) = lbl_805FE1C0;
@@ -195,10 +195,10 @@ void ArmWrestleHand_Release(u8* p) {
 }
 
 // 0x800B7F14
-// Deleting destructor: vtable lbl_8035E678, calls ArmWrestleMechArm_Reset and base dtor GameEntity_Delete (del 0), frees if del > 0.
+// Deleting destructor: vtable gEntityArmWrestleMechArmVtable, calls ArmWrestleMechArm_Reset and base dtor GameEntity_Delete (del 0), frees if del > 0.
 u8* ArmWrestleMechArm_Delete(u8* p, s32 del) {
     if (p) {
-        *(u8**)(p + 0x0) = lbl_8035E678;
+        *(u8**)(p + 0x0) = gEntityArmWrestleMechArmVtable;
         ArmWrestleMechArm_Reset(p);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);

@@ -29,10 +29,10 @@ extern f32 lbl_805FFEC8;            // 0x805FFEC8 (float constant)
 extern u8  gFaderColor[];          // 0x8047D248 (fader target colour, 3 floats used)
 extern u8  lbl_80348F38[];          // 0x80348F38 (shader overlay dispatch table)
 extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
-extern u8  lbl_80384470[];          // 0x80384470 (vtable)
-extern u8  lbl_803844A8[];          // 0x803844A8 (vtable)
-extern u8  lbl_803844E0[];          // 0x803844E0 (vtable)
-extern u8  lbl_80384518[];          // 0x80384518 (vtable)
+extern u8  gRenderObjectDebugVtable[];          // 0x80384470 (vtable)
+extern u8  gRenderObjectLightVtable[];          // 0x803844A8 (vtable)
+extern u8  gRenderObjectModelVtable[];          // 0x803844E0 (vtable)
+extern u8  gRenderObjectWorldVtable[];          // 0x80384518 (vtable)
 
 extern "C" {
 
@@ -104,17 +104,17 @@ void fn_801D8BB4(u8* p, f32 dt) {
 }
 
 // 0x801D94CC
-// Constructor: base init, then sets the vtable to lbl_80384470.
+// Constructor: base init, then sets the vtable to gRenderObjectDebugVtable.
 void RenderObjectDebug_Construct(u8* p) {
     RenderObject_Construct(p);
-    *(void**)(p + 0x0) = (void*)lbl_80384470;
+    *(void**)(p + 0x0) = (void*)gRenderObjectDebugVtable;
 }
 
 // 0x801D9A24
-// Constructor: base init, then sets the vtable to lbl_803844A8.
+// Constructor: base init, then sets the vtable to gRenderObjectLightVtable.
 void RenderObjectLight_Construct(u8* p) {
     RenderObject_Construct(p);
-    *(void**)(p + 0x0) = (void*)lbl_803844A8;
+    *(void**)(p + 0x0) = (void*)gRenderObjectLightVtable;
 }
 
 // 0x801D9AE4
@@ -130,10 +130,10 @@ void RenderObjectLight_Release(u8* p) {
 }
 
 // 0x801DA1CC
-// Constructor: base init, then sets the vtable to lbl_803844E0.
+// Constructor: base init, then sets the vtable to gRenderObjectModelVtable.
 void RenderObjectModel_Construct(u8* p) {
     RenderObject_Construct(p);
-    *(void**)(p + 0x0) = (void*)lbl_803844E0;
+    *(void**)(p + 0x0) = (void*)gRenderObjectModelVtable;
 }
 
 // 0x801DA7C8
@@ -151,10 +151,10 @@ void RenderObjectModel_BindKeyTracks(u8* p) {
 }
 
 // 0x801DA81C
-// Constructor: base init, then sets the vtable to lbl_80384518.
+// Constructor: base init, then sets the vtable to gRenderObjectWorldVtable.
 void RenderObjectWorld_Construct(u8* p) {
     RenderObject_Construct(p);
-    *(void**)(p + 0x0) = (void*)lbl_80384518;
+    *(void**)(p + 0x0) = (void*)gRenderObjectWorldVtable;
 }
 
 // 0x801DA8D0

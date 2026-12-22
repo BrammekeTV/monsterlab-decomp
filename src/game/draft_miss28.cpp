@@ -19,7 +19,7 @@ void  FreeNodeList(u8* p);  // 0x801B4160
 
 void* MemAllocCounted(s32 n);
 
-extern s32    lbl_80375900;
+extern s32    gLoadProgressProjectileVtable;
 extern u8     gScriptCtx[];
 
 extern u8     gInputLock[];
@@ -82,7 +82,7 @@ void* LoadingAnimCreate(void** lines) {
     u8* out = (u8*)MemAllocCounted(0x38);
     s32 i;
     if (out != NULL) {
-        *(void**)out = &lbl_80375900;
+        *(void**)out = &gLoadProgressProjectileVtable;
     }
     for (i = 0; i < 6; i++) {
         *(void**)(out + 0x8 + i * 4) = lines[i];

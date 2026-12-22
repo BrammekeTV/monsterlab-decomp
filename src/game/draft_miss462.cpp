@@ -55,7 +55,7 @@ void BugCatchCurvedTarget_Update(u8* arg0, f32 farg0) {
 // on its sub-object, syncs its transform, sets up the sub-object at +0x94 and stores a random
 // phase (fmod of 0 and 2*pi) at +0x2B4.
 u8* fn_8009B69C(u8* self) {
-    // A method (AstralTileSetPool vtable lbl_8035CAC0 +0x14): r3 is the pool, passed on untouched to
+    // A method (AstralTileSetPool vtable gAstralTileSetPoolVtable +0x14): r3 is the pool, passed on untouched to
     // TrackPieceGroups_GetEntry, whose r3 result (the pool's first entry) is passed on to TrackPieceGroups_PickFreeInEntry as the object.
     u8* obj = TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(self, 0));
     f32 pos[3];

@@ -9,7 +9,7 @@ extern u8  gFlag805FB948;           // 0x805FB948 (two-player mode flag)
 extern "C++" void* gEventMgr;             // 0x805FB6C8
 extern u8  gScriptCtx[];          // 0x803C4298
 extern u8  lbl_803C7110[];          // 0x803C7110 (three floats)
-extern u8  lbl_803601B8[];          // 0x803601B8 (vtable)
+extern u8  gCIAnimatedPropVtable[];          // 0x803601B8 (vtable)
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 extern void* gQuestCounterState;          // 0x805FB1C8 (texture/state record pointer)
@@ -125,7 +125,7 @@ s32 ZoneEffectsTask_Callback(u8* p, f32 dt) {
 void NISCamera_Construct(u8* p) {
     CameraMode_Construct(p, 0xf);
     *(u8*)(p + 0x74) = 0;
-    *(void**)p = lbl_803601B8;
+    *(void**)p = gCIAnimatedPropVtable;
     *(f32*)(p + 0x44) = lbl_805FEA50;
     *(s32*)(p + 0x78) = 0;
     gBattleMirrorY = 0;

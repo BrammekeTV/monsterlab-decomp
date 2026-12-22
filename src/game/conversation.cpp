@@ -266,7 +266,7 @@ u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);              
 
 u8* XNonInventoryMonster_Construct(u8* arg0);                                      // 0x8020EAD4
 
-extern u8 lbl_803598A0[];
+extern u8 gEntityCharacterVtable[];
 
 extern "C" u8 gCurrentMemPool[];
 }
@@ -319,7 +319,7 @@ extern "C" {
 // vtable, clears state, and optionally snapshots the transform position into +0x74C.
 u8* ExperimentMachine_Construct(u8* p, s32 a1, u8* a2, s32 a3) {
     Entity_Dynamic_Construct(p, a1, a2, a3);
-    *(void**)(p + 0x0) = lbl_803598A0;
+    *(void**)(p + 0x0) = gEntityCharacterVtable;
     *(s32*)(p + 0x87C) = 0;
     *(s32*)(p + 0x880) = 0;
     *(s32*)(p + 0x884) = 0;

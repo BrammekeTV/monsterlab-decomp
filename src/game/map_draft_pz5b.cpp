@@ -31,7 +31,7 @@ s32   InterpolateVector3Task_Update_LERP(u8* task, void* arg);     // 0x801EA134
 
 extern u8     sRendThread[];            // 0x8040AEA8
 extern u8     gScriptFuncs[];           // 0x80484230 (0xC-byte entries: type, fn, hash)
-extern u8     lbl_80382E2C[];           // 0x80382E2C (vtable)
+extern u8     gUIImageVtable[];           // 0x80382E2C (vtable)
 extern const char gStrUIImageCpp[];       // 0x80382E20 ("UIImage.cpp")
 extern u8     gTextTagTable[];           // 0x80385F58 (text tag table, 0x10-byte entries)
 extern u8     gWpadSpeakerStates[];           // 0x8051E680 (0x28-byte pad records)

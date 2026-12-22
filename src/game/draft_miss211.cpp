@@ -16,7 +16,7 @@ void    MultidirectionalSpikeRecognizer_SetDistances(u8* p, const u8* src);     
 void    BufferFree(void* p);
 
 // Globals
-extern u8   lbl_80386288[];     // 0x80386288 (vtable)
+extern u8   gAxialDirectionSpikeRecognizerVtable[];     // 0x80386288 (vtable)
 extern s32  lbl_80349000[];     // 0x80349000 (4-word block)
 
 extern f32  lbl_806001C8;       // 0x806001C8 (float constant)
@@ -27,7 +27,7 @@ u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4) {
     s32 blk[4];
 
     MultidirectionalSpikeRecognizer_Construct(p, a4);
-    *(void**)p = lbl_80386288;
+    *(void**)p = gAxialDirectionSpikeRecognizerVtable;
     for (s32 i = 0; i < 4; i++) {
         blk[i] = lbl_80349000[i];
     }

@@ -715,7 +715,7 @@ Every entity also has, read by code that is not part of the level start:
 
 ### Props (entity type 6)
 
-A prop is the entity class with vtable `lbl_8035A0B4` (constructor `Entity_Prop_Construct`); the type is the
+A prop is the entity class with vtable `gEntityPropVtable` (constructor `Entity_Prop_Construct`); the type is the
 byte at `+0x34` of the record. `empty_level.sir`'s player object is one. On top of the fields
 above, the loader converts what the methods of that vtable read:
 
@@ -885,7 +885,7 @@ where it differs. It is words (and floats) except where `SirGxStateSlot` says by
 - An entity's attach points (`+0x98`, count `+0x94`) are 0xC8-byte records that `AttachedEffects_Update` updates
   every frame: `+0x00` name hash, `+0x04` bone index (-1: the entity), `+0x08` local matrix, `+0x38`
   world matrix, `+0x68` eight effect ids, `+0x88` the running effects, `+0xA8` started flags.
-- Slot object type 16 (`CIPanner_Construct`, vtable `lbl_80360200`) aims between locators: its four
+- Slot object type 16 (`CIPanner_Construct`, vtable `gCIPannerVtable`) aims between locators: its four
   reference words at `+0xA8`..`+0xB7` are converted (`fn_800E5684` resolves them with `fn_801ED684`).
 
 ### Batches of mesh parts
@@ -959,7 +959,7 @@ converted:
 | | `+0x120` first child, `+0x124` next sibling, `+0x128` parent | `UIWidgetWalkTree`, `UIElement_UpdateTransform` |
 | | `+0x130` a widget drawn before this one | `ScreenSet_Draw` |
 | picture (kind 2, sub-kind 0) | `+0x140` pointer to the word that holds its texture, `+0x144` a texture set by a script (it wins) | `UIImage_Draw`, `fn_801A1208` |
-| model (kind 2, sub-kind 2; vtable `lbl_80382F1C`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `UIModel_Update`, `UIModel_Draw` |
+| model (kind 2, sub-kind 2; vtable `gUIModelVtable`) | `+0x140` pointer to the word of a model asset of the set that holds the model: a scene item (matrix, mesh, materials), converted as a level's scene items are. The Weld-O-Tron's welding meter | `UIModel_Update`, `UIModel_Draw` |
 | | `+0x148` width and height | `UIImage_GetWidth`, `UIImage_GetScaledWidth` |
 | | `+0x180` texture coordinates of the four corners | `UIImage_SetVertexColours` |
 | animation (value of a node of the table at `+0x20`) | `+0x04` five tracks (position, scale, colour, rotation, pivot), `+0x18` its events, `+0x1C` flags, `+0x20` length, `+0x24` start position, `+0x28` speed, `+0x2C` a word | `UIAnimPlayer_Alloc`, `UIAnimPlayer_CopyFrom`, `UIAnimPlayer_BindTracks` |

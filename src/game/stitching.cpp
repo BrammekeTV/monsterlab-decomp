@@ -1612,9 +1612,9 @@ u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                  
 void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                        // 0x801F94B0
 }
 
-extern u8  lbl_8035F378[];          // 0x8035F378 (vtable)
+extern u8  gStitchingStaplerVtable[];          // 0x8035F378 (vtable)
 
-extern u8  lbl_8035F678[];          // 0x8035F678 (vtable)
+extern u8  gStitchingBackgroundVtable[];          // 0x8035F678 (vtable)
 
 extern "C" {
 u8*   PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b);               // 0x800C407C (base ctor)
@@ -1622,7 +1622,7 @@ u8*   PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b);              
 void* memset(void* p, int c, size_t n);
 }
 
-extern u8    lbl_8035F258[];        // 0x8035F258 (vtable)
+extern u8    gEntityStitchingTileVtable[];        // 0x8035F258 (vtable)
 
 extern f32          lbl_803473A0[];
 
@@ -1860,13 +1860,13 @@ s32 Stitching_Objects_ScoreStapleAim(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
 }
 
 // 0x800C8C8C
-// Constructor: base ctor, then sets the vtable (lbl_8035F258), clears two fields and sets up the
+// Constructor: base ctor, then sets the vtable (gEntityStitchingTileVtable), clears two fields and sets up the
 // 0x4B-slot ring container at +0x468 (head/tail -1, capacity 0x4B, slots at +0x480) plus 50
 // zeroed words at +0x39C.
 void* Stitching_Tile_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     PathTrackPiece_Construct(arg0, arg1, arg2, arg3);
     *(s32*)(arg0 + 0x394) = 0;
-    *(void**)arg0 = lbl_8035F258;
+    *(void**)arg0 = gEntityStitchingTileVtable;
     *(s32*)(arg0 + 0x398) = 0;
     u8* slot = arg0 + 0x480;
     for (s32 i = 0; i < 0x4B; i++, slot += 4) {
@@ -2270,7 +2270,7 @@ u8* Stitching_ItemQueue_GetEntry(u8* arg0, s32 arg1) {
 void* Stitching_Aim_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035F378;
+    *(u8**)(p + 0x0) = gStitchingStaplerVtable;
     *(u8*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
@@ -2322,7 +2322,7 @@ u8* StitchingTileSetPool_PickKind(u8* arg0, u8* arg1, s32 arg2) {
 void* StitchingBackground_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035F678;
+    *(u8**)(p + 0x0) = gStitchingBackgroundVtable;
     *(f32*)(p + 0x264) = 0.0f;
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;

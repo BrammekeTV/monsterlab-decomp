@@ -250,7 +250,7 @@ u8*   MysticBrewZones_Delete(u8* p, s32 del);                             // 0x8
 
 void  operator_delete(void* p);                                 // 0x801D426C
 
-extern u8  lbl_8035E870[];   // 0x8035E870 (vtable)
+extern u8  gMysticBrewExperimentVtable[];   // 0x8035E870 (vtable)
 
 u8*  GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0 (base dtor)
 }
@@ -510,7 +510,7 @@ extern "C" {
 // Deleting destructor: sets vtable, tears down sub-objects at +0x3BC and +0x240, then frees if del > 0.
 u8* MysticBrew_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035E870;
+        *(void**)(arg0 + 0x4) = gMysticBrewExperimentVtable;
         MysticBrew_Clear(arg0);
         ScreenspacePositionDetector_Delete(arg0 + 0x3BC, -1);
         MysticBrewZones_Delete(arg0 + 0x240, -1);
@@ -1797,11 +1797,11 @@ extern "C" {
 void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 }
 
-extern u8  lbl_8035E910[];          // 0x8035E910 (vtable)
+extern u8  gEntityMysticBrewGhostVtable[];          // 0x8035E910 (vtable)
 
-extern u8  lbl_8035EA08[];          // 0x8035EA08 (vtable)
+extern u8  gEntityMysticBrewPowerUpVtable[];          // 0x8035EA08 (vtable)
 
-extern u8  lbl_8035EB08[];          // 0x8035EB08 (vtable)
+extern u8  gEntityMysticBrewProjectileVtable[];          // 0x8035EB08 (vtable)
 
 extern "C" {
 void  EulerToQuat(Quat* out, const Vec3* euler);                  
@@ -1932,7 +1932,7 @@ void MysticBrew_ShowModeWidget(u8* arg0, u32 arg1) {
 
 // 0x800B9AA0
 // Constructor: base init (type 11), clears the state block (+0x94..+0x120, +0x124..+0x16C, +0x238,
-// +0x488), vtable lbl_8035E870, sub-object at +0x240 and +0x3BC; difficulty-indexed tuning values
+// +0x488), vtable gMysticBrewExperimentVtable, sub-object at +0x240 and +0x3BC; difficulty-indexed tuning values
 // (+0x3AC..+0x3B8) and a random counter at +0x12C within [lo, hi].
 u8* MysticBrew_Construct(u8* arg0) {
     f32 pos[3];
@@ -1941,7 +1941,7 @@ u8* MysticBrew_Construct(u8* arg0) {
     s32 lo;
     s32 i;
     ExperimentBase_Construct(arg0, 0xB);
-    *(void**)(arg0 + 0x4) = lbl_8035E870;
+    *(void**)(arg0 + 0x4) = gMysticBrewExperimentVtable;
     *(f32*)(arg0 + 0x90) = 0.0f;
     MysticBrewZones_Init(arg0 + 0x240);
     ScreenspacePositionDetector_Construct(arg0 + 0x3BC, *(s32*)(gScriptCtx + 0x38));
@@ -2063,7 +2063,7 @@ void* MysticBrewGhost_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(s32*)(p + 0x29C) = 0;
-    *(u8**)(p + 0x0) = lbl_8035E910;
+    *(u8**)(p + 0x0) = gEntityMysticBrewGhostVtable;
     *(s32*)(p + 0x2A0) = 0;
     return arg0;
 }
@@ -2073,7 +2073,7 @@ void* MysticBrewGhost_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 void* MysticBrewPowerUp_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035EA08;
+    *(u8**)(p + 0x0) = gEntityMysticBrewPowerUpVtable;
     *(u8*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = -1;
     *(f32*)(p + 0x26C) = 0.0f;
@@ -2091,7 +2091,7 @@ void MysticBrew_RandomPowerUpOffset(f32* arg0, u8* arg1) {
 void* MysticBrewProjectile_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
-    *(u8**)(p + 0x0) = lbl_8035EB08;
+    *(u8**)(p + 0x0) = gEntityMysticBrewProjectileVtable;
     return arg0;
 }
 }

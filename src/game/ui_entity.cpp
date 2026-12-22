@@ -43,7 +43,7 @@ extern const char gStrUIEntityCpp[];   // 0x80382F80 ("UIEntity.cpp")
 
 extern const char lbl_80382F90[];   // 0x80382F90 (log message)
 
-extern u8 lbl_803830B4[];           // 0x803830B4 (vtable)
+extern u8 gUIEntityVtable[];           // 0x803830B4 (vtable)
 
 extern s32 lbl_805F9478;            // 0x805F9478
 }
@@ -147,7 +147,7 @@ void UIEntity_SetOffsetBone(u32 a0, u32 a1) {
 void* UIEntity_Create(void) {
     u8* o = (u8*)UIEngineAlloc(0x148, gStrUIEntityCpp, &lbl_805F9478, 0x24);
     if (o != NULL) {
-        *(void**)(o + 0x138) = lbl_803830B4;
+        *(void**)(o + 0x138) = gUIEntityVtable;
     }
     UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;

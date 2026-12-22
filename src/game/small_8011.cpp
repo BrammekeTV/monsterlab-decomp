@@ -26,8 +26,8 @@ extern u8* gLabBooksSections;          // 0x805FB248 (section table pointer)
 extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FECD0;            // 0x805FECD0 (float constant)
 extern u8  lbl_805FB260[];          // 0x805FB260 (byte flag)
-extern u8  lbl_8036D028[];          // 0x8036D028 (vtable)
-extern u8  lbl_8036D118[];          // 0x8036D118 (vtable)
+extern u8  gCreaturesVtable[];          // 0x8036D028 (vtable)
+extern u8  gIngredientSelectionVtable[];          // 0x8036D118 (vtable)
 extern u8  gIngredientPickFirst[];          // 0x803E6B28 (list entry record)
 extern u8  gIngredientPickSecond[];          // 0x803E6B34 (list entry record)
 extern void* gLab;                  // 0x805FBBC8
@@ -83,7 +83,7 @@ u8* fn_80116D00(u8* p, s32 del) {
 u8* CreaturesBook_Init(u8* p) {
     section_Construct(p);
     *(s32*)(p + 0x20) = 0;
-    *(u8**)p = lbl_8036D028;
+    *(u8**)p = gCreaturesVtable;
     return p;
 }
 
@@ -188,7 +188,7 @@ u8* IngredientsBook_RenderList_GetSelectedName(u8* p) {
 // Constructor: base init, then installs the derived vtable.
 u8* IngredientSelection_Init(u8* p) {
     section_Construct(p);
-    *(u8**)p = lbl_8036D118;
+    *(u8**)p = gIngredientSelectionVtable;
     return p;
 }
 

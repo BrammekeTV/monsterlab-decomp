@@ -49,7 +49,7 @@ void fn_80038578(u8* p);
 extern "C" {
 extern u8 gScriptCtx[];            // level info block
 
-extern u8 lbl_80358050[];
+extern u8 gBoxBreakerVtable[];
 
 extern s32 gChallengeMusicHash;
 
@@ -162,7 +162,7 @@ extern "C" {
 // two squared-radius floats (35^2, 25^2).
 u8* ChestSmash_Construct(u8* p) {
     Challenge_Init(p, 4, 0x14AB0F17);
-    *(void**)(p + 4) = lbl_80358050;
+    *(void**)(p + 4) = gBoxBreakerVtable;
     *(s32*)(p + 0x90) = 0;
     *(s32*)(p + 0x94) = 0;
     *(s32*)(p + 0xA0) = 0;
@@ -239,7 +239,7 @@ u8* ChestSmash_Construct(u8* p) {
 // when del > 0. Returns p.
 u8* ChestSmash_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        *(void**)(p + 0x4) = lbl_80358050;
+        *(void**)(p + 0x4) = gBoxBreakerVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0xA4);
         PtrArray_Remove(MotionRecognizers_GetList(), p + 0x160);
         gChestSmash = NULL;

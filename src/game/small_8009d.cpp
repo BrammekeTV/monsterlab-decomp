@@ -39,11 +39,11 @@ extern f32 lbl_803C6B44[3];                                       // 0x803C6B44
 extern u8  lbl_803C6B30[];                                        // 0x803C6B30
 extern u8  gAstralObstacleList[];                                        // 0x803C6B60 (hash table: count +0xC, ptr +0x8)
 extern f32 lbl_80346FC0[];                                        // 0x80346FC0 (float table)
-extern u8  lbl_8035C2E8[];                                        // 0x8035C2E8 (vtable)
-extern u8  lbl_8035C790[];                                        // 0x8035C790 (vtable)
-extern u8  lbl_8035C928[];                                        // 0x8035C928 (vtable)
-extern u8  lbl_8035CAC0[];                                        // 0x8035CAC0 (vtable)
-extern u8  lbl_8035CB18[];                                        // 0x8035CB18 (vtable)
+extern u8  gEntityReactorLeakBoltVtable[];                                        // 0x8035C2E8 (vtable)
+extern u8  gEntityReactorLeakHeartVtable[];                                        // 0x8035C790 (vtable)
+extern u8  gEntityAstralTileVtable[];                                        // 0x8035C928 (vtable)
+extern u8  gAstralTileSetPoolVtable[];                                        // 0x8035CAC0 (vtable)
+extern u8  gAstralTrackVtable[];                                        // 0x8035CB18 (vtable)
 }
 
 extern "C" {
@@ -72,7 +72,7 @@ void* Entity_ReactorLeakBolt_Construct(void* obj, s32 a, void* params, s32 b) {
     *(f32*)(p + 0x270) = lbl_805FDBA0;
     *(f32*)(p + 0x274) = lbl_805FDBA0;
     *(f32*)(p + 0x278) = lbl_805FDBC8;
-    *(void**)(p + 0x0) = lbl_8035C2E8;
+    *(void**)(p + 0x0) = gEntityReactorLeakBoltVtable;
     return obj;
 }
 
@@ -119,12 +119,12 @@ void Entity_ReactorLeakHammer_Reset(u8* p) {
 void* ReactorHeart_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(void**)(p + 0x0) = lbl_8035C790;
+    *(void**)(p + 0x0) = gEntityReactorLeakHeartVtable;
     *(s32*)(p + 0x264) = 0;
     *(s32*)(p + 0x268) = 0;
     *(s32*)(p + 0x26C) = 0;
     *(f32*)(p + 0x270) = lbl_805FDC28;
-    s32 idx = Experiment_GetGrade(lbl_8035C790);
+    s32 idx = Experiment_GetGrade(gEntityReactorLeakHeartVtable);
     *(f32*)(p + 0x298) = lbl_80346FC0[idx];
     return obj;
 }
@@ -194,7 +194,7 @@ void fn_8009B138(void) {
 // Constructor: base init (LineTrackPiece_Construct), then sets the vtable.
 void* Entity_AstralTile_Construct(void* obj, s32 a, void* params, s32 b) {
     LineTrackPiece_Construct((u8*)obj, a, params, b);
-    *(void**)((u8*)obj + 0x0) = lbl_8035C928;
+    *(void**)((u8*)obj + 0x0) = gEntityAstralTileVtable;
     return obj;
 }
 
@@ -213,7 +213,7 @@ u8* Entity_AstralTile_Delete(u8* p, s32 del) {
 u8* AstralObstacleList_Construct(u8* p) {
     TrackPieceGroups_Construct(p);
     *(void**)(p + 0x10) = NULL;
-    *(void**)(p + 0xC) = lbl_8035CAC0;
+    *(void**)(p + 0xC) = gAstralTileSetPoolVtable;
     *(s32*)(p + 0x14) = 0;
     return p;
 }
@@ -223,8 +223,8 @@ u8* AstralObstacleList_Construct(u8* p) {
 // cleanup (TrackPieceGroups_Delete), then frees p if del > 0.
 u8* AstralObstacleList_Delete(u8* p, s32 del) {
     if (p) {
-        *(void**)(p + 0xC) = lbl_8035CAC0;
-        void (*vfn)(u8*) = *(void (**)(u8*))(lbl_8035CAC0 + 0x10);
+        *(void**)(p + 0xC) = gAstralTileSetPoolVtable;
+        void (*vfn)(u8*) = *(void (**)(u8*))(gAstralTileSetPoolVtable + 0x10);
         vfn(p);
         TrackPieceGroups_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -262,7 +262,7 @@ s32 AstralObstacleList_Contains(s32 unused, u32 key) {
 // +0xD0, +0xDC and +0xE0.
 u8* AstralTrack_Construct(u8* p) {
     DistanceTrackRing_Construct(p);
-    *(void**)(p + 0xD4) = lbl_8035CB18;
+    *(void**)(p + 0xD4) = gAstralTrackVtable;
     *(s32*)(p + 0xDC) = 4;
     *(s32*)(p + 0xE0) = 0;
     *(s32*)(p + 0xD0) = 3;

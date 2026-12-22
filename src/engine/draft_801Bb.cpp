@@ -5,8 +5,8 @@
 extern "C" {
 void BufferFree(void* p);                                                                 // 0x801D4980
 
-extern u8  lbl_803839F0[];   // 0x803839F0 (vtable)
-extern u8  lbl_80383B60[];   // 0x80383B60 (vtable)
+extern u8  gCollisionPrimitiveLineSegVtable[];   // 0x803839F0 (vtable)
+extern u8  gCollisionPrimitiveVtable[];   // 0x80383B60 (vtable)
 extern "C" u8  gCurrentMemPool[];   // 0x805F95F8 (s32 flag)
 extern f32 lbl_805FFAB8;     // 0x805FFAB8
 
@@ -21,11 +21,11 @@ typedef void (*VFn1)(u8*, s32);
 // makes itself right after, and the registers are still set when this function reaches its own call.
 u8* fn_801B0E34(u8* arg0, u8* src, s32 n) {
     f32 v;
-    *(u8**)arg0 = lbl_80383B60;
+    *(u8**)arg0 = gCollisionPrimitiveVtable;
     if (*(s32*)gCurrentMemPool != -1) {
         (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);
     }
-    *(u8**)arg0 = lbl_803839F0;
+    *(u8**)arg0 = gCollisionPrimitiveLineSegVtable;
     if (*(s32*)gCurrentMemPool != -1) {
         v = lbl_805FFAB8;
         *(f32*)(arg0 + 0x3C) = v;

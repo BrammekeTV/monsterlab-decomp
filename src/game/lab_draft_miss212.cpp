@@ -109,10 +109,10 @@ extern s32 lbl_80347698[];   // 0x80347698
 extern u8* gCombatOMaticOwners[];   // 0x803C51D8 (table of object pointers)
 extern u8* gBattle;
 extern u8 gWorldState[];     // 0x803E6D00
-extern u8 lbl_80386428[];    // 0x80386428 (vtable)
-extern u8 lbl_8035CF88[];    // 0x8035CF88 (vtable)
-extern u8 lbl_8035D020[];    // 0x8035D020 (vtable)
-extern u8 lbl_8035D080[];    // 0x8035D080 (vtable)
+extern u8 gCyclicRotationRecognizerVtable[];    // 0x80386428 (vtable)
+extern u8 gBuzzSawExperimentVtable[];    // 0x8035CF88 (vtable)
+extern u8 gBuzzsawTrackVtable[];    // 0x8035D020 (vtable)
+extern u8 gBuzzsawTileSetPoolVtable[];    // 0x8035D080 (vtable)
 extern u8 lbl_803C6C08[];    // 0x803C6C08
 extern u8 gScriptCtx[];    // 0x803C4298
 extern u8* gCastleSaw;     // 0x805FB158

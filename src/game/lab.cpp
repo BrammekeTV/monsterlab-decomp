@@ -37,7 +37,7 @@ void Prop_Update(u8* p, f32 delta);                              // 0x8006AADC (
 
 void fn_801B7020(u8* p);                                         // 0x801B7020
 
-extern u8 lbl_8035DE40[];                                        // 0x8035DE40 (vtable)
+extern u8 gEntityGrowJuiceWeaponBaseVtable[];                                        // 0x8035DE40 (vtable)
 
 typedef void (*UpdateFn)(u8*, f32);
 
@@ -154,7 +154,7 @@ void   fn_80116EF0(u8* p, s32 a);                      // 0x80116EF0
 
 ScriptValue fn_801A1208(u8* el);                       // 0x801A1208
 
-extern u8 lbl_8036D0C8[];            // 0x8036D0C8 (vtable)
+extern u8 gIngredientsVtable[];            // 0x8036D0C8 (vtable)
 
 extern const char* gStrIngredientIconDir;     // 0x805F8F10 ("ui/msa_ingredients/")
 
@@ -276,7 +276,7 @@ extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
 extern "C" {
 extern u8 gScriptCtx[];            // level info block
 
-extern u8 lbl_80355C80[];            // vtables
+extern u8 gGraveDiggingVtable[];            // vtables
 
 extern s32 gChallengeMusicHash;
 
@@ -554,7 +554,7 @@ s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
 typedef s32 (*RecipeVFn)(void* obj, u32 hash);
 
 extern "C" {
-extern u8  lbl_8035DA50[];       // 0x8035DA50 (vtable)
+extern u8  gEntityGrowJuiceSeedVtable[];       // 0x8035DA50 (vtable)
 
 extern u8 lbl_805FB260[];   // byte flag
 
@@ -586,9 +586,9 @@ typedef void (*ChildDtorFn)(u8* self, s32 del);
 
 u8* book_Delete(u8* p, s32 del);                              // 0x8010FD2C (return unused)
 
-extern u8  lbl_8036D158[];   // 0x8036D158 (vtable)
+extern u8  gInventoryBookVtable[];   // 0x8036D158 (vtable)
 
-extern u8  lbl_8036D258[];   // 0x8036D258 (vtable)
+extern u8  gJournalVtable[];   // 0x8036D258 (vtable)
 
 extern f32 lbl_805FE018;
 
@@ -606,7 +606,7 @@ extern f32 lbl_80346BB0[];
 
 void  MultidirectionalSpikeRecognizer_SetAxisDirections(u8* p, s8* src, s32 n);                       // 0x801F8628
 
-extern u8  lbl_8035DD48[];   // 0x8035DD48 (vtable)
+extern u8  gEntityGrowJuiceWeaponVtable[];   // 0x8035DD48 (vtable)
 
 extern f32 lbl_805FDC10;     // 0x805FDC10
 
@@ -621,9 +621,9 @@ u8*    fn_80116D00(u8* p, s32 del);                                   // 0x80116
 
 extern "C++" f32   lbl_80346FD0[];             // float table (100.0f)
 
-extern "C++" u8    lbl_8035B9E8[];             // vtable
+extern "C++" u8    gEntityBrazierBowlVtable[];             // vtable
 
-extern "C++" u8    lbl_8035BAE0[];             // vtable
+extern "C++" u8    gEntityBrazierSymbolVtable[];             // vtable
 
 extern "C" {
 s32   BrazierWand_IsFull(u8* a);                                        // 0x8008BEE8
@@ -678,7 +678,7 @@ void RobotEvolutionExperiment_IntroRobotDone(void);
 
 extern u8  lbl_8035BBD8[];       // robot evolution script name table
 
-extern u8  lbl_8035DB48[];       // object vtable
+extern u8  gEntityGrowJuiceLauncherVtable[];       // object vtable
 
 extern f32 lbl_80346BC0[];          // 0x80346BC0 (f32 table indexed by Experiment_GetGrade)
 
@@ -2263,7 +2263,7 @@ void fn_80023864(void) {
 u8* DiggingChallenge_Init(u8* p) {
     Challenge_Init(p, 0, 0x9A5E553B);
     *(s32*)(p + 0x90) = 0;
-    *(void**)(p + 4) = lbl_80355C80;
+    *(void**)(p + 4) = gGraveDiggingVtable;
     *(s32*)(p + 0x94) = 0;
     *(s32*)(p + 0x98) = 0;
     *(s32*)(p + 0x9C) = 0;
@@ -2354,7 +2354,7 @@ u8* DiggingChallenge_Init(u8* p) {
 // the owned buffer, then frees the object itself when del > 0.
 u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = (void*)lbl_80355C80;
+        *(void**)(arg0 + 0x4) = (void*)gGraveDiggingVtable;
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0xA1C);
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x114);
         PtrArray_Remove(MotionRecognizers_GetList(), arg0 + 0x598);
@@ -2896,7 +2896,7 @@ void fn_8008C9D8(void) {
 void* BrazierBowl_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(void**)p = lbl_8035B9E8;
+    *(void**)p = gEntityBrazierBowlVtable;
     *(s32*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = 0.0f;
     return obj;
@@ -2959,7 +2959,7 @@ void fn_8008CB90(void) {
 void* BrazierSymbol_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(void**)p = lbl_8035BAE0;
+    *(void**)p = gEntityBrazierSymbolVtable;
     *(s32*)(p + 0x264) = -1;
     *(s32*)(p + 0x26C) = 1;
     *(u8*)(p + 0x274) = 0;
@@ -5049,12 +5049,12 @@ void fn_800ABDF0(void) {
 }
 
 // 0x800ABE10
-// Constructor: base ctor, vtable lbl_8035DA50, sets the state words at 0x264/0x268 to -1,
+// Constructor: base ctor, vtable gEntityGrowJuiceSeedVtable, sets the state words at 0x264/0x268 to -1,
 // the float fields 0x26C..0x29C to 0 (0x284 to 1), and 0x2A0 to 0. Returns the object.
 void* GrowJuiceSeed_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
-    *(void**)(p + 0x0) = lbl_8035DA50;
+    *(void**)(p + 0x0) = gEntityGrowJuiceSeedVtable;
     *(s32*)(p + 0x264) = -1;
     *(s32*)(p + 0x268) = -1;
     *(f32*)(p + 0x26C) = 0.0f;
@@ -5079,7 +5079,7 @@ void* GrowJuiceSeed_Construct(void* obj, s32 a, void* params, s32 b) {
 // (GameEntity_Delete) and frees the block when del > 0. Returns the object.
 u8* GrowJuiceSeed_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        *(void**)(arg0 + 0x0) = lbl_8035DA50;
+        *(void**)(arg0 + 0x0) = gEntityGrowJuiceSeedVtable;
         *(s32*)(arg0 + 0x264) = -1;
         *(s32*)(arg0 + 0x268) = -1;
         *(f32*)(arg0 + 0x26C) = lbl_805FDFC0;
@@ -5324,13 +5324,13 @@ void fn_800ACD04(void) {
 }
 
 // 0x800ACD24
-// Constructor: base ctor, vtable lbl_8035DB48, sets 0x264, 0x268, 0x26C to -1 and 0x270..0x278
+// Constructor: base ctor, vtable gEntityGrowJuiceLauncherVtable, sets 0x264, 0x268, 0x26C to -1 and 0x270..0x278
 // to 0. Returns the object.
 void* GrowJuiceLauncher_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
     *(s32*)(p + 0x264) = -1;
-    *(void**)(p + 0x0) = lbl_8035DB48;
+    *(void**)(p + 0x0) = gEntityGrowJuiceLauncherVtable;
     *(s32*)(p + 0x268) = -1;
     *(s32*)(p + 0x26C) = -1;
     *(s32*)(p + 0x270) = 0;
@@ -6139,7 +6139,7 @@ void* GrowJuiceWeapon_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     Entity_Prop_Construct(p, arg1, arg2, arg3);
     *(f32*)(p + 0x264) = 0.0f;
-    *(u8**)(p + 0x0) = lbl_8035DD48;
+    *(u8**)(p + 0x0) = gEntityGrowJuiceWeaponVtable;
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
     *(f32*)(p + 0x270) = 0.0f;
@@ -6169,7 +6169,7 @@ void* GrowJuiceWeapon_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 // Deleting destructor: sets vtable, calls GrowJuiceWeapon_Reset, then base-dtor GameEntity_Delete, frees if del > 0.
 u8* GrowJuiceWeapon_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        *(void**)arg0 = lbl_8035DD48;
+        *(void**)arg0 = gEntityGrowJuiceWeaponVtable;
         GrowJuiceWeapon_Reset(arg0);
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
@@ -6476,7 +6476,7 @@ void fn_800B066C(void) {
 // and clears the slot arrays. Returns the object.
 void* GrowJuiceWeaponBase_Construct(u8* p, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(p, a, params, b);
-    *(u8**)(p + 0x0) = lbl_8035DE40;
+    *(u8**)(p + 0x0) = gEntityGrowJuiceWeaponBaseVtable;
     *(f32*)(p + 0x264) = 0.0f;
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
@@ -7655,14 +7655,14 @@ void fn_80117AC4(void) {
 }
 
 // 0x80117AE4
-// Constructor: base init, vtable lbl_8036D0C8, clears the header, resets the 96 records of 0x20 bytes
+// Constructor: base init, vtable gIngredientsVtable, clears the header, resets the 96 records of 0x20 bytes
 // at +0x58 (fields: 0, -1, 0 x5), inits the sub-object at +0x14AC, and zeroes four 117-word tables
 // at +0xD5C, +0xF30, +0x1104, +0x12D8.
 u8* IngredientsBook_Init(u8* arg0) {
     u8* r;
     s32 i;
     section_Construct(arg0);
-    *(void**)(arg0 + 0x0) = lbl_8036D0C8;
+    *(void**)(arg0 + 0x0) = gIngredientsVtable;
     *(s32*)(arg0 + 0x1C) = -1;
     *(s32*)(arg0 + 0x28) = 0;
     *(s32*)(arg0 + 0x38) = 0;
@@ -8268,7 +8268,7 @@ void fn_8011A39C(void) {
 // 0x8011A3BC
 u8* LabBookSetA_Init(u8* arg0) {
     book_Construct(arg0);
-    *(u8**)arg0 = lbl_8036D158;
+    *(u8**)arg0 = gInventoryBookVtable;
     *(s32*)(arg0 + 0x18) = -1;
     *(u8**)(arg0 + 0x8) = NULL;
     *(u8**)(arg0 + 0xC) = NULL;
@@ -8290,11 +8290,11 @@ u8* LabBookSetA_Init(u8* arg0) {
 }
 
 // 0x8011A474
-// Deleting destructor: sets the vtable to lbl_8036D158, calls virtual slot +0x8 (arg 1) on each of the four children at +0x8..+0x14 and clears them,
+// Deleting destructor: sets the vtable to gInventoryBookVtable, calls virtual slot +0x8 (arg 1) on each of the four children at +0x8..+0x14 and clears them,
 // base-destroys with book_Delete, frees if del > 0. Returns p. (Slots are 4-byte in the original layout.)
 u8* LabBookSetA_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x0) = lbl_8036D158;
+        *(void**)(arg0 + 0x0) = gInventoryBookVtable;
         for (s32 i = 0; i < 4; i++) {
             u8* child = *(u8**)(arg0 + 0x8 + i * 4);
             if (child != NULL) {
@@ -8843,7 +8843,7 @@ void fn_8011D1A0(void) {
 // 0x8011D1C0
 u8* LabBookSetB_Init(u8* arg0) {
     book_Construct(arg0);
-    *(u8**)arg0 = lbl_8036D258;
+    *(u8**)arg0 = gJournalVtable;
     *(s32*)(arg0 + 0x18) = -1;
     *(u8*)(arg0 + 0x1C) = 0;
     *(u8**)(arg0 + 0x8) = NULL;
@@ -8866,10 +8866,10 @@ u8* LabBookSetB_Init(u8* arg0) {
 }
 
 // 0x8011D280
-// Same as LabBookSetA_Delete with the vtable lbl_8036D258.
+// Same as LabBookSetA_Delete with the vtable gJournalVtable.
 u8* LabBookSetB_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
-        *(void**)(arg0 + 0x0) = lbl_8036D258;
+        *(void**)(arg0 + 0x0) = gJournalVtable;
         for (s32 i = 0; i < 4; i++) {
             u8* child = *(u8**)(arg0 + 0x8 + i * 4);
             if (child != NULL) {

@@ -26,9 +26,9 @@ void  KPADSetPosParam(s32 a, f32 b, f32 c);                           // 0x8027D
 }
 
 // Vtables and globals.
-extern u8  lbl_8035F55C[];       // 0x8035F55C (vtable)
-extern u8  lbl_8035F46C[];       // 0x8035F46C (vtable)
-extern u8  lbl_8035F76C[];       // 0x8035F76C (vtable)
+extern u8  gStapleVtable[];       // 0x8035F55C (vtable)
+extern u8  gStaplerReticleVtable[];       // 0x8035F46C (vtable)
+extern u8  gStitchingTileSetPoolVtable[];       // 0x8035F76C (vtable)
 extern u32 lbl_8035F640[];       // 0x8035F640 (7 pairs of u32 tags)
 extern u32 lbl_805F8C70;         // 0x805F8C70 (tag)
 extern u32 lbl_805F8C80[];       // 0x805F8C80 (two tags: [0] at 805F8C80, [1] at 805F8C84)
@@ -146,7 +146,7 @@ void* Staple_Construct(void* obj, s32 a, void* params, s32 b) {
     u8* p = (u8*)obj;
     Entity_Prop_Construct(p, a, params, b);
     f32 zero = lbl_805FE510;
-    *(void**)(p + 0x0) = (void*)lbl_8035F55C;
+    *(void**)(p + 0x0) = (void*)gStapleVtable;
     *(u8*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = zero;
     *(f32*)(p + 0x26c) = zero;
@@ -171,7 +171,7 @@ void* Stitching_Reticle_Construct(void* obj, s32 a, void* params, s32 b) {
     Entity_Prop_Construct(p, a, params, b);
     f32 zero = lbl_805FE510;
     *(s32*)(p + 0x264) = 0;
-    *(void**)(p + 0x0) = (void*)lbl_8035F46C;
+    *(void**)(p + 0x0) = (void*)gStaplerReticleVtable;
     *(s32*)(p + 0x268) = 0;
     *(s32*)(p + 0x26c) = 0;
     *(f32*)(p + 0x278) = zero;
@@ -239,7 +239,7 @@ void Stitching_Aim_Shutdown(u8* p) {
 // Constructor: base init (TrackPieceGroups_Construct), vtable at +0xC, clears +0x10, +0x18, +0x1C and sets +0x20 to -1.
 u8* Stitching_TileGroups_Construct(u8* p) {
     TrackPieceGroups_Construct(p);
-    *(void**)(p + 0xc) = (void*)lbl_8035F76C;
+    *(void**)(p + 0xc) = (void*)gStitchingTileSetPoolVtable;
     *(s32*)(p + 0x10) = 0;
     *(s32*)(p + 0x18) = 0;
     *(s32*)(p + 0x1c) = 0;

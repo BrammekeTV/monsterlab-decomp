@@ -11,9 +11,9 @@ void  ControllerAction_Construct(u8* a3, s32 a4);                              /
 void  fn_801B3940(void* p);                                     // 0x801B3940
 void  AttachLink_Unlink(void* p);                                     // 0x801B7524
 
-extern u8  lbl_80383B60[];      // 0x80383B60 (vtable)
+extern u8  gCollisionPrimitiveVtable[];      // 0x80383B60 (vtable)
 extern u8  lbl_80383C90[];      // 0x80383C90 (vtable)
-extern u8  lbl_80383CC0[];      // 0x80383CC0 (vtable)
+extern u8  gMotionRecognizerVtable[];      // 0x80383CC0 (vtable)
 extern f32 lbl_805FFAC4;        // 0x805FFAC4
 extern f32 lbl_805FFB10;        // 0x805FFB10
 extern u32 gAllocCountHi;        // 0x805FB7B0
@@ -65,7 +65,7 @@ void fn_801B1988(u8* p) {
 // Deleting destructor: sets the vtable, then frees if del > 0.
 u8* CollisionPrimitive_OBBox_Delete(u8* p, s32 del) {
     if (p) {
-        *(u8**)p = lbl_80383B60;
+        *(u8**)p = gCollisionPrimitiveVtable;
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -75,7 +75,7 @@ u8* CollisionPrimitive_OBBox_Delete(u8* p, s32 del) {
 // Deleting destructor: sets the vtable, then frees if del > 0.
 u8* CollisionPrimitive_AABBox_Delete(u8* p, s32 del) {
     if (p) {
-        *(u8**)p = lbl_80383B60;
+        *(u8**)p = gCollisionPrimitiveVtable;
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -85,7 +85,7 @@ u8* CollisionPrimitive_AABBox_Delete(u8* p, s32 del) {
 // Deleting destructor: sets the vtable, then frees if del > 0.
 u8* CollisionPrimitive_Hemisphere_Delete(u8* p, s32 del) {
     if (p) {
-        *(u8**)p = lbl_80383B60;
+        *(u8**)p = gCollisionPrimitiveVtable;
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -159,7 +159,7 @@ u8* PositionDetector_Delete(u8* p, s32 del) {
 u8* MotionRecognizer_Construct(u8* p, s32 a4) {
     ControllerAction_Construct(p, a4);
     f32 v = lbl_805FFB10;
-    *(u8**)p = lbl_80383CC0;
+    *(u8**)p = gMotionRecognizerVtable;
     *(u8*)(p + 0x90) = 0;
     *(f32*)(p + 0x94) = v;
     return p;
