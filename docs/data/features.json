@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-22",
+   "time": "15:41",
+   "text": "Naming batches 91 to 93 named 55 more functions: the save file's counters behind the badges (wins, losses, repairs, dodges, lost limbs), trail and beam effects, the level file loader and the online match timer. One name from the last batch was corrected: it counts the field repairs you skip (#635)."
+  },
+  {
+   "date": "2026-12-22",
    "time": "15:29",
    "text": "The first public release, v0.2.0, is ready to go: the player package builds again, now includes the minimap mod, and has release notes and an updated player guide with the Stitch-O-Matic controls. It is not published yet (#633). Naming batches 88 to 90 named 52 more functions, among them game settings, projectiles, the follow camera and the render queue (#634)."
   },
